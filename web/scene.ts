@@ -91,8 +91,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
   })
  }
- function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false){
-  actor.pose(s,time,salute,landing);land.update(s,cam)
+ function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false){
+  actor.pose(s,time,salute,landing,earlierSeat);land.update(s,cam)
   for(const write of streams)write()
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
@@ -131,6 +131,13 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    if(cam===4){pos=pt(-.1,32);target=pt(0,0);fov=59}
    if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
+   if(cam===5&&bottomInset>0&&course.id==='school'){
+    // A side view of both hands and the shoulder line at the vertical.
+    const half=Math.max(1.04/(1-bottomInset),1.31/aspect)
+    pos=pt(.38,1.79+.76*h,3.68);target=pt(.31,1.80+.76*h)
+    fov=2*Math.atan(half/3.68)*180/PI
+    camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
+   }
    if(cam===5&&course.mode===1&&bottomInset>0){
     // Keep the open right hand and helmet above the replay controls.
     pos=pt(1.44,2.27,2.99);target=pt(.17,1.953)

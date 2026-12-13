@@ -155,7 +155,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -346,20 +346,24 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // first support and come back over the foot on the following canter beat.
   const riding=mix(-.089-.133*cantering*(dress?0:1)+.06*sway*active+.24*pitch,
    -.164-.026*cos(phase-.99)+.24*(pitch-rocking),carriage)-.19*salute
+  // The rider follows the withers as the horse leaves the ground.
+  // A quicker initial close is followed by a quieter approach to the
+  // crest. Use flight progress so scrubbing needs no animation history.
+  const give=air&&!earlierSeat?ease(clip(arc/.203))*ease(clip((.493-arc)/.29)):0
   let fold=riding-.134*ready
   if(air||landing<.48){
    const effort=clip((s[43]-.79)/.206)
    const apex=-1.134-.052*effort+.08*grade
    const receiver=-.447-.042*effort+.17*grade
    if(air){
-    // Close at the hip as the shoulders rise, keeping the pelvis
-    // on its existing path. The extra inclination
-    // eases out by the apex and does not change the landing response.
+    // Keep the pelvis on its existing path. A long, flat gallop
+    // needs slightly less extra inclination than a stadium vertical.
     const rise=ease(clip(arc/.493))
     const open=ease(clip((arc-.538)/.462))
     const entry=mix(riding-.134,-.375+.16*grade,ease(clip(arc/.207)))
     const lift=ease(clip(arc/.137))*ease(clip((.487-arc)/.35))
-    fold=mix(mix(entry,apex,rise),receiver,open)-(.119+.019*effort)*lift
+    const early=mix(mix(entry,apex,rise),receiver,open)-(.119+.019*effort)*lift
+    fold=early-(xc?.192:.231)*give
    }else{
     const compress=ease(clip(landing/.202))
     const recover=ease(clip((landing-.202)/.278))
@@ -377,7 +381,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   expression(t)
   face.position.copy(at(.029,.631,0))
   face.position.y-=.23*bob*(1-k)
-  face.rotation.z=.081*fold-.006-.28*salute
+  // Keep the rider looking past the ears. Retract the chin over the
+  // collar as the shoulders close. The cap follows the head, not the back.
+  face.position.x-=.028*give
+  face.position.y+=.059*give
+  face.rotation.z=.081*fold-.006-.28*salute+.103*give
   face.rotation.y=-.396*bend
   face.rotation.x=shoulderRoll*.24
   const lateral=V(0,0,1).transformDirection(spine)
@@ -400,7 +408,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    // Follow the motion of the crest with the knuckles outside the neck.
    const shoulder=at(0,.419,.179*side)
    const grip=apply(V(.405+.235*close-.035*col,1.818-.049*k+nod*.076,(.209+.016*k)*side),neckM)
-   grip.y+=.028*k+.38*clearance
+   // Let the elbows open and slide the knuckles forward along
+   // the crest as the chest approaches it. Solve the reins to the
+   // actual grip after applying the existing arm length limit.
+   grip.x+=.123*give
+   grip.y+=.028*k+.38*clearance-.071*give
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
