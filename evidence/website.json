@@ -467,6 +467,14 @@
   "review",
   "review/diagonal.jpg"
  ],
+ "draw936.jpg": [
+  "review",
+  "review/draw936.jpg"
+ ],
+ "draw936.mp4": [
+  "review",
+  "motion/draw936.mp4"
+ ],
  "elastic935.jpg": [
   "review",
   "review/elastic935.jpg"
@@ -621,7 +629,7 @@
  ],
  "footage-notes.txt": [
   "review",
-  "motion/footage-notes935.txt"
+  "motion/footage-notes936.txt"
  ],
  "fork-approach.jpg": [
   "review",
@@ -1178,6 +1186,10 @@
  "live-trackside935.mp4": [
   "review",
   "motion/live-trackside935.mp4"
+ ],
+ "live-trackside936.mp4": [
+  "review",
+  "motion/live-trackside936.mp4"
  ],
  "live-water.mp4": [
   "review",
@@ -1890,6 +1902,10 @@
  "side935.png": [
   "review",
   "review/side935.png"
+ ],
+ "side936.png": [
+  "review",
+  "review/side936.png"
  ],
  "slope934.jpg": [
   "review",

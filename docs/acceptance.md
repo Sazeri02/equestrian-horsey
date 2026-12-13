@@ -1,4 +1,8 @@
-# Acceptance review · 0.9.35
+# Acceptance review · 0.9.36
+
+[Ground in view](draw.md) checks ground visibility and motion across three disciplines. The 120 paired frames matched before compression. Frame times improved on landing but rose on the approach and turn. The [release record](release.md) reports current performance. All seven visual groups remain open.
+
+### 0.9.35
 
 [Following the neck](elastic.md) compares both arms in 100 recorded landings at two detail levels. The largest one-tick elbow angle change fell from 7.24° to 5.05° across the field runs. Peak glove travel rose slightly. The rein path still has a bounded length approximation. The [release record](release.md) reports current performance. All seven visual groups remain open.
 
