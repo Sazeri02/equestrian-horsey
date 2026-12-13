@@ -122,7 +122,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  }
  bake(mane)
  for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),i===0,low))
- const tail=plume(body,low)
+ const tail=plume(body,low,which)
  const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const rider=group(root),torso=group(rider),jacket=group(torso)
