@@ -1,3 +1,4 @@
+import {Recordings} from './recordings'
 import {Course} from '../content/courses'
 import {RideEvent} from './sim'
 import {breathing} from './coat'
@@ -9,6 +10,7 @@ import {measure} from './score'
 export class ArenaAudio{
  a?:AudioContext;fx?:GainNode;music?:GainNode;amb?:GainNode;noise?:AudioBuffer;beat=-1;barBeat=-1;next=0;breath=0;lung=0;cue=-1
  impacts=new Impacts()
+ private location?:Recordings
  private active=new Set<AudioScheduledSourceNode>()
  private samples=new Map<string,AudioBuffer>()
  private channels={} as Record<Bus,GainNode>
@@ -23,7 +25,9 @@ export class ArenaAudio{
  }
  // Keep the wind bed alive. Stop scheduled one-shots, including notes that
  // have not yet started. Never re-use the audio epoch across a seek.
+ endRide(){this.location?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
+  this.location?.clear()
   this.impacts.clear()
   this.barBeat=this.beat=-1;this.clock.reset();this.lastMode=-1;this.lung=0
   for(const node of this.active)try{node.stop()}catch{}
@@ -41,6 +45,7 @@ export class ArenaAudio{
     this.fx.connect(out);this.music.connect(out);for(const key of ['ground','horse','space','bell','cue'] as const){
      const bus=this.channels[key]=a.createGain();bus.connect(this.fx)
     }
+    this.location=new Recordings(a,this.music,this.channels.space)
     this.amb.connect(this.channels.space)
     const send=this.send=a.createGain();send.gain.value=0
     this.channels.horse.connect(send);this.channels.ground.connect(send)
@@ -114,6 +119,10 @@ export class ArenaAudio{
   if(e.type===2||e.type===9){this.note(1220,.095,.65,0,false,0,false,'bell');this.note(1830,.033,.75,0,false,0,false,'bell')}
   if(e.type===7)this.note(430,.165,.48,0,true,0,false,'horse')
   // An arrival event is not an extra hoof. Only the actual feet sound.
+  if(e.type===9){
+   const clap=this.location?.finish(c.mode===2?.62:s[27]===0?1:.66)
+   if(clap){this.track(clap);return}
+  }
   if((e.type===12||e.type===9)&&c.mode!==2){
    for(let i=0;i<(e.type===9?80:14);i++)this.note(1900+Math.random()*1600,.028,.118,.3+Math.random()*(e.type===9?1.9:.54),true,Math.random()*2-1,false,'space')
   }
@@ -131,8 +140,9 @@ export class ArenaAudio{
   let a=this.a;if(!a)return
   const now=a.currentTime
   let background=home?.021:course?.mode===1?.016:course?.night?.052:.041
+  let proximity=0
   if(s&&course?.mode===2){
-   let proximity=0,pan=0
+   let pan=0
    for(const gate of course.g){
     const du=gate.p[0]-s[1],dv=gate.p[1]-s[2]
     const range=gate.num===11||gate.num===26||gate.k===0?62:25
@@ -148,6 +158,7 @@ export class ArenaAudio{
     this.note(1450+Math.random()*680,.029*proximity,.78,0,true,pan,false,'space')
    }
   }
+  if(!home&&course&&s)this.location?.ride(s,course.mode,!!course.night,proximity)
   this.amb!.gain.setTargetAtTime(background,now,.28)
   const air=breathing(s?s[0]/120:performance.now()/1000,s?.[7]||0,s?.[4]||0)
   if(now>this.breath&&air<.35&&this.lung>=.35){
@@ -167,7 +178,7 @@ export class ArenaAudio{
    return
   }
   this.barBeat=-1
-  if(!home)return
+  if(!home||this.location?.menu())return
   const beat=Math.floor(now/.83333)
   if(beat===this.beat)return
   this.beat=beat

@@ -1,18 +1,27 @@
 # The Last Stride
 
-An independent single-player equestrian game set at Markopoulo in August 2004. All riders and horses are fictional. The game uses original models, art, courses and synthesized sound. It has no official affiliation. This is a development build.
+An independent single-player equestrian game set at Markopoulo in August 2004. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
 ## Play
+
+**From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
+
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
     python3 -m http.server 8008 --bind 127.0.0.1
 
-The static files can also be served in a subfolder. Keep the assets directory beside index.html. Use HTTP or HTTPS so the browser can load modules, the horse and WebAssembly. No account or gameplay server is needed. On localhost or HTTPS, Settings → Saves & guide → Install or check offline copy caches the distribution at that address. Use the same address and browser for your progress. Export a save before clearing site data or changing hosts.
+The static files can also be served in a subfolder. Keep assets/ and sound/ beside index.html. Use HTTP or HTTPS so the browser can load modules, the horse and WebAssembly. No account or gameplay server is needed. On localhost or HTTPS, Settings → Saves & guide → Install or check offline copy caches the distribution at that address. Use the same address and browser for your progress. Export a save before clearing site data or changing hosts.
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.18
+## New in 0.9.19
+
+Press C three times before starting the approach for a side view. The horse now lowers the muzzle as the forelegs fold, then opens the neck ahead of the landing. The [movement comparison](docs/poll.md) tracks the first jump across two versions. The [viewing ledger](docs/reference-ledger.md) records the sequences watched in both uploaded videos. The videos themselves remain outside the repository.
+
+The new programme opens with a flute, piano and strings. Ride into the stadium and listen for the stands, then go to the field for summer insects and rustling leaves. The [sound notes](docs/sound.md) document the four chosen Suno edits, the Web Audio mix and the original contact sounds. To hear the individual parts in the review archive open **review/compare.html#sound919**. The jump comparison is under **#poll** and the uninterrupted ride under **#ride919**.
+
+## Changes in 0.9.18
 
 The daytime stands have uneven patches of empty blue seats, different poses in the front rows and darker colours under the roof. The night session has a larger crowd. Watch the steps and rows move behind the rider. Choose **Ride → Guided → Start riding**, use **C** three times for Trackside and tap **W** three times to canter.
 

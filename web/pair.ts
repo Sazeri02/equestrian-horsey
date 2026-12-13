@@ -235,8 +235,17 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // as the second forefoot takes support.
   const stretch=air?ease(clip((arc-.21)/.275))*ease(clip((.92-arc)/.267)):0
   const catchLoad=air?ease(clip((arc-.897)/.103)):ease(clip(1-landing/.321))
-  const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))))
-  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+nod*.31))
+  // As the forehand rises, let the neck reach forward relative to
+  // the trunk. The poll flexes separately, staying closed a little
+  // longer as the crest rounds, then yielding to the landing reach.
+  const shoulderSweep=air?ease(clip(arc/.235))*ease(clip((.583-arc)/.365)):0
+  const rounding=air?ease(clip(arc/.344))*ease(clip((.83-arc)/.376)):0
+  const follow=air?ease(clip(arc/.221))*ease(clip((.793-arc)/.563)):0
+  const strength=xc?.82:1+.055*clip((s[43]-.79)/.21)
+  const extend=strength*(.338*shoulderSweep+.102*rounding)
+  const flexion=strength*(.346*follow+.052*rounding)
+  const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
+  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+nod*.31-flexion))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
   move(body,spine);move(neck,neckM);move(head,headM)

@@ -6,6 +6,11 @@ for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@f
 let files=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(5)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
 let manifest=files.map(id=>{
  const buf=readFileSync('dist/'+id)
+ if(id.startsWith('sound/')){
+  const duration=({'tribune.mp3':6.15,'hillside.mp3':10.77,'finish.mp3':3.88,'before-the-bell.mp3':58.72})[id.slice(6)]
+  if(!duration)throw Error('Missing credit '+id)
+  return {id,author:'The Last Stride with Suno',source:'audio-source/'+id.slice(6)+' via tools/sound.py',rights:'Suno generated output, see docs/sound.md',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Stereo edit, gain and encode at 32 kHz',clips:[{duration}],estimatedResident:Math.ceil(duration*32000)*8}
+ }
  const author=id.includes('barlow')||id.includes('Barlow')?'Barlow Project Authors':id.includes('manrope')||id.includes('Manrope')?'Manrope Project Authors':id.includes('Three')?'Three.js authors':'The Last Stride'
  const glb=id.endsWith('.glb'),lite=glb&&id.includes('lite')
  return {id,author,source:glb?'tools/sculpt.py'+(lite?' --lite':''):id.endsWith('wasm')?'sim/'+id.slice(0,-5)+'.cpp':id.includes('woff')?'npm / Fontsource':'Vite / web and content',rights:author.includes('Project')?'OFL 1.1':author.includes('Three')?'MIT':'Original work with bundled dependencies credited in licenses',status:glb?'development sculpt':'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:glb?'Implicit field, smoothed retopology, four joint envelopes per vertex, forehand conditioning in tools/forehand.py, directional field and masks in tools/groom.py':'See build recipe',orientation:glb?'Y up, +X forward, +Z right':null,scale:glb?'metres':null,lods:glb?[lite?18000:80000]:[],clips:glb?['procedural pose evaluation in web/pair.ts']:[],texture:glb?lite?'linear vertex colour, hair direction and skin masks':'linear vertex colour, packed hair direction, occlusion and skin masks with procedural detail':'runtime',estimatedResident:glb?buf.length*2:buf.length}

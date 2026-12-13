@@ -119,21 +119,21 @@
     "estimatedResident": 22444
   },
   {
-    "id": "assets/index-C5WLEV27.js",
+    "id": "assets/index-AnjD78j_.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1005708,
-    "gzip": 306903,
-    "sha256": "d4c7577f6bc0e5fab20298953d2705be39c66fd7481e44cd26b3411ab18869d6",
+    "bytes": 1008419,
+    "gzip": 307841,
+    "sha256": "2e1598a5d0171d7c6876aab0792ba728f82dda435c297aba332129a0a45a67c5",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 1005708
+    "estimatedResident": 1008419
   },
   {
     "id": "assets/index-w8peQSpT.css",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-Drjzkze3.js",
+    "id": "assets/three.webgpu-D_INJdFb.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
-    "gzip": 164429,
-    "sha256": "ff879c1dbed444d2292acb713d5e57adc129f32353e55cf9edcc257bdf47091b",
+    "gzip": 164428,
+    "sha256": "acc40960b5b5bc1117b3e8be3278491be4d6e21246b6c631a281a41f977c7b1d",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -261,8 +261,8 @@
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 763,
-    "gzip": 513,
-    "sha256": "fa9c47872385f0aa0bdf5bccd19d15490ef736e687bfe36ec3f1f86e9aa1143f",
+    "gzip": 512,
+    "sha256": "6cd36ca99dc54a58915996efc374a1ecc567637d6fda7343649c3a1fcf89a9d1",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -338,6 +338,74 @@
     "clips": [],
     "texture": "runtime",
     "estimatedResident": 232614
+  },
+  {
+    "id": "sound/before-the-bell.mp3",
+    "author": "The Last Stride with Suno",
+    "source": "audio-source/before-the-bell.mp3 via tools/sound.py",
+    "rights": "Suno generated output, see docs/sound.md",
+    "status": "runtime",
+    "bytes": 941228,
+    "gzip": 938397,
+    "sha256": "c048a947e5147c83cab4cd2d014639459d4b7351e96a838b26ec83ea5b3a5755",
+    "modification": "Stereo edit, gain and encode at 32 kHz",
+    "clips": [
+      {
+        "duration": 58.72
+      }
+    ],
+    "estimatedResident": 15032320
+  },
+  {
+    "id": "sound/finish.mp3",
+    "author": "The Last Stride with Suno",
+    "source": "audio-source/finish.mp3 via tools/sound.py",
+    "rights": "Suno generated output, see docs/sound.md",
+    "status": "runtime",
+    "bytes": 55484,
+    "gzip": 54242,
+    "sha256": "7a1356c9f8bd81f6fe3eb2906a5598ca66dd74e0fa584b7114607ce72c0c9a07",
+    "modification": "Stereo edit, gain and encode at 32 kHz",
+    "clips": [
+      {
+        "duration": 3.88
+      }
+    ],
+    "estimatedResident": 993280
+  },
+  {
+    "id": "sound/hillside.mp3",
+    "author": "The Last Stride with Suno",
+    "source": "audio-source/hillside.mp3 via tools/sound.py",
+    "rights": "Suno generated output, see docs/sound.md",
+    "status": "runtime",
+    "bytes": 130508,
+    "gzip": 128840,
+    "sha256": "971c632c7690acc62ba477739faa044b7d195f7e5bc776467bc533cab266c4eb",
+    "modification": "Stereo edit, gain and encode at 32 kHz",
+    "clips": [
+      {
+        "duration": 10.77
+      }
+    ],
+    "estimatedResident": 2757120
+  },
+  {
+    "id": "sound/tribune.mp3",
+    "author": "The Last Stride with Suno",
+    "source": "audio-source/tribune.mp3 via tools/sound.py",
+    "rights": "Suno generated output, see docs/sound.md",
+    "status": "runtime",
+    "bytes": 62324,
+    "gzip": 60896,
+    "sha256": "6b7aec9dd3718317ca5ca603288890a72ab64a41886074abcb309d1c2ffe921b",
+    "modification": "Stereo edit, gain and encode at 32 kHz",
+    "clips": [
+      {
+        "duration": 6.15
+      }
+    ],
+    "estimatedResident": 1574400
   },
   {
     "id": "thalia-lite.glb",

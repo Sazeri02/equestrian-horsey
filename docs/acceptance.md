@@ -1,4 +1,4 @@
-# Acceptance review · 0.9.18
+# Acceptance review · 0.9.19
 
 Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises.
 
@@ -14,6 +14,10 @@ Open the source archive for the fixtures, the web archive for local play, and th
 | H · Image quality | shoulder.mjs, step-views.mjs, athlete.mjs, athlete-film.mjs, gallery.mjs, banks.mjs, bank-film.mjs, shoes.mjs, turnmovie.mjs, portrait.mjs, lab.mjs, line.mjs, lesson.mjs, motion.mjs, hub.mjs and live.mjs produce arena, macro, motion, interface, clear and faulted evidence. | Preserve the original frames for comparison. Review crowd detail, light transport, rider anatomy, facial expression, ground shadows and joint form through motion at hardware frame rates. |
 
 ## Evidence guide
+
+- B, C and H include the [neck and poll comparison](poll.md). See reports/carriage-compare919.log, the two takeoff and carriage files in review/, motion/poll919.mp4 and review/compare.html#poll. The angles are rig measurements.
+- G includes [the programme and location recordings](sound.md). See reports/programme919.log and reports/mix-live919.log. The three continuous captures with actual in-game audio are motion/live919.mp4, motion/live-trackside919.mp4 and motion/live-stadium919.mp4. The material does not verify a physical listening setup.
+
 
 - The [grandstand comparison](stands.md) adds scale checks for the seating grid and checks G and H in six venue and detail combinations. See reports/places918.log for 384 synthetic bay layouts, reports/standtier918.log for attendance on approach and retreat, reports/rail-crowd918.log for the response to a falling pole and reports/match918.log and reports/matchcompact918.log for matched rides. tests/stands-page.mjs covers frame steps, three modes, native images, two camera bookmarks, five live chapters and two viewport sizes.
 - Use review/compare.html#stands to inspect the turn, side view, scoreboard, rail reaction and night session. The uninterrupted rides with the HUD and sound are motion/live918.mp4, motion/live-trackside918.mp4 and motion/live-stadium918.mp4. See [release](release.md) for measured results, commands and the checks repeated on this build. Entries below retain studies from the named previous builds.
