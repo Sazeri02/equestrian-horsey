@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.54
+# Acceptance review · 0.9.55
+
+[Under the visor](visor.md) adds a rider close-up to Replays. Follow Elena through the first vertical and switch to Trackside at the same instant. The eyes follow the turn and the eyelids close over the iris. Cinematic on software WebGL now simplifies the venue while retaining the 100-joint horse. All seven visual groups remain open. See the [release notes](release.md).
 
 [The Cinematic horse](rig.md) adds 79 corrective joints to the 21 primary joints and refines the body to 350,000 triangles with 175,002 shared vertices. Choose Settings → Picture & sound → Graphics → Cinematic for close inspection. Performance is faster on software renderers. All seven visual groups remain open. See the [release notes](release.md).
 

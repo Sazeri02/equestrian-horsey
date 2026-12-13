@@ -1,5 +1,5 @@
 {
-  "version": "4fb579f3b9a09e0c",
+  "version": "b445898cafe38870",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -264,7 +264,11 @@
         "tests/transition-check.py",
         "tests/touch.mjs",
         "tests/touch-check.py",
-        "tests/athlete.mjs"
+        "tests/athlete.mjs",
+        "tests/visor.ts",
+        "tests/face-views.mjs",
+        "tests/visor-game.mjs",
+        "tests/visor-film.mjs"
       ],
       "delivery": [
         "application"
@@ -399,9 +403,13 @@
         "screens/touch952/now-deep1.jpg",
         "reports/athlete953.log",
         "screens/hoof953/new-face.jpg",
-        "screens/hoof953/new-halt.jpg"
+        "screens/hoof953/new-halt.jpg",
+        "face955/current-front.jpg",
+        "face955/current-fold.jpg",
+        "face955/lift.jpg",
+        "face955/visor.mp4"
       ],
-      "finding": "0.9.53 reshapes the cheeks and chin, sculpts the lip line into the face and shades the eyes. The ears, expression and helmet straps remain simplified. Check arm motion for each mount."
+      "finding": "0.9.55 adds sculpted eyes, ear folds and flat helmet straps. The expression remains limited and the eye highlight is painted. Review the neck, collar and cheek contact at full flexion."
     },
     {
       "id": "tack",
