@@ -1,0 +1,45 @@
+import * as T from 'three'
+import assert from 'node:assert/strict'
+import {followSun,contactShade} from '../web/sun'
+import {terrain} from '../content/courses'
+const p=new T.Vector3(-30,.8,25)
+for(const size of [512,1536])for(const span of [14,11])for(const rise of [21,31]){
+ const sun=new T.DirectionalLight()
+ const track=followSun(sun,rise)
+ const {shadow}=sun
+ shadow.mapSize.setScalar(size)
+ Object.assign(shadow.camera,{left:-span,right:span,top:span,bottom:-span})
+ shadow.camera.updateProjectionMatrix()
+ let error=0,drift=0,before:T.Vector3|undefined
+ const check=(i:number)=>{
+  const t=i/120
+  const x=-30+3.1*Math.sin(t),z=25+5.9*Math.cos(t*.83),y=terrain(x,-z)
+  track(x,y,z)
+  const offset=sun.position.clone().sub(sun.target.position)
+  assert.ok(offset.distanceTo(new T.Vector3(19,rise,-16))<1e-10,'The sun changed direction')
+  const d=sun.target.position.distanceTo(new T.Vector3(x,y,z))
+  assert.ok(d<=Math.SQRT2*span/size+1e-9,'Moved more than half a texel on either axis')
+  drift=Math.max(drift,d)
+  sun.updateMatrixWorld();sun.target.updateMatrixWorld();shadow.updateMatrices(sun)
+  const sample=p.clone().applyMatrix4(shadow.matrix).multiplyScalar(size)
+  if(before){
+   for(const axis of ['x','y'] as const){
+    const change=sample[axis]-before[axis]
+    error=Math.max(error,Math.abs(change-Math.round(change)))
+   }
+  }
+  before=sample
+  return sample
+ }
+ const initial=check(0)
+ for(let i=1;i<1200;i++)check(i)
+ assert.deepEqual(check(0),initial,'Seek changed shadow phase')
+ assert.ok(error<1e-8,'Rail drifted across the shadow grid')
+ console.log({size,span,rise,error,drift})
+}
+assert.equal(contactShade(-.01),.9)
+assert.equal(contactShade(0),.9)
+for(let mm=1;mm<=165;mm++)assert.ok(contactShade(mm/1000)<contactShade((mm-1)/1000))
+assert.equal(contactShade(.165),0)
+assert.equal(contactShade(1.4),0)
+console.log('Stable projection, reset and shoe shade passed')

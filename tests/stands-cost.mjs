@@ -4,6 +4,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {mkdirSync,writeFileSync} from 'node:fs'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const shadows=process.argv.includes('--sun')
 const scenes=[['Approach',525,0],['Turn',1745,0],['Landing',678,3]]
 const pages=[],errors=[],result={browser:b.version(),info:[],runs:[],summary:[]}
 try{
@@ -58,11 +59,17 @@ try{
  for(const name of [...scenes.map(s=>s[0]),'All']){
   const collect=index=>result.runs.filter(run=>run.index===index&&(name==='All'||run.scene===name)).flatMap(run=>run.rows)
   const counts=list=>list.map(({tick,calls})=>({tick,calls}))
-  assert.deepEqual(counts(collect(0)),counts(collect(1)))
+  if(!shadows)assert.deepEqual(counts(collect(0)),counts(collect(1)))
+  else assert.deepEqual(collect(0).map(r=>r.tick),collect(1).map(r=>r.tick))
   for(const [i,sample] of collect(1).entries()){
+   if(shadows){
+    const prior=collect(0)[i]
+    assert.ok(prior.calls>=sample.calls&&prior.calls-sample.calls<=5)
+    assert.equal(prior.triangles-sample.triangles,2*(prior.calls-sample.calls),'Only invisible contact planes may be skipped')
+   }
    assert.ok(sample.triangles<=collect(0)[i].triangles,'Unexpected extra geometry on '+name)
   }
-  if(name==='Approach')assert.ok(collect(1).every((r,i)=>r.triangles<collect(0)[i].triangles),'No savings on approach')
+  if(!shadows&&name==='Approach')assert.ok(collect(1).every((r,i)=>r.triangles<collect(0)[i].triangles),'No savings on approach')
   for(const index of [0,1]){
    const times=collect(index).map(r=>r.elapsed).sort((a,b)=>a-b)
    const values=[.5,.95,.99,1].map(q=>+times[Math.ceil(q*times.length)-1].toFixed(1))
@@ -73,5 +80,5 @@ try{
  }
  console.table(result.summary)
  mkdirSync('../review',{recursive:true})
- writeFileSync('../review/stands932.json',JSON.stringify(result,null,2))
+ writeFileSync(shadows?'../review/sun933.json':'../review/stands932.json',JSON.stringify(result,null,2))
 }finally{await b.close()}

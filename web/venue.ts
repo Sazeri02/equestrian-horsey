@@ -1,3 +1,4 @@
+import {followSun,contactShade,grassShadow} from './sun'
 import {reservation} from './seating'
 import {perimeter} from './perimeter'
 import {sections,seat} from './batches'
@@ -108,6 +109,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  let tex=soil(dress,xc);if(performanceMode)tex.anisotropy=1;tex.repeat.set(w/3.83,l/3.41)
  const ground=mesh(sc,geo,performanceMode?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.003,roughness:.94,vertexColors:true}))
+ if(ground.material instanceof T.MeshLambertMaterial)grassShadow(ground.material)
  ground.name='Competition surface';ground.castShadow=false
  }
  if(!xc){
@@ -578,6 +580,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.74:.7);rim.position.set(-9,5,-4);sc.add(rim)
  sc.fog=new T.FogExp2(c.night?0x1b2538:0xdde4e5,c.night?.0064:.00221)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
+ const sun=followSun(main,c.mode===1?21:31)
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
  const shoe=canvasTexture(64,64,ctx=>{let gradient=ctx.createRadialGradient(32,32,1,32,32,32);gradient.addColorStop(0,'#18100adc');gradient.addColorStop(.47,'#2e190d88');gradient.addColorStop(1,'#44291500');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)})
  const waves=c.mode===2?wakes(sc):undefined
@@ -588,7 +591,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const print=new T.MeshBasicMaterial({transparent:true,map:shoe,depthWrite:false,opacity:.42})
  let tracks=new T.InstancedMesh(new T.PlaneGeometry(.172,.216).rotateX(-pi/2),print,800);tracks.count=0;tracks.frustumCulled=false;sc.add(tracks)
  let trackn=0
- const marks=[0,1,2,3,4].map(i=>{let o=plane(sc,new T.MeshBasicMaterial({map:shoe,transparent:true,depthWrite:false}),i===4?2.3:.389,i===4?3.3:.436,0,0,0);o.rotation.x=-pi/2;return o})
+ const marks=[0,1,2,3,4].map(i=>{let o=plane(sc,new T.MeshBasicMaterial({map:shoe,transparent:true,depthWrite:false}),i===4?2.3:.321,i===4?3.3:.364,0,0,0);o.name=i===4?'Body shade':'Shoe shade '+i;o.rotation.order='YXZ';o.rotation.x=-pi/2;return o})
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
  const turfLayer=guide?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v)):undefined
  const footing=court||turfLayer
@@ -636,14 +639,16 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
    }
   }
   sky.position.set(x,0,z);const dx=sin(s[3]),dz=cos(s[3])
-  let X=Math.round((x+dx*5)*16)/16,Z=Math.round((z-dz*5)*16)/16
-  main.position.set(X+19,s[33]+(c.mode===1?21:31),Z-16);main.target.position.set(X,s[33],Z)
+  sun(x+dx*5,s[33],z-dz*5)
   obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s)})
   marks.forEach((o,i)=>{
    let a=i===4?0:s[48+i*4],b=i===4?0:s[50+i*4],u=x+dx*a+dz*b,v=z-dz*a+dx*b
-   o.position.set(u,field(c,u,v)+(c.mode===2?.062:.011),v)
-   o.rotation.order='YXZ';o.rotation.y=-s[3]
-   ;(o.material as T.MeshBasicMaterial).opacity=i===4?.33*(1-clip(s[17])):.82*(1-clip(s[49+i*4]*3.2))
+   const height=field(c,u,v)
+   o.position.set(u,height+(c.mode===2?.062:.006),v)
+   o.rotation.y=-s[3]
+   const opacity=i===4?.27*(1-clip(s[17]/.65))**2:contactShade(s[33]+s[49+i*4]-height)
+   ;(o.material as T.MeshBasicMaterial).opacity=opacity
+   o.visible=opacity>0
   })
  }}
 }
