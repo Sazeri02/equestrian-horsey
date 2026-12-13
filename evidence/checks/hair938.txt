@@ -1,0 +1,10 @@
+school full 277 min mm 103.85 at 808 below 80 mm 0 peak m 0.559 max tip step m 0.0885
+contact full 136 min mm 107.94 at 1340 below 80 mm 0 peak m 0.527 max tip step m 0.0857
+c full 211 min mm 105.30 at 2918 below 80 mm 0 peak m 0.589 max tip step m 0.0883
+xc full 241 min mm 97.97 at 21408 below 80 mm 0 peak m 0.569 max tip step m 0.0980
+test full 141 min mm 102.01 at 4220 below 80 mm 0 peak m -1.249 max tip step m 0.0082
+school compact 277 min mm 108.77 at 691 below 80 mm 0 peak m 0.558 max tip step m 0.0885
+contact compact 136 min mm 100.97 at 1311 below 80 mm 0 peak m 0.526 max tip step m 0.0859
+c compact 211 min mm 108.67 at 2857 below 80 mm 0 peak m 0.588 max tip step m 0.0885
+xc compact 241 min mm 103.67 at 21424 below 80 mm 0 peak m 0.568 max tip step m 0.0981
+test compact 141 min mm 112.45 at 4205 below 80 mm 0 peak m -1.253 max tip step m 0.0082

@@ -1,5 +1,13 @@
 # Game evidence
 
+## The tail in flight
+
+[The motion study](../docs/wake.md) includes the commands for the paired browser capture and the independent landing checks. Compare [0.9.37](checks/wake-prior.json) and [0.9.38](checks/wake-now.json) by simulation tick. See [the landings](checks/landings-938.json), [replay and volume checks](checks/hair938.txt) and [browser results](checks/release938.txt). The workspace review holds the recordings and the new ZIPs. The historical restore command below remains at 0.9.36.
+
+The first [ground report](checks/ground938.json) uses saved revision 8 traces, including the cross-country minima in the study notes. Repeating those inputs on [revision 15](checks/ground-current938.json) gave cross-country minima of 44.34 mm and 68.19 mm. The closest approach overall was 22.69 mm in round C for both revisions. Repeat with `node evidence/checks/wake-ground.mjs` and then append `--current`. Both passes check 793,100 positions. The new gallery uses revision 8 traces on the current renderer. The two-camera film and live round use revision 15.
+
+With Vite on port 5330, run `BASE=http://localhost:5330/ node tests/survey.mjs` and `BASE=http://localhost:5330/ node tests/gallery.mjs` for the geometry report and the eighteen captures. Run `node tests/update.mjs` against a fresh build for interrupted installation and session handover. In the workspace review the gallery is under screens/gallery938. The smaller tail-study-938.zip includes the paired comparison, live ride and tables. Extract it and serve the tail-study folder with `python3 -m http.server 8008 --bind 127.0.0.1`.
+
 ## Light on the rail
 
 [The sun shadow study](../docs/light.md) compares 120 paired frames, records 32 fixed camera samples and measures six riding views on software WebGL. The current game is in [dist](../dist). The 0.9.37 movies and ZIPs are in the workspace review. The repository contains [readable test results](checks/) and [the checksums of those downloads](checks/workspace-downloads937.txt). The older archive below remains at 0.9.36.

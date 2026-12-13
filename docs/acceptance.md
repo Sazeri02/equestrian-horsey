@@ -1,4 +1,8 @@
-# Acceptance review · 0.9.37
+# Acceptance review · 0.9.38
+
+[The tail in flight](wake.md) checks the new motion at 100 landings and compares the side and rear views of the first vertical. Backward replay restored the tail vertices exactly in five windows at both detail levels. Fine strands still flicker against bright sky on software WebGL. The [release record](release.md) reports current performance. All seven visual groups remain open.
+
+### 0.9.37
 
 [Light on the rail](light.md) compares the sun shadow over 120 frames. The movement hashes and hoof contact ticks match. Of 31,334,400 image pixels, 801 changed. Median draw times fell on the approach and landing. Tail times remain variable. The [release record](release.md) reports current performance. All seven visual groups remain open.
 

@@ -8,7 +8,8 @@ try{
  const p=await browser.newPage()
  await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
- const results=await p.evaluate(async()=>{
+ const revision=process.argv.includes("--current")?15:8
+ const results=await p.evaluate(async revision=>{
   const {pair}=await import('/web/pair.ts'),{Run}=await import('/web/run.ts')
   const {GLTFLoader}=await import('/tests/hem-model.ts')
   const {schooling,xc,ring,dressage,terrain}=await import('/content/courses.ts')
@@ -17,9 +18,9 @@ try{
   for(const low of [false,true]){
    const model=await new GLTFLoader().loadAsync(low?'/thalia-lite.glb':'/thalia.glb')
    for(const [id,c,start,end] of [['school',schooling,0,840],['contact',schooling,1215,1350],['c',ring[2],2730,2940],['xc',xc,20500,22300],['test',dressage('test','Schooling test'),0,4220]]){
-    const data=await (await fetch('/tests/traces/'+id+'.json')).json();data.c=c
+    const data=await (await fetch('/tests/traces/'+id+'.json')).json();data.c=c;data.version=revision
     const run=new Run(wasm,c,0,data.help,0,0,data),actor=pair(model.scene,0,c.mode,low,c),s=run.s
-    const row={id,low,min:Infinity,count:0}
+    const row={id,revision,low,min:Infinity,count:0}
     run.seek(start)
     for(let t=start;t<=end;t++){
      if(s[0]!==t)throw Error('Short trace '+id)
@@ -39,7 +40,7 @@ try{
    }
   }
   return rows
- })
+ },revision)
  console.log(JSON.stringify(results,null,2))
  for(const row of results)assert.ok(row.min>=0,'Below ground '+row.id+' tick '+row.t+' lock '+row.lock)
 }finally{await browser.close()}
