@@ -1,3 +1,4 @@
+import {throat} from './throat'
 import {crest} from './mane'
 import {fitted} from './skin'
 import {drivers} from './muscle'
@@ -86,7 +87,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const body=group(root),head=group(root),saddle=group(body),details=group(head)
  const dress=mode===1,xc=mode===2
  const silk=material([0x12284d,0x822733,0x164744][which],.86)
- const skin=material([0xc8875d,0x905034,0xd39877][which],.63)
  const cloth=material(0x102141,.77)
  const tack=group(saddle)
  // Saddle blanket draped across the back
@@ -134,8 +134,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   }
  }
  for(let i=0;i<4;i++)oval(jacket,brass,[.111,.114,.129,.14][i],.115+.068*i,0,.008,.008,.008)
- rod(jacket,skin,V(0,.439,0),V(.023,.57,0),.068,.061)
- rod(jacket,ivory,V(.009,.455,0),V(.016,.512,0),.089,.079)
+ const connect=throat(rider,which,low)
+ // The stock has a turned upper edge and a shaded lining.
+ loft(jacket,ivory,[[.455,.089,.087,.009],[.474,.085,.084,.012],[.507,.076,.073,.016],[.512,.075,.072,.016],[.514,.073,.07,.016],[.512,.071,.068,.016]],32)
+ loft(jacket,0xb9af9d,[[.512,.071,.068,.016],[.493,.071,.07,.015],[.479,.057,.055,.014]],32)
  loft(jacket,ivory,[[.315,.013,.014,.138],[.384,.015,.045,.13],[.443,.015,.051,.098],[.5,.016,.041,.071]])
  oval(jacket,brass,.14,.385,0,.006,.005,.024)
  for(let side of sx)curve(jacket,cloth,[[.145,.295,0],[.129,.395,.084*side],[.068,.463,.093*side]],.018)
@@ -452,7 +454,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
   const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm,liftArm,catchUp,shrug))
   back.dress(sockets[0],sockets[1])
-  expression(t,bend,k)
+  expression(t,bend,k,incoming,speed)
   face.position.copy(at(.029,.631,0))
   face.position.y-=.23*bob*(1-k)
   // Keep the rider looking past the ears. Retract the chin over the
@@ -462,6 +464,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   face.rotation.z=.081*fold-.006-.28*salute+.103*give
   face.rotation.y=-.396*bend
   face.rotation.x=shoulderRoll*.24
+  connect(face,torso,back.thoracic)
   const lateral=V(0,0,1).transformDirection(spine)
   const hipAxis=V(0,0,1).applyAxisAngle(V(1,0,0),roll)
   // Rotate the line between the femoral heads in the saddle frame.

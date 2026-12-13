@@ -1,0 +1,48 @@
+import * as T from 'three'
+import {V,mesh,clip} from './mesh'
+
+// The lower neck sits inside the stock. The nape follows the skull
+// behind the ear, with a shallow throat below the jaw. Use a constant
+// ring index so changing the rider's gaze never twists the surface.
+export function throat(rider:T.Group,which:number,low:boolean){
+ const sides=low?22:38,rings=low?10:17
+ const g=new T.BufferGeometry(),indices:number[]=[]
+ const positions=new T.BufferAttribute(new Float32Array((rings+1)*sides*3),3)
+ const colors=new T.BufferAttribute(new Float32Array(positions.array.length),3)
+ const lower: T.Vector3[]=[],upper: T.Vector3[]=[],angles:number[]=[]
+ const complexion=new T.Color([0xe4a889,0xae6c51,0xe0ab93][which])
+ for(let j=0;j<=rings;j++){
+  const v=j/rings
+  for(let i=0;i<sides;i++){
+   const a=i*2*Math.PI/sides,c=Math.cos(a),s=Math.sin(a)
+   const tendon=Math.exp(-(((Math.abs(s)-(.73+.25*v))/.12)**2))
+   const h=1-.048*Math.sin(v*Math.PI)+.036*tendon
+   lower.push(V(.013+.068*c*h,.47,.067*s*h))
+   upper.push(V(-.032+.055*c*h,-.025-.013*c,.054*s*h))
+   angles.push(c)
+   const k=j*sides+i,l=j*sides+(i+1)%sides
+   if(j)indices.push(k-sides,k,l,l,l-sides,k-sides)
+   const tone=(.84-.39*clip((v-.26)/.64)-.14*clip((.36-v)/.23))*(1-.1*tendon-.17*Math.max(0,c))
+   colors.setXYZ(k,complexion.r*tone,complexion.g*tone*.96,complexion.b*tone*.93)
+  }
+ }
+ g.setIndex(indices)
+ g.setAttribute('position',positions.setUsage(T.DynamicDrawUsage))
+ g.setAttribute('color',colors)
+ const neck=mesh(rider,g,new T.MeshStandardMaterial({vertexColors:true,roughness:.72}))
+ neck.frustumCulled=false;neck.name='Rider neck'
+ const a=V(),b=V(),lean=V(),axis=V(0,1,0)
+ return (face:T.Group,torso:T.Group,thoracic:T.Matrix4)=>{
+  lean.copy(axis).applyQuaternion(torso.quaternion).sub(axis)
+  for(let k=0;k<positions.count;k++){
+   const t=Math.floor(k/sides)/rings
+   a.copy(lower[k]).applyMatrix4(thoracic).applyQuaternion(torso.quaternion).add(torso.position)
+   b.copy(upper[k]).applyQuaternion(face.quaternion).add(face.position)
+   a.lerp(b,t).addScaledVector(lean,.039*t*(1-t))
+   a.x+=.004*angles[k]*Math.sin(Math.PI*t)
+   positions.setXYZ(k,a.x,a.y,a.z)
+  }
+  positions.needsUpdate=true
+  g.computeVertexNormals()
+ }
+}

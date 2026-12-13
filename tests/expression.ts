@@ -1,0 +1,55 @@
+import {Group,Mesh,MeshStandardMaterial,Vector3} from 'three'
+import assert from 'node:assert/strict'
+import {portrait} from '../web/portrait'
+import {withDetail} from '../web/mesh'
+
+// Test both facial resolutions. Reference each moving triangle to the
+// undeformed normal to catch inversion at the mouth or chin.
+for(const low of [false,true])for(const rider of [0,1,2]){
+ const face=new Group()
+ const express=withDetail(low,()=>portrait(face,rider,low,new MeshStandardMaterial(),false))
+ const skin=face.getObjectByName('Complexion') as Mesh,g=skin.geometry
+ const idx=g.index!.array,p=g.attributes.position
+ const eye=face.getObjectByName('Left eyelids') as Mesh
+ const a=new Vector3(),b=a.clone(),c=a.clone(),v=a.clone(),w=a.clone(),point=a.clone()
+ const positions=new Float32Array(p.count*3)
+ const record=()=>[...skin.morphTargetInfluences!,...face.getObjectByName('Brows')!.position.toArray(),
+  ...Object.values(eye.geometry.attributes).flatMap(t=>Array.from(t.array))]
+ let minCos=1,peak=0
+ const shapes=[]
+ for(const contact of [Infinity,-.02,.2,.35]){
+  express(7.5+Math.min(1,contact),.45,0,contact,6)
+  const data=record()
+  const delta=[0,0,0,0]
+  for(let i=0;i<p.count;i++){
+   skin.getVertexPosition(i,v).toArray(positions,i*3)
+   const x=p.getX(i),y=p.getY(i),z=Math.abs(p.getZ(i))
+   const mm=v.distanceTo(point.fromBufferAttribute(p,i))*1000
+   if(x<.023)assert.equal(mm,0)
+   peak=Math.max(peak,mm)
+   const region=y>.01?0:y>-.041?1:y>-.064?2:3
+   if(x>.06&&(region!==1||z>.029))delta[region]=Math.max(delta[region],mm)
+  }
+  for(let i=0;i<idx.length;i+=3){
+   const j=idx[i],k=idx[i+1],l=idx[i+2]
+   a.fromBufferAttribute(p,j);b.fromBufferAttribute(p,k);c.fromBufferAttribute(p,l)
+   v.crossVectors(b.sub(a),c.sub(a)).normalize()
+   a.fromArray(positions,3*j);b.fromArray(positions,3*k);c.fromArray(positions,3*l)
+   w.crossVectors(b.sub(a),c.sub(a)).normalize()
+   minCos=Math.min(minCos,v.dot(w))
+  }
+  shapes.push({contact:contact===Infinity?'cruise':contact,mix:skin.morphTargetInfluences!.slice(),peakMM:delta})
+  express(3,-1,1,0,8)
+  express(7.5+Math.min(1,contact),.45,0,contact,6)
+  assert.deepEqual(record(),data)
+ }
+ const close=(2*Math.PI-1.41-rider)/1.327
+ express(close)
+ assert.equal(Math.max(...eye.geometry.attributes.wetness.array),0)
+ express(0)
+ assert.equal(Math.max(...eye.geometry.attributes.wetness.array),1)
+ console.log(JSON.stringify({rider,low,faces:idx.length/3,minCos,peak,shapes}))
+ assert(shapes[1].peakMM[0]>1&&shapes[1].peakMM[1]>.85)
+ assert(shapes[2].peakMM[2]>1.8&&shapes[2].peakMM[3]>1.8)
+ assert(minCos>.5&&peak<4)
+}
