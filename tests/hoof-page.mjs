@@ -26,7 +26,7 @@ try{
     await r.locator('[data-take="'+build+'"]').click()
     await p.waitForFunction(([build,gait])=>{
      const a=document.querySelector('#hoofRide audio')
-     return !a.paused&&a.currentTime>1.5&&a.currentSrc.endsWith(build+'-'+gait+'.wav')
+     return a.readyState>=2&&!a.paused&&a.currentTime>1.5&&a.currentSrc.endsWith(build+'-'+gait+'.wav')
     },[build,gait])
     assert.equal(await player.evaluate(a=>a.duration),6)
    }
