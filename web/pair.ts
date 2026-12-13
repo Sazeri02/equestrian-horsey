@@ -207,7 +207,16 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    const release=air?ease(clip(arc/.056))*ease(clip((.16-arc)/.099)):0
    const load=release*ease(clip((speed-6)/3))
    const response=Math.min(.043,excess*excess/(excess+.018))
-   const yieldAngle=response+load*(.027-.85*response)
+   // On a descent the hoof can reach maximum extension for just one
+   // tick, then sweep back underneath the shoulder as it plants. Begin
+   // yielding ahead of first support and carry that load through it.
+   // Keep the reach correction for larger excursions on steep ground.
+   const time=air?(arc-1)*s[43]:landing
+   const support=ease(clip((time+.136)/.066))*ease(clip((.013-time)/.065))
+   const downhill=ease(clip((.012-grade)/.074))
+   const preload=support*(.009+.014*downhill)
+   const residual=Math.max(0,response-preload)
+   const yieldAngle=support?preload+residual*residual/(residual+.008*support):response+load*(.027-.85*response)
    pitch-=yieldAngle
    sink+=.69*yieldAngle
   }
@@ -341,6 +350,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // so a reverse seek needs no previously simulated rider velocities.
   const clearance=.024*clip(1-Math.abs(incoming)/.042)**2
   seat.y+=clearance
+  // The ballistic pitch stops at the end of flight. The hip sits half
+  // a metre above its pivot, so copying that stop checks the rider's
+  // head and hands abruptly. Round the corner over the two fore beats,
+  // allowing the thigh to slide while the irons stay with the saddle.
+  // 0.296 sin(2π arc) is the pitch of the simulation at the join.
+  const blendTime=.067
+  const cushion=clip(1-Math.abs(incoming)/blendTime)**2*blendTime*.25
+  const slide=.51*.296*2*pi/Math.max(.72,s[43])*cushion
+  seat.x+=slide
   // Keep a quiet upper body relative to the horizon as the saddle pitches
   // down through the hands. Interpolate toward the receiving angle before
   // first support and come back over the foot on the following canter beat.
@@ -355,12 +373,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   if(air||landing<.48){
    const effort=clip((s[43]-.79)/.206)
    const apex=-1.134-.052*effort+.08*grade
-   const receiver=-.447-.042*effort+.17*grade
+   const receiver=-.278-.042*effort+.17*grade
    if(air){
     // Keep the pelvis on its existing path. A long, flat gallop
     // needs slightly less extra inclination than a stadium vertical.
     const rise=ease(clip(arc/.493))
-    const open=ease(clip((arc-.538)/.462))
+    const open=ease(clip((arc-.536)/.445))
     // If the aid arrived at takeoff there was no prepared inclination
     // to inherit. Let the rider catch up as the horse rises.
     const entry=mix(riding-.134*(earlierSeat?1:prepared),-.375+.16*grade,ease(clip(arc/.207)))
@@ -368,9 +386,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     const early=mix(mix(entry,apex,rise),receiver,open)-(.119+.019*effort)*lift
     fold=early-(xc?.192:.231)*give
    }else{
-    const compress=ease(clip(landing/.202))
-    const recover=ease(clip((landing-.202)/.278))
-    fold=mix(receiver-.158*compress,fold,recover)
+    const compress=ease(clip(landing/.233))
+    const recover=ease(clip((landing-.233)/.247))
+    fold=mix(receiver-.327*compress,fold,recover)
    }
   }
   const gatherHands=ramp(salute,0,.35),handoff=ramp(salute,.35,.49)
@@ -414,7 +432,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    // Let the elbows open and slide the knuckles forward along
    // the crest as the chest approaches it. Solve the reins to the
    // actual grip after applying the existing arm length limit.
-   grip.x+=.123*give
+   grip.x+=.123*give+slide
    grip.y+=.028*k+.38*clearance-.071*give
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.

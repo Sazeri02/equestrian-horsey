@@ -80,5 +80,5 @@ try{
  }
  console.table(result.summary)
  mkdirSync('../review',{recursive:true})
- writeFileSync(shadows?'../review/sun933.json':'../review/stands932.json',JSON.stringify(result,null,2))
+ writeFileSync(process.env.REPORT||(shadows?'../review/sun933.json':'../review/stands932.json'),JSON.stringify(result,null,2))
 }finally{await b.close()}
