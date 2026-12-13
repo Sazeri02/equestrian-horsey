@@ -27,7 +27,7 @@ try{
  await tick(1029)
  assert.equal(await p.locator('#camname').innerText(),'Footwork')
  assert.equal(await p.locator('#speedplay').inputValue(),'0.25')
- await p.screenshot({path:'../orion927.jpg',quality:94})
+ await p.screenshot({path:'../orion928.jpg',quality:94})
  await click('next');await tick(1030)
  assert.match(await p.locator('#moment').innerText(),/Release/)
  await click('prev');await tick(1029)
@@ -42,7 +42,7 @@ try{
  }
  await p.setViewportSize({width:375,height:800})
  await tick(1029)
- await p.screenshot({path:'../orion-phone927.jpg',quality:92})
+ await p.screenshot({path:'../orion-phone928.jpg',quality:92})
  assert.ok(await p.locator('.ride-ui').evaluate(e=>e.scrollWidth<=innerWidth&&e.getBoundingClientRect().top>innerHeight*.45))
  await click('back')
  await p.waitForSelector('[data-act=orion]')

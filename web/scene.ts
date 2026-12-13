@@ -91,7 +91,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
   })
  }
- function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity){
+ function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false){
   actor.pose(s,time,salute,landing);land.update(s,cam)
   for(const write of streams)write()
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
@@ -121,12 +121,12 @@ export async function gameView(canvas:HTMLCanvasElement){
     camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
    }
    if(cam===6){
-    // Low replay lens on the right fore. Keep the hoof and the point
+    // Look from the side of the supporting foot. Keep the hoof and point
     // of the shoulder above the transport on both screen orientations.
     const half=Math.max(.93/(1-bottomInset),1.15/aspect)
     fov=2*Math.atan(half/3.31)*180/PI
-    pos=pt(.46,1.16+.79*h,3.31)
-    target=pt(.47,.71+.80*h)
+    pos=pt(hindLens?-.98:.46,1.16+.79*h,hindLens?-3.31:3.31)
+    target=pt(hindLens?-.62:.47,.71+.80*h)
     camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
    }
    if(cam===4){pos=pt(-.1,32);target=pt(0,0);fov=59}
@@ -152,8 +152,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    pos.y=Math.max(.4+y,pos.y+tilt)
   }
-  // Start the close replay view just outside the horse to clear foreground course ropes.
-  camera.near=cam===6?2.76:.04
+  // On a tall viewport retain enough foreground to show the ground down to the controls.
+  camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   backdrop.hidden=!home
   if(home){

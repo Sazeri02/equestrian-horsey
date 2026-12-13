@@ -210,7 +210,7 @@ function preferences(){
 function archive(){
  page('archive')
  const studies='<span class="tag">Recorded practice lines</span>'+choice('demo0','Clear schooling round','Eight efforts · Guided · 46.10 seconds')+choice('demo1','Fence 2 · Back rail','A hind hoof dislodges the back pole. Watch at quarter speed.')
- panel('Replays','Local archive',studies+choice('orion','Orion · Heel lift','Step through the last stride on the wide line to fence 5. Starts paused.')+choice('compare','The last stride','Pause and compare three approaches to the first vertical. Switch rides at the same instant.')+choice('salutestudy','Dressage · Halt at X','Watch the reins change hands, the salute and the return to contact at half speed.')+choice('recovery','Country · Re-approach','A refusal at fence 2, a turn back and the second attempt. A practice excerpt at double speed.')+'<span class="tag">Your rides</span>'+(disk.rides.length?disk.rides.map((r,i)=>choice('watch'+i,r.c.name,pairs[r.horse].horse+' · '+endings[r.result.status]+' · '+time(r.result.time)+' · '+assists[r.help])).join(''):'<p>Your completed rounds and retired attempts will appear here. Ride the schooling line to record your first replay.</p>'),btn('train','Training'))
+ panel('Replays','Local archive',studies+choice('push','Thalia · Push off','Compare the same jump at fence 5. Watch the left hind find the ground and lift.')+choice('orion','Orion · Heel lift','Step through the last stride on the wide line to fence 5. Starts paused.')+choice('compare','The last stride','Pause and compare three approaches to the first vertical. Switch rides at the same instant.')+choice('salutestudy','Dressage · Halt at X','Watch the reins change hands, the salute and the return to contact at half speed.')+choice('recovery','Country · Re-approach','A refusal at fence 2, a turn back and the second attempt. A practice excerpt at double speed.')+'<span class="tag">Your rides</span>'+(disk.rides.length?disk.rides.map((r,i)=>choice('watch'+i,r.c.name,pairs[r.horse].horse+' · '+endings[r.result.status]+' · '+time(r.result.time)+' · '+assists[r.help])).join(''):'<p>Your completed rounds and retired attempts will appear here. Ride the schooling line to record your first replay.</p>'),btn('train','Training'))
 }
 let walkPos=0,inspectionPose:Float32Array
 function walk(){
@@ -267,6 +267,15 @@ function updateHud(){
   let at:RideEvent|undefined
   for(let i=run.rec.events.length-1;i>=0;i--){const e=run.rec.events[i];if(e.tick<=s[0]&&[3,4,5,6,7,8,9,12,14,15,16].includes(e.type)){at=e;break}}
   el('moment').textContent=at&&s[0]-at.tick<165?eventLabel(at):gait[s[6]]+' · '+s[4].toFixed(1)+' m/s'
+  if(run.rec.id==='push'&&el('insight')){
+   const t=s[0],mask=s[15]&5
+   const support=mask===5?'Both hind feet':mask===1?'Left hind':mask===4?'Right hind':'Hind feet clear'
+   el('insight').textContent=mask?support+' grounded':support
+   if(t>=990&&t<1160){
+    const step=t<1018?'Approach':t===1018?'Jump aid':t<1050?'Final stride':t===1050?'Takeoff':t<1056?'Push off':t<1096?'Rising':t<1138?'Over fence 5':'Landing'
+    el('moment').textContent=t+' · '+step
+   }
+  }
   if(run.rec.id==='orion'){
    const t=s[0]
    const step=t<1014?'Approach':t<1023?'Right fore down':t<1029?'Heel rising':t===1029?'Toe support':t<1044?'Release':t<1073?'Gather':'Takeoff'
@@ -351,21 +360,26 @@ async function watchArchive(r:Ride){
 const lessons=['Balanced','Deep','Late']
 const insights=['Ask at 5.4 m. Takeoff at 2.345 m.','A late aid brings takeoff 15 cm closer.','The request follows the refusal. Four faults.']
 let lesson:Ride[]|undefined
-function lessonToolbar(){
+function lessonToolbar(names=lessons){
  if(!lesson)return
  const bar=document.createElement('div')
  bar.id='lesson'
- bar.innerHTML='<div role="group" aria-label="Compare the last stride">'+lessons.map((name,i)=>btn('attempt'+i,name,'tab')).join('')+'</div><span id="insight" aria-live="polite"></span>'
+ bar.innerHTML='<div role="group" aria-label="Compare the last stride">'+names.map((name,i)=>btn('attempt'+i,name,'tab')).join('')+'</div><span id="insight" aria-live="polite"></span>'
  ui.prepend(bar)
 }
 function selectAttempt(i:number,tick:number){
  if(!lesson||!lesson[i]||screen!=='replay')return
- run=new Run(wasm,schooling,0,1,0,0,lesson[i])
+ const clip=lesson[i]
+ run=new Run(wasm,clip.c,clip.horse,clip.help,clip.fatigue,clip.start,clip)
  actionStop()
  document.querySelectorAll('#lesson button').forEach((b,j)=>{
   b.classList.toggle('active',j===i)
   b.setAttribute('aria-pressed',String(i===j))
  })
+ if(clip.id==='push'){
+  seek(tick)
+  return
+ }
  el('insight').textContent=insights[i]
  const marks=el('bookmark') as HTMLSelectElement
  marks.innerHTML='<option value="-1">Moments</option><option value="593">Shorten stride</option><option value="698">Approach</option><option value="784">Decision</option><option value="820">After the decision</option><option value="871">Recovery</option>'
@@ -675,6 +689,22 @@ function action(a:string){
    if(cfg.reduced)actionStop()
   }).catch(()=>toast('This dressage recording could not be loaded.'))
  }
+ else if(a==='push'){
+  fetch('./thalia.json').then(q=>q.json()).then(d=>{
+   if(screen!=='archive')return
+   const c=linked.find(row=>row.id==='sector4')!
+   if(d.hash!==hash(c)||d.version!==13||d.ticks!==4365)throw Error('Incompatible approach')
+   const clips=[13,12].map(version=>({...d,version,id:'push',c,horse:0,help:2,wide:true,start:0,fatigue:0,time:0,follow:false,marks:[]}))
+   replay(clips[0],1050,clips)
+   lessonToolbar(['Current','Earlier'])
+   cam=6;el('camname').textContent=cameras[cam]
+   seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
+   const marks=el('bookmark') as HTMLSelectElement
+   marks.options[0].after(...[[990,'Approach'],[1018,'Jump aid'],[1049,'Hind contact'],[1050,'Takeoff'],[1056,'Release'],[1096,'Fence 5'],[1138,'Landing']].map(([tick,name])=>new Option(String(name),String(tick))))
+   selectAttempt(0,1050)
+   announce('Thalia. Compare hind support at takeoff with the earlier ride. Use Moments to step through the jump.')
+  }).catch(()=>toast('The practice line could not be loaded.'))
+ }
  else if(a==='orion'){
   fetch('./orion.json').then(q=>q.json()).then(d=>{
    if(screen!=='archive')return
@@ -772,7 +802,7 @@ ui.addEventListener('input',e=>{
  if(b.id==='seek'){play=false;seek(+b.value);ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
  if(b.id==='walk'){walkPos=+b.value;walkFrame()}
  if(b.id==='speedplay'){audio.clear();seekSpeed=+b.value}
- if(b.id==='bookmark'&&+b.value>=0){if(run.rec.id==='orion')actionStop();seek(+b.value);b.value='-1'}
+ if(b.id==='bookmark'&&+b.value>=0){if(run.rec.id==='orion'||run.rec.id==='push')actionStop();seek(+b.value);b.value='-1'}
 })
 ui.addEventListener('change',async e=>{
  let b=e.target as HTMLInputElement
@@ -876,7 +906,7 @@ function loop(now:number){
    const salute=run.judge?saluteAt(pose[0],run.judge.saluteTick,run.judge.done):0
    const guide=live&&hud&&cfg.cues&&cfg.help===0&&run.follow&&(course.mode===0||course.mode===3)
    view.land.guide?.(guide?run.path:undefined,run.j)
-   view.draw(pose,dt,pose[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.landingAt(pose))
+   view.draw(pose,dt,pose[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.landingAt(pose),rep&&run.rec.id==='push')
    lastView=now
    if(startWait){
     startWait=false;tickTime=performance.now()

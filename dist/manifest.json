@@ -119,21 +119,21 @@
     "estimatedResident": 22444
   },
   {
-    "id": "assets/index-DZ4nCgt-.js",
+    "id": "assets/index-B7X0M3ae.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1010688,
-    "gzip": 308828,
-    "sha256": "c81f81ee0836c4ee220b4e85bd3ae1566f589d2b212f8a64338167556b5557cc",
+    "bytes": 1012215,
+    "gzip": 309321,
+    "sha256": "ee7a29fefc23716fd9dfd6f4f4ad486fa75be9097bce53fbac0cc96ded955ceb",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 1010688
+    "estimatedResident": 1012215
   },
   {
     "id": "assets/index-w8peQSpT.css",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-CrHlMeq4.js",
+    "id": "assets/three.webgpu-D_SMjzz-.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
     "gzip": 164427,
-    "sha256": "a487761cac61aa3d3511b502a79af04b9f1ed085dd6c226779152e54727c0744",
+    "sha256": "10abbf5a8475018ab2482adf437812631a0a48c5ce4d276e96684ff32463aa0d",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -261,8 +261,8 @@
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 763,
-    "gzip": 511,
-    "sha256": "0d46541f5d325897654ab37c90cf1100c1ce77ed0e6d99587e853bd49d27aec9",
+    "gzip": 513,
+    "sha256": "16323b7334e41c6846e1a4a53b9e9f8e4a32eb6edab91bc09b8f6d32a5e03b97",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -274,7 +274,7 @@
   {
     "id": "orion.json",
     "author": "The Last Stride",
-    "source": "Vite / web and content",
+    "source": "tests/orion.ts",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 98991,
@@ -328,16 +328,16 @@
     "source": "sim/ride.cpp",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 28821,
-    "gzip": 14938,
-    "sha256": "73b6956926fbeee5e299164ece64474f4397ecbdb8169cbe6ebe22fecbeadc86",
+    "bytes": 29149,
+    "gzip": 15075,
+    "sha256": "d00e0e6c2fcfc418ecb02fa676ba4a50121113c4246fc49a88e547bf40e1d44c",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 28821
+    "estimatedResident": 29149
   },
   {
     "id": "rounds.json",
@@ -465,5 +465,22 @@
     ],
     "texture": "linear vertex colour, packed hair direction, occlusion and skin masks with procedural detail",
     "estimatedResident": 6725000
+  },
+  {
+    "id": "thalia.json",
+    "author": "The Last Stride",
+    "source": "tests/push-off.ts",
+    "rights": "Original work with bundled dependencies credited in licenses",
+    "status": "runtime",
+    "bytes": 105159,
+    "gzip": 11422,
+    "sha256": "45ce727c38add724c2a425d982a106b1cde4e5cf80d46389ebe1a5561524146d",
+    "modification": "See build recipe",
+    "orientation": null,
+    "scale": null,
+    "lods": [],
+    "clips": [],
+    "texture": "runtime",
+    "estimatedResident": 105159
   }
 ]

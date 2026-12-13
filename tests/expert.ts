@@ -7,7 +7,7 @@ import {suggested,terrain} from '../content/courses'
 import {singles,linked} from '../content/field'
 import {createHash} from 'node:crypto'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const versions=process.argv.includes('--gather')?[11,12]:process.argv.includes('--fold')?[10,11]:[9,10],digests=versions.map(()=>createHash('sha256'))
+const versions=process.argv.includes('--stride')?[12,13]:process.argv.includes('--gather')?[11,12]:process.argv.includes('--fold')?[10,11]:[9,10],digests=versions.map(()=>createHash('sha256'))
 const film:any[][]=[[],[]],totals=[0,0],gaps=[0,0]
 let ticks=0,rides=0,losses=0,refusals=0
 const misses:string[]=[]
@@ -35,7 +35,7 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
     const r=sims[j],a=r.state
     r.step(cmd,e=>{
      if(e.type===3)jumped=true
-     if(j&&e.type===1&&versions[1]===12){
+     if(j&&e.type===1&&versions[1]>=12){
       assert.ok(e.tick-lastHit[e.limb]>=27,'Rapid repeated contact '+[label,e.tick,e.limb])
       lastHit[e.limb]=e.tick
      }
@@ -80,7 +80,7 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
   else{assert.equal(s[29],1,label);assert.equal(s[30],asks,label);completed++}
  }
  console.log(kind,{total,completed,rows,lost})
- assert.ok(rows[0].peak<=(versions[0]>=10?.07501:.03201)&&rows[1].peak<=(versions[1]===12?.08801:.07501))
+ assert.ok(rows[0].peak<=(versions[0]>=12?.08801:versions[0]>=10?.07501:.03201)&&rows[1].peak<=(versions[1]>=12?.08801:.07501))
 }
 const hashes=digests.map(h=>h.digest('hex'))
 console.log({ticks,rides,refusals,totals,gaps,losses,misses,hashes})
@@ -88,7 +88,10 @@ if(process.argv.includes('--record')){
  mkdirSync('../review',{recursive:true})
  writeFileSync(versions[1]===12?'../review/gather20.json':versions[0]===10?'../review/approach925.json':'../review/expert924.json',JSON.stringify(film))
 }
-if(versions[1]===12){
+if(versions[1]===13){
+ assert.deepEqual({ticks,rides,refusals,totals,gaps,losses},{ticks:1936671,rides:825,refusals:105,totals:[1185,1185],gaps:[0,0],losses:0})
+ for(const digest of hashes)assert.equal(digest,'32b7339504f77542f123f9813040e96f375110007b425d4034053638e75661e5','Fence 20 changed')
+}else if(versions[1]===12){
  assert.deepEqual({ticks,rides,refusals,totals,gaps,losses},{ticks:1936671,rides:825,refusals:105,totals:[1178,1185],gaps:[3,0],losses:0})
  assert.equal(hashes[0],'06905664ef46ba724298f9c4be41069e7d7c49736250158fafa74355666fcbbb','Revision 11 changed')
  assert.equal(hashes[1],'32b7339504f77542f123f9813040e96f375110007b425d4034053638e75661e5','Revision 12 changed')

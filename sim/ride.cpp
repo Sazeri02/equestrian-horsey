@@ -35,6 +35,7 @@ struct World {
  float oldU,oldV,oldYaw,oldGround;
  float residualHeight,residualPitch,residualStart;
  int wasAir,revision;
+ float hindShift;
 };
 static_assert(sizeof(State)==128*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==32);
 static World world,copybuf;static State& s=world.s;static Gate gates[64],loadbuf[64];static int n;
@@ -92,7 +93,7 @@ float returnSpeed(float side){return side*s.lead<0?3.65f:1.35f;}
 // where a change of stride count would otherwise reverse the correction.
 float hindGather(){
  if(world.revision<12||s.mode!=2||input.assist!=2||s.gait!=4||
-    s.air>=0||s.focus<=0||s.request<=0||s.speed<.1f)return 0;
+    s.air>=0||s.focus<=0||(world.revision<13&&s.request<=0)||s.speed<.1f)return 0;
  const Gate &g=gates[int(s.focus)];
  const float align=sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv;
  if(align<=.775f)return 0;
@@ -101,12 +102,26 @@ float hindGather(){
  const float cycles=(s.dist-take)/max(.1f,s.stride);
  const float predicted=s.phase+cycles;
  const float error=.22f-predicted+floorf(predicted+.28f);
+ if(world.revision>=13){
+  // Shorten or lengthen the final swing while the horse can still
+  // move the landing point. The rider alone decides whether to jump.
+  const float weight=ease(.48f,.407f,fabsf(error));
+  const float shift=error-clamp(error,-.112f,.154f);
+  return clamp(shift,-.106f,.204f)*weight*ease(1.33f,.085f,cycles);
+ }
  const float weight=ease(.095f,.19f,fabsf(error))*ease(.48f,.32f,fabsf(error));
  const float blend=ease(.55f,.035f,cycles)*ease(1.02f,.81f,s.request);
  return clamp(error,-.058f,.058f)*weight*blend;
 }
 void feet(){
- const float gather=hindGather();
+ float gather=hindGather();
+ if(world.revision>=13){
+  // Limit phase velocity if the projected footfall moves across the
+  // stride boundary. The snapshot includes this filter for reverse seeks.
+  if(s.air>=0||s.gait!=4)world.hindShift=0;
+  world.hindShift=follow(world.hindShift,gather,.36f);
+  gather=world.hindShift;
+ }
  float dx=sinf(s.yaw),dz=cosf(s.yaw);
  int prev=int(s.mask);s.mask=0;
  int gait=int(s.gait);
@@ -323,10 +338,10 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12)return 0;
+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13)return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
- world.revision=settings[9]?int(settings[9]):12;
+ world.revision=settings[9]?int(settings[9]):13;
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];
