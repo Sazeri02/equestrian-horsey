@@ -1,4 +1,4 @@
-# Development review · 0.9.21
+# Development review · 0.9.22
 
 The game is playable. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
 
@@ -13,7 +13,7 @@ The game is playable. Final art and performance acceptance remain open. This ind
 | 07 · Horse | Original bay sculpt with two mesh densities, [fitted carpal weights](salute.md), distinct fore and hind hooves, open shoes, frog and heels. | Better shoulder, fetlock, sole and underside anatomy. |
 | 08 · Appearance | [Directional coat and continuous bridle](coat.md), two lid pairs, independent ear motion, breathing, [jumping carriage](poll.md), bridle, reins, saddle and [articulated tail locks](balance.md) with [a rotating cross section and a delayed sweep](tail.md). | More nuanced eyelid blending, loose hair, sweat clumping and bridle clearance. |
 | 09 · Contacts | Support anchors, both leads, an articulated leg solve, event-driven hoofbeats and [contact timelines](shoulder.md) and a [joint inspector](movement.md). | Compare deformations to independent motion references, especially on grades. |
-| 10 · Athlete | [Revised rider](rider.md), flexible sleeves and breeches, gaze, [moving fingers, salute and rein transfer](salute.md), different stirrup heights, boot and tread contact, [a later hip opening and landing response](seat.md). | Rider face, clothing construction, joint shape and weight transfer need work. |
+| 10 · Athlete | [Revised rider](rider.md), flexible sleeves and breeches, gaze, [moving fingers, salute and rein transfer](salute.md), different stirrup heights, boot and tread contact, [a later hip opening and landing response](seat.md), [rein hand at field takeoff](push.md). | Rider face, clothing construction, joint shape and weight transfer need work. |
 | 11 · Handling | Three pairs, keyboard, standard pad mapping, collection, lead changes, three assistance levels. | Real pad, response time and broad rider testing. |
 | 12 · Flight | Effort window, stride adjustment, tuck, lift, [neck extension](reach.md), [hind-leg follow-through and staggered forefoot support on both leads](landing.md). | More distinct motion families and better transition into the bascule. |
 | 13 · Judge | Independent contact, rattle, fall, refusal, water and fault events. | Complex collisions with wings, body and rail ends remain approximate. |

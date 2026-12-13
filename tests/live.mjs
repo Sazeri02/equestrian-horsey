@@ -5,10 +5,10 @@ import {execFileSync} from 'node:child_process'
 // Wall-clock browser output. Preserve repeated frames and elapsed time even on
 // a slow machine. No game state injection, scripted camera or input playback.
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
-const field=['water','bank','ditch'].find(x=>process.argv.includes('--'+x))
+const field=['water','bank','ditch','timber'].find(x=>process.argv.includes('--'+x))
 const stadium=process.argv.includes('--stadium')
 const side=process.argv.includes('--trackside')
-const file=side?'live-trackside':stadium?'live-stadium':field?'live-'+field:'live'
+const file=field==='timber'?'live-timber':side?'live-trackside':stadium?'live-stadium':field?'live-'+field:'live'
 const size={width:960,height:540}
 const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version
 const shotName=id=>'../'+id+version.replace(/^0[.]/,'').replaceAll('.','')+'.png'
@@ -46,8 +46,8 @@ try{
  await page.waitForSelector('.home')
  await page.evaluate(()=>document.fonts.ready)
  if(field){
-  await click('train');await click('field');await click(field==='ditch'?'region1':'region3')
-  await click(field==='ditch'?'single3':field==='bank'?'single9':'single10')
+  await click('train');await click('field');await click(field==='timber'?'region5':field==='ditch'?'region1':'region3')
+  await click(field==='timber'?'single19':field==='ditch'?'single3':field==='bank'?'single9':'single10')
  }else{await click('ride');if(stadium)await click('quick0')}
  await click('help0')
  const start=Date.now()
@@ -80,7 +80,7 @@ try{
  }
  if(side){
   await page.waitForFunction(()=>document.getElementById('clock')?.textContent.startsWith('0:02'))
-  await page.screenshot({path:shotName('side')})
+  await page.screenshot({path:shotName(field==='timber'?'timber':'side')})
  }
  if(stadium){
   await page.keyboard.press('x')
@@ -93,6 +93,11 @@ try{
  const timeToSheet=Date.now()-start
  const sheet=await page.locator('main').innerText()
  if(stadium){console.log('Schooling sheet',sheet.slice(0,260));await page.screenshot({path:shotName('sheet')})}
+ if(field==='timber'){
+  assert.match(sheet,/FENCE 20/i)
+  console.log('Field school',sheet.slice(0,225))
+  await page.screenshot({path:shotName('timber-sheet')})
+ }
  assert.match(sheet,/CLEAR ROUND/)
  await page.waitForTimeout(1100)
  const data=await page.evaluate(()=>window.intervals)

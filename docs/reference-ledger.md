@@ -50,6 +50,16 @@ The adult faces, competition apparel, helmet covers and boots are original. The 
 
 R01, R02, R06, R07, R08, R09, P05, P06, M02 and M03 were used as described above. A separate copy of the results via R05 was unnecessary after R06 could be examined by page. P02 and the P04 pages loaded but were not used as calibrated photographic sources. R03, R04, P01, P03, M01 and M04 were inaccessible in this session. V01–V07 could not be played. Frame rates, edits, field order, camera pans, exact support durations and slow-motion intervals remain unverified for all of those recordings. No broadcast footage was copied. The repeated-start regression is based on the written scenario.
 
+## Direct MP4 comparison in 0.9.22
+
+I watched short moving sections again with sound from both uploaded files. They show stadium jumps. The cross-country effort in the game uses their movement as a qualitative reference.
+
+- **horse1.mp4** at 601.04–601.60 s, sampled at 12 fps. In the side view, the rider in red stays tall for the last reach, tips forward as the bay rises around 601.21 s, and descends towards the crest by 601.46 s. The forelegs fold while the hind pair are still low. The rider’s hands are too small to measure their path precisely.
+- **horse2.mp4** at 13.36–14.05 s, sampled at 10 fps. Behind the grey, the blue back stays central over the white rails. The shoulders rise above the fence before the jacket shortens and the hind feet draw up.
+- **motion/push922.mp4** from 0.52–1.55 s, sampled at 7 fps. I inspected seven samples between 0.533 and 1.377 s of the quarter-speed comparison. The side view shows the rider tipping towards the neck while the hind legs trail. The lower Follow view holds the back centrally above the timber. The adjustment to the glove path is subtle at this size. The forelegs still rise quite symmetrically, and the rear feet seem to lift too early in the side view. The rider and neck still look stiff compared with the bay.
+
+The first two passages are reference material. The third shows the same game input on 0.9.21 and 0.9.22. The plotted distances come from the game rig alone. See the [takeoff study](push.md).
+
 ## Direct MP4 comparison in 0.9.21
 
 I reviewed moving windows of both supplied files with the video tool. These are selected passages, not a continuous viewing of either full programme. The filenames identify the uploads. I did not independently establish which link corresponds to which file.

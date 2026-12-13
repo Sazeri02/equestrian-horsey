@@ -39,6 +39,10 @@
   "review",
   "screens/approach921.png"
  ],
+ "approach922.png": [
+  "review",
+  "screens/approach922.png"
+ ],
  "athlete-091-back.jpg": [
   "review",
   "review/athlete-091-back.jpg"
@@ -226,6 +230,10 @@
  "bend921.png": [
   "review",
   "screens/bend921.png"
+ ],
+ "bend922.png": [
+  "review",
+  "screens/bend922.png"
  ],
  "bends-apex.jpg": [
   "review",
@@ -581,7 +589,7 @@
  ],
  "footage-notes.txt": [
   "review",
-  "motion/footage-notes921.txt"
+  "motion/footage-notes922.txt"
  ],
  "fork-approach.jpg": [
   "review",
@@ -1051,6 +1059,14 @@
   "review",
   "motion/live-stadium921.mp4"
  ],
+ "live-stadium922.mp4": [
+  "review",
+  "motion/live-stadium922.mp4"
+ ],
+ "live-timber922.mp4": [
+  "review",
+  "motion/live-timber922.mp4"
+ ],
  "live-trackside914.mp4": [
   "review",
   "motion/live-trackside914.mp4"
@@ -1082,6 +1098,10 @@
  "live-trackside921.mp4": [
   "review",
   "motion/live-trackside921.mp4"
+ ],
+ "live-trackside922.mp4": [
+  "review",
+  "motion/live-trackside922.mp4"
  ],
  "live-water.mp4": [
   "review",
@@ -1138,6 +1158,10 @@
  "live921.mp4": [
   "review",
   "motion/live921.mp4"
+ ],
+ "live922.mp4": [
+  "review",
+  "motion/live922.mp4"
  ],
  "live98.mp4": [
   "review",
@@ -1213,7 +1237,7 @@
  ],
  "opening.png": [
   "review",
-  "screens/opening921.png"
+  "screens/opening922.png"
  ],
  "pace-911-bank.png": [
   "review",
@@ -1314,6 +1338,14 @@
  "portrait.mp4": [
   "review",
   "motion/portrait.mp4"
+ ],
+ "push922.jpg": [
+  "review",
+  "review/push922.jpg"
+ ],
+ "push922.mp4": [
+  "review",
+  "motion/push922.mp4"
  ],
  "rail-clear-1088.jpg": [
   "review",
@@ -1718,6 +1750,10 @@
  "side921.png": [
   "review",
   "screens/side921.png"
+ ],
+ "side922.png": [
+  "review",
+  "screens/side922.png"
  ],
  "stadium-912-board.png": [
   "review",
@@ -2426,6 +2462,10 @@
  "tier-096-sand.jpg": [
   "review",
   "review/tier-096-sand.jpg"
+ ],
+ "timber922.png": [
+  "review",
+  "review/timber922.png"
  ],
  "turn-081-field-l-361.jpg": [
   "review",

@@ -1,0 +1,20 @@
+school 8 efforts, hind support at commitment 8 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+contact 8 efforts, hind support at commitment 8 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+c 14 efforts, hind support at commitment 13 no hoof support 1 ticks since last hind support 0 31 largest low hind toe gap at launch in mm 28
+xc 35 efforts, hind support at commitment 35 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+return 35 efforts, hind support at commitment 35 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+Fence 20, last hind support 0 ticks before commitment, mask 4 hind heights in mm [
+  [ 39, -0 ],
+  [ 41, -0 ],
+  [ 92, 2 ],
+  [ 217, 42 ],
+  [ 353, 154 ],
+  [ 474, 315 ],
+  [ 548, 495 ]
+]
+xc 68834 571.0841674804688 0 1 107
+xc 68834 571.0841674804688 0 1 107
+First discrepancies 0 []
+return 73550 610.3848266601562 30 1 109
+return 73550 610.3848266601562 30 1 109
+First discrepancies 0 []
