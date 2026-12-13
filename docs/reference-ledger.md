@@ -456,3 +456,12 @@ I watched these moving sections of the original uploads directly with their audi
 * horse2.mp4, 0:13.280–0:14.240. In the chase view, the blue rider’s elbows move out as the grey rises between the striped wings. The back comes forward, and over the rail the elbows come closer in. The hind feet leave the grass after the front of the horse rises. The forehand hides the leather in this view.
 
 For a side comparison, follow the cuff and neck in the paired game replay from tick 639 through 705. The hands stay farther back during the early fold and both versions reach the same position before touchdown. The full round shows the return to canter. These clips guide the timing and silhouette. They cannot establish a physical length for a rein or a target wrist acceleration. The game still has a distinct upward change of speed at takeoff. The broadcast and game cameras also differ in tracking and perspective.
+
+## 0.9.47 · The stride from two distances
+
+I watched these moving sections of the two uploaded videos directly with their audio. Both are 29.97 fps sources sampled here at 5 fps. The measurements below concern the game alone.
+
+* horse1.mp4 at 40:00.400–40:01.700. The dark jacket and white saddle pad fill the right of the picture. The camera cuts to a much wider, elevated view around 40:00.8. The bay continues to the left with its neck raised. The foreleg reaches out as the tail streams back. A tree briefly masks the legs as the pair pass the plantings. There is spoken commentary.
+* horse2.mp4 at 0:14.240–0:15.550. The wings fall away below the rider. There is a distinct landing sound. The grey canters away with the rider upright and starts following a left bend marked on the grass. The tail lifts to the right and falls back. The horse stays near the centre as the camera follows the turn.
+
+Check the wide view in the Grandstand recording at the first vertical, the foreleg and tail in the stills around landing, and the chase view of the field. The benchmark checks motion continuity against the previous game build at the same simulation ticks. It does not establish a match to broadcast motion. At the measured software rendering rate the gaps between live poses are still conspicuous, particularly at touchdown.

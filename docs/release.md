@@ -1,6 +1,38 @@
-# Development release · 0.9.46
+# Development release · 0.9.47
 
 ## Current build
+
+[Three views of Thalia](locality.md) compares the same 120 frames with a new drawing order for the horse. Only one pixel changed. The median completed stadium draw fell from 101.6 to 91.1 ms. The median at water rose from 111.5 to 117.4 ms. Simulation revision 15 and the four Suno edits are unchanged. Manifest e7dc1344975a07eb lists 29 payloads totalling 7,698,915 bytes. The gzip estimates sum to 5,100,185 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared eight schooling efforts with zero penalties in 46.10 seconds on Guided with line assistance. The 960 × 540 recording used a 680 × 383 canvas on Linux x86-64 with Chromium 156.0.8078.79 and SwiftShader WebGL 2. Across 419 intervals the median was 116.7 ms, p95 183.4 ms, p99 350 ms and maximum 416.7 ms. The median corresponds to 8.6 fps. The score sheet appeared after 59.25 s including startup. Recording affects frame times. The previous median was 133.3 ms, but its p99 was better at 333.3 ms. Hardware GPU performance, physical controllers and Safari remain unverified. Next, profile the long frames at the water and at landing.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged947
+    python3 -m http.server 4359 --bind 127.0.0.1 -d ../staged947
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.47. The historical archive restoration tool covers 0.9.36. See [the study](locality.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4359/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4359/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4359/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4359/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#trackRide node tests/track-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.46
 
 [A shallower loop](loop.md) compares the early jump on Thalia in both detail settings. The largest vertical wrist speed change fell by 28% in the stadium and 31% in the field. The peak rein drop fell by 41 and 44 mm respectively. The landing measurements stayed the same. Simulation revision 15 and the four Suno edits are unchanged. Manifest fb6bd4716aab9629 lists 29 payloads totalling 7,698,915 bytes. The gzip estimates sum to 5,069,966 bytes before the manifest and service worker.
 

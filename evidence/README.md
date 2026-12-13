@@ -1,5 +1,9 @@
 # Game evidence
 
+## Three views of Thalia · 0.9.47
+
+Read the [method](../docs/locality.md) and compare the [stadium](checks/track947.json) and [dressage and field](checks/country947.json) timings. The browser frames have separate [prior](checks/track-prior.json) and [current](checks/track-now.json) records and a [pixel comparison](checks/pixels947.json). See the [gallery probe](checks/sport947.mjs), [twelve frame records](checks/sport947.json) and [test output](checks/track947.txt).
+
 ## Controller recovery · 0.9.46
 
 For fixture G the [controller probe](checks/disconnect946.mjs) starts a Guided ride with three simulated D-pad presses. It disconnects the controller twice. After the first pause, Start on the reconnected pad resumes the ride. After the second pause, Enter resumes with the controller absent. Both [Chromium runs](checks/disconnect946.txt) held the displayed clock and finished clear in 6.50 seconds. An initial attempt timed out waiting for a specific displayed second. The probe now checks when the clock crosses each threshold. This exercises the browser gamepad API with synthetic input. Physical controllers and Bluetooth reconnects remain untested.

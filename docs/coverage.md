@@ -1,4 +1,6 @@
-# Development review · 0.9.46
+# Development review · 0.9.47
+
+[Three views of Thalia](locality.md) compares the same 120 frames with a new drawing order for the horse. Only one pixel changed. The median completed stadium draw fell from 101.6 to 91.1 ms. The median at water rose from 111.5 to 117.4 ms. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [A shallower loop](loop.md) compares the early jump on Thalia in both detail settings. The largest vertical wrist speed change fell by 28% in the stadium and 31% in the field. The peak rein drop fell by 41 and 44 mm respectively. The landing measurements stayed the same. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 

@@ -1,0 +1,29 @@
+{
+  "school": {
+    "frames": 40,
+    "identical": 39,
+    "changed": 1,
+    "largest": 1,
+    "peak": 1,
+    "absolute": 2,
+    "mean_absolute_channel_difference": 6.382761437908497e-08
+  },
+  "test": {
+    "frames": 40,
+    "identical": 40,
+    "changed": 0,
+    "largest": 0,
+    "peak": 0,
+    "absolute": 0,
+    "mean_absolute_channel_difference": 0.0
+  },
+  "xc": {
+    "frames": 40,
+    "identical": 40,
+    "changed": 0,
+    "largest": 0,
+    "peak": 0,
+    "absolute": 0,
+    "mean_absolute_channel_difference": 0.0
+  }
+}

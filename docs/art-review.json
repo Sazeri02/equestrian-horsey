@@ -1,5 +1,5 @@
 {
-  "version": "fb6bd4716aab9629",
+  "version": "e7dc1344975a07eb",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -17,7 +17,11 @@
         "tools/studio/view.ts",
         "tools/fold/fit.py",
         "tools/fold/poses.json",
-        "web/tail.ts"
+        "web/tail.ts",
+        "tools/locality.mjs",
+        "tests/track-film.mjs",
+        "tests/track-cost.mjs",
+        "tests/track-pixels.py"
       ],
       "delivery": [
         "thalia.glb",
@@ -123,9 +127,17 @@
         "motion/sight939.mp4",
         "review/sight939/now/data.json",
         "review/sight939/prior/data.json",
-        "reports/trackside939.log"
+        "reports/trackside939.log",
+        "screens/sport947/lift.jpg",
+        "screens/sport947/crest.jpg",
+        "screens/sport947/field.jpg",
+        "screens/sport947/diagonal.jpg",
+        "motion/track947.mp4",
+        "reports/track947.json",
+        "reports/country947.json",
+        "reports/check947.log"
       ],
-      "finding": "Grandstand improves projected separation of the hind shoes in flight. The white sock is still briefly masked by a standard. The dock leads the curved tips and the hair fans laterally after the first vertical. Fine tips still break into dotted lines against the sky on the software preset. A downhill support now spreads the shoulder yield over several ticks. Some fast landings still show sudden movement. Thalia brings the hind leg under the trunk before launch. Hind legs still overlap in profile. In 0.9.27 the largest loaded foreleg attachment movement fell to 191 mm across the seven field approaches. The 214 mm peak in swing needs further review. Revision 12 has hind contact at all 1,185 standard Expert test takeoffs. Shoulder separation reached 215 mm during the seven recovered approaches. In 0.9.25 peak carpal motion dropped on both sides of all 105 straight field efforts. The shoulder attachment still moves up to 57.2 mm per tick. In the revision 10 Expert tests a hind foot supported 1,178 of 1,185 efforts. Seven still lacked support, including two new misses at fence 33 under a pace change. The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
+      "finding": "0.9.47 retains the silhouette and pose across 120 paired views. The live software capture still skips much of the landing. The lower legs briefly disappear behind rails and the tail still separates into coarse strips."
     },
     {
       "id": "feet",

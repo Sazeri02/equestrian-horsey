@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.46 from Git, serve the current dist folder as described above.
+**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.47 from Git, serve the current dist folder as described above.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.46
+## New in 0.9.47
+
+[Three views of Thalia](docs/locality.md) compares the same 120 frames with a new drawing order for the horse. Only one pixel changed. The median completed stadium draw fell from 101.6 to 91.1 ms. The median at water rose from 111.5 to 117.4 ms. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+
+## 0.9.46
 
 [A shallower loop](docs/loop.md) compares the early jump on Thalia in both detail settings. The largest vertical wrist speed change fell by 28% in the stadium and 31% in the field. The peak rein drop fell by 41 and 44 mm respectively. The landing measurements stayed the same. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 
@@ -296,9 +300,12 @@ The shipped GLB was generated from the editable field sculpture with Python 3.12
     export OPENBLAS_NUM_THREADS=1
     .venv/bin/python tools/sculpt.py
     .venv/bin/python tools/sculpt.py --lite
+    node tools/locality.mjs --write
     node tools/audit.mjs
     node tools/validate.mjs
     npm run build
+
+The offline mesh optimization uses meshoptimizer 0.22.0 by Arseny Kapoulkine (MIT). Run npm ci before rebuilding. The locality script checks the two original sculpture digests and skips already optimized copies.
 
 tools/sculpt.py defines field shapes, skin weights, vertex colour and skeleton. tools/groom.py writes hair directions, local ambient visibility, curvature and skin masks. tools/forehand.py refines the shoulder weights and knee flexion. tools/fold/fit.py fits the carpal skin to the supplied reference poses. web/grip.ts builds the articulated gloves. web/terrace.ts animates front-row spectators. Model coordinates use metres, positive X forward and Y up. web/pair.ts drives the horse, rider, tack and mane. web/features.ts, web/headstall.ts and web/coat.ts build the mobile face, leatherwork and shader. web/venue.ts creates both arenas and the open course. web/audio.ts synthesizes music, effects and ambience. web/competition.ts owns the draw, progression and scoring. content/courses.ts and content/tests.ts contain the authored tracks and movement sequences.
 

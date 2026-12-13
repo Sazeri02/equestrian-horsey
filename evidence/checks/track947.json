@@ -1,0 +1,1765 @@
+{
+  "browser": "156.0.8078.79",
+  "info": [
+    {
+      "version": "0.9.46",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "backend": "WebGL 2",
+      "width": 680,
+      "height": 384
+    },
+    {
+      "version": "0.9.47",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "backend": "WebGL 2",
+      "width": 680,
+      "height": 384
+    }
+  ],
+  "runs": [
+    {
+      "index": 0,
+      "scene": "Approach",
+      "rows": [
+        {
+          "tick": 525,
+          "elapsed": 124.79999999701977,
+          "calls": 194,
+          "triangles": 205338
+        },
+        {
+          "tick": 530,
+          "elapsed": 122.09999999403954,
+          "calls": 195,
+          "triangles": 205244
+        },
+        {
+          "tick": 535,
+          "elapsed": 113.40000000596046,
+          "calls": 195,
+          "triangles": 205324
+        },
+        {
+          "tick": 540,
+          "elapsed": 135,
+          "calls": 193,
+          "triangles": 205320
+        },
+        {
+          "tick": 545,
+          "elapsed": 109.09999999403954,
+          "calls": 196,
+          "triangles": 205376
+        },
+        {
+          "tick": 550,
+          "elapsed": 108.90000000596046,
+          "calls": 196,
+          "triangles": 202722
+        },
+        {
+          "tick": 555,
+          "elapsed": 116.09999999403954,
+          "calls": 196,
+          "triangles": 202670
+        },
+        {
+          "tick": 560,
+          "elapsed": 133.6000000089407,
+          "calls": 196,
+          "triangles": 202780
+        },
+        {
+          "tick": 565,
+          "elapsed": 101.5,
+          "calls": 197,
+          "triangles": 202700
+        },
+        {
+          "tick": 570,
+          "elapsed": 118.6000000089407,
+          "calls": 197,
+          "triangles": 202608
+        },
+        {
+          "tick": 575,
+          "elapsed": 116.09999999403954,
+          "calls": 196,
+          "triangles": 202634
+        },
+        {
+          "tick": 580,
+          "elapsed": 114.59999999403954,
+          "calls": 196,
+          "triangles": 202604
+        },
+        {
+          "tick": 585,
+          "elapsed": 117,
+          "calls": 196,
+          "triangles": 202434
+        },
+        {
+          "tick": 590,
+          "elapsed": 108.5,
+          "calls": 195,
+          "triangles": 202194
+        },
+        {
+          "tick": 595,
+          "elapsed": 122.6000000089407,
+          "calls": 193,
+          "triangles": 202256
+        },
+        {
+          "tick": 600,
+          "elapsed": 129.6000000089407,
+          "calls": 193,
+          "triangles": 200840
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Turn",
+      "rows": [
+        {
+          "tick": 1745,
+          "elapsed": 104.6000000089407,
+          "calls": 141,
+          "triangles": 115140
+        },
+        {
+          "tick": 1750,
+          "elapsed": 84.59999999403954,
+          "calls": 141,
+          "triangles": 115252
+        },
+        {
+          "tick": 1755,
+          "elapsed": 103.3999999910593,
+          "calls": 140,
+          "triangles": 115268
+        },
+        {
+          "tick": 1760,
+          "elapsed": 93.6000000089407,
+          "calls": 140,
+          "triangles": 115332
+        },
+        {
+          "tick": 1765,
+          "elapsed": 106.8999999910593,
+          "calls": 140,
+          "triangles": 115396
+        },
+        {
+          "tick": 1770,
+          "elapsed": 88.5,
+          "calls": 139,
+          "triangles": 115078
+        },
+        {
+          "tick": 1775,
+          "elapsed": 89.20000000298023,
+          "calls": 137,
+          "triangles": 114942
+        },
+        {
+          "tick": 1780,
+          "elapsed": 88.79999999701977,
+          "calls": 138,
+          "triangles": 115006
+        },
+        {
+          "tick": 1785,
+          "elapsed": 103.8999999910593,
+          "calls": 140,
+          "triangles": 117350
+        },
+        {
+          "tick": 1790,
+          "elapsed": 83.5,
+          "calls": 143,
+          "triangles": 119449
+        },
+        {
+          "tick": 1795,
+          "elapsed": 94.09999999403954,
+          "calls": 146,
+          "triangles": 121695
+        },
+        {
+          "tick": 1800,
+          "elapsed": 93.70000000298023,
+          "calls": 150,
+          "triangles": 122583
+        },
+        {
+          "tick": 1805,
+          "elapsed": 96.79999999701977,
+          "calls": 151,
+          "triangles": 124531
+        },
+        {
+          "tick": 1810,
+          "elapsed": 95.80000001192093,
+          "calls": 150,
+          "triangles": 123961
+        },
+        {
+          "tick": 1815,
+          "elapsed": 108.59999999403954,
+          "calls": 150,
+          "triangles": 122178
+        },
+        {
+          "tick": 1820,
+          "elapsed": 98.79999999701977,
+          "calls": 152,
+          "triangles": 122068
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Landing",
+      "rows": [
+        {
+          "tick": 678,
+          "elapsed": 104.90000000596046,
+          "calls": 119,
+          "triangles": 117338
+        },
+        {
+          "tick": 683,
+          "elapsed": 97.29999999701977,
+          "calls": 119,
+          "triangles": 117402
+        },
+        {
+          "tick": 688,
+          "elapsed": 103.90000000596046,
+          "calls": 119,
+          "triangles": 117422
+        },
+        {
+          "tick": 693,
+          "elapsed": 102.19999998807907,
+          "calls": 120,
+          "triangles": 119854
+        },
+        {
+          "tick": 698,
+          "elapsed": 107,
+          "calls": 119,
+          "triangles": 119864
+        },
+        {
+          "tick": 703,
+          "elapsed": 103.79999999701977,
+          "calls": 119,
+          "triangles": 119770
+        },
+        {
+          "tick": 708,
+          "elapsed": 106.40000000596046,
+          "calls": 119,
+          "triangles": 119914
+        },
+        {
+          "tick": 713,
+          "elapsed": 98.09999999403954,
+          "calls": 120,
+          "triangles": 119956
+        },
+        {
+          "tick": 718,
+          "elapsed": 104.6000000089407,
+          "calls": 120,
+          "triangles": 118390
+        },
+        {
+          "tick": 723,
+          "elapsed": 96.70000000298023,
+          "calls": 121,
+          "triangles": 118434
+        },
+        {
+          "tick": 728,
+          "elapsed": 101.59999999403954,
+          "calls": 121,
+          "triangles": 118384
+        },
+        {
+          "tick": 733,
+          "elapsed": 98.20000000298023,
+          "calls": 121,
+          "triangles": 118420
+        },
+        {
+          "tick": 738,
+          "elapsed": 92.5,
+          "calls": 121,
+          "triangles": 118382
+        },
+        {
+          "tick": 743,
+          "elapsed": 91.70000000298023,
+          "calls": 120,
+          "triangles": 118320
+        },
+        {
+          "tick": 748,
+          "elapsed": 93.20000000298023,
+          "calls": 120,
+          "triangles": 117660
+        },
+        {
+          "tick": 753,
+          "elapsed": 106.59999999403954,
+          "calls": 118,
+          "triangles": 117446
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Grandstand",
+      "rows": [
+        {
+          "tick": 605,
+          "elapsed": 93.20000000298023,
+          "calls": 119,
+          "triangles": 117742
+        },
+        {
+          "tick": 610,
+          "elapsed": 90.59999999403954,
+          "calls": 117,
+          "triangles": 117152
+        },
+        {
+          "tick": 615,
+          "elapsed": 96.19999998807907,
+          "calls": 117,
+          "triangles": 117170
+        },
+        {
+          "tick": 620,
+          "elapsed": 97,
+          "calls": 119,
+          "triangles": 117404
+        },
+        {
+          "tick": 625,
+          "elapsed": 91.3999999910593,
+          "calls": 119,
+          "triangles": 117360
+        },
+        {
+          "tick": 630,
+          "elapsed": 92.6000000089407,
+          "calls": 119,
+          "triangles": 117356
+        },
+        {
+          "tick": 635,
+          "elapsed": 96.3999999910593,
+          "calls": 120,
+          "triangles": 117494
+        },
+        {
+          "tick": 640,
+          "elapsed": 87.40000000596046,
+          "calls": 119,
+          "triangles": 117514
+        },
+        {
+          "tick": 645,
+          "elapsed": 90.5,
+          "calls": 118,
+          "triangles": 117500
+        },
+        {
+          "tick": 650,
+          "elapsed": 77.40000000596046,
+          "calls": 118,
+          "triangles": 117490
+        },
+        {
+          "tick": 655,
+          "elapsed": 92.59999999403954,
+          "calls": 119,
+          "triangles": 121672
+        },
+        {
+          "tick": 660,
+          "elapsed": 88.5,
+          "calls": 117,
+          "triangles": 121692
+        },
+        {
+          "tick": 665,
+          "elapsed": 97.20000000298023,
+          "calls": 117,
+          "triangles": 121668
+        },
+        {
+          "tick": 670,
+          "elapsed": 112.20000000298023,
+          "calls": 117,
+          "triangles": 121678
+        },
+        {
+          "tick": 675,
+          "elapsed": 87.90000000596046,
+          "calls": 117,
+          "triangles": 121746
+        },
+        {
+          "tick": 680,
+          "elapsed": 94.09999999403954,
+          "calls": 115,
+          "triangles": 120722
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Approach",
+      "rows": [
+        {
+          "tick": 525,
+          "elapsed": 109,
+          "calls": 194,
+          "triangles": 205338
+        },
+        {
+          "tick": 530,
+          "elapsed": 112.80000001192093,
+          "calls": 195,
+          "triangles": 205244
+        },
+        {
+          "tick": 535,
+          "elapsed": 110.5,
+          "calls": 195,
+          "triangles": 205324
+        },
+        {
+          "tick": 540,
+          "elapsed": 129.79999999701977,
+          "calls": 193,
+          "triangles": 205320
+        },
+        {
+          "tick": 545,
+          "elapsed": 119.8999999910593,
+          "calls": 196,
+          "triangles": 205376
+        },
+        {
+          "tick": 550,
+          "elapsed": 113.90000000596046,
+          "calls": 196,
+          "triangles": 202722
+        },
+        {
+          "tick": 555,
+          "elapsed": 118.40000000596046,
+          "calls": 196,
+          "triangles": 202670
+        },
+        {
+          "tick": 560,
+          "elapsed": 107.70000000298023,
+          "calls": 196,
+          "triangles": 202780
+        },
+        {
+          "tick": 565,
+          "elapsed": 102.29999999701977,
+          "calls": 197,
+          "triangles": 202700
+        },
+        {
+          "tick": 570,
+          "elapsed": 133.59999999403954,
+          "calls": 197,
+          "triangles": 202608
+        },
+        {
+          "tick": 575,
+          "elapsed": 116.8999999910593,
+          "calls": 196,
+          "triangles": 202634
+        },
+        {
+          "tick": 580,
+          "elapsed": 126.90000000596046,
+          "calls": 196,
+          "triangles": 202604
+        },
+        {
+          "tick": 585,
+          "elapsed": 117.20000000298023,
+          "calls": 196,
+          "triangles": 202434
+        },
+        {
+          "tick": 590,
+          "elapsed": 107.40000000596046,
+          "calls": 195,
+          "triangles": 202194
+        },
+        {
+          "tick": 595,
+          "elapsed": 104.5,
+          "calls": 193,
+          "triangles": 202256
+        },
+        {
+          "tick": 600,
+          "elapsed": 103.3999999910593,
+          "calls": 193,
+          "triangles": 200840
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Turn",
+      "rows": [
+        {
+          "tick": 1745,
+          "elapsed": 89.29999999701977,
+          "calls": 141,
+          "triangles": 115140
+        },
+        {
+          "tick": 1750,
+          "elapsed": 88.59999999403954,
+          "calls": 141,
+          "triangles": 115252
+        },
+        {
+          "tick": 1755,
+          "elapsed": 88.09999999403954,
+          "calls": 140,
+          "triangles": 115268
+        },
+        {
+          "tick": 1760,
+          "elapsed": 74.59999999403954,
+          "calls": 140,
+          "triangles": 115332
+        },
+        {
+          "tick": 1765,
+          "elapsed": 83.30000001192093,
+          "calls": 140,
+          "triangles": 115396
+        },
+        {
+          "tick": 1770,
+          "elapsed": 86.29999999701977,
+          "calls": 139,
+          "triangles": 115078
+        },
+        {
+          "tick": 1775,
+          "elapsed": 86.59999999403954,
+          "calls": 137,
+          "triangles": 114942
+        },
+        {
+          "tick": 1780,
+          "elapsed": 81.6000000089407,
+          "calls": 138,
+          "triangles": 115006
+        },
+        {
+          "tick": 1785,
+          "elapsed": 86.5,
+          "calls": 140,
+          "triangles": 117350
+        },
+        {
+          "tick": 1790,
+          "elapsed": 90.3999999910593,
+          "calls": 143,
+          "triangles": 119449
+        },
+        {
+          "tick": 1795,
+          "elapsed": 81.5,
+          "calls": 146,
+          "triangles": 121695
+        },
+        {
+          "tick": 1800,
+          "elapsed": 85.59999999403954,
+          "calls": 150,
+          "triangles": 122583
+        },
+        {
+          "tick": 1805,
+          "elapsed": 96.5,
+          "calls": 151,
+          "triangles": 124531
+        },
+        {
+          "tick": 1810,
+          "elapsed": 98.09999999403954,
+          "calls": 150,
+          "triangles": 123961
+        },
+        {
+          "tick": 1815,
+          "elapsed": 91.20000000298023,
+          "calls": 150,
+          "triangles": 122178
+        },
+        {
+          "tick": 1820,
+          "elapsed": 102,
+          "calls": 152,
+          "triangles": 122068
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Landing",
+      "rows": [
+        {
+          "tick": 678,
+          "elapsed": 100.40000000596046,
+          "calls": 119,
+          "triangles": 117338
+        },
+        {
+          "tick": 683,
+          "elapsed": 95.59999999403954,
+          "calls": 119,
+          "triangles": 117402
+        },
+        {
+          "tick": 688,
+          "elapsed": 94.29999999701977,
+          "calls": 119,
+          "triangles": 117422
+        },
+        {
+          "tick": 693,
+          "elapsed": 98.1000000089407,
+          "calls": 120,
+          "triangles": 119854
+        },
+        {
+          "tick": 698,
+          "elapsed": 99.79999999701977,
+          "calls": 119,
+          "triangles": 119864
+        },
+        {
+          "tick": 703,
+          "elapsed": 85.70000000298023,
+          "calls": 119,
+          "triangles": 119770
+        },
+        {
+          "tick": 708,
+          "elapsed": 99.29999999701977,
+          "calls": 119,
+          "triangles": 119914
+        },
+        {
+          "tick": 713,
+          "elapsed": 105.29999999701977,
+          "calls": 120,
+          "triangles": 119956
+        },
+        {
+          "tick": 718,
+          "elapsed": 104.79999999701977,
+          "calls": 120,
+          "triangles": 118390
+        },
+        {
+          "tick": 723,
+          "elapsed": 107.20000000298023,
+          "calls": 121,
+          "triangles": 118434
+        },
+        {
+          "tick": 728,
+          "elapsed": 92.79999999701977,
+          "calls": 121,
+          "triangles": 118384
+        },
+        {
+          "tick": 733,
+          "elapsed": 88.40000000596046,
+          "calls": 121,
+          "triangles": 118420
+        },
+        {
+          "tick": 738,
+          "elapsed": 94.70000000298023,
+          "calls": 121,
+          "triangles": 118382
+        },
+        {
+          "tick": 743,
+          "elapsed": 76.29999999701977,
+          "calls": 120,
+          "triangles": 118320
+        },
+        {
+          "tick": 748,
+          "elapsed": 80.40000000596046,
+          "calls": 120,
+          "triangles": 117660
+        },
+        {
+          "tick": 753,
+          "elapsed": 84.5,
+          "calls": 118,
+          "triangles": 117446
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Grandstand",
+      "rows": [
+        {
+          "tick": 605,
+          "elapsed": 81.70000000298023,
+          "calls": 119,
+          "triangles": 117742
+        },
+        {
+          "tick": 610,
+          "elapsed": 80.40000000596046,
+          "calls": 117,
+          "triangles": 117152
+        },
+        {
+          "tick": 615,
+          "elapsed": 72.3999999910593,
+          "calls": 117,
+          "triangles": 117170
+        },
+        {
+          "tick": 620,
+          "elapsed": 70.20000000298023,
+          "calls": 119,
+          "triangles": 117404
+        },
+        {
+          "tick": 625,
+          "elapsed": 92.59999999403954,
+          "calls": 119,
+          "triangles": 117360
+        },
+        {
+          "tick": 630,
+          "elapsed": 87,
+          "calls": 119,
+          "triangles": 117356
+        },
+        {
+          "tick": 635,
+          "elapsed": 88.8999999910593,
+          "calls": 120,
+          "triangles": 117494
+        },
+        {
+          "tick": 640,
+          "elapsed": 76.70000000298023,
+          "calls": 119,
+          "triangles": 117514
+        },
+        {
+          "tick": 645,
+          "elapsed": 80.70000000298023,
+          "calls": 118,
+          "triangles": 117500
+        },
+        {
+          "tick": 650,
+          "elapsed": 71.3999999910593,
+          "calls": 118,
+          "triangles": 117490
+        },
+        {
+          "tick": 655,
+          "elapsed": 86.1000000089407,
+          "calls": 119,
+          "triangles": 121672
+        },
+        {
+          "tick": 660,
+          "elapsed": 85.20000000298023,
+          "calls": 117,
+          "triangles": 121692
+        },
+        {
+          "tick": 665,
+          "elapsed": 88.5,
+          "calls": 117,
+          "triangles": 121668
+        },
+        {
+          "tick": 670,
+          "elapsed": 96.69999998807907,
+          "calls": 117,
+          "triangles": 121678
+        },
+        {
+          "tick": 675,
+          "elapsed": 80.80000001192093,
+          "calls": 117,
+          "triangles": 121746
+        },
+        {
+          "tick": 680,
+          "elapsed": 83.3999999910593,
+          "calls": 115,
+          "triangles": 120722
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Approach",
+      "rows": [
+        {
+          "tick": 525,
+          "elapsed": 89.5,
+          "calls": 194,
+          "triangles": 205338
+        },
+        {
+          "tick": 530,
+          "elapsed": 87.20000000298023,
+          "calls": 195,
+          "triangles": 205244
+        },
+        {
+          "tick": 535,
+          "elapsed": 81.20000000298023,
+          "calls": 195,
+          "triangles": 205324
+        },
+        {
+          "tick": 540,
+          "elapsed": 86,
+          "calls": 193,
+          "triangles": 205320
+        },
+        {
+          "tick": 545,
+          "elapsed": 91.5,
+          "calls": 196,
+          "triangles": 205376
+        },
+        {
+          "tick": 550,
+          "elapsed": 97.79999999701977,
+          "calls": 196,
+          "triangles": 202722
+        },
+        {
+          "tick": 555,
+          "elapsed": 117.5,
+          "calls": 196,
+          "triangles": 202670
+        },
+        {
+          "tick": 560,
+          "elapsed": 120.40000000596046,
+          "calls": 196,
+          "triangles": 202780
+        },
+        {
+          "tick": 565,
+          "elapsed": 104,
+          "calls": 197,
+          "triangles": 202700
+        },
+        {
+          "tick": 570,
+          "elapsed": 102,
+          "calls": 197,
+          "triangles": 202608
+        },
+        {
+          "tick": 575,
+          "elapsed": 75.5,
+          "calls": 196,
+          "triangles": 202634
+        },
+        {
+          "tick": 580,
+          "elapsed": 84.20000000298023,
+          "calls": 196,
+          "triangles": 202604
+        },
+        {
+          "tick": 585,
+          "elapsed": 92.3999999910593,
+          "calls": 196,
+          "triangles": 202434
+        },
+        {
+          "tick": 590,
+          "elapsed": 89.70000000298023,
+          "calls": 195,
+          "triangles": 202194
+        },
+        {
+          "tick": 595,
+          "elapsed": 104.79999999701977,
+          "calls": 193,
+          "triangles": 202256
+        },
+        {
+          "tick": 600,
+          "elapsed": 101.40000000596046,
+          "calls": 193,
+          "triangles": 200840
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Turn",
+      "rows": [
+        {
+          "tick": 1745,
+          "elapsed": 77.09999999403954,
+          "calls": 141,
+          "triangles": 115140
+        },
+        {
+          "tick": 1750,
+          "elapsed": 82.6000000089407,
+          "calls": 141,
+          "triangles": 115252
+        },
+        {
+          "tick": 1755,
+          "elapsed": 98.09999999403954,
+          "calls": 140,
+          "triangles": 115268
+        },
+        {
+          "tick": 1760,
+          "elapsed": 87.1000000089407,
+          "calls": 140,
+          "triangles": 115332
+        },
+        {
+          "tick": 1765,
+          "elapsed": 93.79999999701977,
+          "calls": 140,
+          "triangles": 115396
+        },
+        {
+          "tick": 1770,
+          "elapsed": 98.59999999403954,
+          "calls": 139,
+          "triangles": 115078
+        },
+        {
+          "tick": 1775,
+          "elapsed": 89.79999999701977,
+          "calls": 137,
+          "triangles": 114942
+        },
+        {
+          "tick": 1780,
+          "elapsed": 77.6000000089407,
+          "calls": 138,
+          "triangles": 115006
+        },
+        {
+          "tick": 1785,
+          "elapsed": 87.29999999701977,
+          "calls": 140,
+          "triangles": 117350
+        },
+        {
+          "tick": 1790,
+          "elapsed": 82.20000000298023,
+          "calls": 143,
+          "triangles": 119449
+        },
+        {
+          "tick": 1795,
+          "elapsed": 86.59999999403954,
+          "calls": 146,
+          "triangles": 121695
+        },
+        {
+          "tick": 1800,
+          "elapsed": 84.70000000298023,
+          "calls": 150,
+          "triangles": 122583
+        },
+        {
+          "tick": 1805,
+          "elapsed": 101.79999999701977,
+          "calls": 151,
+          "triangles": 124531
+        },
+        {
+          "tick": 1810,
+          "elapsed": 100.1000000089407,
+          "calls": 150,
+          "triangles": 123961
+        },
+        {
+          "tick": 1815,
+          "elapsed": 84.29999999701977,
+          "calls": 150,
+          "triangles": 122178
+        },
+        {
+          "tick": 1820,
+          "elapsed": 95.20000000298023,
+          "calls": 152,
+          "triangles": 122068
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Landing",
+      "rows": [
+        {
+          "tick": 678,
+          "elapsed": 271.30000001192093,
+          "calls": 119,
+          "triangles": 117338
+        },
+        {
+          "tick": 683,
+          "elapsed": 107.79999999701977,
+          "calls": 119,
+          "triangles": 117402
+        },
+        {
+          "tick": 688,
+          "elapsed": 87.20000000298023,
+          "calls": 119,
+          "triangles": 117422
+        },
+        {
+          "tick": 693,
+          "elapsed": 109.5,
+          "calls": 120,
+          "triangles": 119854
+        },
+        {
+          "tick": 698,
+          "elapsed": 99.5,
+          "calls": 119,
+          "triangles": 119864
+        },
+        {
+          "tick": 703,
+          "elapsed": 106.59999999403954,
+          "calls": 119,
+          "triangles": 119770
+        },
+        {
+          "tick": 708,
+          "elapsed": 97.59999999403954,
+          "calls": 119,
+          "triangles": 119914
+        },
+        {
+          "tick": 713,
+          "elapsed": 100.40000000596046,
+          "calls": 120,
+          "triangles": 119956
+        },
+        {
+          "tick": 718,
+          "elapsed": 95.59999999403954,
+          "calls": 120,
+          "triangles": 118390
+        },
+        {
+          "tick": 723,
+          "elapsed": 95.8999999910593,
+          "calls": 121,
+          "triangles": 118434
+        },
+        {
+          "tick": 728,
+          "elapsed": 92.6000000089407,
+          "calls": 121,
+          "triangles": 118384
+        },
+        {
+          "tick": 733,
+          "elapsed": 90.3999999910593,
+          "calls": 121,
+          "triangles": 118420
+        },
+        {
+          "tick": 738,
+          "elapsed": 97,
+          "calls": 121,
+          "triangles": 118382
+        },
+        {
+          "tick": 743,
+          "elapsed": 86.1000000089407,
+          "calls": 120,
+          "triangles": 118320
+        },
+        {
+          "tick": 748,
+          "elapsed": 81.20000000298023,
+          "calls": 120,
+          "triangles": 117660
+        },
+        {
+          "tick": 753,
+          "elapsed": 91.5,
+          "calls": 118,
+          "triangles": 117446
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Grandstand",
+      "rows": [
+        {
+          "tick": 605,
+          "elapsed": 94.6000000089407,
+          "calls": 119,
+          "triangles": 117742
+        },
+        {
+          "tick": 610,
+          "elapsed": 80.5,
+          "calls": 117,
+          "triangles": 117152
+        },
+        {
+          "tick": 615,
+          "elapsed": 69.09999999403954,
+          "calls": 117,
+          "triangles": 117170
+        },
+        {
+          "tick": 620,
+          "elapsed": 78.70000000298023,
+          "calls": 119,
+          "triangles": 117404
+        },
+        {
+          "tick": 625,
+          "elapsed": 87.59999999403954,
+          "calls": 119,
+          "triangles": 117360
+        },
+        {
+          "tick": 630,
+          "elapsed": 92.80000001192093,
+          "calls": 119,
+          "triangles": 117356
+        },
+        {
+          "tick": 635,
+          "elapsed": 99.8999999910593,
+          "calls": 120,
+          "triangles": 117494
+        },
+        {
+          "tick": 640,
+          "elapsed": 94.1000000089407,
+          "calls": 119,
+          "triangles": 117514
+        },
+        {
+          "tick": 645,
+          "elapsed": 76,
+          "calls": 118,
+          "triangles": 117500
+        },
+        {
+          "tick": 650,
+          "elapsed": 89.79999999701977,
+          "calls": 118,
+          "triangles": 117490
+        },
+        {
+          "tick": 655,
+          "elapsed": 91.09999999403954,
+          "calls": 119,
+          "triangles": 121672
+        },
+        {
+          "tick": 660,
+          "elapsed": 87.5,
+          "calls": 117,
+          "triangles": 121692
+        },
+        {
+          "tick": 665,
+          "elapsed": 87.79999999701977,
+          "calls": 117,
+          "triangles": 121668
+        },
+        {
+          "tick": 670,
+          "elapsed": 88.20000000298023,
+          "calls": 117,
+          "triangles": 121678
+        },
+        {
+          "tick": 675,
+          "elapsed": 82.1000000089407,
+          "calls": 117,
+          "triangles": 121746
+        },
+        {
+          "tick": 680,
+          "elapsed": 74.59999999403954,
+          "calls": 115,
+          "triangles": 120722
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Approach",
+      "rows": [
+        {
+          "tick": 525,
+          "elapsed": 110.79999999701977,
+          "calls": 194,
+          "triangles": 205338
+        },
+        {
+          "tick": 530,
+          "elapsed": 115,
+          "calls": 195,
+          "triangles": 205244
+        },
+        {
+          "tick": 535,
+          "elapsed": 274.3999999910593,
+          "calls": 195,
+          "triangles": 205324
+        },
+        {
+          "tick": 540,
+          "elapsed": 143.90000000596046,
+          "calls": 193,
+          "triangles": 205320
+        },
+        {
+          "tick": 545,
+          "elapsed": 118.5,
+          "calls": 196,
+          "triangles": 205376
+        },
+        {
+          "tick": 550,
+          "elapsed": 118.20000000298023,
+          "calls": 196,
+          "triangles": 202722
+        },
+        {
+          "tick": 555,
+          "elapsed": 120.5,
+          "calls": 196,
+          "triangles": 202670
+        },
+        {
+          "tick": 560,
+          "elapsed": 144.3999999910593,
+          "calls": 196,
+          "triangles": 202780
+        },
+        {
+          "tick": 565,
+          "elapsed": 124,
+          "calls": 197,
+          "triangles": 202700
+        },
+        {
+          "tick": 570,
+          "elapsed": 120.20000000298023,
+          "calls": 197,
+          "triangles": 202608
+        },
+        {
+          "tick": 575,
+          "elapsed": 121,
+          "calls": 196,
+          "triangles": 202634
+        },
+        {
+          "tick": 580,
+          "elapsed": 135.20000000298023,
+          "calls": 196,
+          "triangles": 202604
+        },
+        {
+          "tick": 585,
+          "elapsed": 117.09999999403954,
+          "calls": 196,
+          "triangles": 202434
+        },
+        {
+          "tick": 590,
+          "elapsed": 120.5,
+          "calls": 195,
+          "triangles": 202194
+        },
+        {
+          "tick": 595,
+          "elapsed": 114.5,
+          "calls": 193,
+          "triangles": 202256
+        },
+        {
+          "tick": 600,
+          "elapsed": 119.90000000596046,
+          "calls": 193,
+          "triangles": 200840
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Turn",
+      "rows": [
+        {
+          "tick": 1745,
+          "elapsed": 103.29999999701977,
+          "calls": 141,
+          "triangles": 115140
+        },
+        {
+          "tick": 1750,
+          "elapsed": 104.1000000089407,
+          "calls": 141,
+          "triangles": 115252
+        },
+        {
+          "tick": 1755,
+          "elapsed": 100.09999999403954,
+          "calls": 140,
+          "triangles": 115268
+        },
+        {
+          "tick": 1760,
+          "elapsed": 108.1000000089407,
+          "calls": 140,
+          "triangles": 115332
+        },
+        {
+          "tick": 1765,
+          "elapsed": 88.5,
+          "calls": 140,
+          "triangles": 115396
+        },
+        {
+          "tick": 1770,
+          "elapsed": 106.59999999403954,
+          "calls": 139,
+          "triangles": 115078
+        },
+        {
+          "tick": 1775,
+          "elapsed": 83.6000000089407,
+          "calls": 137,
+          "triangles": 114942
+        },
+        {
+          "tick": 1780,
+          "elapsed": 98,
+          "calls": 138,
+          "triangles": 115006
+        },
+        {
+          "tick": 1785,
+          "elapsed": 91.6000000089407,
+          "calls": 140,
+          "triangles": 117350
+        },
+        {
+          "tick": 1790,
+          "elapsed": 91.59999999403954,
+          "calls": 143,
+          "triangles": 119449
+        },
+        {
+          "tick": 1795,
+          "elapsed": 93.6000000089407,
+          "calls": 146,
+          "triangles": 121695
+        },
+        {
+          "tick": 1800,
+          "elapsed": 95.20000000298023,
+          "calls": 150,
+          "triangles": 122583
+        },
+        {
+          "tick": 1805,
+          "elapsed": 82.70000000298023,
+          "calls": 151,
+          "triangles": 124531
+        },
+        {
+          "tick": 1810,
+          "elapsed": 87.19999998807907,
+          "calls": 150,
+          "triangles": 123961
+        },
+        {
+          "tick": 1815,
+          "elapsed": 111.70000000298023,
+          "calls": 150,
+          "triangles": 122178
+        },
+        {
+          "tick": 1820,
+          "elapsed": 88.29999999701977,
+          "calls": 152,
+          "triangles": 122068
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Landing",
+      "rows": [
+        {
+          "tick": 678,
+          "elapsed": 105.6000000089407,
+          "calls": 119,
+          "triangles": 117338
+        },
+        {
+          "tick": 683,
+          "elapsed": 139.79999999701977,
+          "calls": 119,
+          "triangles": 117402
+        },
+        {
+          "tick": 688,
+          "elapsed": 121.59999999403954,
+          "calls": 119,
+          "triangles": 117422
+        },
+        {
+          "tick": 693,
+          "elapsed": 100.70000000298023,
+          "calls": 120,
+          "triangles": 119854
+        },
+        {
+          "tick": 698,
+          "elapsed": 114.79999999701977,
+          "calls": 119,
+          "triangles": 119864
+        },
+        {
+          "tick": 703,
+          "elapsed": 100.1000000089407,
+          "calls": 119,
+          "triangles": 119770
+        },
+        {
+          "tick": 708,
+          "elapsed": 105.09999999403954,
+          "calls": 119,
+          "triangles": 119914
+        },
+        {
+          "tick": 713,
+          "elapsed": 97.20000000298023,
+          "calls": 120,
+          "triangles": 119956
+        },
+        {
+          "tick": 718,
+          "elapsed": 108.30000001192093,
+          "calls": 120,
+          "triangles": 118390
+        },
+        {
+          "tick": 723,
+          "elapsed": 95.3999999910593,
+          "calls": 121,
+          "triangles": 118434
+        },
+        {
+          "tick": 728,
+          "elapsed": 101.79999999701977,
+          "calls": 121,
+          "triangles": 118384
+        },
+        {
+          "tick": 733,
+          "elapsed": 97.90000000596046,
+          "calls": 121,
+          "triangles": 118420
+        },
+        {
+          "tick": 738,
+          "elapsed": 101.70000000298023,
+          "calls": 121,
+          "triangles": 118382
+        },
+        {
+          "tick": 743,
+          "elapsed": 99.70000000298023,
+          "calls": 120,
+          "triangles": 118320
+        },
+        {
+          "tick": 748,
+          "elapsed": 104.29999999701977,
+          "calls": 120,
+          "triangles": 117660
+        },
+        {
+          "tick": 753,
+          "elapsed": 258.3999999910593,
+          "calls": 118,
+          "triangles": 117446
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Grandstand",
+      "rows": [
+        {
+          "tick": 605,
+          "elapsed": 99.79999999701977,
+          "calls": 119,
+          "triangles": 117742
+        },
+        {
+          "tick": 610,
+          "elapsed": 102.90000000596046,
+          "calls": 117,
+          "triangles": 117152
+        },
+        {
+          "tick": 615,
+          "elapsed": 109.59999999403954,
+          "calls": 117,
+          "triangles": 117170
+        },
+        {
+          "tick": 620,
+          "elapsed": 94.6000000089407,
+          "calls": 119,
+          "triangles": 117404
+        },
+        {
+          "tick": 625,
+          "elapsed": 78.29999999701977,
+          "calls": 119,
+          "triangles": 117360
+        },
+        {
+          "tick": 630,
+          "elapsed": 89.5,
+          "calls": 119,
+          "triangles": 117356
+        },
+        {
+          "tick": 635,
+          "elapsed": 89.90000000596046,
+          "calls": 120,
+          "triangles": 117494
+        },
+        {
+          "tick": 640,
+          "elapsed": 92.20000000298023,
+          "calls": 119,
+          "triangles": 117514
+        },
+        {
+          "tick": 645,
+          "elapsed": 102.09999999403954,
+          "calls": 118,
+          "triangles": 117500
+        },
+        {
+          "tick": 650,
+          "elapsed": 95.70000000298023,
+          "calls": 118,
+          "triangles": 117490
+        },
+        {
+          "tick": 655,
+          "elapsed": 91.79999999701977,
+          "calls": 119,
+          "triangles": 121672
+        },
+        {
+          "tick": 660,
+          "elapsed": 91.20000000298023,
+          "calls": 117,
+          "triangles": 121692
+        },
+        {
+          "tick": 665,
+          "elapsed": 102,
+          "calls": 117,
+          "triangles": 121668
+        },
+        {
+          "tick": 670,
+          "elapsed": 92.5,
+          "calls": 117,
+          "triangles": 121678
+        },
+        {
+          "tick": 675,
+          "elapsed": 93.90000000596046,
+          "calls": 117,
+          "triangles": 121746
+        },
+        {
+          "tick": 680,
+          "elapsed": 93.59999999403954,
+          "calls": 115,
+          "triangles": 120722
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "name": "Approach",
+      "triangles": 203315,
+      "version": "0.9.46",
+      "n": 32,
+      "mean": 125.3,
+      "median": 118.6,
+      "p95": 144.4,
+      "p99": 274.4,
+      "max": 274.4
+    },
+    {
+      "name": "Approach",
+      "triangles": 203315,
+      "version": "0.9.47",
+      "n": 32,
+      "mean": 105,
+      "median": 104.5,
+      "p95": 129.8,
+      "p99": 133.6,
+      "max": 133.6
+    },
+    {
+      "name": "Turn",
+      "triangles": 118452,
+      "version": "0.9.46",
+      "n": 32,
+      "mean": 95.9,
+      "median": 94.1,
+      "p95": 108.6,
+      "p99": 111.7,
+      "max": 111.7
+    },
+    {
+      "name": "Turn",
+      "triangles": 118452,
+      "version": "0.9.47",
+      "n": 32,
+      "mean": 88.7,
+      "median": 87.1,
+      "p95": 101.8,
+      "p99": 102,
+      "max": 102
+    },
+    {
+      "name": "Landing",
+      "triangles": 118560,
+      "version": "0.9.46",
+      "n": 32,
+      "mean": 108.2,
+      "median": 101.8,
+      "p95": 139.8,
+      "p99": 258.4,
+      "max": 258.4
+    },
+    {
+      "name": "Landing",
+      "triangles": 118560,
+      "version": "0.9.47",
+      "n": 32,
+      "mean": 100.6,
+      "median": 95.6,
+      "p95": 109.5,
+      "p99": 271.3,
+      "max": 271.3
+    },
+    {
+      "name": "Grandstand",
+      "triangles": 118960,
+      "version": "0.9.46",
+      "n": 32,
+      "mean": 93.9,
+      "median": 92.6,
+      "p95": 109.6,
+      "p99": 112.2,
+      "max": 112.2
+    },
+    {
+      "name": "Grandstand",
+      "triangles": 118960,
+      "version": "0.9.47",
+      "n": 32,
+      "mean": 84.3,
+      "median": 85.2,
+      "p95": 96.7,
+      "p99": 99.9,
+      "max": 99.9
+    },
+    {
+      "name": "All",
+      "triangles": 139822,
+      "version": "0.9.46",
+      "n": 128,
+      "mean": 105.8,
+      "median": 101.6,
+      "p95": 135,
+      "p99": 258.4,
+      "max": 274.4
+    },
+    {
+      "name": "All",
+      "triangles": 139822,
+      "version": "0.9.47",
+      "n": 128,
+      "mean": 94.6,
+      "median": 91.1,
+      "p95": 118.4,
+      "p99": 133.6,
+      "max": 271.3
+    }
+  ]
+}
