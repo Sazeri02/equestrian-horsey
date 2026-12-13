@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.41 from Git, serve the current dist folder as described above.
+**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.42 from Git, serve the current dist folder as described above.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.41
+## New in 0.9.42
+
+[Turning after landing](docs/settle.md) lets Thalia lean into a turn gradually. Across 100 landings, the largest change in head velocity fell from 2.03 to 0.98 m/s in the stadium and from 2.06 to 1.16 m/s in the field. In the workspace review choose **Rider** and step forward from **Before turn**. The [release notes](docs/release.md) include the live capture timings.
+
+## Changes in 0.9.41
 
 [Hand to bit](docs/leather.md) follows the reins through 100 landings. The largest one-tick change in midpoint drop fell from 40.90 to 9.82 mm in the stadium and from 37.79 to 9.45 mm in the field. The curve keeps more slack at first contact. In the workspace comparison choose **Reins** and step forward from **Gather**. The [release notes](docs/release.md) include live capture timings and outstanding checks.
 

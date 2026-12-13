@@ -1,4 +1,8 @@
-# Development review · 0.9.41
+# Development review · 0.9.42
+
+[Turning after landing](settle.md) lets Thalia lean into a turn gradually. Across 100 landings, the largest change in head velocity fell from 2.03 to 0.98 m/s in the stadium and from 2.06 to 1.16 m/s in the field. Seven visual groups remain open. See the [release notes](release.md) for live performance and checks.
+
+### 0.9.41
 
 [Hand to bit](leather.md) follows the reins through 100 landings. The largest one-tick change in midpoint drop fell from 40.90 to 9.82 mm in the stadium and from 37.79 to 9.45 mm in the field. The curve keeps more slack at first contact. Seven visual groups remain open. See the [release notes](release.md) for live performance and checks.
 

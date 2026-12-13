@@ -1,0 +1,38 @@
+24000 poses per build with matching simulation and shoe hashes. 48000 arms. 800 out-of-order seeks per build.
+Peak rein endpoint and arm segment error, mm 0.00012520398616585446 6.106226635438361e-13 Maximum elbow angle 147.3829501374857
+Stadium 30 landings per detail level
+hip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.163 2.321 2.250 1.515 1.470 11.531 -> 0.842 0.996 0.864 0.721 0.214 7.241
+head median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.180 2.027 1.124 1.598 2.019 15.952 -> 0.642 0.984 0.977 0.583 0.291 10.096
+shoulder median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.197 1.847 1.564 1.481 1.833 14.464 -> 0.766 0.895 0.888 0.669 0.264 9.338
+grip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.063 1.958 0.490 1.359 1.618 12.510 -> 1.060 1.110 0.491 1.083 0.228 8.375
+elbow median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.158 1.705 0.777 1.628 1.537 11.909 -> 0.727 0.803 0.787 0.783 0.226 7.898
+sag max change over all 120 poses, mm 9.816 to 9.869
+leather max change over all 120 poses, mm 12.683 to 12.683
+Field 70 landings per detail level
+hip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.233 2.108 1.701 1.766 0.958 8.026 -> 1.016 1.721 1.701 1.047 0.233 6.922
+head median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.135 2.063 1.110 1.912 1.217 10.311 -> 0.775 1.158 1.110 0.946 0.289 9.067
+shoulder median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.133 2.024 1.321 1.803 1.124 9.548 -> 0.841 1.339 1.321 1.011 0.272 8.373
+grip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.055 1.415 0.687 1.415 0.999 8.063 -> 0.986 1.415 0.687 1.415 0.329 7.073
+elbow median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.042 1.902 1.022 1.706 1.048 8.662 -> 0.823 1.168 1.022 1.138 0.264 7.493
+sag max change over all 120 poses, mm 9.449 to 9.447
+leather max change over all 120 poses, mm 13.112 to 13.112
+c 5752 head lateral mm and signed velocity change x/y/z 15.952 -0.134 0.126 -2.019 to 1.906 -0.141 0.055 0.060
+return 24877 head lateral mm and signed velocity change x/y/z 0.260 0.774 1.912 -0.029 to 0.260 0.774 0.689 -0.029
+school 1678 head lateral mm and signed velocity change x/y/z 0.888 -1.124 -0.960 0.028 to 1.061 -0.089 0.247 0.007
+5660 head from centre, mm 4.71 to 4.71 mask 0
+5716 head from centre, mm 14.20 to 14.20 mask 0
+5720 head from centre, mm 16.08 to 16.08 mask 2
+5727 head from centre, mm 19.71 to 19.71 mask 10
+5751 head from centre, mm 53.05 to 54.60 mask 0
+5752 head from centre, mm 69.00 to 56.51 mask 0
+5753 head from centre, mm 68.13 to 58.91 mask 0
+5756 head from centre, mm 65.85 to 63.68 mask 0
+5779 head from centre, mm 88.18 to 70.88 mask 1
+120 paired shoe and simulation hashes matched. Same draw counts, gloves at rein endpoints.
+178452 turn samples, 3134 reverse seeks and half ticks. Peak turn lag in radians/s 0.2871555114316725 at canter speed or faster 0.14131720906549416
+1000 flight fractions, 31000 interpolation checks. Maximum extra clearance in mm 5.2
+school 0 of 29796 inside. Peak mm 0 at 656 []
+c 0 of 25896 inside. Peak mm 0 at 3660 []
+contact 0 of 7956 inside. Peak mm 0 at 1260 []
+xc 0 of 14508 inside. Peak mm 0 at 21320 []
+4500 rein curves. Symmetric contact, monotone release, length matches mesh spans. Largest sag change for 1.5 mm payout (mm) 2.1787109374999947

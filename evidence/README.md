@@ -1,5 +1,11 @@
 # Game evidence
 
+## Turning after landing
+
+[The landing study](../docs/settle.md) describes the changes to lean, pitch and knee travel. Compare [0.9.41](checks/settle-prior.json) with [0.9.42](checks/settle-now.json) at ticks 5751–5753. Each file covers the same 120 frames behind the rider. The [measurement report](checks/settle942.txt) includes all 100 landings and reverse seeks. The [release report](checks/release942.txt) includes the live keyboard ride, offline restart and clean build.
+
+With Vite on port 5330 run `node evidence/checks/balance942.mjs` to reproduce [twelve camera views](checks/balance942.json). Look under screens/balance942 in the workspace review or extract balance-study-942.zip to watch the paired comparison and the live schooling round with sound.
+
 ## Hand to bit
 
 [Rendering and frame timing](route941.md) covers a second clear round without recording and six views including the water and floodlit arena.
