@@ -1,4 +1,6 @@
-# Development review · 0.9.26
+# Development review · 0.9.27
+
+The [heel lift study](breakover.md) compares forefoot support on seven cross-country approaches. Open **review/compare.html#rollRide** for the same stride in two builds and **#fieldRide927** for a separate live ride. The game also has a frame-stepped replay of Orion at fence 5. Reports roll-probe927.log, offline927.log and rig927.log cover the movement, local playback and joint tests. Maximum loaded shoulder travel fell from 212 to 191 mm. The full stride still reaches 214 mm.
 
 The game is playable. The [Expert approach](expert.md) extends the [field stride study](stride.md) to manual requests and changes of pace. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
 
@@ -29,7 +31,7 @@ For the Expert field approach see [the paired ride study](expert.md), **review/c
 | 17 · Renderer | WebGL 2 tested. Adapter and first-presentation recovery exercised. | Working hardware WebGPU and parity with WebGL shaders remain unverified. |
 | 18 · Lighting | Sunny arena and floodlit stadium with directional shadows. | More convincing night spill, indirect light and grounding. |
 | 19 · Materials | Physical materials, procedural textures and detail presets. | Broader surface variation, atmospheric depth, compression and temporal stability. |
-| 20 · Replay | Six cameras, a filtered Follow view, movement and decision bookmarks, tick stepping and synchronized comparison. | Check occlusions and abrupt reframing across all tracks. |
+| 20 · Replay | Six riding cameras, a seventh Footwork view in replays, a filtered Follow view, movement and decision bookmarks, tick stepping and synchronized comparison. | Check occlusions and abrupt reframing across all tracks. |
 | 21 · Sound | [Timed footfalls, pole rebound, surface layers](acoustics.md), [Suno music, crowd, finish and countryside edits](sound.md), audio buses, four-beat calibration and optional vibration. | Field recordings, richer acoustics, controller feedback and timing on real devices. |
 | 22 · Product | Ride, Competition, Training, Replays, options, local archive and progress recovery. | Test assistive devices and all small-screen paths. |
 | 23 · Core | C++17 at 120 Hz, Emscripten module, versioned inputs, snapshots and old replay support. | Cross-device deterministic portability remains unverified. |

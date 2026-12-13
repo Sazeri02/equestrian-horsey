@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const p=await browser.newPage()
- await p.goto((process.env.BASE||'http://localhost:5173/')+'tests/rig.html')
+ await p.goto((process.env.BASE||'http://localhost:5226/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
  const out=await p.evaluate(async()=>{
   const {pair}=await import('/web/pair.ts'),{gatherRide}=await import('/tests/gather-ride.ts'),{landmarks}=await import('/web/limb.ts')

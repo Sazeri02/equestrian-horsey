@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.26
+# Acceptance review · 0.9.27
+
+The [heel lift study](breakover.md) compares forefoot support on seven cross-country approaches. Open **review/compare.html#rollRide** for the same stride in two builds and **#fieldRide927** for a separate live ride. The game also has a frame-stepped replay of Orion at fence 5. Reports roll-probe927.log, offline927.log and rig927.log cover the movement, local playback and joint tests. Maximum loaded shoulder travel fell from 212 to 191 mm. The full stride still reaches 214 mm.
 
 Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises. The [field study](push.md) compares both hands, both forelegs and four shoe matrices during cross-country takeoffs. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
 

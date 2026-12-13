@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.26/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
+**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.27/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.26
+## New in 0.9.27
+
+Open **Replays → Orion · Heel lift** to study the last galloping stride before fence 5. Press Right to step from toe support to release. The new Footwork camera and replay work offline. See the [comparison and measurements](docs/breakover.md) for the change in shoulder movement and the remaining limits at landing.
+
+## Changes in 0.9.26
 
 Try **Training → Cross-country school → Ditch and fork**. Ride the sector on Sienna in Expert. Take the wider route after the ditch. At the gallop the horse adjusts her hind swing as you prepare the next jump. Choose **After the ditch** in the review, or open **review/compare.html#gatherRide** in the evidence archive. Step from **Hind contact** through **Takeoff** to **Release**. The [measurements](docs/gather.md) include the seven recovered approaches and the twenty remaining misses in a separate timing sweep.
 

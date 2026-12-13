@@ -1,5 +1,5 @@
 {
-  "version": "49979f6e0090f159",
+  "version": "83cbfe6a0048e97b",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -104,9 +104,12 @@
         "motion/live-timber925.mp4",
         "motion/gather926.mp4",
         "reports/shoes926.log",
-        "reports/late926.log"
+        "reports/late926.log",
+        "motion/roll927.mp4",
+        "reports/roll-probe927.log",
+        "screens/orion927.jpg"
       ],
-      "finding": "Revision 12 has hind contact at all 1,185 standard Expert test takeoffs. Shoulder separation reached 215 mm during the seven recovered approaches. In 0.9.25 peak carpal motion dropped on both sides of all 105 straight field efforts. The shoulder attachment still moves up to 57.2 mm per tick. In the revision 10 Expert tests a hind foot supported 1,178 of 1,185 efforts. Seven still lacked support, including two new misses at fence 33 under a pace change. The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
+      "finding": "In 0.9.27 the largest loaded foreleg attachment movement fell to 191 mm across the seven field approaches. The 214 mm peak in swing needs further review. Revision 12 has hind contact at all 1,185 standard Expert test takeoffs. Shoulder separation reached 215 mm during the seven recovered approaches. In 0.9.25 peak carpal motion dropped on both sides of all 105 straight field efforts. The shoulder attachment still moves up to 57.2 mm per tick. In the revision 10 Expert tests a hind foot supported 1,178 of 1,185 efforts. Seven still lacked support, including two new misses at fence 33 under a pace change. The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
     },
     {
       "id": "feet",
@@ -155,9 +158,12 @@
         "motion/live-timber925.mp4",
         "motion/gather926.mp4",
         "reports/shoes926.log",
-        "reports/late926.log"
+        "reports/late926.log",
+        "motion/roll927.mp4",
+        "reports/roll-probe927.log",
+        "screens/orion927.jpg"
       ],
-      "finding": "At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Twenty of 870 takeoffs in the timing sweep still lacked hind support. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
+      "finding": "In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Twenty of 870 takeoffs in the timing sweep still lacked hind support. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
     },
     {
       "id": "rider",

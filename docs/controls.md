@@ -22,7 +22,7 @@ For freestyle, enable music and choose Test four beats. Compare each click with 
 | X | Request the other lead at the next phase wrap. |
 | H / B | Halt. Hold B from halt to back up. |
 | Z / V | Left or right lateral aid. |
-| C / drag | Cycle through six views or orbit. Double-click to centre. |
+| C / drag | Cycle through six riding views or seven replay views, or orbit. Double-click to centre. |
 | L / M / U | Line assistance, course guide, HUD. |
 | Esc / R | Pause, retry. Training retries immediately. |
 | Arrows / Enter | Navigate menus and select. In replay use left and right for single ticks, Space to pause and C to change camera. |
@@ -30,6 +30,8 @@ For freestyle, enable music and choose Test four beats. Compare each click with 
 For standard controllers, steer with the left stick and look around with the right. Use D-pad up/down for gaits and left/right for lateral aids. Triggers adjust pace, bumpers adjust stride. The south face button requests an effort, west collects, east asks for the other lead, north changes the view. Menu pauses. The keyboard and pointer offer the fullest controls.
 
 ## Three approaches to one vertical
+
+In **Replays → Orion · Heel lift**, use Right to step from the last toe support to release. Left returns to the previous tick. Select Moments to change position. Footwork follows the legs in replay.
 
 In **Replays → The last stride**, try Moments → Decision. Choose Balanced, Deep or Late. Switching attempts pauses on the same tick and keeps the current view and speed. The three 7.92-second excerpts all start at halt, progress into right-lead canter and shorten on the approach. The player requests the effort earlier than the instant the horse actually leaves the ground.
 

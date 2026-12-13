@@ -319,3 +319,14 @@ I reviewed both moving MP4 sequences again for the order of the support and the 
 The game trial is a different effort over timber on a bend. These views guide the sequence of motion and camera framing. They give no calibrated ground clearance or cadence for Sienna.
 
 I watched the Trackside row of the 0.9.26 comparison from 0.90–1.62 s at 11 samples/s in a silent 30 fps export of its first 49 frames. Sienna's left hind is on the ground as the knees lift on the right. In the older ride the toes still hang above the grass in the same part of the stride. The chest remains much more level and the green rider stays more upright through support than in the side view of the bay. The ground interval still looks short. The two fences differ, and this is a visual comparison of the movement order.
+
+## 0.9.27 · Rolling over the front toe
+
+I watched both uploaded MP4s in motion again, without audio, at 12 samples per second.
+
+* horse1.mp4, 600.30–601.12 s. In the side pan the bay passes over the front foot, the other knee bends, and the last grounded foreleg sweeps back before the hind feet come under the body. The red rider stays fairly tall during that stride. The small dark foot against the turf does not resolve the angle of the shoe.
+* horse2.mp4, 12.61–13.48 s. From behind the grey the wing standards spread apart while the rider stays near the centre of the screen. The alternating legs are visible below the body. The rider's upper body rises as they reach the fence. The quarters hide the front toe.
+
+The film guides timing and framing. The 0.57 radian upper limit is an animation choice. The two recordings do not establish the angle or the clearance of Orion’s heels.
+
+I watched the paired WebGL crops at 1.14–1.83 s, sampled at 11 fps. On the right, the heel comes up around the toe before the leg swings through. The previous shoe on the left stays flatter. Grass and then a white post briefly cross the view, so I also checked support against the actual shoe transforms and the unobstructed Footwork replay.
