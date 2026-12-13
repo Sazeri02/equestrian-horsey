@@ -1,5 +1,5 @@
 import {hangingRein,spans} from './rein'
-import {backAngles,riderBack,landingPad} from './back'
+import {backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
@@ -158,7 +158,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1,turn=s[32]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -227,19 +227,24 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // turn the croup over the shoulders. Keep the pivot just aft of the
   // point of shoulder. Arrest neck rotation as the first leg takes load.
   const incoming=air?(arc-1)*s[43]:landing
-  const spread=clip((s[58]-s[50]-.3342)/.0738)
+  // The lateral spacing of the hind toes also includes turn placement.
+  // Reconstruct the pole tuck from the same drive and flight fractions
+  // as the riding core. A lateral foot adjustment must not pitch the seat.
+  const pole=air&&field?.g[s[46]]?.k===1
+  const tuck=air&&field?(pole?ease(clip((.275-s[44])/.253))*ease(clip((arc-.555)/.307)):0):
+   clip((s[58]-s[50]-.3342)/.0738)
   const carry=clip((.5*(s[49]+s[57])-s[17]-.211)/.702)
   // Follow the spreading pair until the first support. Then lateral
   // spacing depends on the steering aid. Use vertical travel alone so
   // asking for a bend does not whip the dock sideways on recovery.
   const receive=ease(clip((incoming+.032)/.030))
   const transfer=!xc&&incoming>-.23&&incoming<.2?
-   .273*ease(carry)*ease(clip((incoming+.23)/.175))*(spread+(1-spread)*receive)*ease(clip((.20-incoming)/.04)):0
+   .273*ease(carry)*ease(clip((incoming+.23)/.175))*(tuck+(1-tuck)*receive)*ease(clip((.20-incoming)/.04)):0
   pitch-=transfer
   sink-=.45*transfer
   counter+=.80*transfer
   const crossfall=xc?Math.atan2(localHeight(0,-.48)-localHeight(0,.48),.96):0
-  const {roll,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,s[32],crossfall,k,col)
+  const {roll,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,k,col)
   const spine=pivot(0,1.22,pitch).premultiply(matrix)
   spine.premultiply(new T.Matrix4().makeTranslation(0,s[16]-sink,0))
   // Blend by speed through gait changes. During flight phase is held,
@@ -352,7 +357,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // This rounded corner is relative to the landing event on either side,
   // so a reverse seek needs no previously simulated rider velocities.
   const clearance=.024*clip(1-Math.abs(incoming)/.042)**2
-  const pad=landingPad(s[0],s[43],incoming)
+  const pad=landingPad(s[0],s[43],incoming)+landingFlex(s[0],s[43],incoming)
   seat.y+=clearance+pad
   // The ballistic pitch stops at the end of flight. The hip sits half
   // a metre above its pivot, so copying that stop checks the rider's

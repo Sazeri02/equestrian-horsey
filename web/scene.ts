@@ -32,7 +32,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
  // A single, depth-tested material keeps the ghost visually distinct. Fade
  // it at overlap so the player and the flags stay legible during a jump.
- function showGhost(s?:Float32Array,player?:Float32Array){
+ function showGhost(s?:Float32Array,player?:Float32Array,turn?:number){
   if(!s||!player||course.mode!==2){
    if(comparison)comparison.root.visible=false
    return
@@ -43,7 +43,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   actor.root.visible=gap>2.3&&gap<75
   if(!actor.root.visible)return
   ghostInk.opacity=.23*clip((gap-2.3)/2.2)*clip((75-gap)/25)
-  actor.pose(s)
+  actor.pose(s,s[0]/120,0,Infinity,false,1,turn)
  }
  function prepareGhost(){
   if(comparison)return
@@ -98,8 +98,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(smooth&&perf)restoreSun=daylight(sc)
   })
  }
- function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1){
-  actor.pose(s,time,salute,landing,earlierSeat,prepared);land.update(s,cam)
+ function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32]){
+  actor.pose(s,time,salute,landing,earlierSeat,prepared,turn);land.update(s,cam)
   for(const write of streams)write()
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3

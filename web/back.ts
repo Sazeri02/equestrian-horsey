@@ -76,3 +76,14 @@ export function landingPad(tick:number,flight:number,incoming:number){
  const support=(t:number,width:number)=>Math.max(0,1-Math.abs(t)/width)**2
  return .009*over*support(u+1,3)+.004*(1-over)*support(u,4)
 }
+
+// The last fraction of the fall can be split between two ticks. Put
+// the extra knee flexion at those two samples in the same proportion.
+// A triangle interpolates linearly between them during fractional replay.
+export function landingFlex(tick:number,flight:number,incoming:number){
+ if(!(flight>0&&incoming>-.018&&incoming<.009))return 0
+ const duration=flight*120,over=Math.ceil(duration)-duration
+ const u=incoming<0?incoming*120-over:incoming>0?incoming*120:tick-Math.ceil(tick)
+ const weight=(t:number)=>Math.max(0,1-Math.abs(t))
+ return .0052*(over*weight(u+1)+(1-over)*weight(u))
+}
