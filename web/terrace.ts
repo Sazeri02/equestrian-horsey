@@ -28,6 +28,10 @@ export type Bay={x:number,z:number,people:Patron[]}
 // use one indexed mesh per section. Each person still has solid depth.
 function distant(rows:Patron[],low:boolean,upper:boolean){
  const rgb:number[]=[],pos:number[]=[],tri:number[]=[],ends:number[]=[]
+ // On the compact tier, reuse the same vertices, shading and seat
+ // assignments in the distance. The second range contains the front
+ // and flanks of the figure. Keep the original range for close views.
+ const far:number[]=[]
  const dye=new T.Color(),compact=low&&upper
  for(const a of rows){
   ends.push(pos.length/3)
@@ -47,13 +51,22 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    dye.set(color).multiplyScalar(a.shade*light)
    rgb.push(dye.r,dye.g,dye.b)
   }
-  function form(color:number,rings:number[][]){
+  function form(color:number,rings:number[][],torso=false){
    for(let i=0;i<rings.length;i++){
     const [h,w,d,z,light=1]=rings[i],first=pos.length/3
     for(let j=0;j<n;j++){
      const theta=(j+.5)*Math.PI*2/n
      vertex(w*cos(theta),h,z+d*sin(theta),color,light)
-     if(i){const p=first+j,q=first+(j+1)%n;tri.push(p-n,p,q,q,q-n,p-n)}
+     if(i){
+      const p=first+j,q=first+(j+1)%n
+      tri.push(p-n,p,q,q,q-n,p-n)
+      if(low&&j===0){
+       // Extend the front edge towards the seat on either side. The
+       // side triangles keep the torso readable from an oblique angle.
+       far.push(p-n,p,q,q,q-n,p-n)
+       if(i===1&&torso)far.push(q-n,q,q+1,p-n,p+3,p)
+      }
+     }
     }
    }
   }
@@ -65,6 +78,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     vertex(x+w*side,h+up*y+rise*side,v+up*depth,col,j<2?.74:1)
    }
    tri.push(f,f+1,f+3,f,f+3,f+2)
+   if(low&&w>=.1)far.push(f,f+1,f+3,f,f+3,f+2)
   }
   const cap=k===0||k===1||k===3||k===5||k===6
   const crown=cap?(k===5?0x335c94:0xf9f1da):hair[k]
@@ -73,7 +87,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]*(low?1.1:1)
   const chest=.26*width,chin=1.515+.018*cos(3.6*phase)
   const light=.98+.145*sin(phase*3.46)
-  form(cloth,[[.87,.222*width,.182,.042,.32],[1.391,chest,.173,.028,light],[chin+.033,.111,.095,.038,1.09*light]])
+  form(cloth,[[.87,.222*width,.182,.042,.32],[1.391,chest,.173,.028,light],[chin+.033,.111,.095,.038,1.09*light]],true)
   form(skin[k],[[chin,.078,.087,.057,.43],[chin+.207,.122,.135,.051,.93]])
   const rim=cap?k===3?.202:.15:.117
   const hat=[[chin+.184,rim,cap?.178:.143,cap?.076:.035,.7],[chin+.305,.073,.08,.032,1.08]]
@@ -99,7 +113,10 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     vertex(leg,.86,.409,trousers,.77)
     vertex(j*.125+(i?.051:-.051),.537,.352,k===1||k===5||k===6?skin[k]:trousers,.46)
    }
-   for(let r=0;r<3;r++)tri.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
+   for(let r=0;r<3;r++){
+    tri.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
+    if(low&&r!==0)far.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
+   }
   }
   // Creased triangles run around the outside of each forearm. They
   // terminate at the lap, a programme or the two eyepieces. Fingers
@@ -118,6 +135,9 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    vertex(x-j*.047,hand+.034,reach-.026,skin[k],.77)
    const t=(i:number,b:number,d:number)=>j<0?tri.push(f+i,f+d,f+b):tri.push(f+i,f+b,f+d)
    t(0,2,1);t(2,3,1);t(2,4,3)
+   if(low){
+    far.push(...tri.slice(-9,camera||paper?-3:-6))
+   }
    if(!compact){
     vertex(e-j*.058,elbow+.107,z-.031,cloth,.66)
     vertex(e,elbow-.034,z-.051,skin[k],.52)
@@ -131,6 +151,11 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  g.setIndex(tri);g.computeVertexNormals()
+ if(low){
+  g.setIndex([...tri,...far]);g.setDrawRange(0,tri.length)
+  g.userData.near=tri.length
+  g.userData.far=far.length
+ }
  if(!upper)g.userData.ends=[...ends,pos.length/3]
  return g
 }
@@ -140,6 +165,31 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
  const group=(p:Patron[],name:string)=>{
   const m=new T.Mesh(distant(p,low,name==='rear'),mat)
   m.name='Tier '+name;m.userData.patrons=p.length
+  if(low){
+   const g=m.geometry
+   g.computeBoundingSphere()
+   const center=g.boundingSphere!.center
+   const inward=new T.Vector3()
+   for(const person of p){
+    inward.x+=sin(person.yaw)
+    inward.z+=cos(person.yaw)
+   }
+   inward.normalize()
+   const delta=new T.Vector3()
+   // Select from the actual camera so a replay zoom can restore detail
+   // immediately, independent of the horse's position or the last seek.
+   m.onBeforeRender=(renderer,scene,cam)=>{
+    const lens=cam as T.PerspectiveCamera
+    delta.setFromMatrixPosition(lens.matrixWorld).sub(center)
+    const distance=delta.length()
+    // A metre of height projects to about 16 pixels at this limit on
+    // a 384-line buffer. Keep the original range at steep angles and
+    // at larger drawing sizes where the missing detail would be visible.
+    const focal=.5*renderer.domElement.height*lens.projectionMatrix.elements[5]
+    const far=lens.isPerspectiveCamera&&inward.dot(delta)>.67*distance&&distance>Math.max(24,focal/16)
+    g.setDrawRange(far?g.userData.near:0,far?g.userData.far:g.userData.near)
+   }
+  }
   sc.add(m);return m
  }
  const front=bays.map(b=>{
