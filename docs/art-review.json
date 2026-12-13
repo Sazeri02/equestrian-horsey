@@ -1,5 +1,5 @@
 {
-  "version": "6593f3f4782a64c1",
+  "version": "b0531e5c7081754d",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -321,7 +321,8 @@
         "web/pair.ts",
         "web/headstall.ts",
         "web/apparel.ts",
-        "web/grip.ts"
+        "web/grip.ts",
+        "web/rein.ts"
       ],
       "delivery": [
         "application"
@@ -362,9 +363,12 @@
         "reports/elastic935.log",
         "reports/strap935.log",
         "motion/live-trackside935.mp4",
-        "reports/arm940.json"
+        "reports/arm940.json",
+        "motion/leather941.mp4",
+        "reports/landing941.json",
+        "reports/clearance941.json"
       ],
-      "finding": "The fastest measured change in visible rein length increased to 13.79 mm in the stadium. Both grips held their endpoints. Jumping reins now vary their sag with available length. Leather can still appear to stretch at full extension. The gathered reins now pass outside the neck at the sampled centres. The forelock can intersect the leather trim. Check the thickness of the straps, padding and saddle contact. The compact reins are clearer from the side. Check shimmer on a narrow oblique line."
+      "finding": "The rein midpoint now changes by at most 9.82 mm per tick in the landing study. The first forefoot lands with more slack. Check leather visibility against the neck and clearance at the edges. In 0.9.40 the following was observed. The fastest measured change in visible rein length increased to 13.79 mm in the stadium. Both grips held their endpoints. Jumping reins now vary their sag with available length. Leather can still appear to stretch at full extension. The gathered reins now pass outside the neck at the sampled centres. The forelock can intersect the leather trim. Check the thickness of the straps, padding and saddle contact. The compact reins are clearer from the side. Check shimmer on a narrow oblique line."
     },
     {
       "id": "stadium",

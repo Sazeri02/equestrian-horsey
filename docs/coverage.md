@@ -1,4 +1,8 @@
-# Development review · 0.9.40
+# Development review · 0.9.41
+
+[Hand to bit](leather.md) follows the reins through 100 landings. The largest one-tick change in midpoint drop fell from 40.90 to 9.82 mm in the stadium and from 37.79 to 9.45 mm in the field. The curve keeps more slack at first contact. Seven visual groups remain open. See the [release notes](release.md) for live performance and checks.
+
+### 0.9.40
 
 [Through the rider’s back](flex.md) compares two levels of detail over 100 landings. The new back motion reduces the peak change in head velocity. Stadium rein length varies more quickly. Seven visual groups remain open. The [release notes](release.md) include performance and verification.
 

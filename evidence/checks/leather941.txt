@@ -1,0 +1,32 @@
+48000 arms and 800 out-of-order seeks per build. Same grips, elbows, bits and contact masks.
+Maximum errors (mm), lateral guide, endpoint and arm segment 0 0.0001252028155650733 6.106226635438361e-13
+Ring 30 landings per level, median peak and maximum in mm
+sag prior 34.856 / 40.902 9.352 / 9.816
+sag widePrior 34.856 / 40.902 9.352 / 9.816
+leather prior 13.040 / 13.785 10.944 / 11.495
+leather widePrior 13.040 / 13.785 11.490 / 12.683
+Field 70 landings per level, median peak and maximum in mm
+sag prior 34.493 / 37.788 9.077 / 9.449
+sag widePrior 34.493 / 37.788 9.077 / 9.449
+leather prior 12.054 / 12.783 10.167 / 11.333
+leather widePrior 12.584 / 13.344 11.426 / 13.112
+656 midpoint drop mm 136.6 to 136.3 length mm 837.1 to 836.9
+675 midpoint drop mm 212.0 to 192.4 length mm 1033.2 to 1020.6
+701 midpoint drop mm 25.4 to 83.5 length mm 1062.2 to 1073.9
+716 midpoint drop mm 25.4 to 62.2 length mm 1130.0 to 1135.1
+723 midpoint drop mm 25.4 to 64.2 length mm 1116.4 to 1122.1
+734 midpoint drop mm 36.8 to 86.0 length mm 1047.7 to 1058.3
+735 midpoint drop mm 62.3 to 94.9 length mm 1039.7 to 1048.6
+737 midpoint drop mm 102.2 to 109.9 length mm 1029.0 to 1031.8
+752 midpoint drop mm 83.7 to 82.6 length mm 958.1 to 957.7
+120 paired horse, rider, boot, bit and simulation hashes matched. Fore contacts 716 and 723. Same draw counts. Both rein endpoints at the gloves.
+school 0 of 3120 inside. Peak mm 0 at 0 []
+test 0 of 7176 inside. Peak mm 0 at 1700 []
+xc 0 of 1560 inside. Peak mm 0 at 21300 []
+c 0 of 3120 inside. Peak mm 0 at 2700 []
+contact 0 of 2340 inside. Peak mm 0 at 1215 []
+school 0 of 18720 inside. Peak mm 0 at 656 []
+c 0 of 7176 inside. Peak mm 0 at 3660 []
+contact 0 of 7956 inside. Peak mm 0 at 1260 []
+xc 0 of 14508 inside. Peak mm 0 at 21320 []
+4500 rein curves. Symmetric contact, monotone release, length matches mesh spans. Largest sag change for 1.5 mm payout (mm) 2.1787109374999947

@@ -1,0 +1,194 @@
+{
+  "crest": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 675,
+    "mask": 0,
+    "air": 0.49578073620796204,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 153,
+    "triangles": 577213
+  },
+  "left": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 716,
+    "mask": 2,
+    "air": 0.9282705187797546,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 156,
+    "triangles": 581485
+  },
+  "right": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 723,
+    "mask": 10,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 156,
+    "triangles": 572071
+  },
+  "gather": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 734,
+    "mask": 8,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 155,
+    "triangles": 642779
+  },
+  "soften": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 735,
+    "mask": 8,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 155,
+    "triangles": 642681
+  },
+  "recover": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 752,
+    "mask": 0,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 155,
+    "triangles": 643003
+  },
+  "diagonal": {
+    "id": "test",
+    "cam": 7,
+    "compact": true,
+    "tick": 4150,
+    "mask": 6,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 117,
+    "triangles": 113861
+  },
+  "field": {
+    "id": "return",
+    "cam": 7,
+    "compact": true,
+    "tick": 24878,
+    "mask": 10,
+    "air": -1,
+    "faults": 20,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 125,
+    "triangles": 120825
+  },
+  "rein": {
+    "id": "xc",
+    "cam": 7,
+    "compact": false,
+    "tick": 45810,
+    "mask": 0,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 137,
+    "triangles": 414079
+  },
+  "floodlights": {
+    "id": "c",
+    "cam": 7,
+    "compact": true,
+    "tick": 2834,
+    "mask": 0,
+    "air": 0.4659639298915863,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 153,
+    "triangles": 152013
+  },
+  "back-rail": {
+    "id": "contact",
+    "cam": 7,
+    "compact": true,
+    "tick": 1270,
+    "mask": 0,
+    "air": 0.7723840475082397,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 120,
+    "triangles": 131674
+  },
+  "four-faults": {
+    "id": "contact",
+    "cam": 7,
+    "compact": true,
+    "tick": 1306,
+    "mask": 8,
+    "air": -1,
+    "faults": 4,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 121,
+    "triangles": 133532
+  }
+}
