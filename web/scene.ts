@@ -9,7 +9,7 @@ import {pair} from './pair'
 import {venue} from './venue'
 import {renderer} from './render'
 import {angle} from './sim'
-export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait']
+export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork']
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
@@ -120,6 +120,15 @@ export async function gameView(canvas:HTMLCanvasElement){
     target=pt(.15,1.285+.55*h)
     camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
    }
+   if(cam===6){
+    // Low replay lens on the right fore. Keep the hoof and the point
+    // of the shoulder above the transport on both screen orientations.
+    const half=Math.max(.93/(1-bottomInset),1.15/aspect)
+    fov=2*Math.atan(half/3.31)*180/PI
+    pos=pt(.46,1.16+.79*h,3.31)
+    target=pt(.47,.71+.80*h)
+    camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
+   }
    if(cam===4){pos=pt(-.1,32);target=pt(0,0);fov=59}
    if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
    if(cam===5&&course.mode===1&&bottomInset>0){
@@ -143,6 +152,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    pos.y=Math.max(.4+y,pos.y+tilt)
   }
+  // Start the close replay view just outside the horse to clear foreground course ropes.
+  camera.near=cam===6?2.76:.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   backdrop.hidden=!home
   if(home){

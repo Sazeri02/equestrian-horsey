@@ -5,7 +5,7 @@ import {firstView} from './present'
 import {cameras,gameView} from './scene'
 import {Course,intro,schooling,dressage,ring,label,len,P,suggested,progressAt} from '../content/courses'
 import {test,Mark} from '../content/tests'
-import {gait,empty,angle,nearest,RideEvent} from './sim'
+import {gait,empty,hash,angle,nearest,RideEvent} from './sim'
 import {clip} from './mesh'
 import {Run} from './run'
 import {PoseBuffer} from './pose'
@@ -210,7 +210,7 @@ function preferences(){
 function archive(){
  page('archive')
  const studies='<span class="tag">Recorded practice lines</span>'+choice('demo0','Clear schooling round','Eight efforts · Guided · 46.10 seconds')+choice('demo1','Fence 2 · Back rail','A hind hoof dislodges the back pole. Watch at quarter speed.')
- panel('Replays','Local archive',studies+choice('compare','The last stride','Pause and compare three approaches to the first vertical. Switch rides at the same instant.')+choice('salutestudy','Dressage · Halt at X','Watch the reins change hands, the salute and the return to contact at half speed.')+choice('recovery','Country · Re-approach','A refusal at fence 2, a turn back and the second attempt. A practice excerpt at double speed.')+'<span class="tag">Your rides</span>'+(disk.rides.length?disk.rides.map((r,i)=>choice('watch'+i,r.c.name,pairs[r.horse].horse+' · '+endings[r.result.status]+' · '+time(r.result.time)+' · '+assists[r.help])).join(''):'<p>Your completed rounds and retired attempts will appear here. Ride the schooling line to record your first replay.</p>'),btn('train','Training'))
+ panel('Replays','Local archive',studies+choice('orion','Orion · Heel lift','Step through the last stride on the wide line to fence 5. Starts paused.')+choice('compare','The last stride','Pause and compare three approaches to the first vertical. Switch rides at the same instant.')+choice('salutestudy','Dressage · Halt at X','Watch the reins change hands, the salute and the return to contact at half speed.')+choice('recovery','Country · Re-approach','A refusal at fence 2, a turn back and the second attempt. A practice excerpt at double speed.')+'<span class="tag">Your rides</span>'+(disk.rides.length?disk.rides.map((r,i)=>choice('watch'+i,r.c.name,pairs[r.horse].horse+' · '+endings[r.result.status]+' · '+time(r.result.time)+' · '+assists[r.help])).join(''):'<p>Your completed rounds and retired attempts will appear here. Ride the schooling line to record your first replay.</p>'),btn('train','Training'))
 }
 let walkPos=0,inspectionPose:Float32Array
 function walk(){
@@ -267,6 +267,11 @@ function updateHud(){
   let at:RideEvent|undefined
   for(let i=run.rec.events.length-1;i>=0;i--){const e=run.rec.events[i];if(e.tick<=s[0]&&[3,4,5,6,7,8,9,12,14,15,16].includes(e.type)){at=e;break}}
   el('moment').textContent=at&&s[0]-at.tick<165?eventLabel(at):gait[s[6]]+' · '+s[4].toFixed(1)+' m/s'
+  if(run.rec.id==='orion'){
+   const t=s[0]
+   const step=t<1014?'Approach':t<1023?'Right fore down':t<1029?'Heel rising':t===1029?'Toe support':t<1044?'Release':t<1073?'Gather':'Takeoff'
+   if(t>=985&&t<1083)el('moment').textContent=t+' · '+step
+  }
   if(j&&j.saluteTick>=0){
    const age=s[0]-j.saluteTick
    if(age<192)el('moment').textContent=j.done?'Final salute':age<39?'Gather reins':age<67?'Release right hand':age<129?'Salute':'Retake contact'
@@ -642,7 +647,7 @@ function action(a:string){
  else if(a==='leave')confirmation('leave','Leave the arena','Discard this attempt and return to the main menu. Your last completed round remains saved.','home')
  else if(a==='retire')confirmation('retire','Retire from this round','Retirement ends the current attempt and any active championship.','retired')
  else if(a==='retired')endRide(true)
- else if(a==='cam'){cam=(cam+1)%cameras.length;view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
+ else if(a==='cam'){cam=(cam+1)%(screen==='replay'?cameras.length:cameras.length-1);view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
  else if(a==='hud'){hud=!hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',hud)}
  else if(a==='line'){run.follow=!run.follow;if(screen==='pause')resume();notify('Line assistance '+(run.follow?'on':'off'))}
  else if(a==='omit'){resume();input.queue|=128}
@@ -669,6 +674,20 @@ function action(a:string){
    seekSpeed=.5;(el('speedplay') as HTMLSelectElement).value='0.5'
    if(cfg.reduced)actionStop()
   }).catch(()=>toast('This dressage recording could not be loaded.'))
+ }
+ else if(a==='orion'){
+  fetch('./orion.json').then(q=>q.json()).then(d=>{
+   if(screen!=='archive')return
+   const c=linked.find(row=>row.id==='sector4')!
+   if(d.hash!==hash(c)||d.version!==12||d.ticks!==4207)throw Error('Incompatible line')
+   replay({...d,id:'orion',c,horse:1,help:2,wide:true,start:0,fatigue:0,time:0,follow:false,marks:[]},1029)
+   actionStop()
+   cam=6;view.reset();el('camname').textContent=cameras[cam]
+   seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
+   const marks=el('bookmark') as HTMLSelectElement
+   marks.options[0].after(...[[985,'Approach'],[1014,'Right fore down'],[1024,'Heel rising'],[1029,'Last toe support'],[1030,'Release'],[1073,'Jump at 5']].map(([tick,name])=>new Option(String(name),String(tick))))
+   announce('Orion. Last toe support. Use Previous and Next to step or choose Moments.')
+  }).catch(()=>toast('The field recording could not be loaded.'))
  }
  else if(a==='recovery'){
   fetch('./recovery.json').then(q=>q.json()).then(r=>{
@@ -753,7 +772,7 @@ ui.addEventListener('input',e=>{
  if(b.id==='seek'){play=false;seek(+b.value);ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
  if(b.id==='walk'){walkPos=+b.value;walkFrame()}
  if(b.id==='speedplay'){audio.clear();seekSpeed=+b.value}
- if(b.id==='bookmark'&&+b.value>=0){seek(+b.value);b.value='-1'}
+ if(b.id==='bookmark'&&+b.value>=0){if(run.rec.id==='orion')actionStop();seek(+b.value);b.value='-1'}
 })
 ui.addEventListener('change',async e=>{
  let b=e.target as HTMLInputElement

@@ -119,21 +119,21 @@
     "estimatedResident": 22444
   },
   {
-    "id": "assets/index-BF0uAjPx.js",
+    "id": "assets/index-DZ4nCgt-.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1009009,
-    "gzip": 308206,
-    "sha256": "54ff946954f5c08c70c4d5996a00ef68a77b4d1724d87ce0655bd91cc71a4080",
+    "bytes": 1010688,
+    "gzip": 308828,
+    "sha256": "c81f81ee0836c4ee220b4e85bd3ae1566f589d2b212f8a64338167556b5557cc",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 1009009
+    "estimatedResident": 1010688
   },
   {
     "id": "assets/index-w8peQSpT.css",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-BgBDCrtn.js",
+    "id": "assets/three.webgpu-CrHlMeq4.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
     "gzip": 164427,
-    "sha256": "6d3fc7719310ecd3f2a35f0ec61d11a09246de559c81debd5c2e848de6f16972",
+    "sha256": "a487761cac61aa3d3511b502a79af04b9f1ed085dd6c226779152e54727c0744",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -261,8 +261,8 @@
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 763,
-    "gzip": 512,
-    "sha256": "d8b615a6bacf35f7c497d4ac765af99649bfe2263e25570784801497b2ce8593",
+    "gzip": 511,
+    "sha256": "0d46541f5d325897654ab37c90cf1100c1ce77ed0e6d99587e853bd49d27aec9",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -270,6 +270,23 @@
     "clips": [],
     "texture": "runtime",
     "estimatedResident": 763
+  },
+  {
+    "id": "orion.json",
+    "author": "The Last Stride",
+    "source": "Vite / web and content",
+    "rights": "Original work with bundled dependencies credited in licenses",
+    "status": "runtime",
+    "bytes": 98991,
+    "gzip": 10882,
+    "sha256": "047d6e8ad9f9f9f3626f5e16dc27719e7b6bd135932e639c561ea96c91bc211d",
+    "modification": "See build recipe",
+    "orientation": null,
+    "scale": null,
+    "lods": [],
+    "clips": [],
+    "texture": "runtime",
+    "estimatedResident": 98991
   },
   {
     "id": "recovery.json",

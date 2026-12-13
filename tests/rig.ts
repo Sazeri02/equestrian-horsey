@@ -1,10 +1,10 @@
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {pair} from '../web/pair'
-import {schooling,xc,ring,dressage} from '../content/courses'
+import {schooling,xc,ring,dressage,terrain} from '../content/courses'
 import {Run} from '../web/run'
 import {empty,Sim} from '../web/sim'
-import {V} from '../web/mesh'
+import {V,clip} from '../web/mesh'
 const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
 const loader=new GLTFLoader()
 const [full,compact]=await Promise.all(['thalia','thalia-lite'].map(n=>loader.loadAsync('/'+n+'.glb')))
@@ -89,7 +89,20 @@ async function inspect(id:string,low=false){
     prev[k]=pts[j];directions[k]=q
    }
    const foot=V(fore?.699:-.71,0,z).applyMatrix4(m[3])
-   take('sole',foot.distanceTo(V(s[48+4*i],s[49+4*i],s[50+4*i])),i)
+   const flat=V(s[48+4*i],s[49+4*i],s[50+4*i])
+   if(fore&&course.mode===2&&s[4]>6.6&&flat.x<.56&&s[51+4*i]<.79){
+    // During breakover compare the outer toe to the pre-roll terrain
+    // plane. The sole centre is expected to move upwards off the ground.
+    const sn=Math.sin(s[3]),cs=Math.cos(s[3])
+    const h=(x:number,z:number)=>terrain(s[1]+sn*x+cs*z,s[2]+cs*x-sn*z)
+    const {x,z:side}=flat
+    const influence=clip(1-Math.max(0,flat.y+s[33]-h(x,side))/.14)
+    const pitch=Math.atan2(h(x+.084,side)-h(x-.084,side),.168)*influence-s[51+4*i]
+    const bank=Math.atan2(h(x,side-.07)-h(x,side+.07),.14)*influence
+    const expected=V(.078,0,0).applyAxisAngle(V(0,0,1),pitch).applyAxisAngle(V(1,0,0),bank).add(flat)
+    const point=V(.699+.078,0,z).applyMatrix4(m[3])
+    take('sole',point.distanceTo(expected),i)
+   }else take('sole',foot.distanceTo(flat),i)
    snapshot.push(pts.flatMap(p=>p.toArray()))
   }
   if(id==='school'&&tick>=595&&tick<=765){

@@ -3,7 +3,7 @@ import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
 import * as T from 'three'
 import {earUnit,eyeUnit,muzzle} from './features'
-import {hoof} from './hoof'
+import {hoof,breakover} from './hoof'
 import {plume} from './tail'
 import {balance,bendJoint,reach} from './equitation'
 import {placeLeg} from './limb'
@@ -290,6 +290,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    const sole=new T.Matrix4().makeRotationZ(slope-flex)
    if(bank)sole.premultiply(new T.Matrix4().makeRotationX(bank))
    sole.setPosition(toe)
+   // Keep the forward edge of the bearing surface fixed as the heel
+   // lifts. The fetlock, skinned foot and rigid shoe share this pivot.
+   if(fore&&xc)breakover(sole,toe.x,flex,speed)
    const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
    const leading=side*s[8]>0
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
