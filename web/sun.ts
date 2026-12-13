@@ -33,6 +33,7 @@ export function contactShade(gap:number){
 // three-texel filter almost as wide as a hoof. Interpolate the four
 // nearest comparisons on turf only. Keep the engine shader elsewhere.
 export function grassShadow(material:T.MeshLambertMaterial){
+ material.userData.tightTurfShadow=true
  material.onBeforeCompile=shader=>{
   const source=T.ShaderChunk.shadowmap_pars_fragment
   const start=source.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )')

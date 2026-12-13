@@ -1,3 +1,4 @@
+import {daylight} from './daylight'
 import {surfaceView} from './surface-view'
 import {joinedInstances} from './batches'
 import {edgePass} from './resolve'
@@ -53,6 +54,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   sc.add(comparison.root)
  }
  const chase=pursuit()
+ let restoreSun:(()=>void)|undefined
  let streams:(()=>void)[]=[]
  let yaw=0,reset=true,scale=1,offset=0,tilt=0
  const resize=(s=scale)=>{
@@ -65,6 +67,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   showGhost()
   if(course===c&&h===horse&&low===perf){land.clear();return}
   if(sc){
+   restoreSun?.();restoreSun=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
    sc.traverse(o=>{
     if(o instanceof T.Mesh){mats.add(o.material);geos.add(o.geometry);if(o instanceof T.InstancedMesh)o.dispose()}
@@ -91,6 +94,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     }
    }
    actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   if(smooth&&perf)restoreSun=daylight(sc)
   })
  }
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1){
