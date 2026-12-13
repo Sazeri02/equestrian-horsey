@@ -438,3 +438,12 @@ I compared the in-game approach and a moving pass at the fourth fence in the nig
 I watched horse1.mp4 at 1:19:58.920–1:19:59.990, sampled at 7 fps with audio. A blue standard moves across the bay as the horse unfolds. The near elbow opens, the rider’s chest comes up and the hands travel down with the neck. The hips stay clear of the saddle, then the elbow bends as the body follows the first ground stride. In horse2.mp4 at 58.670–59.940 s, sampled at 5 fps with audio, the grey rises from a rear view. The elbows briefly move out from the blue jacket before the rider folds. They narrow again beyond the striped rails.
 
 I compared that order with the first vertical from Portrait and Grandstand. The shoulder now rolls forward under the coat ahead of peak extension and the elbow opens on descent. The change is clearest at the sleeve cap in the cropped comparison. The game still shows a sharp recovery through the first fore beats. The different angles, obstacles and frame rates preclude measuring collarbone length or joint angles from the clips. All movement distances in this study refer to the game.
+
+## 0.9.45 · Giving with the hands
+
+I viewed two more moving sections of the supplied MP4s directly with their audio. The source is 29.97 fps. The player sampled the sequences below. Neither video is bundled.
+
+* horse1.mp4 at 1:19:58.200–1:19:59.050, sampled at 6 fps. From the side the dark bay carries the nose high, then the rider comes out of the seat and closes the angle at the hips as the forelegs fold. The neck reaches forward and down by the end of this passage. The red foreground shapes and a blue standard hide the hands for part of the rise. This supports the timing of a release, but the precise rein length cannot be read.
+* horse2.mp4 at 0:12.600–0:13.650, sampled at 5 fps. The grey approaches the striped wings from behind. The elbows briefly move out and the upper body comes forward as the horse leaves the ground. The alternating footfalls are audible. The head and the bit are largely hidden. I used this view for the width of the rider’s silhouette.
+
+In the paired Portrait camera recording the hands now feed leather earlier in the rise. Look under the bay’s cheek at ticks 639 and 656, then compare the smaller difference over the rail at tick 688. The real side view shows a higher head in the final approach. The game still has a deep loop at the crest and the rider’s hands are hard to separate from the mane. The measured changes are relative to the previous game build. They do not establish a match to filmed anatomy.

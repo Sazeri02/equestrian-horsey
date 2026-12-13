@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.44
+# Acceptance review · 0.9.45
+
+[Releasing the reins](soften.md) compares both hands through takeoff and landing. The largest change in visible rein length over a single tick fell from 17.27 to 13.12 mm in the field and from 12.63 to 10.91 mm in the stadium. The shorter stadium landing window showed a small increase. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [Following the neck](arms.md) shows how the rider’s shoulders rotate independently as Thalia reaches over the first vertical. The largest forward change in shoulder velocity fell by about 41% in the stadium and 42% in the field over 100 landings. The sideways peak increased in the field. All seven visual groups remain open. See the [release notes](release.md) for the latest recorded ride.
 

@@ -1,5 +1,9 @@
 # Game evidence
 
+## Releasing the reins
+
+[The takeoff study](../docs/soften.md) describes how to reproduce the [paired measurements](checks/contact945-summary.json). Inspect [0.9.44](checks/contact-prior.json) and [0.9.45](checks/contact-now.json) one tick at a time. [Test output](checks/contact945.txt) includes the live timing. The [gallery probe](checks/give945.mjs) records [twelve views](checks/give945.json).
+
 ## Following the neck
 
 [Both arms at both detail levels](checks/arms944.txt) showed lower peak changes in forward elbow and hand velocity. Run `python3 evidence/checks/arms944.py` with NumPy after the two landing runs in the study.

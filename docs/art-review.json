@@ -1,5 +1,5 @@
 {
-  "version": "f846c2c3539b5868",
+  "version": "ec6c5e100e7ebaaf",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -222,7 +222,10 @@
         "web/clavicle.ts",
         "tests/clavicle.ts",
         "tests/release-check.mjs",
-        "tests/release-film.mjs"
+        "tests/release-film.mjs",
+        "tests/arc.mjs",
+        "tests/contact-check.py",
+        "tests/contact-film.mjs"
       ],
       "delivery": [
         "application"
@@ -328,9 +331,17 @@
         "screens/reach944/bearing.jpg",
         "screens/reach944/night.jpg",
         "motion/release944.mp4",
-        "reports/arms944.json"
+        "reports/arms944.json",
+        "screens/give945/lift.jpg",
+        "screens/give945/rising.jpg",
+        "screens/give945/crest.jpg",
+        "screens/give945/reach.jpg",
+        "screens/give945/contact.jpg",
+        "screens/give945/field.jpg",
+        "motion/contact945.mp4",
+        "reports/contact945.json"
       ],
-      "finding": "0.9.44 rotates each clavicle and moves the outer coat. The forward velocity change improved at the shoulder and elbow, but the field shoulder has a larger lateral peak. Review the recovery and sleeve silhouette. At the turn after fence nine the head now moves 1.91 mm to the right instead of 15.95 mm in one tick. Two back pivots now separate the collar and shoulders from the seat. The fastest landings are softer but still abrupt. The waist has limited twist. Both elbows now keep a bend on landing. Timing still looks similar across combinations. The rider opens before second support and closes again on the receiving stride. The near elbow can still look straight through first contact. The rider now closes earlier on the first vertical. At tick 796 inclination increased from 39.5° to 51.7°. A late request still changes the torso by up to 3.54° per tick. The first vertical now has left hind support at release. The 0.9.25 rider closes at the hip earlier. Maximum torso movement during the sampled departures rose from 1.56 to 1.99 degrees per tick. The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. On the two field traces the largest hand step through takeoff fell from 58.5 to 49.2 mm. An abrupt first lift remains. The horse’s foreleg attachment moves farther from its bind position at full reach. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. Individual strides repeat."
+      "finding": "0.9.45 reduces vertical wrist and lateral shoulder velocity changes. The glove still has an abrupt change on takeoff. Review both leads and the silhouette against the filmed approach."
     },
     {
       "id": "tack",
@@ -339,7 +350,8 @@
         "web/headstall.ts",
         "web/apparel.ts",
         "web/grip.ts",
-        "web/rein.ts"
+        "web/rein.ts",
+        "tests/contact-fit.mjs"
       ],
       "delivery": [
         "application"
@@ -385,9 +397,12 @@
         "reports/landing941.json",
         "reports/clearance941.json",
         "reports/clearance944.json",
-        "reports/dense944.log"
+        "reports/dense944.log",
+        "reports/clearance945.json",
+        "reports/dense945.log",
+        "reports/check945.log"
       ],
-      "finding": "0.9.44 increased peak stadium rein drop change to 10.06 mm. No centreline penetration in 1,002 poses. Leather edges and hands still need inspection. Previously, peak midpoint movement increased to 9.87 mm in the stadium with the additional knee travel. In 0.9.41 the following was observed. The rein midpoint now changes by at most 9.82 mm per tick in the landing study. The first forefoot lands with more slack. Check leather visibility against the neck and clearance at the edges. In 0.9.40 the following was observed. The fastest measured change in visible rein length increased to 13.79 mm in the stadium. Both grips held their endpoints. Jumping reins now vary their sag with available length. Leather can still appear to stretch at full extension. The gathered reins now pass outside the neck at the sampled centres. The forelock can intersect the leather trim. Check the thickness of the straps, padding and saddle contact. The compact reins are clearer from the side. Check shimmer on a narrow oblique line."
+      "finding": "0.9.45 feeds leather at takeoff. Peak change in rein length fell over the full jump but rose 0.29 mm in the stadium landing window. The deep loop and leather edges need inspection."
     },
     {
       "id": "stadium",

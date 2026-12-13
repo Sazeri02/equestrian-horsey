@@ -1,6 +1,38 @@
-# Development release · 0.9.44
+# Development release · 0.9.45
 
 ## Current build
+
+[Releasing the reins](soften.md) compares both hands through takeoff and landing. The largest change in visible rein length over a single tick fell from 17.27 to 13.12 mm in the field and from 12.63 to 10.91 mm in the stadium. The shorter stadium landing window showed a small increase. Simulation revision 15 and the four Suno edits are unchanged. Manifest ec6c5e100e7ebaaf lists 29 payloads totalling 7,698,869 bytes. The gzip estimates sum to 5,069,932 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared eight schooling efforts with zero penalties in 46.10 seconds on Guided with line assistance. The 960 × 540 capture uses a 680 × 383 canvas on Linux x86-64 with Chromium 156.0.8078.79 and SwiftShader WebGL 2. Across 279 intervals the median was 166.6 ms, p95 383.4 ms, p99 533.3 ms and maximum 583.3 ms. That median corresponds to 6.0 fps. The score sheet appeared after 60.21 s including startup. This run included recording and other concurrent tests. A hardware GPU, physical controllers and Safari remain unverified. The paired comparison plays at one fifth speed.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged945
+    python3 -m http.server 4353 --bind 127.0.0.1 -d ../staged945
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.45. The historical archive restoration tool covers 0.9.36. See [the study](soften.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4353/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4353/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4353/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4353/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#contactRide node tests/contact-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.44
 
 [Following the neck](arms.md) shows how the rider’s shoulders rotate independently as Thalia reaches over the first vertical. The largest forward change in shoulder velocity fell by about 41% in the stadium and 42% in the field over 100 landings. The sideways peak increased in the field. Simulation revision 15 and the four Suno edits are unchanged. Manifest f846c2c3539b5868 lists 29 payloads totalling 7,698,778 bytes. The gzip estimates sum to 5,069,874 bytes before the manifest and service worker.
 
