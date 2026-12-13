@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.28
+# Acceptance review · 0.9.29
+
+The [first vertical study](rise.md) covers 115 jumps and one refusal at both detail levels. The rider follows the neck sooner. The largest measured step in early flight fell from 8.01° to 3.54°. Hind support in the recorded Balanced stadium launch remains unresolved. All seven visual groups still need work.
 
 The [push-off study](support.md) adds the last stride to the cross-country review. Revision 13 preserves the 1,185 supported jumps in the standard Expert fixture. All 870 jumps in the original timing sweep and all 1,637 jumps in a second sweep have hind contact at takeoff. Both sweeps include refusals. See reports/retest928.log, reports/shoes928.log and reports/offline928.log. Compare the same ride under both simulation revisions at **review/compare.html#driveRide** or in the game. Use **#fieldRide928** for a live run with audio.
 

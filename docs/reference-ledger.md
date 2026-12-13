@@ -339,3 +339,12 @@ I watched the moving footage without audio at 12 samples per second. Both sequen
 * horse2.mp4, 13.14–13.95 s. From behind the grey, the hind feet draw closer together and extend down. The rider rises through the middle of the two standards. The hooves clear the ground as the top rail drops lower in the picture.
 
 I watched the paired WebGL side captures from 1.22 to 1.92 s at 10 samples per second. The right-hand view brings Thalia’s left hind under the body before the rise while the previous stride leaves the shoe up. Legs overlap from this angle. Switch to Footwork in the playable study for a view from the left. The rider still folds later than in the profile reference. These comparisons do not determine the contact duration or validate the anatomy.
+
+## 0.9.29 · Following the neck at the first vertical
+
+I watched these passages from the moving uploads without sound. The first reference gives a clear profile, the second shows the view along the line.
+
+* horse1.mp4, 600.79–601.68 s, 12 samples per second. The rider in red sits tall as the forefeet step in, closes quickly over the neck while the shoulders come up, then keeps the torso low as the trailing legs extend and fold. The face stays in front of the collar. The rail, perspective and blur make exact limb timing uncertain.
+* horse2.mp4, 13.05–14.13 s, 10 samples per second. From behind the grey, the blue jacket rises above the croup and narrows as the rider bends. The upper body stays near the middle of the two standards. The hind feet trail beneath and then rise. This angle gives little information about the absolute torso angle.
+
+In the synchronized broadside game comparison I watched 0.98–2.26 s of the quarter-speed sequence at seven samples per second. The two profiles stay together on the approach. As the forelegs leave the ground the earlier rider stays high longer. The current helmet moves down towards the mane sooner, with the hands following forward, then the two silhouettes converge above the rails. The hind feet in this example have already lost support at launch. This remains a weakness in stadium takeoff. The comparison measures inclination in the game only. Neither video supplies target degrees.

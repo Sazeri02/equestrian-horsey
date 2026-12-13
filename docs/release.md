@@ -1,6 +1,38 @@
-# Development release · 0.9.28
+# Development release · 0.9.29
 
 ## Current build
+
+The [first vertical study](rise.md) covers the rider and measured comparison. Manifest 3491c4e2cce6bf7b lists 28 payloads totalling 7,681,079 bytes. Individual gzip estimates sum to 5,062,928 bytes before the manifest and service worker. The simulation remains at revision 13. The four local Suno edits are unchanged.
+
+### Performance and limitations
+
+On Linux x86-64, Chromium 156.0.8078.79 used WebGL 2 via ANGLE Vulkan SwiftShader. A keyboard schooling ride with Guided and line assistance cleared eight efforts with zero penalties in 46.10 s of competition time. Reaching the sheet took 61.29 s of wall time. The 960 × 540 recording with a 680 × 383 drawing buffer sampled 340 intervals. Median, p95 and p99 were 150, 250 and 400 ms including capture overhead. Median cadence was about 6.7 fps. The quarter-speed film is rendered one tick at a time and cannot demonstrate interactive speed.
+
+The separate 680 × 384 stress run during capture had median, p95 and p99 intervals of 234.0, 375.0 and 412.1 ms. Resource counts settled. Median CPU pose times were 3.0375 ms full and 0.8563 ms compact. Median simulation times were 0.0007 and 0.0006 ms respectively. These component measurements exclude drawing. The software renderer misses the real-time target. Firefox 142.0.1 used llvmpipe for the keyboard, pause and replay smoke test. Safari, physical gamepad and hardware GPU performance are unverified.
+
+### Rebuilding
+
+With Node 24, Python 3, FFmpeg, Emscripten and Chromium installed, run the following from the source root. Omit --offline on a first install without an npm cache. Adjust the SDK path to your installation.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged929
+    python3 -m http.server 4219 --bind 127.0.0.1 -d ../staged929
+
+In another shell, run the checks against the staged folder. The page check requires the restored review kit at the indicated address. The quality command returns a failure while seven art groups await acceptance.
+
+    BASE=http://localhost:4219/game/ node tests/rise-game.mjs --offline
+    BASE=http://localhost:4219/game/ node tests/live.mjs --trackside --stadium
+    PAGE=http://localhost:4219/kit/#riseRide node tests/rise-page.mjs
+    node tools/quality.mjs
+
+The initial bookmark check failed when playback continued past the selected tick. See reports/phase929.log, reports/replay929.log and reports/finalgame929.log for the failure and reruns. The source rebuild, full tests and extracted web checks are in reports/clean929.log, reports/retest929.log and reports/web-check929.log.
+
+## 0.9.28
 
 Open [the push-off study](support.md) for the replay camera, contact measurements, replay comparison and limitations. New rides use revision 13. The compiled module also accepts revisions 5–12. The separate revision 4 module remains available offline. The [viewing record](reference-ledger.md), [A–H guide](acceptance.md) and [coverage index](coverage.md) describe the evidence and remaining work.
 

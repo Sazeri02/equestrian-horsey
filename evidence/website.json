@@ -605,7 +605,7 @@
  ],
  "footage-notes.txt": [
   "review",
-  "motion/footage-notes928.txt"
+  "motion/footage-notes929.txt"
  ],
  "fork-approach.jpg": [
   "review",
@@ -1135,6 +1135,10 @@
   "review",
   "motion/live-trackside922.mp4"
  ],
+ "live-trackside929.mp4": [
+  "review",
+  "motion/live-trackside929.mp4"
+ ],
  "live-water.mp4": [
   "review",
   "motion/live-water.mp4"
@@ -1519,6 +1523,14 @@
   "review",
   "motion/rider.mp4"
  ],
+ "rise929.jpg": [
+  "review",
+  "review/rise929.jpg"
+ ],
+ "rise929.mp4": [
+  "review",
+  "motion/rise929.mp4"
+ ],
  "roll927.jpg": [
   "review",
   "review/roll927.jpg"
@@ -1802,6 +1814,10 @@
  "side922.png": [
   "review",
   "screens/side922.png"
+ ],
+ "side929.png": [
+  "review",
+  "review/side929.png"
  ],
  "stadium-912-board.png": [
   "review",
