@@ -1,6 +1,38 @@
-# Development release · 0.9.47
+# Development release · 0.9.48
 
 ## Current build
+
+[The trailing edge](hair.md) follows Thalia from the stands, through landing and over fence 10 at night. Shorter hairs now follow the same bend as the rest of the tail. Each mount has its own tail colour. The 120 matched frames preserve the recorded ride, rider pose and draw counts. Simulation revision 15 and the four Suno edits are unchanged. Manifest e72a5987908f6f28 lists 29 payloads totalling 7,699,444 bytes. The gzip estimates sum to 5,100,449 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia finished the eight schooling efforts with zero penalties in 46.10 seconds on Guided with line assistance. The 960 × 540 recording used a 680 × 383 canvas on Linux x86-64 with Chromium 156.0.8078.79 and SwiftShader WebGL 2. Across 413 browser intervals the median was 116.7 ms, p95 200 ms, p99 366.6 ms and maximum 2,866.5 ms. That maximum was the very first interval after sampling began at the riding HUD. The longest subsequent interval was 533.2 ms. The median corresponds to 8.6 fps, unchanged from 0.9.47. Recording adds overhead. The results appeared after 59.80 s including startup. Hardware GPU speed, physical controllers and Safari remain unverified. The next performance investigation should separate arena preparation from the long frames in play.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged948
+    python3 -m http.server 4363 --bind 127.0.0.1 -d ../staged948
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.48. The historical archive restoration tool covers 0.9.36. See [the study](hair.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4363/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4363/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4363/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4363/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#hairRide node tests/hair-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.47
 
 [Three views of Thalia](locality.md) compares the same 120 frames with a new drawing order for the horse. Only one pixel changed. The median completed stadium draw fell from 101.6 to 91.1 ms. The median at water rose from 111.5 to 117.4 ms. Simulation revision 15 and the four Suno edits are unchanged. Manifest e7dc1344975a07eb lists 29 payloads totalling 7,698,915 bytes. The gzip estimates sum to 5,100,185 bytes before the manifest and service worker.
 

@@ -1,5 +1,5 @@
 {
-  "version": "e7dc1344975a07eb",
+  "version": "e72a5987908f6f28",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -21,7 +21,9 @@
         "tools/locality.mjs",
         "tests/track-film.mjs",
         "tests/track-cost.mjs",
-        "tests/track-pixels.py"
+        "tests/track-pixels.py",
+        "tests/hair-film.mjs",
+        "tests/hair.mjs"
       ],
       "delivery": [
         "thalia.glb",
@@ -135,9 +137,16 @@
         "motion/track947.mp4",
         "reports/track947.json",
         "reports/country947.json",
-        "reports/check947.log"
+        "reports/check947.log",
+        "screens/locks948/lift.jpg",
+        "screens/locks948/contact.jpg",
+        "screens/locks948/bearing.jpg",
+        "screens/locks948/bend.jpg",
+        "motion/hair948.mp4",
+        "reports/rig948.log",
+        "reports/check948.log"
       ],
-      "finding": "0.9.47 retains the silhouette and pose across 120 paired views. The live software capture still skips much of the landing. The lower legs briefly disappear behind rails and the tail still separates into coarse strips."
+      "finding": "0.9.48 keeps the short and long hairs together in a bend. Fine tips still break up over the turf. Check hind leg overlap and shadow continuity during recovery. The live software capture skips much of the landing."
     },
     {
       "id": "feet",

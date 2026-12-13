@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.47
+# Acceptance review · 0.9.48
+
+[The trailing edge](hair.md) follows Thalia from the stands, through landing and over fence 10 at night. Shorter hairs now follow the same bend as the rest of the tail. Each mount has its own tail colour. The 120 matched frames preserve the recorded ride, rider pose and draw counts. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [Three views of Thalia](locality.md) compares the same 120 frames with a new drawing order for the horse. Only one pixel changed. The median completed stadium draw fell from 101.6 to 91.1 ms. The median at water rose from 111.5 to 117.4 ms. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 

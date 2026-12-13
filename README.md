@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.47 from Git, serve the current dist folder as described above.
+**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.48 from Git, serve the current dist folder as described above.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.47
+## New in 0.9.48
+
+[The trailing edge](docs/hair.md) follows Thalia from the stands, through landing and over fence 10 at night. Shorter hairs now follow the same bend as the rest of the tail. Each mount has its own tail colour. The 120 matched frames preserve the recorded ride, rider pose and draw counts. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+
+## 0.9.47
 
 [Three views of Thalia](docs/locality.md) compares the same 120 frames with a new drawing order for the horse. Only one pixel changed. The median completed stadium draw fell from 101.6 to 91.1 ms. The median at water rose from 111.5 to 117.4 ms. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 

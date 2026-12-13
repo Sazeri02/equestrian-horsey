@@ -19,7 +19,7 @@ try{
   const offsets=await target.evaluate(o=>['priorHair','currentHair'].map(id=>parseFloat(o.querySelector('#'+id).innerText)))
   const values={"0": [100, 78.1], "28": [92.2, 72.2], "32": [115.8, 71.4], "47": [115.8, 71.4], "50": [117.3, 77.5], "53": [186.1, 91.5], "59": [97.4, 72.1], "60": [99.3, 69.8], "91": [82.5, 74], "92": [82.8, 74.2], "95": [89.2, 73.6], "119": [98, 72.7]}
   assert.deepEqual(offsets,values[i])
-  assert.ok((await target.locator('#hairStatus').innerText()).includes(['Grandstand','Landing','Turn'][section]))
+  assert.ok((await target.locator('#hairStatus').innerText()).includes(['Grandstand','Landing','Fence 10'][section]))
  }
  for(const i of [47,50,53]){await click('[data-frame="'+i+'"]');await at(i)}
  await click('[data-frame="32"]');await at(32)

@@ -1,0 +1,113 @@
+{
+  "Grandstand": {
+    "before": {
+      "median": 98.35,
+      "max": 186.1,
+      "min": 82
+    },
+    "after": {
+      "median": 76.0,
+      "max": 94.2,
+      "min": 69.1
+    },
+    "pngChanges": 40
+  },
+  "Landing": {
+    "before": {
+      "median": 98.25,
+      "max": 186.1,
+      "min": 82.4
+    },
+    "after": {
+      "median": 72.6,
+      "max": 94.2,
+      "min": 67.1
+    },
+    "pngChanges": 40
+  },
+  "Fence 10": {
+    "before": {
+      "median": 91.5,
+      "max": 187.4,
+      "min": 82.5
+    },
+    "after": {
+      "median": 74.3,
+      "max": 113,
+      "min": 67.2
+    },
+    "pngChanges": 40
+  },
+  "crossSection": [
+    {
+      "id": "school",
+      "compact": false,
+      "n": 277,
+      "minMM": 93.848,
+      "maxStepMM": 86.284
+    },
+    {
+      "id": "contact",
+      "compact": false,
+      "n": 136,
+      "minMM": 97.598,
+      "maxStepMM": 83.721
+    },
+    {
+      "id": "c",
+      "compact": false,
+      "n": 211,
+      "minMM": 93.105,
+      "maxStepMM": 86.212
+    },
+    {
+      "id": "xc",
+      "compact": false,
+      "n": 241,
+      "minMM": 94.292,
+      "maxStepMM": 95.011
+    },
+    {
+      "id": "test",
+      "compact": false,
+      "n": 141,
+      "minMM": 94.689,
+      "maxStepMM": 8.08
+    },
+    {
+      "id": "school",
+      "compact": true,
+      "n": 277,
+      "minMM": 91.679,
+      "maxStepMM": 86.239
+    },
+    {
+      "id": "contact",
+      "compact": true,
+      "n": 136,
+      "minMM": 91.874,
+      "maxStepMM": 83.732
+    },
+    {
+      "id": "c",
+      "compact": true,
+      "n": 211,
+      "minMM": 95.32,
+      "maxStepMM": 85.879
+    },
+    {
+      "id": "xc",
+      "compact": true,
+      "n": 241,
+      "minMM": 91.218,
+      "maxStepMM": 94.609
+    },
+    {
+      "id": "test",
+      "compact": true,
+      "n": 141,
+      "minMM": 94.407,
+      "maxStepMM": 8.085
+    }
+  ]
+}

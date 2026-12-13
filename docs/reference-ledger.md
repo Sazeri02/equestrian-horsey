@@ -465,3 +465,12 @@ I watched these moving sections of the two uploaded videos directly with their a
 * horse2.mp4 at 0:14.240–0:15.550. The wings fall away below the rider. There is a distinct landing sound. The grey canters away with the rider upright and starts following a left bend marked on the grass. The tail lifts to the right and falls back. The horse stays near the centre as the camera follows the turn.
 
 Check the wide view in the Grandstand recording at the first vertical, the foreleg and tail in the stills around landing, and the chase view of the field. The benchmark checks motion continuity against the previous game build at the same simulation ticks. It does not establish a match to broadcast motion. At the measured software rendering rate the gaps between live poses are still conspicuous, particularly at touchdown.
+
+## The trailing edge · 0.9.48
+
+I viewed two short moving passages directly from the uploads with their sound. These notes cover sampled sequences, not the entire recordings.
+
+* **horse1.mp4, 40:01.72–40:03.38**. Twelve frames at 7 fps. The camera follows a bay going left. A foreground tree hides the hindquarters at first. Once the pair emerges, the tail hangs together through the downbeat, lifts behind the hind legs and trails down again. The tips separate briefly. Use the clear part after about 40:02.4 to judge the silhouette.
+* **horse2.mp4, 00:15.55–00:16.84**. Eight frames at 6 fps. Following the grey from behind, the rider stays upright and the pair travels out of the strip of sunlight. The tail falls close to the line of the hind legs, swings right, lifts and starts to fall again. The root moves less than the ends.
+
+The game comparison follows Thalia from the stands, replays the landing from behind and then switches to fence 10 in a night round. The uploaded passages show canter. The landing is a stronger stress test. The curve through the lower hair stays together longer in this version. Fine tips can still break into dots on grass, particularly from behind. Camera distance, gait phase, lighting and coat differ. No dimensions or exact timing were inferred from the clips. The new chestnut colour is an art decision for Sienna. No reference footage or sound was copied into the game.
