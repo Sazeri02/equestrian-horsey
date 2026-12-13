@@ -1,6 +1,40 @@
-# Development release · 0.9.30
+# Development release · 0.9.31
 
 ## Current build
+
+New stadium rides use revision 15. [Into gallop](extension.md) explains the gait change, the six-course checks and the 96-frame comparison. The replay tests check every tick against archived state digests from revisions 5–14. A separate binary plays revision 4. The four selected Suno edits remain unchanged. Manifest 324667c74ab42df3 lists 29 payloads totalling 7,685,536 bytes. Their gzip estimates sum to 5,064,483 bytes before the manifest and service worker.
+
+### Live capture
+
+The Guided keyboard schooling round on Thalia finished eight efforts in 46.10 seconds with zero penalties. It took 58.65 seconds from ride request to sheet, including startup. Chromium 156.0.8078.79 used software SwiftShader on Linux x86-64 with a 680 × 383 WebGL 2 canvas inside a 960 × 540 recording. The 337 recorded intervals had a median of 150 ms, p95 of 249.9 ms, p99 of 383.3 ms and maximum of 466.6 ms. This corresponds to 6.7 fps at the median, including recording overhead. The slow-motion study uses one render per tick and cannot establish real-time performance. Firefox software rendering is a compatibility check. Safari, a physical controller and hardware GPU performance remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    npx --no-install tsx tests/studies/gallop.ts --grid
+    bash tools/stage.sh ../staged931
+    python3 -m http.server 4230 --bind 127.0.0.1 -d ../staged931
+
+In another shell run the browser checks. For the last page check serve the restored review site at the same port. See [the study](extension.md) for separate render measurements.
+
+    BASE=http://localhost:4230/game/ node tests/extension-game.mjs
+    BASE=http://localhost:4230/game/ node tests/rise-game.mjs --offline
+    BASE=http://localhost:4230/game/ node tests/lesson.mjs
+    BASE=http://localhost:4230/game/ node tests/live.mjs --trackside --stadium
+    PAGE=http://localhost:4230/kit/#extensionRide node tests/extension-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.30
+
 
 See [the stadium study](stance.md) for takeoff timing, measured contact and testing. New rides use revision 14. Archived states from revisions 5–13 are compared at every tick in six recordings per revision. A separate binary plays revision 4. The four packaged Suno edits are unchanged. Manifest 4f68d80d49912c63 lists 28 payloads totalling 7,682,413 bytes. Their individual gzip estimates sum to 5,063,278 bytes before the manifest and service worker.
 

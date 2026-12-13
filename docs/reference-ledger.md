@@ -354,3 +354,9 @@ In the synchronized broadside game comparison I watched 0.98–2.26 s of the qua
 I returned to the observations from the two moving uploads recorded in 0.9.29. The red rider’s profile in horse1.mp4 shows the forehand coming up as the hind limbs extend beneath the rider. From behind the grey in horse2.mp4, the feet trail under the rising croup. These are qualitative references. Neither sequence gives a reliable ground clearance measurement.
 
 I watched the new quarter-speed game comparison at 1.55–2.55 s, eight samples per second. On the right the white sock advances under the body, the foot settles on the grass, then the line of the leg lengthens behind the horse as the forehand lifts. On the left there is a gap before the forehand rises. Both hind limbs can overlap visually as the horse leaves the ground. The ground contact timing and height in this study come from game data.
+
+## 0.9.31 · Opening the stride at the first vertical
+
+I reviewed moving sections of both uploaded MP4s again. In horse1.mp4 at 600.80–601.56 s, sampled at 10 fps, the forehand lifts and the rider closes forward as the hind legs gather beneath the body, then trail behind. The view of the grey horse from behind in horse2.mp4 at 13.17–13.87 s, sampled at 9 fps, shows the croup rising and the two hind feet extending behind before they clear the fence. The compression, other legs and viewing angles obscure the exact instant of contact.
+
+I watched the paired game replay at 1.48–2.75 s at 9 fps. The left panel shows daylight beneath both hind feet as the forelegs begin to fold. On the right the white sock swings forward, settles and trails as the rider closes. The two hind legs still overlap in profile around push-off. The graph measures shoe height in the game. It cannot measure force or establish the reference horse’s footfall timing.

@@ -2,6 +2,8 @@
 
 Start with **Ride → Guided → Start riding**. Tap W three times, allowing the horse to move through walk and trot into canter. The line aid steers the suggested route unless you steer. Guided asks for an effort automatically on a balanced approach. Try **Club** for the second ride. Aim through the middle of the wings, leave the red triangle to your right, and tap Space when the timing cue appears. On the straight schooling line, aim for 3–7 m before the vertical. A single request carries through a combination. Each separate fence needs a fresh request.
 
+Choose **Replays → Orion · Into gallop**. Switch between **Current** and **Earlier** at tick 425. Step back five ticks to see Orion plant his left hind, or select **Extend** to watch the whole transition. Cycle the camera to **Footwork** for a close view.
+
 Open **Replays → Thalia · Last stride**. Switch between **Current** and **Earlier**. Watch the white sock as the horse starts to lift. Step back five ticks for first contact. Cycle the camera to **Footwork** for a close view.
 
 In **Replays → Rider · First vertical**, select **Earlier** or **Current** to compare the rider at the same instant. Look at the gloves and shoulders as the horse lifts. Step forward to Crest to see where both versions meet.

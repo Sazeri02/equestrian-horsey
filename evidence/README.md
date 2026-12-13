@@ -1,17 +1,17 @@
-# Local version 0.9.30 review
+# Local version 0.9.31 review
 
 The playable web build is already in `dist/` at the repository root. You can play without assembling this evidence.
 
 To restore a copy of the original review site and its three downloads, run these commands from the repository root. This uses the Python 3 standard library. Allow 2 GB for the restored files. Choose a new output folder if you already have one.
 
     python3 tools/restore_review.py
-    python3 -m http.server 8008 --bind 127.0.0.1 --directory local-review-0.9.30
+    python3 -m http.server 8008 --bind 127.0.0.1 --directory local-review-0.9.31
 
-[Play locally](http://127.0.0.1:8008/) · [Hind contact](http://127.0.0.1:8008/kit/#stanceRide) · [Current stadium ride](http://127.0.0.1:8008/kit/#arenaRide930) · [First vertical](http://127.0.0.1:8008/kit/#riseRide) · [Stadium film](http://127.0.0.1:8008/kit/#arenaRide929) · [Push off](http://127.0.0.1:8008/kit/#driveRide) · [Heel lift](http://127.0.0.1:8008/kit/#rollRide) · [After the ditch](http://127.0.0.1:8008/kit/#gatherRide) · [Live ride](http://127.0.0.1:8008/kit/#fieldRide928) · [Foreleg fold](http://127.0.0.1:8008/kit/#foldRide) · [Expert approach](http://127.0.0.1:8008/kit/#expertRide) · [The last ground stride](http://127.0.0.1:8008/kit/#hindPush) · [Cross-country takeoff](http://127.0.0.1:8008/kit/#push) · [Compare the rider](http://127.0.0.1:8008/kit/#hips) · [Compare the canter](http://127.0.0.1:8008/kit/#canter) · [Compare the takeoff](http://127.0.0.1:8008/kit/#poll) · [Listen to the selected sound designs](http://127.0.0.1:8008/kit/#sound919) · [Full round with live audio](http://127.0.0.1:8008/kit/#ride922)
+[Play locally](http://127.0.0.1:8008/) · [Into gallop](http://127.0.0.1:8008/kit/#extensionRide) · [Live ride with sound](http://127.0.0.1:8008/kit/#arenaRide931) · [Hind contact](http://127.0.0.1:8008/kit/#stanceRide) · [Earlier stadium ride](http://127.0.0.1:8008/kit/#arenaRide930) · [First vertical](http://127.0.0.1:8008/kit/#riseRide) · [Stadium film](http://127.0.0.1:8008/kit/#arenaRide929) · [Push off](http://127.0.0.1:8008/kit/#driveRide) · [Heel lift](http://127.0.0.1:8008/kit/#rollRide) · [After the ditch](http://127.0.0.1:8008/kit/#gatherRide) · [Live ride](http://127.0.0.1:8008/kit/#fieldRide928) · [Foreleg fold](http://127.0.0.1:8008/kit/#foldRide) · [Expert approach](http://127.0.0.1:8008/kit/#expertRide) · [The last ground stride](http://127.0.0.1:8008/kit/#hindPush) · [Cross-country takeoff](http://127.0.0.1:8008/kit/#push) · [Compare the rider](http://127.0.0.1:8008/kit/#hips) · [Compare the canter](http://127.0.0.1:8008/kit/#canter) · [Compare the takeoff](http://127.0.0.1:8008/kit/#poll) · [Listen to the selected sound designs](http://127.0.0.1:8008/kit/#sound919) · [Full round with live audio](http://127.0.0.1:8008/kit/#ride922)
 
-To get only the ZIPs, run `python3 tools/restore_review.py --archives-only local-zips-0.9.30`. For an integrity check without additional disk space use `python3 tools/restore_review.py --verify-only`.
+To get only the ZIPs, run `python3 tools/restore_review.py --archives-only local-zips-0.9.31`. For an integrity check without additional disk space use `python3 tools/restore_review.py --verify-only`.
 
-The archive is stored in parts because it exceeds the size of a single GitHub file upload. Each part is at most 3,300,000 bytes. The historical set contains the 0.9.18 review. The data, update920, update921, update922, update923, update924, update925, update926, update927, update928, update929 and update930 sets hold the changes for 0.9.19, 0.9.20, 0.9.21, 0.9.22, 0.9.23, 0.9.24, 0.9.25, 0.9.26, 0.9.27, 0.9.28, 0.9.29 and 0.9.30. Their maps point at unchanged compressed records. Python reads these ranges in place without writing any intermediate archives. The extras, extras920, extras921, extras922, extras923, extras924, extras925, extras926, extras927, extras928, extras929 and extras930 sets hold the two smaller downloads and distinct review assets. The script verifies all twenty-five sets and reconstructs the exact ZIPs listed in [sha256.txt](sha256.txt). It also builds the local site without downloading anything. All movies here are captures of the game. The private reference material was used for comparison only.
+The archive is stored in parts because it exceeds the size of a single GitHub file upload. Each part is at most 3,300,000 bytes. The historical set contains the 0.9.18 review. The data, update920, update921, update922, update923, update924, update925, update926, update927, update928, update929, update930 and update931 sets hold the changes for 0.9.19, 0.9.20, 0.9.21, 0.9.22, 0.9.23, 0.9.24, 0.9.25, 0.9.26, 0.9.27, 0.9.28, 0.9.29, 0.9.30 and 0.9.31. Their maps point at unchanged compressed records. Python reads these ranges in place without writing any intermediate archives. The extras, extras920, extras921, extras922, extras923, extras924, extras925, extras926, extras927, extras928, extras929, extras930 and extras931 sets hold the two smaller downloads and distinct review assets. The script verifies all twenty-seven sets and reconstructs the exact ZIPs listed in [sha256.txt](sha256.txt). It also builds the local site without downloading anything. All movies here are captures of the game. The private reference material was used for comparison only.
 
 The larger ZIP includes prior builds, recorded inputs, films, measurements, flags still open in the art review and the experimental comparisons. The source ZIP is the tested development distribution. This checkout also contains archival test utilities, the restoration tool and evidence data. See [the measured release record](../docs/release.md) for environment limits.
 
@@ -43,3 +43,24 @@ Run `npx --no-install tsx evidence/timing927.ts > /tmp/timing927.csv` after npm 
 * Eleven have no foot on the ground (mask 0). The previous hind contact was 34–35 ticks earlier. The lower hind sole is 1.60–34.18 mm above the ground. In these cases the rider asked 0–13 ticks before the launch.
 
 The simulation runs at 120 ticks per second. The gap column counts ticks since the last support flag on either hind leg. Height is the simulated sole centre above the analytic terrain. Neither measure includes a visual estimate from the animation.
+
+## Performance samples for 0.9.31
+
+The live ride in the [release report](../docs/release.md) measures actual browser frame intervals with recording enabled. A separate probe rendered seven warm frames per scene at 680 × 384 on WebGL 2 with SwiftShader. It waited for a pixel readback on every draw. These samples include the time to wait for the software renderer. They do not measure a hardware GPU. Draws and triangles below refer to the fourth sampled frame.
+
+| Scene | First draw (ms) | Warm median (ms) | Submissions | Triangles |
+|---|---:|---:|---:|---:|
+| Schooling | 3,053 | 127.7 | 194 | 227,256 |
+| Course C | 2,739 | 146.2 | 204 | 192,045 |
+| Cross-country | 4,476 | 149.4 | 180 | 190,163 |
+| Dressage | 1,878 | 102.3 | 150 | 136,479 |
+
+The schooling sample counted 65,842 triangles across the front and rear seating tiers in the last frame. The terrain accounted for 52,816 triangles on the cross-country sample. These are candidates for distance-based simplification. The counts alone cannot establish how much time a reduction would save.
+
+Run the following with Vite serving the source on port 5330 and a separate server hosting the staged game on port 4311.
+
+    BASE=http://localhost:5330/ node tests/resources.mjs
+    BASE=http://localhost:5330/ VERSION=931 node tests/pass-times.mjs scenes-short
+    BASE=http://127.0.0.1:4311/game/ node tests/delivery.mjs
+
+See reports/scenes-short931.json, reports/resources931.json and reports/delivery931.log in the review ZIP. The memory report estimates geometry buffers, mapped textures and shadows from scene data. Driver allocations can differ.

@@ -1,5 +1,5 @@
 {
-  "version": "4f68d80d49912c63",
+  "version": "324667c74ab42df3",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -172,9 +172,14 @@
         "screens/current930.jpg",
         "reports/shoes930.log",
         "reports/pace930b.log",
-        "motion/live-trackside930.mp4"
+        "motion/live-trackside930.mp4",
+        "motion/extension931.mp4",
+        "screens/current931.jpg",
+        "reports/shoes931.log",
+        "reports/grid931.log",
+        "motion/live-trackside931.mp4"
       ],
-      "finding": "All 19,000 sampled revision 14 stadium jumps showed hind support at launch. In the first vertical the lower shoe now meets the grass at takeoff. The two hind legs still overlap in profile and the fastest swing is visible. All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
+      "finding": "In revision 15 the lower hind shoe on Orion’s first vertical meets the grass instead of floating 153 mm above it. The final acceleration sweep found no unsupported launch in 11,544 jumps. Review the overlapping hind legs and the fast swing in profile. All 19,000 sampled revision 14 stadium jumps showed hind support at launch. In the first vertical the lower shoe now meets the grass at takeoff. The two hind legs still overlap in profile and the fastest swing is visible. All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
     },
     {
       "id": "rider",

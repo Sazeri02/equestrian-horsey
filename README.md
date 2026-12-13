@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.30/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
+**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.31/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.30
+## New in 0.9.31
+
+Choose **Replays → Orion · Into gallop**. Switch between **Current** and **Earlier** at tick 425. Step back five ticks to see Orion plant his left hind, or select **Extend** to watch the whole transition. Cycle the camera to **Footwork** for a close view. See [Into gallop](docs/extension.md) for the contact measurements and the [release notes](docs/release.md) for browser performance.
+
+## Changes in 0.9.30
 
 Open **Replays → Thalia · Last stride**. Switch between **Current** and **Earlier**. Watch the white sock as the horse starts to lift. Step back five ticks for first contact. Cycle the camera to **Footwork** for a close view. See the [stadium contact study](docs/stance.md) for the measurements and remaining limitations.
 

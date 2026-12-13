@@ -1,4 +1,8 @@
-# Development review · 0.9.30
+# Development review · 0.9.31
+
+The [gallop study](extension.md) covers six stadium courses, including a late change of pace. The three original sets and wider sweep showed ground support across all sampled launches in revision 15. Rail contacts and results matched revision 14. One filmed approach passed both shoe checks. The hind limbs still overlap briefly, the fastest swing needs review and all seven visual groups remain open. See [the current build](release.md) for the live ride and test conditions.
+
+### 0.9.30
 
 The [stadium study](stance.md) checks 19,000 sampled jumps. Revision 14 retained hind support at launch throughout those sets and preserved the previous competition decisions. The Balanced, Deep and Late lessons use the revised canter. Saved rides retain their original revision. The shoe measurements cover selected windows at two detail levels. Fast swing, leg overlap and all seven visual groups remain open.
 
