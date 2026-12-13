@@ -1,0 +1,21 @@
+prior Thalia compact 629 723 return to launch matched pose and image
+prior Orion compact 604 698 return to launch matched pose and image
+prior Sienna compact 653 747 return to launch matched pose and image
+prior Thalia full 629 723 return to launch matched pose and image
+prior Orion full 604 698 return to launch matched pose and image
+prior Sienna full 653 747 return to launch matched pose and image
+now Thalia compact 629 723 return to launch matched pose and image
+now Orion compact 604 698 return to launch matched pose and image
+now Sienna compact 653 747 return to launch matched pose and image
+now Thalia full 629 723 return to launch matched pose and image
+now Orion full 604 698 return to launch matched pose and image
+now Sienna full 653 747 return to launch matched pose and image
+Matched poses and geometry 36 identical PNGs 35
+Thalia compact changed pixels 0 max channel change 0 launch repeat matches True True
+Orion compact changed pixels 0 max channel change 0 launch repeat matches True True
+Sienna compact changed pixels 0 max channel change 0 launch repeat matches True True
+Thalia full changed pixels 0 max channel change 0 launch repeat matches True True
+Orion full changed pixels 0 max channel change 0 launch repeat matches True True
+Sienna full changed pixels 2 max channel change 3 launch repeat matches True True
+375 px. All 30 views, labels, controls and return to gallery passed.
+1220 px. All 30 views, labels, controls and return to gallery passed.

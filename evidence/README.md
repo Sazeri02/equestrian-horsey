@@ -1,5 +1,20 @@
 # Game evidence
 
+## Three horses over one fence · 0.9.47
+
+The [browser test](checks/mounts947.mjs) records one Guided approach for each horse with the same three gait cues. Orion took off at tick 604, Thalia at 629 and Sienna at 653. Each landing event followed 94 ticks later. The [frame records](checks/mounts947.json) include five camera samples and one reverse seek for both detail levels on each mount. All 36 paired pose hashes matched. One full-detail Sienna image had two changed pixels, with a maximum channel change of three levels. The other 35 PNGs were identical. Every return to takeoff reproduced the same pose and image within each build. See [results](checks/mounts947.txt).
+
+Serve 0.9.46 on port 5366 and 0.9.47 on 5330 with Vite. From the 0.9.47 repository root run these commands to reproduce the interactive gallery. The Python comparison uses Pillow and NumPy.
+
+    node evidence/checks/mounts947.mjs
+    python3 evidence/checks/mounts947.py
+    python3 evidence/checks/mounts-gallery947.py
+    python3 -m http.server 8008 --bind 127.0.0.1 -d ../review/mounts947/gallery
+
+Open [the local gallery](http://localhost:8008/mounts.html). In a second shell, run the following command.
+
+    PAGE=http://localhost:8008/mounts.html node evidence/checks/mounts-page947.mjs
+
 ## Three views of Thalia · 0.9.47
 
 Read the [method](../docs/locality.md) and compare the [stadium](checks/track947.json) and [dressage and field](checks/country947.json) timings. The browser frames have separate [prior](checks/track-prior.json) and [current](checks/track-now.json) records and a [pixel comparison](checks/pixels947.json). See the [gallery probe](checks/sport947.mjs), [twelve frame records](checks/sport947.json) and [test output](checks/track947.txt).
