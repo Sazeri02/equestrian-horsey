@@ -589,7 +589,7 @@
  ],
  "footage-notes.txt": [
   "review",
-  "motion/footage-notes922.txt"
+  "motion/footage-notes923.txt"
  ],
  "fork-approach.jpg": [
   "review",
@@ -1066,6 +1066,10 @@
  "live-timber922.mp4": [
   "review",
   "motion/live-timber922.mp4"
+ ],
+ "live-timber923.mp4": [
+  "review",
+  "motion/live-timber923.mp4"
  ],
  "live-trackside914.mp4": [
   "review",
@@ -2335,6 +2339,14 @@
   "review",
   "review/stride-750-08.jpg"
  ],
+ "stride923.jpg": [
+  "review",
+  "review/stride923.jpg"
+ ],
+ "stride923.mp4": [
+  "review",
+  "motion/stride923.mp4"
+ ],
  "studio-first.jpg": [
   "review",
   "review/studio-first.jpg"
@@ -2466,6 +2478,10 @@
  "timber922.png": [
   "review",
   "review/timber922.png"
+ ],
+ "timber923.png": [
+  "review",
+  "review/timber923.png"
  ],
  "turn-081-field-l-361.jpg": [
   "review",

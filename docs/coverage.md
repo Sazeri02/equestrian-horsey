@@ -1,6 +1,6 @@
-# Development review · 0.9.22
+# Development review · 0.9.23
 
-The game is playable. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
+The game is playable. See [the field stride study](stride.md) for the revision 9 takeoff and the Expert limitation. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
 
 | Brief | What to inspect | Remaining work |
 | --- | --- | --- |

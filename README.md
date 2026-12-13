@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.22/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
+**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.23/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,13 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.22
+## New in 0.9.23
+
+Thalia now adjusts the rhythm earlier on a cross-country bend. Choose **Training → Cross-country school → Western banks → Fence 20**. In Guided, press **C** three times for the side view and tap **W** four times for gallop. New rides use simulation revision 9. Earlier saved rides keep their original timing.
+
+In **review/compare.html#hindPush** choose **Hind hooves** and step between **First hind** and **Takeoff**. The [stride study](docs/stride.md) compares terrain clearance across two simulation revisions. Under **#fieldRide923** the practice ride plays in real time with game audio. The Expert setting still permits an unsupported departure on some approaches.
+
+## Changes in 0.9.22
 
 Watch the rein hand as Thalia leaves the ground at a gallop in cross-country. The shoulder now takes the load over several ticks. The simulation, flight path and scoring are unchanged.
 

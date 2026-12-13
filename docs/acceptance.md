@@ -1,4 +1,4 @@
-# Acceptance review · 0.9.22
+# Acceptance review · 0.9.23
 
 Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises. The [field study](push.md) compares both hands, both forelegs and four shoe matrices during cross-country takeoffs. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
 
@@ -14,6 +14,9 @@ Open the source archive for the fixtures, the web archive for local play, and th
 | H · Image quality | shoulder.mjs, step-views.mjs, athlete.mjs, athlete-film.mjs, gallery.mjs, banks.mjs, bank-film.mjs, shoes.mjs, turnmovie.mjs, portrait.mjs, lab.mjs, line.mjs, lesson.mjs, motion.mjs, hub.mjs and live.mjs produce arena, macro, motion, interface, clear and faulted evidence. | Preserve the original frames for comparison. Review crowd detail, light transport, rider anatomy, facial expression, ground shadows and joint form through motion at hardware frame rates. |
 
 ## Evidence guide
+
+- B, C, F and H include the [curved approach and contact study](stride.md). The 459 paired rides and manual jump checks are in reports/stride923.log. The two-angle comparison is review/compare.html#hindPush. See reports/shoes923.log for contact and reports/releases923.log for angular changes. Earlier captures below retain their own version numbers.
+- D and G include reports/clocks923.log, reports/delivery923.log and reports/roundtrip923.log. The latter compares the state at every recorded tick through simulation revision 8 and checks incompatible snapshot rejection.
 
 - B, F and H include tests/field-push.mjs and tests/field-film.mjs for both field routes and a two-angle comparison at fence 20. See reports/compare922.log, review/field-push922.json, motion/push922.mp4 and review/compare.html#push. The field movement test covers 140 early takeoff windows per version.
 - D includes reports/clock-concurrent922.log for the timed-out exit and reports/clocks922.log for the isolated run. G includes the two keyboard water entries in reports/water922.log, the offline test in reports/delivery922.log and three live captures with game audio in motion/live922.mp4, motion/live-trackside922.mp4 and motion/live-stadium922.mp4.

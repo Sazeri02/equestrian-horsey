@@ -277,3 +277,16 @@ Reproduce the comparison with the instructions in README.md. Ticks are from test
 ## Original work for 0.9.6
 
 The bay layout, seat and canopy details, audience sizes, outfits and movements are original reconstructions. Compare review/tier-096-front.jpg and tier-096-roof.jpg with their 095 counterparts. No spectator count here represents an attendance record. The model fitting poses, glove proportions, rein handover and 1.6 s opening gesture were authored for this game. They are not motion capture or archival observations. See [Halt at X](salute.md) for methods and limitations.
+
+## 0.9.23 · Ground stride at fence 20
+
+The principal motion comparisons remain the moving passages in V08 at 601.04–601.60 seconds and V09 at 13.36–14.05 seconds, documented under 0.9.22. The side view informed the timing of the last ground contact relative to the rider folding. The rear view informed the overlap of the hind limbs during lift. They are stadium efforts. Using the same sequence on a rolling cross-country line is an interpretation. The measured millimetres, phases and stride lengths in [the new study](stride.md) come solely from the game.
+
+Open review/compare.html#hindPush and choose **Takeoff** in the side and rear cameras. The source is an identical full-course control stream with simulation revisions 8 and 9. The new film begins at tick 39902 so that the suspension and the next hoof contacts remain visible. The older comparison under #push still uses revision 8.
+
+### Additional moving footage check for 0.9.23
+
+- V08, horse1.mp4, 600.87–601.43 seconds at 12 frames/s with audio. In the side pan the bay brings the hind legs forward underneath as the red rider stays tall. The chest rises and the rider folds towards the neck. At this resolution the exact instant each hind leaves the turf is uncertain.
+- V09, horse2.mp4, 13.18–13.88 seconds at 10 frames/s with audio. The blue rider stays centred over the grey approaching the white rails. The hind legs remain visible below the quarters while the upper body rises and then folds. This is a rear camera and animation reference. It cannot validate real hoof forces.
+
+I watched the resulting silent game film motion/stride923.mp4 from 0.83–2.10 seconds at 6 frames/s. In Trackside the right panel shows the hinds reaching under, then the front legs reaching ahead before folding. The front legs remain out in front for longer than the bay’s last reach in V08. The change into lift still looks stiff. In Follow the tail partly hides the inside hind while the rider remains centred. Neither the ground contact tests nor these brief views establish anatomical accuracy.

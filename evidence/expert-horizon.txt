@@ -1,0 +1,115 @@
+Look ahead 33
+{
+  pace: 0,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 140 ],
+  sample: [ 28, 28 ]
+}
+{
+  pace: 0.12,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 170, 170 ],
+  sample: [ 36, 36 ]
+}
+{
+  pace: -0.18,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 140 ],
+  sample: [ 28, 28 ]
+}
+{ matched: 1171518, wins: 0, losses: 0 }
+Look ahead 42
+{
+  pace: 0,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 146 ],
+  sample: [ 28, 30 ]
+}
+{
+  pace: 0.12,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 170, 210 ],
+  sample: [ 36, 42 ]
+}
+{
+  pace: -0.18,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 204 ],
+  sample: [ 28, 40 ]
+}
+{ matched: 1171518, wins: 110, losses: 0 }
+Look ahead 48
+{
+  pace: 0,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 198 ],
+  sample: [ 28, 40 ]
+}
+{
+  pace: 0.12,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 170, 206 ],
+  sample: [ 36, 42 ]
+}
+{
+  pace: -0.18,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 206 ],
+  sample: [ 28, 42 ]
+}
+{ matched: 1171518, wins: 160, losses: 0 }
+Look ahead 54
+{
+  pace: 0,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 210 ],
+  sample: [ 28, 42 ]
+}
+{
+  pace: 0.12,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 170, 188 ],
+  sample: [ 36, 38 ]
+}
+{
+  pace: -0.18,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 146 ],
+  sample: [ 28, 30 ]
+}
+{ matched: 1171518, wins: 94, losses: 0 }
+Look ahead 60
+{
+  pace: 0,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 210 ],
+  sample: [ 28, 42 ]
+}
+{
+  pace: 0.12,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 170, 154 ],
+  sample: [ 36, 32 ]
+}
+{
+  pace: -0.18,
+  attempts: 210,
+  refusals: 105,
+  counts: [ 140, 164 ],
+  sample: [ 28, 32 ]
+}
+{ matched: 1171518, wins: 94, losses: 16 }
