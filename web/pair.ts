@@ -199,7 +199,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     return Math.hypot(dx,dy)
    }
    const excess=Math.max(0,reach(52)-1.282,reach(60)-1.282)
-   const yieldAngle=Math.min(.043,excess*excess/(excess+.018))
+   // At a fast departure the forefoot is still trailing as the trunk
+   // rises. Loading the entire shoulder correction at its reach limit
+   // made the reins kick back as soon as the toe came up. Spread most
+   // of that yield over the initial push. Keep the remaining allowance
+   // responsive to actual reach, including on a sloping approach.
+   const release=air?ease(clip(arc/.056))*ease(clip((.16-arc)/.099)):0
+   const load=release*ease(clip((speed-6)/3))
+   const response=Math.min(.043,excess*excess/(excess+.018))
+   const yieldAngle=response+load*(.027-.85*response)
    pitch-=yieldAngle
    sink+=.69*yieldAngle
   }
