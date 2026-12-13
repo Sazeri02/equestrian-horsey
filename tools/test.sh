@@ -14,6 +14,7 @@ npx --no-install tsx tests/field.ts
 npx --no-install tsx tests/field-strides.ts
 npx --no-install tsx tests/expert.ts
 npx --no-install tsx tests/expert.ts --fold
+npx --no-install tsx tests/fold-events.ts
 npx --no-install tsx tests/banks.ts
 npx --no-install tsx tests/groves.ts
 npx --no-install tsx tests/woodwork.ts

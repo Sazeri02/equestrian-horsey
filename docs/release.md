@@ -1,6 +1,54 @@
-# Development release · 0.9.24
+# Development release · 0.9.25
 
 ## Current build
+
+Open [the foreleg and rider study](fold.md) for the physics changes, contact measurements, replay comparison and limitations. New rides use revision 11. The compiled module also accepts revisions 5–10. The separate revision 4 module remains available offline. The [viewing record](reference-ledger.md), [A–H guide](acceptance.md) and [coverage index](coverage.md) describe the evidence and remaining work.
+
+Manifest 05863bb76a036bd5 lists 26 payloads totalling 7,470,682 bytes. The individual gzip estimates sum to 5,038,429 bytes, excluding the manifest and service worker. The four locally packaged Suno edits are unchanged.
+
+### Measured browser performance
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2, ANGLE Vulkan SwiftShader and a 680 × 383 drawing buffer under a 960 × 540 HUD for the live Expert keyboard ride at fence 20. The ride took 8.95 seconds on the competition clock. The recorded file lasts 23.76 seconds including menus. Over 103 intervals the median, p95, p99 and worst were 100, 216.7, 266.8, 366.6 ms. This corresponds to about 10.0 fps at the median. Recording overhead and repeated frames are included. Game audio is aligned by duration. The quarter-speed comparison is a separate capture that draws each simulation tick.
+
+The concurrent performance probe on software WebGL 2 at 680 × 384 had a median frame interval of 215.4 ms, p95 of 371.1 ms and p99 of 448.1 ms. Resources settled over four trips through the school, test, night and country scenes. The comparison film was being captured on the same machine for part of the probe. Batched CPU medians were 2.2813 ms per full pose, 1.2188 ms per compact pose and about 0.0006 ms per full simulation operation. These samples are well below the intended real-time presentation quality. Firefox 142.0.1 used software OpenGL under Xvfb. Safari, hardware WebGPU, physical controllers, hardware frame budgets and assistive devices remain unverified.
+
+### Build and checks
+
+From the repository root with Node 24, Emscripten, FFmpeg, Python 3 and Chromium available, use the following commands. The fresh source test used the offline npm cache. Omit `--offline` on a machine without that cache. See the earlier build instructions below for setup details.
+
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    npm run dev
+    bash tools/stage.sh ../staged925
+    python3 -m http.server 4215 --bind 127.0.0.1 -d ../staged925
+
+Run the servers separately. The [foreleg study](fold.md) includes the comparison commands. These browser checks add the production and development tests. Firefox and Xvfb need local browser paths, shown here as used in this workspace.
+
+    node --import tsx tests/fold-events.ts
+    node tests/update.mjs
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/cost.mjs
+    node tests/stress.mjs
+    export BASE=http://localhost:4215/game/
+    node tests/halt-live.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    node tests/arena-clock.mjs
+    node tests/mix-live.mjs
+    node tests/play.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --timber --trackside --expert
+    PAGE=http://localhost:4215/kit/#foldRide node tests/fold-page.mjs
+    node tools/quality.mjs
+
+The release test log includes the original suite and the extracted source run adds the seven-route comparison (reports/events925.log and reports/retest925.log). The last command intentionally fails while any art group is open. The review ZIP keeps the earlier films and reports under their original version numbers. Its 3D studio and full stadium recording are from 0.9.22. Current footage is in motion/fold925.mp4 and motion/live-timber925.mp4. A Git checkout also supports `python3 tools/restore_review.py --verify-only` for all three ZIPs.
+
+## 0.9.24
 
 Open [the Expert approach](expert.md) for the physics changes, contact measurements, replay comparison and limitations. New rides use revision 10. The compiled module also accepts revisions 5–9. The separate revision 4 module remains available offline. The [viewing record](reference-ledger.md), [A–H guide](acceptance.md) and [coverage index](coverage.md) describe the evidence and remaining work.
 

@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.24/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
+**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.25/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,13 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.24
+## New in 0.9.25
+
+The front feet now rise with the chest as the rider closes at the hip. The change applies to new jumping rides in both the stadium and the field. Load **review/compare.html#foldRide** from the review archive, choose **Forelegs** and step from **Release** to **Knees**. The [motion study](docs/fold.md) includes measured angles, contact checks and limitations. The separate keyboard ride with sound is at **#fieldRide925**.
+
+To ride the same line choose **Training → Cross-country school → Western banks → Fence 20**, Thalia and Expert. Press C three times, tap W four times and press Space when the competition timer reaches about four seconds.
+
+## Changes in 0.9.24
 
 Try **Training → Cross-country school → Western banks → Fence 20** on Thalia with Expert selected. Tap C three times for Trackside and W four times for gallop. On that line ask with Space when the competition clock reaches about four seconds. The horse now adjusts the last few strides as you change pace. You still decide when to jump.
 

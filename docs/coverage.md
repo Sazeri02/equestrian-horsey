@@ -1,6 +1,8 @@
-# Development review · 0.9.24
+# Development review · 0.9.25
 
 The game is playable. The [Expert approach](expert.md) extends the [field stride study](stride.md) to manual requests and changes of pace. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
+
+The [foreleg and rider study](fold.md) compares the two cameras at **review/compare.html#foldRide**. The 0.9.25 review includes reports/approach925.log for scoring and hoof contacts and reports/fold925.log for rendered poses, shoe drift, knee motion and reverse seeking. The live ride with sound is at **#fieldRide925**.
 
 For the Expert field approach see [the paired ride study](expert.md), **review/compare.html#expertRide** and **#fieldRide924**. The review archive includes the paired inputs and results in reports/expert924.log, the fence 33 timing sweep in reports/probe924.log and the rendered shoe measurements in reports/shoes924.log. Seven of 1,185 tested efforts still lacked hind support at commitment.
 
