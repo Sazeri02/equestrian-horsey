@@ -1,4 +1,8 @@
-# Development review · 0.9.32
+# Development review · 0.9.33
+
+[First contact](sun.md) checks a stationary fence over 32 light positions, 120 landing samples and 96 timed renders per build. The shadow grid stayed aligned and the recorded motion matched. The [live ride](release.md) still runs slowly on the software renderer. Sharper turf shadows show some stepping and all seven visual groups remain open.
+
+### 0.9.32
 
 The [stadium comparison](tiers.md) pairs 120 frames across two cameras. Crowd counts and recorded motion matched. The median completed render took 97.8 ms in the isolated software test, down from 106.4 ms. The worst landing rose to 235.7 ms. The [live round](release.md) still falls short of smooth playback. All seven visual groups remain open.
 

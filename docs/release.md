@@ -1,6 +1,39 @@
-# Development release · 0.9.32
+# Development release · 0.9.33
 
 ## Current build
+
+[First contact](sun.md) follows the two forefeet over the first vertical. The sun shadow now moves by whole texels in the light’s image plane. Compact turf uses four depth comparisons on WebGL. The isolated landing p95 fell from 130.3 to 114.9 ms, but a second run had much larger spikes. Simulation revision 15 and the four selected Suno edits are unchanged. Manifest 6dfdf4a2cbe07242 lists 29 payloads totalling 7,687,602 bytes. Their gzip estimates sum to 5,065,316 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared eight efforts in the Guided keyboard schooling round in 46.10 seconds with zero penalties. Chromium 156.0.8078.79 used WebGL 2 on software SwiftShader on Linux x86-64, with a 680 × 383 canvas inside a 960 × 540 recording. The 352 recorded intervals had a median of 149.9 ms, p95 of 250 ms, p99 of 333.4 ms and a maximum of 416.6 ms. The median corresponds to 6.7 fps. From ride request to sheet the recording took 59.33 seconds including startup, about 5.9 samples per second. These figures include recording overhead. Firefox on software rendering is a compatibility check. Safari, a physical gamepad and hardware GPU performance remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged933
+    python3 -m http.server 4333 --bind 127.0.0.1 -d ../staged933
+
+In another shell run the browser checks. The last page command expects the restored review site on port 8008 as described in the repository’s evidence folder. See [the study](sun.md) for the paired timing commands.
+
+    BASE=http://127.0.0.1:4333/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4333/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4333/game/ node tests/live.mjs --trackside --stadium
+    BASE=http://127.0.0.1:4333/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/kit/#sunRide node tests/sun-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.32
+
 
 [Through the turn](tiers.md) compares the stadium at 120 matching moments in Follow and Trackside. In Performance mode the distant seats take fewer triangles to draw. The isolated 96-frame run had an 8% lower median render time, but the worst landing took 235.7 ms. The simulation remains at revision 15 and the four Suno selections are unchanged. Manifest 247fb2a63553ad05 lists 29 payloads totalling 7,686,312 bytes. Their gzip estimates sum to 5,064,843 bytes before the manifest and service worker.
 

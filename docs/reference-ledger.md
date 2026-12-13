@@ -366,3 +366,9 @@ I watched the paired game replay at 1.48–2.75 s at 9 fps. The left panel shows
 I used the moving sequences logged in 0.9.31 as reference for this check. In the side view of horse1.mp4 at 600.80–601.56 s, the rider folds as the horse rises. In horse2.mp4 at 13.17–13.87 s, the hind feet extend behind the grey. The crowd must leave that silhouette easy to follow. Neither recording establishes attendance at Markopoulo.
 
 I checked the two game views side by side at quarter-second intervals through the five-second comparison. In Follow, the scoreboard moves left as the horse turns right and the blocks of blue seats remain distinct. In Trackside, the rider’s outline passes across the shaded seats, the white rail and the canopy posts. Tiny changes in the shapes of shoulders and clothing are easier to spot in a crop. The hind legs still overlap on take-off. The two camera sequences are separate extracts. The cut at 2.5 s returns to the first vertical.
+
+## 0.9.33 · First contact
+
+I used the prior moving observations of horse1.mp4 at 1:19:58.920–1:20:00.110 and horse2.mp4 at 00:08.80–00:11.30. The side pan shows the rider opening at the hip as the forelegs extend and the hind feet remain high. The trailing view of the grey shows how the flowers and rails move behind a turn. Neither gives a measured hoof height or a calibrated shadow.
+
+I checked the game landing side by side at three samples per second through the five-second clip. The knees unfold, the neck reaches down and the leading edge of the shadow approaches the receiving forefoot. As the hind legs swing forward, the forelegs briefly line up in profile. The white sock then comes under the quarters. The clip plays one second of simulation at one fifth speed. Contact ticks and clearances in the display come from the simulation. The separate stationary fence test isolates lighting, with the horse hidden and the lens fixed.
