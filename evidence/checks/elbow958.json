@@ -1,0 +1,3313 @@
+{
+  "version": "0.9.58",
+  "manifest": "f65ad1a895bdfca7",
+  "contact": [
+    {
+      "id": "balanced",
+      "start": 550,
+      "end": 940,
+      "poses": 391,
+      "loadedShoes": 343,
+      "minMM": 0,
+      "maxMM": 0.02768622107396368,
+      "p95absoluteMM": 0,
+      "peak": {
+        "tick": 785,
+        "limb": 0,
+        "mm": 0.02768622107396368
+      },
+      "reinMM": 0,
+      "strapMM": 7.947211852232031e-12,
+      "treadMM": 1.0132800170380906e-06
+    },
+    {
+      "id": "deep",
+      "start": 550,
+      "end": 940,
+      "poses": 391,
+      "loadedShoes": 339,
+      "minMM": 0,
+      "maxMM": 0.04446672755875625,
+      "p95absoluteMM": 0,
+      "peak": {
+        "tick": 787,
+        "limb": 0,
+        "mm": 0.04446672755875625
+      },
+      "reinMM": 0,
+      "strapMM": 7.947211852232031e-12,
+      "treadMM": 1.0132800170380906e-06
+    },
+    {
+      "id": "xc",
+      "start": 20500,
+      "end": 21600,
+      "poses": 1101,
+      "loadedShoes": 899,
+      "minMM": -0.009687952583270487,
+      "maxMM": 0.24365835415385284,
+      "p95absoluteMM": 0.009081030359681108,
+      "peak": {
+        "tick": 21314,
+        "limb": 0,
+        "mm": 0.24365835415385284
+      },
+      "reinMM": 0,
+      "strapMM": 1.1718655150363322e-10,
+      "treadMM": 1.0132992074649862e-06
+    }
+  ],
+  "surface": {
+    "vertices": 175002,
+    "triangles": 350000,
+    "bones": 100,
+    "ms": 328.479456,
+    "error": 1.126900315284729e-07,
+    "minAreaMM2": 0.18271863071705677,
+    "edges": 525000,
+    "stats": [
+      {
+        "name": "Spine",
+        "verts": 126257,
+        "max": 1,
+        "total": 66220.75948132871
+      },
+      {
+        "name": "Neck",
+        "verts": 31905,
+        "max": 0.8276045918464661,
+        "total": 7579.33019466392
+      },
+      {
+        "name": "Poll",
+        "verts": 40541,
+        "max": 1,
+        "total": 25658.08032846957
+      },
+      {
+        "name": "LHUpper",
+        "verts": 15955,
+        "max": 0.2126004993915558,
+        "total": 929.0822400297401
+      },
+      {
+        "name": "LHLower",
+        "verts": 27718,
+        "max": 0.9999899864196777,
+        "total": 6351.322907931592
+      },
+      {
+        "name": "LHCannon",
+        "verts": 5028,
+        "max": 1,
+        "total": 2586.3830287517667
+      },
+      {
+        "name": "LHFoot",
+        "verts": 1946,
+        "max": 1,
+        "total": 1476.9043337311596
+      },
+      {
+        "name": "LFUpper",
+        "verts": 14856,
+        "max": 0.37014785408973694,
+        "total": 1931.3949058685293
+      },
+      {
+        "name": "LFLower",
+        "verts": 24298,
+        "max": 0.9385446906089783,
+        "total": 4604.1013037411985
+      },
+      {
+        "name": "LFCannon",
+        "verts": 4564,
+        "max": 1,
+        "total": 1905.3661515728154
+      },
+      {
+        "name": "LFFoot",
+        "verts": 2651,
+        "max": 1,
+        "total": 2043.3482244471088
+      },
+      {
+        "name": "RHUpper",
+        "verts": 14850,
+        "max": 0.18727661669254303,
+        "total": 834.2080971051894
+      },
+      {
+        "name": "RHLower",
+        "verts": 28330,
+        "max": 0.9999773502349854,
+        "total": 6290.795033378771
+      },
+      {
+        "name": "RHCannon",
+        "verts": 5109,
+        "max": 1,
+        "total": 2644.1598741394714
+      },
+      {
+        "name": "RHFoot",
+        "verts": 1964,
+        "max": 1,
+        "total": 1483.1861364552751
+      },
+      {
+        "name": "RFUpper",
+        "verts": 14599,
+        "max": 0.34519779682159424,
+        "total": 1806.243830312651
+      },
+      {
+        "name": "RFLower",
+        "verts": 24238,
+        "max": 0.9408617615699768,
+        "total": 4620.337727888854
+      },
+      {
+        "name": "RFCannon",
+        "verts": 4642,
+        "max": 1,
+        "total": 1960.9440027518494
+      },
+      {
+        "name": "RFFoot",
+        "verts": 2673,
+        "max": 1,
+        "total": 2028.9576585441828
+      },
+      {
+        "name": "LFCarpus",
+        "verts": 4589,
+        "max": 0.9093295335769653,
+        "total": 2118.8151678898785
+      },
+      {
+        "name": "RFCarpus",
+        "verts": 4550,
+        "max": 0.9122699499130249,
+        "total": 2096.89736135387
+      },
+      {
+        "name": "Lumbar",
+        "verts": 7342,
+        "max": 0.567606508731842,
+        "total": 1352.7541930095176
+      },
+      {
+        "name": "Sacrum",
+        "verts": 5702,
+        "max": 0.5794979333877563,
+        "total": 1100.749823652899
+      },
+      {
+        "name": "Dock",
+        "verts": 3759,
+        "max": 0.5072717666625977,
+        "total": 662.1335105597173
+      },
+      {
+        "name": "Withers",
+        "verts": 7038,
+        "max": 0.5646650195121765,
+        "total": 1239.1078760800228
+      },
+      {
+        "name": "Sternum",
+        "verts": 6301,
+        "max": 0.5549638867378235,
+        "total": 1133.232566341816
+      },
+      {
+        "name": "CervicalBase",
+        "verts": 5765,
+        "max": 0.08626411855220795,
+        "total": 151.7634328265558
+      },
+      {
+        "name": "CervicalArch",
+        "verts": 5791,
+        "max": 0.4321790337562561,
+        "total": 738.8409409874948
+      },
+      {
+        "name": "LJaw",
+        "verts": 3379,
+        "max": 0.5350131392478943,
+        "total": 635.2808812960138
+      },
+      {
+        "name": "LCheek",
+        "verts": 2529,
+        "max": 0.5746126770973206,
+        "total": 456.1439151079394
+      },
+      {
+        "name": "LNostril",
+        "verts": 707,
+        "max": 0.578220009803772,
+        "total": 135.6587249154545
+      },
+      {
+        "name": "LUpperLip",
+        "verts": 563,
+        "max": 0.4653429687023163,
+        "total": 84.324363443935
+      },
+      {
+        "name": "LBrow",
+        "verts": 920,
+        "max": 0.4760417342185974,
+        "total": 140.12814532571065
+      },
+      {
+        "name": "LThroat",
+        "verts": 927,
+        "max": 0.10888450592756271,
+        "total": 35.5849030642421
+      },
+      {
+        "name": "LCrest",
+        "verts": 2003,
+        "max": 0.5369764566421509,
+        "total": 356.41230750785326
+      },
+      {
+        "name": "LSplenius",
+        "verts": 2619,
+        "max": 0.45698997378349304,
+        "total": 435.26295319592464
+      },
+      {
+        "name": "LBrachiocephalicus",
+        "verts": 1798,
+        "max": 0.2871358096599579,
+        "total": 221.9547234390193
+      },
+      {
+        "name": "LLowerNeck",
+        "verts": 1607,
+        "max": 0.13596637547016144,
+        "total": 82.0897990399244
+      },
+      {
+        "name": "LRibs",
+        "verts": 4697,
+        "max": 0.5799497365951538,
+        "total": 1075.0741291205413
+      },
+      {
+        "name": "LGirth",
+        "verts": 3282,
+        "max": 0.5048922300338745,
+        "total": 705.4433352708293
+      },
+      {
+        "name": "LFlank",
+        "verts": 1748,
+        "max": 0.48503434658050537,
+        "total": 347.7931480881671
+      },
+      {
+        "name": "LOblique",
+        "verts": 2337,
+        "max": 0.5010517239570618,
+        "total": 466.3556277626194
+      },
+      {
+        "name": "LLoin",
+        "verts": 2432,
+        "max": 0.5782884955406189,
+        "total": 468.79144569992786
+      },
+      {
+        "name": "LPelvis",
+        "verts": 1897,
+        "max": 0.5760506391525269,
+        "total": 386.01742125414603
+      },
+      {
+        "name": "LGluteus",
+        "verts": 2690,
+        "max": 0.568898618221283,
+        "total": 524.1885477948235
+      },
+      {
+        "name": "LSemitendinosus",
+        "verts": 2849,
+        "max": 0.42985519766807556,
+        "total": 424.0197714740425
+      },
+      {
+        "name": "LPectoral",
+        "verts": 2559,
+        "max": 0.3968416452407837,
+        "total": 377.4334336542961
+      },
+      {
+        "name": "LScapula",
+        "verts": 4405,
+        "max": 0.5647581815719604,
+        "total": 905.8031617999222
+      },
+      {
+        "name": "LDeltoid",
+        "verts": 1998,
+        "max": 0.16958601772785187,
+        "total": 127.56937560856022
+      },
+      {
+        "name": "LTriceps",
+        "verts": 709,
+        "max": 0.1453300267457962,
+        "total": 60.598022657373804
+      },
+      {
+        "name": "LElbow",
+        "verts": 501,
+        "max": 0.22593261301517487,
+        "total": 46.69609125552233
+      },
+      {
+        "name": "LForeExtensor",
+        "verts": 1482,
+        "max": 0.49669745564460754,
+        "total": 242.6020808111425
+      },
+      {
+        "name": "LForeFlexor",
+        "verts": 1434,
+        "max": 0.29666033387184143,
+        "total": 166.06350283174834
+      },
+      {
+        "name": "LCarpalPad",
+        "verts": 2241,
+        "max": 0.5187681913375854,
+        "total": 354.74046399719373
+      },
+      {
+        "name": "LForeTendon",
+        "verts": 1609,
+        "max": 0.555756688117981,
+        "total": 302.7079188772623
+      },
+      {
+        "name": "LForeFetlock",
+        "verts": 1364,
+        "max": 0.3915534019470215,
+        "total": 118.31573319696327
+      },
+      {
+        "name": "LBicepsFemoris",
+        "verts": 1307,
+        "max": 0.09496704488992691,
+        "total": 62.05969684790762
+      },
+      {
+        "name": "LQuadriceps",
+        "verts": 499,
+        "max": 0.10634098947048187,
+        "total": 32.04722397914156
+      },
+      {
+        "name": "LStifle",
+        "verts": 136,
+        "max": 0.15168899297714233,
+        "total": 10.741218443959951
+      },
+      {
+        "name": "LGaskin",
+        "verts": 1721,
+        "max": 0.4973916709423065,
+        "total": 299.48321511117683
+      },
+      {
+        "name": "LAchilles",
+        "verts": 1304,
+        "max": 0.4532865285873413,
+        "total": 202.11797226905765
+      },
+      {
+        "name": "LHock",
+        "verts": 1641,
+        "max": 0.4316748082637787,
+        "total": 175.2456371546141
+      },
+      {
+        "name": "LHindTendon",
+        "verts": 1109,
+        "max": 0.5607689023017883,
+        "total": 233.17362432756636
+      },
+      {
+        "name": "LHindFetlock",
+        "verts": 1035,
+        "max": 0.42460426688194275,
+        "total": 103.94816702793469
+      },
+      {
+        "name": "RJaw",
+        "verts": 3265,
+        "max": 0.534180760383606,
+        "total": 601.5217428112519
+      },
+      {
+        "name": "RCheek",
+        "verts": 2513,
+        "max": 0.5747341513633728,
+        "total": 440.23635972135526
+      },
+      {
+        "name": "RNostril",
+        "verts": 740,
+        "max": 0.5794650316238403,
+        "total": 145.5369018957863
+      },
+      {
+        "name": "RUpperLip",
+        "verts": 575,
+        "max": 0.46503201127052307,
+        "total": 94.70569446403533
+      },
+      {
+        "name": "RBrow",
+        "verts": 951,
+        "max": 0.4693449139595032,
+        "total": 150.37780258200655
+      },
+      {
+        "name": "RThroat",
+        "verts": 944,
+        "max": 0.1090427041053772,
+        "total": 34.6691287750873
+      },
+      {
+        "name": "RCrest",
+        "verts": 2129,
+        "max": 0.5367555022239685,
+        "total": 387.8983321991982
+      },
+      {
+        "name": "RSplenius",
+        "verts": 2815,
+        "max": 0.45666152238845825,
+        "total": 453.1648726945132
+      },
+      {
+        "name": "RBrachiocephalicus",
+        "verts": 1767,
+        "max": 0.28718262910842896,
+        "total": 205.253846714666
+      },
+      {
+        "name": "RLowerNeck",
+        "verts": 1609,
+        "max": 0.1358465701341629,
+        "total": 80.24909082950035
+      },
+      {
+        "name": "RRibs",
+        "verts": 4444,
+        "max": 0.5796794891357422,
+        "total": 989.1528717905239
+      },
+      {
+        "name": "RGirth",
+        "verts": 2967,
+        "max": 0.5044407248497009,
+        "total": 618.1704050372718
+      },
+      {
+        "name": "RFlank",
+        "verts": 1666,
+        "max": 0.4970024526119232,
+        "total": 329.5712021622894
+      },
+      {
+        "name": "ROblique",
+        "verts": 1758,
+        "max": 0.4933674931526184,
+        "total": 314.2840326568621
+      },
+      {
+        "name": "RLoin",
+        "verts": 2684,
+        "max": 0.5780888199806213,
+        "total": 514.4654557634203
+      },
+      {
+        "name": "RPelvis",
+        "verts": 1992,
+        "max": 0.5762826800346375,
+        "total": 404.9916439512017
+      },
+      {
+        "name": "RGluteus",
+        "verts": 2825,
+        "max": 0.5687311291694641,
+        "total": 567.5784409832995
+      },
+      {
+        "name": "RSemitendinosus",
+        "verts": 2797,
+        "max": 0.4262586236000061,
+        "total": 398.38963687291835
+      },
+      {
+        "name": "RPectoral",
+        "verts": 2425,
+        "max": 0.3980405628681183,
+        "total": 401.69355529719905
+      },
+      {
+        "name": "RScapula",
+        "verts": 4518,
+        "max": 0.5649685859680176,
+        "total": 954.132783310517
+      },
+      {
+        "name": "RDeltoid",
+        "verts": 1831,
+        "max": 0.16558720171451569,
+        "total": 111.7447144069738
+      },
+      {
+        "name": "RTriceps",
+        "verts": 616,
+        "max": 0.13696517050266266,
+        "total": 49.371290907569346
+      },
+      {
+        "name": "RElbow",
+        "verts": 747,
+        "max": 0.2668066918849945,
+        "total": 87.3760090021533
+      },
+      {
+        "name": "RForeExtensor",
+        "verts": 1360,
+        "max": 0.4974699318408966,
+        "total": 254.05999010313826
+      },
+      {
+        "name": "RForeFlexor",
+        "verts": 1349,
+        "max": 0.2945946156978607,
+        "total": 156.6374439830106
+      },
+      {
+        "name": "RCarpalPad",
+        "verts": 2238,
+        "max": 0.5217733979225159,
+        "total": 355.6812007637054
+      },
+      {
+        "name": "RForeTendon",
+        "verts": 1665,
+        "max": 0.5575546622276306,
+        "total": 309.1838037582711
+      },
+      {
+        "name": "RForeFetlock",
+        "verts": 1391,
+        "max": 0.3900931477546692,
+        "total": 127.00615760489018
+      },
+      {
+        "name": "RBicepsFemoris",
+        "verts": 1146,
+        "max": 0.0892021581530571,
+        "total": 49.94368826543359
+      },
+      {
+        "name": "RQuadriceps",
+        "verts": 422,
+        "max": 0.08817275613546371,
+        "total": 22.90611471189186
+      },
+      {
+        "name": "RStifle",
+        "verts": 56,
+        "max": 0.0779939815402031,
+        "total": 2.4560829484835267
+      },
+      {
+        "name": "RGaskin",
+        "verts": 1776,
+        "max": 0.5023191571235657,
+        "total": 305.7190056382824
+      },
+      {
+        "name": "RAchilles",
+        "verts": 1402,
+        "max": 0.45440179109573364,
+        "total": 211.09247379105364
+      },
+      {
+        "name": "RHock",
+        "verts": 1682,
+        "max": 0.43180525302886963,
+        "total": 174.1410745889807
+      },
+      {
+        "name": "RHindTendon",
+        "verts": 1179,
+        "max": 0.5630549788475037,
+        "total": 236.15589820992318
+      },
+      {
+        "name": "RHindFetlock",
+        "verts": 1089,
+        "max": 0.4211023151874542,
+        "total": 111.41026043940656
+      }
+    ]
+  },
+  "motion": {
+    "samples": [
+      {
+        "id": "balanced",
+        "tick": 0,
+        "mask": 15,
+        "arc": -1,
+        "minMM2": 0.17151685501345848,
+        "collapsed": 0,
+        "extreme": 0
+      },
+      {
+        "id": "balanced",
+        "tick": 59,
+        "mask": 3,
+        "arc": -1,
+        "minMM2": 0.18105810892288035,
+        "collapsed": 0,
+        "extreme": 0.005005714285714286
+      },
+      {
+        "id": "balanced",
+        "tick": 128,
+        "mask": 13,
+        "arc": -1,
+        "minMM2": 0.08845180517963114,
+        "collapsed": 0,
+        "extreme": 0.0017314285714285715
+      },
+      {
+        "id": "balanced",
+        "tick": 146,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.18287485342481968,
+        "collapsed": 0,
+        "extreme": 0.009977142857142856
+      },
+      {
+        "id": "balanced",
+        "tick": 162,
+        "mask": 11,
+        "arc": -1,
+        "minMM2": 0.14756700784459578,
+        "collapsed": 0,
+        "extreme": 0.005902857142857143
+      },
+      {
+        "id": "balanced",
+        "tick": 289,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.06377498295998753,
+        "collapsed": 0,
+        "extreme": 0.0012028571428571429
+      },
+      {
+        "id": "balanced",
+        "tick": 520,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.10136454480208476,
+        "collapsed": 0,
+        "extreme": 0.008185714285714286
+      },
+      {
+        "id": "balanced",
+        "tick": 676,
+        "mask": 7,
+        "arc": -1,
+        "minMM2": 0.12799081808716434,
+        "collapsed": 0,
+        "extreme": 0.0032742857142857144
+      },
+      {
+        "id": "balanced",
+        "tick": 746,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.10365866124235054,
+        "collapsed": 0,
+        "extreme": 0.0029171428571428573
+      },
+      {
+        "id": "balanced",
+        "tick": 776,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.07403834759898827,
+        "collapsed": 0,
+        "extreme": 0.002957142857142857
+      },
+      {
+        "id": "balanced",
+        "tick": 797,
+        "mask": 0,
+        "arc": 0.17932486534118652,
+        "minMM2": 0.10913560084972097,
+        "collapsed": 0,
+        "extreme": 0.006897142857142857
+      },
+      {
+        "id": "balanced",
+        "tick": 810,
+        "mask": 0,
+        "arc": 0.3164556920528412,
+        "minMM2": 0.17213015091925207,
+        "collapsed": 0,
+        "extreme": 0.013682857142857142
+      },
+      {
+        "id": "balanced",
+        "tick": 833,
+        "mask": 0,
+        "arc": 0.5590718984603882,
+        "minMM2": 0.1807857549122932,
+        "collapsed": 0,
+        "extreme": 0.014242857142857142
+      },
+      {
+        "id": "balanced",
+        "tick": 852,
+        "mask": 0,
+        "arc": 0.7594940066337585,
+        "minMM2": 0.17023651618598662,
+        "collapsed": 0,
+        "extreme": 0.01206
+      },
+      {
+        "id": "balanced",
+        "tick": 874,
+        "mask": 2,
+        "arc": 0.9915617108345032,
+        "minMM2": 0.10889666982153548,
+        "collapsed": 0,
+        "extreme": 0.01604857142857143
+      },
+      {
+        "id": "balanced",
+        "tick": 875,
+        "mask": 10,
+        "arc": -1,
+        "minMM2": 0.10081779664010225,
+        "collapsed": 0,
+        "extreme": 0.016085714285714287
+      },
+      {
+        "id": "balanced",
+        "tick": 878,
+        "mask": 10,
+        "arc": -1,
+        "minMM2": 0.10521677779300924,
+        "collapsed": 0,
+        "extreme": 0.006734285714285714
+      },
+      {
+        "id": "balanced",
+        "tick": 889,
+        "mask": 8,
+        "arc": -1,
+        "minMM2": 0.1828506040080345,
+        "collapsed": 0,
+        "extreme": 0.0022057142857142857
+      },
+      {
+        "id": "balanced",
+        "tick": 907,
+        "mask": 0,
+        "arc": -1,
+        "minMM2": 0.165535753984976,
+        "collapsed": 0,
+        "extreme": 0.0060828571428571425
+      },
+      {
+        "id": "balanced",
+        "tick": 929,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.13957996792472327,
+        "collapsed": 0,
+        "extreme": 0.005411428571428571
+      },
+      {
+        "id": "deep",
+        "tick": 0,
+        "mask": 15,
+        "arc": -1,
+        "minMM2": 0.17151685501345848,
+        "collapsed": 0,
+        "extreme": 0
+      },
+      {
+        "id": "deep",
+        "tick": 59,
+        "mask": 3,
+        "arc": -1,
+        "minMM2": 0.18105810892288035,
+        "collapsed": 0,
+        "extreme": 0.005005714285714286
+      },
+      {
+        "id": "deep",
+        "tick": 128,
+        "mask": 13,
+        "arc": -1,
+        "minMM2": 0.08845180517963114,
+        "collapsed": 0,
+        "extreme": 0.0017314285714285715
+      },
+      {
+        "id": "deep",
+        "tick": 146,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.18287485342481968,
+        "collapsed": 0,
+        "extreme": 0.009977142857142856
+      },
+      {
+        "id": "deep",
+        "tick": 162,
+        "mask": 11,
+        "arc": -1,
+        "minMM2": 0.14756700784459578,
+        "collapsed": 0,
+        "extreme": 0.005902857142857143
+      },
+      {
+        "id": "deep",
+        "tick": 289,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.06377498295998753,
+        "collapsed": 0,
+        "extreme": 0.0012028571428571429
+      },
+      {
+        "id": "deep",
+        "tick": 520,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.10136454480208476,
+        "collapsed": 0,
+        "extreme": 0.008185714285714286
+      },
+      {
+        "id": "deep",
+        "tick": 676,
+        "mask": 7,
+        "arc": -1,
+        "minMM2": 0.12799081808716434,
+        "collapsed": 0,
+        "extreme": 0.0032742857142857144
+      },
+      {
+        "id": "deep",
+        "tick": 746,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.103001018069735,
+        "collapsed": 0,
+        "extreme": 0.002945714285714286
+      },
+      {
+        "id": "deep",
+        "tick": 776,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.11156641239704203,
+        "collapsed": 0,
+        "extreme": 0.003494285714285714
+      },
+      {
+        "id": "deep",
+        "tick": 797,
+        "mask": 0,
+        "arc": 0.14767931401729584,
+        "minMM2": 0.0418157924516975,
+        "collapsed": 0,
+        "extreme": 0.0038057142857142855
+      },
+      {
+        "id": "deep",
+        "tick": 810,
+        "mask": 0,
+        "arc": 0.2848100960254669,
+        "minMM2": 0.16761290799090423,
+        "collapsed": 0,
+        "extreme": 0.014128571428571428
+      },
+      {
+        "id": "deep",
+        "tick": 833,
+        "mask": 0,
+        "arc": 0.5274263024330139,
+        "minMM2": 0.1314592716563158,
+        "collapsed": 0,
+        "extreme": 0.012365714285714285
+      },
+      {
+        "id": "deep",
+        "tick": 852,
+        "mask": 0,
+        "arc": 0.7278484106063843,
+        "minMM2": 0.05337654059385668,
+        "collapsed": 0,
+        "extreme": 0.012934285714285714
+      },
+      {
+        "id": "deep",
+        "tick": 874,
+        "mask": 2,
+        "arc": 0.9599161148071289,
+        "minMM2": 0.07631651944373179,
+        "collapsed": 0,
+        "extreme": 0.013777142857142858
+      },
+      {
+        "id": "deep",
+        "tick": 875,
+        "mask": 2,
+        "arc": 0.9704646468162537,
+        "minMM2": 0.08012421586263488,
+        "collapsed": 0,
+        "extreme": 0.012385714285714286
+      },
+      {
+        "id": "deep",
+        "tick": 878,
+        "mask": 10,
+        "arc": -1,
+        "minMM2": 0.08839224188900936,
+        "collapsed": 0,
+        "extreme": 0.012128571428571428
+      },
+      {
+        "id": "deep",
+        "tick": 889,
+        "mask": 8,
+        "arc": -1,
+        "minMM2": 0.18204400569103416,
+        "collapsed": 0,
+        "extreme": 0.0008942857142857143
+      },
+      {
+        "id": "deep",
+        "tick": 907,
+        "mask": 0,
+        "arc": -1,
+        "minMM2": 0.06261109751640732,
+        "collapsed": 0,
+        "extreme": 0.004917142857142857
+      },
+      {
+        "id": "deep",
+        "tick": 929,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.13930704022232418,
+        "collapsed": 0,
+        "extreme": 0.005645714285714286
+      },
+      {
+        "id": "xc",
+        "tick": 20500,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.1318402095425983,
+        "collapsed": 0,
+        "extreme": 0.005874285714285715
+      },
+      {
+        "id": "xc",
+        "tick": 20800,
+        "mask": 8,
+        "arc": -1,
+        "minMM2": 0.07167107983656465,
+        "collapsed": 0,
+        "extreme": 0.004508571428571429
+      },
+      {
+        "id": "xc",
+        "tick": 21200,
+        "mask": 4,
+        "arc": -1,
+        "minMM2": 0.0931299003818359,
+        "collapsed": 0,
+        "extreme": 0.005205714285714286
+      },
+      {
+        "id": "xc",
+        "tick": 21600,
+        "mask": 2,
+        "arc": -1,
+        "minMM2": 0.07123058505417258,
+        "collapsed": 0,
+        "extreme": 0.011128571428571429
+      }
+    ],
+    "peak": {
+      "Lumbar": 3.1208807779839596,
+      "Sacrum": 3.969071851270854,
+      "Dock": 1.2451000456738028,
+      "Withers": 1.6618726655130374,
+      "Sternum": 5.022448562979814,
+      "CervicalBase": 0.30331554201109884,
+      "CervicalArch": 2.2499930710719225,
+      "LJaw": 0.911213921971144,
+      "LCheek": 0.86748790136335,
+      "LNostril": 2.006053053979179,
+      "LUpperLip": 0.5188486153867383,
+      "LBrow": 0.6739367854015466,
+      "LThroat": 0.3219864757904484,
+      "LCrest": 0.5045148599353823,
+      "LSplenius": 3.875805991726892,
+      "LBrachiocephalicus": 1.6649009496570326,
+      "LLowerNeck": 0.5831348336977635,
+      "LRibs": 8.3792924247401,
+      "LGirth": 4.09934531485522,
+      "LFlank": 7.091257048634063,
+      "LOblique": 2.787441219569199,
+      "LLoin": 1.0091897194398807,
+      "LPelvis": 3.102911994640463,
+      "LGluteus": 5.097087548151443,
+      "LSemitendinosus": 4.817820664750267,
+      "LPectoral": 2.7200960009190562,
+      "LScapula": 6.976183629367249,
+      "LDeltoid": 1.8337833631391478,
+      "LTriceps": 1.5189228585875965,
+      "LElbow": 1.284220986035127,
+      "LForeExtensor": 3.322215264138801,
+      "LForeFlexor": 1.5611582333770617,
+      "LCarpalPad": 3.3521817814638304,
+      "LForeTendon": 1.8414356133196828,
+      "LForeFetlock": 1.8672300286765973,
+      "LBicepsFemoris": 0.8370838944154038,
+      "LQuadriceps": 1.3011499244856075,
+      "LStifle": 1.1772131586871273,
+      "LGaskin": 3.6024292167597753,
+      "LAchilles": 2.2642471561964355,
+      "LHock": 1.995575268315208,
+      "LHindTendon": 1.5056261576324628,
+      "LHindFetlock": 1.640788354086482,
+      "RJaw": 0.9097962461163789,
+      "RCheek": 0.8676712900359786,
+      "RNostril": 2.0103724821934783,
+      "RUpperLip": 0.5185019037272068,
+      "RBrow": 0.6644560336241123,
+      "RThroat": 0.32245428958376116,
+      "RCrest": 0.5969193035752253,
+      "RSplenius": 3.8730203422424463,
+      "RBrachiocephalicus": 1.9709681705825686,
+      "RLowerNeck": 0.5826210105967061,
+      "RRibs": 8.375387806207558,
+      "RGirth": 4.095679432214778,
+      "RFlank": 7.266232113497856,
+      "ROblique": 2.78199845095638,
+      "RLoin": 1.1941069786934004,
+      "RPelvis": 3.1463538101719024,
+      "RGluteus": 5.16484638630689,
+      "RSemitendinosus": 4.581005106010064,
+      "RPectoral": 3.2293470724521494,
+      "RScapula": 8.26038089941221,
+      "RDeltoid": 1.7780994805770771,
+      "RTriceps": 1.4215489169204794,
+      "RElbow": 1.5060134739724174,
+      "RForeExtensor": 3.327214364894186,
+      "RForeFlexor": 1.5395136698289318,
+      "RCarpalPad": 3.371430937848909,
+      "RForeTendon": 2.0705052175225402,
+      "RForeFetlock": 2.0849333696867918,
+      "RBicepsFemoris": 0.7969565034451258,
+      "RQuadriceps": 1.0344755015622036,
+      "RStifle": 0.5803918175271129,
+      "RGaskin": 3.3739874363206654,
+      "RAchilles": 2.1764575608341965,
+      "RHock": 1.851254390854717,
+      "RHindTendon": 1.552083011101253,
+      "RHindFetlock": 1.6706549136466573
+    },
+    "setup": 297.59999999403954,
+    "grip": 0,
+    "shoe": 0,
+    "rig": 0,
+    "attachments": {
+      "mane": {
+        "vertices": 5159,
+        "triangles": 8040
+      },
+      "ears": {
+        "vertices": 1428,
+        "triangles": 2116
+      },
+      "nose": {
+        "vertices": 740,
+        "triangles": 1296
+      },
+      "feet": {
+        "vertices": 16028,
+        "triangles": 26752
+      },
+      "tail": {
+        "vertices": 5148,
+        "triangles": 9828
+      }
+    }
+  },
+  "summary": {
+    "body": {
+      "Cinematic": {
+        "prior": {
+          "edges": 525000,
+          "overall": {
+            "poses": 44,
+            "elbow": {
+              "compress": 5956,
+              "stretch": 35400
+            },
+            "forearm": {
+              "compress": 457,
+              "stretch": 28711
+            },
+            "shoulder": {
+              "compress": 4377,
+              "stretch": 2101
+            },
+            "outside": 175748,
+            "tiny": 51,
+            "peak": 4.5419631502767555
+          },
+          "balanced": {
+            "poses": 1,
+            "elbow": {
+              "compress": 296,
+              "stretch": 2664
+            },
+            "forearm": {
+              "compress": 1,
+              "stretch": 2392
+            },
+            "shoulder": {
+              "compress": 35,
+              "stretch": 46
+            },
+            "outside": 9559,
+            "tiny": 0,
+            "peak": 3.8379001476155534
+          },
+          "deep": {
+            "poses": 1,
+            "elbow": {
+              "compress": 418,
+              "stretch": 2943
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 2667
+            },
+            "shoulder": {
+              "compress": 66,
+              "stretch": 31
+            },
+            "outside": 8363,
+            "tiny": 2,
+            "peak": 3.46321025596593
+          }
+        },
+        "current": {
+          "edges": 525000,
+          "overall": {
+            "poses": 44,
+            "elbow": {
+              "compress": 4871,
+              "stretch": 34500
+            },
+            "forearm": {
+              "compress": 458,
+              "stretch": 28711
+            },
+            "shoulder": {
+              "compress": 4339,
+              "stretch": 1857
+            },
+            "outside": 173482,
+            "tiny": 42,
+            "peak": 4.262848851034204
+          },
+          "balanced": {
+            "poses": 1,
+            "elbow": {
+              "compress": 189,
+              "stretch": 2613
+            },
+            "forearm": {
+              "compress": 1,
+              "stretch": 2392
+            },
+            "shoulder": {
+              "compress": 27,
+              "stretch": 43
+            },
+            "outside": 9390,
+            "tiny": 0,
+            "peak": 2.9446718093732276
+          },
+          "deep": {
+            "poses": 1,
+            "elbow": {
+              "compress": 303,
+              "stretch": 2833
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 2668
+            },
+            "shoulder": {
+              "compress": 76,
+              "stretch": 26
+            },
+            "outside": 8144,
+            "tiny": 1,
+            "peak": 3.203103055384584
+          }
+        }
+      },
+      "Balanced": {
+        "prior": {
+          "edges": 120000,
+          "overall": {
+            "poses": 44,
+            "elbow": {
+              "compress": 1351,
+              "stretch": 7617
+            },
+            "forearm": {
+              "compress": 84,
+              "stretch": 6856
+            },
+            "shoulder": {
+              "compress": 892,
+              "stretch": 286
+            },
+            "outside": 37538,
+            "tiny": 6,
+            "peak": 3.319677035566757
+          },
+          "balanced": {
+            "poses": 1,
+            "elbow": {
+              "compress": 87,
+              "stretch": 619
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 598
+            },
+            "shoulder": {
+              "compress": 1,
+              "stretch": 4
+            },
+            "outside": 2167,
+            "tiny": 0,
+            "peak": 2.605692296180762
+          },
+          "deep": {
+            "poses": 1,
+            "elbow": {
+              "compress": 123,
+              "stretch": 702
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 679
+            },
+            "shoulder": {
+              "compress": 13,
+              "stretch": 1
+            },
+            "outside": 1930,
+            "tiny": 0,
+            "peak": 2.6080054238829646
+          }
+        },
+        "current": {
+          "edges": 120000,
+          "overall": {
+            "poses": 44,
+            "elbow": {
+              "compress": 923,
+              "stretch": 7814
+            },
+            "forearm": {
+              "compress": 84,
+              "stretch": 6859
+            },
+            "shoulder": {
+              "compress": 898,
+              "stretch": 278
+            },
+            "outside": 37308,
+            "tiny": 7,
+            "peak": 3.319677035566757
+          },
+          "balanced": {
+            "poses": 1,
+            "elbow": {
+              "compress": 24,
+              "stretch": 619
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 598
+            },
+            "shoulder": {
+              "compress": 2,
+              "stretch": 4
+            },
+            "outside": 2105,
+            "tiny": 0,
+            "peak": 2.605692296180762
+          },
+          "deep": {
+            "poses": 1,
+            "elbow": {
+              "compress": 48,
+              "stretch": 695
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 680
+            },
+            "shoulder": {
+              "compress": 11,
+              "stretch": 1
+            },
+            "outside": 1847,
+            "tiny": 0,
+            "peak": 2.6080054238829646
+          }
+        }
+      },
+      "Performance": {
+        "prior": {
+          "edges": 27000,
+          "overall": {
+            "poses": 44,
+            "elbow": {
+              "compress": 274,
+              "stretch": 1099
+            },
+            "forearm": {
+              "compress": 14,
+              "stretch": 1219
+            },
+            "shoulder": {
+              "compress": 182,
+              "stretch": 79
+            },
+            "outside": 7201,
+            "tiny": 7,
+            "peak": 2.777027181886318
+          },
+          "balanced": {
+            "poses": 1,
+            "elbow": {
+              "compress": 16,
+              "stretch": 88
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 104
+            },
+            "shoulder": {
+              "compress": 0,
+              "stretch": 0
+            },
+            "outside": 365,
+            "tiny": 0,
+            "peak": 2.3981098115327018
+          },
+          "deep": {
+            "poses": 1,
+            "elbow": {
+              "compress": 37,
+              "stretch": 108
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 108
+            },
+            "shoulder": {
+              "compress": 1,
+              "stretch": 0
+            },
+            "outside": 302,
+            "tiny": 0,
+            "peak": 2.4902848978175216
+          }
+        },
+        "current": {
+          "edges": 27000,
+          "overall": {
+            "poses": 44,
+            "elbow": {
+              "compress": 189,
+              "stretch": 1142
+            },
+            "forearm": {
+              "compress": 14,
+              "stretch": 1220
+            },
+            "shoulder": {
+              "compress": 188,
+              "stretch": 79
+            },
+            "outside": 7166,
+            "tiny": 7,
+            "peak": 2.777027181886318
+          },
+          "balanced": {
+            "poses": 1,
+            "elbow": {
+              "compress": 3,
+              "stretch": 88
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 104
+            },
+            "shoulder": {
+              "compress": 0,
+              "stretch": 0
+            },
+            "outside": 352,
+            "tiny": 0,
+            "peak": 2.3981098115327018
+          },
+          "deep": {
+            "poses": 1,
+            "elbow": {
+              "compress": 7,
+              "stretch": 108
+            },
+            "forearm": {
+              "compress": 0,
+              "stretch": 108
+            },
+            "shoulder": {
+              "compress": 2,
+              "stretch": 0
+            },
+            "outside": 273,
+            "tiny": 0,
+            "peak": 2.4902848978175216
+          }
+        }
+      }
+    },
+    "landing": {
+      "Cinematic": {
+        "prior": {
+          "edges": 115869,
+          "overall": {
+            "poses": 308,
+            "elbow": {
+              "compress": 110963,
+              "stretch": 402447
+            },
+            "forearm": {
+              "compress": 5087,
+              "stretch": 379246
+            },
+            "shoulder": {
+              "compress": 35352,
+              "stretch": 40318
+            },
+            "outside": 973413,
+            "tiny": 569,
+            "peak": 4.958490896114855
+          },
+          "balanced": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 28349,
+                "stretch": 106253
+              },
+              "forearm": {
+                "compress": 1181,
+                "stretch": 101390
+              },
+              "shoulder": {
+                "compress": 8613,
+                "stretch": 9929
+              },
+              "outside": 255715,
+              "tiny": 159,
+              "peak": 4.797858183638876
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 6023,
+                "stretch": 34900
+              },
+              "forearm": {
+                "compress": 286,
+                "stretch": 31967
+              },
+              "shoulder": {
+                "compress": 764,
+                "stretch": 1198
+              },
+              "outside": 75138,
+              "tiny": 25,
+              "peak": 4.682494477057667
+            }
+          },
+          "deep": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 25704,
+                "stretch": 97575
+              },
+              "forearm": {
+                "compress": 1099,
+                "stretch": 93091
+              },
+              "shoulder": {
+                "compress": 9405,
+                "stretch": 10518
+              },
+              "outside": 237392,
+              "tiny": 155,
+              "peak": 4.612538045825795
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 4768,
+                "stretch": 31185
+              },
+              "forearm": {
+                "compress": 296,
+                "stretch": 27376
+              },
+              "shoulder": {
+                "compress": 551,
+                "stretch": 985
+              },
+              "outside": 65161,
+              "tiny": 17,
+              "peak": 4.472399719360599
+            }
+          },
+          "balanced-left": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 29830,
+                "stretch": 104183
+              },
+              "forearm": {
+                "compress": 1456,
+                "stretch": 97373
+              },
+              "shoulder": {
+                "compress": 8235,
+                "stretch": 9642
+              },
+              "outside": 250719,
+              "tiny": 127,
+              "peak": 4.958490896114855
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 6439,
+                "stretch": 34501
+              },
+              "forearm": {
+                "compress": 327,
+                "stretch": 30626
+              },
+              "shoulder": {
+                "compress": 798,
+                "stretch": 1076
+              },
+              "outside": 73767,
+              "tiny": 24,
+              "peak": 4.805530160933381
+            }
+          },
+          "deep-left": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 27080,
+                "stretch": 94436
+              },
+              "forearm": {
+                "compress": 1351,
+                "stretch": 87392
+              },
+              "shoulder": {
+                "compress": 9099,
+                "stretch": 10229
+              },
+              "outside": 229587,
+              "tiny": 128,
+              "peak": 4.71326987083916
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 5067,
+                "stretch": 30647
+              },
+              "forearm": {
+                "compress": 349,
+                "stretch": 25686
+              },
+              "shoulder": {
+                "compress": 591,
+                "stretch": 901
+              },
+              "outside": 63241,
+              "tiny": 16,
+              "peak": 4.560009921379593
+            }
+          },
+          "loaded": {
+            "poses": 116,
+            "elbow": {
+              "compress": 22297,
+              "stretch": 131233
+            },
+            "forearm": {
+              "compress": 1258,
+              "stretch": 115655
+            },
+            "shoulder": {
+              "compress": 2704,
+              "stretch": 4160
+            },
+            "outside": 277307,
+            "tiny": 82,
+            "peak": 4.805530160933381
+          },
+          "reach": {
+            "poses": 118,
+            "elbow": {
+              "compress": 77367,
+              "stretch": 226833
+            },
+            "forearm": {
+              "compress": 456,
+              "stretch": 238647
+            },
+            "shoulder": {
+              "compress": 31527,
+              "stretch": 32817
+            },
+            "outside": 607647,
+            "tiny": 474,
+            "peak": 4.958490896114855
+          }
+        },
+        "current": {
+          "edges": 115869,
+          "overall": {
+            "poses": 308,
+            "elbow": {
+              "compress": 111174,
+              "stretch": 379013
+            },
+            "forearm": {
+              "compress": 5087,
+              "stretch": 379260
+            },
+            "shoulder": {
+              "compress": 41401,
+              "stretch": 33088
+            },
+            "outside": 949023,
+            "tiny": 538,
+            "peak": 4.797858183638876
+          },
+          "balanced": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 28198,
+                "stretch": 99310
+              },
+              "forearm": {
+                "compress": 1181,
+                "stretch": 101393
+              },
+              "shoulder": {
+                "compress": 10057,
+                "stretch": 7909
+              },
+              "outside": 248048,
+              "tiny": 149,
+              "peak": 4.797858183638876
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 4729,
+                "stretch": 32972
+              },
+              "forearm": {
+                "compress": 286,
+                "stretch": 31968
+              },
+              "shoulder": {
+                "compress": 868,
+                "stretch": 984
+              },
+              "outside": 71807,
+              "tiny": 13,
+              "peak": 4.682494477057667
+            }
+          },
+          "deep": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 25480,
+                "stretch": 91059
+              },
+              "forearm": {
+                "compress": 1099,
+                "stretch": 93096
+              },
+              "shoulder": {
+                "compress": 10804,
+                "stretch": 8598
+              },
+              "outside": 230136,
+              "tiny": 141,
+              "peak": 4.59041358048262
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 3531,
+                "stretch": 29513
+              },
+              "forearm": {
+                "compress": 296,
+                "stretch": 27377
+              },
+              "shoulder": {
+                "compress": 662,
+                "stretch": 827
+              },
+              "outside": 62206,
+              "tiny": 13,
+              "peak": 4.472399719360599
+            }
+          },
+          "balanced-left": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 30025,
+                "stretch": 98984
+              },
+              "forearm": {
+                "compress": 1456,
+                "stretch": 97379
+              },
+              "shoulder": {
+                "compress": 9812,
+                "stretch": 7923
+              },
+              "outside": 245579,
+              "tiny": 133,
+              "peak": 4.220164528461139
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 5200,
+                "stretch": 32630
+              },
+              "forearm": {
+                "compress": 327,
+                "stretch": 30627
+              },
+              "shoulder": {
+                "compress": 867,
+                "stretch": 867
+              },
+              "outside": 70518,
+              "tiny": 26,
+              "peak": 4.220164528461139
+            }
+          },
+          "deep-left": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 27471,
+                "stretch": 89660
+              },
+              "forearm": {
+                "compress": 1351,
+                "stretch": 87392
+              },
+              "shoulder": {
+                "compress": 10728,
+                "stretch": 8658
+              },
+              "outside": 225260,
+              "tiny": 115,
+              "peak": 4.139128074062412
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 3974,
+                "stretch": 29028
+              },
+              "forearm": {
+                "compress": 349,
+                "stretch": 25686
+              },
+              "shoulder": {
+                "compress": 672,
+                "stretch": 734
+              },
+              "outside": 60443,
+              "tiny": 20,
+              "peak": 4.139128074062412
+            }
+          },
+          "loaded": {
+            "poses": 116,
+            "elbow": {
+              "compress": 17434,
+              "stretch": 124143
+            },
+            "forearm": {
+              "compress": 1258,
+              "stretch": 115658
+            },
+            "shoulder": {
+              "compress": 3069,
+              "stretch": 3412
+            },
+            "outside": 264974,
+            "tiny": 72,
+            "peak": 4.682494477057667
+          },
+          "reach": {
+            "poses": 118,
+            "elbow": {
+              "compress": 83070,
+              "stretch": 207634
+            },
+            "forearm": {
+              "compress": 456,
+              "stretch": 238658
+            },
+            "shoulder": {
+              "compress": 37671,
+              "stretch": 27111
+            },
+            "outside": 594600,
+            "tiny": 454,
+            "peak": 4.797858183638876
+          }
+        }
+      },
+      "Balanced": {
+        "prior": {
+          "edges": 28341,
+          "overall": {
+            "poses": 308,
+            "elbow": {
+              "compress": 30295,
+              "stretch": 88686
+            },
+            "forearm": {
+              "compress": 1009,
+              "stretch": 92457
+            },
+            "shoulder": {
+              "compress": 8023,
+              "stretch": 5888
+            },
+            "outside": 226358,
+            "tiny": 114,
+            "peak": 3.7474802978386874
+          },
+          "balanced": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 7753,
+                "stretch": 23643
+              },
+              "forearm": {
+                "compress": 225,
+                "stretch": 24815
+              },
+              "shoulder": {
+                "compress": 1988,
+                "stretch": 1393
+              },
+              "outside": 59817,
+              "tiny": 30,
+              "peak": 3.7474802978386874
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 1735,
+                "stretch": 7953
+              },
+              "forearm": {
+                "compress": 41,
+                "stretch": 7968
+              },
+              "shoulder": {
+                "compress": 125,
+                "stretch": 79
+              },
+              "outside": 17901,
+              "tiny": 6,
+              "peak": 3.654422950270011
+            }
+          },
+          "deep": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 6918,
+                "stretch": 21506
+              },
+              "forearm": {
+                "compress": 219,
+                "stretch": 22603
+              },
+              "shoulder": {
+                "compress": 2127,
+                "stretch": 1552
+              },
+              "outside": 54925,
+              "tiny": 28,
+              "peak": 3.594483668506602
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 1283,
+                "stretch": 7082
+              },
+              "forearm": {
+                "compress": 45,
+                "stretch": 6827
+              },
+              "shoulder": {
+                "compress": 93,
+                "stretch": 65
+              },
+              "outside": 15395,
+              "tiny": 5,
+              "peak": 3.4995313716471634
+            }
+          },
+          "balanced-left": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 8193,
+                "stretch": 22962
+              },
+              "forearm": {
+                "compress": 291,
+                "stretch": 23842
+              },
+              "shoulder": {
+                "compress": 1878,
+                "stretch": 1386
+              },
+              "outside": 58552,
+              "tiny": 28,
+              "peak": 3.3407833836245415
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 1843,
+                "stretch": 7812
+              },
+              "forearm": {
+                "compress": 65,
+                "stretch": 7684
+              },
+              "shoulder": {
+                "compress": 143,
+                "stretch": 73
+              },
+              "outside": 17620,
+              "tiny": 4,
+              "peak": 3.3407833836245415
+            }
+          },
+          "deep-left": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 7431,
+                "stretch": 20575
+              },
+              "forearm": {
+                "compress": 274,
+                "stretch": 21197
+              },
+              "shoulder": {
+                "compress": 2030,
+                "stretch": 1557
+              },
+              "outside": 53064,
+              "tiny": 28,
+              "peak": 3.2806410355682933
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 1435,
+                "stretch": 6891
+              },
+              "forearm": {
+                "compress": 73,
+                "stretch": 6424
+              },
+              "shoulder": {
+                "compress": 112,
+                "stretch": 62
+              },
+              "outside": 14997,
+              "tiny": 3,
+              "peak": 3.2806410355682933
+            }
+          },
+          "loaded": {
+            "poses": 116,
+            "elbow": {
+              "compress": 6296,
+              "stretch": 29738
+            },
+            "forearm": {
+              "compress": 224,
+              "stretch": 28903
+            },
+            "shoulder": {
+              "compress": 473,
+              "stretch": 279
+            },
+            "outside": 65913,
+            "tiny": 18,
+            "peak": 3.654422950270011
+          },
+          "reach": {
+            "poses": 118,
+            "elbow": {
+              "compress": 22019,
+              "stretch": 51443
+            },
+            "forearm": {
+              "compress": 35,
+              "stretch": 58884
+            },
+            "shoulder": {
+              "compress": 7475,
+              "stretch": 5262
+            },
+            "outside": 145118,
+            "tiny": 92,
+            "peak": 3.7474802978386874
+          }
+        },
+        "current": {
+          "edges": 28341,
+          "overall": {
+            "poses": 308,
+            "elbow": {
+              "compress": 28769,
+              "stretch": 87034
+            },
+            "forearm": {
+              "compress": 1014,
+              "stretch": 92465
+            },
+            "shoulder": {
+              "compress": 9251,
+              "stretch": 5384
+            },
+            "outside": 223917,
+            "tiny": 50,
+            "peak": 3.7474802978386874
+          },
+          "balanced": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 7314,
+                "stretch": 23016
+              },
+              "forearm": {
+                "compress": 226,
+                "stretch": 24817
+              },
+              "shoulder": {
+                "compress": 2342,
+                "stretch": 1238
+              },
+              "outside": 58953,
+              "tiny": 16,
+              "peak": 3.7474802978386874
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 1138,
+                "stretch": 7813
+              },
+              "forearm": {
+                "compress": 42,
+                "stretch": 7970
+              },
+              "shoulder": {
+                "compress": 143,
+                "stretch": 75
+              },
+              "outside": 17181,
+              "tiny": 0,
+              "peak": 3.654422950270011
+            }
+          },
+          "deep": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 6426,
+                "stretch": 21097
+              },
+              "forearm": {
+                "compress": 221,
+                "stretch": 22604
+              },
+              "shoulder": {
+                "compress": 2430,
+                "stretch": 1436
+              },
+              "outside": 54214,
+              "tiny": 16,
+              "peak": 3.594483668506602
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 735,
+                "stretch": 6989
+              },
+              "forearm": {
+                "compress": 47,
+                "stretch": 6828
+              },
+              "shoulder": {
+                "compress": 96,
+                "stretch": 64
+              },
+              "outside": 14759,
+              "tiny": 0,
+              "peak": 3.4995313716471634
+            }
+          },
+          "balanced-left": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 7926,
+                "stretch": 22560
+              },
+              "forearm": {
+                "compress": 292,
+                "stretch": 23845
+              },
+              "shoulder": {
+                "compress": 2176,
+                "stretch": 1259
+              },
+              "outside": 58058,
+              "tiny": 8,
+              "peak": 3.3407833836245415
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 1250,
+                "stretch": 7750
+              },
+              "forearm": {
+                "compress": 65,
+                "stretch": 7687
+              },
+              "shoulder": {
+                "compress": 171,
+                "stretch": 71
+              },
+              "outside": 16994,
+              "tiny": 0,
+              "peak": 3.3407833836245415
+            }
+          },
+          "deep-left": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 7103,
+                "stretch": 20361
+              },
+              "forearm": {
+                "compress": 275,
+                "stretch": 21199
+              },
+              "shoulder": {
+                "compress": 2303,
+                "stretch": 1451
+              },
+              "outside": 52692,
+              "tiny": 10,
+              "peak": 3.2806410355682933
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 920,
+                "stretch": 6875
+              },
+              "forearm": {
+                "compress": 73,
+                "stretch": 6425
+              },
+              "shoulder": {
+                "compress": 119,
+                "stretch": 61
+              },
+              "outside": 14473,
+              "tiny": 0,
+              "peak": 3.2806410355682933
+            }
+          },
+          "loaded": {
+            "poses": 116,
+            "elbow": {
+              "compress": 4043,
+              "stretch": 29427
+            },
+            "forearm": {
+              "compress": 227,
+              "stretch": 28910
+            },
+            "shoulder": {
+              "compress": 529,
+              "stretch": 271
+            },
+            "outside": 63407,
+            "tiny": 0,
+            "peak": 3.654422950270011
+          },
+          "reach": {
+            "poses": 118,
+            "elbow": {
+              "compress": 22904,
+              "stretch": 48745
+            },
+            "forearm": {
+              "compress": 35,
+              "stretch": 58885
+            },
+            "shoulder": {
+              "compress": 8653,
+              "stretch": 4776
+            },
+            "outside": 143998,
+            "tiny": 46,
+            "peak": 3.7474802978386874
+          }
+        }
+      },
+      "Performance": {
+        "prior": {
+          "edges": 5865,
+          "overall": {
+            "poses": 308,
+            "elbow": {
+              "compress": 7205,
+              "stretch": 12895
+            },
+            "forearm": {
+              "compress": 174,
+              "stretch": 14906
+            },
+            "shoulder": {
+              "compress": 1513,
+              "stretch": 1589
+            },
+            "outside": 38282,
+            "tiny": 44,
+            "peak": 3.1513258931415873
+          },
+          "balanced": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1976,
+                "stretch": 3447
+              },
+              "forearm": {
+                "compress": 36,
+                "stretch": 4029
+              },
+              "shoulder": {
+                "compress": 355,
+                "stretch": 353
+              },
+              "outside": 10196,
+              "tiny": 6,
+              "peak": 3.1513258931415873
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 438,
+                "stretch": 1185
+              },
+              "forearm": {
+                "compress": 8,
+                "stretch": 1300
+              },
+              "shoulder": {
+                "compress": 16,
+                "stretch": 8
+              },
+              "outside": 2955,
+              "tiny": 1,
+              "peak": 3.103100533778631
+            }
+          },
+          "deep": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1774,
+                "stretch": 3128
+              },
+              "forearm": {
+                "compress": 40,
+                "stretch": 3732
+              },
+              "shoulder": {
+                "compress": 381,
+                "stretch": 439
+              },
+              "outside": 9494,
+              "tiny": 3,
+              "peak": 3.0195446858400974
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 331,
+                "stretch": 1045
+              },
+              "forearm": {
+                "compress": 9,
+                "stretch": 1087
+              },
+              "shoulder": {
+                "compress": 9,
+                "stretch": 5
+              },
+              "outside": 2486,
+              "tiny": 0,
+              "peak": 2.970119905459917
+            }
+          },
+          "balanced-left": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1827,
+                "stretch": 3315
+              },
+              "forearm": {
+                "compress": 51,
+                "stretch": 3703
+              },
+              "shoulder": {
+                "compress": 368,
+                "stretch": 357
+              },
+              "outside": 9621,
+              "tiny": 20,
+              "peak": 2.9099399324572732
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 419,
+                "stretch": 1166
+              },
+              "forearm": {
+                "compress": 15,
+                "stretch": 1183
+              },
+              "shoulder": {
+                "compress": 20,
+                "stretch": 10
+              },
+              "outside": 2813,
+              "tiny": 0,
+              "peak": 2.860296522537478
+            }
+          },
+          "deep-left": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1628,
+                "stretch": 3005
+              },
+              "forearm": {
+                "compress": 47,
+                "stretch": 3442
+              },
+              "shoulder": {
+                "compress": 409,
+                "stretch": 440
+              },
+              "outside": 8971,
+              "tiny": 15,
+              "peak": 2.801813388305197
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 325,
+                "stretch": 1051
+              },
+              "forearm": {
+                "compress": 15,
+                "stretch": 992
+              },
+              "shoulder": {
+                "compress": 13,
+                "stretch": 6
+              },
+              "outside": 2402,
+              "tiny": 0,
+              "peak": 2.7235590382515324
+            }
+          },
+          "loaded": {
+            "poses": 116,
+            "elbow": {
+              "compress": 1513,
+              "stretch": 4447
+            },
+            "forearm": {
+              "compress": 47,
+              "stretch": 4562
+            },
+            "shoulder": {
+              "compress": 58,
+              "stretch": 29
+            },
+            "outside": 10656,
+            "tiny": 1,
+            "peak": 3.103100533778631
+          },
+          "reach": {
+            "poses": 118,
+            "elbow": {
+              "compress": 5298,
+              "stretch": 7376
+            },
+            "forearm": {
+              "compress": 7,
+              "stretch": 9590
+            },
+            "shoulder": {
+              "compress": 1455,
+              "stretch": 1534
+            },
+            "outside": 25260,
+            "tiny": 43,
+            "peak": 3.1513258931415873
+          }
+        },
+        "current": {
+          "edges": 5865,
+          "overall": {
+            "poses": 308,
+            "elbow": {
+              "compress": 5998,
+              "stretch": 12984
+            },
+            "forearm": {
+              "compress": 178,
+              "stretch": 14915
+            },
+            "shoulder": {
+              "compress": 1849,
+              "stretch": 1589
+            },
+            "outside": 37513,
+            "tiny": 29,
+            "peak": 3.1513258931415873
+          },
+          "balanced": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1716,
+                "stretch": 3455
+              },
+              "forearm": {
+                "compress": 37,
+                "stretch": 4031
+              },
+              "shoulder": {
+                "compress": 413,
+                "stretch": 353
+              },
+              "outside": 10005,
+              "tiny": 0,
+              "peak": 3.1513258931415873
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 257,
+                "stretch": 1181
+              },
+              "forearm": {
+                "compress": 9,
+                "stretch": 1301
+              },
+              "shoulder": {
+                "compress": 30,
+                "stretch": 8
+              },
+              "outside": 2786,
+              "tiny": 0,
+              "peak": 3.103100533778631
+            }
+          },
+          "deep": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1523,
+                "stretch": 3144
+              },
+              "forearm": {
+                "compress": 41,
+                "stretch": 3732
+              },
+              "shoulder": {
+                "compress": 438,
+                "stretch": 439
+              },
+              "outside": 9317,
+              "tiny": 0,
+              "peak": 3.0195446858400974
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 178,
+                "stretch": 1045
+              },
+              "forearm": {
+                "compress": 10,
+                "stretch": 1087
+              },
+              "shoulder": {
+                "compress": 17,
+                "stretch": 5
+              },
+              "outside": 2342,
+              "tiny": 0,
+              "peak": 2.970119905459917
+            }
+          },
+          "balanced-left": {
+            "contact": 868,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1497,
+                "stretch": 3344
+              },
+              "forearm": {
+                "compress": 52,
+                "stretch": 3707
+              },
+              "shoulder": {
+                "compress": 482,
+                "stretch": 357
+              },
+              "outside": 9439,
+              "tiny": 13,
+              "peak": 2.9099399324572732
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 219,
+                "stretch": 1167
+              },
+              "forearm": {
+                "compress": 15,
+                "stretch": 1184
+              },
+              "shoulder": {
+                "compress": 36,
+                "stretch": 10
+              },
+              "outside": 2631,
+              "tiny": 0,
+              "peak": 2.860296522537478
+            }
+          },
+          "deep-left": {
+            "contact": 871,
+            "overall": {
+              "poses": 77,
+              "elbow": {
+                "compress": 1262,
+                "stretch": 3041
+              },
+              "forearm": {
+                "compress": 48,
+                "stretch": 3445
+              },
+              "shoulder": {
+                "compress": 516,
+                "stretch": 440
+              },
+              "outside": 8752,
+              "tiny": 16,
+              "peak": 2.801813388305197
+            },
+            "load": {
+              "poses": 29,
+              "elbow": {
+                "compress": 130,
+                "stretch": 1053
+              },
+              "forearm": {
+                "compress": 15,
+                "stretch": 994
+              },
+              "shoulder": {
+                "compress": 24,
+                "stretch": 6
+              },
+              "outside": 2222,
+              "tiny": 0,
+              "peak": 2.7235590382515324
+            }
+          },
+          "loaded": {
+            "poses": 116,
+            "elbow": {
+              "compress": 784,
+              "stretch": 4446
+            },
+            "forearm": {
+              "compress": 49,
+              "stretch": 4566
+            },
+            "shoulder": {
+              "compress": 107,
+              "stretch": 29
+            },
+            "outside": 9981,
+            "tiny": 0,
+            "peak": 3.103100533778631
+          },
+          "reach": {
+            "poses": 118,
+            "elbow": {
+              "compress": 4831,
+              "stretch": 7301
+            },
+            "forearm": {
+              "compress": 7,
+              "stretch": 9595
+            },
+            "shoulder": {
+              "compress": 1742,
+              "stretch": 1534
+            },
+            "outside": 25010,
+            "tiny": 29,
+            "peak": 3.1513258931415873
+          }
+        }
+      }
+    }
+  },
+  "prior": [
+    {
+      "mode": "cinematic",
+      "id": "deep",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "balanced",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "deep",
+      "tick": 874,
+      "cam": 10,
+      "mask": 2,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "deep",
+      "tick": 889,
+      "cam": 9,
+      "mask": 8,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "balanced",
+      "tick": 875,
+      "cam": 7,
+      "mask": 10,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "deep",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "balanced",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "deep",
+      "tick": 874,
+      "cam": 10,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "deep",
+      "tick": 889,
+      "cam": 9,
+      "mask": 8,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "balanced",
+      "tick": 875,
+      "cam": 7,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "deep",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "balanced",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "deep",
+      "tick": 874,
+      "cam": 10,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "deep",
+      "tick": 889,
+      "cam": 9,
+      "mask": 8,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "balanced",
+      "tick": 875,
+      "cam": 7,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    }
+  ],
+  "current": [
+    {
+      "mode": "cinematic",
+      "id": "deep",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "balanced",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "deep",
+      "tick": 874,
+      "cam": 10,
+      "mask": 2,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "deep",
+      "tick": 889,
+      "cam": 9,
+      "mask": 8,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "id": "balanced",
+      "tick": 875,
+      "cam": 7,
+      "mask": 10,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "deep",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "balanced",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "deep",
+      "tick": 874,
+      "cam": 10,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "deep",
+      "tick": 889,
+      "cam": 9,
+      "mask": 8,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "id": "balanced",
+      "tick": 875,
+      "cam": 7,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "deep",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "balanced",
+      "tick": 874,
+      "cam": 9,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "deep",
+      "tick": 874,
+      "cam": 10,
+      "mask": 2,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "deep",
+      "tick": 889,
+      "cam": 9,
+      "mask": 8,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "id": "balanced",
+      "tick": 875,
+      "cam": 7,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    }
+  ],
+  "switching": [
+    "Cinematic 0:00.15",
+    "Resumed 1 0:00.18",
+    "Resumed 2 0:00.19",
+    "Resumed 3 0:00.22"
+  ],
+  "live": {
+    "browser": "156.0.8078.79",
+    "size": {
+      "width": 960,
+      "height": 540
+    },
+    "canvas": [
+      680,
+      383
+    ],
+    "timeToSheet": 61763,
+    "samples": 253,
+    "intervals": [
+      183.4,
+      400,
+      600,
+      666.6
+    ]
+  }
+}

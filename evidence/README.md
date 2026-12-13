@@ -1,5 +1,11 @@
 # Game evidence
 
+## Foreleg loading · 0.9.58
+
+See the [handoff](../docs/HANDOFF.md), [measurement method](../docs/elbow.md), [paired observations](checks/elbow958.json) and [test output](checks/elbow958.txt). The study includes 36 matched frames, a live Guided round with audio, reports and the comparison page. Run `python3 evidence/restore-958.py` from a Git checkout to extract it into a new folder. To review it locally, run the following from the repository root and visit [the comparison](http://127.0.0.1:8008/#elbowRide). The earlier full review archive is separate.
+
+    python3 -m http.server 8008 --bind 127.0.0.1 --directory local-review-958/elbow-study-958
+
 ## The landing stride · 0.9.57
 
 Run `node evidence/checks/glint957.mjs` from the repository with the development server on port 5330. This WebGL 2 check compares paired 384 × 192 draws of the right eye with the reflection mask on and off. It uses the active portrait model, a fixed hemisphere light and three camera angles. In the detailed mesh the centroid of the stronger blue-channel changes moved from +14.12 to −19.00 pixels relative to the socket landmark. The compact mesh tracked within 0.02 pixels at all three angles. In the closed-eye draws no pixel changed by more than two blue levels. This measures the shader response to camera movement under test lighting.
