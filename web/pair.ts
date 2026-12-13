@@ -1,3 +1,4 @@
+import {hangingRein,spans} from './rein'
 import {backAngles,riderBack,landingPad} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
@@ -32,31 +33,13 @@ function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
-// Estimate the visible leather length along the same sinusoidal curve
-// used by the mesh. Midpoints keep the solve bounded and independent of
-// detail. The lateral guide keeps the narrow strap outside the neck.
-function hangingRein(a:T.Vector3,b:T.Vector3,bow:number,length:number){
- const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z
- let lo=.025,hi=.219
- for(let n=0;n<8;n++){
-  const sag=(lo+hi)*.5
-  let sum=0
-  for(let j=0;j<8;j++){
-   const rate=pi*cos((j+.5)*pi/8)
-   sum+=Math.sqrt(x*x+(y-sag*rate)**2+(z+bow*rate)**2)
-  }
-  if(sum<length*8)lo=sag
-  else hi=sag
- }
- return (lo+hi)*.5
-}
 // Elliptical leather section. A single flat ribbon disappears if viewed
 // edge-on. Orient the broad face across the tangent at every point.
 function rein(parent:T.Object3D,low:boolean){
  // Preserve the hand and bit contact centres. Give the edge-on leather
  // a little extra coverage at the smaller internal resolution.
  const thickness=low?.0064:.0042
- const n=20,sides=6,geom=new T.BufferGeometry(),idx:number[]=[]
+ const n=spans,sides=6,geom=new T.BufferGeometry(),idx:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array((n+1)*sides*3),3).setUsage(T.DynamicDrawUsage)
  for(let i=0;i<n;i++)for(let j=0;j<sides;j++){
   const a=i*sides+j,b=i*sides+(j+1)%sides
