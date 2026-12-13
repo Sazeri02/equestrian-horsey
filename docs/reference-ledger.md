@@ -483,3 +483,12 @@ I viewed two short moving passages from the uploaded MP4s with their audio. Thes
 * horse2.mp4, 0:12.97–0:14.23, 6 frames per second. From behind the grey, the blue jacket rises between striped wings. The elbows move out as the rider comes forward. The hind feet come up after the shoulders. This view is useful for the order of movement. The hands are hidden for much of it.
 
 I compared the schooling vertical from the side, especially ticks 628–645. The glove begins to rise on the last grounded stride, then follows the crest as the rider folds. The white wing hides part of the far arm. The near glove is visible, though the difference is small even step by step. The comparison measures the game in its own coordinates. Neither reference resolves a 120 Hz displacement or tells us the tension in a rein. Private footage stays out of the game and review downloads.
+
+## 0.9.52 · Taking the weight
+
+I viewed these two moving excerpts with their sound directly from the private uploads. The sampled sequences establish motion order and framing. They cannot establish exact joint angles or the timing of an individual hoof to the nearest simulation step.
+
+* **horse1.mp4, 4799.18–4800.54 seconds**, 10 successive frames at 7 fps. The side camera follows the bay moving left. The front legs reach while the hindquarters are still high. The rider opens at the hip, the forehand takes the weight and the chest comes forward again as the hind legs swing underneath. The tail flicks up sharply before dropping back. A cut to a wider view follows. Commentary is audible.
+* **horse2.mp4, 13.84–15.32 seconds**, 9 successive frames at 6 fps. From behind, the hind feet pass the white rails and drop away. The rider returns upright, the tail moves to one side and the next stride carries the pair into a left curve. A short low impact is audible. The rails obscure part of the contact and the rider obscures the hands.
+
+In the game’s side views at 875 and 878 the rider opens above extended front legs, with the hind feet still off the grass. The hips and hands now continue down through the last fraction of flight. The tail remains flatter than the upward flick in the first sequence. The second sequence is useful for the timing of the exit and rear framing. It gives no reliable measure of rein tension. The paired Grandstand images and numerical checks cover the instant before support. The recorded schooling ride covers the exit at normal speed.

@@ -1,5 +1,9 @@
 # Game evidence
 
+## Taking the weight · 0.9.52
+
+See the [method](../docs/touch.md), [boundary distances](checks/touch952.json), [24 frame records](checks/frames952.json) and [test output](checks/touch952.txt).
+
 ## The first instant of lift · 0.9.51
 
 See the [method](../docs/blend.md), [boundary distances](checks/transition951.json), [24 frame records](checks/frames951.json) and [test output](checks/blend951.txt). The [earlier experiment](checks/transition950.md) applies to the previous source.

@@ -1,5 +1,5 @@
 {
-  "version": "3fe7e1a294c0439e",
+  "version": "86571ad5ce2aff14",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -253,7 +253,9 @@
         "tests/wrist-check.py",
         "web/pose.ts",
         "tests/transition.mjs",
-        "tests/transition-check.py"
+        "tests/transition-check.py",
+        "tests/touch.mjs",
+        "tests/touch-check.py"
       ],
       "delivery": [
         "application"
@@ -382,9 +384,12 @@
         "screens/release950/rising.jpg",
         "reports/check951.log",
         "screens/blend951/now-balanced1.jpg",
-        "screens/blend951/now-deep1.jpg"
+        "screens/blend951/now-deep1.jpg",
+        "reports/check952.log",
+        "screens/touch952/now-balanced1.jpg",
+        "screens/touch952/now-deep1.jpg"
       ],
-      "finding": "0.9.51 removes the display gap at launch on both arms. Check the lateral shoulder motion on slopes and arm movement on landing with each mount."
+      "finding": "0.9.52 removes the display gap at landing on both arms. Check the lateral shoulder motion on slopes and arm movement on landing with each mount."
     },
     {
       "id": "tack",
@@ -401,7 +406,9 @@
         "tests/wrist-check.py",
         "web/pose.ts",
         "tests/transition.mjs",
-        "tests/transition-check.py"
+        "tests/transition-check.py",
+        "tests/touch.mjs",
+        "tests/touch-check.py"
       ],
       "delivery": [
         "application"
@@ -460,9 +467,12 @@
         "screens/release950/rising.jpg",
         "reports/check951.log",
         "screens/blend951/now-balanced1.jpg",
-        "screens/blend951/now-deep1.jpg"
+        "screens/blend951/now-deep1.jpg",
+        "reports/check952.log",
+        "screens/touch952/now-balanced1.jpg",
+        "screens/touch952/now-deep1.jpg"
       ],
-      "finding": "0.9.51 matches the bit and gloves across the first flight boundary. The change in visible length and the edges of both straps still need inspection."
+      "finding": "0.9.52 matches the bit and gloves across the last flight boundary. The change in visible length and the edges of both straps still need inspection."
     },
     {
       "id": "stadium",

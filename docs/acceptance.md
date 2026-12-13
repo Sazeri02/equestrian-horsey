@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.51
+# Acceptance review · 0.9.52
+
+[Taking the weight](touch.md) fixes the jump in glove, elbow and bit position as the first foreleg takes weight. In **Replays → The last stride** choose **Moments → Before landing** and watch Balanced and Deep at **0.05×**. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [The first instant of lift](blend.md) fixes the jump in glove, elbow and bit position between the approach and first flight sample. In **Replays → The last stride** choose **Moments → Before lift** and watch the three approaches at **0.05×**. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
