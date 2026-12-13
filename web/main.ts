@@ -923,7 +923,7 @@ function loop(now:number){
    const salute=run.judge?saluteAt(pose[0],run.judge.saluteTick,run.judge.done):0
    const guide=live&&hud&&cfg.cues&&cfg.help===0&&run.follow&&(course.mode===0||course.mode===3)
    view.land.guide?.(guide?run.path:undefined,run.j)
-   view.draw(pose,dt,pose[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.landingAt(pose),rep&&run.rec.id==='push',rep&&run.rec.id==='rise-old')
+   view.draw(pose,dt,pose[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.landingAt(pose),rep&&run.rec.id==='push',rep&&run.rec.id==='rise-old',run.prepared)
    if(rep&&(run.rec.id==='rise'||run.rec.id==='rise-old')){
     const t=s[0],step=t<721?'Canter':t<781?'Approach':t===781?'Takeoff':t<800?'Fold':t<828?'Rein release':t<849?'Crest':t<875?'Descent':'Landing'
     el('moment').textContent=t+' · '+step

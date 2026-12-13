@@ -91,8 +91,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
   })
  }
- function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false){
-  actor.pose(s,time,salute,landing,earlierSeat);land.update(s,cam)
+ function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1){
+  actor.pose(s,time,salute,landing,earlierSeat,prepared);land.update(s,cam)
   for(const write of streams)write()
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3

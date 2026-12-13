@@ -155,7 +155,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -350,7 +350,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // A quicker initial close is followed by a quieter approach to the
   // crest. Use flight progress so scrubbing needs no animation history.
   const give=air&&!earlierSeat?ease(clip(arc/.203))*ease(clip((.493-arc)/.29)):0
-  let fold=riding-.134*ready
+  const groundReady=earlierSeat||air?ready:Math.min(ready,prepared)
+  let fold=riding-.134*groundReady
   if(air||landing<.48){
    const effort=clip((s[43]-.79)/.206)
    const apex=-1.134-.052*effort+.08*grade
@@ -360,7 +361,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     // needs slightly less extra inclination than a stadium vertical.
     const rise=ease(clip(arc/.493))
     const open=ease(clip((arc-.538)/.462))
-    const entry=mix(riding-.134,-.375+.16*grade,ease(clip(arc/.207)))
+    // If the aid arrived at takeoff there was no prepared inclination
+    // to inherit. Let the rider catch up as the horse rises.
+    const entry=mix(riding-.134*(earlierSeat?1:prepared),-.375+.16*grade,ease(clip(arc/.207)))
     const lift=ease(clip(arc/.137))*ease(clip((.487-arc)/.35))
     const early=mix(mix(entry,apex,rise),receiver,open)-(.119+.019*effort)*lift
     fold=early-(xc?.192:.231)*give

@@ -39,7 +39,7 @@ try{
     const s=run.s
     while(s[0]<tick&&!run.finished)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
     if(tick!==s[0]||s[29]||view.actor.horse.geometry.index.count!==240000)throw Error('Unexpected replay or detail')
-    view.draw(s,1/120,tick/120,cam,false,6.1,47,0,0,run.landingAt())
+    view.draw(s,1/120,tick/120,cam,false,6.1,47,0,0,run.landingAt(),false,false,run.prepared)
     return canvas.toDataURL('image/jpeg',.975).split(',')[1]
    }
   })

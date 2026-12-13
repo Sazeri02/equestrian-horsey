@@ -5,7 +5,7 @@ import {Judge} from './dressage'
 import {Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
-export type Snapshot={state:Uint8Array,move:number,judge?:object}
+export type Snapshot={state:Uint8Array,move:number,judge?:object,prepared:number}
 export class Run{
  line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride){
@@ -17,6 +17,10 @@ export class Run{
  }
  // Transient view data. Replaying from a checkpoint may visit a tick
  // many times. Keep one ordered contact stream outside the score file.
+ // How much of the rider’s preparation actually happened on the ground.
+ // A late button press can trigger takeoff with no preceding gather.
+ // Carry that fraction into flight and store it with the seek checkpoint.
+ prepared=0
  private collected=0
  private contacts:Impression[]=[]
  private planted:(Impression|undefined)[]=[]
@@ -46,13 +50,13 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={state,move,judge}
+  this.snaps[this.s[0]/240]={state,move,judge,prepared:this.prepared}
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
   let k=Math.floor(tick/240);while(!this.snaps[k]&&k>0)k--
   const item=this.snaps[k]
-  this.sim.restore(item.state);this.cursor=item.move
+  this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
   if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
   while(this.s[0]<tick&&!this.finished)this.step(empty())
@@ -106,6 +110,7 @@ export class Run{
    }
    onEvent?.(e)
   })
+  if(s[19]<0)this.prepared=Math.max(this.prepared-.08,Math.min(this.prepared+.08,s[36]))
   if(this.course.mode!==2&&s[0]>this.collected){
    if(!judge)for(let i=0;i<4;i++){
     const m=this.planted[i]
