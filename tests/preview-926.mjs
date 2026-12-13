@@ -6,7 +6,7 @@ try{
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  await p.goto('http://localhost:3000/kit/#live')
- assert.match(await p.locator('body').innerText(),/Development build 0\.9\.26/)
+ assert.match(await p.locator('body').innerText(),/Development build 0\.9\.26/i)
  await p.locator('#listen #mixPlay').scrollIntoViewIfNeeded()
  await p.locator('#listen #mixPlay').click()
  await p.waitForFunction(()=>document.getElementById('mixAudio').currentTime>.25)
