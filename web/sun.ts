@@ -3,8 +3,7 @@ import * as T from 'three'
 // Translate the light and its target together in its own image plane.
 // A fixed point on a rail then moves by whole shadow texels as the horse
 // advances, even during a diagonal turn or a change in terrain height.
-export function followSun(light:T.DirectionalLight,rise:number){
- const offset=new T.Vector3(19,rise,-16)
+export function followSun(light:T.DirectionalLight,rise:number,offset=new T.Vector3(19,rise,-16)){
  const normal=offset.clone().normalize()
  const right=new T.Vector3().crossVectors(light.up,normal).normalize()
  const up=new T.Vector3().crossVectors(normal,right)

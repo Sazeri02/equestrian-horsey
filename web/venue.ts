@@ -1,3 +1,4 @@
+import {lightBank,bankAxis,relief,spill} from './floodlights'
 import {followSun,contactShade,grassShadow} from './sun'
 import {reservation} from './seating'
 import {perimeter} from './perimeter'
@@ -102,6 +103,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   let x=p.getX(i),z=p.getZ(i);p.setY(i,field(c,x,z))
   let brightness=.876+.074*Math.tanh(3*sin((z+x*.12)*.52))+.047*sin(x*.43)*cos(z*.37)+r()*.11
   brightness*=1-.08*clip((Math.max(Math.abs(z)-59,Math.abs(x)-44)+1.6)/2.6)
+  if(c.night)brightness*=spill(x,z)
   // The west stand projects a long diagonal across the perimeter.
   const shade=dress||c.night?0:clip((x+z*.115-32.4)*1.42)*clip((50-Math.abs(z))*.55)
   colors.push(brightness*(1-.56*shade),brightness*(1-.51*shade),brightness*(1-.22*shade))
@@ -293,6 +295,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     p.x=seat[0]+.069*sin(ang)+shift*cos(ang)
     p.z=seat[2]+.069*cos(ang)-shift*sin(ang)
     p.y=seat[1]-.211;p.row=row
+    if(c.night)p.shade*= (.76+.22*cos((p.x+p.z)*.215)**2)*(1-.47*row/Math.max(1,rows-1))
     if(roof){
      const margin=Math.min(b-1+col/15,nBay-2-b+1-col/15)
      const coverage=clip((margin+.2)*1.2)*clip((row+2.9+.35*sin(col*.7))/6)
@@ -337,16 +340,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  for(let side of [-1,1])for(let end of [-1,1]){
   let x=side*(W+5),z=z0+end*(L-3)
   rod(tower,metal,V(x,0,z),V(x,22,z),.295,.154)
+  if(c.night){lightBank(sc,tower,x,z);continue}
   let lights=group(tower,x,21,z);lights.rotation.y=Math.atan2(-x,z0-z);lights.rotation.x=.41
   box(lights,0x343941,0,0,0,5.7,2.8,.31)
-  for(let i=0;i<18;i++)box(lights,c.night?white:0xaeb5b4,(i%6-2.5)*.935,(Math.floor(i/6)-1)*.9,.22,.79,.66,.24)
-  if(c.night)(()=>{
-   const center=lights.localToWorld(V(0,0,.39))
-   plane(sc,new T.MeshBasicMaterial({color:0xfffcde}),5.55,2.58,center.x,center.y,center.z).rotation.copy(lights.rotation)
-   let tex=canvasTexture(128,128,ctx=>{let g=ctx.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#fffde6c9');g.addColorStop(.4,'#c7ecff32');g.addColorStop(1,'#c7ecff00');ctx.fillStyle=g;ctx.fillRect(0,0,128,128)})
-   let flare=new T.Sprite(new T.SpriteMaterial({map:tex,blending:T.AdditiveBlending,transparent:true,depthWrite:false}))
-   flare.scale.set(19,13,1);flare.position.copy(center);sc.add(flare)
-  })()
+  for(let i=0;i<18;i++)box(lights,0xaeb5b4,(i%6-2.5)*.935,(Math.floor(i/6)-1)*.9,.22,.79,.66,.24)
  }
  bake(tower,true)
  const score=group(sc,0,0,z0-L-4)
@@ -415,11 +412,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   box(p,white,X+.307*side,y*.432,0,.104,y*.86,.106)
   box(p,ink,X+.307*side,.069,0,.193,.138,.77)
   if(style===0){
-   const medallion=group(local,X,.9,.1)
-   rod(medallion,material(0xbb8943,.27,.69),V(0,0,-.12),V(0,0,.04),.421,.421,40)
-   hoop(medallion,material(0xffdc8d,.25,.64),0,0,.045,.37,.03)
-   for(let j=-3;j<=3;j++)box(medallion,material(0xeac16c,.23,.64),.069*j,.076*cos(j),.064,.048,.22-.02*Math.abs(j),.05).rotation.z=-.37
-   bake(medallion)
+   relief(local,X,low)
   }else if(style===2||style===6){
    for(let j=-2;j<3;j++)rod(p,white,V(X+.104*j,.14,0),V(X+.104*j,y*.83,0),.056,.05,8)
    for(let j of [.175,y*.8,y*.861])box(p,ink,X,j,0,.7,.095,.208)
@@ -446,7 +439,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
     let n=9,width=(g.w+.162)/n
     for(let a=0;a<n;a++){
      let start=V((a-n*.5)*width,b?level-b*.305:0,b?z+.045*b:0)
-     rod(rail,a%2?white:ink,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
+     rod(rail,a%2||(!b&&style===0&&c.night)?white:ink,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
     }
     if(b===0){bake(rail,true);parts.push(rail)}
    }
@@ -576,12 +569,15 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const wood=c.mode===2?cypress(performanceMode):undefined
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
- const main=new T.DirectionalLight(c.night?0xf6f9ff:0xffefd6,c.night?2.08:2.74)
- sc.add(main,main.target,new T.HemisphereLight(c.night?0xb4d0fc:0xe0eeff,c.mode===1?0xffe8d2:0xe3d3b3,c.night?.92:1.57))
- const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.74:.7);rim.position.set(-9,5,-4);sc.add(rim)
+ const main=new T.DirectionalLight(c.night?0xf6f9ff:0xffefd6,c.night?2.42:2.74)
+ sc.add(main,main.target,new T.HemisphereLight(c.night?0xb4d0fc:0xe0eeff,c.mode===1?0xffe8d2:0xe3d3b3,c.night?1.21:1.57))
+ const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.61:.7)
+ if(c.night)rim.position.copy(bankAxis(-1,1))
+ else rim.position.set(-9,5,-4)
+ sc.add(rim)
  sc.fog=new T.FogExp2(c.night?0x1b2538:0xdde4e5,c.night?.0064:.00221)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
- const sun=followSun(main,c.mode===1?21:31)
+ const sun=followSun(main,c.mode===1?21:31,c.night?bankAxis(1,-1):undefined)
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
  const shoe=canvasTexture(64,64,ctx=>{let gradient=ctx.createRadialGradient(32,32,1,32,32,32);gradient.addColorStop(0,'#18100adc');gradient.addColorStop(.47,'#2e190d88');gradient.addColorStop(1,'#44291500');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)})
  const waves=c.mode===2?wakes(sc):undefined

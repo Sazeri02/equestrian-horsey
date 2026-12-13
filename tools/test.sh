@@ -43,6 +43,7 @@ npx --no-install tsx tests/perimeter.ts
 npx --no-install tsx tests/reservations.ts
 npx --no-install tsx tests/tier-range.ts
 npx --no-install tsx tests/sun.ts
+npx --no-install tsx tests/floodlights.ts
 npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/pursuit.ts
 npx --no-install tsx tests/trackside.ts
