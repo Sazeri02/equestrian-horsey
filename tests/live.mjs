@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process'
 // a slow machine. No game state injection, scripted camera or input playback.
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 const field=['water','bank','ditch','timber'].find(x=>process.argv.includes('--'+x))
+const expert=field==='timber'&&process.argv.includes('--expert')
 const stadium=process.argv.includes('--stadium')
 const side=process.argv.includes('--trackside')
 const file=field==='timber'?'live-timber':side?'live-trackside':stadium?'live-stadium':field?'live-'+field:'live'
@@ -49,7 +50,7 @@ try{
   await click('train');await click('field');await click(field==='timber'?'region5':field==='ditch'?'region1':'region3')
   await click(field==='timber'?'single19':field==='ditch'?'single3':field==='bank'?'single9':'single10')
  }else{await click('ride');if(stadium)await click('quick0')}
- await click('help0')
+ await click(expert?'help2':'help0')
  const start=Date.now()
  await click(stadium?'warm':'start');await page.waitForSelector('#hud')
  const canvas=await page.evaluate(()=>{
@@ -82,6 +83,12 @@ try{
   await page.waitForFunction(()=>document.getElementById('clock')?.textContent.startsWith('0:02'))
   await page.screenshot({path:shotName(field==='timber'?'timber':'side')})
  }
+ if(expert){
+  // At 9.5 m/s the first 39 m of the timed 46 m approach take 4.1 s.
+  await page.waitForFunction(()=>Number(document.getElementById('clock')?.textContent.split(':')[1])>=3.94)
+  console.log('Expert effort request from keyboard at',await page.locator('#clock').innerText())
+  await page.keyboard.press('Space')
+ }
  if(stadium){
   await page.keyboard.press('x')
   for(const [id,seconds] of [['approach',3],['bend',14],['return',27]]){
@@ -95,6 +102,7 @@ try{
  if(stadium){console.log('Schooling sheet',sheet.slice(0,260));await page.screenshot({path:shotName('sheet')})}
  if(field==='timber'){
   assert.match(sheet,/FENCE 20/i)
+  if(expert)assert.match(sheet,/Expert/i)
   console.log('Field school',sheet.slice(0,225))
   await page.screenshot({path:shotName('timber-sheet')})
  }

@@ -283,10 +283,10 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9)return 0;
+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10)return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
- world.revision=settings[9]?int(settings[9]):9;
+ world.revision=settings[9]?int(settings[9]):10;
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];
@@ -338,17 +338,19 @@ ABI int sim_step(){
  // Plan from the last completed tick without changing the active obstacle,
  // request timing, course judgement, focus, or displayed distance.
  const bool fieldPlan=xc&&world.revision>=9;
+ const bool expertField=fieldPlan&&world.revision>=10&&input.assist==2;
+ const float horizon=expertField?48.0f:33.f;
  int plan=int(s.focus);
  float runway=s.dist;
  if(fieldPlan&&s.air<0&&world.wait<=0&&s.speed>4&&s.dist>=10&&s.next<n-1){
   for(int i=int(s.next);i<n-1&&gates[i].number==gates[int(s.next)].number;i++){
    Gate g=gates[i];
    float near=along(g,s.u,s.v);
-   if(near>=0||near< -33.0f)continue;
+   if(near>=0||near< -horizon)continue;
    float speed=dx*g.dx+dz*g.dv;
    if(speed<.42f)continue;
    float d=-near/speed;
-   if(d>=33.0f||d>runway||fabsf(across(g,s.u+dx*d,s.v+dz*d))>g.width*.5f+.43f+0.14f*max(0.f,d-10))continue;
+   if(d>=horizon||d>runway||fabsf(across(g,s.u+dx*d,s.v+dz*d))>g.width*.5f+.43f+(expertField?0.18f:.14f)*max(0.f,d-10))continue;
    plan=i;runway=d;
   }
  }
@@ -397,10 +399,10 @@ ABI int sim_step(){
  s.rate=std::array<float,5>{0,.946f,1.38f,1.667f,1.865f}[int(s.gait)]*(1+.066f*s.pace-.084f*s.collect);
  if(s.spec==1||s.spec==2)s.rate=1.05f;
  if(world.backing)s.rate=1.11f;
- // Aim for hind support 0.22 cycles after outside hind touchdown on
- // the field. Keep the smaller 3.2% Expert budget and the old arena rhythm.
+ // Revisions before 10 keep the old Expert cadence and phase target.
+ // The new Expert policy is limited to field rides and cannot request a jump.
  float adjust=0;
- if(s.air<0&&plan>0&&runway<(fieldPlan?33.0f:18)&&s.gait>=3){
+ if(s.air<0&&plan>0&&runway<(fieldPlan?horizon:18)&&s.gait>=3){
     Gate target=gates[plan];
     if(fieldPlan){
       // Fit a constant-curvature arc tangent to the current heading, ending
@@ -415,12 +417,26 @@ ABI int sim_step(){
     }
     float duration=(target.kind==2||target.kind==6)?.87f+.03f*target.depth:.79f+.208f*(target.h-.8f)+.041f*target.depth;
     float cycles=(runway+target.depth*.5f-s.speed*duration*.496f)*s.rate/max(1.f,s.speed);
+    if(expertField&&s.target==4){
+     // Integrate the triangular distance deficit while accelerating (or
+     // surplus while braking). Fade out this prediction for the last cycle,
+     // where present speed is a better guide than the new request.
+     float pace=clamp(input.stride+input.pace,-1,1);
+     float collect=clamp(input.collection);
+     float mult=skill==1?1.074f:skill==2?.943f:1;
+     float cruise=9.5f*mult*(1+pace*.22f-collect*.215f);
+     float delta=cruise-s.speed;
+     float gap=.5f*delta*fabsf(delta)*mult/(delta>0?3.75f:4.7f);
+     float rate=1.865f*(1+.066f*pace-.084f*collect);
+     float rest=(runway+target.depth*.5f+gap-cruise*duration*.496f)*rate/cruise;
+     cycles+=(rest-cycles)*ease(1,3,cycles);
+    }
     if(cycles>.19f){
-     float budget=input.assist==2?.032f:fieldPlan?0.09f:.075f;
+     float budget=expertField?0.075f:input.assist==2?.032f:fieldPlan?0.09f:.075f;
      float best=100;
-     for(int step=0;step<(fieldPlan?13:8);step++){
-      float bias=(step+(fieldPlan?0.22f:.18f)-s.phase)/cycles-1;
-      float error=fabsf(bias)+.55f*fabsf(bias-world.tempoBias);
+     for(int step=0;step<(expertField?24:fieldPlan?13:8);step++){
+      float bias=(step+(expertField?0.23f:fieldPlan?0.22f:.18f)-s.phase)/cycles-1;
+      float error=fabsf(bias)+(expertField?0.12f:.55f)*fabsf(bias-world.tempoBias);
       if(error<best){best=error;adjust=clamp(bias,-budget,budget);}
      }
     }
