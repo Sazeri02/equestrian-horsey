@@ -1,25 +1,26 @@
+import {footfall,type Footing} from './footfalls'
 import type {Timbre} from './impacts'
 // Original modal/noise synthesis. One short mono buffer per variant, cached
 // on first use. No network audio, sampled broadcasts or external libraries.
 export const rate=24000
 // seconds, primary resonance, upper resonance, dry attack, friction, body
-const model:Record<Timbre,number[]>={
- grass:[.184,101,263,.48,.39,.94],sand:[.24,83,171,.28,.78,.68],
- earth:[.158,131,394,.85,.3,.88],water:[.395,148,218,.72,.87,.54],
+const model:Record<Exclude<Timbre,Footing>,number[]>={
+ water:[.395,148,218,.72,.87,.54],
  wood:[.116,562,1413,.76,.14,.8],cup:[.285,2190,3711,.44,.08,.54],
- pole:[.36,147,392,.45,.22,.97],scuff:[.138,112,268,.02,1,.045],
+ pole:[.36,147,392,.45,.22,.97],
  leather:[.203,284,463,.02,.53,.24],buckle:[.123,2684,4198,.63,.06,.44]
 }
 export function voice(kind:Timbre,variant:number){
+ if(kind==='grass'||kind==='earth'||kind==='sand'||kind==='scuff')return footfall(kind,variant,rate)
  const [length,base,upper,attack,friction,body]=model[kind]
  const out=new Float32Array(Math.ceil(rate*length))
  let seed=(variant+2)*31+base
  const noise=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/2147483648-1}
  const {sin,exp,PI}=Math,metal=kind==='cup'||kind==='buckle'
  const shift=1+noise()*.082,k=2*PI*shift,high=upper*(1+.076*noise())
- const onset=metal?.009:kind==='leather'?.045:kind==='scuff'?.015:.002
+ const onset=metal?.009:kind==='leather'?.045:.002
  let lp=0,lo=0,peak=.00001
- const cutoff=kind==='sand'?.28:kind==='grass'?.36:kind==='water'?.67:.52
+ const cutoff=kind==='water'?.67:.52
  for(let i=0;i<out.length;i++){
   const t=i/rate,f=t/length,x=noise()
   lp+=cutoff*(x-lp);lo+=.096*(lp-lo)
@@ -34,7 +35,7 @@ export function voice(kind:Timbre,variant:number){
   out[i]=value
  }
  // A shorter second rim contact, a latch rattle, or individual droplets.
- const water=kind==='water',after=water?14:metal?2:kind==='scuff'||kind==='leather'?0:1
+ const water=kind==='water',after=water?14:metal?2:kind==='leather'?0:1
  for(let j=0;j<after;j++){
   const start=Math.floor(rate*(water?.023+(.5+.5*noise())*.287:.008+.004*noise()+j*.018))
   const pitch=water?950+noise()*510:high

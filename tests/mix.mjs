@@ -7,7 +7,7 @@ try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5173/')+'tests/traces/intro.json')
  const summaries=[]
- for(const [id,first] of [['contact',912],['school',912],['test',415],['xc',21100]]){
+ for(const [id,first] of (process.argv.includes('--gaits')?['walk','trot','canter','gallop'].map(id=>[id,140]):[['contact',912],['school',912],['test',415],['xc',21100]])){
   const path=folder+'/'+id
   const {hits}=JSON.parse(readFileSync(path+'.json'))
   const list=hits.filter(h=>h.tick>=first&&h.tick<first+720)

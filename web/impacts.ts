@@ -49,8 +49,9 @@ export class Impacts{
  clear(){this.feet=[];this.hits.length=0;this.last.clear();this.collection=false}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
-  let sample=(hash>>>19)%6
-  if(sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%5)%6
+  const count=kind==='grass'||kind==='earth'||kind==='sand'?16:6
+  let sample=(hash>>>19)%count
+  if(sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%(count-1))%count
   this.last.set(kind,sample)
   const point=this.listener||{u:s[1],v:s[2],rightX:Math.cos(s[3]),rightV:-Math.sin(s[3])}
   const {gain,pan}=space(point,x,v,limb>=0)
@@ -64,9 +65,11 @@ export class Impacts{
    const landing=e.impression?.landing||s[19]>.7
    const speed=clamp(Math.abs(e.value)/9)
    const load=(.118+.136*speed)*(landing?1.56:1)*(e.limb%2?1:.91)
-   this.add(kind,s,e.u,e.v,load,e.limb,.95+speed*.11-(landing?.085:0))
-   if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.245,e.limb)
-   if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.018,e.limb)
+   const fore=!!(e.limb%2)
+   const pace=kind==='water'?.95+speed*.11:.87+speed*.14+(fore?.035:-.038)
+   this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed),e.limb,pace-(landing?.085:0))
+   if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.135,e.limb)
+   if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.006,e.limb)
   }else if(e.type===5){
    const g=c.g[e.index],d=e.plane?g.l:0,x=g.p[0]+g.d[0]*d,v=g.p[1]+g.d[1]*d
    this.add('wood',s,x,v,.09+.19*clamp(e.value/.065))
@@ -84,7 +87,7 @@ export class Impacts{
    // are proxies for disturbed surface, not a measurement of hoof sliding.
    if(wet(c,e.u,e.v))continue
    const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076))
-   if(force>.09)this.add('scuff',s,e.u,e.v,force*(c.mode===1?.127:.075),i,c.mode===1?.78:1.08)
+   if(force>.09)this.add('scuff',s,e.u,e.v,force*(c.mode===1?.081:.046),i,c.mode===1?.78:1.08)
   }
   if(c.mode===1||c.mode===2)return
   for(let i=0;i<c.g.length;i++){
