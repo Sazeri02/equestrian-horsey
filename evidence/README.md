@@ -2,6 +2,8 @@
 
 ## Hand to bit
 
+[Rendering and frame timing](route941.md) covers a second clear round without recording and six views including the water and floodlit arena.
+
 [The rein study](../docs/leather.md) explains the comparison and how to repeat it. The [motion report](checks/leather941.txt) tracks both hands over 100 landings. Frame records from [0.9.40](checks/leather-prior.json) and [0.9.41](checks/leather-now.json) include the forefoot contacts at 716 and 723 and the recovery at 734. The [release report](checks/release941.txt) covers the live ride, browser checks, offline update, simulation, build and outstanding art review.
 
 Serve the source with Vite on port 5330 and run `node evidence/checks/bridle.mjs` to reproduce the [twelve browser views](checks/bridle941.json). They include a clean effort, a falling rail, dressage, a water landing and a second stadium under lights. Look in screens/bridle941 in the workspace review or open rein-study-941.zip for the paired comparison and continuous ride with sound.
