@@ -1,5 +1,5 @@
 {
-  "version": "85562e2bf8d27fcd",
+  "version": "4fb579f3b9a09e0c",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -23,7 +23,11 @@
         "tests/track-cost.mjs",
         "tests/track-pixels.py",
         "tests/hair-film.mjs",
-        "tests/hair.mjs"
+        "tests/hair.mjs",
+        "web/detail.ts",
+        "web/muscle.ts",
+        "tests/rig-motion.mjs",
+        "tests/rig-surface.ts"
       ],
       "delivery": [
         "thalia.glb",
@@ -144,9 +148,13 @@
         "screens/locks948/bend.jpg",
         "motion/hair948.mp4",
         "reports/rig948.log",
-        "reports/check948.log"
+        "reports/check948.log",
+        "rig954/motion.json",
+        "rig954/surface.json",
+        "rig954/cinematic-833-7.jpg",
+        "rig954/cinematic-875-7.jpg"
       ],
-      "finding": "0.9.48 keeps the short and long hairs together in a bend. Fine tips still break up over the turf. Check hind leg overlap and shadow continuity during recovery. The live software capture skips much of the landing."
+      "finding": "0.9.54 adds a 100-joint Cinematic horse. Edge strain remains concentrated in flight. Inspect shoulder folds, the recovery of the tail and sustained performance on a hardware GPU."
     },
     {
       "id": "feet",

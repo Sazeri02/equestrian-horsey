@@ -1,5 +1,9 @@
 # Game evidence
 
+## The Cinematic horse · 0.9.54
+
+See the [method](../docs/rig.md), [per-joint and per-pose measurements](checks/rig954.json) and [test output](checks/rig954.txt).
+
 ## Hoofbeats and the rider · 0.9.53
 
 See the [method](../docs/hoof.md), [contact and audio measurements](checks/hoof953.json) and [test output](checks/hoof953.txt).

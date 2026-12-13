@@ -1,4 +1,6 @@
-# Development review · 0.9.53
+# Development review · 0.9.54
+
+[The Cinematic horse](rig.md) adds 79 corrective joints to the 21 primary joints and refines the body to 350,000 triangles with 175,002 shared vertices. Choose Settings → Picture & sound → Graphics → Cinematic for close inspection. Performance is faster on software renderers. All seven visual groups remain open. See the [release notes](release.md).
 
 [Hoofbeats and the rider](hoof.md) replaces the dry click on grass, sand and earth with a softer impact and a short roll into the surface. The rider has a new facial profile, shaded eyes and moving lids. Listen to a full round or compare four gaits on the review page. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 

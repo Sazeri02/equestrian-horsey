@@ -492,3 +492,12 @@ I viewed these two moving excerpts with their sound directly from the private up
 * **horse2.mp4, 13.84–15.32 seconds**, 9 successive frames at 6 fps. From behind, the hind feet pass the white rails and drop away. The rider returns upright, the tail moves to one side and the next stride carries the pair into a left curve. A short low impact is audible. The rails obscure part of the contact and the rider obscures the hands.
 
 In the game’s side views at 875 and 878 the rider opens above extended front legs, with the hind feet still off the grass. The hips and hands now continue down through the last fraction of flight. The tail remains flatter than the upward flick in the first sequence. The second sequence is useful for the timing of the exit and rear framing. It gives no reliable measure of rein tension. The paired Grandstand images and numerical checks cover the instant before support. The recorded schooling ride covers the exit at normal speed.
+
+## Cinematic surface · 0.9.54
+
+Reviewed the moving MP4s with audio at six visual samples per second for these intervals. Times below are seconds from the start of the supplied files. These are short passages, with no assumption about intervening frames.
+
+- horse1.mp4, 4798.34–4799.93, ten frames. The horse gathers behind a red foreground ornament. The rider folds low as the horse reaches over the rails. The forelegs straighten as the rider comes up, with the hindquarters and tail still high. The blue upright hides part of takeoff. In the browser side view at ticks 803, 833, 860 and 875 the hand accompanies the neck and the hind legs trail the extension of the forelegs. The rider already looks quite upright on descent and the lifted tail follows a smoother, simpler arc.
+- horse2.mp4, 13.12–14.80, eleven frames. From the rear, both hind feet rise into view above the white and gold rails. The fence drops away as the rider sits up and begins a left turn. Compare the Follow view at tick 833. The horse stays centered with the rail still visible. The game camera is farther back and reveals more of the wings and horizon.
+
+Used as timing and silhouette references. Skin weights, muscle excursions and camera distances are authored values. No source video frames, sounds or protected game assets are packaged.
