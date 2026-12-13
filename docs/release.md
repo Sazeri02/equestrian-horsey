@@ -1,6 +1,38 @@
-# Development release · 0.9.43
+# Development release · 0.9.44
 
 ## Current build
+
+[Following the neck](arms.md) shows how the rider’s shoulders rotate independently as Thalia reaches over the first vertical. The largest forward change in shoulder velocity fell by about 41% in the stadium and 42% in the field over 100 landings. The sideways peak increased in the field. Simulation revision 15 and the four Suno edits are unchanged. Manifest f846c2c3539b5868 lists 29 payloads totalling 7,698,778 bytes. The gzip estimates sum to 5,069,874 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared all eight schooling efforts in 46.10 seconds with zero penalties on Guided with line assistance. The 960 × 540 recording shows a 680 × 383 game canvas on Chromium 156.0.8078.79, software WebGL 2 on SwiftShader, Linux x86-64. The 364 sampled intervals had median 116.7 ms, p95 283.4 ms, p99 583.2 ms and maximum 1,016.6 ms. The median corresponds to 8.6 fps. Time from ride request to score sheet was 62.67 s including startup. This recording includes capture overhead. Hardware GPU performance, physical controllers and Safari are still unverified. The arm comparison plays at one fifth speed.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged944
+    python3 -m http.server 4350 --bind 127.0.0.1 -d ../staged944
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.44. The historical archive restoration tool covers 0.9.36. See [the study](arms.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4350/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4350/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4350/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4350/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#releaseRide node tests/release-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.43
 
 [Fence four under lights](lantern.md) follows the bay past a silver and gold olive branch. The four banks now show individual lamps. All 120 paired simulation and hoof checks matched. Simulation revision 15 and the four Suno edits are unchanged. Manifest 319e2226e3aa2699 lists 29 payloads totalling 7,697,639 bytes. The gzip estimates sum to 5,069,370 bytes before the manifest and service worker.
 

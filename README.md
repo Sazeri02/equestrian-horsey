@@ -7,7 +7,7 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
-**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.43 from Git, serve the current dist folder as described above.
+**Recordings and offline downloads** are available in the workspace review. [The evidence folder](evidence/README.md) has the current measurements and a separate archive of 0.9.36. The archive restoration command restores that older release. To run 0.9.44 from Git, serve the current dist folder as described above.
 
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.43
+## New in 0.9.44
+
+[Following the neck](docs/arms.md) shows how the rider’s shoulders rotate independently as Thalia reaches over the first vertical. The largest forward change in shoulder velocity fell by about 41% in the stadium and 42% in the field over 100 landings. The sideways peak increased in the field. Choose **Shoulder** and **Release** in the workspace review to inspect the elbow and coat. See the [release notes](docs/release.md) for recorded frame times.
+
+## 0.9.43
 
 [Fence four under lights](docs/lantern.md) follows the bay past a silver and gold olive branch. The four banks now show individual lamps. All 120 paired simulation and hoof checks matched. In the workspace review choose **Olive branch** to inspect the wing during the jump. [Release notes](docs/release.md) include live performance.
 

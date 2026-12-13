@@ -1,5 +1,13 @@
 # Game evidence
 
+## Following the neck
+
+[Both arms at both detail levels](checks/arms944.txt) showed lower peak changes in forward elbow and hand velocity. Run `python3 evidence/checks/arms944.py` with NumPy after the two landing runs in the study.
+
+The [HUD comparison](checks/sleeve944.txt) returned to tick 656 after the landing. Every pixel matched the earlier view with each HUD setting. Serve the current game on port 4350 under /game/ and run `node evidence/checks/sleeve944.mjs`, then `python3 evidence/checks/sleeve944.py` with Pillow installed. The ten original screenshots are in screens/sleeve944 in the review archive.
+
+[The shoulder comparison](../docs/arms.md) includes the reproduction steps for [0.9.43](checks/release-prior.json) and [0.9.44](checks/release-now.json). See the [motion and clearance checks](checks/arm944.txt), [twelve camera frames](checks/reach944.json) and [release checks](checks/release944.txt).
+
 ## Fence four under lights
 
 [Six rendering samples](route943.md) include the night course. A Guided ride through The silver drachma cleared all 14 efforts in 1:05.39. At tick 3213 turning the HUD on changed 22,842 pixels. Turning it off restored every pixel.

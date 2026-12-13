@@ -1,0 +1,39 @@
+18942 independent shoulder positions. Maximum length error (m) 8.326672684688674e-17 max shift (mm) 36.56898265342385
+Two hands, unequal reach. Coat travel near and far (mm) 36.49799291008017 17.03973172930436 repeat and reset passed
+Zero net correction across 1,000 flight endings
+Coat follows chest, pelvis fixed, exact reset and seek. 201000 fractional samples. Largest correction in mm 8.993249999999966
+24000 poses per build with matching simulation and shoe hashes. 48000 arms. 800 out-of-order seeks per build.
+Peak rein endpoint and arm segment error, mm 0.00012186973251330519 6.106226635438361e-13 Maximum elbow angle 147.3829501374857
+Stadium 30 landings per detail level
+hip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.842 0.996 0.864 0.721 0.214 7.241 -> 0.842 0.996 0.864 0.721 0.214 7.241
+head median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.642 0.984 0.977 0.583 0.291 10.096 -> 0.642 0.984 0.977 0.583 0.291 10.096
+shoulder median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.766 0.895 0.888 0.669 0.264 9.338 -> 0.679 0.810 0.521 0.667 0.252 9.813
+grip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.060 1.110 0.491 1.083 0.228 8.375 -> 1.060 1.110 0.462 1.083 0.228 8.575
+elbow median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.727 0.803 0.787 0.783 0.226 7.898 -> 0.680 0.764 0.582 0.742 0.222 8.109
+sag max change over all 120 poses, mm 9.869 to 10.061
+leather max change over all 120 poses, mm 12.683 to 12.628
+Field 70 landings per detail level
+hip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 1.016 1.721 1.701 1.047 0.233 6.922 -> 1.016 1.721 1.701 1.047 0.233 6.922
+head median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.775 1.158 1.110 0.946 0.289 9.067 -> 0.775 1.158 1.110 0.946 0.289 9.067
+shoulder median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.841 1.339 1.321 1.011 0.272 8.373 -> 0.783 1.184 0.767 0.980 0.430 8.667
+grip median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.986 1.415 0.687 1.415 0.329 7.073 -> 0.984 1.389 0.498 1.389 0.344 7.003
+elbow median peak, max 3D, forward, vertical, lateral (m/s), max lateral travel (mm) 0.823 1.168 1.022 1.138 0.264 7.493 -> 0.782 1.141 0.563 1.107 0.243 7.782
+sag max change over all 120 poses, mm 9.447 to 9.251
+leather max change over all 120 poses, mm 13.112 to 13.662
+c 5752 head lateral mm and signed velocity change x/y/z 1.906 -0.141 0.055 0.060 to 1.906 -0.141 0.055 0.060
+return 24877 head lateral mm and signed velocity change x/y/z 0.260 0.774 0.689 -0.029 to 0.260 0.774 0.689 -0.029
+school 1678 head lateral mm and signed velocity change x/y/z 1.061 -0.089 0.247 0.007 to 1.061 -0.089 0.247 0.007
+school 0 of 29796 inside. Peak mm 0 at 656 []
+c 0 of 25896 inside. Peak mm 0 at 3660 []
+contact 0 of 7956 inside. Peak mm 0 at 1260 []
+xc 0 of 14508 inside. Peak mm 0 at 21320 []
+628 shoulder travel along chest (mm) 0.00 to 0.00 elbow angle 98.3 to 98.3 mask 1
+639 shoulder travel along chest (mm) -0.00 to 3.89 elbow angle 80.7 to 78.8 mask 0
+656 shoulder travel along chest (mm) 2.05 to 31.87 elbow angle 134.5 to 126.3 mask 0
+684 shoulder travel along chest (mm) 19.68 to 34.21 elbow angle 130.8 to 130.3 mask 0
+705 shoulder travel along chest (mm) 22.68 to 34.21 elbow angle 139.9 to 139.1 mask 0
+722 shoulder travel along chest (mm) 20.35 to 34.63 elbow angle 144.4 to 144.2 mask 2
+723 shoulder travel along chest (mm) 20.40 to 33.78 elbow angle 143.8 to 143.5 mask 10
+724 shoulder travel along chest (mm) 20.38 to 34.21 elbow angle 143.0 to 142.8 mask 10
+747 shoulder travel along chest (mm) -0.00 to 4.60 elbow angle 102.5 to 101.0 mask 0
+120 paired shoe and simulation hashes matched. Same draw counts, gloves at rein endpoints.

@@ -1,4 +1,8 @@
-# Acceptance review · 0.9.43
+# Acceptance review · 0.9.44
+
+[Following the neck](arms.md) shows how the rider’s shoulders rotate independently as Thalia reaches over the first vertical. The largest forward change in shoulder velocity fell by about 41% in the stadium and 42% in the field over 100 landings. The sideways peak increased in the field. All seven visual groups remain open. See the [release notes](release.md) for the latest recorded ride.
+
+### 0.9.43
 
 [Fence four under lights](lantern.md) follows the bay past a silver and gold olive branch. The four banks now show individual lamps. All 120 paired simulation and hoof checks matched. Seven visual groups remain open. See the [release notes](release.md) for the recorded frame intervals.
 

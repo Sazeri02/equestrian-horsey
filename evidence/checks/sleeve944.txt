@@ -1,0 +1,12 @@
+Chromium 156.0.8078.79 SwiftShader, Auto, game canvas [ 680, 425 ]
+656 release Takeoff · 1 0
+688 flight Cleared 1 0
+716 first Cleared 1 0
+723 both Landing · 1 0
+656 repeat Takeoff · 1 0
+release HUD pixels changed 40603
+flight HUD pixels changed 41888
+first HUD pixels changed 41077
+both HUD pixels changed 41093
+Seek back to 656 with HUD on changed pixels 0
+Seek back to 656 with HUD off changed pixels 0
