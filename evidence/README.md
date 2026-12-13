@@ -1,5 +1,11 @@
 # Game evidence
 
+## Controller recovery · 0.9.46
+
+For fixture G the [controller probe](checks/disconnect946.mjs) starts a Guided ride with three simulated D-pad presses. It disconnects the controller twice. After the first pause, Start on the reconnected pad resumes the ride. After the second pause, Enter resumes with the controller absent. Both [Chromium runs](checks/disconnect946.txt) held the displayed clock and finished clear in 6.50 seconds. An initial attempt timed out waiting for a specific displayed second. The probe now checks when the clock crosses each threshold. This exercises the browser gamepad API with synthetic input. Physical controllers and Bluetooth reconnects remain untested.
+
+    BASE=http://127.0.0.1:4356/game/ node evidence/checks/disconnect946.mjs
+
 ## A shallower loop
 
 [The comparison](../docs/loop.md) describes how to reproduce the [paired measurements](checks/give946-summary.json). Inspect [0.9.45](checks/give-prior.json) and [0.9.46](checks/give-now.json) one tick at a time. [Test output](checks/give946.txt) includes the live timing. The [gallery probe](checks/curve946.mjs) records [twelve views](checks/curve946.json).

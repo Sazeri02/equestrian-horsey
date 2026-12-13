@@ -1,0 +1,6 @@
+Disconnect held for 1.2 s ELAPSED 0:01.10 FAULTS 0 CAMERA Follow
+Disconnect held for 1.2 s ELAPSED 0:03.04 FAULTS 0 CAMERA Follow
+Three D-pad gait changes, Start to resume after reconnect, Enter to finish without a controller. Clear in 6.50 s. 156.0.8078.79
+Disconnect held for 1.2 s ELAPSED 0:01.10 FAULTS 0 CAMERA Follow
+Disconnect held for 1.2 s ELAPSED 0:03.02 FAULTS 0 CAMERA Follow
+Three D-pad gait changes, Start to resume after reconnect, Enter to finish without a controller. Clear in 6.50 s. 156.0.8078.79
