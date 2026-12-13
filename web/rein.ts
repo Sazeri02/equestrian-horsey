@@ -20,7 +20,7 @@ export function leatherLength(x:number,y:number,z:number,bow:number,sag:number){
 // length change would otherwise cause a large change in sag. Round
 // both limits in length space before inverting the curve. The search
 // never moves the bit, grip or lateral neck guide.
-const shoulder=.040
+const shoulder=.064
 function positive(x:number){return .5*(x+Math.sqrt(x*x+shoulder*shoulder))}
 export function hangingRein(a:Vector3,b:Vector3,bow:number,paid:number){
  const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z

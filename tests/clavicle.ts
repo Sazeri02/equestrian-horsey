@@ -1,13 +1,14 @@
 import {Group,Mesh,PlaneGeometry,Vector3} from 'three'
 import assert from 'node:assert/strict'
 import {riderBack} from '../web/back'
-import {clavicle} from '../web/clavicle'
+import {clavicle,clavicleRest} from '../web/clavicle'
 
+const {forward,rise,span}=clavicleRest
 const length=Math.hypot(.068,.012,.153)
 let maximum=0,err=0,count=0
 for(const s of [-1,1])for(let i=0;i<=40;i++)for(let j=0;j<=20;j++)for(let k=0;k<=10;k++){
  const v=clavicle(s,.32+i*.009,j/20,k/10)
- const d=v.clone().add(new Vector3(-.068,.012,.153*s))
+ const d=v.clone().add(new Vector3(-forward,rise,span*s))
  err=Math.max(err,Math.abs(d.length()-length))
  maximum=Math.max(maximum,v.length())
  if(!j&&!k)assert.equal(v.length(),0)

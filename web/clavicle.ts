@@ -4,7 +4,10 @@ import {ramp} from './grip'
 // The sternoclavicular pivot is just forward of the upper ribs. Rotate
 // each clavicle in its own thoracic frame. Rest length is preserved
 // even when the rider leans and the inside hand takes a shorter line.
-const forward=.068, rise=.012, span=.153
+// A more medial pivot keeps protraction tangential to the ribs.
+// Preserve the original 3D bone length in this less oblique rest pose.
+const forward=.040, rise=.012, span=Math.sqrt(.153**2+.068**2-forward**2)
+export const clavicleRest={forward,rise,span}
 export function clavicle(side:number,reach:number,open:number,lift:number,catchUp=0){
  const demand=ramp(reach,.412,.578)
  const sweep=open*(.064+.151*demand)+.013*catchUp

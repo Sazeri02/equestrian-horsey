@@ -405,6 +405,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // the leading hoof approaches the turf, then soften again as the
   // withers come back. The landing clock is continuous across replay seeks.
   const offer=air?ease(clip((arc-.17)/.34)):ease(clip(1-landing/.29))
+  // Begin feeding the leather as the horse pushes off. Waiting for
+  // full arm extension forced a large change midway through the rise.
+  const feed=air?ramp(arc,0,.30):offer
   const extendArm=ease(clip((incoming+.24)/.152))*ease(clip((.132-incoming)/.178))
   const gatherHands=ramp(salute,0,.35),handoff=ramp(salute,.35,.49)
   const drop=ramp(salute,.49,1)
@@ -416,12 +419,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const angles=backAngles(seat.x,incoming,xc,close,carriage,phase,
    trotWeight*(dress?.58*sin(2*phase-1.8):sin(phase)))
   const catchUp=catchStride(s[0],s[43],incoming)
+  // Ease the abrupt upward acceleration of the wrist at the first
+  // flight sample, leaving the bit and all four feet on their paths.
+  const wristLift=air?.011*(1-ramp(arc*s[43],1/120,.068)):0
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0
   const openArm=air?ramp(arc,0,.27):1-ramp(landing,.029,.304)
   const targets=sx.map(side=>{
    const grip=apply(V(.405+.235*close-.035*col,1.818-.049*k+nod*.076,(.209+.016*k)*side),neckM)
    grip.x+=.123*give+slide+.0011*catchUp
-   grip.y+=pad+.028*k+.38*clearance-.071*give
+   grip.y+=wristLift+pad+.028*k+.38*clearance-.071*give
    return grip
   })
   // Fit each shoulder from the unshifted chest to its own hand.
@@ -485,11 +491,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     const target=r?holding.clone().add(V(-.004,.013,0)):holding
     const bow=side*(.131+.012*r+.027*k+.077*gatherHands+.017*handoff)
     let sag=.068-.043*col+.038*r+.018*k+.024*close
-    if(offer>0){
+    if(feed>0){
      // Feed leather over the crest as the horse opens, then shorten
      // it on recovery. Outside the slack range the arm takes the load.
      const paid=1.026+.060*extendArm-.036*col+.031*effort
-     sag=mix(sag,hangingRein(start,target,bow,paid),offer)
+     sag=mix(sag,hangingRein(start,target,bow,paid),feed)
     }
     set(start,target,sag,bow)
    })
