@@ -1,6 +1,6 @@
 {
   "name": "the-last-stride",
-  "version": "0.9.46",
+  "version": "0.9.47",
   "description": "",
   "main": "index.js",
   "directories": {
@@ -30,6 +30,7 @@
   },
   "private": true,
   "devDependencies": {
-    "gltf-validator": "2.0.0-dev.3.10"
+    "gltf-validator": "2.0.0-dev.3.10",
+    "meshoptimizer": "0.22.0"
   }
 }

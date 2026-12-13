@@ -58,5 +58,6 @@ npx --no-install tsx tests/roundtrip.ts
 npx --no-install tsx tests/follow-through.ts
 npx --no-install tsx tests/backrail.ts
 
+node tools/locality.mjs
 node tools/audit.mjs
 node tools/validate.mjs
