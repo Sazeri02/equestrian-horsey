@@ -1,0 +1,15 @@
+100 efforts. All whole ticks and samples outside the launch step match.
+Stadium 30
+arm 0.9.50 max boundary gap mm 16.2833 max quarter-step mm 1.8738
+arm trial max boundary gap mm 0.0 max quarter-step mm 4.235
+elbow 0.9.50 max boundary gap mm 14.4812 max quarter-step mm 4.4627
+elbow trial max boundary gap mm 0.0 max quarter-step mm 4.5406
+bit 0.9.50 max boundary gap mm 10.3939 max quarter-step mm 2.2332
+bit trial max boundary gap mm 0.0 max quarter-step mm 4.286
+Field 70
+arm 0.9.50 max boundary gap mm 13.1978 max quarter-step mm 1.9325
+arm trial max boundary gap mm 0.0 max quarter-step mm 3.7862
+elbow 0.9.50 max boundary gap mm 18.5673 max quarter-step mm 6.6221
+elbow trial max boundary gap mm 0.0 max quarter-step mm 4.5414
+bit 0.9.50 max boundary gap mm 4.9449 max quarter-step mm 2.317
+bit trial max boundary gap mm 0.0 max quarter-step mm 3.8104

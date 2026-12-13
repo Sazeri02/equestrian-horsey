@@ -1,0 +1,39 @@
+--- a/web/pose.ts
++++ b/web/pose.ts
+@@ -16,7 +16,9 @@
+   for(const i of continuous)d[i]=p[i]+(current[i]-p[i])*a
+   d[3]=p[3]+angle(current[3]-p[3])*a
+   // Gait splice and landing can intentionally reset phase.
+-  if(current[6]===p[6]&&current[8]===p[8]&&(current[19]<0)===(p[19]<0)){
++  const launch=p[19]<0&&current[19]>=0
++  if(launch){d[19]=current[19]*a;d[36]=p[36]}
++  if(launch||current[6]===p[6]&&current[8]===p[8]&&(current[19]<0)===(p[19]<0)){
+    let phase=current[7]-p[7]
+    phase-=Math.round(phase)
+    d[7]=(p[7]+phase*a+1)%1
+--- a/web/pair.ts
++++ b/web/pair.ts
+@@ -426,16 +426,17 @@
+   // prep is smoothstep over two metres, so 1-prep is approximately
+   // .75 * distance². Recover time remaining without predicting a jump.
+   // Keep the shorter response for a last-instant aid or a missed line.
+-  const before=!air&&s[36]>.92?Math.sqrt(clip(1-s[36])/.75)/Math.max(speed,4):1
++  const before=s[36]>.92?Math.sqrt(clip(1-s[36])/.75)/Math.max(speed,4):1
+   const since=air?arc*s[43]:0
+   const committed=ramp(prepared,.68,.98)
+-  const anticipate=air?0:committed*(1-ramp(before,0,.027))
+-  const wristLift=air?mix(.014*(1-ramp(since,1/120,.026)),
+-   .034*clip(1-(since-1/120)/.025)**2,committed):.024*anticipate
+-  const wristReach=air?-.0036*committed*clip(1-(since-1/120)/.042)**2:.0044*anticipate
++  const anticipate=committed*(1-ramp(before,0,.027))
++  const liftProgress=clip(since*120)
++  const wristLift=air?mix(.024*anticipate,mix(.014*(1-ramp(since,1/120,.026)),
++   .034*clip(1-(since-1/120)/.025)**2,committed),liftProgress):.024*anticipate
++  const wristReach=air?mix(.0044*anticipate,-.0036*committed*clip(1-(since-1/120)/.042)**2,liftProgress):.0044*anticipate
+   // Rotate the clavicles up and slightly back with the hands, without
+   // driving the elbows outward or moving the rider’s chest.
+-  const shrug=air?committed*clip(1-(since-1/120)/.032)**2:1.07*anticipate
++  const shrug=air?mix(1.07*anticipate,committed*clip(1-(since-1/120)/.032)**2,liftProgress):1.07*anticipate
+   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0
+   const openArm=air?ramp(arc,0,.27):1-ramp(landing,.029,.304)
+   const targets=sx.map(side=>{
