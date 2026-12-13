@@ -1,0 +1,46 @@
+--- a/sim/ride.cpp
++++ b/sim/ride.cpp
+@@ -335,6 +335,22 @@
+  s.tick++;
+  unsigned buttons=input.actions;float dx=sinf(s.yaw),dz=cosf(s.yaw);
+  bool xc=s.mode==2,dress=s.mode==1;float skill=settings[6];
++ // Plan from the last completed tick without changing the active obstacle,
++ // request timing, course judgement, focus, or displayed distance.
++ int plan=int(s.focus);
++ float runway=s.dist;
++ if(xc&&s.air<0&&world.wait<=0&&s.speed>4&&s.dist>=27){
++  for(int i=1;i<n-1;i++){
++   Gate g=gates[i];
++   float near=along(g,s.u,s.v);
++   if(near>=0||near< -32)continue;
++   float speed=dx*g.dx+dz*g.dv;
++   if(speed<.42f)continue;
++   float d=-near/speed;
++   if(d>=32||d>runway||fabsf(across(g,s.u+dx*d,s.v+dz*d))>g.width*.5f+.43f)continue;
++   plan=i;runway=d;
++  }
++ }
+  s.spec=dress?input.specialty:0;
+  if(buttons&1){s.target=min(xc?4.f:3.f,s.target+1);world.backing=0;}
+  if(buttons&2)s.target=max(0.f,s.target-1);
+@@ -383,15 +399,15 @@
+  // Plan for a hind push roughly 0.18 cycles after the outside hind landed.
+  // Distribute up to 7.5% cadence correction over the remaining cycles.
+  float adjust=0;
+- if(s.air<0&&s.focus>0&&s.dist<18&&s.gait>=3){
+-    Gate target=gates[int(s.focus)];
++ if(s.air<0&&plan>0&&runway<(xc?32:18)&&s.gait>=3){
++    Gate target=gates[plan];
+     float duration=(target.kind==2||target.kind==6)?.87f+.03f*target.depth:.79f+.208f*(target.h-.8f)+.041f*target.depth;
+-    float cycles=(s.dist+target.depth*.5f-s.speed*duration*.496f)*s.rate/max(1.f,s.speed);
++    float cycles=(runway+target.depth*.5f-s.speed*duration*.496f)*s.rate/max(1.f,s.speed);
+     if(cycles>.19f){
+-     float budget=input.assist==2?.032f:.075f;
++     float budget=input.assist==2?.032f:xc?.081f:.075f;
+      float best=100;
+      for(int step=0;step<8;step++){
+-      float bias=(step+.18f-s.phase)/cycles-1;
++      float bias=(step+(xc?.22f:.18f)-s.phase)/cycles-1;
+       float error=fabsf(bias)+.55f*fabsf(bias-world.tempoBias);
+       if(error<best){best=error;adjust=clamp(bias,-budget,budget);}
+      }

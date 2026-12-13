@@ -1,0 +1,108 @@
+{
+  horse: 0,
+  pace: 0.12,
+  efforts: 82,
+  score: [ 59, 82 ],
+  emptyMask: [ 11, 0 ],
+  miss: 0,
+  gain: 23
+}
+Miss sector25 1 0.12 false 26 2764 0
+Miss sector33 1 0.12 true 33 696 2
+{
+  horse: 1,
+  pace: 0.12,
+  efforts: 82,
+  score: [ 73, 80 ],
+  emptyMask: [ 4, 1 ],
+  miss: 0,
+  gain: 7
+}
+{
+  horse: 2,
+  pace: 0.12,
+  efforts: 82,
+  score: [ 69, 82 ],
+  emptyMask: [ 10, 0 ],
+  miss: 0,
+  gain: 13
+}
+{
+  horse: 0,
+  pace: 0,
+  efforts: 82,
+  score: [ 40, 82 ],
+  emptyMask: [ 41, 0 ],
+  miss: 0,
+  gain: 42
+}
+Miss sector4 1 0 true 5 1073 2
+{
+  horse: 1,
+  pace: 0,
+  efforts: 82,
+  score: [ 64, 81 ],
+  emptyMask: [ 9, 0 ],
+  miss: 0,
+  gain: 17
+}
+{
+  horse: 2,
+  pace: 0,
+  efforts: 82,
+  score: [ 72, 82 ],
+  emptyMask: [ 5, 0 ],
+  miss: 0,
+  gain: 10
+}
+{
+  horse: 0,
+  pace: -0.18,
+  efforts: 82,
+  score: [ 78, 82 ],
+  emptyMask: [ 2, 0 ],
+  miss: 0,
+  gain: 4
+}
+Miss sector13 1 -0.18 false 13 692 0
+{
+  horse: 1,
+  pace: -0.18,
+  efforts: 82,
+  score: [ 73, 81 ],
+  emptyMask: [ 7, 1 ],
+  miss: 0,
+  gain: 8
+}
+Miss sector4 2 -0.18 true 5 1206 0
+{
+  horse: 2,
+  pace: -0.18,
+  efforts: 82,
+  score: [ 53, 81 ],
+  emptyMask: [ 8, 1 ],
+  miss: 0,
+  gain: 28
+}
+{ rides: 459, steps: 1147525, diff: 0, focus: 0 }
+{ total: 738, base: 581, trial: 733, lost: 0 }
+xc 68834 571.0841674804688 0 1 107
+xc 68834 571.0841674804688 0 1 107
+First discrepancies 0 []
+return 73550 610.3848266601562 30 1 109
+return 73550 610.3848266601562 30 1 109
+First discrepancies 0 []
+school 8 efforts, hind support at commitment 8 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+contact 8 efforts, hind support at commitment 8 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+c 14 efforts, hind support at commitment 13 no hoof support 1 ticks since last hind support 0 31 largest low hind toe gap at launch in mm 28
+xc 35 efforts, hind support at commitment 35 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+return 35 efforts, hind support at commitment 35 no hoof support 0 ticks since last hind support 0 0 largest low hind toe gap at launch in mm 0
+Fence 20, last hind support 0 ticks before commitment, mask 4 hind heights in mm [
+  [ 39, -0 ],
+  [ 41, -0 ],
+  [ 92, 2 ],
+  [ 217, 42 ],
+  [ 353, 154 ],
+  [ 474, 315 ],
+  [ 548, 495 ]
+]
