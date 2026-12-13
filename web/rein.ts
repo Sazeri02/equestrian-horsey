@@ -22,9 +22,9 @@ export function leatherLength(x:number,y:number,z:number,bow:number,sag:number){
 // never moves the bit, grip or lateral neck guide.
 const shoulder=.064
 function positive(x:number){return .5*(x+Math.sqrt(x*x+shoulder*shoulder))}
-export function hangingRein(a:Vector3,b:Vector3,bow:number,paid:number){
+export function hangingRein(a:Vector3,b:Vector3,bow:number,paid:number,maxDrop=.219){
  const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z
- let lo=.025,hi=.219
+ let lo=.025,hi=maxDrop
  const min=leatherLength(x,y,z,bow,lo),max=leatherLength(x,y,z,bow,hi)
  const target=min+positive(paid-min)-positive(paid-max)
  for(let i=0;i<12;i++){
