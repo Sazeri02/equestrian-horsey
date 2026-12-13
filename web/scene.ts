@@ -13,7 +13,7 @@ import {pair} from './pair'
 import {venue} from './venue'
 import {renderer} from './render'
 import {angle} from './sim'
-export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand']
+export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
@@ -68,12 +68,13 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
- let closeModel:T.Group|undefined,cinematic=false
- function prepare(c:Course,h=0,perf=false,rich=false){
+ let closeModel:T.Group|undefined,cinematic=false,compactVenue=false
+ function prepare(c:Course,h=0,perf=false,rich=false,reduceScenery=false){
   rich=rich&&!perf
+  const light=perf||!!(reduceScenery&&software&&smooth)
   reset=true;offset=tilt=0;saved=false
   showGhost()
-  if(course===c&&h===horse&&low===perf&&rich===cinematic){land.clear();return}
+  if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
   if(sc){
    restoreSun?.();restoreSun=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
@@ -86,10 +87,11 @@ export async function gameView(canvas:HTMLCanvasElement){
    mats.forEach(m=>{if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
   }
   comparison=undefined
-  sc=new T.Scene();cinematic=rich;low=perf;course=c;horse=h
+  sc=new T.Scene();compactVenue=light;cinematic=rich;low=perf;course=c;horse=h
   if(backend==='WebGL 2')r.shadowMap.type=T.PCFSoftShadowMap
   withDetail(perf,()=>{
-   land=venue(sc,c,perf)
+   // Keep the full horse and rider in close views even on software GL.
+   land=withDetail(light,()=>venue(sc,c,light))
    streams=[]
    if(smooth&&c.mode!==2){
     for(const o of sc.children.slice())if(o instanceof T.InstancedMesh&&o.userData.cell){
@@ -102,7 +104,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     }
    }
    actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
-   if(smooth&&perf)restoreSun=daylight(sc)
+   if(smooth&&light)restoreSun=daylight(sc)
   })
  }
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32]){
@@ -149,6 +151,16 @@ export async function gameView(canvas:HTMLCanvasElement){
     target=pt(hindLens?-.62:.47,.71+.80*h)
     camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
    }
+   if(cam===8){
+    // A dedicated replay lens follows the rider's head in world space.
+    // Orbit changes the viewing direction without moving the target.
+    const face=actor.face.position
+    const anchor=face.clone().applyQuaternion(actor.root.quaternion).add(actor.root.position)
+    target=anchor.add(V(0,.004,0))
+    pos=target.clone().add(V(.54*dx+.88*ox,.142,.54*dz+.88*oz))
+    fov=2*Math.atan(Math.max(.215/(1-bottomInset),.203/aspect)/1.042)*180/PI
+    camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
+   }
    if(cam===4){pos=pt(-.1,32);target=pt(0,0);fov=59}
    if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
    if(cam===5&&bottomInset>0&&course.id==='school'){
@@ -173,7 +185,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     // Leave the transport bar clear on replay.
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.54,innerWidth,innerHeight)
    }
-   if(cam!==2&&cam!==4&&course.mode!==2){
+   if(cam!==2&&cam!==4&&cam!==8&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
     if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:3.69,pos.y)
    }
@@ -191,7 +203,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);r.render(sc,camera)
    scenery.forEach((o,j)=>o.visible=seen[j])
-  }else if(low&&smooth){
+  }else if(compactVenue&&smooth){
    try{surface.begin(sc,camera);smooth(sc,camera)}finally{surface.end()}
   }
   else r.render(sc,camera)

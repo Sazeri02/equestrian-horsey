@@ -1,109 +1,138 @@
 import * as T from 'three'
-import {V,mesh,oval,curve,loft,material,group,bake,clip} from './mesh'
+import {V,mesh,oval,curve,loft,material,group,bake,clip,rand} from './mesh'
 const {abs,sqrt,cos,sin,PI,exp}=Math
 // Head local axes match the horse. Cross-sections are defined from the chin
 // up. A second surface for each eye follows the orbital contour exactly.
 export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,field:boolean){
  const hat=group(face)
- const base=[0xdba27d,0xa86c4d,0xd9a487][which]
+ const base=[0xe4a889,0xae6c51,0xe0ab93][which]
  const hair=[0x331e17,0x211913,0x653525][which]
  const skin=material(base,.69),black=0x191717
  const helmet=field?silk:material(0x10192c,.66)
  const sections=[
-  [-.101,.042,.013,.008],[-.099,.046,.023,.024],[-.091,.039,.036,.045],
-  [-.078,.029,.047,.054],[-.064,.02,.057,.068],[-.044,.012,.066,.079],
-  [-.029,.007,.073,.084],[-.014,.005,.076,.088],[.003,.003,.077,.09],
-  [.019,.002,.079,.099],[.045,0,.084,.102],[.072,-.006,.083,.093],
-  [.103,-.013,.072,.08],[.133,-.015,.044,.047],[.144,-.016,.002,.002]
+  [-.100,.048,.004,.004],[-.098,.047,.019,.023],[-.092,.039,.033,.042],
+  [-.082,.025,.044,.057],[-.069,.015,.054,.067],[-.054,.008,.061,.077],
+  [-.042,.006,.065,.082],[-.028,.004,.071,.085],[-.014,.002,.075,.089],
+  [.003,.002,.076,.092],[.021,.001,.079,.097],[.046,-.002,.083,.101],
+  [.072,-.006,.083,.093],[.103,-.013,.072,.08],[.133,-.015,.044,.047],[.144,-.016,.002,.002]
  ]
  function shape(y:number){
   let n=0
   while(n<sections.length-2&&y>sections[n+1][0])n++
   const a=sections[n],b=sections[n+1],span=b[0]-a[0],t=clip((y-a[0])/span)
   return [1,2,3].map(j=>{
-   // Match derivatives even where the vertical section spacing changes.
    const m=sections[n-1]||a,p=sections[n+2]||b
    const da=(b[j]-m[j])*span/(b[0]-m[0]),db=(p[j]-a[j])*span/(p[0]-a[0])
-   return a[j]+(b[j]-a[j])*t*t*(3-2*t)+t*(1-t)*(da*(1-t)-db*t)
+   const width=j===2?1+[0,.053,-.031][which]*bell(y+.057,.04):1
+   return width*(a[j]+(b[j]-a[j])*t*t*(3-2*t)+t*(1-t)*(da*(1-t)-db*t))
   })
  }
  const bell=(v:number,w:number)=>exp(-v*v/(w*w))
  function details(y:number,z:number){
   const a=abs(z)
-  // The nasal bridge flows into the brow. Keep a narrower ridge
-  // above the tip, with separate wings and a shadow beneath each.
-  const nose=.013*bell(z,.0097)*bell(y+.012,.029)+.015*bell(z,.0105)*bell(y+.026,.010)
-   +.010*bell(a-.011,.006)*bell(y+.029,.0065)+.003*bell(z,.004)*bell(y+.034,.006)
-  const eye=bell(a-.032,.019)*bell(y-.001,.012)
+  const ala=.0118+[0,.0012,-.0006][which]
+  const nasalWidth=.0097+[0,.0014,-.0003][which]
+  const nostril=bell(a-ala+.002,.0038)*bell(y+.034-.18*(a-.01),.0019)
+  const wing=bell(a-ala,.0058)*bell(y+.029,.0063)
+  const sulcus=bell(a-ala-.005,.0027)*bell(y+.029,.0063)
+  const fold=bell(a-(.017-.44*(y+.032)),.0038)*bell(y+.043,.012)
+  const nose=.013*bell(z,nasalWidth)*bell(y+.014,.024)+.012*bell(z,.0101)*bell(y+.026,.009)
+   +.010*wing+.006*bell(z,.0041)*bell(y+.034,.005)-.003*nostril-.0013*sulcus
+  const eye=bell(a-.032,.022)*bell(y-.001,.014)
   const cheek=bell(a-.044,.022)*bell(y+.019,.019)
-  const brow=bell(a-.033,.024)*bell(y-.015,.009)
-  const trough=bell(a-.031,.016)*bell(y+.007,.004)
+  const brow=bell(a-.033,.026)*bell(y-.015,.008)
+  const trough=bell(a-.03,.015)*bell(y+.008-.002*bell(a-.016,.007),.0035)
   const jaw=bell(a-.043,.021)*bell(y+.047,.018)
   const philtrum=bell(a-.004,.0026)*bell(y+.042,.006)
-  const seam=y+.053+.001*bell(a-.012,.007)-.0009*bell(a-.021,.004)
-  const width=clip((.024-a)/.011)
-  const top=width*bell(seam-.0024,.0026+.0016*bell(a-.005,.004))
-  const bottom=width*bell(seam+.0032,.0039)
-  const split=bell(seam,.00097)*clip((.024-a)/.005)
+  const seam=y+.053+.0006*bell(a-.012,.006)-.00065*bell(a-.022,.004)+.00053*sin(z*174)
+  const width=clip((.025-a)/.011)
+  const top=width*bell(seam-.0028,.003+.0021*bell(a-.005,.004))
+  const bottom=width*bell(seam+.0036,.0042)
+  const split=bell(seam,.00112)*clip((.024-a)/.005)
   const corner=bell(a-.022,.003)*bell(y+.053,.0027)
   const lips=.0043*top+.0042*bottom-.0015*split+.0016*width*bell(seam,.009)
-  const chin=.0045*bell(y+.083,.010)*bell(z,.019)-.0022*bell(y+.066,.005)*bell(z,.014)
-  const dx=nose-.006*eye+.006*cheek+.004*brow-.001*trough-.002*jaw+.0011*philtrum+lips+chin
-  const shade=1-.39*eye-.12*brow-.11*trough-.16*bell(y+.036,.0038)*bell(a,.014)
-   -.11*bell(a-.017,.003)*bell(y+.031,.005)-.13*bell(y+.065,.005)*bell(a,.017)-.21*corner
-  return {dx,shade,cheek,top,bottom,split}
+  const chin=.005*bell(y+.084,.013)*bell(z,.021)-.003*bell(y+.067,.006)*bell(z,.015)
+  const dx=nose-.0085*eye+.007*cheek+.004*brow-.0017*trough-.002*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
+  const shade=1-.45*eye-.06*brow-.17*trough-.32*bell(y+.035,.0043)*bell(a,.015)-.08*fold-.19*sulcus-.57*nostril
+   -.11*bell(a-.017,.003)*bell(y+.031,.005)-.24*bell(y+.065,.005)*bell(a,.017)-.32*corner
+  return {dx,shade,cheek,top,bottom,split,wing,eye,trough}
  }
  function xAt(y:number,z:number){
   const [x,w,d]=shape(y)
   return x+d*sqrt(Math.max(0,1-(z/w)**2))+details(y,z).dx
  }
- const pos=[],co=[],idx=[],ny=low?54:100,nx=low?64:114
+ const pos=[],co=[],idx=[],ny=low?66:120,nx=low?78:154
  const color=new T.Color(base)
  for(let i=0;i<=ny;i++){
   // Spend more rings on the mouth, nose and eyelids than the skull.
-  const t=i/ny,y=t<.14?-.101+.034*t/.14:t<.44?-.067+.027*(t-.14)/.30:t<.86?-.04+.064*(t-.44)/.42:.024+.12*(t-.86)/.14
+  const t=i/ny,y=t<.14?-.100+.033*t/.14:t<.44?-.067+.027*(t-.14)/.30:t<.86?-.04+.064*(t-.44)/.42:.024+.12*(t-.86)/.14
   const [x,w,d]=shape(y)
   for(let j=0;j<nx;j++){
    const angle=j/nx*2*PI,t=angle-.66*sin(angle),z=w*sin(t),front=cos(t),q=details(y,z)
-   const shade=(front>0?q.shade:1)*(.985-.34*clip((y-.004)/.036)-.15*clip((-y-.081)/.027))
+   const shade=(front>0?q.shade:1)*(.99-.48*clip((y+.009)/.041)-.32*clip((-y-.075)/.025)-.18*bell(z,.061)*bell(y+.095,.011))
    pos.push(x+d*front+(front>0?q.dx*clip(front*2):0),y,z)
-   const lip=front>0?q.top+.68*q.bottom:0
+   const lip=front>0?q.top+.83*q.bottom:0
    const mottling=sin(365*z+144*y)*sin(273*z-302*y)
-   const fleck=Math.max(0,sin(990*z+450*y)*cos(669*z-811*y))**8
-   const tone=shade*(1-(front>0?.67*q.split:0))*(1+.016*mottling-.135*fleck*q.cheek)
-   co.push(color.r*tone*(1+.076*q.cheek-.22*lip),color.g*tone*(1-.17*q.cheek-.60*lip),color.b*tone*(1-.073*q.cheek-.27*lip))
+   const fleck=Math.max(0,sin(990*z+450*y)*cos(669*z-811*y))**9
+   const blush=front>0?q.cheek+.47*q.wing+.28*q.trough:0
+   const tone=shade*(1-(front>0?.8*q.split:0))*(1+.031*mottling-.185*fleck*blush)
+   co.push(color.r*tone*(1+.079*blush-.23*lip),color.g*tone*(1-.174*blush-.66*lip),color.b*tone*(1-.091*blush-.39*lip))
    const a=i*nx+j,b=i*nx+(j+1)%nx
    if(i)idx.push(a-nx,a,b,b,b-nx,a-nx)
   }
  }
  const surface=new T.BufferGeometry()
  surface.setAttribute('position',new T.Float32BufferAttribute(pos,3));surface.setAttribute('color',new T.Float32BufferAttribute(co,3));surface.setIndex(idx);surface.computeVertexNormals()
- mesh(face,surface,new T.MeshStandardMaterial({vertexColors:true,roughness:.69}))
- const blinkers:((amount:number)=>void)[]=[]
- const line=(coords:number[][],c:number,r:number,offset=.001)=>curve(hat,c,coords.map(([y,z])=>[xAt(y,z)+offset,y,z]),r,10,5)
+ const complexion=new T.MeshStandardMaterial({vertexColors:true,roughness:.61})
+ // The warm bounce from the cheeks remains subtle in helmet shadow.
+ // Fine grain is evaluated in head space so a seek cannot cause crawling.
+ complexion.onBeforeCompile=shader=>{
+  shader.vertexShader='varying vec3 facePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n facePoint=position;')
+  shader.fragmentShader='varying vec3 facePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec3 cell=facePoint*1820.;
+   float fade=1.-smoothstep(.35,1.35,length(fwidth(cell)));
+   vec3 p=fract(floor(cell)*vec3(.1031,.1030,.0973));
+   p+=dot(p,p.yzx+33.33);
+   float pore=fract((p.x+p.y)*p.z)-.5;
+   diffuseColor.rgb*=1.+.083*fade*pore;
+  `)
+ }
+ const skinMesh=mesh(face,surface,complexion)
+ skinMesh.name='Complexion'
+ const blinkers:((amount:number,turn:number,effort:number)=>void)[]=[]
+ const strand=rand(214+which)
  for(const side of [-1,1]){
   const z=(v:number)=>side*v
-  oval(hat,skin,.0005,-.013,z(.076),.015,.026,.011).rotation.z=-.18
-  oval(hat,0x9d5947,.004,-.012,z(.084),.008,.016,.004)
-  curve(hat,skin,[[.008,-.022,z(.083)],[-.006,-.017,z(.086)],[-.009,-.002,z(.084)],[.003,.006,z(.081)],[.011,-.002,z(.08)]],.0031,11,5)
-  oval(hat,0x542d22,xAt(-.033,.009),-.033,z(.009),.0016,.00124,.0033).rotation.y=-side*.61
-  // Taper the brow on both ends and break up its lower edge.
-  for(let j=0;j<(low?2:5);j++){
-   const t=j/(low?1:4)
-   const yz=Array.from({length:10},(_,i)=>{
-    const u=i/9,at=.015+.003*t+u*(.042-.007*t)
-    return [.011+.006*sin(u*PI*.99)+.0033*(t-.5)*sin(u*PI)-.002*u+.00023*sin(i+j),z(at)]
+  // The helix wraps a darker concha, separating the lobe from the ear rim.
+  oval(hat,skin,.0005,-.013,z(.075),.0155,.027,.012).rotation.z=-.21
+  oval(hat,new T.Color(base).multiplyScalar(.44).getHex(),.001,-.011,z(.085),.009,.016,.0026)
+  const ear=(points:number[][],width:number)=>curve(hat,skin,points.map(([x,y,a])=>[x,y,z(a)]),width,14,6)
+  ear([[.011,-.008,.084],[.009,.004,.085],[0,.009,.085],[-.011,.003,.086],[-.013,-.01,.087],[-.007,-.023,.086],[.001,-.031,.084]],.0033)
+  ear([[.002,-.022,.087],[-.005,-.01,.088],[.001,.001,.088]],.0023)
+  ear([[-.005,-.009,.087],[-.005,.001,.087]],.0017)
+  oval(hat,skin,.009,-.014,z(.086),.004,.006,.003)
+  oval(hat,skin,.002,-.031,z(.081),.007,.008,.005)
+  const nostril=.0098+[0,.0012,-.0006][which]
+  const hollow=oval(hat,0x41201a,xAt(-.0338,nostril)+.0013,-.0338,z(nostril),.00125,.00143,.0037)
+  hollow.rotation.set(side*.16,side*.34,.35)
+  // Follow the upper orbital ridge with a fan of overlapping, tapering hairs.
+  const hairs=low?12:44
+  for(let j=0;j<hairs;j++){
+   const u=j/hairs,y0=.012+.005*sin(u*PI*.93)-.0017*u+(side>0?.0004:0)
+   const a=.014+.041*u+.001*strand(),width=(1-u*.79)*(.0042+.0025*strand())
+   const row=Array.from({length:4},(_,k)=>{
+    const t=k/3,l=a+t*(.004+.004*u),y=y0+width*(.86*t-.55+strand()*.24)-t*.0035*u*u
+    return [xAt(y,l)+.00068,y,z(l)]
    })
-   line(yz,j===0?0x603b2e:hair,low?.00108:.00062,.00077)
+   curve(hat,j%4===0?0x664231:hair,row,(low?.001:.00066)*(1.24-.59*u),4,4)
   }
-  // Each eye stays on a convex corneal patch. The upper lid travels
-  // over the iris as it closes. Eye colour stays fixed in head space.
-  const cols=low?20:40,rows=low?8:18,stride=rows+1
+  const cols=low?22:48,rows=low?12:24,stride=rows+1
   const v=new Float32Array((cols+1)*stride*3),col=new Float32Array(v.length),indices=[]
-  const iris=new T.Color([0x603d25,0x42271b,0x43584c][which])
-  const white=new T.Color(0xc8b5a7),rim=new T.Color(0x341e18),glint=new T.Color(0xfff4dc)
-  const lower=new T.Color(base).multiplyScalar(.6),pupil=new T.Color(0x130e0c)
-  const shade=new T.Color()
+  const iris=new T.Color([0x754830,0x4e3022,0x4c6454][which])
+  const white=new T.Color(0xe2d7c9),rim=new T.Color(0x311c18),glint=new T.Color(0xfff4dc)
+  const lower=new T.Color(base).multiplyScalar(.55),pupil=new T.Color(0x120e0d)
+  const pink=new T.Color(0xa66755),shade=new T.Color()
   for(let i=1;i<=cols;i++)for(let j=1;j<=rows;j++){
    const k=i*stride+j
    if(side>0)indices.push(k-stride-1,k-stride,k,k,k-1,k-stride-1)
@@ -113,42 +142,83 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const positions=new T.BufferAttribute(v,3),pigment=new T.BufferAttribute(col,3)
   geometry.setAttribute('position',positions);geometry.setAttribute('color',pigment);geometry.setIndex(indices)
   const eye=mesh(face,geometry,new T.MeshStandardMaterial({vertexColors:true,roughness:.34}))
+  eye.name=side>0?'Right eyelids':'Left eyelids'
   eye.castShadow=false
-  let last=-1
-  function lid(amount:number){
-   if(last===amount)return
-   last=amount
+  // The eye moves over a fixed surface. Cache the socket in half-millimetre
+  // steps so the full face sculpt never has to be evaluated during a turn.
+  const samples=57
+  const socket=Float32Array.from({length:(cols+1)*samples},(_,j)=>
+   xAt((j%samples-28)*.0005,.032+.0158*(2*Math.floor(j/samples)/cols-1)))
+  let last=-1,gaze=0,lift=0
+  function lid(amount:number,turn:number,effort:number){
+   const direction=clip(turn,-1,1)
+   const focus=clip(effort)
+   if(last===amount&&gaze===direction&&focus===lift)return
+   last=amount;gaze=direction;lift=focus
    for(let i=0;i<=cols;i++){
-    const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0153*u
-    const baseY=.0008+.0013*u-.0036*arch
+    const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
+    const y0=.00022+.00092*u-.00348*arch
+    const aperture=.0086*(1-.12*u)*(1-.13*focus)
+    const bottom=y0+arch*(.0014*amount+.00052*focus)
+    const top=bottom+arch*(aperture*(1-amount)+.00038)
+    const irisCentre=.0319+side*.0027*gaze
     for(let j=0;j<=rows;j++){
-     const b=j/rows,y=baseY+arch*(.0094*(1-.07*u)*b*(1-amount)+amount*(.0008+.00085*b))
-     const k=i*stride+j,r=Math.hypot(a-.0312,y-.0018)
-     const irisFade=clip((.0064-r)/.00085)
-     shade.copy(white).multiplyScalar(.82-.29*u*u-.28*b*b)
-     shade.lerp(iris,irisFade).multiplyScalar(1-.48*bell(r-.00565,.00059))
-     shade.lerp(pupil,clip((.00331-r)/.00065))
-     if(!low)shade.lerp(glint,.88*bell(a-.0298,.00096)*bell(y-.0032,.00097))
-     shade.lerp(lower,clip((.15-b)*7)).lerp(rim,clip((b-.81)*8+amount))
-     const bulge=.0029*arch*(.75+.25*sin(PI*b))
-     positions.setXYZ(k,xAt(y,a)+.00074+bulge,y,z(a))
+     // Continuous skin strips track both sides of a curved eye opening.
+     // The iris stays still in the socket as the upper lid passes over it.
+     const b=j/rows,edge=b<1/6?6*b-1:b>2/3?3*b-2:0
+     const fraction=clip((b-1/6)*2)
+     const y=bottom+(top-bottom)*fraction+arch*edge*(edge<0?.0046:.0056)
+     const k=i*stride+j,dy=y-.00115+.00086*focus,dx=a-irisCentre,r=Math.hypot(dx,dy)
+     const irisFade=clip((.00635-r)/.00075)
+     shade.copy(white).multiplyScalar(.71-.32*u*u-.32*fraction*fraction)
+     shade.lerp(iris,irisFade).multiplyScalar(1-.58*bell(r-.00569,.0006)+irisFade*.095*sin(19*Math.atan2(dy,dx)))
+     shade.lerp(pupil,clip((.00319-r)/.00063))
+     shade.lerp(glint,.86*bell(dx+.00138,.001)*bell(dy-.00156,.001))
+     shade.lerp(pink,clip((-u-.74)*5))
+     if(edge<0)shade.copy(color).multiplyScalar(.51+.24*-edge).lerp(pink,.29*(1+edge))
+     else if(edge>0)shade.copy(lower).multiplyScalar(1+.32*edge-.22*bell(edge-.78,.19))
+     else shade.lerp(lower,clip(1-fraction*8)).lerp(rim,clip((fraction-.85)*9+amount))
+     if(b>=2/3&&b<.75)shade.lerp(rim,.69)
+     const bulge=arch*(.0033+.0008*sin(PI*fraction))*(1-Math.abs(edge)**1.4)
+     const height=clip(y*2000+28,0,samples-1.001),row=Math.floor(height),offset=i*samples+row
+     const surface=socket[offset]+(socket[offset+1]-socket[offset])*(height-row)
+     positions.setXYZ(k,surface+.00028+bulge,y,z(a))
      pigment.setXYZ(k,shade.r,shade.g,shade.b)
     }
    }
    positions.needsUpdate=pigment.needsUpdate=true
    geometry.computeVertexNormals()
   }
-  lid(0);blinkers.push(lid)
-  line([[.001,z(.017)],[.006,z(.024)],[.0085,z(.033)],[.007,z(.041)],[.003,z(.047)]],0x835341,.00062,.0011)
-  // Straps hug the cheek, passing below the earlobe and around the jaw.
-  for(const pts of [
-   [[.021,.047,.087],[.021,.009,.08],[.016,-.039,.069],[.025,-.076,.049],[.044,-.097,.028],[.048,-.103,0]],
-   [[-.079,.049,.083],[-.046,-.007,.079],[.016,-.039,.069]]
-  ])curve(hat,black,pts.map(([x,y,a])=>[x,y,z(a)]),.0051,14,6)
-  oval(hat,0x454047,.017,-.043,z(.07),.008,.01,.006)
-  if(!low)for(let i=0;i<6;i++)curve(hat,i%2?hair:0x492d20,[[.024-i*.002,.038,z(.079)],[-.021,-.019+i*.003,z(.082)],[-.063,-.052+i*.004,z(.055)],[-.108,-.052,z(.032)]],.003,10,4)
+  lid(0,0,0);blinkers.push(lid)
+  // Flat webbing runs down from the brim and joins behind the jaw.
+  // Carry the chin piece continuously through the midline.
+  const strap=(path:number[][],w:number)=>{
+   const points=path.map(([x,y,a])=>V(x,y,z(a)))
+   const spline=new T.CatmullRomCurve3(points)
+   const pos:number[]=[],idx:number[]=[]
+   const n=low?15:32
+   for(let i=0;i<=n;i++){
+    const t=i/n,p=spline.getPoint(t),d=spline.getTangent(t)
+    const out=V(.22,-clip((-p.y-.05)*20),side*clip(p.z*side*22)).normalize()
+    const width=V().crossVectors(d,out).normalize().multiplyScalar(w)
+    const thickness=V().crossVectors(width,d).normalize().multiplyScalar(.00145)
+    for(const [a,b] of [[1,1],[-1,1],[-1,-1],[1,-1]])pos.push(...p.clone().addScaledVector(width,a).addScaledVector(thickness,b).toArray())
+    if(i)for(let j=0;j<4;j++){
+     const a=(i-1)*4+j,b=(i-1)*4+(j+1)%4
+     idx.push(a,a+4,b,b,a+4,b+4)
+    }
+   }
+   const g=new T.BufferGeometry()
+   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
+   mesh(hat,g,black)
+  }
+  strap([[.023,.044,.087],[.022,.01,.081],[.021,-.013,.078],[.018,-.037,.074],[.026,-.066,.061],[.04,-.088,.042],[.048,-.101,.022],[.049,-.102,-.001]],.0061)
+  strap([[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.036,.077],[.018,-.038,.074]],.0051)
+  oval(hat,0x302c2c,.018,-.039,z(.075),.009,.009,.004)
+  oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)
+  if(!low)for(let i=0;i<14;i++)curve(hat,i%3?hair:0x513329,[[.018-i*.0016,.038,z(.081)],[.003-.002*i,.012,z(.082)],[-.025-.001*i,-.018+i*.002,z(.082)],[-.069,-.044+i*.003,z(.06)],[-.108,-.052,z(.032)]],.0012,10,4)
  }
- oval(hat,hair,-.048,.012,0,.073,.093,.087)
+ oval(hat,hair,-.048,.012,0,.073,.091,.084)
  oval(hat,hair,-.109,-.051,0,.05,.044,.051)
  if(!low)for(let i=0;i<9;i++){
   const a=i*PI*2/9
@@ -163,8 +233,8 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   curve(hat,field?0x284467:0x213049,[[-.018,.172,0],[.064*cos(a)-.018,.16,.057*sin(a)],[.111*cos(a)-.018,.124,.095*sin(a)],[.13*cos(a)-.013,.076,.109*sin(a)],[.127*cos(a)-.012,.039,.107*sin(a)]],.0015,15,4)
  }
  bake(hat,true)
- return (t:number)=>{
+ return (t:number,turn=0,effort=0)=>{
   const closed=clip((cos(t*1.327+1.41+which)-.996)/.004)
-  for(const blink of blinkers)blink(closed*closed*(3-2*closed))
+  for(const blink of blinkers)blink(closed*closed*(3-2*closed),turn,effort)
  }
 }

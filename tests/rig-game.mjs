@@ -23,6 +23,7 @@ try{
  const runningOrHeld=async()=>p.waitForFunction(()=>document.querySelector('[data-act=continue]')||
   document.querySelector('#clock')?.textContent&&document.querySelector('#clock').textContent!=='0:00.00')
  await runningOrHeld()
+ console.log('Cinematic',await p.locator('#clock').count()?await p.innerText('#clock'):'held')
  for(const n of [1,2,3]){
   if(await p.locator('[data-act=continue]').count()){
    assert.match(await p.innerText('body'),/Display interrupted/)

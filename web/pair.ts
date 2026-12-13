@@ -456,7 +456,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
   const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm,liftArm,catchUp,shrug))
   back.dress(sockets[0],sockets[1])
-  expression(t)
+  expression(t,bend,k)
   face.position.copy(at(.029,.631,0))
   face.position.y-=.23*bob*(1-k)
   // Keep the rider looking past the ears. Retract the chin over the

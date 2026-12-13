@@ -59,11 +59,15 @@ function settings(){
  try{localStorage.setItem('athens-04',JSON.stringify(cfg))}catch{}
 }
 const budget=new FrameBudget()
+function prepareRide(c:Course,h:number){
+ const cinematic=cfg.quality===3
+ view.prepare(c,h,low(),cinematic,cinematic&&view.software)
+}
 function low(){return cfg.quality===1||cfg.quality===0&&view.software}
 function quality(menu=false){
  if(!view)return
  const s=cfg.quality===0?Math.min(1.25,devicePixelRatio,1740/innerWidth):[1,.67,.96,Math.min(1.6,Math.max(1.17,devicePixelRatio))][cfg.quality]
- budget.reset(!menu&&low()?Math.min(.72,680/innerWidth):Math.max(.5,s),view.software)
+ budget.reset(!menu&&(low()||cfg.quality===3&&view.software)?Math.min(.72,680/innerWidth):Math.max(.5,s),view.software)
  view.resize(budget.scale)
  view.land?.load(0)
 }
@@ -239,7 +243,7 @@ function preferences(){
  const sub=[
  option('help','Riding aids',assists)+option('cues','Timing and line cues')+option('map','Course map')+option('hold','Tap to latch stride, collection, lateral and backing aids')+option('sensitivity','Steering sensitivity',undefined,.55,1.5)+option('deadzone','Stick dead zone',undefined,.05,.4)+option('invert','Invert camera tilt')+`<p id="pad">${input.pad?'Controller connected':'No controller detected'}</p>`,
  '<p>Select an action, then press a new key. Conflicts swap the two bindings.</p>'+Object.entries(keys).map(([id,k])=>`<div class="setting">${k[1]}${btn('bind-'+id,hint(id),'inline')}</div>`).join('')+`<span class="tag">Standard controller</span><p>Left stick steers. D-pad up and down step gaits, left and right apply lateral aids. Triggers adjust pace. Bumpers change stride. South requests an effort, west collects, east changes lead, north changes view. Right stick looks around. Menu pauses.</p>`,
- option('quality','Graphics',qualities)+'<p>Cinematic uses 100 horse joints and a denser coat surface. Choose Balanced if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
+ option('quality','Graphics',qualities)+'<p>Cinematic uses 100 horse joints and a denser coat surface. Software rendering simplifies the scenery during Cinematic rides. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
  `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
  ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
  ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.9 · ${view.backend} · WebAssembly<br>Original art, courses and fictional competitors. Menu music and location sounds made with Suno. Hooves and tack use simulated contact. Markopoulo is reconstructed from venue records. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
@@ -260,11 +264,11 @@ function preferences(){
 function archive(){
  page('archive')
  const studies='<span class="tag">Recorded practice lines</span>'+choice('demo0','Clear schooling round','Eight efforts · Guided · 46.10 seconds')+choice('demo1','Fence 2 · Back rail','A hind hoof dislodges the back pole. Watch at quarter speed.')
- panel('Replays','Local archive',studies+choice('extension','Orion · Into gallop','Open the canter eight metres out. Follow the left hind through takeoff at Olive grove.')+choice('stance','Thalia · Last stride','Watch the left hind land before the first vertical. Compare takeoffs at the same instant.')+choice('rise','Rider · First vertical','Compare the rider’s fold and rein release on the same jump. Starts paused.')+choice('push','Thalia · Push off','Compare the same jump at fence 5. Watch the left hind find the ground and lift.')+choice('orion','Orion · Heel lift','Step through the last stride on the wide line to fence 5. Starts paused.')+choice('compare','The last stride','Pause and compare three approaches to the first vertical. Switch rides at the same instant.')+choice('salutestudy','Dressage · Halt at X','Watch the reins change hands, the salute and the return to contact at half speed.')+choice('recovery','Country · Re-approach','A refusal at fence 2, a turn back and the second attempt. A practice excerpt at double speed.')+'<span class="tag">Your rides</span>'+(disk.rides.length?disk.rides.map((r,i)=>choice('watch'+i,r.c.name,pairs[r.horse].horse+' · '+endings[r.result.status]+' · '+time(r.result.time)+' · '+assists[r.help])).join(''):'<p>Your completed rounds and retired attempts will appear here. Ride the schooling line to record your first replay.</p>'),btn('train','Training'))
+ panel('Replays','Local archive',studies+choice('riderclose','Elena · Under the visor','Study the rider’s gaze over the first vertical. Starts paused. Switch between Close-up and Trackside with the camera button.')+choice('extension','Orion · Into gallop','Open the canter eight metres out. Follow the left hind through takeoff at Olive grove.')+choice('stance','Thalia · Last stride','Watch the left hind land before the first vertical. Compare takeoffs at the same instant.')+choice('rise','Rider · First vertical','Compare the rider’s fold and rein release on the same jump. Starts paused.')+choice('push','Thalia · Push off','Compare the same jump at fence 5. Watch the left hind find the ground and lift.')+choice('orion','Orion · Heel lift','Step through the last stride on the wide line to fence 5. Starts paused.')+choice('compare','The last stride','Pause and compare three approaches to the first vertical. Switch rides at the same instant.')+choice('salutestudy','Dressage · Halt at X','Watch the reins change hands, the salute and the return to contact at half speed.')+choice('recovery','Country · Re-approach','A refusal at fence 2, a turn back and the second attempt. A practice excerpt at double speed.')+'<span class="tag">Your rides</span>'+(disk.rides.length?disk.rides.map((r,i)=>choice('watch'+i,r.c.name,pairs[r.horse].horse+' · '+endings[r.result.status]+' · '+time(r.result.time)+' · '+assists[r.help])).join(''):'<p>Your completed rounds and retired attempts will appear here. Ride the schooling line to record your first replay.</p>'),btn('train','Training'))
 }
 let walkPos=0,inspectionPose:Float32Array
 function walk(){
- page('walk','guide');walkPos=0;inspectionPose=new Run(wasm,course,horse,0).s.slice();quality();view.prepare(course,horse,low(),cfg.quality===3);view.reset()
+ page('walk','guide');walkPos=0;inspectionPose=new Run(wasm,course,horse,0).s.slice();quality();prepareRide(course,horse);view.reset()
  ui.innerHTML=`<div class="ride-ui"><div class="inline">${btn('back','End inspection','secondary','back')}<h3>${course.name}</h3><strong class="push" id="metres"></strong></div><input aria-label="Position on course" id="walk" type="range" min="0" max="${course.route.length-2}" value="0" step="1"></div>`
  walkFrame()
 }
@@ -277,7 +281,7 @@ function walkFrame(){
 }
 // Reframe only the trackside replay when controls change height. Keep
 // layout measurement out of animation and scoring.
-let bottomInset=0
+let bottomInset=0,visorStudy=false
 const replaySize=new ResizeObserver(([entry])=>{
  if(screen==='replay'&&entry.target.isConnected){
   bottomInset=clip(1-entry.target.getBoundingClientRect().top/innerHeight,0,.52)
@@ -396,7 +400,7 @@ function begin(){
  page('riding');pausedSteps=[];run=new Run(wasm,course,horse,cfg.help,round?.fatigue||0,rideStart)
  if(wide)run.rec.wide=true
  if(planned)run.line=planned
- modeHint='';rideFault='';quality();view.prepare(course,horse,low(),cfg.quality===3);cam=0;hud=true;view.reset();hudView()
+ modeHint='';rideFault='';quality();prepareRide(course,horse);cam=0;hud=true;view.reset();hudView()
  const best=rehearsal&&withGhost?personal(disk,course):undefined
  ghost=best?new Ghost(wasm,best):undefined;ghostPose=undefined
  if(ghost)view.prepareGhost()
@@ -448,11 +452,12 @@ function selectAttempt(i:number,tick:number){
  seek(tick)
 }
 function replay(r:Ride,tick=0,comparison?:Ride[]){
+ visorStudy=false
  lesson=comparison
  replayFrom=screen==='results'?'results':'archive'
  page('replay',replayFrom);course=r.c;horse=r.horse;cam=3;hud=false;seekSpeed=1;play=true
  run=new Run(r.version===4?previousCore!:wasm,course,horse,r.help,r.fatigue,r.start,r)
- quality();view.prepare(course,horse,low(),cfg.quality===3);view.reset();hudView(true);seek(tick);startWait=true
+ quality();prepareRide(course,horse);view.reset();hudView(true);seek(tick);startWait=true
 }
 function seek(t:number){
  audio.clear()
@@ -565,7 +570,7 @@ function salute(){
  const still=new Run(wasm,venue,q.horse,1)
  ceremony=still.s.slice()
  ceremony[1]=venue.mode===1?0:5;ceremony[2]=venue.mode===1?30:-21;ceremony[3]=-.23
- quality();view.prepare(venue,q.horse,low(),cfg.quality===3);view.reset()
+ quality();prepareRide(venue,q.horse);view.reset()
  view.land.board('FINAL',String(rank),p.team+'   '+p.name,'CHAMPIONSHIP')
  ui.innerHTML=`<div class="ceremony"><div><span class="tiny">${program.name} · ${p.team}</span><h3>${name} &nbsp; / &nbsp; ${p.name} &amp; ${p.horse}</h3></div>${btn('back','Standings','primary','right')}</div>`
  announce(name+' · '+p.name+' and '+p.horse)
@@ -723,7 +728,7 @@ function action(a:string){
  else if(a==='leave')confirmation('leave','Leave the arena','Discard this attempt and return to the main menu. Your last completed round remains saved.','home')
  else if(a==='retire')confirmation('retire','Retire from this round','Retirement ends the current attempt and any active championship.','retired')
  else if(a==='retired')endRide(true)
- else if(a==='cam'){cam=cycleCamera(cam,screen==='replay');view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
+ else if(a==='cam'){cam=screen==='replay'&&visorStudy?(cam===8?3:8):cycleCamera(cam,screen==='replay');view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
  else if(a==='hud'){hud=!hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',hud)}
  else if(a==='line'){run.follow=!run.follow;if(screen==='pause')resume();notify('Line assistance '+(run.follow?'on':'off'))}
  else if(a==='omit'){resume();input.queue|=128}
@@ -825,6 +830,21 @@ function action(a:string){
    replay(r,3680);seekSpeed=2;(el('speedplay') as HTMLSelectElement).value='2'
   }).catch(()=>toast('This practice excerpt could not be loaded.'))
  }
+ else if(a==='riderclose'){
+  fetch('./rounds.json').then(q=>q.json()).then((d:Ride[])=>{
+   if(screen!=='archive')return
+   const r=d.find(r=>r.id==='balanced')
+   if(!r)throw Error('Missing practice line')
+   replay({...r,c:schooling,version:14},803)
+   visorStudy=true;cam=8;view.reset();el('camname').textContent=cameras[cam]
+   seekSpeed=.25;(el('speedplay') as HTMLSelectElement).value='0.25'
+   const marks=el('bookmark') as HTMLSelectElement
+   marks.innerHTML='<option value="-1">Moments</option>'
+   for(const [tick,name] of [[0,'Halt'],[441,'Blink'],[746,'Canter'],[803,'Lift'],[833,'Fold'],[875,'Contact'],[910,'Recovery']] as const)marks.add(new Option(name,String(tick)))
+   actionStop()
+   announce('Elena. Under the visor. Paused at the first vertical.')
+  }).catch(()=>toast('The rider close-up is unavailable. Check your offline copy.'))
+ }
  else if(a.startsWith('demo')){
   fetch('./rounds.json').then(q=>q.json()).then(d=>{
    const r=d[id];r.c=schooling
@@ -896,7 +916,7 @@ ui.addEventListener('input',e=>{
   let v=b.type==='checkbox'?b.checked:Number(b.value)
   Object.assign(cfg,{[b.dataset.pref]:v});settings()
   if(b.type==='range')b.previousElementSibling!.textContent=b.value
-  if(b.dataset.pref==='quality'){quality();menuDirty=true;if(settingFrom==='pause'){view.prepare(course,horse,low(),cfg.quality===3);if(view.land.footing)run.restoreFooting(view.land.footing.stepAt)}}
+  if(b.dataset.pref==='quality'){quality();menuDirty=true;if(settingFrom==='pause'){prepareRide(course,horse);if(view.land.footing)run.restoreFooting(view.land.footing.stepAt)}}
  }
  if(b.id==='seek'){play=false;seek(+b.value);ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
  if(b.id==='walk'){walkPos=+b.value;walkFrame()}
