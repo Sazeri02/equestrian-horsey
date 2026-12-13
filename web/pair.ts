@@ -426,16 +426,19 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // prep is smoothstep over two metres, so 1-prep is approximately
   // .75 * distance². Recover time remaining without predicting a jump.
   // Keep the shorter response for a last-instant aid or a missed line.
-  const before=!air&&s[36]>.92?Math.sqrt(clip(1-s[36])/.75)/Math.max(speed,4):1
+  const before=s[36]>.92?Math.sqrt(clip(1-s[36])/.75)/Math.max(speed,4):1
   const since=air?arc*s[43]:0
   const committed=ramp(prepared,.68,.98)
-  const anticipate=air?0:committed*(1-ramp(before,0,.027))
-  const wristLift=air?mix(.014*(1-ramp(since,1/120,.026)),
-   .034*clip(1-(since-1/120)/.025)**2,committed):.024*anticipate
-  const wristReach=air?-.0036*committed*clip(1-(since-1/120)/.042)**2:.0044*anticipate
+  const anticipate=committed*(1-ramp(before,0,.027))
+  // Blend the three offsets over just the first rendered interval.
+  // A whole flight tick can round down when the arc is stored as float32.
+  const liftProgress=since*120>=.999999?1:since*120
+  const wristLift=air?mix(.024*anticipate,mix(.014*(1-ramp(since,1/120,.026)),
+   .034*clip(1-(since-1/120)/.025)**2,committed),liftProgress):.024*anticipate
+  const wristReach=air?mix(.0044*anticipate,-.0036*committed*clip(1-(since-1/120)/.042)**2,liftProgress):.0044*anticipate
   // Rotate the clavicles up and slightly back with the hands, without
   // driving the elbows outward or moving the rider’s chest.
-  const shrug=air?committed*clip(1-(since-1/120)/.032)**2:1.07*anticipate
+  const shrug=air?mix(1.07*anticipate,committed*clip(1-(since-1/120)/.032)**2,liftProgress):1.07*anticipate
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0
   const openArm=air?ramp(arc,0,.27):1-ramp(landing,.029,.304)
   const targets=sx.map(side=>{

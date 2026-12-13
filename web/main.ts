@@ -291,7 +291,7 @@ function hudView(replay=false){
  ui.innerHTML=(replay?`<div class="ride-ui"><div class="inline">${btn('back','Exit replay','link','back')}<span class="tiny">Replay &nbsp; / &nbsp; ${course.name}</span><span id="moment"></span><span class="push" id="replayclock"></span></div>
  <input id="seek" aria-label="Replay position" type="range" min="0" max="${run.rec.ticks}" value="0">
  <div class="inline">${only('prev','prev','Previous tick')}${only('play','pause','Play or pause')}${only('next','next','Next tick')}
- <select id="speedplay" aria-label="Playback speed">${[.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam',icon('camera')+'<span id="camname">'+cameras[cam]+'</span>','inline')}${btn('hud','HUD','link')}
+ <select id="speedplay" aria-label="Playback speed">${[.05,.25,.5,1,2].map(v=>'<option '+(v===1?'selected':'')+' value="'+v+'">'+v+'×</option>').join('')}</select>${btn('cam',icon('camera')+'<span id="camname">'+cameras[cam]+'</span>','inline')}${btn('hud','HUD','link')}
  <select class="push" aria-label="Jump to moment" id="bookmark"><option value="-1">Moments</option>${run.rec.id==='salute'?['Gather reins','Hand over','Salute','Retake'].map((m,i)=>'<option value="'+(run.rec.marks[1].tick+[0,34,86,161][i])+'">'+m+'</option>').join(''):''}${run.rec.events.filter(e=>[2,3,5,6,7,8,9,15].includes(e.type)).map(e=>'<option value="'+Math.max(0,e.tick-45)+'">'+eventLabel(e)+'</option>').join('')}${run.rec.marks.map(m=>'<option value="'+Math.max(0,m.tick-300)+'">'+m.name+'</option>').join('')}</select></div></div>`:'')+info+(replay?'':`<div class="touch">${touch.map(([id,name])=>'<button data-held="'+id+'" class="'+(id==='down'?'push':'')+'">'+(id==='jump'&&run.judge?'Prepare':name)+'</button>').join('')}</div>`)
  replaySize.disconnect();bottomInset=0
  if(replay)replaySize.observe(ui.querySelector('.ride-ui')!)
@@ -438,7 +438,7 @@ function selectAttempt(i:number,tick:number){
  }
  el('insight').textContent=insights[i]
  const marks=el('bookmark') as HTMLSelectElement
- marks.innerHTML='<option value="-1">Moments</option><option value="593">Shorten stride</option><option value="698">Approach</option><option value="784">Decision</option><option value="820">After the decision</option><option value="871">Recovery</option>'
+ marks.innerHTML='<option value="-1">Moments</option><option value="593">Shorten stride</option><option value="698">Approach</option><option value="777">Before lift</option><option value="784">Decision</option><option value="820">After the decision</option><option value="871">Recovery</option>'
  seek(tick)
 }
 function replay(r:Ride,tick=0,comparison?:Ride[]){

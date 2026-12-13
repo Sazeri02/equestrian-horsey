@@ -15,8 +15,14 @@ export class PoseBuffer{
   d.set(current)
   for(const i of continuous)d[i]=p[i]+(current[i]-p[i])*a
   d[3]=p[3]+angle(current[3]-p[3])*a
-  // Gait splice and landing can intentionally reset phase.
-  if(current[6]===p[6]&&current[8]===p[8]&&(current[19]<0)===(p[19]<0)){
+  // The last approach pose is the start of the first flight interval.
+  // Preserve its preparation as the hand target rolls forward. The
+  // previous negative arc is a sentinel, so begin at zero instead.
+  const launch=p[19]<0&&current[19]>=0
+  if(launch){d[19]=current[19]*a;d[36]=p[36]}
+  // Landing and gait changes can deliberately reset the stride.
+  const sameStride=current[6]===p[6]&&current[8]===p[8]&&(current[19]<0)===(p[19]<0)
+  if(launch||sameStride){
    let phase=current[7]-p[7]
    phase-=Math.round(phase)
    d[7]=(p[7]+phase*a+1)%1

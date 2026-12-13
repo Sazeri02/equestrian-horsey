@@ -165,3 +165,21 @@ ok.ok(Math.abs(pose[48]-.675)<.0001)
 ok.deepEqual([pose[15],pose[27],pose[64]],[9,4,123])
 ok.deepEqual(keep,now);interpolator.reset();ok.equal(interpolator.sample(now,0),now)
 console.log('Wrapped half-frame pose, discrete support, scoring and seek reset passed')
+
+// Takeoff must inherit the prepared side of the gait boundary. All
+// scoring, support and jump records still come from the current state.
+before[0]=30;before[7]=.996;before[19]=-1;before[36]=.988
+now[19]=1/96;now[36]=0
+const launched=now.slice()
+for(const t of [0,.25,.5,.75]){
+ const v=interpolator.sample(now,t)
+ ok.ok(Math.abs(v[19]-t/96)<1e-7)
+ ok.ok(Math.abs(v[7]-(.996+.01*t)%1)<1e-6)
+ ok.equal(v[36],before[36])
+ ok.deepEqual([v[15],v[27],v[64]],[9,4,123])
+}
+ok.equal(interpolator.sample(now,1),now)
+ok.deepEqual(now,launched)
+before.set(now);now[0]++;now[19]=-1;now[7]=.48
+ok.equal(interpolator.sample(now,.5)[7],now[7])
+console.log('Wrapped takeoff, retained preparation, unmodified launch and discrete landing passed')
