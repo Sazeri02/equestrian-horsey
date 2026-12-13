@@ -60,7 +60,7 @@ try{
   assert.equal(swap(a.load),b.load)
   for(const k of ['poll','bit','lean','grip','phase'])assert.deepEqual(a[k],b[k])
  }
- console.log('Mirrored support flags with identical measured upper body on both leads from ticks 380 to 580. Change tick',left.changes[0])
+ console.log('Mirrored support flags with identical poll, bit, lean and left hand on both leads from ticks 380 to 580. Change tick',left.changes[0])
  mkdirSync('../review',{recursive:true})
- writeFileSync('../review/canter-leads-'+(process.env.VERSION||'920')+'.json',JSON.stringify(data))
+ writeFileSync('../review/canter-leads-'+(process.env.VERSION||'921')+'.json',JSON.stringify(data))
 }finally{await browser.close()}

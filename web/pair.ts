@@ -312,7 +312,18 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const recovery=landing<.48?ease(clip(landing/.206))*ease(clip((.48-landing)/.258)):0
   const close=(.43*k+.57*gather)*(1-.29*release)+.18*impact+.178*recovery
   const ready=air?ease(clip(1-arc/.236)):s[36]
-  const seat=apply(V(-.034-.017*close-.018*impact,1.733+rise+.079*close-(dress?.14:.4)*bob,0),spine)
+  // Roll forward as the leading fore takes weight, then return with
+  // the saddle. Keep the seat close to the leather at the top of the
+  // stride. The transverse motion and its first derivative vanish at
+  // phase wrap, where a flying change can reverse the lead.
+  const load=.5*(1-cos(phase))
+  const inside=carriage*s[8]*load
+  const advance=.022*carriage*cos(phase-3.04)
+  const across=.009*inside
+  const sweep=.061*inside
+  const cant=.058*inside*sin(phase)
+  const seat=apply(V(-.034-.017*close-.018*impact+advance,
+   1.733+rise+.079*close-(dress?.14:.4)*bob+.005*carriage*load,across),spine)
   // The withers arrest their descent faster than the rider. Let the
   // knees take up the last few centimetres before the pelvis settles.
   // This rounded corner is relative to the landing event on either side,
@@ -345,8 +356,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const pressure=clip(.54+.31*col+.17*ready+.11*brace-.33*close+.055*active*sway)
   torso.position.copy(seat);torso.rotation.z=fold
   // Stabilize the shoulders above a turning saddle.
-  torso.rotation.x=shoulderRoll
-  torso.rotation.y=-.118*bend
+  torso.rotation.x=shoulderRoll-1.59*across
+  torso.rotation.y=-.118*bend-.17*sweep
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(torso.quaternion).add(seat)
   expression(t)
   face.position.copy(at(.029,.631,0))
@@ -356,6 +367,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   face.rotation.x=shoulderRoll*.24
   const lateral=V(0,0,1).transformDirection(spine)
   const hipAxis=V(0,0,1).applyAxisAngle(V(1,0,0),roll)
+  // Rotate the line between the femoral heads in the saddle frame.
+  // Both knees solve to their existing stirrup targets.
+  if(inside)hipAxis.set(sin(sweep)*cos(cant),-sin(cant),cos(sweep)*cos(cant)).transformDirection(spine)
   limbs.forEach(({thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet},j)=>{
    const side=sx[j],hip=seat.clone().addScaledVector(hipAxis,.119*side)
    const heel=apply(V(-.029+(dress?.019:.011*close),dress?.914:xc?1.135:1.083,.39*side),spine)

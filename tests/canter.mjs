@@ -3,7 +3,7 @@ import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
-const out=process.env.REACH||'../approach920',base=process.env.BASE||'http://localhost:5173/'
+const out=process.env.REACH||'../approach921',base=process.env.BASE||'http://localhost:5173/'
 const film=process.argv.includes('--film'),check=process.argv.includes('--check')
 mkdirSync(out,{recursive:true})
 try{
