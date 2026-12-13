@@ -1,0 +1,6 @@
+1 Flips 5 min area 1.6477698319077346e-07 max rise mm 2.309005326033689
+0.75 Flips 1 min area 9.30450492519193e-08 max rise mm 1.7317539945252667
+0.5 Flips 0 min area 2.0610902908047626e-07 max rise mm 1.1545026630168445
+0 Flips 0 min area 2.981090914128193e-07 max rise mm 0.0
+160002 320000 welded base
+Closed orientable candidate 175002 vertices 350000 triangles min face area mm2 0.10305451454023772
