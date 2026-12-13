@@ -1,6 +1,53 @@
-# Development release · 0.9.23
+# Development release · 0.9.24
 
 ## Current build
+
+Open [the Expert approach](expert.md) for the physics changes, contact measurements, replay comparison and limitations. New rides use revision 10. The compiled module also accepts revisions 5–9. The separate revision 4 module remains available offline. The [viewing record](reference-ledger.md), [A–H guide](acceptance.md) and [coverage index](coverage.md) describe the evidence and remaining work.
+
+Manifest 5bce794f0a5eea47 lists 26 payloads totalling 7,470,189 bytes. The individual gzip estimates sum to 5,038,231 bytes, excluding the manifest and service worker. The four locally packaged Suno edits are unchanged.
+
+### Measured browser performance
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2, ANGLE Vulkan SwiftShader and a 680 × 383 drawing buffer under a 960 × 540 HUD for the live Expert keyboard ride at fence 20. The ride took 8.95 seconds on the competition clock. The recorded file lasts 32.40 seconds including menus. Over 90 intervals the median, p95, p99 and worst were 116.6, 333.4, 483.3, 483.3 ms. This corresponds to about 8.6 fps at the median. Recording overhead and repeated frames are included. Game audio is aligned by duration. The quarter-speed comparison is a separate capture that draws each simulation tick.
+
+The concurrent performance probe on software WebGL 2 at 680 × 384 had a median frame interval of 257.0 ms, p95 of 631.3 ms and p99 of 637.1 ms. Resources settled over four trips through the school, test, night and country scenes. Rendering the comparison on the same machine increased contention. Batched CPU medians were 1.9937 ms per full pose, 0.8687 ms per compact pose and about 0.0006 ms per full simulation operation. These samples are well below the intended real-time presentation quality. Firefox 142.0.1 used software OpenGL under Xvfb. Safari, hardware WebGPU, physical controllers, hardware frame budgets and assistive devices remain unverified.
+
+### Build and checks
+
+From the repository root with Node 24, Emscripten, FFmpeg, Python 3 and Chromium available, use the following commands. The fresh source test used the offline npm cache. Omit `--offline` on a machine without that cache. See the earlier build instructions below for setup details.
+
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    npm run dev
+    bash tools/stage.sh ../staged924
+    python3 -m http.server 4214 --bind 127.0.0.1 -d ../staged924
+
+Run the servers separately. The [Expert study](expert.md) includes the comparison commands. These browser checks add the production and development tests. Firefox and Xvfb need local browser paths, shown here as used in this workspace.
+
+    node tests/update.mjs
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/cost.mjs
+    node tests/stress.mjs
+    export BASE=http://localhost:4214/game/
+    node tests/halt-live.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    node tests/arena-clock.mjs
+    node tests/mix-live.mjs
+    node tests/play.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --timber --trackside --expert
+    PAGE=http://localhost:4214/kit/#expertRide node tests/expert-page.mjs
+    node tools/quality.mjs
+
+The last command intentionally fails while any art group is open. The review ZIP keeps the earlier films and reports under their original version numbers. Its 3D studio and full stadium recording are from 0.9.22. Current footage is in motion/expert924.mp4 and motion/live-timber924.mp4. A Git checkout also supports `python3 tools/restore_review.py --verify-only` for all three ZIPs.
+
+## 0.9.23
 
 Open [the last ground stride](stride.md) for the physics changes, contact measurements, replay comparison and limitations. New rides use revision 9. The compiled module also accepts revisions 5–8. The separate revision 4 module remains available offline. The [viewing record](reference-ledger.md), [A–H guide](acceptance.md) and [coverage index](coverage.md) describe the evidence and remaining work.
 

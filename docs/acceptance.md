@@ -1,6 +1,8 @@
-# Acceptance review · 0.9.23
+# Acceptance review · 0.9.24
 
 Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises. The [field study](push.md) compares both hands, both forelegs and four shoe matrices during cross-country takeoffs. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
+
+For the Expert field approach see [the paired ride study](expert.md), **review/compare.html#expertRide** and **#fieldRide924**. The review archive includes the paired inputs and results in reports/expert924.log, the fence 33 timing sweep in reports/probe924.log and the rendered shoe measurements in reports/shoes924.log. Seven of 1,185 tested efforts still lacked hind support at commitment.
 
 | Section | Repeatable checks in tests/ | What remains to review |
 | --- | --- | --- |

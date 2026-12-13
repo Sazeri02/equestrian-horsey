@@ -290,3 +290,12 @@ Open review/compare.html#hindPush and choose **Takeoff** in the side and rear ca
 - V09, horse2.mp4, 13.18–13.88 seconds at 10 frames/s with audio. The blue rider stays centred over the grey approaching the white rails. The hind legs remain visible below the quarters while the upper body rises and then folds. This is a rear camera and animation reference. It cannot validate real hoof forces.
 
 I watched the resulting silent game film motion/stride923.mp4 from 0.83–2.10 seconds at 6 frames/s. In Trackside the right panel shows the hinds reaching under, then the front legs reaching ahead before folding. The front legs remain out in front for longer than the bay’s last reach in V08. The change into lift still looks stiff. In Follow the tail partly hides the inside hind while the rider remains centred. Neither the ground contact tests nor these brief views establish anatomical accuracy.
+
+## 0.9.24 · Expert approach
+
+I revisited the following moving sequences with audio for the timing of the final stride. The films stay private.
+
+* horse1.mp4, 600.90–601.55 s at 12 samples/s. In the side view the bay reaches with a foreleg, gathers the hinds forward under the body and raises the neck and chest while a hind foot is still down. The rider in red comes forward as the knees fold. The hind legs trail after the forelegs are tucked.
+* horse2.mp4, 13.23–13.98 s at 10 samples/s. The grey stays centred between the striped wings. From behind, the rider rises above the rail line before the hind feet lift away. The two hind legs extend and stay visible below the tail as the horse crosses the first rail.
+
+I watched motion/expert924.mp4 from 0.80–2.26 s at 6 samples/s of the silent quarter-speed film. The left and right columns show the old and new Expert timing. The upper right pair plants a hind foot under the body before the chest rises. In the lower right view the pair keeps its line between the flags as the hind legs extend. In the earlier ride the hooves are still off the ground at commitment. See review/compare.html#expertRide at tick 873. The game forelegs hang quite straight before folding quickly, and the rider sits tall late into the lift. The live side view shows a more continuous fold. This compares sequence and silhouette across different obstacles. The footage cannot establish the load or exact contact time of a hoof.
