@@ -8,7 +8,7 @@ try{
  await p.goto((process.env.BASE||'http://localhost:5173/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.releases)
  mkdirSync('../review',{recursive:true})
- for(const version of [6,7,8]){
+ for(const version of [6,7,8,9]){
   const rows=[]
   for(const id of ['school','contact','c','xc','return'])rows.push(...await p.evaluate(([id,v])=>window.releases(id,v),[id,version]))
   assert.equal(rows.length,100)

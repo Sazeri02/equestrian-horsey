@@ -20,7 +20,7 @@ try{
    for(const id of quick?['school','contact','xc']:['school','c','contact','xc','return']){
     const course=id==='c'?ring[2]:['xc','return'].includes(id)?xc:schooling
     const d=await (await fetch('/tests/traces/'+id+'.json')).json()
-    d.c=course
+    d.c=course;d.version=9
     const actor=withDetail(low,()=>pair(model,0,course.mode,low,course))
     const run=new Run(wasm,course,0,d.help,0,0,d)
     const first=d.events.filter(e=>e.type===3),last=d.events.filter(e=>e.type===12)

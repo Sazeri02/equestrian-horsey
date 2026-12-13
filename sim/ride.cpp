@@ -283,10 +283,10 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8)return 0;
+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9)return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
- world.revision=settings[9]==5?5:settings[9]==6?6:settings[9]==7?7:8;
+ world.revision=settings[9]?int(settings[9]):9;
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];
@@ -335,6 +335,23 @@ ABI int sim_step(){
  s.tick++;
  unsigned buttons=input.actions;float dx=sinf(s.yaw),dz=cosf(s.yaw);
  bool xc=s.mode==2,dress=s.mode==1;float skill=settings[6];
+ // Plan from the last completed tick without changing the active obstacle,
+ // request timing, course judgement, focus, or displayed distance.
+ const bool fieldPlan=xc&&world.revision>=9;
+ int plan=int(s.focus);
+ float runway=s.dist;
+ if(fieldPlan&&s.air<0&&world.wait<=0&&s.speed>4&&s.dist>=10&&s.next<n-1){
+  for(int i=int(s.next);i<n-1&&gates[i].number==gates[int(s.next)].number;i++){
+   Gate g=gates[i];
+   float near=along(g,s.u,s.v);
+   if(near>=0||near< -33.0f)continue;
+   float speed=dx*g.dx+dz*g.dv;
+   if(speed<.42f)continue;
+   float d=-near/speed;
+   if(d>=33.0f||d>runway||fabsf(across(g,s.u+dx*d,s.v+dz*d))>g.width*.5f+.43f+0.14f*max(0.f,d-10))continue;
+   plan=i;runway=d;
+  }
+ }
  s.spec=dress?input.specialty:0;
  if(buttons&1){s.target=min(xc?4.f:3.f,s.target+1);world.backing=0;}
  if(buttons&2)s.target=max(0.f,s.target-1);
@@ -380,24 +397,35 @@ ABI int sim_step(){
  s.rate=std::array<float,5>{0,.946f,1.38f,1.667f,1.865f}[int(s.gait)]*(1+.066f*s.pace-.084f*s.collect);
  if(s.spec==1||s.spec==2)s.rate=1.05f;
  if(world.backing)s.rate=1.11f;
- // Plan for a hind push roughly 0.18 cycles after the outside hind landed.
- // Distribute up to 7.5% cadence correction over the remaining cycles.
+ // Aim for hind support 0.22 cycles after outside hind touchdown on
+ // the field. Keep the smaller 3.2% Expert budget and the old arena rhythm.
  float adjust=0;
- if(s.air<0&&s.focus>0&&s.dist<18&&s.gait>=3){
-    Gate target=gates[int(s.focus)];
+ if(s.air<0&&plan>0&&runway<(fieldPlan?33.0f:18)&&s.gait>=3){
+    Gate target=gates[plan];
+    if(fieldPlan){
+      // Fit a constant-curvature arc tangent to the current heading, ending
+      // within the central 40% of the fence. Close to the flags use the
+      // measured intersection again, so a late correction stays local.
+      float side=clamp(across(target,u+dx*runway,v+dz*runway),-target.width*0.2f,target.width*0.2f);
+      float x=target.u+side*target.dv-u,y=target.v-side*target.dx-v;
+      float chord=sqrtf(x*x+y*y);
+      float sine=clamp(fabsf(x*dz-y*dx)/max(.01f,chord),0,.85f);
+      float arc=chord*(sine<.001f?1:asinf(sine)/sine);
+      runway+=ease(6,16,runway)*(arc-runway);
+    }
     float duration=(target.kind==2||target.kind==6)?.87f+.03f*target.depth:.79f+.208f*(target.h-.8f)+.041f*target.depth;
-    float cycles=(s.dist+target.depth*.5f-s.speed*duration*.496f)*s.rate/max(1.f,s.speed);
+    float cycles=(runway+target.depth*.5f-s.speed*duration*.496f)*s.rate/max(1.f,s.speed);
     if(cycles>.19f){
-     float budget=input.assist==2?.032f:.075f;
+     float budget=input.assist==2?.032f:fieldPlan?0.09f:.075f;
      float best=100;
-     for(int step=0;step<8;step++){
-      float bias=(step+.18f-s.phase)/cycles-1;
+     for(int step=0;step<(fieldPlan?13:8);step++){
+      float bias=(step+(fieldPlan?0.22f:.18f)-s.phase)/cycles-1;
       float error=fabsf(bias)+.55f*fabsf(bias-world.tempoBias);
       if(error<best){best=error;adjust=clamp(bias,-budget,budget);}
      }
     }
  }
- world.tempoBias=follow(world.tempoBias,adjust,.39f);
+ world.tempoBias=follow(world.tempoBias,adjust,fieldPlan?0.46f:.39f);
  s.tempo=world.tempoBias;s.rate*=1+s.tempo;
  s.stride=s.rate?s.speed/s.rate:0;
  // Preserve the loaded diagonal when moving to a faster gait. The
