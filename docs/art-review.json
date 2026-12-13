@@ -1,5 +1,5 @@
 {
-  "version": "b2b2fe8305f42ef3",
+  "version": "f65ad1a895bdfca7",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -32,7 +32,9 @@
         "web/mane.ts",
         "tests/strain.mjs",
         "tests/strain-views.mjs",
-        "tests/strain-report.py"
+        "tests/strain-report.py",
+        "tests/elbow-views.mjs",
+        "tests/elbow-report.py"
       ],
       "delivery": [
         "thalia.glb",
@@ -161,9 +163,12 @@
         "flex956/current-cinematic-833-9.jpg",
         "flex956/prior-cinematic-833-9.jpg",
         "flex956/current-performance-875-9.jpg",
-        "flex956/round.mp4"
+        "flex956/round.mp4",
+        "elbow958/current-cinematic-deep-874-9.jpg",
+        "elbow958/current-balanced-balanced-875-7.jpg",
+        "elbow958/round.mp4"
       ],
-      "finding": "0.9.56 softens the bend at the throat and distributes weight across the chest. The mane follows the crest. Inspect elbow compression, pointed tips, hand intersections and the transition to landing."
+      "finding": "0.9.58 reduces compression under load on both approaches overall. Check the increased compression before contact on Cinematic and Balanced, elbow folds, mane tips and intersections with the rider’s hand."
     },
     {
       "id": "feet",

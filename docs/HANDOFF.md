@@ -1,0 +1,27 @@
+# The Last Stride · development handoff
+
+Development stopped at **0.9.58** at the owner's request. The game is playable. Final acceptance against the 27-section brief remains open. Start with the [section checklist](coverage.md#specification-checklist), [fixtures A–H](acceptance.md#fixture-checklist) and [build instructions](release.md). Older study results describe the revisions named in their headings.
+
+## Run it
+
+From the repository root run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and visit [localhost](http://127.0.0.1:8008/). Select **Ride → Guided → Start riding** and tap **W** three times. **Esc** pauses. Try Replays → The last stride for the first fence and Under the visor for the rider. Use Settings → Saves & guide to check the offline copy or export progress before changing origins. Saves are local to the browser and address.
+
+The checkout includes the static game in `dist/`, Three.js and TypeScript in `web/`, courses in `content/`, C++ in `sim/`, the WebAssembly modules and assets in `public/`, and checks in `tests/` and `evidence/`. Jumping, dressage, eventing, training, progression, replays and offline play have working paths. Some competition outcomes are simulated. Use the current distribution for play. The large historical restoration archive predates this snapshot.
+
+## Work to resume, in priority order
+
+| Priority | Work | How to decide it is ready |
+| --- | --- | --- |
+| 1 · Frame pacing and input | Profile cold start, warm riding, grandstand, approach, landing, water, floodlights and results on integrated and discrete GPUs. Separate capture overhead. Investigate stalls before increasing detail. | Record median, p95, p99, worst frame, scene cost, memory and input delay per device. Test the 60 fps discrete 1080p and stable 30 fps integrated targets. Software WebGL runs do not establish either. |
+| 2 · Horse and rider | Reduce chest pinching **before** forefoot contact while keeping the improvement under load. Review fetlocks, hind-leg overlap, saddle fit, rein length, boot and glove contact on grades and tight turns. Inspect the rider's eyes, lips, collar and weight transfer in motion. | Repeat the [two-lead comparison](elbow.md), including reach and recovery, at each detail level. Check intersections and silhouettes at speed and slowed down. Compare to the moving sequences in the [reference ledger](reference-ledger.md) and review the [face study](expression.md). |
+| 3 · Riding, rules and scoring | Re-approach a displaced jump, check wings, rail ends and body collisions, validate advanced dressage figures and judging with a qualified rider, then ride tired horses through alternative lines and water. | Record the precise decision, faults, finish clocks at a minute boundary, saved standings and replay after reload. Verify both leads, all three pairs and assistance levels against [fixtures B–F](acceptance.md#fixture-checklist). |
+| 4 · Venue and art | Check period sight lines and pole height conventions. Improve spectator variation, lighting, sand contact, transitions between detail levels, brush, trees and reflections. | Match dated viewpoints, compare day and night in motion and review each of the seven findings in [art-review.json](art-review.json). Keep the gate open until each group has evidence for acceptance. |
+| 5 · Audio and accessibility | Listen for repeated or sharp hits and masking in walk, trot, canter, gallop and landings on grass, sand, dirt, wood and water. Test headphones, speakers, physical gamepads, vibration, keyboard focus, assistive technology and small screens. | Check audible timing against hoof events, including frame drops and replay seeks. Confirm controls, cues and menus work throughout a competition. Keep the four selected [Suno edits](sound.md). No further spending is authorized. |
+| 6 · Portability and release | Verify Safari, hardware WebGPU and WebGL parity, save migration, real storage exhaustion, offline update recovery and deterministic replays across devices. | Run [the build and browser checks](release.md), check fresh and upgraded installs, then publish a device matrix with remaining failures and current fixture evidence. Check licensing before any public distribution. No external deployment was requested. |
+
+## What the numbers mean
+
+- The Cinematic **body** has 100 weighted joints, 175,002 shared vertices and 350,000 triangles. The 21 primary joints drive 79 corrective joints. With the sampled mane, ears, nose, feet and tail the subtotal is 203,505 vertex records and 398,032 triangles. This subtotal excludes the rider and tack. The body alone is below 200,000 vertices. Balanced and Performance use 21 joints.
+- The 90 × 120 m grass arena, 40 × 80 m sand arena, 20 × 60 m dressage test and 5,570 m reference line use separate local layouts. Architecture, sight lines and surrounding scenery are reconstructions. Riders, horses and competitions are fictional.
+- `npm test` checks the simulation and selected rendering behaviour. `node tools/quality.mjs` separately validates the manifest and reports **seven unresolved groups** with exit code 1. They are horse, feet, rider, tack, stadium, court and field. Review failures individually before changing this status.
+- The two private reference videos are excluded from Git. Their time ranges and observations are in the ledger. Local caches, browser profiles and credentials are also excluded. Workspace previews are temporary. Use the Git checkout as the durable copy.

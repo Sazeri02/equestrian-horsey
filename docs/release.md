@@ -1,6 +1,38 @@
-# Development release · 0.9.57
+# Development release · 0.9.58
 
 ## Current build
+
+[Foreleg loading](elbow.md) compares the chest and elbows on both canter leads. Compression fell when a forefoot was on the ground. During the reach it increased on Cinematic and Balanced. Simulation revision 15 and the four Suno edits remain unchanged. Manifest f65ad1a895bdfca7 lists 29 payloads totalling 7,722,789 bytes. The gzip estimates sum to 5,110,456 bytes before the manifest and service worker. See the [handoff](HANDOFF.md) for outstanding work.
+
+### Live capture
+
+Thalia cleared all eight schooling efforts on Guided with line assistance in 46.10 seconds. The 960 × 540 Auto recording used a 680 × 383 canvas on Linux x86-64 with Chromium 156.0.8078.79 and SwiftShader WebGL 2. Over 253 browser intervals the median was 183.4 ms, p95 400 ms, p99 600 ms and the maximum 666.6 ms. The median corresponds to 5.5 fps. The results appeared after 61.76 seconds including startup. The test suite was also running during capture, so the timing is unsuitable for comparing performance between releases. Hardware GPU speed, physical controllers and Safari remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged958
+    python3 -m http.server 4399 --bind 127.0.0.1 -d ../staged958
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its elbow-study-958 folder on port 8008. Git includes the game, tests and readable reports for 0.9.58. The historical archive restoration tool covers 0.9.36. See [the study](elbow.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4399/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4399/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4399/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4399/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/index.html#elbowRide node tests/elbow-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.57
 
 [The landing stride](expression.md) adds movement to the brows, cheeks, lips and jaw of all three riders. The neck follows the head and upper spine. Compare Contact and Recovery in Replays → Elena · Under the visor. Simulation revision 15 and the four Suno edits remain unchanged. Manifest b2b2fe8305f42ef3 lists 29 payloads totalling 7,722,555 bytes. The gzip estimates sum to 5,110,336 bytes before the manifest and service worker.
 

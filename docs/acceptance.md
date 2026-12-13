@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.57
+# Acceptance review · 0.9.58
+
+[Foreleg loading](elbow.md) compares the chest and elbows on both canter leads. Compression fell when a forefoot was on the ground. During the reach it increased on Cinematic and Balanced. See [remaining work](HANDOFF.md) and [the latest checks](#fixture-checklist).
 
 [The landing stride](expression.md) adds movement to the brows, cheeks, lips and jaw of all three riders. The neck follows the head and upper spine. Compare Contact and Recovery in Replays → Elena · Under the visor. All seven visual groups remain open. See the [release notes](release.md).
 
@@ -102,10 +104,12 @@ The [foreleg and rider study](fold.md) compares the two cameras at **review/comp
 
 For the Expert field approach see [the paired ride study](expert.md), **review/compare.html#expertRide** and **#fieldRide924**. The review archive includes the paired inputs and results in reports/expert924.log, the fence 33 timing sweep in reports/probe924.log and the rendered shoe measurements in reports/shoes924.log. Seven of 1,185 tested efforts still lacked hind support at commitment.
 
+## Fixture checklist
+
 | Section | Repeatable checks in tests/ | What remains to review |
 | --- | --- | --- |
 | A · Scale | accept.ts, survey.mjs and the asset audit cover arena bounds, line lengths, pole transforms and GLB withers. | The survey checks the axis plus the radius of the modeled crown. Verify whether each period listing refers to the crown or axis. Verify the reconstructed site against further measured sight lines. |
-| B · Movement | native.cpp, contact.ts, fold.mjs, fold-events.ts, signals.mjs, surface.mjs, checks.ts, rig.mjs, fit.mjs, balance.mjs, roundtrip.ts, bends.mjs, hips.mjs, seat-path.mjs and lab.mjs cover footfall order, phase wrap, both leads, turns, slope, drift, landing order, saddle and rein pose after seeking. | At 17 of 70 field commitments the hind feet lacked support. See [the diagnostic and timing trial](push.md). Compare shoulder, fetlock and rider mechanics to independent motion reference. Test a broader range of back, bank and leg contacts under load. |
+| B · Movement | native.cpp, contact.ts, fold.mjs, fold-events.ts, signals.mjs, surface.mjs, checks.ts, rig.mjs, fit.mjs, balance.mjs, roundtrip.ts, bends.mjs, hips.mjs, seat-path.mjs and lab.mjs cover footfall order, phase wrap, both leads, turns, slope, drift, landing order, saddle and rein pose after seeking. | An earlier trial found 17 of 70 field commitments without hind support. See [later launch tests](stance.md) for the revised support rules. See [the diagnostic and timing trial](push.md). Compare shoulder, fetlock and rider mechanics to independent motion reference. Test a broader range of back, bank and leg contacts under load. |
 | C · Jumping | native.cpp, fold-events.ts, backrail.ts and accept.ts exercise eight efforts, a rattle, a double touch counted once, hind contact, wrong direction, wrong fence, passing behind, early finish, water, omitted A and a refusal at B. | Test the player’s entire re-approach turn with a displaced obstacle. Collision with wings and body contact remain simplified. |
 | D · Timing | native.cpp, checks.ts and accept.ts exercise a fractional start, second crossing, time brackets, release and fall, reverse seek and multiple presentation schedules. interruption.mjs switches tabs mid-flight and checks the penalty on both sides of a pole fall. The arena clock check compares 74 replay positions including the one-minute rollover. | Inspect a live minute transition under load and the final cross-country clock after an alternative route. |
 | E · Dressage | accept.ts, checks.ts, championships.ts and freestyle.mjs cover geometry, broken rhythm, early halt, salute drift, wrong leads, missed changes, signed circle travel, weighted marks, sheet replay and eventing conversion. | The game judges approximate technical execution. Advanced figures need independent scrutiny and animation review. |

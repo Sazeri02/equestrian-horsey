@@ -2,6 +2,8 @@
 
 An independent single-player equestrian game set at Markopoulo in August 2004. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
+**Development stopped at 0.9.58.** Start with the [handoff and prioritized remaining work](docs/HANDOFF.md), [27-section checklist](docs/coverage.md#specification-checklist) and [fixtures A–H](docs/acceptance.md#fixture-checklist). Final visual acceptance and hardware performance verification remain open.
+
 ## Play
 
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
@@ -17,7 +19,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.57
+## New in 0.9.58
+
+[Foreleg loading](docs/elbow.md) compares the chest and elbows on both canter leads. Compression fell when a forefoot was on the ground. During the reach it increased on Cinematic and Balanced. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+
+## 0.9.57
 
 [The landing stride](docs/expression.md) adds movement to the brows, cheeks, lips and jaw of all three riders. The neck follows the head and upper spine. Compare Contact and Recovery in Replays → Elena · Under the visor. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 

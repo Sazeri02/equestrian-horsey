@@ -509,3 +509,7 @@ This comparison returns to the moving sequences logged above for horse1.mp4 at 4
 ## The landing stride · 0.9.57
 
 The previously viewed sequence in horse1.mp4 at 4798.34–4799.93 informed the order of the rider folding, then sitting up as the front legs extend. The rear view in horse2.mp4 at 13.12–14.80 informed recovery into the next turn. Neither view resolves eyebrow motion or lip movement. The three original riders use authored facial expressions. Compare the browser close-up at ticks 833, 875 and 910 with the matched riding-distance view at 833. The film shows the rider at quarter speed. The hands and crest remain visible briefly below the face. The new neck changes angle as the collar comes up during the fold.
+
+## Foreleg loading · 0.9.58
+
+The previously viewed side sequence in horse1.mp4 at 4798.34–4799.93 and following view in horse2.mp4 at 13.12–14.80 give context for foreleg reach, the change in support and recovery. They do not resolve the underside of the breast in detail. The new close views and timing counts come from the game. Its first forefoot is down by tick 874 on both approaches. See the [comparison method](elbow.md).

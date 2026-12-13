@@ -1,4 +1,6 @@
-# Development review · 0.9.57
+# Development review · 0.9.58
+
+[Foreleg loading](elbow.md) compares the chest and elbows on both canter leads. Compression fell when a forefoot was on the ground. During the reach it increased on Cinematic and Balanced. See [remaining work](HANDOFF.md) and [the latest checks](#specification-checklist).
 
 [The landing stride](expression.md) adds movement to the brows, cheeks, lips and jaw of all three riders. The neck follows the head and upper spine. Compare Contact and Recovery in Replays → Elena · Under the visor. All seven visual groups remain open. See the [release notes](release.md).
 
@@ -102,6 +104,8 @@ The [foreleg and rider study](fold.md) compares the two cameras at **review/comp
 
 For the Expert field approach see [the paired ride study](expert.md), **review/compare.html#expertRide** and **#fieldRide924**. The review archive includes the paired inputs and results in reports/expert924.log, the fence 33 timing sweep in reports/probe924.log and the rendered shoe measurements in reports/shoes924.log. Seven of 1,185 tested efforts still lacked hind support at commitment.
 
+## Specification checklist
+
 | Brief | What to inspect | Remaining work |
 | --- | --- | --- |
 | 01 · First experience | Start at halt. In Replays → The last stride compare three requests at the same instant. | Steadier movement under load, more anatomical variation and more localized sound. |
@@ -110,7 +114,7 @@ For the Expert field approach see [the paired ride study](expert.md), **review/c
 | 04 · Scale | 90 × 120 m grass, 40 × 80 m sand, 20 × 60 m test, 5,570 m reference line. | Separate local grounds lack a single surveyed site transform. |
 | 05 · Venue | [Grass bank, layered arena boundary, stands and reactions to a dropped pole](terraces.md), [seating, poses and shade](stands.md), entry gate, officials and scoreboard. | The [front rows](salute.md) and [field audience](banks.md) follow the horse. The stands, architecture, vegetation and distant figures remain simplified. |
 | 06 · Terrain | [Deforming sand and short grass](footing.md), debris, terrain cells, [wind-driven foliage and contact wakes](groves.md), shared practice and competition groves, cut terrain and dry trail. | The arena ruts have no effect on riding forces. Distant impressions use flat profiles. The field has a separate, limited track history. |
-| 07 · Horse | Original bay sculpt with two mesh densities, [fitted carpal weights](salute.md), distinct fore and hind hooves, open shoes, frog and heels. | Better shoulder, fetlock, sole and underside anatomy. |
+| 07 · Horse | Original bay sculpt with three [body detail levels](elbow.md), [fitted carpal weights](salute.md), distinct fore and hind hooves, open shoes, frog and heels. | Better shoulder, fetlock, sole and underside anatomy. |
 | 08 · Appearance | [Directional coat and continuous bridle](coat.md), two lid pairs, independent ear motion, breathing, [jumping carriage](poll.md), bridle, reins, saddle and [articulated tail locks](balance.md) with [a rotating cross section and a delayed sweep](tail.md). | More nuanced eyelid blending, loose hair, sweat clumping and bridle clearance. |
 | 09 · Contacts | Support anchors, both leads, an articulated leg solve, event-driven hoofbeats and [contact timelines](shoulder.md) and a [joint inspector](movement.md). | Compare deformations to independent motion references, especially on grades. |
 | 10 · Athlete | [Revised rider](rider.md), flexible sleeves and breeches, gaze, [moving fingers, salute and rein transfer](salute.md), different stirrup heights, boot and tread contact, [a later hip opening and landing response](seat.md), [rein hand at field takeoff](push.md). | Rider face, clothing construction, joint shape and weight transfer need work. |
