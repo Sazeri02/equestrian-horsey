@@ -1,5 +1,5 @@
 {
-  "version": "86571ad5ce2aff14",
+  "version": "85562e2bf8d27fcd",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -255,7 +255,8 @@
         "tests/transition.mjs",
         "tests/transition-check.py",
         "tests/touch.mjs",
-        "tests/touch-check.py"
+        "tests/touch-check.py",
+        "tests/athlete.mjs"
       ],
       "delivery": [
         "application"
@@ -387,9 +388,12 @@
         "screens/blend951/now-deep1.jpg",
         "reports/check952.log",
         "screens/touch952/now-balanced1.jpg",
-        "screens/touch952/now-deep1.jpg"
+        "screens/touch952/now-deep1.jpg",
+        "reports/athlete953.log",
+        "screens/hoof953/new-face.jpg",
+        "screens/hoof953/new-halt.jpg"
       ],
-      "finding": "0.9.52 removes the display gap at landing on both arms. Check the lateral shoulder motion on slopes and arm movement on landing with each mount."
+      "finding": "0.9.53 reshapes the cheeks and chin, sculpts the lip line into the face and shades the eyes. The ears, expression and helmet straps remain simplified. Check arm motion for each mount."
     },
     {
       "id": "tack",

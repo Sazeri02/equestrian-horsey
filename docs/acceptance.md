@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.52
+# Acceptance review · 0.9.53
+
+[Hoofbeats and the rider](hoof.md) replaces the dry click on grass, sand and earth with a softer impact and a short roll into the surface. The rider has a new facial profile, shaded eyes and moving lids. Listen to a full round or compare four gaits on the review page. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [Taking the weight](touch.md) fixes the jump in glove, elbow and bit position as the first foreleg takes weight. In **Replays → The last stride** choose **Moments → Before landing** and watch Balanced and Deep at **0.05×**. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 

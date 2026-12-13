@@ -1,5 +1,9 @@
 # Game evidence
 
+## Hoofbeats and the rider · 0.9.53
+
+See the [method](../docs/hoof.md), [contact and audio measurements](checks/hoof953.json) and [test output](checks/hoof953.txt).
+
 ## Taking the weight · 0.9.52
 
 See the [method](../docs/touch.md), [boundary distances](checks/touch952.json), [24 frame records](checks/frames952.json) and [test output](checks/touch952.txt).
