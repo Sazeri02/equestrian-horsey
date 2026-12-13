@@ -1,3 +1,4 @@
+import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {hangingRein,spans} from './rein'
 import {backAngles,riderBack,landingPad,landingFlex} from './back'
@@ -78,6 +79,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   if(!b)throw Error('Missing horse joint '+name)
   return b
  })
+ const deform=drivers(horse.skeleton)
  const body=group(root),neck=group(root),head=group(root),saddle=group(body),details=group(head),mane=group(neck)
  const dress=mode===1,xc=mode===2
  const silk=material([0x12284d,0x822733,0x164744][which],.86)
@@ -329,6 +331,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    }
    move(feet[i],sole)
   }
+  deform?.(breath,k,bend,active,t)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],transfer)
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
   const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)
@@ -518,6 +521,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    })
   })
  }
- return {root,pose,rider,back,face,horse,head,feet,limbs,torso,saddle,bones,reins,tail}
+ return {root,pose,rider,back,face,horse,head,feet,limbs,torso,saddle,bones,reins,tail,mane,ears,nose}
 }
 function ease(x:number){return x*x*(3-2*x)}

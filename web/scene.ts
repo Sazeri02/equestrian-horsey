@@ -1,3 +1,4 @@
+import {cinematicModel} from './detail'
 import {stand,standLens} from './grandstand'
 import {daylight} from './daylight'
 import {surfaceView} from './surface-view'
@@ -67,10 +68,12 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
- function prepare(c:Course,h=0,perf=false){
+ let closeModel:T.Group|undefined,cinematic=false
+ function prepare(c:Course,h=0,perf=false,rich=false){
+  rich=rich&&!perf
   reset=true;offset=tilt=0;saved=false
   showGhost()
-  if(course===c&&h===horse&&low===perf){land.clear();return}
+  if(course===c&&h===horse&&low===perf&&rich===cinematic){land.clear();return}
   if(sc){
    restoreSun?.();restoreSun=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
@@ -83,7 +86,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    mats.forEach(m=>{if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
   }
   comparison=undefined
-  sc=new T.Scene();low=perf;course=c;horse=h
+  sc=new T.Scene();cinematic=rich;low=perf;course=c;horse=h
   if(backend==='WebGL 2')r.shadowMap.type=T.PCFSoftShadowMap
   withDetail(perf,()=>{
    land=venue(sc,c,perf)
@@ -98,7 +101,7 @@ export async function gameView(canvas:HTMLCanvasElement){
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
    if(smooth&&perf)restoreSun=daylight(sc)
   })
  }

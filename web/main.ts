@@ -153,7 +153,7 @@ function page(name:string,back='home'){
  finishPresentation();screen=name;backPage=back;input.clear();input.capture='';noticeUntil=0;modeHint='';canvas.style.cursor='';document.querySelector('.notice')?.remove()}
 function goHome(){
  page('home');round=undefined;rehearsal=false;cam=0;hud=true
- quality(true);view.prepare(schooling);view.land.board('0:00.00','0','ATHENS   2004','MARKOPOULO');menuDirty=true
+ quality(true);view.prepare(schooling,0,false,cfg.quality===3);view.land.board('0:00.00','0','ATHENS   2004','MARKOPOULO');menuDirty=true
  home(!!disk.session&&!disk.session.ended,cfg.mute,!storeOK)
 }
 function selectProgram(){
@@ -239,7 +239,7 @@ function preferences(){
  const sub=[
  option('help','Riding aids',assists)+option('cues','Timing and line cues')+option('map','Course map')+option('hold','Tap to latch stride, collection, lateral and backing aids')+option('sensitivity','Steering sensitivity',undefined,.55,1.5)+option('deadzone','Stick dead zone',undefined,.05,.4)+option('invert','Invert camera tilt')+`<p id="pad">${input.pad?'Controller connected':'No controller detected'}</p>`,
  '<p>Select an action, then press a new key. Conflicts swap the two bindings.</p>'+Object.entries(keys).map(([id,k])=>`<div class="setting">${k[1]}${btn('bind-'+id,hint(id),'inline')}</div>`).join('')+`<span class="tag">Standard controller</span><p>Left stick steers. D-pad up and down step gaits, left and right apply lateral aids. Triggers adjust pace. Bumpers change stride. South requests an effort, west collects, east changes lead, north changes view. Right stick looks around. Menu pauses.</p>`,
- option('quality','Graphics',qualities)+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
+ option('quality','Graphics',qualities)+'<p>Cinematic uses 100 horse joints and a denser coat surface. Choose Balanced if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
  `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
  ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
  ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.9 · ${view.backend} · WebAssembly<br>Original art, courses and fictional competitors. Menu music and location sounds made with Suno. Hooves and tack use simulated contact. Markopoulo is reconstructed from venue records. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
@@ -264,7 +264,7 @@ function archive(){
 }
 let walkPos=0,inspectionPose:Float32Array
 function walk(){
- page('walk','guide');walkPos=0;inspectionPose=new Run(wasm,course,horse,0).s.slice();quality();view.prepare(course,horse,low());view.reset()
+ page('walk','guide');walkPos=0;inspectionPose=new Run(wasm,course,horse,0).s.slice();quality();view.prepare(course,horse,low(),cfg.quality===3);view.reset()
  ui.innerHTML=`<div class="ride-ui"><div class="inline">${btn('back','End inspection','secondary','back')}<h3>${course.name}</h3><strong class="push" id="metres"></strong></div><input aria-label="Position on course" id="walk" type="range" min="0" max="${course.route.length-2}" value="0" step="1"></div>`
  walkFrame()
 }
@@ -396,7 +396,7 @@ function begin(){
  page('riding');pausedSteps=[];run=new Run(wasm,course,horse,cfg.help,round?.fatigue||0,rideStart)
  if(wide)run.rec.wide=true
  if(planned)run.line=planned
- modeHint='';rideFault='';quality();view.prepare(course,horse,low());cam=0;hud=true;view.reset();hudView()
+ modeHint='';rideFault='';quality();view.prepare(course,horse,low(),cfg.quality===3);cam=0;hud=true;view.reset();hudView()
  const best=rehearsal&&withGhost?personal(disk,course):undefined
  ghost=best?new Ghost(wasm,best):undefined;ghostPose=undefined
  if(ghost)view.prepareGhost()
@@ -452,7 +452,7 @@ function replay(r:Ride,tick=0,comparison?:Ride[]){
  replayFrom=screen==='results'?'results':'archive'
  page('replay',replayFrom);course=r.c;horse=r.horse;cam=3;hud=false;seekSpeed=1;play=true
  run=new Run(r.version===4?previousCore!:wasm,course,horse,r.help,r.fatigue,r.start,r)
- quality();view.prepare(course,horse,low());view.reset();hudView(true);seek(tick);startWait=true
+ quality();view.prepare(course,horse,low(),cfg.quality===3);view.reset();hudView(true);seek(tick);startWait=true
 }
 function seek(t:number){
  audio.clear()
@@ -565,7 +565,7 @@ function salute(){
  const still=new Run(wasm,venue,q.horse,1)
  ceremony=still.s.slice()
  ceremony[1]=venue.mode===1?0:5;ceremony[2]=venue.mode===1?30:-21;ceremony[3]=-.23
- quality();view.prepare(venue,q.horse,low());view.reset()
+ quality();view.prepare(venue,q.horse,low(),cfg.quality===3);view.reset()
  view.land.board('FINAL',String(rank),p.team+'   '+p.name,'CHAMPIONSHIP')
  ui.innerHTML=`<div class="ceremony"><div><span class="tiny">${program.name} · ${p.team}</span><h3>${name} &nbsp; / &nbsp; ${p.name} &amp; ${p.horse}</h3></div>${btn('back','Standings','primary','right')}</div>`
  announce(name+' · '+p.name+' and '+p.horse)
@@ -896,7 +896,7 @@ ui.addEventListener('input',e=>{
   let v=b.type==='checkbox'?b.checked:Number(b.value)
   Object.assign(cfg,{[b.dataset.pref]:v});settings()
   if(b.type==='range')b.previousElementSibling!.textContent=b.value
-  if(b.dataset.pref==='quality'){quality();menuDirty=true;if(settingFrom==='pause'){view.prepare(course,horse,low());if(view.land.footing)run.restoreFooting(view.land.footing.stepAt)}}
+  if(b.dataset.pref==='quality'){quality();menuDirty=true;if(settingFrom==='pause'){view.prepare(course,horse,low(),cfg.quality===3);if(view.land.footing)run.restoreFooting(view.land.footing.stepAt)}}
  }
  if(b.id==='seek'){play=false;seek(+b.value);ui.querySelector<HTMLElement>('[data-act="play"]')!.innerHTML=icon('ride')}
  if(b.id==='walk'){walkPos=+b.value;walkFrame()}
