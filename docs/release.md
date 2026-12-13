@@ -1,6 +1,39 @@
-# Development release · 0.9.34
+# Development release · 0.9.35
 
 ## Current build
+
+[Following the neck](elastic.md) compares the motion of both arms and the reins. Over a jump the rider keeps more flexion at the elbow, slides the shoulder and follows the crest with the glove. The reins change their shape with the feed of leather. Simulation revision 15 and the four Suno edits are unchanged. Manifest cf59d195a6cbf7f9 lists 29 payloads totalling 7,688,447 bytes. The gzip estimates sum to 5,065,684 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared eight efforts in the Guided keyboard schooling round in 46.10 seconds with zero penalties. Chromium 156.0.8078.79 used WebGL 2 on software SwiftShader on Linux x86-64, with a 680 × 383 canvas inside a 960 × 540 recording. The 355 intervals had a median of 133.4 ms, p95 of 250 ms, p99 of 383.3 ms and a maximum of 466.7 ms. The median corresponds to 7.5 fps. From ride request to sheet the recording took 59.72 seconds including startup, about 5.9 samples per second. These measurements include recording overhead. Firefox on software rendering is a compatibility check. Safari, a physical gamepad and hardware GPU performance remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged935
+    python3 -m http.server 4335 --bind 127.0.0.1 -d ../staged935
+
+In another shell run the browser checks. The last page command expects the restored review site on port 8008 as described in the repository’s evidence folder. See [the study](elastic.md) for the paired timing commands.
+
+    BASE=http://127.0.0.1:4335/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4335/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4335/game/ node tests/live.mjs --trackside --stadium
+    BASE=http://127.0.0.1:4335/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/kit/#elasticRide node tests/elastic-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.34
+
 
 [Over the irons](receive.md) compares the rider and the horse at landing across 100 recorded efforts. The rider opens the hip angle before the second forefoot lands. Downhill the shoulder takes weight over several steps. Simulation revision 15 and the four Suno edits are unchanged. Manifest 3030ecb0dfb60f35 lists 29 payloads totalling 7,687,864 bytes. The gzip estimates sum to 5,065,408 bytes before the manifest and service worker.
 

@@ -1,5 +1,5 @@
 {
-  "version": "3030ecb0dfb60f35",
+  "version": "cf59d195a6cbf7f9",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -285,9 +285,14 @@
         "screens/receive-desktop934.jpg",
         "reports/receive934.log",
         "reports/film934.log",
-        "motion/live-trackside934.mp4"
+        "motion/live-trackside934.mp4",
+        "motion/elastic935.mp4",
+        "screens/elastic-desktop935.jpg",
+        "reports/elastic935.log",
+        "reports/strap935.log",
+        "motion/live-trackside935.mp4"
       ],
-      "finding": "The rider opens before second support and closes again on the receiving stride. The near elbow can still look straight through first contact. The rider now closes earlier on the first vertical. At tick 796 inclination increased from 39.5° to 51.7°. A late request still changes the torso by up to 3.54° per tick. The first vertical now has left hind support at release. The 0.9.25 rider closes at the hip earlier. Maximum torso movement during the sampled departures rose from 1.56 to 1.99 degrees per tick. The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. On the two field traces the largest hand step through takeoff fell from 58.5 to 49.2 mm. An abrupt first lift remains. The horse’s foreleg attachment moves farther from its bind position at full reach. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. The waist is still rigid and individual strides repeat."
+      "finding": "Both elbows now keep a bend on landing. Timing still looks similar across combinations. The rider opens before second support and closes again on the receiving stride. The near elbow can still look straight through first contact. The rider now closes earlier on the first vertical. At tick 796 inclination increased from 39.5° to 51.7°. A late request still changes the torso by up to 3.54° per tick. The first vertical now has left hind support at release. The 0.9.25 rider closes at the hip earlier. Maximum torso movement during the sampled departures rose from 1.56 to 1.99 degrees per tick. The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. On the two field traces the largest hand step through takeoff fell from 58.5 to 49.2 mm. An abrupt first lift remains. The horse’s foreleg attachment moves farther from its bind position at full reach. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. The waist is still rigid and individual strides repeat."
     },
     {
       "id": "tack",
@@ -330,9 +335,14 @@
         "motion/live-trackside916.mp4",
         "motion/flow917.mp4",
         "motion/live-stadium917.mp4",
-        "motion/live-trackside917.mp4"
+        "motion/live-trackside917.mp4",
+        "motion/elastic935.mp4",
+        "screens/elastic-desktop935.jpg",
+        "reports/elastic935.log",
+        "reports/strap935.log",
+        "motion/live-trackside935.mp4"
       ],
-      "finding": "The gathered reins now pass outside the neck at the sampled centres. The forelock can intersect the leather trim. Check the thickness of the straps, padding and saddle contact. The compact reins are clearer from the side. Check shimmer on a narrow oblique line."
+      "finding": "Jumping reins now vary their sag with available length. Leather can still appear to stretch at full extension. The gathered reins now pass outside the neck at the sampled centres. The forelock can intersect the leather trim. Check the thickness of the straps, padding and saddle contact. The compact reins are clearer from the side. Check shimmer on a narrow oblique line."
     },
     {
       "id": "stadium",

@@ -1,4 +1,8 @@
-# Development review · 0.9.34
+# Development review · 0.9.35
+
+[Following the neck](elastic.md) compares both arms in 100 recorded landings at two detail levels. The largest one-tick elbow angle change fell from 7.24° to 5.05° across the field runs. Peak glove travel rose slightly. The rein path still has a bounded length approximation. The [release record](release.md) reports current performance. All seven visual groups remain open.
+
+### 0.9.34
 
 [Over the irons](receive.md) compares 100 recorded landings in two detail levels. The median peak change in forward head velocity fell from 1.11 to 0.68 m/s per step in the stadium and from 1.27 to 0.96 m/s on the field. The elbows can still look stiff. See the [release record](release.md) for live performance. All seven visual groups remain open.
 
