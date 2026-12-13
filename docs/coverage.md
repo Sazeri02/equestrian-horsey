@@ -1,4 +1,8 @@
-# Development review · 0.9.33
+# Development review · 0.9.34
+
+[Over the irons](receive.md) compares 100 recorded landings in two detail levels. The median peak change in forward head velocity fell from 1.11 to 0.68 m/s per step in the stadium and from 1.27 to 0.96 m/s on the field. The elbows can still look stiff. See the [release record](release.md) for live performance. All seven visual groups remain open.
+
+### 0.9.33
 
 [First contact](sun.md) checks a stationary fence over 32 light positions, 120 landing samples and 96 timed renders per build. The shadow grid stayed aligned and the recorded motion matched. The [live ride](release.md) still runs slowly on the software renderer. Sharper turf shadows show some stepping and all seven visual groups remain open.
 
