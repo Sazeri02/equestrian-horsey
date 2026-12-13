@@ -1,0 +1,15 @@
+Fresh temporary profile
+156.0.8078.79 test quota bytes 1024 usage 73728 override true
+saved 1 notifications [
+  'Progress imported.',
+  'Storage unavailable. This ride remains in this tab. Export it from Settings.'
+]
+Exported 16 entries covering four rides after quota failure. Prior save survived reload. Reimport after restoring quota matched steps, ticks, versions and results.
+
+Fresh disk profile (--disk)
+156.0.8078.79 test quota bytes 1024 usage 4526 override true
+saved 1 notifications [
+  'Progress imported.',
+  'Storage unavailable. This ride remains in this tab. Export it from Settings.'
+]
+Exported 16 entries covering four rides after quota failure. Prior save survived reload. Reimport after restoring quota matched steps, ticks, versions and results.
