@@ -56,6 +56,17 @@ export function fitSkin(g:T.BufferGeometry){
     q[near]-=loss
     q[far]*=1-active
     q[0]=Math.max(0,q[0])
+    // Share the pull of both forearms across the lower breast. Keep
+    // the sum independent of side, so the first hoof to bear weight
+    // doesn't pull a ridge down the centre of the chest.
+    const chest=.77*fade(.51,.666,x)*(1-fade(.05,.17,Math.abs(z)))*fade(.87,.945,y)*(1-fade(1.12,1.26,y))
+    if(chest>0){
+     const support=(.22-.07*fade(.56,.9,x))*(1-fade(.896,1.234,y))
+     const bias=Math.tanh(z*16)
+     const left=chest*(support*(1-bias)-q[8])
+     const right=chest*(support*(1+bias)-q[16])
+     q[8]+=left;q[16]+=right;q[0]-=left+right
+    }
     // Distribute the rotation along the oblique cervical axis. Limit
     // influence of the jaw to the throatlatch and keep the bit rigid.
     const blend=fade(.23,.5,x)
