@@ -447,3 +447,12 @@ I viewed two more moving sections of the supplied MP4s directly with their audio
 * horse2.mp4 at 0:12.600–0:13.650, sampled at 5 fps. The grey approaches the striped wings from behind. The elbows briefly move out and the upper body comes forward as the horse leaves the ground. The alternating footfalls are audible. The head and the bit are largely hidden. I used this view for the width of the rider’s silhouette.
 
 In the paired Portrait camera recording the hands now feed leather earlier in the rise. Look under the bay’s cheek at ticks 639 and 656, then compare the smaller difference over the rail at tick 688. The real side view shows a higher head in the final approach. The game still has a deep loop at the crest and the rider’s hands are hard to separate from the mane. The measured changes are relative to the previous game build. They do not establish a match to filmed anatomy.
+
+## 0.9.46 · The rise and the return to canter
+
+I watched these moving sections of the original uploads directly with their audio at a sampling rate of 5 fps. Both sources run at 29.97 fps. The following observations cover these passages only.
+
+* horse1.mp4, 39:59.300–40:00.400. The floodlit side view follows a bay moving to the left. The rider is forward at first. As the forelegs reach out the rider sits taller, then inclines again with the next stride. The hands stay low near the front of the saddle as the head bobs. The white pad makes this relative motion easy to follow. Commentary is audible.
+* horse2.mp4, 0:13.280–0:14.240. In the chase view, the blue rider’s elbows move out as the grey rises between the striped wings. The back comes forward, and over the rail the elbows come closer in. The hind feet leave the grass after the front of the horse rises. The forehand hides the leather in this view.
+
+For a side comparison, follow the cuff and neck in the paired game replay from tick 639 through 705. The hands stay farther back during the early fold and both versions reach the same position before touchdown. The full round shows the return to canter. These clips guide the timing and silhouette. They cannot establish a physical length for a rein or a target wrist acceleration. The game still has a distinct upward change of speed at takeoff. The broadcast and game cameras also differ in tracking and perspective.

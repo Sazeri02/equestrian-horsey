@@ -1,5 +1,5 @@
 {
-  "version": "ec6c5e100e7ebaaf",
+  "version": "fb6bd4716aab9629",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -225,7 +225,9 @@
         "tests/release-film.mjs",
         "tests/arc.mjs",
         "tests/contact-check.py",
-        "tests/contact-film.mjs"
+        "tests/contact-film.mjs",
+        "tests/give-check.py",
+        "tests/give-film.mjs"
       ],
       "delivery": [
         "application"
@@ -339,9 +341,17 @@
         "screens/give945/contact.jpg",
         "screens/give945/field.jpg",
         "motion/contact945.mp4",
-        "reports/contact945.json"
+        "reports/contact945.json",
+        "screens/curve946/lift.jpg",
+        "screens/curve946/rising.jpg",
+        "screens/curve946/crest.jpg",
+        "screens/curve946/reach.jpg",
+        "screens/curve946/contact.jpg",
+        "screens/curve946/field.jpg",
+        "motion/give946.mp4",
+        "reports/give946.json"
       ],
-      "finding": "0.9.45 reduces vertical wrist and lateral shoulder velocity changes. The glove still has an abrupt change on takeoff. Review both leads and the silhouette against the filmed approach."
+      "finding": "0.9.46 reduces vertical wrist speed changes during lift. The hand still rises abruptly. Review both leads and the return to canter against the side footage."
     },
     {
       "id": "tack",
@@ -351,7 +361,8 @@
         "web/apparel.ts",
         "web/grip.ts",
         "web/rein.ts",
-        "tests/contact-fit.mjs"
+        "tests/contact-fit.mjs",
+        "tests/give-fit.mjs"
       ],
       "delivery": [
         "application"
@@ -400,9 +411,12 @@
         "reports/dense944.log",
         "reports/clearance945.json",
         "reports/dense945.log",
-        "reports/check945.log"
+        "reports/check945.log",
+        "reports/clearance946.json",
+        "reports/dense946.log",
+        "reports/check946.log"
       ],
-      "finding": "0.9.45 feeds leather at takeoff. Peak change in rein length fell over the full jump but rose 0.29 mm in the stadium landing window. The deep loop and leather edges need inspection."
+      "finding": "0.9.46 limits the early loop and restores the full range before landing. Check the edges and the wrist on other horses. Visible length still changes."
     },
     {
       "id": "stadium",

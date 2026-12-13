@@ -1,5 +1,13 @@
 # Game evidence
 
+## A shallower loop
+
+[The comparison](../docs/loop.md) describes how to reproduce the [paired measurements](checks/give946-summary.json). Inspect [0.9.45](checks/give-prior.json) and [0.9.46](checks/give-now.json) one tick at a time. [Test output](checks/give946.txt) includes the live timing. The [gallery probe](checks/curve946.mjs) records [twelve views](checks/curve946.json).
+
+The [edge probe](checks/edges946.mjs) checks all six longitudinal edges of both reins at each interior cross section and halfway along each span. We found no samples inside the measured neck surface out of 971,568 points in 2,076 Thalia poses. This excludes the two end rings at the bit and glove. Other horses, space between samples and contact with the rider still need inspection. With Vite running, use the following command to repeat the [clearance check](checks/edges946.txt).
+
+    BASE=http://localhost:5330/ node evidence/checks/edges946.mjs
+
 ## Releasing the reins
 
 [The takeoff study](../docs/soften.md) describes how to reproduce the [paired measurements](checks/contact945-summary.json). Inspect [0.9.44](checks/contact-prior.json) and [0.9.45](checks/contact-now.json) one tick at a time. [Test output](checks/contact945.txt) includes the live timing. The [gallery probe](checks/give945.mjs) records [twelve views](checks/give945.json).

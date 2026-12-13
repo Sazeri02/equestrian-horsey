@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.45
+# Acceptance review · 0.9.46
+
+[A shallower loop](loop.md) compares the early jump on Thalia in both detail settings. The largest vertical wrist speed change fell by 28% in the stadium and 31% in the field. The peak rein drop fell by 41 and 44 mm respectively. The landing measurements stayed the same. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [Releasing the reins](soften.md) compares both hands through takeoff and landing. The largest change in visible rein length over a single tick fell from 17.27 to 13.12 mm in the field and from 12.63 to 10.91 mm in the stadium. The shorter stadium landing window showed a small increase. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 

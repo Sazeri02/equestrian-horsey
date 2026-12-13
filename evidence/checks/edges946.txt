@@ -1,0 +1,7 @@
+school 0 of 213408 inside. Peak mm 0 at 619 []
+c 0 of 314496 inside. Peak mm 0 at 3660 []
+contact 0 of 47736 inside. Peak mm 0 at 1260 []
+xc 0 of 395928 inside. Peak mm 0 at 21320 []
+Interior samples by detail, maximum depth in mm
+Compact 0 poses 0 samples 0
+Full 0 poses 0 samples 0
