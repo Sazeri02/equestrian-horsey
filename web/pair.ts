@@ -1,3 +1,4 @@
+import {backAngles,riderBack,landingPad} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
@@ -157,8 +158,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  oval(jacket,brass,.14,.385,0,.006,.005,.024)
  for(let side of sx)curve(jacket,cloth,[[.145,.295,0],[.129,.395,.084*side],[.068,.463,.093*side]],.018)
  const bib=canvasTexture(256,256,c=>{c.fillStyle='#fffdf0';c.fillRect(0,0,256,256);c.fillStyle='#123d7a';c.fillRect(0,0,256,65);c.fillStyle='white';c.font='bold 33px sans-serif';c.textAlign='center';c.fillText('ATHENS 04',128,46);c.fillStyle='#102039';c.font='bold 124px sans-serif';c.fillText(String([124,209,316][which]),128,208)})
- let number=mesh(jacket,new T.PlaneGeometry(.222,.209),new T.MeshStandardMaterial({map:bib}),xc?-.147:-.122,.313,0);number.rotation.y=-pi/2
+ let number=mesh(jacket,new T.PlaneGeometry(.222,.209,1,8),new T.MeshStandardMaterial({map:bib}),xc?-.147:-.122,.313,0);number.rotation.y=-pi/2
  bake(jacket)
+ const back=riderBack(jacket)
  const hem=skirt(jacket,silk,dress,xc)
  const face=group(rider),expression=portrait(face,which,low,silk,xc)
  const limbs=sx.map(side=>{
@@ -367,7 +369,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // This rounded corner is relative to the landing event on either side,
   // so a reverse seek needs no previously simulated rider velocities.
   const clearance=.024*clip(1-Math.abs(incoming)/.042)**2
-  seat.y+=clearance
+  const pad=landingPad(s[0],s[43],incoming)
+  seat.y+=clearance+pad
   // The ballistic pitch stops at the end of flight. The hip sits half
   // a metre above its pivot, so copying that stop checks the rider's
   // head and hands abruptly. Round the corner over the two fore beats,
@@ -421,7 +424,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // Stabilize the shoulders above a turning saddle.
   torso.rotation.x=shoulderRoll-1.59*across
   torso.rotation.y=-.118*bend-.17*sweep
-  const at=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(torso.quaternion).add(seat)
+  const angles=backAngles(seat.x,incoming,xc,close,carriage,phase,
+   trotWeight*(dress?.58*sin(2*phase-1.8):sin(phase)))
+  back.pose(angles.lumbar,angles.thoracic)
+  const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
   expression(t)
   face.position.copy(at(.029,.631,0))
   face.position.y-=.23*bob*(1-k)
@@ -456,7 +462,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    // the crest as the chest approaches it. Solve the reins to the
    // actual grip after applying the existing arm length limit.
    grip.x+=.123*give+slide
-   grip.y+=.028*k+.38*clearance-.071*give
+   grip.y+=pad+.028*k+.38*clearance-.071*give
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
@@ -499,6 +505,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    })
   })
  }
- return {root,pose,rider,face,horse,head,feet,limbs,torso,saddle,bones,reins,tail}
+ return {root,pose,rider,back,face,horse,head,feet,limbs,torso,saddle,bones,reins,tail}
 }
 function ease(x:number){return x*x*(3-2*x)}

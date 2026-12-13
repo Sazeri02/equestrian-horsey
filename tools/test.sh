@@ -45,6 +45,7 @@ npx --no-install tsx tests/sun.ts
 npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/pursuit.ts
 npx --no-install tsx tests/trackside.ts
+npx --no-install tsx tests/back.ts
 npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/turf.ts
 npx --no-install tsx tests/impacts.ts

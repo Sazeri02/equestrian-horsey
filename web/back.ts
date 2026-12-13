@@ -1,0 +1,78 @@
+import * as T from 'three'
+import {ramp} from './grip'
+
+// Local rotations relative to the rider's hip inclination. A closing hip
+// can precede the chest. Never store a previous pose, even in slow replay.
+export function backAngles(x:number,incoming:number,xc:boolean,close:number,carriage:number,phase:number,posting:number){
+ const roll=carriage*Math.sin(phase-1.1)
+ const curve=.112*close+.037*roll+.043*posting
+ let receive=0
+ if(incoming>-.215&&incoming<.157){
+  // The upper body follows the slower path between reaching forward
+  // and taking weight. Allow the saddle to move under it at contact.
+  const u=incoming
+  const window=ramp(u,-.215,-.103)*(1-ramp(u,xc?.014:.052,xc?.116:.157))
+  const target=xc?.149*(1-ramp(u,-.128,.006))-.036:
+    .182*(1-ramp(u,-.087,.138))-.025
+  receive=.119*window*Math.tanh((x-target)/.084)
+ }
+ return {lumbar:curve+.69*receive,thoracic:-1.38*curve+.31*receive}
+}
+
+// Skin the coat, number, neck and collar with the same two pivots as
+// the arm and head targets. The skirt has its own thigh constraints.
+export function riderBack(jacket:T.Group){
+ const lumbar=new T.Matrix4(),thoracic=new T.Matrix4()
+ const lower=.14,upper=.31
+ const parts=jacket.children.map(child=>{
+  const g=(child as T.Mesh).geometry as T.BufferGeometry
+  const p=g.getAttribute('position') as T.BufferAttribute,n=g.getAttribute('normal') as T.BufferAttribute
+  const bind=p.clone(),norm=n.clone()
+  p.setUsage(T.DynamicDrawUsage);n.setUsage(T.DynamicDrawUsage)
+  const weights=new Float32Array(p.count*2)
+  for(let i=0;i<p.count;i++){
+   const h=p.getY(i)
+   weights[2*i]=ramp(h,.078,.202)
+   weights[2*i+1]=ramp(h,.226,.394)
+  }
+  g.computeBoundingSphere()
+  g.boundingSphere!.radius+=.12
+  return {p,n,bind,norm,weights}
+ })
+ function rotate(m:T.Matrix4,h:number,a:number){
+  m.makeRotationZ(a).setPosition(h*Math.sin(a),h*(1-Math.cos(a)),0)
+ }
+ function pose(a:number,b:number){
+  rotate(lumbar,lower,a)
+  rotate(thoracic,upper,b)
+  thoracic.premultiply(lumbar)
+  const l=lumbar.elements,r=thoracic.elements
+  for(const {p,n,bind,norm,weights} of parts){
+   for(let i=0;i<p.count;i++){
+    const u=weights[2*i],v=weights[2*i+1]
+    if(!u)continue
+    const c=1-u+(u-v)*l[0]+v*r[0],s=(u-v)*l[1]+v*r[1]
+    const dx=(u-v)*l[12]+v*r[12],dy=(u-v)*l[13]+v*r[13]
+    const x=bind.getX(i),y=bind.getY(i)
+    p.setXY(i,c*x-s*y+dx,s*x+c*y+dy)
+    const nx=norm.getX(i),ny=norm.getY(i)
+    n.setXY(i,c*nx-s*ny,s*nx+c*ny)
+   }
+   p.needsUpdate=n.needsUpdate=true
+  }
+ }
+ return {pose,lumbar,thoracic}
+}
+
+// A flight ends on the first whole tick at or after the ballistic end.
+// When only a fraction of a tick remains, the last two saddle positions
+// can be nearly identical. Distribute the rider's remaining descent over
+// both samples. Interpolate the correction through the event frame.
+export function landingPad(tick:number,flight:number,incoming:number){
+ if(!(flight>0&&incoming>-.041&&incoming<.034))return 0
+ const duration=flight*120
+ const over=Math.ceil(duration)-duration
+ const u=incoming<0?incoming*120-over:incoming>0?incoming*120:tick-Math.ceil(tick)
+ const support=(t:number,width:number)=>Math.max(0,1-Math.abs(t)/width)**2
+ return .009*over*support(u+1,3)+.004*(1-over)*support(u,4)
+}
