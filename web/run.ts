@@ -9,10 +9,10 @@ export type Snapshot={state:Uint8Array,move:number,judge?:object,prepared:number
 export class Run{
  line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride){
-  this.sim=new Sim(wasm,course,horse,start,fatigue,ride?.version??13)
+  this.sim=new Sim(wasm,course,horse,start,fatigue,ride?.version??14)
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:2)
   this.follow=help===0&&!this.judge
-  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:13,choreography:2,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow}
+  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:14,choreography:2,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow}
   this.replaying=!!ride;this.checkpoint()
  }
  // Transient view data. Replaying from a checkpoint may visit a tick

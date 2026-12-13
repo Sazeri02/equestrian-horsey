@@ -1,0 +1,74 @@
+// Check the actual rigid shoe transforms after solving the animated leg.
+import assert from 'node:assert/strict'
+import {chromium} from 'playwright'
+import {mkdirSync,writeFileSync} from 'node:fs'
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
+try{
+ const p=await browser.newPage()
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
+ await p.waitForFunction(()=>!!window.inspect)
+ const samples=await p.evaluate(async()=>{
+  const {pair}=await import('/web/pair.ts'),{schooling}=await import('/content/courses.ts')
+  const {Run}=await import('/web/run.ts'),{withDetail}=await import('/web/mesh.ts')
+  const {GLTFLoader}=await import('/tests/hem-model.ts')
+  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
+  const rounds=await (await fetch('/rounds.json')).json()
+  const samples=[]
+  for(const version of [13,14]){
+   const rows=[]
+   let supports=0,anchors=0,windows=0,gap=0,slide=0,seeks=0
+   for(const low of [false,true]){
+    const model=(await new GLTFLoader().loadAsync(low?'/thalia-lite.glb':'/thalia.glb')).scene
+    const actor=withDetail(low,()=>pair(model,0,0,low,schooling))
+    for(const i of [0,2,3]){
+     const d={...rounds[i],version,c:schooling}
+     const run=new Run(wasm,schooling,0,d.help,0,0,d)
+     const s=run.s
+     const pose=()=>{
+      actor.pose(s,s[0]/120,0,run.landingAt(),false,run.prepared)
+      return JSON.stringify(actor.feet.map(f=>f.matrix.elements))
+     }
+     for(const event of d.events.filter(e=>e.type===3)){
+      const tick=event.tick,saved=[],planted=[]
+      windows++
+      run.seek(tick-63)
+      for(let offset=0;offset<96;offset++){
+       if(offset)run.step(new Float32Array(8))
+       if(s[0]!==tick-63+offset)throw Error('Unexpected tick')
+       saved.push(pose())
+       if(s[0]===tick&&(s[15]&5))supports++
+       const heights=[]
+       for(const j of [0,2]){
+        const [x,y,z]=actor.feet[j].matrix.elements.slice(12,15)
+        heights.push(y)
+        if(!(s[15]&(1<<j))){planted[j]=null;continue}
+        const u=s[1]+Math.sin(s[3])*x+Math.cos(s[3])*z,v=s[2]+Math.cos(s[3])*x-Math.sin(s[3])*z
+        if(!planted[j])planted[j]=[u,v]
+        slide=Math.max(slide,Math.hypot(u-planted[j][0],v-planted[j][1]))
+        gap=Math.max(gap,Math.abs(y))
+        anchors++
+       }
+       if(i===2&&!low)rows.push({tick:s[0],height:Math.min(...heights)*1000,mask:s[15]})
+      }
+      for(const ix of [63,62,0,74,29]){
+       run.seek(tick-63+ix)
+       if(pose()!==saved[ix])throw Error('Shoe mismatch at '+s[0])
+       seeks++
+      }
+     }
+    }
+   }
+   samples.push({version,windows,supports,anchors,gap,slide,seeks,rows})
+  }
+  return samples
+ })
+ mkdirSync('../review',{recursive:true})
+ writeFileSync('../review/stance930.json',JSON.stringify(samples))
+ for(const {rows,...q} of samples)console.log(q,rows[63])
+ const [a,b]=samples
+ assert.equal(b.supports,20)
+ assert.ok(b.gap<.0005&&b.slide<.001)
+ assert.equal(b.seeks,100)
+ assert.equal(a.rows[63].mask,0)
+ assert.equal(b.rows[63].mask&5,1)
+}finally{await browser.close()}

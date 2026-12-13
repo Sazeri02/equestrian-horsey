@@ -1,11 +1,11 @@
-// Diagnostic only. Compare the packaged simulator with a separately built trial.
+// Compare the shipped simulation to the prior revision on identical inputs.
 // An unsupported takeoff has neither hind foot planted at the launch event.
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {Sim,empty,nearest,followLine} from '../../web/sim'
 import {schooling,suggested} from '../../content/courses'
 const baseline=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const trial=process.env.TRIAL?new WebAssembly.Module(readFileSync(process.env.TRIAL)):undefined
+const trial=baseline
 const path=suggested(schooling,false)
 const extra=process.argv.includes('--extra')
 const amounts=extra?[-.94,-.86,-.74,-.57,-.48,-.36,-.17,-.03,.09,.18,.28,.49,.67,.79,.92]:[-.68,0,.35,-.25]
@@ -51,7 +51,7 @@ function sweep(wasm:WebAssembly.Module,rev:number){
  const counts={starts,finished,refusals,jumps,unsupported,suspended}
  console.log({rev,...counts,earliest,horizontal,vertical})
  assert.ok(earliest>=39,'Duplicate canter beat')
- return {results,counts}
+ return {results,counts,earliest,horizontal,vertical}
 }
 const a=sweep(baseline,13)
 assert.deepEqual(a.counts,extra?
@@ -61,6 +61,7 @@ if(trial){
  const b=sweep(trial,14)
  assert.equal(b.results.length,a.results.length)
  for(let i=0;i<a.results.length;i++)assert.equal(b.results[i],a.results[i],'Different competition outcome at event '+i)
- assert.ok(b.counts.unsupported<a.counts.unsupported)
+ assert.equal(b.counts.unsupported,0)
+ assert.ok(b.earliest>=47&&b.horizontal<.105&&b.vertical<.045)
  console.log('All non-footfall events, final clocks, penalties and statuses match.')
 }

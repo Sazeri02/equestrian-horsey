@@ -9,6 +9,8 @@ npx --no-install tsx tests/contact.ts
 npx --no-install tsx tests/bridle.ts
 npx --no-install tsx tests/salute.ts
 npx --no-install tsx tests/line.ts
+npx --no-install tsx tests/studies/stadium.ts
+npx --no-install tsx tests/studies/stadium.ts --extra
 npx --no-install tsx tests/variants.ts
 npx --no-install tsx tests/field.ts
 npx --no-install tsx tests/field-strides.ts
