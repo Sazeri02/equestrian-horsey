@@ -1,6 +1,38 @@
-# Development release · 0.9.48
+# Development release · 0.9.49
 
 ## Current build
+
+[From briefing to saddle](entry.md) measures entering the schooling ring on the software renderer. After seven seconds on the briefing, the wait after Walk in fell from 3.832 to 0.564 seconds. Immediate entry rose from 6.272 to 6.617 seconds. Each case ran once. Simulation revision 15 and the four Suno edits are unchanged. Manifest 47123235c4ac64c5 lists 29 payloads totalling 7,700,343 bytes. The gzip estimates sum to 5,100,823 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared all eight efforts on Guided with line assistance in 46.10 seconds. The 960 × 540 recording used a 680 × 383 canvas on Linux x86-64 with Chromium 156.0.8078.79 and SwiftShader WebGL 2. Across 414 browser intervals the median was 116.7 ms, p95 200 ms, p99 299.9 ms and maximum 350 ms. The median corresponds to 8.6 fps, unchanged from 0.9.48. Recording adds overhead. The results appeared after 58.95 s including startup. The interval sampler starts at the riding display and misses the setup work before it. Hardware GPU speed, physical controllers and Safari remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged949
+    python3 -m http.server 4366 --bind 127.0.0.1 -d ../staged949
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.49. The historical archive restoration tool covers 0.9.36. See [the study](entry.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4366/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4366/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4366/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4366/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#entryRide node tests/entry-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.48
 
 [The trailing edge](hair.md) follows Thalia from the stands, through landing and over fence 10 at night. Shorter hairs now follow the same bend as the rest of the tail. Each mount has its own tail colour. The 120 matched frames preserve the recorded ride, rider pose and draw counts. Simulation revision 15 and the four Suno edits are unchanged. Manifest e72a5987908f6f28 lists 29 payloads totalling 7,699,444 bytes. The gzip estimates sum to 5,100,449 bytes before the manifest and service worker.
 

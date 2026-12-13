@@ -23,6 +23,12 @@ Read the [method](../docs/locality.md) and compare the [stadium](checks/track947
 
 See the [method](../docs/hair.md), [tail measurements](checks/hair948.json), [prior frame records](checks/hair-prior.json), [current frame records](checks/hair-now.json), [all three horses](checks/mounts948.json), [twelve gameplay frames](checks/locks948.json) and [test results](checks/hair948.txt).
 
+## From briefing to saddle · 0.9.49
+
+Read the [method](../docs/entry.md), [four browser timing records](checks/ready949.json) and [test output](checks/ready949.txt). Use the selector in the review to compare immediate entry with reading the briefing for seven seconds.
+
+Run `node evidence/checks/entry949.mjs` with Vite on port 5330 to repeat the [twelve views](checks/views949.json). The 960 × 540 browser JPEGs matched the previous version in all twelve cases, including the stadium, dressage diagonal and water. Draw and triangle counts also matched. The preceding release used the same script with the output folder set to ../hair948/angles. These checks cover fixed replay ticks. They do not measure live frame pacing.
+
 ## Controller recovery · 0.9.46
 
 For fixture G the [controller probe](checks/disconnect946.mjs) starts a Guided ride with three simulated D-pad presses. It disconnects the controller twice. After the first pause, Start on the reconnected pad resumes the ride. After the second pause, Enter resumes with the controller absent. Both [Chromium runs](checks/disconnect946.txt) held the displayed clock and finished clear in 6.50 seconds. An initial attempt timed out waiting for a specific displayed second. The probe now checks when the clock crosses each threshold. This exercises the browser gamepad API with synthetic input. Physical controllers and Bluetooth reconnects remain untested.

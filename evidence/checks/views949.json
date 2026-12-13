@@ -1,0 +1,242 @@
+{
+  "lift": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 604,
+    "mask": 0,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 156,
+    "triangles": 568553,
+    "prior": "1d520a531dff541fc370c8fe151609e5c5579e61084eec365584363f222e8aa6",
+    "current": "1d520a531dff541fc370c8fe151609e5c5579e61084eec365584363f222e8aa6",
+    "changed": 0,
+    "max": 0
+  },
+  "rising": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 638,
+    "mask": 0,
+    "air": 0.10548523813486099,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 154,
+    "triangles": 567919,
+    "prior": "1d5cb3ac562ee47a4ce8dbe87472fc77c803e59b395b1a0a3e0dbc10aa5d2be6",
+    "current": "1d5cb3ac562ee47a4ce8dbe87472fc77c803e59b395b1a0a3e0dbc10aa5d2be6",
+    "changed": 0,
+    "max": 0
+  },
+  "crest": {
+    "id": "school",
+    "cam": 7,
+    "compact": false,
+    "tick": 676,
+    "mask": 0,
+    "air": 0.5063292384147644,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 153,
+    "triangles": 577129,
+    "prior": "7979b62a76bf65778bbb61e177668ceddf2baac9fabdbec4c83c30d429bfa36d",
+    "current": "7979b62a76bf65778bbb61e177668ceddf2baac9fabdbec4c83c30d429bfa36d",
+    "changed": 0,
+    "max": 0
+  },
+  "reach": {
+    "id": "school",
+    "cam": 0,
+    "compact": false,
+    "tick": 705,
+    "mask": 0,
+    "air": 0.8122366666793823,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 220,
+    "triangles": 771108,
+    "prior": "2462d90c1672bd4eaf96d66fd41d56f44d377b411cb012888fb7e2f4ed5eb8b7",
+    "current": "2462d90c1672bd4eaf96d66fd41d56f44d377b411cb012888fb7e2f4ed5eb8b7",
+    "changed": 0,
+    "max": 0
+  },
+  "contact": {
+    "id": "school",
+    "cam": 0,
+    "compact": false,
+    "tick": 723,
+    "mask": 10,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 220,
+    "triangles": 771098,
+    "prior": "be6ee55f033f7797507be5ba6864a1547cb97576c6255cef85d2578e2bbfbd34",
+    "current": "be6ee55f033f7797507be5ba6864a1547cb97576c6255cef85d2578e2bbfbd34",
+    "changed": 0,
+    "max": 0
+  },
+  "bearing": {
+    "id": "school",
+    "cam": 0,
+    "compact": false,
+    "tick": 732,
+    "mask": 8,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 219,
+    "triangles": 771339,
+    "prior": "e67bf178dc26a2389d50f319b892893e060f9f9f3abd7c753611eaa924d5cb73",
+    "current": "e67bf178dc26a2389d50f319b892893e060f9f9f3abd7c753611eaa924d5cb73",
+    "changed": 0,
+    "max": 0
+  },
+  "grandstand": {
+    "id": "school",
+    "cam": 7,
+    "compact": true,
+    "tick": 759,
+    "mask": 0,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 114,
+    "triangles": 116322,
+    "prior": "61d666952d63fbcb91b44d22004d3c1535eba3ae02f82914457cba171684e23c",
+    "current": "61d666952d63fbcb91b44d22004d3c1535eba3ae02f82914457cba171684e23c",
+    "changed": 0,
+    "max": 0
+  },
+  "bend": {
+    "id": "c",
+    "cam": 0,
+    "compact": true,
+    "tick": 6896,
+    "mask": 8,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 168,
+    "triangles": 176430,
+    "prior": "bab1f99fbb79a95538e1a1fcc2de8f136caa5f08beef3e76fdf97ab03459c3e2",
+    "current": "bab1f99fbb79a95538e1a1fcc2de8f136caa5f08beef3e76fdf97ab03459c3e2",
+    "changed": 0,
+    "max": 0
+  },
+  "field": {
+    "id": "xc",
+    "cam": 0,
+    "compact": true,
+    "tick": 21388,
+    "mask": 0,
+    "air": 0.745000958442688,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 171,
+    "triangles": 160189,
+    "prior": "cac452e092f98e3bd20eb71d1f05d6e9c36d81b96da79baf7aa6b670329a5338",
+    "current": "cac452e092f98e3bd20eb71d1f05d6e9c36d81b96da79baf7aa6b670329a5338",
+    "changed": 0,
+    "max": 0
+  },
+  "night": {
+    "id": "c",
+    "cam": 5,
+    "compact": true,
+    "tick": 2834,
+    "mask": 0,
+    "air": 0.4659639298915863,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 135,
+    "triangles": 135536,
+    "prior": "6f66369b66b55b89ddefe8d77cde23fc0da2127fa4b06cff8755ec77025719d8",
+    "current": "6f66369b66b55b89ddefe8d77cde23fc0da2127fa4b06cff8755ec77025719d8",
+    "changed": 0,
+    "max": 0
+  },
+  "diagonal": {
+    "id": "test",
+    "cam": 5,
+    "compact": false,
+    "tick": 4150,
+    "mask": 6,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 133,
+    "triangles": 441052,
+    "prior": "d132d1f3acfb386fd3f03f255f960755f87fa46c293adcce5cc40e73c79fe86b",
+    "current": "d132d1f3acfb386fd3f03f255f960755f87fa46c293adcce5cc40e73c79fe86b",
+    "changed": 0,
+    "max": 0
+  },
+  "four-faults": {
+    "id": "contact",
+    "cam": 7,
+    "compact": true,
+    "tick": 1306,
+    "mask": 8,
+    "air": -1,
+    "faults": 4,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 121,
+    "triangles": 133532,
+    "prior": "d0bd3f0fcd0106d8c4feff897bbca29c33ffdbe9e52498156f82ee80a1120eff",
+    "current": "d0bd3f0fcd0106d8c4feff897bbca29c33ffdbe9e52498156f82ee80a1120eff",
+    "changed": 0,
+    "max": 0
+  }
+}

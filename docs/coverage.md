@@ -1,4 +1,6 @@
-# Development review · 0.9.48
+# Development review · 0.9.49
+
+[From briefing to saddle](entry.md) measures entering the schooling ring on the software renderer. After seven seconds on the briefing, the wait after Walk in fell from 3.832 to 0.564 seconds. Immediate entry rose from 6.272 to 6.617 seconds. Each case ran once. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [The trailing edge](hair.md) follows Thalia from the stands, through landing and over fence 10 at night. Shorter hairs now follow the same bend as the rest of the tail. Each mount has its own tail colour. The 120 matched frames preserve the recorded ride, rider pose and draw counts. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
