@@ -1,6 +1,48 @@
-# Development release · 0.9.27
+# Development release · 0.9.28
 
 ## Current build
+
+Open [the push-off study](support.md) for the replay camera, contact measurements, replay comparison and limitations. New rides use revision 13. The compiled module also accepts revisions 5–12. The separate revision 4 module remains available offline. The [viewing record](reference-ledger.md), [A–H guide](acceptance.md) and [coverage index](coverage.md) describe the evidence and remaining work.
+
+Manifest bd990d3f539565ac lists 28 payloads totalling 7,679,113 bytes. The individual gzip estimates sum to 5,062,271 bytes, excluding the manifest and service worker. The four locally packaged Suno edits are unchanged.
+
+### Measured browser performance
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2, ANGLE Vulkan SwiftShader and a 680 × 383 drawing buffer under a 960 × 540 HUD for the live Expert keyboard ride at fence 20. The ride took 8.95 seconds on the competition clock. The recorded file lasts 26.64 seconds including menus. Over 82 intervals the median, p95, p99 and worst were 133.4, 266.6, 533.2, 533.2 ms. This corresponds to about 7.5 fps at the median. Recording overhead and repeated frames are included. Game audio is aligned by duration. The quarter-speed comparison is a separate capture that draws each simulation tick.
+
+The concurrent performance probe on software WebGL 2 at 680 × 384 had a median frame interval of 210.0 ms, p95 of 415.9 ms and p99 of 428.8 ms. Resources settled over four trips through the school, test, night and country scenes. The performance run overlapped the film capture. Batched CPU medians were 2.6438 ms per full pose, 0.8812 ms per compact pose and about 0.0006 ms per full simulation operation. These samples are well below the intended real-time presentation quality. Firefox 142.0.1 used software OpenGL under Xvfb. Safari, hardware WebGPU, physical controllers, hardware frame budgets and assistive devices remain unverified.
+
+### Build and checks
+
+From the repository root with Node 24, Emscripten, FFmpeg, Python 3 and Chromium available, use the following commands. The fresh source test used the offline npm cache. Omit `--offline` on a machine without that cache. See the earlier build instructions below for setup details.
+
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    npm run dev
+    bash tools/stage.sh ../prod928
+    python3 -m http.server 4228 --bind 127.0.0.1 -d ../prod928
+
+Run the servers separately. The [field study](support.md) lists the movement checks. Run the following from the current source. The Firefox check uses the local Xvfb and Playwright installation.
+
+    node tests/update.mjs
+    node tests/cost.mjs
+    node tests/stress.mjs
+    export BASE=http://localhost:4228/game/
+    node tests/push-game.mjs --offline
+    node tests/orion-page.mjs --offline
+    node tests/lesson.mjs
+    node tests/play.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --timber --trackside --expert
+    node tools/quality.mjs
+
+The earlier candidate 4082d52cd254d89e ran the live rides, Firefox checks, comparison and delivery probes on port 4218. The final build bd990d3f539565ac changes the near clipping distance of the replay close-up for narrow screens and identifies the recording scripts in the manifest. The simulations match. The final build ran both offline replay tests, the cache update, a live Guided round, sound playback and a clean source build. See reports/offline928.log, reports/offline-orion928.log, reports/worker928.log and reports/retest928.log. The art check tracks seven groups that remain open.
+
+## 0.9.27
 
 Open [the heel lift study](breakover.md) for the replay camera, contact measurements, replay comparison and limitations. New rides use revision 12. The compiled module also accepts revisions 5–11. The separate revision 4 module remains available offline. The [viewing record](reference-ledger.md), [A–H guide](acceptance.md) and [coverage index](coverage.md) describe the evidence and remaining work.
 

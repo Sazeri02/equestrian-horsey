@@ -31,6 +31,8 @@ For standard controllers, steer with the left stick and look around with the rig
 
 ## Three approaches to one vertical
 
+In **Replays → Thalia · Push off**, switch between Current and Earlier to see how the white hind foot takes the horse’s weight. The replay pauses at the same instant in both versions. Use Moments → Jump aid to play the approach or press Left for the first tick of contact. Footwork looks from the left for this study.
+
 In **Replays → Orion · Heel lift**, use Right to step from the last toe support to release. Left returns to the previous tick. Select Moments to change position. Footwork follows the legs in replay.
 
 In **Replays → The last stride**, try Moments → Decision. Choose Balanced, Deep or Late. Switching attempts pauses on the same tick and keeps the current view and speed. The three 7.92-second excerpts all start at halt, progress into right-lead canter and shorten on the approach. The player requests the effort earlier than the instant the horse actually leaves the ground.

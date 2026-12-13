@@ -330,3 +330,12 @@ I watched both uploaded MP4s in motion again, without audio, at 12 samples per s
 The film guides timing and framing. The 0.57 radian upper limit is an animation choice. The two recordings do not establish the angle or the clearance of Orion’s heels.
 
 I watched the paired WebGL crops at 1.14–1.83 s, sampled at 11 fps. On the right, the heel comes up around the toe before the leg swings through. The previous shoe on the left stays flatter. Grass and then a white post briefly cross the view, so I also checked support against the actual shoe transforms and the unobstructed Footwork replay.
+
+## 0.9.28 · Hind support on a fast line
+
+I watched the moving footage without audio at 12 samples per second. Both sequences are stadium jumps. Their timing and camera angles inform this field study, but the fence, gait and ground differ.
+
+* horse1.mp4, 600.84–601.58 s. In profile the forequarters rise while the hind limbs come forward underneath the trunk. The rider in red folds as the forefeet leave the grass. The hind limbs extend and the tail lifts. Motion blur and the rail obscure exact contact.
+* horse2.mp4, 13.14–13.95 s. From behind the grey, the hind feet draw closer together and extend down. The rider rises through the middle of the two standards. The hooves clear the ground as the top rail drops lower in the picture.
+
+I watched the paired WebGL side captures from 1.22 to 1.92 s at 10 samples per second. The right-hand view brings Thalia’s left hind under the body before the rise while the previous stride leaves the shoe up. Legs overlap from this angle. Switch to Footwork in the playable study for a view from the left. The rider still folds later than in the profile reference. These comparisons do not determine the contact duration or validate the anatomy.

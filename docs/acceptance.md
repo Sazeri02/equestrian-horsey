@@ -1,10 +1,14 @@
-# Acceptance review · 0.9.27
+# Acceptance review · 0.9.28
+
+The [push-off study](support.md) adds the last stride to the cross-country review. Revision 13 preserves the 1,185 supported jumps in the standard Expert fixture. All 870 jumps in the original timing sweep and all 1,637 jumps in a second sweep have hind contact at takeoff. Both sweeps include refusals. See reports/retest928.log, reports/shoes928.log and reports/offline928.log. Compare the same ride under both simulation revisions at **review/compare.html#driveRide** or in the game. Use **#fieldRide928** for a live run with audio.
+
+### Prior movement studies
 
 The [heel lift study](breakover.md) compares forefoot support on seven cross-country approaches. Open **review/compare.html#rollRide** for the same stride in two builds and **#fieldRide927** for a separate live ride. The game also has a frame-stepped replay of Orion at fence 5. Reports roll-probe927.log, offline927.log and rig927.log cover the movement, local playback and joint tests. Maximum loaded shoulder travel fell from 212 to 191 mm. The full stride still reaches 214 mm.
 
 Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises. The [field study](push.md) compares both hands, both forelegs and four shoe matrices during cross-country takeoffs. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
 
-The [Ditch and fork study](gather.md) adds Expert field coverage for B, C, D, F and H. Step through **review/compare.html#gatherRide**, then use **#fieldRide926** for a separate live keyboard run at fence 20. Reports include approach926.log, late926.log, shoes926.log and legacy926.log. All seven original gaps have a planted hind hoof in the new replay. The wider timing sweep still has 20 unsupported efforts and the shoulder attachment needs more work.
+The [Ditch and fork study](gather.md) adds Expert field coverage for B, C, D, F and H. Step through **review/compare.html#gatherRide**, then use **#fieldRide926** for a separate live keyboard run at fence 20. Reports include approach926.log, late926.log, shoes926.log and legacy926.log. All seven original gaps have a planted hind hoof in the new replay. Revision 12 had 20 unsupported efforts in the wider timing sweep and the shoulder attachment needs more work.
 
 The [foreleg and rider study](fold.md) compares the two cameras at **review/compare.html#foldRide**. The 0.9.25 review includes reports/approach925.log for scoring and hoof contacts and reports/fold925.log for rendered poses, shoe drift, knee motion and reverse seeking. The live ride with sound is at **#fieldRide925**.
 
