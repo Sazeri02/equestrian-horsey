@@ -31,6 +31,24 @@ function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
  const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
  g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
 }
+// Estimate the visible leather length along the same sinusoidal curve
+// used by the mesh. Midpoints keep the solve bounded and independent of
+// detail. The lateral guide keeps the narrow strap outside the neck.
+function hangingRein(a:T.Vector3,b:T.Vector3,bow:number,length:number){
+ const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z
+ let lo=.025,hi=.219
+ for(let n=0;n<8;n++){
+  const sag=(lo+hi)*.5
+  let sum=0
+  for(let j=0;j<8;j++){
+   const rate=pi*cos((j+.5)*pi/8)
+   sum+=Math.sqrt(x*x+(y-sag*rate)**2+(z+bow*rate)**2)
+  }
+  if(sum<length*8)lo=sag
+  else hi=sag
+ }
+ return (lo+hi)*.5
+}
 // Elliptical leather section. A single flat ribbon disappears if viewed
 // edge-on. Orient the broad face across the tangent at every point.
 function rein(parent:T.Object3D,low:boolean){
@@ -391,6 +409,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     fold=mix(receiver-.327*compress,fold,recover)
    }
   }
+  // Carry the hands with the reaching neck. Allow a longer arm as
+  // the leading hoof approaches the turf, then soften again as the
+  // withers come back. The landing clock is continuous across replay seeks.
+  const offer=air?ease(clip((arc-.17)/.34)):ease(clip(1-landing/.29))
+  const extendArm=ease(clip((incoming+.24)/.152))*ease(clip((.132-incoming)/.178))
   const gatherHands=ramp(salute,0,.35),handoff=ramp(salute,.35,.49)
   const drop=ramp(salute,.49,1)
   const pressure=clip(.54+.31*col+.17*ready+.11*brace-.33*close+.055*active*sway)
@@ -442,7 +465,17 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
      grip.z+=.114*Math.sin(Math.PI*drop)
     }
    }
-   reach(shoulder,grip,.582,.024)
+   // The scapula slides along the ribcage before the elbow reaches
+   // its limit. Keep both upper arm and forearm lengths fixed. Feed
+   // the remaining error back to the glove before solving the leather.
+   const limit=.582-offer*(.039-.021*extendArm)
+   if(offer>0){
+    const span=shoulder.distanceTo(grip)
+    const demand=ease(clip((span-.48)/.125))
+    const glide=offer*demand
+    shoulder.addScaledVector(grip.clone().sub(shoulder),.024*glide/Math.max(.1,span))
+   }
+   reach(shoulder,grip,limit,.024+.014*offer)
    const el=bendJoint(shoulder,grip,.304,.284,-1,seat.clone().addScaledVector(lateral,.226*side),lateral)
    link(arm,shoulder,el);link(sleeve,el,grip);hand.position.copy(grip)
    jacketArm.pose(shoulder,el,grip,lateral)
@@ -454,7 +487,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    reins[j].forEach(({set},r)=>{
     const start=apply(V(r?1.371:1.336,r?1.472:1.5,(r?.111:.109)*side),headM)
     const target=r?holding.clone().add(V(-.004,.013,0)):holding
-    set(start,target,.068-.043*col+.038*r+.018*k+.024*close,side*(.131+.012*r+.027*k+.077*gatherHands+.017*handoff))
+    const bow=side*(.131+.012*r+.027*k+.077*gatherHands+.017*handoff)
+    let sag=.068-.043*col+.038*r+.018*k+.024*close
+    if(offer>0){
+     // Feed leather over the crest as the horse opens, then shorten
+     // it on recovery. Outside the slack range the arm takes the load.
+     const paid=1.026+.060*extendArm-.036*col+.031*effort
+     sag=mix(sag,hangingRein(start,target,bow,paid),offer)
+    }
+    set(start,target,sag,bow)
    })
   })
  }

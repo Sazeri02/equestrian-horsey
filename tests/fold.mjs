@@ -79,7 +79,7 @@ try{
          log('knee',diff,t)
          log('torso',Math.abs(frame.lean-last.lean),t)
          log('wrist',knee.distanceTo(last.knee),t)
-         log('handToShoulder',hand.distanceTo(V(0,.419,(j===1?-.179:.179)).applyQuaternion(actor.torso.quaternion).add(actor.torso.position)),t)
+         log('handToShoulder',hand.distanceTo(actor.limbs[j===1?0:1].arm.position),t)
          log('hand',velocity.length(),t)
          log('socketMove',socket.distanceTo(last.socket),t)
          if(last.velocity&&t>tick+2)log('stepChange',velocity.distanceTo(last.velocity),t)

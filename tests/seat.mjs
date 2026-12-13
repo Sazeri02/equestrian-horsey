@@ -33,7 +33,7 @@ try{
       actor.pose(s,t/120,0,run.landingAt())
       const hip=actor.torso.position,dir=V(0,1,0).applyQuaternion(actor.torso.quaternion)
       const angle=Math.atan2(dir.x,dir.y)*180/Math.PI
-      const shoulder=V(0,.419,-.179).applyQuaternion(actor.torso.quaternion).add(hip)
+      const shoulder=actor.limbs[0].arm.position
       const {sleeve,hand}=actor.limbs[0]
       const grip=hand.position
       const elbow=sleeve.position

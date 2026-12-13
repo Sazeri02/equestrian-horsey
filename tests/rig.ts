@@ -64,7 +64,7 @@ async function inspect(id:string,low=false){
   motion('mouthMotion',V(1.377,1.507,-.109).applyMatrix4(actor.head.matrix))
   motion('crestMotion',V(1.032,2.047,0).applyMatrix4(actor.head.matrix))
   if(s[0]>first&&s[19]>=0){
-   const shoulder=V(0,.419,.179).applyQuaternion(actor.torso.quaternion).add(actor.torso.position)
+   const shoulder=actor.limbs[1].arm.position.clone()
    const local=shoulder.applyMatrix4(actor.bones[1].matrix.clone().invert())
    take('shoulderDepth',Math.max(0,1.52+.626*(local.x-.41)-local.y),1)
   }
