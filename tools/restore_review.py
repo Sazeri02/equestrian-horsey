@@ -1,5 +1,6 @@
 """Restore the versioned game, evidence and local review site with only Python 3."""
 import argparse
+from bisect import bisect_right
 import hashlib
 import io
 import json
@@ -40,19 +41,45 @@ class Parts:
             length-=len(buf)
             offset+=len(buf)
 
+class Patch:
+    """A read-only view over unchanged compressed records and new bytes."""
+    def __init__(self,base,name,recipe):
+        additions=Parts(name)
+        self.ranges=[]
+        self.starts=[]
+        self.size=0
+        def append(source,start,length):
+            if length:
+                self.starts.append(self.size)
+                self.ranges.append((source,start,length))
+                self.size+=length
+        cursor=0
+        for count,source,length in read(recipe):
+            append(additions,cursor,count)
+            append(base,source,length)
+            cursor+=count
+        append(additions,cursor,additions.size-cursor)
+
+    def segment(self,offset,length):
+        if offset<0 or length<0 or offset+length>self.size:
+            raise ValueError('Invalid patch range')
+        while length:
+            i=bisect_right(self.starts,offset)-1
+            source,start,span=self.ranges[i]
+            skip=offset-self.starts[i]
+            count=min(length,span-skip)
+            yield from source.segment(start+skip,count)
+            offset+=count
+            length-=count
+
 def review_archive():
-    base=Parts('historical')
-    additions=Parts('data')
-    cursor=0
-    for count,source,length in read('map.json'):
-        yield from additions.segment(cursor,count)
-        yield from base.segment(source,length)
-        cursor+=count
-    yield from additions.segment(cursor,additions.size-cursor)
+    archive=Patch(Parts('historical'),'data','map.json')
+    archive=Patch(archive,'update920','map920.json')
+    yield from archive.segment(0,archive.size)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder',nargs='?',type=Path,default=Path('local-review-0.9.19'))
+    parser.add_argument('folder',nargs='?',type=Path,default=Path('local-review-0.9.20'))
     parser.add_argument('--verify-only',action='store_true',help='Check every part and reconstructed ZIP without writing the site.')
     parser.add_argument('--archives-only',action='store_true',help='Write just the three deliverable ZIPs and SHA-256 list.')
     args=parser.parse_args()
@@ -63,7 +90,7 @@ def main():
             parser.error('Choose a new or empty folder. Existing files will be left intact.')
         kit.mkdir(exist_ok=True,parents=True)
         copyfile(EVIDENCE/'sha256.txt',kit/'sha256.txt')
-    extra=Parts('extras')
+    extra=Patch(Parts('extras'),'extras920','extras920-map.json')
     chunks=io.BytesIO(b''.join(extra.segment(0,extra.size)))
     with ZipFile(chunks) as site:
         if (bad:=site.testzip()) is not None:

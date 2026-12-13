@@ -31,6 +31,10 @@
   "review",
   "screens/approach919.png"
  ],
+ "approach920.png": [
+  "review",
+  "screens/approach920.png"
+ ],
  "athlete-091-back.jpg": [
   "review",
   "review/athlete-091-back.jpg"
@@ -211,6 +215,10 @@
   "review",
   "screens/bend919.png"
  ],
+ "bend920.png": [
+  "review",
+  "screens/bend920.png"
+ ],
  "bends-apex.jpg": [
   "review",
   "review/bends-apex.jpg"
@@ -250,6 +258,14 @@
  "canter.jpg": [
   "review",
   "review/canter.jpg"
+ ],
+ "canter920.jpg": [
+  "review",
+  "review/canter920.jpg"
+ ],
+ "canter920.mp4": [
+  "review",
+  "motion/canter920.mp4"
  ],
  "chase.jpg": [
   "review",
@@ -557,7 +573,7 @@
  ],
  "footage-notes.txt": [
   "review",
-  "motion/footage-notes919.txt"
+  "motion/footage-notes920.txt"
  ],
  "fork-approach.jpg": [
   "review",
@@ -1011,6 +1027,10 @@
   "review",
   "motion/live-stadium919.mp4"
  ],
+ "live-stadium920.mp4": [
+  "review",
+  "motion/live-stadium920.mp4"
+ ],
  "live-trackside914.mp4": [
   "review",
   "motion/live-trackside914.mp4"
@@ -1034,6 +1054,10 @@
  "live-trackside919.mp4": [
   "review",
   "motion/live-trackside919.mp4"
+ ],
+ "live-trackside920.mp4": [
+  "review",
+  "motion/live-trackside920.mp4"
  ],
  "live-water.mp4": [
   "review",
@@ -1082,6 +1106,10 @@
  "live919.mp4": [
   "review",
   "motion/live919.mp4"
+ ],
+ "live920.mp4": [
+  "review",
+  "motion/live920.mp4"
  ],
  "live98.mp4": [
   "review",
@@ -1157,7 +1185,7 @@
  ],
  "opening.png": [
   "review",
-  "screens/opening919.png"
+  "screens/opening920.png"
  ],
  "pace-911-bank.png": [
   "review",
@@ -1654,6 +1682,10 @@
  "side919.png": [
   "review",
   "screens/side919.png"
+ ],
+ "side920.png": [
+  "review",
+  "screens/side920.png"
  ],
  "stadium-912-board.png": [
   "review",

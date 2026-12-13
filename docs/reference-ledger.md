@@ -50,6 +50,16 @@ The adult faces, competition apparel, helmet covers and boots are original. The 
 
 R01, R02, R06, R07, R08, R09, P05, P06, M02 and M03 were used as described above. A separate copy of the results via R05 was unnecessary after R06 could be examined by page. P02 and the P04 pages loaded but were not used as calibrated photographic sources. R03, R04, P01, P03, M01 and M04 were inaccessible in this session. V01–V07 could not be played. Frame rates, edits, field order, camera pans, exact support durations and slow-motion intervals remain unverified for all of those recordings. No broadcast footage was copied. The repeated-start regression is based on the written scenario.
 
+## Direct MP4 comparison in 0.9.20
+
+I watched these moving passages from the two uploaded files at the sample rates below. They cover a few strides. The player time is relative to each local file. The pairing of files and external links remains unconfirmed.
+
+- **horse1.mp4, 599.71–601.11 s**, eight samples per second. From the side, the red-coated rider on the bay tracks to the left. The head comes up as the hind pair gathers underneath near 600.09 and 600.71. It travels down over leading fore support near 600.34 and stays low into 600.46, then comes up through toe-off. The face stays close to vertical. The rider’s shoulders move less than the saddle. This was the main reference for the order of movement, the steadier jaw and the quieter lean.
+- **horse2.mp4, 11.90–13.36 s**, seven samples per second. Seen from behind at an angle, the grey turns right into line. The head shows outside the rider on the bend, then moves behind the rider as the approach straightens. The shoulders stay fairly steady while the pelvis follows the stride. The tail swings beneath the rider. I used this passage to check the view from behind. The game comparison is straight and does not reproduce that turn.
+- **The Last Stride, motion/canter920.mp4, 0.34–1.38 s**, ten samples per second, 11 images from the silent 30 fps comparison. Above, the left horse keeps its nose out and brings its head up while travelling over the forefoot at 0.74–0.84. The right one drops its muzzle over that foot, then brings its ears up as the next hind step arrives around 1.04. The right rider's shoulders swing less. Below, both horses line up with the fence, the tails shift from side to side and the rider obscures much of the head. The rear view establishes continuity better than neck timing. The game’s straight approach still lacks the asymmetry of the bend and the back looks comparatively stiff.
+
+The [canter study](canter.md) covers numerical checks and limitations. The new movement was timed to the order of supports. Its amplitude was selected in the game. I did not extract joint coordinates or physical measurements from the supplied footage.
+
 ## Direct MP4 comparison in 0.9.19
 
 I viewed both uploaded movies in the video viewer, including the audio in the following passes. Times start at each upload’s own zero. These windows sample motion from roughly 29.97 fps material. They do not establish a complete watch of either file or a verified pairing between link IDs and filenames.

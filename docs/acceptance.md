@@ -1,6 +1,6 @@
-# Acceptance review · 0.9.19
+# Acceptance review · 0.9.20
 
-Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises.
+Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises. The [canter study](canter.md) compares the first three strides in the film, inspects the transition into takeoff and records the limits of the measurements.
 
 | Section | Repeatable checks in tests/ | What remains to review |
 | --- | --- | --- |
@@ -14,6 +14,9 @@ Open the source archive for the fixtures, the web archive for local play, and th
 | H · Image quality | shoulder.mjs, step-views.mjs, athlete.mjs, athlete-film.mjs, gallery.mjs, banks.mjs, bank-film.mjs, shoes.mjs, turnmovie.mjs, portrait.mjs, lab.mjs, line.mjs, lesson.mjs, motion.mjs, hub.mjs and live.mjs produce arena, macro, motion, interface, clear and faulted evidence. | Preserve the original frames for comparison. Review crowd detail, light transport, rider anatomy, facial expression, ground shadows and joint form through motion at hardware frame rates. |
 
 ## Evidence guide
+
+- B, C and H include the [canter study](canter.md). See reports/canter-compare920.log, review/canter-919.json, review/canter-920.json, motion/canter920.mp4 and review/compare.html#canter. The traces test the visual phase against the actual feet.
+- G includes reports/mix-live920.log and three continuous captures with game audio under motion/live920.mp4, motion/live-trackside920.mp4 and motion/live-stadium920.mp4.
 
 - B, C and H include the [neck and poll comparison](poll.md). See reports/carriage-compare919.log, the two takeoff and carriage files in review/, motion/poll919.mp4 and review/compare.html#poll. The angles are rig measurements.
 - G includes [the programme and location recordings](sound.md). See reports/programme919.log and reports/mix-live919.log. The three continuous captures with actual in-game audio are motion/live919.mp4, motion/live-trackside919.mp4 and motion/live-stadium919.mp4. The material does not verify a physical listening setup.

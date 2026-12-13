@@ -1,5 +1,5 @@
 {
-  "version": "eb774c33f320628a",
+  "version": "ddafde7aa4e4697c",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -78,11 +78,14 @@
         "motion/flow917.mp4",
         "motion/live-stadium917.mp4",
         "motion/live-trackside917.mp4",
+        "motion/canter920.mp4",
+        "motion/live-trackside920.mp4",
+        "review/canter-920.json",
         "motion/poll919.mp4",
         "motion/live-trackside919.mp4",
         "review/takeoff-919.json"
       ],
-      "finding": "The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
+      "finding": "The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
     },
     {
       "id": "feet",
@@ -168,11 +171,14 @@
         "motion/flow917.mp4",
         "motion/live-stadium917.mp4",
         "motion/live-trackside917.mp4",
+        "motion/canter920.mp4",
+        "motion/live-trackside920.mp4",
+        "review/canter-920.json",
         "motion/poll919.mp4",
         "motion/live-trackside919.mp4",
         "review/takeoff-919.json"
       ],
-      "finding": "The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with limited independent motion of the pelvis. The field hand can travel 58 mm in one tick. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
+      "finding": "The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with limited independent motion of the pelvis. The field hand can travel 58 mm in one tick. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
     },
     {
       "id": "tack",

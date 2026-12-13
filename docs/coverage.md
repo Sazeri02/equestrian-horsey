@@ -1,6 +1,6 @@
-# Development review · 0.9.19
+# Development review · 0.9.20
 
-The game is playable. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride.
+The game is playable. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [canter study](canter.md) compares the first three strides in the film, inspects the transition into takeoff and records the limits of the measurements.
 
 | Brief | What to inspect | Remaining work |
 | --- | --- | --- |
