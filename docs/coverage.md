@@ -1,4 +1,8 @@
-# Development review · 0.9.31
+# Development review · 0.9.32
+
+The [stadium comparison](tiers.md) pairs 120 frames across two cameras. Crowd counts and recorded motion matched. The median completed render took 97.8 ms in the isolated software test, down from 106.4 ms. The worst landing rose to 235.7 ms. The [live round](release.md) still falls short of smooth playback. All seven visual groups remain open.
+
+### 0.9.31
 
 The [gallop study](extension.md) covers six stadium courses, including a late change of pace. The three original sets and wider sweep showed ground support across all sampled launches in revision 15. Rail contacts and results matched revision 14. One filmed approach passed both shoe checks. The hind limbs still overlap briefly, the fastest swing needs review and all seven visual groups remain open. See [the current build](release.md) for the live ride and test conditions.
 

@@ -360,3 +360,9 @@ I watched the new quarter-speed game comparison at 1.55–2.55 s, eight samples 
 I reviewed moving sections of both uploaded MP4s again. In horse1.mp4 at 600.80–601.56 s, sampled at 10 fps, the forehand lifts and the rider closes forward as the hind legs gather beneath the body, then trail behind. The view of the grey horse from behind in horse2.mp4 at 13.17–13.87 s, sampled at 9 fps, shows the croup rising and the two hind feet extending behind before they clear the fence. The compression, other legs and viewing angles obscure the exact instant of contact.
 
 I watched the paired game replay at 1.48–2.75 s at 9 fps. The left panel shows daylight beneath both hind feet as the forelegs begin to fold. On the right the white sock swings forward, settles and trails as the rider closes. The two hind legs still overlap in profile around push-off. The graph measures shoe height in the game. It cannot measure force or establish the reference horse’s footfall timing.
+
+## 0.9.32 · Through the turn
+
+I used the moving sequences logged in 0.9.31 as reference for this check. In the side view of horse1.mp4 at 600.80–601.56 s, the rider folds as the horse rises. In horse2.mp4 at 13.17–13.87 s, the hind feet extend behind the grey. The crowd must leave that silhouette easy to follow. Neither recording establishes attendance at Markopoulo.
+
+I checked the two game views side by side at quarter-second intervals through the five-second comparison. In Follow, the scoreboard moves left as the horse turns right and the blocks of blue seats remain distinct. In Trackside, the rider’s outline passes across the shaded seats, the white rail and the canopy posts. Tiny changes in the shapes of shoulders and clothing are easier to spot in a crop. The hind legs still overlap on take-off. The two camera sequences are separate extracts. The cut at 2.5 s returns to the first vertical.

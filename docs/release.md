@@ -1,6 +1,38 @@
-# Development release · 0.9.31
+# Development release · 0.9.32
 
 ## Current build
+
+[Through the turn](tiers.md) compares the stadium at 120 matching moments in Follow and Trackside. In Performance mode the distant seats take fewer triangles to draw. The isolated 96-frame run had an 8% lower median render time, but the worst landing took 235.7 ms. The simulation remains at revision 15 and the four Suno selections are unchanged. Manifest 247fb2a63553ad05 lists 29 payloads totalling 7,686,312 bytes. Their gzip estimates sum to 5,064,843 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared eight efforts in the Guided keyboard schooling round in 46.10 seconds with zero penalties. The recording took 61.98 seconds from ride request to sheet, including startup. Chromium 156.0.8078.79 used WebGL 2 on software SwiftShader on Linux x86-64 with a 680 × 383 canvas inside a 960 × 540 recording. The 360 recorded intervals had a median of 133.4 ms, p95 of 200 ms, p99 of 366.7 ms and a maximum of 466.7 ms. The median corresponds to 7.5 fps. Across the full request to sheet interval the observed rate was 5.8 samples per second. These measurements include recording overhead. Firefox on software rendering is a compatibility check. Safari, a physical controller and hardware GPU performance remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged932
+    python3 -m http.server 4332 --bind 127.0.0.1 -d ../staged932
+
+In another shell run the browser checks. The last page command expects the restored review site on port 8008 as described in the repository’s evidence folder. See [the study](tiers.md) for the paired timing commands.
+
+    BASE=http://127.0.0.1:4332/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4332/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4332/game/ node tests/live.mjs --trackside --stadium
+    PAGE=http://127.0.0.1:8008/kit/#tiersRide node tests/tiers-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.31
+
 
 New stadium rides use revision 15. [Into gallop](extension.md) explains the gait change, the six-course checks and the 96-frame comparison. The replay tests check every tick against archived state digests from revisions 5–14. A separate binary plays revision 4. The four selected Suno edits remain unchanged. Manifest 324667c74ab42df3 lists 29 payloads totalling 7,685,536 bytes. Their gzip estimates sum to 5,064,483 bytes before the manifest and service worker.
 
