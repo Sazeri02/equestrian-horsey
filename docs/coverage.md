@@ -1,4 +1,8 @@
-# Development review · 0.9.42
+# Development review · 0.9.43
+
+[Fence four under lights](lantern.md) follows the bay past a silver and gold olive branch. The four banks now show individual lamps. All 120 paired simulation and hoof checks matched. Seven visual groups remain open. See the [release notes](release.md) for the recorded frame intervals.
+
+### 0.9.42
 
 [Turning after landing](settle.md) lets Thalia lean into a turn gradually. Across 100 landings, the largest change in head velocity fell from 2.03 to 0.98 m/s in the stadium and from 2.06 to 1.16 m/s in the field. Seven visual groups remain open. See the [release notes](release.md) for live performance and checks.
 

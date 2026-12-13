@@ -1,0 +1,7 @@
+{'prior': {'luma': [76.9, 80.3], 'peak': [115.6, 116.3], 'deviation': [17.0, 17.4], 'calls': [170, 180], 'triangles': [151811, 156230]}, 'now': {'luma': [139.9, 143.4], 'peak': [242.5, 252.3], 'deviation': [31.2, 32.7], 'calls': [167, 176], 'triangles': [158603, 163516]}, 'rail': {'light_band_deviation': 1.468, 'lower_deviation': 0.0}, 'housing': {'light_band_deviation': 3.343, 'lower_deviation': 0.0}}
+Compact plate triangles 2040
+Full plate triangles 5336
+Field multiplier 0.872 1.393 four axes, two materials, opening clear
+0.9.42 draws [ 170, 180 ] triangles [ 151811, 156230 ]
+0.9.43 draws [ 167, 176 ] triangles [ 158603, 163516 ]
+120 paired shoe and simulation hashes matched. Same projection, gloves at rein endpoints.

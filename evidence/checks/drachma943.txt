@@ -1,0 +1,49 @@
+Canvas [ 680, 383 ]
+first 0:04.55 ↑Fence 2 · 12 m
+approach 0:20.80 ↑Fence 4 · 6 m
+fourth 0:22.34 ↑Fence 5A · 14 m
+bend 0:28.30 ↑Fence 5C · 1 m
+THE SILVER DRACHMA · THALIA
+CLEAR ROUND
+PENALTIES
+0
+TIME
+1:05.39
+AIDS
+Guided + line
+
+14 efforts · 0 obstacle faults · 0 time faults
+
+TIME	DECISION	FAULTS
+0:03.02
+Cleared 1
+	—
+0:06.57
+Cleared 2
+	—
+0:10.09
+Cleared 3
+	—
+0:21.85
+Cleared 4
+	—
+0:24.70
+Cleared 5A
+	—
+0:26.55
+Cleared 5B
+
+Moments [
+  [ '-1', 'Moments' ],
+  [ '549', 'Clock started' ],
+  [ '867', 'Takeoff · 1' ],
+  [ '1284', 'Takeoff · 2' ],
+  [ '1708', 'Takeoff · 3' ],
+  [ '3119', 'Takeoff · 4' ],
+  [ '3460', 'Takeoff · 5A' ],
+  [ '3682', 'Takeoff · 5B' ],
+  [ '3905', 'Takeoff · 5C' ],
+  [ '5091', 'Takeoff · 6' ]
+]
+Portrait HUD off, on and off again at tick 3213
+{"on_changed": 22842, "off_changed": 0, "off_mean": 0.0}

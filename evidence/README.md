@@ -1,5 +1,11 @@
 # Game evidence
 
+## Fence four under lights
+
+[Six rendering samples](route943.md) include the night course. A Guided ride through The silver drachma cleared all 14 efforts in 1:05.39. At tick 3213 turning the HUD on changed 22,842 pixels. Turning it off restored every pixel.
+
+[The night study](../docs/lantern.md) explains the fourth fence and the paired measurements for [0.9.42](checks/lantern-prior.json) and [0.9.43](checks/lantern-now.json). The [frame report](checks/lamps943.json) covers twelve views including the glow comparison. See the [light and geometry checks](checks/lantern943.txt) and [release record](checks/release943.txt).
+
 ## Turning after landing
 
 [The landing study](../docs/settle.md) describes the changes to lean, pitch and knee travel. Compare [0.9.41](checks/settle-prior.json) with [0.9.42](checks/settle-now.json) at ticks 5751–5753. Each file covers the same 120 frames behind the rider. The [measurement report](checks/settle942.txt) includes all 100 landings and reverse seeks. The [release report](checks/release942.txt) includes the live keyboard ride, offline restart and clean build.

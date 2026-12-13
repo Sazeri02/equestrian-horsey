@@ -1,6 +1,38 @@
-# Development release · 0.9.42
+# Development release · 0.9.43
 
 ## Current build
+
+[Fence four under lights](lantern.md) follows the bay past a silver and gold olive branch. The four banks now show individual lamps. All 120 paired simulation and hoof checks matched. Simulation revision 15 and the four Suno edits are unchanged. Manifest 319e2226e3aa2699 lists 29 payloads totalling 7,697,639 bytes. The gzip estimates sum to 5,069,370 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared all eight schooling efforts using Guided keyboard controls in 46.10 seconds with zero penalties. Chromium 156.0.8078.79 used software WebGL 2 on SwiftShader on Linux x86-64. The 960 × 540 recording has a 680 × 383 game canvas. The 410 sampled intervals had median 116.7 ms, p95 200.1 ms, p99 333.3 ms and maximum 366.7 ms. The median corresponds to 8.6 fps. Time from ride request to score sheet was 60.96 s including startup. This daylight run includes capture overhead. The floodlit study was rendered one tick at a time. Hardware GPU performance, physical controllers and Safari remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged943
+    python3 -m http.server 4347 --bind 127.0.0.1 -d ../staged943
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.43. The historical archive restoration tool covers 0.9.36. See [the study](lantern.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4347/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4347/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4347/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4347/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#lanternRide node tests/lantern-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.42
 
 [Turning after landing](settle.md) lets Thalia lean into a turn gradually. Across 100 landings, the largest change in head velocity fell from 2.03 to 0.98 m/s in the stadium and from 2.06 to 1.16 m/s in the field. Simulation revision 15 and the four Suno edits are unchanged. Manifest e3728c533c63be13 lists 29 payloads totalling 7,695,877 bytes. The gzip estimates sum to 5,068,577 bytes before the manifest and service worker.
 
