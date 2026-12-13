@@ -2,7 +2,7 @@ import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 import {writeFileSync,mkdirSync} from 'node:fs'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
-const tag='dense946'
+const tag=process.env.VERSION||'dense946'
 try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5173/')+'tests/rig.html')

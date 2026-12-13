@@ -422,14 +422,25 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const angles=backAngles(seat.x,incoming,xc,close,carriage,phase,
    trotWeight*(dress?.58*sin(2*phase-1.8):sin(phase)))
   const catchUp=catchStride(s[0],s[43],incoming)
-  // Ease the abrupt upward acceleration of the wrist at the first
-  // flight sample, leaving the bit and all four feet on their paths.
-  const wristLift=air?.014*(1-ramp(arc*s[43],1/120,.026)):0
+  // Start lifting the knuckles before the withers rise. Near takeoff,
+  // prep is smoothstep over two metres, so 1-prep is approximately
+  // .75 * distance². Recover time remaining without predicting a jump.
+  // Keep the shorter response for a last-instant aid or a missed line.
+  const before=!air&&s[36]>.92?Math.sqrt(clip(1-s[36])/.75)/Math.max(speed,4):1
+  const since=air?arc*s[43]:0
+  const committed=ramp(prepared,.68,.98)
+  const anticipate=air?0:committed*(1-ramp(before,0,.027))
+  const wristLift=air?mix(.014*(1-ramp(since,1/120,.026)),
+   .034*clip(1-(since-1/120)/.025)**2,committed):.024*anticipate
+  const wristReach=air?-.0036*committed*clip(1-(since-1/120)/.042)**2:.0044*anticipate
+  // Rotate the clavicles up and slightly back with the hands, without
+  // driving the elbows outward or moving the rider’s chest.
+  const shrug=air?committed*clip(1-(since-1/120)/.032)**2:1.07*anticipate
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0
   const openArm=air?ramp(arc,0,.27):1-ramp(landing,.029,.304)
   const targets=sx.map(side=>{
    const grip=apply(V(.405+.235*close-.035*col,1.818-.049*k+nod*.076,(.209+.016*k)*side),neckM)
-   grip.x+=.082*give+slide+.0011*catchUp
+   grip.x+=wristReach+.082*give+slide+.0011*catchUp
    grip.y+=wristLift+pad+.028*k+.38*clearance-.071*give
    return grip
   })
@@ -437,7 +448,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // The ribcage, head and seat are independent of the sleeve correction.
   back.align(angles.lumbar,angles.thoracic)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
-  const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm,liftArm,catchUp))
+  const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm,liftArm,catchUp,shrug))
   back.dress(sockets[0],sockets[1])
   expression(t)
   face.position.copy(at(.029,.631,0))

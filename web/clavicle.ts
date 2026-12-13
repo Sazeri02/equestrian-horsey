@@ -8,10 +8,10 @@ import {ramp} from './grip'
 // Preserve the original 3D bone length in this less oblique rest pose.
 const forward=.040, rise=.012, span=Math.sqrt(.153**2+.068**2-forward**2)
 export const clavicleRest={forward,rise,span}
-export function clavicle(side:number,reach:number,open:number,lift:number,catchUp=0){
+export function clavicle(side:number,reach:number,open:number,lift:number,catchUp=0,shrug=0){
  const demand=ramp(reach,.412,.578)
- const sweep=open*(.064+.151*demand)+.013*catchUp
- const pitch=.084*lift-.038*open*demand
+ const sweep=open*(.064+.151*demand)+.013*catchUp-.0416*shrug
+ const pitch=.084*lift-.038*open*demand+.0966*shrug
  const a=-forward*Math.cos(sweep)+span*Math.sin(sweep)
  const w=span*Math.cos(sweep)+forward*Math.sin(sweep)
  return new Vector3(a+forward,rise*(Math.cos(pitch)-1)+w*Math.sin(pitch),
