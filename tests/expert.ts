@@ -7,7 +7,7 @@ import {suggested,terrain} from '../content/courses'
 import {singles,linked} from '../content/field'
 import {createHash} from 'node:crypto'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const versions=process.argv.includes('--fold')?[10,11]:[9,10],digests=versions.map(()=>createHash('sha256'))
+const versions=process.argv.includes('--gather')?[11,12]:process.argv.includes('--fold')?[10,11]:[9,10],digests=versions.map(()=>createHash('sha256'))
 const film:any[][]=[[],[]],totals=[0,0],gaps=[0,0]
 let ticks=0,rides=0,losses=0,refusals=0
 const misses:string[]=[]
@@ -19,6 +19,7 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
   const line=suggested(c,wide),sims=versions.map(rev=>new Sim(wasm,c,horse,0,0,rev))
   const label=[kind,horse,pace,c.id,wide?'wide':'direct'].join('/')
   const capture=kind==='straight'&&horse===0&&!pace&&c.id==='field20'
+  const lastHit=[-100,-100,-100,-100]
   const events:number[][][]=[[],[]]
   let last=-1,k=0,asks=0
   const s=sims[0].state
@@ -34,6 +35,10 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
     const r=sims[j],a=r.state
     r.step(cmd,e=>{
      if(e.type===3)jumped=true
+     if(j&&e.type===1&&versions[1]===12){
+      assert.ok(e.tick-lastHit[e.limb]>=27,'Rapid repeated contact '+[label,e.tick,e.limb])
+      lastHit[e.limb]=e.tick
+     }
      if(e.type!==1||versions[0]===10)events[j].push([e.type,e.tick,e.index,e.value,e.limb,e.plane,e.u,e.v])
     })
     if(j&&versions[0]===10){
@@ -59,6 +64,7 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
      const a=sims[j].state,v=rows[j],yes=!!(a[15]&5)
      if(yes){v.support++;totals[j]++}
      if(!a[15]){v.suspended++;gaps[j]++}
+     if(j&&versions[1]===12&&!(s[15]&5))console.log('Restored support',label,a[0],s[15],'to',a[15])
      if(!yes&&j){
       if(s[15]&5){lost++;losses++}
       misses.push(label+' at '+s[0]+' fence '+c.g[last].num+' mask '+s[15]+' to '+a[15])
@@ -74,15 +80,19 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
   else{assert.equal(s[29],1,label);assert.equal(s[30],asks,label);completed++}
  }
  console.log(kind,{total,completed,rows,lost})
- assert.ok(rows[0].peak<=(versions[0]===10?.07501:.03201)&&rows[1].peak<=.07501)
+ assert.ok(rows[0].peak<=(versions[0]>=10?.07501:.03201)&&rows[1].peak<=(versions[1]===12?.08801:.07501))
 }
 const hashes=digests.map(h=>h.digest('hex'))
 console.log({ticks,rides,refusals,totals,gaps,losses,misses,hashes})
 if(process.argv.includes('--record')){
  mkdirSync('../review',{recursive:true})
- writeFileSync(versions[0]===10?'../review/approach925.json':'../review/expert924.json',JSON.stringify(film))
+ writeFileSync(versions[1]===12?'../review/gather20.json':versions[0]===10?'../review/approach925.json':'../review/expert924.json',JSON.stringify(film))
 }
-if(versions[0]===10){
+if(versions[1]===12){
+ assert.deepEqual({ticks,rides,refusals,totals,gaps,losses},{ticks:1936671,rides:825,refusals:105,totals:[1178,1185],gaps:[3,0],losses:0})
+ assert.equal(hashes[0],'06905664ef46ba724298f9c4be41069e7d7c49736250158fafa74355666fcbbb','Revision 11 changed')
+ assert.equal(hashes[1],'32b7339504f77542f123f9813040e96f375110007b425d4034053638e75661e5','Revision 12 changed')
+}else if(versions[0]===10){
  assert.deepEqual({ticks,rides,refusals,totals,gaps,losses},{ticks:1936671,rides:825,refusals:105,totals:[1178,1178],gaps:[3,3],losses:0})
  assert.equal(hashes[0],'396b30eaa1c356f2d696dc898414df7081e89f312d83a7ddea35ae33b943484d')
  assert.equal(hashes[1],'06905664ef46ba724298f9c4be41069e7d7c49736250158fafa74355666fcbbb','Revision 11 Expert replay changed')

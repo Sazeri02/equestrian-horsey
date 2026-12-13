@@ -47,7 +47,7 @@ function sameGates(c:Course,saved:Course){
 }
 function validateRide(r:Ride){
  const c=known.find(q=>q.id===r.c.id)
- assert(c&&[4,5,6,7,8,9,10,11].includes(r.version)&&r.hash===hash(r.c)&&sameGates(c,r.c),'Ride version or course mismatch')
+ assert(c&&[4,5,6,7,8,9,10,11,12].includes(r.version)&&r.hash===hash(r.c)&&sameGates(c,r.c),'Ride version or course mismatch')
  // Restore authoritative dimensions, title, spawn and centreline from local content.
  assert(text(r.id,50)&&int(r.horse,0,2)&&int(r.help,0,2)&&int(r.start,0,4)&&finite(r.fatigue,0,1)&&
   int(r.ticks,1,500000)&&typeof r.follow==='boolean'&&(r.wide===undefined||typeof r.wide==='boolean')&&validResult(r.result),'Invalid ride')

@@ -119,21 +119,21 @@
     "estimatedResident": 22444
   },
   {
-    "id": "assets/index-4J4ZlsE3.js",
+    "id": "assets/index-BF0uAjPx.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1009003,
-    "gzip": 308208,
-    "sha256": "3e227fdfae6769e4178418feda72e5f685c58c7e8bcd8f99bf0dca0c98f53169",
+    "bytes": 1009009,
+    "gzip": 308206,
+    "sha256": "54ff946954f5c08c70c4d5996a00ef68a77b4d1724d87ce0655bd91cc71a4080",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 1009003
+    "estimatedResident": 1009009
   },
   {
     "id": "assets/index-w8peQSpT.css",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-CrOH9l8Q.js",
+    "id": "assets/three.webgpu-BgBDCrtn.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
     "gzip": 164427,
-    "sha256": "327071024e0868160115b8722802495801ee7b789c8d192ba24116ca2e6b03c7",
+    "sha256": "6d3fc7719310ecd3f2a35f0ec61d11a09246de559c81debd5c2e848de6f16972",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -262,7 +262,7 @@
     "status": "runtime",
     "bytes": 763,
     "gzip": 512,
-    "sha256": "b05255869e4f582e472950d49edfd1203541eec387e25750f3520fc3566381c1",
+    "sha256": "d8b615a6bacf35f7c497d4ac765af99649bfe2263e25570784801497b2ce8593",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -311,16 +311,16 @@
     "source": "sim/ride.cpp",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 28080,
-    "gzip": 14651,
-    "sha256": "62ef38e83ece73f58e57c620f08638b75a856cf2ffb3331cc099512c26f701e3",
+    "bytes": 28821,
+    "gzip": 14938,
+    "sha256": "73b6956926fbeee5e299164ece64474f4397ecbdb8169cbe6ebe22fecbeadc86",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 28080
+    "estimatedResident": 28821
   },
   {
     "id": "rounds.json",

@@ -86,7 +86,27 @@ float beat(int gait,int leg,bool right){
 // The outside hind starts recovering first. The same tangent is used
 // on either side of the end of the flight clock, in metres per second.
 float returnSpeed(float side){return side*s.lead<0?3.65f:1.35f;}
+// A requested field effort can shorten the last hind swing or prolong
+// support. The planted foot still uses the original anchor and reach limit.
+// Taper on very late requests and fade out near the half-cycle boundary,
+// where a change of stride count would otherwise reverse the correction.
+float hindGather(){
+ if(world.revision<12||s.mode!=2||input.assist!=2||s.gait!=4||
+    s.air>=0||s.focus<=0||s.request<=0||s.speed<.1f)return 0;
+ const Gate &g=gates[int(s.focus)];
+ const float align=sinf(s.yaw)*g.dx+cosf(s.yaw)*g.dv;
+ if(align<=.775f)return 0;
+ const float duration=(g.kind==2||g.kind==6)?.87f+.03f*g.depth:.79f+.208f*(g.h-.8f)+.041f*g.depth;
+ const float take=max(1.66f,s.speed*duration*.496f-g.depth*.5f/align);
+ const float cycles=(s.dist-take)/max(.1f,s.stride);
+ const float predicted=s.phase+cycles;
+ const float error=.22f-predicted+floorf(predicted+.28f);
+ const float weight=ease(.095f,.19f,fabsf(error))*ease(.48f,.32f,fabsf(error));
+ const float blend=ease(.55f,.035f,cycles)*ease(1.02f,.81f,s.request);
+ return clamp(error,-.058f,.058f)*weight*blend;
+}
 void feet(){
+ const float gather=hindGather();
  float dx=sinf(s.yaw),dz=cosf(s.yaw);
  int prev=int(s.mask);s.mask=0;
  int gait=int(s.gait);
@@ -96,7 +116,10 @@ void feet(){
  if(world.backing){amp=.1f;duty=.65f;}
  for(int i=0;i<4;i++){
   auto &f=s.foot[i];bool fore=i%2;float side=i<2?-1:1;
-  float q=s.phase-beat(world.backing?2:gait,i,gait==1||s.lead>0);if(q<0)q+=1;
+  float q=s.phase-beat(world.backing?2:gait,i,gait==1||s.lead>0);
+  if(!fore)q+=gather;
+  if(q<0)q+=1;
+  if(q>=1)q-=1;
   float home=fore?.699f:-.71f, z=side*.167f;
   float reach=clamp(s.speed/max(.4f,s.rate)*duty,.0,1.21f);
   if(world.backing)reach=-.545f;
@@ -300,10 +323,10 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11)return 0;
+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12)return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
- world.revision=settings[9]?int(settings[9]):11;
+ world.revision=settings[9]?int(settings[9]):12;
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];
@@ -356,6 +379,7 @@ ABI int sim_step(){
  // request timing, course judgement, focus, or displayed distance.
  const bool fieldPlan=xc&&world.revision>=9;
  const bool expertField=fieldPlan&&world.revision>=10&&input.assist==2;
+ const bool responsive=expertField&&world.revision>=12;
  const float horizon=expertField?48.0f:33.f;
  int plan=int(s.focus);
  float runway=s.dist;
@@ -417,7 +441,9 @@ ABI int sim_step(){
  if(s.spec==1||s.spec==2)s.rate=1.05f;
  if(world.backing)s.rate=1.11f;
  // Revisions before 10 keep the old Expert cadence and phase target.
- // The new Expert policy is limited to field rides and cannot request a jump.
+ // In revision 12 prefer the current rhythm more strongly, with room
+ // to absorb pace changes on linked lines. Expert adjustment stays below
+ // the field assist ceiling. It cannot change the request or takeoff gate.
  float adjust=0;
  if(s.air<0&&plan>0&&runway<(fieldPlan?horizon:18)&&s.gait>=3){
     Gate target=gates[plan];
@@ -449,16 +475,16 @@ ABI int sim_step(){
      cycles+=(rest-cycles)*ease(1,3,cycles);
     }
     if(cycles>.19f){
-     float budget=expertField?0.075f:input.assist==2?.032f:fieldPlan?0.09f:.075f;
+     float budget=responsive?.088f:expertField?0.075f:input.assist==2?.032f:fieldPlan?0.09f:.075f;
      float best=100;
      for(int step=0;step<(expertField?24:fieldPlan?13:8);step++){
-      float bias=(step+(expertField?0.23f:fieldPlan?0.22f:.18f)-s.phase)/cycles-1;
-      float error=fabsf(bias)+(expertField?0.12f:.55f)*fabsf(bias-world.tempoBias);
+      float bias=(step+(responsive?.20f:expertField?0.23f:fieldPlan?0.22f:.18f)-s.phase)/cycles-1;
+      float error=fabsf(bias)+(responsive?.20f:expertField?0.12f:.55f)*fabsf(bias-world.tempoBias);
       if(error<best){best=error;adjust=clamp(bias,-budget,budget);}
      }
     }
  }
- world.tempoBias=follow(world.tempoBias,adjust,fieldPlan?0.46f:.39f);
+ world.tempoBias=follow(world.tempoBias,adjust,responsive?.62f:fieldPlan?0.46f:.39f);
  s.tempo=world.tempoBias;s.rate*=1+s.tempo;
  s.stride=s.rate?s.speed/s.rate:0;
  // Preserve the loaded diagonal when moving to a faster gait. The
