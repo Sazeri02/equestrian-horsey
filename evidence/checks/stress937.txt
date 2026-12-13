@@ -1,0 +1,23 @@
+performance WebGL 2, 680 x 384, nearest-rank p50 p95 p99 ms 391.1 924.7 971.4
+[
+  [ 186, 196441, 27, 186, 23 ],
+  [ 199, 171346, 27, 193, 30 ],
+  [ 172, 158129, 31, 179, 21 ]
+]
+0 school 179 22 26
+0 test 138 20 24
+0 c 190 30 27
+0 xc 171 21 27
+1 school 179 22 26
+1 test 138 20 24
+1 c 190 30 27
+1 xc 171 21 27
+2 school 179 22 26
+2 test 138 20 24
+2 c 190 30 27
+2 xc 171 21 27
+3 school 179 22 26
+3 test 138 20 24
+3 c 190 30 27
+3 xc 171 21 27
+Resource counts settled over four passes

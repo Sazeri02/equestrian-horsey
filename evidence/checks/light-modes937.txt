@@ -1,0 +1,29 @@
+{
+  low: false,
+  textures: 15,
+  programs: 23,
+  triangles: 574803,
+  sha: '35276333a8c200ecdefc3484cbf5911f57d87fe3ff0780cfd1d43bed96e4390b'
+}
+{
+  low: true,
+  textures: 17,
+  programs: 23,
+  triangles: 118340,
+  sha: 'eff3511b1693821b89581c1361c1248a32b70ca0a60757bddf89d2f5a3cbb712'
+}
+{
+  low: false,
+  textures: 16,
+  programs: 24,
+  triangles: 574803,
+  sha: '35276333a8c200ecdefc3484cbf5911f57d87fe3ff0780cfd1d43bed96e4390b'
+}
+{
+  low: true,
+  textures: 17,
+  programs: 23,
+  triangles: 118340,
+  sha: 'eff3511b1693821b89581c1361c1248a32b70ca0a60757bddf89d2f5a3cbb712'
+}
+Both detail modes restored byte-identical PNGs across switches

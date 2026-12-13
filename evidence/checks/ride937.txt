@@ -1,0 +1,31 @@
+Schooling sheet SCHOOLING ROUND · THALIA
+CLEAR ROUND
+PENALTIES
+0
+TIME
+0:46.10
+AIDS
+Guided + line
+
+8 efforts · 0 obstacle faults · 0 time faults
+
+TIME	DECISION	FAULTS
+0:03.67
+Cleared 1
+	—
+0:08.34
+Cleared 2
+	—
+0:11.67
+Cleared 3
+	—
+0:23.21
+Cleared 4
+	—
+0:27.21
+Cleared 5
+	—
+
+{"browser":"156.0.8078.79","size":{"width":960,"height":540},"canvas":[680,383],"timeToSheet":59412,"samples":386,"intervals":[133.3,216.6,366.7,433.3]}
+Video s 62.8 game audio s 57.36 estimated start offset s 5.439999999999998 mono peak 0.3042 RMS 0.0189
+Wall-clock capture saved. Timing includes capture overhead and startup.

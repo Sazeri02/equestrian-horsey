@@ -1,6 +1,16 @@
-# Local version 0.9.36 review
+# Game evidence
 
-The playable web build is already in `dist/` at the repository root. You can play without assembling this evidence.
+## Light on the rail
+
+[The sun shadow study](../docs/light.md) compares 120 paired frames, records 32 fixed camera samples and measures six riding views on software WebGL. The current game is in [dist](../dist). The 0.9.37 movies and ZIPs are in the workspace review. The repository contains [readable test results](checks/) and [the checksums of those downloads](checks/workspace-downloads937.txt). The older archive below remains at 0.9.36.
+
+Comparing 1,100 successive frame pairs in the central part of each 44-second recording window, 347 changed by more than one grey level on average in 0.9.37, up from 314 in 0.9.36. At a threshold of two levels, the counts are 330 and 298. The longest gap between changes at the first threshold grew from nine video frames to ten. Recorder timing and compression influence these counts. The HUD and score sheet are visible in both films. Aligning their separately recorded in-game audio by end time gives approximate synchronisation.
+
+In a [separate switch test](checks/light-modes.mjs) the same Trackside landing image returned byte for byte each time a detail level was restored. Run `node evidence/checks/light-modes.mjs` from the checkout with Vite on port 5330 to repeat [the check](checks/light-modes937.txt). The stress run cycled through four venues four times. Each venue reported one extra texture for the filtered depth attachment compared with 0.9.36. Geometry, texture and program counts repeated across all passes. The stress test ran alongside other tests, so its intervals reflect contention. For the isolated draws use the timing table in the study. See [resource counts](checks/stress937.txt) and the [schooling](checks/light937.json) and [field](checks/field937.json) timings.
+
+## Archived version 0.9.36 review
+
+The latest playable web build is already in `dist/` at the repository root. You can play without assembling this evidence.
 
 To restore a copy of the original review site and its three downloads, run these commands from the repository root. This uses the Python 3 standard library. Allow 2 GB for the restored files. Choose a new output folder if you already have one.
 

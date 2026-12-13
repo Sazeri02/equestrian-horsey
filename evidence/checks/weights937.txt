@@ -1,0 +1,1 @@
+Soft shadow weights, turf, shared material restoration and four scene cycles passed { count: 2359296, worst: 1.9737298215558337e-16 }

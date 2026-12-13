@@ -1,6 +1,39 @@
-# Development release · 0.9.36
+# Development release · 0.9.37
 
 ## Current build
+
+[Light on the rail](light.md) compares 120 landing frames. Filtered depth lookups reduce the work needed for the soft shadow on software WebGL. Across 96 schooling draws the median time fell from 97.2 to 90.4 ms. The 95th percentile rose from 125.9 to 128.0 ms. Simulation revision 15 and the four Suno edits are unchanged. Manifest 9280a1f79ae86437 lists 29 payloads totalling 7,692,340 bytes. The gzip estimates sum to 5,067,091 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared eight efforts in the Guided keyboard schooling round in 46.10 seconds with zero penalties. Chromium 156.0.8078.79 used WebGL 2 on software SwiftShader on Linux x86-64, with a 680 × 383 canvas inside a 960 × 540 recording. The 386 intervals had a median of 133.3 ms, p95 of 216.6 ms, p99 of 366.7 ms and a maximum of 433.3 ms. The median corresponds to 7.5 fps. From ride request to sheet the recording took 59.41 seconds including startup, about 6.5 samples per second. These measurements include recording overhead. Firefox on software rendering is a compatibility check. Safari, a physical gamepad and hardware GPU performance remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged937
+    python3 -m http.server 4337 --bind 127.0.0.1 -d ../staged937
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.37. The historical archive restoration tool covers 0.9.36. See [the study](light.md) for the paired timing commands.
+
+    BASE=http://127.0.0.1:4337/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4337/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4337/game/ node tests/live.mjs --trackside --stadium
+    BASE=http://127.0.0.1:4337/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#lightRide node tests/light-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.36
+
 
 [Ground in view](draw.md) compares 120 paired frames in jumping, dressage and cross-country. The renderer submitted 13.3% fewer triangles in those views with no differences in the source images. Measured frame times were mixed. Simulation revision 15 and the four Suno edits are unchanged. Manifest afb1c78b215abc45 lists 29 payloads totalling 7,690,597 bytes. The gzip estimates sum to 5,066,388 bytes before the manifest and service worker.
 

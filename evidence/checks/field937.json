@@ -1,0 +1,1335 @@
+{
+  "browser": "156.0.8078.79",
+  "info": [
+    {
+      "version": "0.9.36",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "backend": "WebGL 2",
+      "width": 680,
+      "height": 384
+    },
+    {
+      "version": "0.9.37",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "backend": "WebGL 2",
+      "width": 680,
+      "height": 384
+    }
+  ],
+  "runs": [
+    {
+      "index": 0,
+      "scene": "Sand",
+      "rows": [
+        {
+          "tick": 4030,
+          "elapsed": 55.600000001490116,
+          "calls": 148,
+          "triangles": 122887
+        },
+        {
+          "tick": 4035,
+          "elapsed": 72.5,
+          "calls": 149,
+          "triangles": 124633
+        },
+        {
+          "tick": 4040,
+          "elapsed": 80.20000000298023,
+          "calls": 147,
+          "triangles": 124137
+        },
+        {
+          "tick": 4045,
+          "elapsed": 79.5,
+          "calls": 147,
+          "triangles": 123645
+        },
+        {
+          "tick": 4050,
+          "elapsed": 65.89999999850988,
+          "calls": 146,
+          "triangles": 123723
+        },
+        {
+          "tick": 4055,
+          "elapsed": 75.10000000149012,
+          "calls": 146,
+          "triangles": 123231
+        },
+        {
+          "tick": 4060,
+          "elapsed": 93,
+          "calls": 148,
+          "triangles": 123055
+        },
+        {
+          "tick": 4065,
+          "elapsed": 92.39999999850988,
+          "calls": 147,
+          "triangles": 122219
+        },
+        {
+          "tick": 4070,
+          "elapsed": 82.89999999850988,
+          "calls": 143,
+          "triangles": 121691
+        },
+        {
+          "tick": 4075,
+          "elapsed": 87.10000000149012,
+          "calls": 143,
+          "triangles": 122023
+        },
+        {
+          "tick": 4080,
+          "elapsed": 77,
+          "calls": 143,
+          "triangles": 123585
+        },
+        {
+          "tick": 4085,
+          "elapsed": 78.5,
+          "calls": 141,
+          "triangles": 123107
+        },
+        {
+          "tick": 4090,
+          "elapsed": 85,
+          "calls": 141,
+          "triangles": 123005
+        },
+        {
+          "tick": 4095,
+          "elapsed": 94.39999999850988,
+          "calls": 140,
+          "triangles": 121617
+        },
+        {
+          "tick": 4100,
+          "elapsed": 104.20000000298023,
+          "calls": 142,
+          "triangles": 121933
+        },
+        {
+          "tick": 4105,
+          "elapsed": 82.89999999850988,
+          "calls": 142,
+          "triangles": 122085
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Bank",
+      "rows": [
+        {
+          "tick": 18970,
+          "elapsed": 65.89999999850988,
+          "calls": 124,
+          "triangles": 103847
+        },
+        {
+          "tick": 18975,
+          "elapsed": 110.20000000298023,
+          "calls": 125,
+          "triangles": 103809
+        },
+        {
+          "tick": 18980,
+          "elapsed": 69,
+          "calls": 124,
+          "triangles": 103827
+        },
+        {
+          "tick": 18985,
+          "elapsed": 85.39999999850988,
+          "calls": 124,
+          "triangles": 103787
+        },
+        {
+          "tick": 18990,
+          "elapsed": 76.30000000447035,
+          "calls": 123,
+          "triangles": 103765
+        },
+        {
+          "tick": 18995,
+          "elapsed": 76.5,
+          "calls": 124,
+          "triangles": 103765
+        },
+        {
+          "tick": 19000,
+          "elapsed": 79.30000000447035,
+          "calls": 124,
+          "triangles": 103779
+        },
+        {
+          "tick": 19005,
+          "elapsed": 87.5,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19010,
+          "elapsed": 97.59999999403954,
+          "calls": 123,
+          "triangles": 103779
+        },
+        {
+          "tick": 19015,
+          "elapsed": 91.20000000298023,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19020,
+          "elapsed": 101.40000000596046,
+          "calls": 122,
+          "triangles": 103215
+        },
+        {
+          "tick": 19025,
+          "elapsed": 88.09999999403954,
+          "calls": 120,
+          "triangles": 102183
+        },
+        {
+          "tick": 19030,
+          "elapsed": 76.5,
+          "calls": 120,
+          "triangles": 102203
+        },
+        {
+          "tick": 19035,
+          "elapsed": 81.90000000596046,
+          "calls": 118,
+          "triangles": 102199
+        },
+        {
+          "tick": 19040,
+          "elapsed": 87,
+          "calls": 119,
+          "triangles": 102201
+        },
+        {
+          "tick": 19045,
+          "elapsed": 87.89999999850988,
+          "calls": 119,
+          "triangles": 102181
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Water",
+      "rows": [
+        {
+          "tick": 21388,
+          "elapsed": 143.89999999850988,
+          "calls": 170,
+          "triangles": 158707
+        },
+        {
+          "tick": 21393,
+          "elapsed": 132.59999999403954,
+          "calls": 171,
+          "triangles": 158689
+        },
+        {
+          "tick": 21398,
+          "elapsed": 132.39999999850988,
+          "calls": 168,
+          "triangles": 157765
+        },
+        {
+          "tick": 21403,
+          "elapsed": 115.30000000447035,
+          "calls": 166,
+          "triangles": 155865
+        },
+        {
+          "tick": 21408,
+          "elapsed": 154.39999999850988,
+          "calls": 170,
+          "triangles": 157103
+        },
+        {
+          "tick": 21413,
+          "elapsed": 89.29999999701977,
+          "calls": 173,
+          "triangles": 156977
+        },
+        {
+          "tick": 21418,
+          "elapsed": 126.10000000149012,
+          "calls": 173,
+          "triangles": 158233
+        },
+        {
+          "tick": 21423,
+          "elapsed": 107.10000000149012,
+          "calls": 173,
+          "triangles": 158153
+        },
+        {
+          "tick": 21428,
+          "elapsed": 104.40000000596046,
+          "calls": 172,
+          "triangles": 158091
+        },
+        {
+          "tick": 21433,
+          "elapsed": 95.19999999552965,
+          "calls": 171,
+          "triangles": 157949
+        },
+        {
+          "tick": 21438,
+          "elapsed": 112.5,
+          "calls": 170,
+          "triangles": 157767
+        },
+        {
+          "tick": 21443,
+          "elapsed": 98,
+          "calls": 171,
+          "triangles": 158885
+        },
+        {
+          "tick": 21448,
+          "elapsed": 107.60000000149012,
+          "calls": 171,
+          "triangles": 158745
+        },
+        {
+          "tick": 21453,
+          "elapsed": 108.19999999552965,
+          "calls": 170,
+          "triangles": 158381
+        },
+        {
+          "tick": 21458,
+          "elapsed": 132.10000000149012,
+          "calls": 172,
+          "triangles": 159417
+        },
+        {
+          "tick": 21463,
+          "elapsed": 133.70000000298023,
+          "calls": 172,
+          "triangles": 159237
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Sand",
+      "rows": [
+        {
+          "tick": 4030,
+          "elapsed": 83.80000000447035,
+          "calls": 148,
+          "triangles": 122887
+        },
+        {
+          "tick": 4035,
+          "elapsed": 89.39999999850988,
+          "calls": 149,
+          "triangles": 124633
+        },
+        {
+          "tick": 4040,
+          "elapsed": 83.59999999403954,
+          "calls": 147,
+          "triangles": 124137
+        },
+        {
+          "tick": 4045,
+          "elapsed": 70.10000000149012,
+          "calls": 147,
+          "triangles": 123645
+        },
+        {
+          "tick": 4050,
+          "elapsed": 85.80000000447035,
+          "calls": 146,
+          "triangles": 123723
+        },
+        {
+          "tick": 4055,
+          "elapsed": 84.09999999403954,
+          "calls": 146,
+          "triangles": 123231
+        },
+        {
+          "tick": 4060,
+          "elapsed": 81.5,
+          "calls": 148,
+          "triangles": 123055
+        },
+        {
+          "tick": 4065,
+          "elapsed": 82.90000000596046,
+          "calls": 147,
+          "triangles": 122219
+        },
+        {
+          "tick": 4070,
+          "elapsed": 71.89999999850988,
+          "calls": 143,
+          "triangles": 121691
+        },
+        {
+          "tick": 4075,
+          "elapsed": 78.69999999552965,
+          "calls": 143,
+          "triangles": 122023
+        },
+        {
+          "tick": 4080,
+          "elapsed": 84.5,
+          "calls": 143,
+          "triangles": 123585
+        },
+        {
+          "tick": 4085,
+          "elapsed": 81.39999999850988,
+          "calls": 141,
+          "triangles": 123107
+        },
+        {
+          "tick": 4090,
+          "elapsed": 86,
+          "calls": 141,
+          "triangles": 123005
+        },
+        {
+          "tick": 4095,
+          "elapsed": 82.5,
+          "calls": 140,
+          "triangles": 121617
+        },
+        {
+          "tick": 4100,
+          "elapsed": 75,
+          "calls": 142,
+          "triangles": 121933
+        },
+        {
+          "tick": 4105,
+          "elapsed": 88.39999999850988,
+          "calls": 142,
+          "triangles": 122085
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Bank",
+      "rows": [
+        {
+          "tick": 18970,
+          "elapsed": 66.60000000149012,
+          "calls": 124,
+          "triangles": 103847
+        },
+        {
+          "tick": 18975,
+          "elapsed": 121.30000000447035,
+          "calls": 125,
+          "triangles": 103809
+        },
+        {
+          "tick": 18980,
+          "elapsed": 78.39999999850988,
+          "calls": 124,
+          "triangles": 103827
+        },
+        {
+          "tick": 18985,
+          "elapsed": 83.39999999850988,
+          "calls": 124,
+          "triangles": 103787
+        },
+        {
+          "tick": 18990,
+          "elapsed": 102.5,
+          "calls": 123,
+          "triangles": 103765
+        },
+        {
+          "tick": 18995,
+          "elapsed": 84.80000000447035,
+          "calls": 124,
+          "triangles": 103765
+        },
+        {
+          "tick": 19000,
+          "elapsed": 91.10000000149012,
+          "calls": 124,
+          "triangles": 103779
+        },
+        {
+          "tick": 19005,
+          "elapsed": 89.39999999850988,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19010,
+          "elapsed": 83.39999999850988,
+          "calls": 123,
+          "triangles": 103779
+        },
+        {
+          "tick": 19015,
+          "elapsed": 84.80000000447035,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19020,
+          "elapsed": 83.79999999701977,
+          "calls": 122,
+          "triangles": 103215
+        },
+        {
+          "tick": 19025,
+          "elapsed": 90.59999999403954,
+          "calls": 120,
+          "triangles": 102183
+        },
+        {
+          "tick": 19030,
+          "elapsed": 87.30000000447035,
+          "calls": 120,
+          "triangles": 102203
+        },
+        {
+          "tick": 19035,
+          "elapsed": 96,
+          "calls": 118,
+          "triangles": 102199
+        },
+        {
+          "tick": 19040,
+          "elapsed": 86.39999999850988,
+          "calls": 119,
+          "triangles": 102201
+        },
+        {
+          "tick": 19045,
+          "elapsed": 93.19999999552965,
+          "calls": 119,
+          "triangles": 102181
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Water",
+      "rows": [
+        {
+          "tick": 21388,
+          "elapsed": 109.29999999701977,
+          "calls": 170,
+          "triangles": 158707
+        },
+        {
+          "tick": 21393,
+          "elapsed": 116.69999999552965,
+          "calls": 171,
+          "triangles": 158689
+        },
+        {
+          "tick": 21398,
+          "elapsed": 96.10000000149012,
+          "calls": 168,
+          "triangles": 157765
+        },
+        {
+          "tick": 21403,
+          "elapsed": 99.39999999850988,
+          "calls": 166,
+          "triangles": 155865
+        },
+        {
+          "tick": 21408,
+          "elapsed": 149.5,
+          "calls": 170,
+          "triangles": 157103
+        },
+        {
+          "tick": 21413,
+          "elapsed": 93,
+          "calls": 173,
+          "triangles": 156977
+        },
+        {
+          "tick": 21418,
+          "elapsed": 110.30000000447035,
+          "calls": 173,
+          "triangles": 158233
+        },
+        {
+          "tick": 21423,
+          "elapsed": 118.89999999850988,
+          "calls": 173,
+          "triangles": 158153
+        },
+        {
+          "tick": 21428,
+          "elapsed": 124.70000000298023,
+          "calls": 172,
+          "triangles": 158091
+        },
+        {
+          "tick": 21433,
+          "elapsed": 142.29999999701977,
+          "calls": 171,
+          "triangles": 157949
+        },
+        {
+          "tick": 21438,
+          "elapsed": 142.20000000298023,
+          "calls": 170,
+          "triangles": 157767
+        },
+        {
+          "tick": 21443,
+          "elapsed": 168.60000000149012,
+          "calls": 171,
+          "triangles": 158885
+        },
+        {
+          "tick": 21448,
+          "elapsed": 115,
+          "calls": 171,
+          "triangles": 158745
+        },
+        {
+          "tick": 21453,
+          "elapsed": 104.59999999403954,
+          "calls": 170,
+          "triangles": 158381
+        },
+        {
+          "tick": 21458,
+          "elapsed": 126,
+          "calls": 172,
+          "triangles": 159417
+        },
+        {
+          "tick": 21463,
+          "elapsed": 140.10000000149012,
+          "calls": 172,
+          "triangles": 159237
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Sand",
+      "rows": [
+        {
+          "tick": 4030,
+          "elapsed": 90.60000000149012,
+          "calls": 148,
+          "triangles": 122887
+        },
+        {
+          "tick": 4035,
+          "elapsed": 92.69999999552965,
+          "calls": 149,
+          "triangles": 124633
+        },
+        {
+          "tick": 4040,
+          "elapsed": 90.10000000149012,
+          "calls": 147,
+          "triangles": 124137
+        },
+        {
+          "tick": 4045,
+          "elapsed": 85.79999999701977,
+          "calls": 147,
+          "triangles": 123645
+        },
+        {
+          "tick": 4050,
+          "elapsed": 71.20000000298023,
+          "calls": 146,
+          "triangles": 123723
+        },
+        {
+          "tick": 4055,
+          "elapsed": 94.10000000149012,
+          "calls": 146,
+          "triangles": 123231
+        },
+        {
+          "tick": 4060,
+          "elapsed": 95.60000000149012,
+          "calls": 148,
+          "triangles": 123055
+        },
+        {
+          "tick": 4065,
+          "elapsed": 91.90000000596046,
+          "calls": 147,
+          "triangles": 122219
+        },
+        {
+          "tick": 4070,
+          "elapsed": 71.59999999403954,
+          "calls": 143,
+          "triangles": 121691
+        },
+        {
+          "tick": 4075,
+          "elapsed": 77.80000000447035,
+          "calls": 143,
+          "triangles": 122023
+        },
+        {
+          "tick": 4080,
+          "elapsed": 72,
+          "calls": 143,
+          "triangles": 123585
+        },
+        {
+          "tick": 4085,
+          "elapsed": 69.79999999701977,
+          "calls": 141,
+          "triangles": 123107
+        },
+        {
+          "tick": 4090,
+          "elapsed": 76.39999999850988,
+          "calls": 141,
+          "triangles": 123005
+        },
+        {
+          "tick": 4095,
+          "elapsed": 79.60000000149012,
+          "calls": 140,
+          "triangles": 121617
+        },
+        {
+          "tick": 4100,
+          "elapsed": 63.399999998509884,
+          "calls": 142,
+          "triangles": 121933
+        },
+        {
+          "tick": 4105,
+          "elapsed": 92.39999999850988,
+          "calls": 142,
+          "triangles": 122085
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Bank",
+      "rows": [
+        {
+          "tick": 18970,
+          "elapsed": 86.5,
+          "calls": 124,
+          "triangles": 103847
+        },
+        {
+          "tick": 18975,
+          "elapsed": 130.20000000298023,
+          "calls": 125,
+          "triangles": 103809
+        },
+        {
+          "tick": 18980,
+          "elapsed": 70.70000000298023,
+          "calls": 124,
+          "triangles": 103827
+        },
+        {
+          "tick": 18985,
+          "elapsed": 103.19999999552965,
+          "calls": 124,
+          "triangles": 103787
+        },
+        {
+          "tick": 18990,
+          "elapsed": 92,
+          "calls": 123,
+          "triangles": 103765
+        },
+        {
+          "tick": 18995,
+          "elapsed": 83.19999999552965,
+          "calls": 124,
+          "triangles": 103765
+        },
+        {
+          "tick": 19000,
+          "elapsed": 69,
+          "calls": 124,
+          "triangles": 103779
+        },
+        {
+          "tick": 19005,
+          "elapsed": 81.20000000298023,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19010,
+          "elapsed": 82.89999999850988,
+          "calls": 123,
+          "triangles": 103779
+        },
+        {
+          "tick": 19015,
+          "elapsed": 86.5,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19020,
+          "elapsed": 91.5,
+          "calls": 122,
+          "triangles": 103215
+        },
+        {
+          "tick": 19025,
+          "elapsed": 85.79999999701977,
+          "calls": 120,
+          "triangles": 102183
+        },
+        {
+          "tick": 19030,
+          "elapsed": 75.20000000298023,
+          "calls": 120,
+          "triangles": 102203
+        },
+        {
+          "tick": 19035,
+          "elapsed": 161.59999999403954,
+          "calls": 118,
+          "triangles": 102199
+        },
+        {
+          "tick": 19040,
+          "elapsed": 173,
+          "calls": 119,
+          "triangles": 102201
+        },
+        {
+          "tick": 19045,
+          "elapsed": 78.60000000149012,
+          "calls": 119,
+          "triangles": 102181
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "scene": "Water",
+      "rows": [
+        {
+          "tick": 21388,
+          "elapsed": 136.20000000298023,
+          "calls": 170,
+          "triangles": 158707
+        },
+        {
+          "tick": 21393,
+          "elapsed": 105,
+          "calls": 171,
+          "triangles": 158689
+        },
+        {
+          "tick": 21398,
+          "elapsed": 95.89999999850988,
+          "calls": 168,
+          "triangles": 157765
+        },
+        {
+          "tick": 21403,
+          "elapsed": 104.10000000149012,
+          "calls": 166,
+          "triangles": 155865
+        },
+        {
+          "tick": 21408,
+          "elapsed": 129.89999999850988,
+          "calls": 170,
+          "triangles": 157103
+        },
+        {
+          "tick": 21413,
+          "elapsed": 100.5,
+          "calls": 173,
+          "triangles": 156977
+        },
+        {
+          "tick": 21418,
+          "elapsed": 97.60000000149012,
+          "calls": 173,
+          "triangles": 158233
+        },
+        {
+          "tick": 21423,
+          "elapsed": 95.19999999552965,
+          "calls": 173,
+          "triangles": 158153
+        },
+        {
+          "tick": 21428,
+          "elapsed": 100.5,
+          "calls": 172,
+          "triangles": 158091
+        },
+        {
+          "tick": 21433,
+          "elapsed": 250.39999999850988,
+          "calls": 171,
+          "triangles": 157949
+        },
+        {
+          "tick": 21438,
+          "elapsed": 172.79999999701977,
+          "calls": 170,
+          "triangles": 157767
+        },
+        {
+          "tick": 21443,
+          "elapsed": 118.80000000447035,
+          "calls": 171,
+          "triangles": 158885
+        },
+        {
+          "tick": 21448,
+          "elapsed": 128.29999999701977,
+          "calls": 171,
+          "triangles": 158745
+        },
+        {
+          "tick": 21453,
+          "elapsed": 100,
+          "calls": 170,
+          "triangles": 158381
+        },
+        {
+          "tick": 21458,
+          "elapsed": 100.89999999850988,
+          "calls": 172,
+          "triangles": 159417
+        },
+        {
+          "tick": 21463,
+          "elapsed": 98.30000000447035,
+          "calls": 172,
+          "triangles": 159237
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Sand",
+      "rows": [
+        {
+          "tick": 4030,
+          "elapsed": 84.39999999850988,
+          "calls": 148,
+          "triangles": 122887
+        },
+        {
+          "tick": 4035,
+          "elapsed": 84.30000000447035,
+          "calls": 149,
+          "triangles": 124633
+        },
+        {
+          "tick": 4040,
+          "elapsed": 86.29999999701977,
+          "calls": 147,
+          "triangles": 124137
+        },
+        {
+          "tick": 4045,
+          "elapsed": 71.10000000149012,
+          "calls": 147,
+          "triangles": 123645
+        },
+        {
+          "tick": 4050,
+          "elapsed": 82.79999999701977,
+          "calls": 146,
+          "triangles": 123723
+        },
+        {
+          "tick": 4055,
+          "elapsed": 81,
+          "calls": 146,
+          "triangles": 123231
+        },
+        {
+          "tick": 4060,
+          "elapsed": 87.69999999552965,
+          "calls": 148,
+          "triangles": 123055
+        },
+        {
+          "tick": 4065,
+          "elapsed": 91.30000000447035,
+          "calls": 147,
+          "triangles": 122219
+        },
+        {
+          "tick": 4070,
+          "elapsed": 84.59999999403954,
+          "calls": 143,
+          "triangles": 121691
+        },
+        {
+          "tick": 4075,
+          "elapsed": 67.10000000149012,
+          "calls": 143,
+          "triangles": 122023
+        },
+        {
+          "tick": 4080,
+          "elapsed": 75.29999999701977,
+          "calls": 143,
+          "triangles": 123585
+        },
+        {
+          "tick": 4085,
+          "elapsed": 90.20000000298023,
+          "calls": 141,
+          "triangles": 123107
+        },
+        {
+          "tick": 4090,
+          "elapsed": 101.70000000298023,
+          "calls": 141,
+          "triangles": 123005
+        },
+        {
+          "tick": 4095,
+          "elapsed": 117.5,
+          "calls": 140,
+          "triangles": 121617
+        },
+        {
+          "tick": 4100,
+          "elapsed": 109.20000000298023,
+          "calls": 142,
+          "triangles": 121933
+        },
+        {
+          "tick": 4105,
+          "elapsed": 80.70000000298023,
+          "calls": 142,
+          "triangles": 122085
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Bank",
+      "rows": [
+        {
+          "tick": 18970,
+          "elapsed": 104.79999999701977,
+          "calls": 124,
+          "triangles": 103847
+        },
+        {
+          "tick": 18975,
+          "elapsed": 139.20000000298023,
+          "calls": 125,
+          "triangles": 103809
+        },
+        {
+          "tick": 18980,
+          "elapsed": 110.20000000298023,
+          "calls": 124,
+          "triangles": 103827
+        },
+        {
+          "tick": 18985,
+          "elapsed": 302.29999999701977,
+          "calls": 124,
+          "triangles": 103787
+        },
+        {
+          "tick": 18990,
+          "elapsed": 121.30000000447035,
+          "calls": 123,
+          "triangles": 103765
+        },
+        {
+          "tick": 18995,
+          "elapsed": 104,
+          "calls": 124,
+          "triangles": 103765
+        },
+        {
+          "tick": 19000,
+          "elapsed": 81.59999999403954,
+          "calls": 124,
+          "triangles": 103779
+        },
+        {
+          "tick": 19005,
+          "elapsed": 73.70000000298023,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19010,
+          "elapsed": 93.89999999850988,
+          "calls": 123,
+          "triangles": 103779
+        },
+        {
+          "tick": 19015,
+          "elapsed": 121.39999999850988,
+          "calls": 123,
+          "triangles": 103799
+        },
+        {
+          "tick": 19020,
+          "elapsed": 85.40000000596046,
+          "calls": 122,
+          "triangles": 103215
+        },
+        {
+          "tick": 19025,
+          "elapsed": 92,
+          "calls": 120,
+          "triangles": 102183
+        },
+        {
+          "tick": 19030,
+          "elapsed": 103,
+          "calls": 120,
+          "triangles": 102203
+        },
+        {
+          "tick": 19035,
+          "elapsed": 93.5,
+          "calls": 118,
+          "triangles": 102199
+        },
+        {
+          "tick": 19040,
+          "elapsed": 92.5,
+          "calls": 119,
+          "triangles": 102201
+        },
+        {
+          "tick": 19045,
+          "elapsed": 92.40000000596046,
+          "calls": 119,
+          "triangles": 102181
+        }
+      ]
+    },
+    {
+      "index": 0,
+      "scene": "Water",
+      "rows": [
+        {
+          "tick": 21388,
+          "elapsed": 368,
+          "calls": 170,
+          "triangles": 158707
+        },
+        {
+          "tick": 21393,
+          "elapsed": 147.89999999850988,
+          "calls": 171,
+          "triangles": 158689
+        },
+        {
+          "tick": 21398,
+          "elapsed": 129.10000000149012,
+          "calls": 168,
+          "triangles": 157765
+        },
+        {
+          "tick": 21403,
+          "elapsed": 139.39999999850988,
+          "calls": 166,
+          "triangles": 155865
+        },
+        {
+          "tick": 21408,
+          "elapsed": 157.70000000298023,
+          "calls": 170,
+          "triangles": 157103
+        },
+        {
+          "tick": 21413,
+          "elapsed": 95.10000000149012,
+          "calls": 173,
+          "triangles": 156977
+        },
+        {
+          "tick": 21418,
+          "elapsed": 110.29999999701977,
+          "calls": 173,
+          "triangles": 158233
+        },
+        {
+          "tick": 21423,
+          "elapsed": 131.29999999701977,
+          "calls": 173,
+          "triangles": 158153
+        },
+        {
+          "tick": 21428,
+          "elapsed": 105.10000000149012,
+          "calls": 172,
+          "triangles": 158091
+        },
+        {
+          "tick": 21433,
+          "elapsed": 130.39999999850988,
+          "calls": 171,
+          "triangles": 157949
+        },
+        {
+          "tick": 21438,
+          "elapsed": 118.40000000596046,
+          "calls": 170,
+          "triangles": 157767
+        },
+        {
+          "tick": 21443,
+          "elapsed": 108.29999999701977,
+          "calls": 171,
+          "triangles": 158885
+        },
+        {
+          "tick": 21448,
+          "elapsed": 107.79999999701977,
+          "calls": 171,
+          "triangles": 158745
+        },
+        {
+          "tick": 21453,
+          "elapsed": 117.30000000447035,
+          "calls": 170,
+          "triangles": 158381
+        },
+        {
+          "tick": 21458,
+          "elapsed": 101.39999999850988,
+          "calls": 172,
+          "triangles": 159417
+        },
+        {
+          "tick": 21463,
+          "elapsed": 156,
+          "calls": 172,
+          "triangles": 159237
+        }
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "name": "Sand",
+      "triangles": 122911,
+      "version": "0.9.36",
+      "n": 32,
+      "mean": 84.4,
+      "median": 82.9,
+      "p95": 109.2,
+      "p99": 117.5,
+      "max": 117.5
+    },
+    {
+      "name": "Sand",
+      "triangles": 122911,
+      "version": "0.9.37",
+      "n": 32,
+      "mean": 82,
+      "median": 82.9,
+      "p95": 94.1,
+      "p99": 95.6,
+      "max": 95.6
+    },
+    {
+      "name": "Bank",
+      "triangles": 103259,
+      "version": "0.9.36",
+      "n": 32,
+      "mean": 99.2,
+      "median": 91.2,
+      "p95": 139.2,
+      "p99": 302.3,
+      "max": 302.3
+    },
+    {
+      "name": "Bank",
+      "triangles": 103259,
+      "version": "0.9.37",
+      "n": 32,
+      "mean": 92.9,
+      "median": 86.4,
+      "p95": 161.6,
+      "p99": 173,
+      "max": 173
+    },
+    {
+      "name": "Water",
+      "triangles": 158123,
+      "version": "0.9.36",
+      "n": 32,
+      "mean": 128.6,
+      "median": 117.3,
+      "p95": 157.7,
+      "p99": 368,
+      "max": 368
+    },
+    {
+      "name": "Water",
+      "triangles": 158123,
+      "version": "0.9.37",
+      "n": 32,
+      "mean": 121.6,
+      "median": 110.3,
+      "p95": 172.8,
+      "p99": 250.4,
+      "max": 250.4
+    },
+    {
+      "name": "All",
+      "triangles": 128097,
+      "version": "0.9.36",
+      "n": 96,
+      "mean": 104.1,
+      "median": 93.5,
+      "p95": 154.4,
+      "p99": 368,
+      "max": 368
+    },
+    {
+      "name": "All",
+      "triangles": 128097,
+      "version": "0.9.37",
+      "n": 96,
+      "mean": 98.9,
+      "median": 90.6,
+      "p95": 161.6,
+      "p99": 250.4,
+      "max": 250.4
+    }
+  ]
+}

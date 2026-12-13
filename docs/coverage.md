@@ -1,4 +1,8 @@
-# Development review · 0.9.36
+# Development review · 0.9.37
+
+[Light on the rail](light.md) compares the sun shadow over 120 frames. The movement hashes and hoof contact ticks match. Of 31,334,400 image pixels, 801 changed. Median draw times fell on the approach and landing. Tail times remain variable. The [release record](release.md) reports current performance. All seven visual groups remain open.
+
+### 0.9.36
 
 [Ground in view](draw.md) checks ground visibility and motion across three disciplines. The 120 paired frames matched before compression. Frame times improved on landing but rose on the approach and turn. The [release record](release.md) reports current performance. All seven visual groups remain open.
 

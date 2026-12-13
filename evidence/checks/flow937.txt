@@ -1,0 +1,4 @@
+../staged937/kit/live-trackside936.mp4 window s 18.0 62.0 at thresholds 0.5,1,1.5,2: [366, 314, 300, 298]
+Held <=1 level 0.9836458333333333 first >1 level 1.0286458333333333 longest spacing in frames 9
+../staged937/kit/live-trackside937.mp4 window s 16.8 60.8 at thresholds 0.5,1,1.5,2: [406, 347, 333, 330]
+Held <=1 level 0.9834375 first >1 level 1.0039583333333333 longest spacing in frames 10

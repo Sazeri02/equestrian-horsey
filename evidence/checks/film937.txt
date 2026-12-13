@@ -1,0 +1,3 @@
+prior Fixed view mean changed pixels 0.8709677419354839 max grid error 1.7053025658242404e-13
+now Fixed view mean changed pixels 1.2258064516129032 max grid error 1.7053025658242404e-13
+All 120 paired motion hashes matched. Fore contacts at ticks 716 and 723. Fixed camera and contact shade passed.
