@@ -13,7 +13,7 @@ export function plume(parent:T.Object3D,low:boolean){
   const radius=(low?1.08:1)*dist*(outer?.087:.071)
   const width=(outer?.006+.005*random():.014+.012*random())*(low?1.37:1)
   // Short cover hairs break up the edge. Keep the dense centre long.
-  const length=.941+.105*random()-.188*dist**4*random()+.081*dist**4*Math.cos(phi*7)
+  const length=Math.min(1.036,.941+.105*random()-.188*dist**4*random()+.081*dist**4*Math.cos(phi*7))
   const group=i===0?0:1+Math.floor(6*((phi/(2*Math.PI)+.46*dist)%1))
   const tint=new T.Color([0x211814,0x170f11,0x1f1312,0x2f201e,0x140e0d,0x120e13][i%6])
   const blend=.62+random()*.47
