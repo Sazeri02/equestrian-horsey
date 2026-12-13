@@ -1,4 +1,8 @@
-# Development review · 0.9.39
+# Development review · 0.9.40
+
+[Through the rider’s back](flex.md) compares two levels of detail over 100 landings. The new back motion reduces the peak change in head velocity. Stadium rein length varies more quickly. Seven visual groups remain open. The [release notes](release.md) include performance and verification.
+
+### 0.9.39
 
 [From the grandstand](sight.md) checks both leads and compares 120 frames at the first vertical. A higher side view makes the hind feet easier to distinguish. The standard and rail can still interrupt the line of sight. The [release record](release.md) reports current performance. All seven visual groups remain open.
 

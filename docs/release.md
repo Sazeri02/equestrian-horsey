@@ -1,6 +1,39 @@
-# Development release · 0.9.39
+# Development release · 0.9.40
 
 ## Current build
+
+[Through the rider’s back](flex.md) adds two pivots to the rider and smooths the last fraction of the flight. On the first vertical, peak fore-and-aft head movement fell from 22.02 to 17.46 mm per tick. Simulation revision 15 and the four Suno edits are unchanged. Manifest 6593f3f4782a64c1 lists 29 payloads totalling 7,694,739 bytes. The gzip estimates sum to 5,068,195 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared eight efforts in the Guided keyboard schooling round in 46.10 seconds with zero penalties. Chromium 156.0.8078.79 used WebGL 2 on software SwiftShader on Linux x86-64, with a 680 × 383 canvas inside a 960 × 540 recording. The 400 intervals had a median of 116.7 ms, p95 of 216.5 ms, p99 of 383.3 ms and a maximum of 816.6 ms. The median corresponds to 8.6 fps. From ride request to sheet the recording took 61.04 seconds including startup, about 6.6 samples per second. These measurements include recording overhead. Firefox on software rendering is a compatibility check. Safari, a physical gamepad and hardware GPU performance remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged940
+    python3 -m http.server 4341 --bind 127.0.0.1 -d ../staged940
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.40. The historical archive restoration tool covers 0.9.36. See [the study](flex.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4341/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4341/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4341/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4341/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#flexRide node tests/flex-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.39
+
 
 [From the grandstand](sight.md) adds a raised camera to riding and replay. Over 2,042 airborne samples the number of projected hind pairs closer than 13 pixels fell from 637 to six. Simulation revision 15 and the four Suno edits are unchanged. Manifest 4a812492d73dd2b4 lists 29 payloads totalling 7,693,040 bytes. The gzip estimates sum to 5,067,441 bytes before the manifest and service worker.
 

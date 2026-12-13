@@ -1,0 +1,224 @@
+flex940/film
+626 shoulder inclination 18.1 to 18.2 lumbar and chest relative to hip -0.3 0.1
+650 shoulder inclination 59.8 to 58.7 lumbar and chest relative to hip 3.7 -1.4
+675 shoulder inclination 67.2 to 65.6 lumbar and chest relative to hip 6.4 -2.4
+701 shoulder inclination 41.8 to 41.3 lumbar and chest relative to hip 3.0 -2.5
+716 shoulder inclination 20.4 to 17.8 lumbar and chest relative to hip 4.3 3.2
+723 shoulder inclination 18.8 to 17.9 lumbar and chest relative to hip 1.9 0.6
+736 shoulder inclination 26.3 to 26.0 lumbar and chest relative to hip 1.5 -0.8
+120 paired horse, boot, bit and simulation hashes matched. Fore contacts at ticks 716 and 723. Same draw counts and rein endpoints on the gloves.
+
+flex940/check
+200 windows 35110 samples 800 reverse and random seeks per build
+ring 30 hip median peak, worst peak, worst 3D step 0.687 / 2.250 / 2.390 → 0.687 / 2.250 / 2.321
+ring 30 head median peak, worst peak, worst 3D step 0.675 / 2.104 / 2.390 → 0.438 / 1.124 / 2.027
+ring 30 grip median peak, worst peak, worst 3D step 0.224 / 0.453 / 1.958 → 0.230 / 0.490 / 1.958
+ring 30 elbow median peak, worst peak, worst 3D step 0.379 / 0.906 / 2.303 → 0.311 / 0.777 / 1.705
+XC 70 hip median peak, worst peak, worst 3D step 0.955 / 1.701 / 3.166 → 0.955 / 1.701 / 2.108
+XC 70 head median peak, worst peak, worst 3D step 0.955 / 1.701 / 3.166 → 0.667 / 1.110 / 2.063
+XC 70 grip median peak, worst peak, worst 3D step 0.477 / 0.938 / 2.318 → 0.395 / 0.687 / 1.415
+XC 70 elbow median peak, worst peak, worst 3D step 0.685 / 1.302 / 2.975 → 0.576 / 1.022 / 1.902
+Downhill { peak: 1.0021314460593633, atTick: 45794, step: 1.6515058642185412 } { peak: 0.7551113528048736, atTick: 45794, step: 1.0203160083129788 }
+First landing peak longitudinal head travel per tick (mm) 22.01986042992088
+First landing peak longitudinal head travel per tick (mm) 17.460814314465225
+
+flex940/hands
+Windows 200 pose samples 22600 arms 45200 seeks per build 800
+Maximum arm segment length error, leather endpoint error, total shoulder offset from rigid torso (m) 6.106226635438361e-16 1.2304891716980186e-7 0.04576448847914497
+Ring 30 windows per detail level
+angle 146.34457 / 146.42435 → 146.57524 / 146.63792
+extended 0 → 0
+gripStep 0.03371 / 0.03517 → 0.03211 / 0.03419
+armStep 0.02794 / 0.02994 → 0.02789 / 0.02995
+leatherStep 0.01155 / 0.0118 → 0.01304 / 0.01379
+angleStep 3.97212 / 4.04594 → 3.95463 / 4.01124
+Field 70 windows per detail level
+angle 146.8856 / 147.28989 → 146.96431 / 147.34665
+extended 0 → 0
+gripStep 0.03394 / 0.04506 → 0.0333 / 0.04335
+armStep 0.032 / 0.04118 → 0.03113 / 0.04014
+leatherStep 0.01209 / 0.01282 → 0.01205 / 0.01278
+angleStep 4.92149 / 5.04955 → 4.97136 / 5.05418
+
+flex940/rig2
+school 0 5768 {"thighStretch":[0,1645,1],"shinStretch":[0,5406,0],"armStretch":[0,1666,1],"sleeveStretch":[0,711,0],"hindSocket":[0.05043,72,0],"hindUpper":[0,3935,2],"hindKnee":[0,1641,2],"hindAnkle":[0,686,2],"sole":[0,652,3],"foreSocket":[0.21382,1262,3],"foreUpper":[0,5105,3],"foreKnee":[0,5429,3],"foreAnkle":[0,3335,3],"hipMotion":[0.03327,3459,-1],"tailTip":[0.07821,1718,-1],"helmet":[0.03036,3459,-1],"headMotion":[0.03195,3555,-1],"gripMotion":[0.0448,3464,-1],"mouthMotion":[0.07601,139,-1],"crestMotion":[0.0811,139,-1],"hindStep0":[0.05558,3555,0],"hindRotation0":[6.86932,77,0],"hindStep1":[0.05585,3555,0],"hindRotation1":[9.63206,3578,0],"hindStep2":[0.07875,1311,0],"hindRotation2":[6.62346,3574,0],"foreStep0":[0.06672,1597,1],"foreRotation0":[8.08682,141,1],"foreStep1":[0.07472,1598,1],"foreRotation1":[7.61071,1601,1],"foreStep2":[0.10852,1601,1],"foreRotation2":[8.15889,643,1],"stretch99":[1.90707,715,0],"compressed01":[0.45705,740,0],"strainFraction":[0.04326,715,0],"shoulderDepth":[0,629,1]}
+school-compact 0 5768 {"thighStretch":[0,1645,1],"shinStretch":[0,5406,0],"armStretch":[0,1666,1],"sleeveStretch":[0,711,0],"hindSocket":[0.05043,72,0],"hindUpper":[0,3935,2],"hindKnee":[0,1641,2],"hindAnkle":[0,686,2],"sole":[0,652,3],"foreSocket":[0.21382,1262,3],"foreUpper":[0,5105,3],"foreKnee":[0,5429,3],"foreAnkle":[0,3335,3],"hipMotion":[0.03327,3459,-1],"tailTip":[0.0752,1718,-1],"helmet":[0.03036,3459,-1],"headMotion":[0.03195,3555,-1],"gripMotion":[0.0448,3464,-1],"mouthMotion":[0.07601,139,-1],"crestMotion":[0.0811,139,-1],"hindStep0":[0.05558,3555,0],"hindRotation0":[6.86932,77,0],"hindStep1":[0.05585,3555,0],"hindRotation1":[9.63206,3578,0],"hindStep2":[0.07875,1311,0],"hindRotation2":[6.62346,3574,0],"foreStep0":[0.06672,1597,1],"foreRotation0":[8.08682,141,1],"foreStep1":[0.07472,1598,1],"foreRotation1":[7.61071,1601,1],"foreStep2":[0.10852,1601,1],"foreRotation2":[8.15889,643,1],"stretch99":[1.76123,715,0],"compressed01":[0.45718,740,0],"strainFraction":[0.03045,715,0],"shoulderDepth":[0,629,1]}
+contact 0 1800 {"thighStretch":[0,1645,1],"shinStretch":[0,656,0],"armStretch":[0,1666,1],"sleeveStretch":[0,711,0],"hindSocket":[0.05043,72,0],"hindUpper":[0,1069,0],"hindKnee":[0,1641,2],"hindAnkle":[0,1454,2],"sole":[0,652,3],"foreSocket":[0.21382,1262,3],"foreUpper":[0,664,1],"foreKnee":[0,1242,3],"foreAnkle":[0,1538,1],"hipMotion":[0.03471,1279,-1],"tailTip":[0.07821,1718,-1],"helmet":[0.03022,1283,-1],"headMotion":[0.03082,1283,-1],"gripMotion":[0.04345,1199,-1],"mouthMotion":[0.07601,139,-1],"crestMotion":[0.0811,139,-1],"hindStep0":[0.0465,1293,0],"hindRotation0":[6.86932,77,0],"hindStep1":[0.05575,78,0],"hindRotation1":[9.47562,740,0],"hindStep2":[0.07819,1702,0],"hindRotation2":[6.39309,736,0],"foreStep0":[0.06672,1597,1],"foreRotation0":[8.08682,141,1],"foreStep1":[0.07472,1598,1],"foreRotation1":[7.61071,1601,1],"foreStep2":[0.10852,1601,1],"foreRotation2":[8.15889,643,1],"shoulderDepth":[0,629,1]}
+test 0 2400 {"thighStretch":[0,194,0],"shinStretch":[0,2141,0],"armStretch":[0,920,0],"sleeveStretch":[0,141,0],"hindSocket":[0.05043,72,0],"hindUpper":[0,386,2],"hindKnee":[0,1145,2],"hindAnkle":[0,1783,0],"sole":[0,60,3],"foreSocket":[0.18595,96,1],"foreUpper":[0,1580,3],"foreKnee":[0,492,1],"foreAnkle":[0,660,1],"hipMotion":[0.00621,1904,-1],"tailTip":[0.00807,1817,-1],"helmet":[0.00563,851,-1],"headMotion":[0.00712,1199,-1],"gripMotion":[0.00766,1904,-1],"mouthMotion":[0.01304,74,-1],"crestMotion":[0.01115,74,-1],"hindStep0":[0.01194,73,0],"hindRotation0":[6.98389,1786,0],"hindStep1":[0.05755,1786,0],"hindRotation1":[5.00458,74,0],"hindStep2":[0.05626,1788,0],"hindRotation2":[4.38084,82,0],"foreStep0":[0.02714,1803,1],"foreRotation0":[9.15079,1304,3],"foreStep1":[0.05432,1304,3],"foreRotation1":[4.25208,1758,3],"foreStep2":[0.04791,66,3],"foreRotation2":[6.88676,1298,3]}
+xc 20500 22300 {"thighStretch":[0,21382,0],"shinStretch":[0,21373,1],"armStretch":[0,21614,0],"sleeveStretch":[0,22129,0],"hindSocket":[0.03887,22247,0],"hindUpper":[0,21126,0],"hindKnee":[0,22107,2],"hindAnkle":[0,21480,2],"sole":[0,22057,3],"foreSocket":[0.21316,21383,3],"foreUpper":[0,21350,1],"foreKnee":[0,21370,1],"foreAnkle":[0,21344,3],"hipMotion":[0.0359,22127,-1],"tailTip":[0.08634,22172,-1],"helmet":[0.03253,22131,-1],"headMotion":[0.03227,22130,-1],"gripMotion":[0.04277,22050,-1],"mouthMotion":[0.05043,21319,-1],"crestMotion":[0.04889,21320,-1],"hindStep0":[0.04868,22140,0],"hindRotation0":[7.90685,22258,2],"hindStep1":[0.06386,22259,2],"hindRotation1":[7.51831,20560,0],"hindStep2":[0.06831,20560,0],"hindRotation2":[4.76178,22259,2],"foreStep0":[0.05195,22051,3],"foreRotation0":[9.17473,22038,1],"foreStep1":[0.06644,22039,3],"foreRotation1":[9.79326,21325,3],"foreStep2":[0.11405,21326,3],"foreRotation2":[7.23314,22038,1],"shoulderDepth":[0,21313,1]}
+c 2200 4000 {"thighStretch":[0,3658,0],"shinStretch":[0,3648,0],"armStretch":[0,3136,0],"sleeveStretch":[0,3442,1],"hindSocket":[0.03493,2672,0],"hindUpper":[0,2858,0],"hindKnee":[0,3437,0],"hindAnkle":[0,3400,2],"sole":[0,2805,3],"foreSocket":[0.21345,2858,3],"foreUpper":[0,3391,1],"foreKnee":[0,2837,1],"foreAnkle":[0,2813,3],"hipMotion":[0.03416,3574,-1],"tailTip":[0.0782,2923,-1],"helmet":[0.03141,3574,-1],"headMotion":[0.03142,2787,-1],"gripMotion":[0.04578,3579,-1],"mouthMotion":[0.05899,3128,-1],"crestMotion":[0.0574,3128,-1],"hindStep0":[0.0468,3232,0],"hindRotation0":[6.78212,2904,0],"hindStep1":[0.0544,3678,0],"hindRotation1":[9.77645,3696,0],"hindStep2":[0.08074,3696,0],"hindRotation2":[6.77712,2904,0],"foreStep0":[0.06846,3584,1],"foreRotation0":[8.99151,3586,1],"foreStep1":[0.07918,3585,1],"foreRotation1":[8.9595,2800,1],"foreStep2":[0.11954,2801,1],"foreRotation2":[8.70199,2800,3],"shoulderDepth":[0,2786,1]}
+
+flex940/back
+Coat follows chest, pelvis fixed, exact reset and seek. 201000 fractional samples. Largest correction in mm 8.993249999999966
+
+flex940/hips
+Full 1 excursions mm {
+  hip: [ 44, 61.56, 9 ],
+  axis: [ 14.51, 17.91, 0.47 ],
+  shoulder: [ 12, 92.9, 3.72 ],
+  helmet: [ 23.47, 61, 1.42 ]
+}
+399 [ -52.08, 1740.01, 0.56 ] [ 0.9, -0.42, 238 ] [ 40.49, 2136.22, 0.24 ]
+416 [ -23.88, 1766.28, 6.15 ] [ 9.92, -8.78, 237.63 ] [ 34.39, 2102.97, 2.65 ]
+432 [ -12.77, 1741.43, 8.94 ] [ 14.41, 2.23, 237.55 ] [ 28.61, 2146.4, 3.68 ]
+440 [ -21.1, 1721.14, 7.5 ] [ 12.08, 8.58, 237.54 ] [ 28.94, 2175.79, 3.05 ]
+452 [ -42.4, 1704.79, 3.21 ] [ 5.18, 4.72, 237.9 ] [ 32.18, 2195.21, 1.32 ]
+467 [ -55.9, 1724.51, 0 ] [ 0, 0, 238 ] [ 39.12, 2159.97, 0 ]
+Full -1 excursions mm {
+  hip: [ 44, 61.56, 9 ],
+  axis: [ 14.51, 17.91, 0.47 ],
+  shoulder: [ 12, 92.9, 3.72 ],
+  helmet: [ 23.47, 61, 1.42 ]
+}
+Compact 1 excursions mm {
+  hip: [ 44, 61.56, 9 ],
+  axis: [ 14.51, 17.91, 0.47 ],
+  shoulder: [ 12, 92.9, 3.72 ],
+  helmet: [ 23.47, 61, 1.42 ]
+}
+Compact -1 excursions mm {
+  hip: [ 44, 61.56, 9 ],
+  axis: [ 14.51, 17.91, 0.47 ],
+  shoulder: [ 12, 92.9, 3.72 ],
+  helmet: [ 23.47, 61, 1.42 ]
+}
+Stable segment lengths, heels in saddle coordinates, lead symmetry and continuity across tick 320 verified. 1144 poses
+
+live940
+Schooling sheet SCHOOLING ROUND · THALIA
+CLEAR ROUND
+PENALTIES
+0
+TIME
+0:46.10
+AIDS
+Guided + line
+
+8 efforts · 0 obstacle faults · 0 time faults
+
+TIME	DECISION	FAULTS
+0:03.67
+Cleared 1
+	—
+0:08.34
+Cleared 2
+	—
+0:11.67
+Cleared 3
+	—
+0:23.21
+Cleared 4
+	—
+0:27.21
+Cleared 5
+	—
+
+{"browser":"156.0.8078.79","size":{"width":960,"height":540},"canvas":[680,383],"timeToSheet":61040,"samples":400,"intervals":[116.7,216.5,383.3,816.6]}
+Video s 66.2 game audio s 57.78 estimated start offset s 8.420000000000002 mono peak 0.2295 RMS 0.0187
+Wall-clock capture saved. Timing includes capture overhead and startup.
+
+game940
+Offline first vertical passed at 425. Current left hind grounded, earlier both clear. Seek, reverse, play and mobile Footwork passed.
+
+lesson940
+0 Takeoff · 1 Ask at 5.4 m. Takeoff at 2.345 m.
+1 Takeoff · 1 A late aid brings takeoff 15 cm closer.
+2 Refusal · 1 The request follows the refusal. Four faults.
+Comparison preserved tick and restored score. Play, step, resize, clean exit and original demonstration passed.
+
+web-check940
+Firefox 142.0.1
+Renderer llvmpipe, or similar
+Keyboard canter, pause, resume and clear result 0:06.50
+Trackside replay and seek passed
+0 Takeoff · 1 Ask at 5.4 m. Takeoff at 2.345 m.
+1 Takeoff · 1 A late aid brings takeoff 15 cm closer.
+2 Refusal · 1 The request follows the refusal. Four faults.
+Comparison preserved tick and restored score. Play, step, resize, clean exit and original demonstration passed.
+Completed release smoke tests
+
+delivery940
+nested site loaded with no WebGPU, narrow home and briefing fit
+Pack size Game files · 7.69 MB before browser storage overhead.
+Recovered evicted replay module and rechecked the pack
+worker ready [ [ 'stride-%2Fgame%2F-6593f3f4782a64c1' ], 30 ]
+offline reload succeeded
+Legacy v4 replay loaded offline 0:00.08 / 0:08.47
+Legacy v5 eight-effort round loaded, rewound across takeoff and completed offline 0:48.07 / 0:48.07
+Legacy v6 night round played across the previous takeoff offline 0:23.22 / 1:07.19
+Legacy v7 schooling rail contact replayed offline and reversed to first landing 0:10.88 / 0:48.07
+saved demo works offline 0:09.96 / 0:48.07
+adapter failure and storage denied fallback, key conflict resolved
+
+pagecheck940
+Play, reverse, both forefeet, clip wrap, zoom, 375 px comparison passed [ 1360, 384, 5, 960, 540 ]
+
+flex940/short
+21695984 455a31130d7676eefc4ccb74eab3d7fffc4aaa9b7ca0010abbab0381720a6cf6
+Play, reverse, both forefeet, clip wrap, zoom, 375 px comparison passed [ 1360, 384, 5, 960, 540 ]
+
+flex940/update
+Digest mismatch discarded the candidate and kept the original client and cache
+New build installed and waiting. Existing session still receives the earlier playback asset
+Offline restart after closing the previous session served the production asset 6593f3f4782a64c1
+
+flex940/orion
+Footwork opens paused, supports stepping and time jumps, cycles eight replay cameras, fits 375 px and exits to Replays.
+
+flex940/controls
+Grandstand selected with six C presses while riding
+Replayed both fore supports, stepped both ways, resized twice and returned to Follow
+
+flex940/angles
+rear-crest 675 0 0 [ 960, 540 ]
+rear-left 716 2 0 [ 960, 540 ]
+rear-right 723 10 0 [ 960, 540 ]
+rear-recover 736 8 0 [ 960, 540 ]
+full 716 2 0 [ 960, 540 ]
+diagonal 4150 6 0 [ 960, 540 ]
+before 24877 10 20 [ 960, 540 ]
+field 24878 10 20 [ 960, 540 ]
+after 24879 10 20 [ 960, 540 ]
+rein 45810 0 0 [ 960, 540 ]
+back-rail 1270 0 0 [ 960, 540 ]
+four-faults 1306 8 4 [ 960, 540 ]
+
+Build
+Rebuilt WASM modules match the packaged copies
+All four Suno edits reproduced from source
+{ version: '6593f3f4782a64c1', bytes: 7694739, gzip: 5068195 }
+Release matches fresh source build
+Full test suite passed
+
+Release checks
+Native C++ — gates, clock, support patterns, rattles, knockdown, water, combination and elimination passed
+A — dimensions, schooling effort spacing, dressage circle and 3D track passed
+B — straight canter loaded sole p95 0.00000 m from 260 samples
+school • 8 efforts • 46.10 s • 0 penalties
+school back rail • 8 efforts • 46.10 s • 4 penalties
+a • 13 efforts • 64.23 s • 0 penalties
+b • 13 efforts • 67.36 s • 0 penalties
+c • 14 efforts • 65.39 s • 0 penalties
+d • 14 efforts • 68.36 s • 0 penalties
+e • 14 efforts • 67.82 s • 0 penalties
+xc • 35 efforts • 571.08 s • 0 penalties
+Both leads, 100 efforts, 161983 ticks, 2059 with changed airborne hind points. Other state fields identical.
+Club second request, tick and last displayed distance (m) [ 1086, 7.525461196899414 ] [ 1146, 4.525461673736572 ]
+Matched 12 positions with identical clocks and lift. First contact 1271, four faults at 1306.
+Simulation has no host imports and uses 2 MiB
+thalia.glb named skeleton, common parent and identity binds checked
+thalia.glb e16f2e6d3aed6ebc605ef188e0bb90655f9e9e0e0644fe2783d9f9d59fed8a4c 40002 vertices 80000 triangles 1.67928 m at withers, largest weight error 7.078e-8
+thalia-lite.glb named skeleton, common parent and identity binds checked
+thalia-lite.glb 1e96ef2576b18316ad591c451bae3b95c5234c31bb199d3d7a4c1cb0700cdbb9 9002 vertices 18000 triangles 1.67126 m at withers, largest weight error 6.560e-8
+thalia 2.0.0-dev.3.10 { numErrors: 0, numWarnings: 0, numInfos: 1, numHints: 0 } [
+thalia-lite 2.0.0-dev.3.10 { numErrors: 0, numWarnings: 0, numInfos: 1, numHints: 0 } [
+
+Validated 29 payload files for 6593f3f4782a64c1
+needs-work horse — Grandstand improves projected separation of the hind shoes in flight. The white sock is still briefly masked by a standard. The dock leads the curved tips and the hair fans laterally after the first vertical. Fine tips still break into dotted lines against the sky on the software preset. A downhill support now spreads the shoulder yield over several ticks. Some fast landings still show sudden movement. Thalia brings the hind leg under the trunk before launch. Hind legs still overlap in profile. In 0.9.27 the largest loaded foreleg attachment movement fell to 191 mm across the seven field approaches. The 214 mm peak in swing needs further review. Revision 12 has hind contact at all 1,185 standard Expert test takeoffs. Shoulder separation reached 215 mm during the seven recovered approaches. In 0.9.25 peak carpal motion dropped on both sides of all 105 straight field efforts. The shoulder attachment still moves up to 57.2 mm per tick. In the revision 10 Expert tests a hind foot supported 1,178 of 1,185 efforts. Seven still lacked support, including two new misses at fence 33 under a pace change. The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse.
+needs-work feet — Grandstand improves projected separation of the hind shoes in flight. The white sock is still briefly masked by a standard. The new depth filter preserved the shoe shadows and both forefoot contact ticks. The shadow of a stationary fence showed a small increase in pixel variation. The shoe shade fades with local clearance. Thalia’s forefeet receive the landing seven ticks apart and overlap briefly in profile. In revision 15 the lower hind shoe on Orion’s first vertical meets the grass instead of floating 153 mm above it. The final acceleration sweep found no unsupported launch in 11,544 jumps. Review the overlapping hind legs and the fast swing in profile. All 19,000 sampled revision 14 stadium jumps showed hind support at launch. In the first vertical the lower shoe now meets the grass at takeoff. The two hind legs still overlap in profile and the fastest swing is visible. All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles.
+needs-work rider — Two back pivots now separate the collar and shoulders from the seat. The fastest landings are softer but still abrupt. The waist has limited twist. Both elbows now keep a bend on landing. Timing still looks similar across combinations. The rider opens before second support and closes again on the receiving stride. The near elbow can still look straight through first contact. The rider now closes earlier on the first vertical. At tick 796 inclination increased from 39.5° to 51.7°. A late request still changes the torso by up to 3.54° per tick. The first vertical now has left hind support at release. The 0.9.25 rider closes at the hip earlier. Maximum torso movement during the sampled departures rose from 1.56 to 1.99 degrees per tick. The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. On the two field traces the largest hand step through takeoff fell from 58.5 to 49.2 mm. An abrupt first lift remains. The horse’s foreleg attachment moves farther from its bind position at full reach. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. Individual strides repeat.
+needs-work tack — The fastest measured change in visible rein length increased to 13.79 mm in the stadium. Both grips held their endpoints. Jumping reins now vary their sag with available length. Leather can still appear to stretch at full extension. The gathered reins now pass outside the neck at the sampled centres. The forelock can intersect the leather trim. Check the thickness of the straps, padding and saddle contact. The compact reins are clearer from the side. Check shimmer on a narrow oblique line.
+proxy stadium — The new depth filter preserved the shoe shadows and both forefoot contact ticks. The shadow of a stationary fence showed a small increase in pixel variation. The ground visibility change preserved the 40 sampled frames in this setting. The rail shadow holds its phase across the moving light grid. Compact turf edges are crisper but thin poles can still show steps. Performance mode preserves the seat count and rail reaction while simplifying distant rows. In 96 paired draws the median fell 8%, but landing spikes remain. Review spectator silhouettes when zooming and moving through a tier change. The short grass responds to the feet. The blade geometry repeats at close range. The shade band is approximate and the transition to distant grass remains visible from low angles. Eight spectator designs recur and the change of detail is abrupt. Compact rear tiers are simpler and sparser than the moving reference. The new bank and layered boundary read through the turn. Repetition in the upper tiers, contact shadows on the slope and crowd behaviour beyond the front sections need more work. The joined blocks kept all tested rows and seat colours in the turn. The stands still read as repeated groups in profile. Software playback remains uneven. In 0.9.18 groups leave larger areas of blue clear and the occupied blocks have more varied poses and roof shade. The front rows still reuse eight figures. The transition to distant bodies is abrupt and facial movement and interaction are limited.
+needs-work court — The ground visibility change preserved the 40 sampled frames in this setting. Raking and accumulated hollows are visible. Close tread contact can show a gap because the judge retains level support. The distant mark fades to a planar image. The apron and watering pattern need further work.
+needs-work field — The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape.
+Final visual acceptance is open for 7 asset groups. The development build remains playable.

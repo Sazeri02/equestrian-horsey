@@ -1,0 +1,37 @@
+200 windows 35110 samples 800 reverse and random seeks per build
+ring 30 hip median peak, worst peak, worst 3D step 0.687 / 2.250 / 2.390 → 0.687 / 2.250 / 2.321
+ring 30 head median peak, worst peak, worst 3D step 0.675 / 2.104 / 2.390 → 0.438 / 1.124 / 2.027
+ring 30 grip median peak, worst peak, worst 3D step 0.224 / 0.453 / 1.958 → 0.230 / 0.490 / 1.958
+ring 30 elbow median peak, worst peak, worst 3D step 0.379 / 0.906 / 2.303 → 0.311 / 0.777 / 1.705
+XC 70 hip median peak, worst peak, worst 3D step 0.955 / 1.701 / 3.166 → 0.955 / 1.701 / 2.108
+XC 70 head median peak, worst peak, worst 3D step 0.955 / 1.701 / 3.166 → 0.667 / 1.110 / 2.063
+XC 70 grip median peak, worst peak, worst 3D step 0.477 / 0.938 / 2.318 → 0.395 / 0.687 / 1.415
+XC 70 elbow median peak, worst peak, worst 3D step 0.685 / 1.302 / 2.975 → 0.576 / 1.022 / 1.902
+Downhill { peak: 1.0021314460593633, atTick: 45794, step: 1.6515058642185412 } { peak: 0.7551113528048736, atTick: 45794, step: 1.0203160083129788 }
+First landing peak longitudinal head travel per tick (mm) 22.01986042992088
+First landing peak longitudinal head travel per tick (mm) 17.460814314465225
+Windows 200 pose samples 22600 arms 45200 seeks per build 800
+Maximum arm segment length error, leather endpoint error, total shoulder offset from rigid torso (m) 6.106226635438361e-16 1.2304891716980186e-7 0.04576448847914497
+Ring 30 windows per detail level
+angle 146.34457 / 146.42435 → 146.57524 / 146.63792
+extended 0 → 0
+gripStep 0.03371 / 0.03517 → 0.03211 / 0.03419
+armStep 0.02794 / 0.02994 → 0.02789 / 0.02995
+leatherStep 0.01155 / 0.0118 → 0.01304 / 0.01379
+angleStep 3.97212 / 4.04594 → 3.95463 / 4.01124
+Field 70 windows per detail level
+angle 146.8856 / 147.28989 → 146.96431 / 147.34665
+extended 0 → 0
+gripStep 0.03394 / 0.04506 → 0.0333 / 0.04335
+armStep 0.032 / 0.04118 → 0.03113 / 0.04014
+leatherStep 0.01209 / 0.01282 → 0.01205 / 0.01278
+angleStep 4.92149 / 5.04955 → 4.97136 / 5.05418
+626 shoulder inclination 18.1 to 18.2 lumbar and chest relative to hip -0.3 0.1
+650 shoulder inclination 59.8 to 58.7 lumbar and chest relative to hip 3.7 -1.4
+675 shoulder inclination 67.2 to 65.6 lumbar and chest relative to hip 6.4 -2.4
+701 shoulder inclination 41.8 to 41.3 lumbar and chest relative to hip 3.0 -2.5
+716 shoulder inclination 20.4 to 17.8 lumbar and chest relative to hip 4.3 3.2
+723 shoulder inclination 18.8 to 17.9 lumbar and chest relative to hip 1.9 0.6
+736 shoulder inclination 26.3 to 26.0 lumbar and chest relative to hip 1.5 -0.8
+120 paired horse, boot, bit and simulation hashes matched. Fore contacts at ticks 716 and 723. Same draw counts and rein endpoints on the gloves.
+Coat follows chest, pelvis fixed, exact reset and seek. 201000 fractional samples. Largest correction in mm 8.993249999999966

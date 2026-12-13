@@ -1,5 +1,11 @@
 # Game evidence
 
+## Through the rider’s back
+
+[The rider study](../docs/flex.md) gives the commands and definitions. [0.9.39](checks/flex-prior.json) and [0.9.40](checks/flex-now.json) use the same Grandstand camera. The [motion report](checks/flex940.txt) covers 100 landings, 45,200 arms per build and 120 matched frames. The [release report](checks/release940.txt) includes browser, offline, native and build checks.
+
+The [twelve views](checks/back940.json) include four frames from behind at the first vertical and three consecutive frames around the landing in water at tick 24878. At the downhill fence the visible right rein had changed by just over 14 mm between consecutive ticks in an earlier trial. The quicker recovery brought the largest field step to 12.78 mm. With Vite on port 5330, run `node evidence/checks/back.mjs` to capture the images. In the workspace review look in `screens/back940`. The small rider-study-940.zip contains the comparison and live ride with sound.
+
 ## From the grandstand
 
 [The camera study](../docs/sight.md) explains the raised lens. Compare [Trackside](checks/sight-prior.json) with [Grandstand](checks/sight-now.json) frame by frame, see [the four runs](checks/trackside939.txt) and [the release checks](checks/release939.txt). The workspace review contains the paired camera film and the live recording with sound. The playable build is in [dist](../dist).
