@@ -227,7 +227,20 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const seek=air?ease(clip((arc-.54)/.46)):0
   const sway=sin(phase)*(1-seek)+sin((g===4?.575:.48)*2*pi)*seek
   const walk=1-ease(clip((speed-1.55)/1.29))
-  const nod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
+  // The hind beat is phase zero. Lift the poll as the pelvis comes
+  // under, then let the crest reach down through leading fore support.
+  // Offset the trunk's rocking here so it does not invert this motion.
+  const cantering=clip((speed-3.7)/1.45)
+  const cycle=ease(cantering)*(1-ease(clip((speed-6.55)/1.35)))*(dress?0:1)
+  const carriage=cycle*(air?ease(clip(1-arc/.232)):ease(clip(landing/.42)))
+  const beat=cos(phase-1.15)
+  const rocking=.044*sin(phase-1.2)
+  const lift=.19*beat-.016-.72*rocking
+  const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
+  const nod=mix(baseNod,lift,carriage)
+  // Keep a soft jaw as the base of the neck pivots. Let the bit
+  // travel with the crest instead of swinging out on the up beat.
+  const jaw=mix(nod*.31,-.276-.79*(lift+rocking),carriage)
   const turnNeck=new T.Matrix4().makeRotationY(neckYaw)
   turnNeck.setPosition(.51*(1-cos(neckYaw)),0,.51*sin(neckYaw))
   const impact=air?ease(clip((arc-.72)/.28)):ease(clip(1-landing/.39))
@@ -245,7 +258,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const extend=strength*(.338*shoulderSweep+.102*rounding)
   const flexion=strength*(.346*follow+.052*rounding)
   const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
-  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+nod*.31-flexion))
+  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw-flexion))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
   move(body,spine);move(neck,neckM);move(head,headM)
@@ -306,11 +319,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // so a reverse seek needs no previously simulated rider velocities.
   const clearance=.024*clip(1-Math.abs(incoming)/.042)**2
   seat.y+=clearance
-  const cantering=clip((speed-3.7)/1.45)
   // Keep a quiet upper body relative to the horizon as the saddle pitches
   // down through the hands. Interpolate toward the receiving angle before
   // first support and come back over the foot on the following canter beat.
-  const riding=-.089-.133*cantering*(dress?0:1)+.06*sway*active-.19*salute+.24*pitch
+  const riding=mix(-.089-.133*cantering*(dress?0:1)+.06*sway*active+.24*pitch,
+   -.164-.026*cos(phase-.99)+.24*(pitch-rocking),carriage)-.19*salute
   let fold=riding-.134*ready
   if(air||landing<.48){
    const effort=clip((s[43]-.79)/.206)
