@@ -1,5 +1,11 @@
 # Game evidence
 
+## From the grandstand
+
+[The camera study](../docs/sight.md) explains the raised lens. Compare [Trackside](checks/sight-prior.json) with [Grandstand](checks/sight-now.json) frame by frame, see [the four runs](checks/trackside939.txt) and [the release checks](checks/release939.txt). The workspace review contains the paired camera film and the live recording with sound. The playable build is in [dist](../dist).
+
+The [nine additional views](checks/grandstand939.json) cover dressage, cross-country water, a floodlit jump and two levels of detail. The back-rail replay shows zero faults at tick 1270 and four at tick 1306. Run `node evidence/checks/grandstand.mjs` with Vite on port 5330 to recreate the views. In the full review, look in `screens/grandstand939` for these images and in `screens` for the mobile controls.
+
 ## The tail in flight
 
 [The motion study](../docs/wake.md) includes the commands for the paired browser capture and the independent landing checks. Compare [0.9.37](checks/wake-prior.json) and [0.9.38](checks/wake-now.json) by simulation tick. See [the landings](checks/landings-938.json), [replay and volume checks](checks/hair938.txt) and [browser results](checks/release938.txt). The workspace review holds the recordings and the new ZIPs. The historical restore command below remains at 0.9.36.

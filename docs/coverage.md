@@ -1,4 +1,8 @@
-# Development review · 0.9.38
+# Development review · 0.9.39
+
+[From the grandstand](sight.md) checks both leads and compares 120 frames at the first vertical. A higher side view makes the hind feet easier to distinguish. The standard and rail can still interrupt the line of sight. The [release record](release.md) reports current performance. All seven visual groups remain open.
+
+### 0.9.38
 
 [The tail in flight](wake.md) checks the new motion at 100 landings and compares the side and rear views of the first vertical. Backward replay restored the tail vertices exactly in five windows at both detail levels. Fine strands still flicker against bright sky on software WebGL. The [release record](release.md) reports current performance. All seven visual groups remain open.
 
@@ -73,7 +77,7 @@ For the Expert field approach see [the paired ride study](expert.md), **review/c
 | 17 · Renderer | WebGL 2 tested. Adapter and first-presentation recovery exercised. | Working hardware WebGPU and parity with WebGL shaders remain unverified. |
 | 18 · Lighting | Sunny arena and floodlit stadium with directional shadows. | More convincing night spill, indirect light and grounding. |
 | 19 · Materials | Physical materials, procedural textures and detail presets. | Broader surface variation, atmospheric depth, compression and temporal stability. |
-| 20 · Replay | Six riding cameras, a seventh Footwork view in replays, a filtered Follow view, movement and decision bookmarks, tick stepping and synchronized comparison. | Check occlusions and abrupt reframing across all tracks. |
+| 20 · Replay | Seven riding cameras, an additional Footwork view in replays, a filtered Follow view, movement and decision bookmarks, tick stepping and synchronized comparison. | Check occlusions and abrupt reframing across all tracks. |
 | 21 · Sound | [Timed footfalls, pole rebound, surface layers](acoustics.md), [Suno music, crowd, finish and countryside edits](sound.md), audio buses, four-beat calibration and optional vibration. | Field recordings, richer acoustics, controller feedback and timing on real devices. |
 | 22 · Product | Ride, Competition, Training, Replays, options, local archive and progress recovery. | Test assistive devices and all small-screen paths. |
 | 23 · Core | C++17 at 120 Hz, Emscripten module, versioned inputs, snapshots and old replay support. | Cross-device deterministic portability remains unverified. |

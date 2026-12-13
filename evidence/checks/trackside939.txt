@@ -1,0 +1,9 @@
+Left {
+  trackside: { samples: 418, hind: 0, fore: 110 },
+  grandstand: { samples: 418, hind: 0, fore: 0 }
+}
+Right {
+  trackside: { samples: 1624, hind: 637, fore: 537 },
+  grandstand: { samples: 1624, hind: 6, fore: 17 }
+}
+All four hoof centres in frame for 12 aspect and transport combinations. Both camera cycles passed.

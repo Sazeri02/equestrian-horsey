@@ -1,4 +1,8 @@
-# Acceptance review · 0.9.38
+# Acceptance review · 0.9.39
+
+[From the grandstand](sight.md) checks both leads and compares 120 frames at the first vertical. A higher side view makes the hind feet easier to distinguish. The standard and rail can still interrupt the line of sight. The [release record](release.md) reports current performance. All seven visual groups remain open.
+
+### 0.9.38
 
 [The tail in flight](wake.md) checks the new motion at 100 landings and compares the side and rear views of the first vertical. Backward replay restored the tail vertices exactly in five windows at both detail levels. Fine strands still flicker against bright sky on software WebGL. The [release record](release.md) reports current performance. All seven visual groups remain open.
 

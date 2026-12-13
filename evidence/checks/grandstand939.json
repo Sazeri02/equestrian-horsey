@@ -1,0 +1,137 @@
+{
+  "landing": {
+    "id": "school",
+    "compact": true,
+    "tick": 716,
+    "mask": 2,
+    "air": 0.9282705187797546,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 118,
+    "triangles": 123158
+  },
+  "back-rail": {
+    "id": "contact",
+    "compact": true,
+    "tick": 1270,
+    "mask": 0,
+    "air": 0.7723840475082397,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 120,
+    "triangles": 131660
+  },
+  "four-faults": {
+    "id": "contact",
+    "compact": true,
+    "tick": 1306,
+    "mask": 8,
+    "air": -1,
+    "faults": 4,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 121,
+    "triangles": 133518
+  },
+  "halt": {
+    "id": "test",
+    "compact": true,
+    "tick": 1630,
+    "mask": 15,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 124,
+    "triangles": 107767
+  },
+  "diagonal": {
+    "id": "test",
+    "compact": true,
+    "tick": 4150,
+    "mask": 6,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 117,
+    "triangles": 113847
+  },
+  "floodlights": {
+    "id": "c",
+    "compact": true,
+    "tick": 2834,
+    "mask": 0,
+    "air": 0.4659639298915863,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 153,
+    "triangles": 151999
+  },
+  "water": {
+    "id": "xc",
+    "compact": true,
+    "tick": 21355,
+    "mask": 0,
+    "air": 0.4215138554573059,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 120,
+    "triangles": 121531
+  },
+  "exit": {
+    "id": "xc",
+    "compact": true,
+    "tick": 21488,
+    "mask": 8,
+    "air": -1,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 121,
+    "triangles": 119729
+  },
+  "full": {
+    "id": "school",
+    "compact": false,
+    "tick": 716,
+    "mask": 2,
+    "air": 0.9282705187797546,
+    "faults": 0,
+    "canvas": [
+      960,
+      540
+    ],
+    "backend": "WebGL 2",
+    "draws": 156,
+    "triangles": 581471
+  }
+}
