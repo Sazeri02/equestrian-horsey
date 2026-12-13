@@ -1,5 +1,5 @@
 {
-  "version": "ddafde7aa4e4697c",
+  "version": "f213b0e7b7f86a0c",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -176,9 +176,14 @@
         "review/canter-920.json",
         "motion/poll919.mp4",
         "motion/live-trackside919.mp4",
-        "review/takeoff-919.json"
+        "review/takeoff-919.json",
+        "motion/hips921.mp4",
+        "motion/live-trackside921.mp4",
+        "reports/path921.log",
+        "review/hips-921.json",
+        "reports/balance921.log"
       ],
-      "finding": "The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with limited independent motion of the pelvis. The field hand can travel 58 mm in one tick. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
+      "finding": "The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. The field hand can travel 58 mm in one tick. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. The waist is still rigid and individual strides repeat."
     },
     {
       "id": "tack",

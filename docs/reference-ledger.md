@@ -50,6 +50,16 @@ The adult faces, competition apparel, helmet covers and boots are original. The 
 
 R01, R02, R06, R07, R08, R09, P05, P06, M02 and M03 were used as described above. A separate copy of the results via R05 was unnecessary after R06 could be examined by page. P02 and the P04 pages loaded but were not used as calibrated photographic sources. R03, R04, P01, P03, M01 and M04 were inaccessible in this session. V01–V07 could not be played. Frame rates, edits, field order, camera pans, exact support durations and slow-motion intervals remain unverified for all of those recordings. No broadcast footage was copied. The repeated-start regression is based on the written scenario.
 
+## Direct MP4 comparison in 0.9.21
+
+I reviewed moving windows of both supplied files with the video tool. These are selected passages, not a continuous viewing of either full programme. The filenames identify the uploads. I did not independently establish which link corresponds to which file.
+
+- **horse1.mp4, 600.033–601.120 s**, sampled at 10 fps. On the first side pass the red jacket comes back over the saddle as the bay’s foreleg comes under the chest. The rider’s breeches and coat hem travel with the back. The head and shoulders stay relatively quiet fore and aft. This repeats as the pair pass the blue wing. I used that separation to revise the saddle motion.
+- **horse2.mp4, 11.645–13.005 s**, sampled at 8 fps. The grey bends to the right. The rider’s back stays nearly upright as the quarter swings across the view. By the white wings the rider again sits between the rails in the camera view. This guided the small lateral movement and the counter-rotation of the upper body. These images do not provide a measured pelvic angle or an isolated view of the hip joints.
+- **motion/hips921.mp4, 0.467–0.940 s**, moving comparison sampled at 12 fps. The newer rider on the right stays more nearly above one point as the horse rolls through diagonal support. From behind the change is slight at this scale. The aligned game views are straight and show a regular canter. They do not capture the grey’s bend or the varied movement of the live rider. The closer study enlarges the existing Trackside replay. It adds no interpolated motion.
+
+The [measurements](hips.md) refer to game landmarks. The jaw, hands and horse still move with a regularity that is conspicuous beside the footage. The rider needs more independent movement through the waist, shoulder blades and upper spine.
+
 ## Direct MP4 comparison in 0.9.20
 
 I watched these moving passages from the two uploaded files at the sample rates below. They cover a few strides. The player time is relative to each local file. The pairing of files and external links remains unconfirmed.

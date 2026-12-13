@@ -1,6 +1,72 @@
-# Development release · 0.9.20
+# Development release · 0.9.21
 
 ## Current build
+
+Open [Riding the canter](hips.md) for the rolling seat, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
+
+Manifest f213b0e7b7f86a0c lists 26 payloads totalling 7,469,247 bytes. The per-file gzip estimate is 5,037,633 bytes. The service worker and manifest are extra. The current WebAssembly simulation still uses revision 8. The [four audio assets](sound.md) play locally. The decoded stereo data occupy about 20.36 MB together. Mechanical inputs and the underlying simulation are unchanged. The offline tests include recordings from revisions 4, 5, 6 and 7.
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2 on ANGLE Vulkan SwiftShader with a 680 × 383 drawing buffer under a 960 × 540 HUD. These are actual requestAnimationFrame intervals from the first displayed HUD to the sheet, including recording overhead. The game clock starts at the line. Wall time from the start command includes loading. The file also includes menu time. The 25 fps video container repeats frames. Audio comes from the mix bus aligned approximately by duration.
+
+| Live recording in motion/ | Intervals | Median, ms | p95 | p99 | Worst | Command to sheet, s | Game clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| live921.mp4 · First fence | 57 | 133.3 | 316.6 | 616.6 | 616.6 | 16.905 | 0:06.50 | 20.88 |
+| live-trackside921.mp4 · First fence from the side | 61 | 116.7 | 316.7 | 433.2 | 433.2 | 16.382 | 0:06.50 | 20.00 |
+| live-stadium921.mp4 · Left lead from a walk | 372 | 133.3 | 216.6 | 333.3 | 449.9 | 59.492 | 0:46.10 | 62.64 |
+
+The median interval during the full ride corresponds to about 7.5 frames per second. Movement on this software renderer is uneven. The two sides of motion/hips921.mp4 sample the same replay at 30 fps. It cannot establish live performance. Firefox 142.0.1 under Xvfb reported llvmpipe or similar and passed the first line, pause, resume, the result, Trackside replay and seeking. The physical scoreboard matched the HUD at all 49 sampled Chromium updates. A tab switch held the clock at 0:03.43. Stepping between ticks 1305 and 1306 changed the faults from zero to four and back. No real controller, Safari, hardware WebGPU or integrated or discrete GPU performance was verified.
+
+### Rendering probe
+
+The Chromium performance probe used WebGL 2, 680 × 384, scale 1 and Performance meshes. All 39 intervals total 17.965 s with seeks and readback. First intervals after scene changes were 5,563.4, 2,423.4, 3,607.4 ms respectively. The 36 warm intervals have a median of 117.5 ms, p95 of 538.1 ms and p99 and worst of 767.1 ms. These are wall times. The separate batch medians in reports/cost921.log were 1.9187 ms per full pose, 0.8125 ms per compact pose and 0.0006 ms per simulation operation. GPU timestamps were unavailable.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 220,625 | 27 | 20,360,912 | 23,822,940 |
+| Night | 204 | 181,882 | 27 | 23,996,468 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The dressage court uses 9,849,056 compact geometry bytes and an estimated 11,081,652 mapped bytes. The shadow estimate adds 2,097,152 bytes per compact scene. Counts of geometries, textures and programs were steady over four cycles. These figures count the scene buffers and estimates for textures. Driver memory, source matrices retained by the dynamic turf and temporary allocations are excluded. See reports/resources921.log for full meshes.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4211 address is the local staging server. Use a separate shell for each server.
+
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    bash tools/stage.sh ../staged921
+    python -m http.server 4211 --bind 127.0.0.1 --directory ../staged921
+    export BASE=http://localhost:4211/game/
+    node tests/mix-live.mjs
+    node tests/update.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --trackside
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The local browser and SDK paths describe this test machine. The [seat study](hips.md) contains the measurement and capture commands. For the archive run PAGE=http://127.0.0.1:4283/review/compare.html#hips node tests/hips-page.mjs. For the three rides at the rounding boundaries use BASE=http://localhost:4211/game/ node tests/arena-clock.mjs.
+
+See reports/run921.log and reports/phase921.log for the test order. The live recordings ran after the comparison capture. See reports/path921.log for the saddle coordinates, reports/minute921.log for the 10-second and minute boundaries and reports/mix-live921.log for audio, pause and seek tests. Media recording adds overhead to measured playback.
+
+To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm921.log, reports/clean921.log and reports/retest921.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
+
+## Earlier release record
+
+### 0.9.20
+
+
 
 Open [The canter approach](canter.md) for the approach change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
 
@@ -61,8 +127,6 @@ The local browser and SDK paths describe this test machine. The [canter study](c
 The additional tests include the studio views in both browsers, 100 jumping efforts on each mesh, sleeve and tack clearance, attendance while changing detail and reverse seeks. See reports/phase920.log for the test order. The render stress test overlapped the end of the 30 fps comparison capture. The live recordings ran later. The input replay and live rides exercise different cameras. See reports/canter-compare920.log for the stationary coordinate measurements and reports/mix-live920.log for the game mix, pause and seek tests. Media recording adds overhead to measured playback.
 
 To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm920.log, reports/clean920.log and reports/retest920.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
-
-## Earlier release record
 
 ### 0.9.19
 

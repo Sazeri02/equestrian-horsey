@@ -1,6 +1,6 @@
-# Development review · 0.9.20
+# Development review · 0.9.21
 
-The game is playable. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [canter study](canter.md) compares the first three strides in the film, inspects the transition into takeoff and records the limits of the measurements.
+The game is playable. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
 
 | Brief | What to inspect | Remaining work |
 | --- | --- | --- |
@@ -28,6 +28,6 @@ The game is playable. Final art and performance acceptance remain open. This ind
 | 22 · Product | Ride, Competition, Training, Replays, options, local archive and progress recovery. | Test assistive devices and all small-screen paths. |
 | 23 · Core | C++17 at 120 Hz, Emscripten module, versioned inputs, snapshots and old replay support. | Cross-device deterministic portability remains unverified. |
 | 24 · Delivery | [Adaptive detail and compact rendering](pace.md), [software WebGL comparison](flow.md), nested static URLs, optional integrity-checked offline install, manifests and reproducible archives. | Hardware profiles, total residency, sustained memory and frame budgets. |
-| 25 · Process | The [turn and jump](pace.md) compares 120 matching samples, plus two sets of nine camera views and three live rides. | The shoulder and leg comparison is in the motion review. The night takeoff is now matched across builds. The [turning study](balance.md) checks body roll in both directions. The water study checks spectators. The rider study compares twelve poses. The rider study checks weight transfer through the landing. The [software test](flow.md) matches the pose through 120 frames. Review sleeve compression, saddle fit and horse shoulder motion next. |
+| 25 · Process | The [turn and jump](pace.md) compares 120 matching samples, plus two sets of nine camera views and three live rides. | The shoulder and leg comparison is in the motion review. The night takeoff is now matched across builds. The [turning study](balance.md) checks body roll in both directions. The water study checks spectators. The [seat study](hips.md) adds both leads and the change at tick 320. The rider study checks weight transfer through the landing. The [software test](flow.md) matches the pose through 120 frames. Review sleeve compression, saddle fit and horse shoulder motion next. |
 | 26 · Tests | See the A–H table and individual browser and native logs. | Remaining checks appear beside each fixture group. |
 | 27 · Handoff | Web, source and review archives with README and licensing. | Private preview is temporary. Retain the web archive for local play. |
