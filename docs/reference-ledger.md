@@ -474,3 +474,12 @@ I viewed two short moving passages directly from the uploads with their sound. T
 * **horse2.mp4, 00:15.55–00:16.84**. Eight frames at 6 fps. Following the grey from behind, the rider stays upright and the pair travels out of the strip of sunlight. The tail falls close to the line of the hind legs, swings right, lifts and starts to fall again. The root moves less than the ends.
 
 The game comparison follows Thalia from the stands, replays the landing from behind and then switches to fence 10 in a night round. The uploaded passages show canter. The landing is a stronger stress test. The curve through the lower hair stays together longer in this version. Fine tips can still break into dots on grass, particularly from behind. Camera distance, gait phase, lighting and coat differ. No dimensions or exact timing were inferred from the clips. The new chestnut colour is an art decision for Sienna. No reference footage or sound was copied into the game.
+
+## Following the withers · 0.9.50
+
+I viewed two short moving passages from the uploaded MP4s with their audio. These are sampled sequences, not a claim to have watched either recording from end to end.
+
+* horse1.mp4, 1:19:58.12–1:19:59.35, 8 frames per second. The bay carries its nose high on approach. As the forehand rises, the rider folds close to the mane. On the far side of the upright, the near arm extends as the neck reaches down and the folded forelegs begin to open. The red wing and blue upright interrupt the sightline to the hands.
+* horse2.mp4, 0:12.97–0:14.23, 6 frames per second. From behind the grey, the blue jacket rises between striped wings. The elbows move out as the rider comes forward. The hind feet come up after the shoulders. This view is useful for the order of movement. The hands are hidden for much of it.
+
+I compared the schooling vertical from the side, especially ticks 628–645. The glove begins to rise on the last grounded stride, then follows the crest as the rider folds. The white wing hides part of the far arm. The near glove is visible, though the difference is small even step by step. The comparison measures the game in its own coordinates. Neither reference resolves a 120 Hz displacement or tells us the tension in a rein. Private footage stays out of the game and review downloads.

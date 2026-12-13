@@ -1,5 +1,5 @@
 {
-  "version": "47123235c4ac64c5",
+  "version": "2908e5f7785592a3",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -248,7 +248,9 @@
         "tests/contact-check.py",
         "tests/contact-film.mjs",
         "tests/give-check.py",
-        "tests/give-film.mjs"
+        "tests/give-film.mjs",
+        "tests/wrist-film.mjs",
+        "tests/wrist-check.py"
       ],
       "delivery": [
         "application"
@@ -370,9 +372,13 @@
         "screens/curve946/contact.jpg",
         "screens/curve946/field.jpg",
         "motion/give946.mp4",
-        "reports/give946.json"
+        "reports/give946.json",
+        "motion/wrist950.mp4",
+        "reports/check950.log",
+        "reports/dense950.log",
+        "screens/release950/rising.jpg"
       ],
-      "finding": "0.9.46 reduces vertical wrist speed changes during lift. The hand still rises abruptly. Review both leads and the return to canter against the side footage."
+      "finding": "0.9.50 reduces the vertical speed change at the glove and elbow. Check the remaining lateral shoulder movement in the field and the release from behind."
     },
     {
       "id": "tack",
@@ -383,7 +389,10 @@
         "web/grip.ts",
         "web/rein.ts",
         "tests/contact-fit.mjs",
-        "tests/give-fit.mjs"
+        "tests/give-fit.mjs",
+        "web/clavicle.ts",
+        "tests/wrist-film.mjs",
+        "tests/wrist-check.py"
       ],
       "delivery": [
         "application"
@@ -435,9 +444,13 @@
         "reports/check945.log",
         "reports/clearance946.json",
         "reports/dense946.log",
-        "reports/check946.log"
+        "reports/check946.log",
+        "motion/wrist950.mp4",
+        "reports/check950.log",
+        "reports/dense950.log",
+        "screens/release950/rising.jpg"
       ],
-      "finding": "0.9.46 limits the early loop and restores the full range before landing. Check the edges and the wrist on other horses. Visible length still changes."
+      "finding": "0.9.50 keeps both reins attached on sampled jumps. Check lateral clearance along the entire leather and the larger change in visible length at lift."
     },
     {
       "id": "stadium",

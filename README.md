@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.49
+## New in 0.9.50
+
+[Following the withers](docs/wrist.md) compares both hands and shoulders through takeoff. The peak change in vertical wrist speed fell by 39% in the stadium and 44% in the field. The visible rein length changes faster for one tick. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+
+## 0.9.49
 
 [From briefing to saddle](docs/entry.md) measures entering the schooling ring on the software renderer. After seven seconds on the briefing, the wait after Walk in fell from 3.832 to 0.564 seconds. Immediate entry rose from 6.272 to 6.617 seconds. Each case ran once. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 

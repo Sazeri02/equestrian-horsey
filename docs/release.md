@@ -1,6 +1,38 @@
-# Development release · 0.9.49
+# Development release · 0.9.50
 
 ## Current build
+
+[Following the withers](wrist.md) compares both hands and shoulders through takeoff. The peak change in vertical wrist speed fell by 39% in the stadium and 44% in the field. The visible rein length changes faster for one tick. Simulation revision 15 and the four Suno edits remain unchanged. Manifest 2908e5f7785592a3 lists 29 payloads totalling 7,700,619 bytes. The gzip estimates sum to 5,100,958 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared all eight schooling efforts with zero penalties in 46.10 seconds on Guided with line assistance. The 960 × 540 recording used a 680 × 383 canvas on Linux x86-64 with Chromium 156.0.8078.79 and SwiftShader WebGL 2. Across 397 browser intervals the median was 116.7 ms, p95 216.7 ms, p99 349.9 ms and the maximum 516.7 ms. That corresponds to 8.6 fps at the median, well below the target for play. Recording adds overhead. The results appeared after 58.56 seconds including startup. Hardware GPU speed, physical controllers and Safari remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged950
+    python3 -m http.server 4373 --bind 127.0.0.1 -d ../staged950
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its the-last-stride-review folder on port 8008. Git includes the game, tests and readable reports for 0.9.50. The historical archive restoration tool covers 0.9.36. See [the study](wrist.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4373/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4373/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4373/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4373/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/review/compare.html#wristRide node tests/wrist-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.49
 
 [From briefing to saddle](entry.md) measures entering the schooling ring on the software renderer. After seven seconds on the briefing, the wait after Walk in fell from 3.832 to 0.564 seconds. Immediate entry rose from 6.272 to 6.617 seconds. Each case ran once. Simulation revision 15 and the four Suno edits are unchanged. Manifest 47123235c4ac64c5 lists 29 payloads totalling 7,700,343 bytes. The gzip estimates sum to 5,100,823 bytes before the manifest and service worker.
 

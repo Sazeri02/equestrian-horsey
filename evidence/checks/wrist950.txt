@@ -1,0 +1,248 @@
+wrist950/film
+622 wrist height (mm) 1741.57 to 1741.57 leather (mm) 900.7 to 900.7 mask 1
+626 wrist height (mm) 1719.24 to 1722.96 leather (mm) 891.9 to 892.3 mask 1
+627 wrist height (mm) 1715.27 to 1728.96 leather (mm) 890.6 to 892.3 mask 1
+628 wrist height (mm) 1712.04 to 1734.60 leather (mm) 889.8 to 892.5 mask 1
+629 wrist height (mm) 1728.10 to 1748.10 leather (mm) 896.6 to 905.8 mask 1
+630 wrist height (mm) 1761.45 to 1768.97 leather (mm) 896.8 to 901.0 mask 1
+631 wrist height (mm) 1794.30 to 1797.95 leather (mm) 896.4 to 898.6 mask 0
+632 wrist height (mm) 1834.84 to 1834.84 leather (mm) 897.6 to 898.1 mask 0
+634 wrist height (mm) 1916.47 to 1916.47 leather (mm) 898.5 to 898.5 mask 0
+650 wrist height (mm) 2410.81 to 2410.81 leather (mm) 865.3 to 865.3 mask 0
+678 wrist height (mm) 2450.26 to 2450.26 leather (mm) 1014.4 to 1014.4 mask 0
+699 wrist height (mm) 2301.90 to 2301.90 leather (mm) 1067.8 to 1067.8 mask 0
+716 wrist height (mm) 1880.97 to 1880.97 leather (mm) 1134.3 to 1134.3 mask 2
+717 wrist height (mm) 1879.78 to 1879.78 leather (mm) 1135.9 to 1135.9 mask 2
+718 wrist height (mm) 1881.83 to 1881.83 leather (mm) 1135.9 to 1135.9 mask 2
+741 wrist height (mm) 1830.21 to 1830.21 leather (mm) 1007.9 to 1007.9 mask 8
+120 paired shoe and simulation hashes matched. Same draw counts, gloves at rein endpoints.
+
+wrist950/check
+33310 paired poses, matched simulation and hoof hashes, hip, head, mask and both bit anchors
+full_stadium
+error 1.29e-07 -> 1.29e-07
+length 0.0 -> 0.0
+angle 146.5507 -> 146.5507
+max_drop_mm 174.8542 -> 174.8542
+takeoff_sag 7.0506 -> 7.0506
+window_sag 7.0506 -> 7.0506
+landing_sag 6.5061 -> 6.5061
+takeoff_leather 10.7249 -> 16.9425
+window_leather 10.9147 -> 16.9425
+landing_leather 10.9147 -> 10.9147
+takeoff_socket [1.305 2.33  0.318] -> [1.226  1.5677 0.318 ]
+window_socket [1.305 2.33  0.318] -> [1.226  1.5677 0.318 ]
+landing_socket [0.5258 0.6682 0.2706] -> [0.5258 0.6682 0.2706]
+takeoff_grip [1.255  2.7159 0.2479] -> [0.3389 1.647  0.2479]
+window_grip [1.255  2.7159 0.2479] -> [0.4701 1.647  0.2479]
+landing_grip [0.4701 1.0827 0.2281] -> [0.4701 1.0827 0.2281]
+takeoff_elbow [1.2314 2.356  0.2874] -> [0.5343 1.5565 0.2874]
+window_elbow [1.2314 2.356  0.2874] -> [0.5966 1.5565 0.2874]
+landing_elbow [0.5966 0.7422 0.2259] -> [0.5966 0.7422 0.2259]
+full_field
+error 1.25e-07 -> 1.25e-07
+length 0.0 -> 0.0
+angle 147.383 -> 147.383
+max_drop_mm 171.5954 -> 171.5954
+takeoff_sag 7.607 -> 7.607
+window_sag 7.607 -> 7.607
+landing_sag 5.9678 -> 5.9678
+takeoff_leather 10.8268 -> 12.7756
+window_leather 10.8268 -> 12.7756
+landing_leather 10.6432 -> 10.6432
+takeoff_socket [1.2641 1.9847 0.2084] -> [1.1722 1.2332 0.4185]
+window_socket [1.2641 1.9847 0.2948] -> [1.1722 1.2332 0.4185]
+landing_socket [0.7567 0.9791 0.2948] -> [0.7567 0.9791 0.2948]
+takeoff_grip [1.458  2.3322 0.3081] -> [0.4179 1.313  0.3081]
+window_grip [1.458  2.3322 0.3371] -> [0.5067 1.392  0.3371]
+landing_grip [0.5067 1.392  0.3371] -> [0.5067 1.392  0.3371]
+takeoff_elbow [1.5237 2.1161 0.2406] -> [0.7165 1.587  0.3053]
+window_elbow [1.5237 2.1161 0.2473] -> [0.7165 1.587  0.3053]
+landing_elbow [0.5578 1.1079 0.2473] -> [0.5578 1.1079 0.2473]
+compact_stadium
+error 1.29e-07 -> 1.29e-07
+length 0.0 -> 0.0
+angle 146.5507 -> 146.5507
+max_drop_mm 174.8542 -> 174.8542
+takeoff_sag 7.0506 -> 7.0506
+window_sag 7.0506 -> 7.0506
+landing_sag 6.5061 -> 6.5061
+takeoff_leather 10.7249 -> 16.9425
+window_leather 10.9147 -> 16.9425
+landing_leather 10.9147 -> 10.9147
+takeoff_socket [1.305 2.33  0.318] -> [1.226  1.5677 0.318 ]
+window_socket [1.305 2.33  0.318] -> [1.226  1.5677 0.318 ]
+landing_socket [0.5258 0.6682 0.2706] -> [0.5258 0.6682 0.2706]
+takeoff_grip [1.255  2.7159 0.2479] -> [0.3389 1.647  0.2479]
+window_grip [1.255  2.7159 0.2479] -> [0.4701 1.647  0.2479]
+landing_grip [0.4701 1.0827 0.2281] -> [0.4701 1.0827 0.2281]
+takeoff_elbow [1.2314 2.356  0.2874] -> [0.5343 1.5565 0.2874]
+window_elbow [1.2314 2.356  0.2874] -> [0.5966 1.5565 0.2874]
+landing_elbow [0.5966 0.7422 0.2259] -> [0.5966 0.7422 0.2259]
+compact_field
+error 1.25e-07 -> 1.25e-07
+length 0.0 -> 0.0
+angle 147.383 -> 147.383
+max_drop_mm 171.5954 -> 171.5954
+takeoff_sag 7.607 -> 7.607
+window_sag 7.607 -> 7.607
+landing_sag 5.9678 -> 5.9678
+takeoff_leather 10.8268 -> 12.7756
+window_leather 10.8268 -> 12.7756
+landing_leather 10.6432 -> 10.6432
+takeoff_socket [1.2641 1.9847 0.2084] -> [1.1722 1.2332 0.4185]
+window_socket [1.2641 1.9847 0.2948] -> [1.1722 1.2332 0.4185]
+landing_socket [0.7567 0.9791 0.2948] -> [0.7567 0.9791 0.2948]
+takeoff_grip [1.458  2.3322 0.3081] -> [0.4179 1.313  0.3081]
+window_grip [1.458  2.3322 0.3371] -> [0.5067 1.392  0.3371]
+landing_grip [0.5067 1.392  0.3371] -> [0.5067 1.392  0.3371]
+takeoff_elbow [1.5237 2.1161 0.2406] -> [0.7165 1.587  0.3053]
+window_elbow [1.5237 2.1161 0.2473] -> [0.7165 1.587  0.3053]
+landing_elbow [0.5578 1.1079 0.2473] -> [0.5578 1.1079 0.2473]
+
+wrist950/dense
+school 0 of 35568 inside. Peak mm 0 at 619 []
+c 0 of 52416 inside. Peak mm 0 at 3660 []
+contact 0 of 7956 inside. Peak mm 0 at 1260 []
+xc 0 of 65988 inside. Peak mm 0 at 21320 []
+
+live950
+Schooling sheet SCHOOLING ROUND · THALIA
+CLEAR ROUND
+PENALTIES
+0
+TIME
+0:46.10
+AIDS
+Guided + line
+
+8 efforts · 0 obstacle faults · 0 time faults
+
+TIME	DECISION	FAULTS
+0:03.67
+Cleared 1
+	—
+0:08.34
+Cleared 2
+	—
+0:11.67
+Cleared 3
+	—
+0:23.21
+Cleared 4
+	—
+0:27.21
+Cleared 5
+	—
+
+{"browser":"156.0.8078.79","size":{"width":960,"height":540},"canvas":[680,383],"timeToSheet":58564,"samples":397,"intervals":[116.7,216.7,349.9,516.7]}
+Video s 63.24 game audio s 56.16 estimated start offset s 7.080000000000005 mono peak 0.2452 RMS 0.0189
+Wall-clock capture saved. Timing includes capture overhead and startup.
+
+game950
+Offline first vertical passed at 425. Current left hind grounded, earlier both clear. Seek, reverse, play and mobile Footwork passed.
+
+lesson950
+0 Takeoff · 1 Ask at 5.4 m. Takeoff at 2.345 m.
+1 Takeoff · 1 A late aid brings takeoff 15 cm closer.
+2 Refusal · 1 The request follows the refusal. Four faults.
+Comparison preserved tick and restored score. Play, step, resize, clean exit and original demonstration passed.
+
+web-check950
+Firefox 142.0.1
+Renderer llvmpipe, or similar
+Keyboard canter, pause, resume and clear result 0:06.50
+Trackside replay and seek passed
+0 Takeoff · 1 Ask at 5.4 m. Takeoff at 2.345 m.
+1 Takeoff · 1 A late aid brings takeoff 15 cm closer.
+2 Refusal · 1 The request follows the refusal. Four faults.
+Comparison preserved tick and restored score. Play, step, resize, clean exit and original demonstration passed.
+Completed release smoke tests
+
+delivery950
+nested site loaded with no WebGPU, narrow home and briefing fit
+Pack size Game files · 7.70 MB before browser storage overhead.
+Recovered evicted replay module and rechecked the pack
+worker ready [ [ 'stride-%2Fgame%2F-2908e5f7785592a3' ], 30 ]
+offline reload succeeded
+Legacy v4 replay loaded offline 0:00.06 / 0:08.47
+Legacy v5 eight-effort round loaded, rewound across takeoff and completed offline 0:48.07 / 0:48.07
+Legacy v6 night round played across the previous takeoff offline 0:23.22 / 1:07.19
+Legacy v7 schooling rail contact replayed offline and reversed to first landing 0:10.88 / 0:48.07
+saved demo works offline 0:09.96 / 0:48.07
+adapter failure and storage denied fallback, key conflict resolved
+
+pagecheck950
+Play, reverse, landing, clip wrap, zoom, 375 px comparison passed [ 1360, 384, 5, 960, 540 ]
+375 px. All 12 images decoded and navigation passed
+1270 px. All 12 images decoded and navigation passed
+
+wrist950/short
+19769022 3340396ae740226a9f087ed0cd439a91e27488a0cd274a5952770074dba8330f
+Play, reverse, landing, clip wrap, zoom, 375 px comparison passed [ 1360, 384, 5, 960, 540 ]
+
+wrist950/update
+Digest mismatch discarded the candidate and kept the original client and cache
+New build installed and waiting. Existing session still receives the earlier playback asset
+Offline restart after closing the previous session served the production asset 2908e5f7785592a3
+
+wrist950/orion
+Footwork opens paused, supports stepping and time jumps, cycles eight replay cameras, fits 375 px and exits to Replays.
+
+wrist950/controls
+Grandstand selected with six C presses while riding
+Replayed both fore supports, stepped both ways, resized twice and returned to Follow
+
+wrist950/angles
+lift 604 0 0 [ 960, 540 ]
+rising 638 0 0 [ 960, 540 ]
+crest 676 0 0 [ 960, 540 ]
+reach 705 0 0 [ 960, 540 ]
+contact 723 10 0 [ 960, 540 ]
+bearing 732 8 0 [ 960, 540 ]
+grandstand 759 0 0 [ 960, 540 ]
+bend 6896 8 0 [ 960, 540 ]
+field 21388 0 0 [ 960, 540 ]
+night 2834 0 0 [ 960, 540 ]
+diagonal 4150 6 0 [ 960, 540 ]
+four-faults 1306 8 4 [ 960, 540 ]
+
+Build
+Rebuilt WASM modules match the packaged copies
+All four Suno edits reproduced from source
+{ version: '2908e5f7785592a3', bytes: 7700619, gzip: 5100958 }
+Release matches fresh source build
+Full test suite passed
+
+Wrist checks
+Native C++ — gates, clock, support patterns, rattles, knockdown, water, combination and elimination passed
+A — dimensions, schooling effort spacing, dressage circle and 3D track passed
+B — straight canter loaded sole p95 0.00000 m from 260 samples
+school • 8 efforts • 46.10 s • 0 penalties
+school back rail • 8 efforts • 46.10 s • 4 penalties
+a • 13 efforts • 64.23 s • 0 penalties
+b • 13 efforts • 67.36 s • 0 penalties
+c • 14 efforts • 65.39 s • 0 penalties
+d • 14 efforts • 68.36 s • 0 penalties
+e • 14 efforts • 67.82 s • 0 penalties
+xc • 35 efforts • 571.08 s • 0 penalties
+Both leads, 100 efforts, 161983 ticks, 2059 with changed airborne hind points. Other state fields identical.
+Club second request, tick and last displayed distance (m) [ 1086, 7.525461196899414 ] [ 1146, 4.525461673736572 ]
+Matched 12 positions with identical clocks and lift. First contact 1271, four faults at 1306.
+Simulation has no host imports and uses 2 MiB
+thalia.glb named skeleton, common parent and identity binds checked
+thalia.glb d2461847e98d0f829c9b4cf6de740dca76efc2ac0f8e0cbfcba991483df4d156 40002 vertices 80000 triangles 1.67928 m at withers, largest weight error 7.078e-8
+thalia-lite.glb named skeleton, common parent and identity binds checked
+thalia-lite.glb 3db41f0209a0a313bd79e58ab5a2f5fd4948c15ae538e5ece45f53f071028f46 9002 vertices 18000 triangles 1.67126 m at withers, largest weight error 6.560e-8
+thalia 2.0.0-dev.3.10 { numErrors: 0, numWarnings: 0, numInfos: 1, numHints: 0 } [
+thalia-lite 2.0.0-dev.3.10 { numErrors: 0, numWarnings: 0, numInfos: 1, numHints: 0 } [
+
+Validated 29 payload files for 2908e5f7785592a3
+needs-work horse — 0.9.48 keeps the short and long hairs together in a bend. Fine tips still break up over the turf. Check hind leg overlap and shadow continuity during recovery. The live software capture skips much of the landing.
+needs-work feet — Grandstand improves projected separation of the hind shoes in flight. The white sock is still briefly masked by a standard. The new depth filter preserved the shoe shadows and both forefoot contact ticks. The shadow of a stationary fence showed a small increase in pixel variation. The shoe shade fades with local clearance. Thalia’s forefeet receive the landing seven ticks apart and overlap briefly in profile. In revision 15 the lower hind shoe on Orion’s first vertical meets the grass instead of floating 153 mm above it. The final acceleration sweep found no unsupported launch in 11,544 jumps. Review the overlapping hind legs and the fast swing in profile. All 19,000 sampled revision 14 stadium jumps showed hind support at launch. In the first vertical the lower shoe now meets the grass at takeoff. The two hind legs still overlap in profile and the fastest swing is visible. All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles.
+needs-work rider — 0.9.50 reduces the vertical speed change at the glove and elbow. Check the remaining lateral shoulder movement in the field and the release from behind.
+needs-work tack — 0.9.50 keeps both reins attached on sampled jumps. Check lateral clearance along the entire leather and the larger change in visible length at lift.
+proxy stadium — 0.9.43 gives each floodlight bank an aim and distinct lamps. Both sides of the metal wing catch light with glow disabled. The stand depth, secondary reflections and integration of light on the crowd remain open. The new depth filter preserved the shoe shadows and both forefoot contact ticks. The shadow of a stationary fence showed a small increase in pixel variation. The ground visibility change preserved the 40 sampled frames in this setting. The rail shadow holds its phase across the moving light grid. Compact turf edges are crisper but thin poles can still show steps. Performance mode preserves the seat count and rail reaction while simplifying distant rows. In 96 paired draws the median fell 8%, but landing spikes remain. Review spectator silhouettes when zooming and moving through a tier change. The short grass responds to the feet. The blade geometry repeats at close range. The shade band is approximate and the transition to distant grass remains visible from low angles. Eight spectator designs recur and the change of detail is abrupt. Compact rear tiers are simpler and sparser than the moving reference. The new bank and layered boundary read through the turn. Repetition in the upper tiers, contact shadows on the slope and crowd behaviour beyond the front sections need more work. The joined blocks kept all tested rows and seat colours in the turn. The stands still read as repeated groups in profile. Software playback remains uneven. In 0.9.18 groups leave larger areas of blue clear and the occupied blocks have more varied poses and roof shade. The front rows still reuse eight figures. The transition to distant bodies is abrupt and facial movement and interaction are limited.
+needs-work court — The ground visibility change preserved the 40 sampled frames in this setting. Raking and accumulated hollows are visible. Close tread contact can show a gap because the judge retains level support. The distant mark fades to a planar image. The apron and watering pattern need further work.
+needs-work field — The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape.
+Final visual acceptance is open for 7 asset groups. The development build remains playable.

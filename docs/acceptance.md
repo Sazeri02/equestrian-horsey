@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.49
+# Acceptance review · 0.9.50
+
+[Following the withers](wrist.md) compares both hands and shoulders through takeoff. The peak change in vertical wrist speed fell by 39% in the stadium and 44% in the field. The visible rein length changes faster for one tick. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [From briefing to saddle](entry.md) measures entering the schooling ring on the software renderer. After seven seconds on the briefing, the wait after Walk in fell from 3.832 to 0.564 seconds. Immediate entry rose from 6.272 to 6.617 seconds. Each case ran once. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 

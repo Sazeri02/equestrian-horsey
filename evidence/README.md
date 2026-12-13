@@ -1,5 +1,9 @@
 # Game evidence
 
+## Following the withers · 0.9.50
+
+See the [method](../docs/wrist.md), [measurements](checks/wrist950.json), [prior frame records](checks/wrist-prior.json), [current frame records](checks/wrist-now.json), [twelve gameplay frames](checks/release950.json) and [test results](checks/wrist950.txt).
+
 ## Three horses over one fence · 0.9.47
 
 The [browser test](checks/mounts947.mjs) records one Guided approach for each horse with the same three gait cues. Orion took off at tick 604, Thalia at 629 and Sienna at 653. Each landing event followed 94 ticks later. The [frame records](checks/mounts947.json) include five camera samples and one reverse seek for both detail levels on each mount. All 36 paired pose hashes matched. One full-detail Sienna image had two changed pixels, with a maximum channel change of three levels. The other 35 PNGs were identical. Every return to takeoff reproduced the same pose and image within each build. See [results](checks/mounts947.txt).
