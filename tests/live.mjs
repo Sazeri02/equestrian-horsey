@@ -8,8 +8,9 @@ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bi
 const field=['water','bank','ditch','timber'].find(x=>process.argv.includes('--'+x))
 const expert=field==='timber'&&process.argv.includes('--expert')
 const stadium=process.argv.includes('--stadium')
-const side=process.argv.includes('--trackside')
-const file=field==='timber'?'live-timber':side?'live-trackside':stadium?'live-stadium':field?'live-'+field:'live'
+const stand=process.argv.includes('--grandstand')
+const side=stand||process.argv.includes('--trackside')
+const file=stand?'live-grandstand':field==='timber'?'live-timber':side?'live-trackside':stadium?'live-stadium':field?'live-'+field:'live'
 const size={width:960,height:540}
 const version=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version
 const shotName=id=>'../'+id+version.replace(/^0[.]/,'').replaceAll('.','')+'.png'
@@ -69,7 +70,7 @@ try{
  })
  if(side){
   await page.waitForFunction(()=>!document.getElementById('preparing'))
-  for(let i=0;i<3;i++)await page.keyboard.press('c')
+  for(let i=0;i<(stand?6:3);i++)await page.keyboard.press('c')
  }
  for(let i=0;i<(field?4:3);i++){
   await page.keyboard.press('w')

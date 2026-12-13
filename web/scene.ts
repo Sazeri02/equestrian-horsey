@@ -1,3 +1,4 @@
+import {stand,standLens} from './grandstand'
 import {daylight} from './daylight'
 import {surfaceView} from './surface-view'
 import {joinedInstances} from './batches'
@@ -11,7 +12,7 @@ import {pair} from './pair'
 import {venue} from './venue'
 import {renderer} from './render'
 import {angle} from './sim'
-export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork']
+export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand']
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
@@ -126,6 +127,12 @@ export async function gameView(canvas:HTMLCanvasElement){
     target=pt(.15,1.285+.55*h)
     camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
    }
+   if(cam===7){
+    pos=pt(stand.ahead,stand.up+.41*h,stand.side)
+    target=pt(stand.focus,1.26+.74*h)
+    fov=standLens(aspect,bottomInset)
+    if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
+   }
    if(cam===6){
     // Look from the side of the supporting foot. Keep the hoof and point
     // of the shoulder above the transport on both screen orientations.
@@ -161,7 +168,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    if(cam!==2&&cam!==4&&course.mode!==2){
     const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
-    if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(3.69,pos.y)
+    if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(cam===7?stand.up:3.69,pos.y)
    }
    pos.y=Math.max(.4+y,pos.y+tilt)
   }

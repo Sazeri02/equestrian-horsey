@@ -2,6 +2,7 @@ import {saluteAt} from './grip'
 import './style.css'
 import {FrameBudget} from './budget'
 import {firstView} from './present'
+import {cycleCamera} from './grandstand'
 import {cameras,gameView} from './scene'
 import {Course,intro,schooling,dressage,ring,label,len,P,suggested,progressAt} from '../content/courses'
 import {test,Mark} from '../content/tests'
@@ -667,7 +668,7 @@ function action(a:string){
  else if(a==='leave')confirmation('leave','Leave the arena','Discard this attempt and return to the main menu. Your last completed round remains saved.','home')
  else if(a==='retire')confirmation('retire','Retire from this round','Retirement ends the current attempt and any active championship.','retired')
  else if(a==='retired')endRide(true)
- else if(a==='cam'){cam=(cam+1)%(screen==='replay'?cameras.length:cameras.length-1);view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
+ else if(a==='cam'){cam=cycleCamera(cam,screen==='replay');view.reset();lastView=0;if(screen==='replay')el('camname').textContent=cameras[cam];else notify(cameras[cam])}
  else if(a==='hud'){hud=!hud;updateHud();if(el('lesson'))el('lesson').classList.toggle('below',hud)}
  else if(a==='line'){run.follow=!run.follow;if(screen==='pause')resume();notify('Line assistance '+(run.follow?'on':'off'))}
  else if(a==='omit'){resume();input.queue|=128}

@@ -32,6 +32,8 @@ try{
  assert.match(await p.locator('#moment').innerText(),/Release/)
  await click('prev');await tick(1029)
  await click('cam')
+ assert.equal(await p.locator('#camname').innerText(),'Grandstand')
+ await click('cam')
  assert.equal(await p.locator('#camname').innerText(),'Follow')
  for(let j=0;j<6;j++)await click('cam')
  assert.equal(await p.locator('#camname').innerText(),'Footwork')
@@ -47,5 +49,5 @@ try{
  await click('back')
  await p.waitForSelector('[data-act=orion]')
  assert.deepEqual(errors,[])
- console.log('Footwork opens paused, supports stepping and time jumps, cycles seven replay cameras, fits 375 px and exits to Replays.')
+ console.log('Footwork opens paused, supports stepping and time jumps, cycles eight replay cameras, fits 375 px and exits to Replays.')
 }finally{await browser.close()}
