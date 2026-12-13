@@ -1,3 +1,5 @@
+import {crest} from './mane'
+import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {hangingRein,spans} from './rein'
@@ -15,9 +17,9 @@ import {headstall,forelock} from './headstall'
 import {coat,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
-import {V,box,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,rand,bake,canvasTexture} from './mesh'
+import {V,box,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,bake,canvasTexture} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
-const hide=material(0x25150f,.36),dark=material(0x150f11,.46),hair=material(0x140f0e,.76),steel=material(0xb5bfd0,.21,.8),brass=material(0xe3b878,.25,.72),edge=0xb09066
+const hide=material(0x25150f,.36),dark=material(0x150f11,.46),steel=material(0xb5bfd0,.21,.8),brass=material(0xe3b878,.25,.72),edge=0xb09066
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
 const eye=material(0x100906,.14),lid=0x3a1e16
 const sx=[-1,1]
@@ -71,6 +73,7 @@ function rein(parent:T.Object3D,low:boolean){
 export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
+ if(horse.skeleton.bones.length===21)horse.geometry=fitted(horse.geometry)
  const {m:coatMat,state:coatState}=coat(which,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
@@ -80,7 +83,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   return b
  })
  const deform=drivers(horse.skeleton)
- const body=group(root),neck=group(root),head=group(root),saddle=group(body),details=group(head),mane=group(neck)
+ const body=group(root),head=group(root),saddle=group(body),details=group(head)
  const dress=mode===1,xc=mode===2
  const silk=material([0x12284d,0x822733,0x164744][which],.86)
  const skin=material([0xc8875d,0x905034,0xd39877][which],.63)
@@ -115,14 +118,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  headstall(details,low)
  forelock(details,low,dress)
  bake(details)
- const rng=rand(413)
- for(let i=0;i<34;i++){
-  const t=i/33,x=.419+.62*t,y=1.66+.4*t+.065*sin(t*pi)
-  let braid=oval(mane,i%3?hair:dark,x,y,0,.042,.038+.012*rng(),.047)
-  if(!dress)curve(mane,hair,[[x,y+.021,0],[x-.025,y-.003,.059],[x-.062,y-.055,.104],[x-.074,y-.117-rng()*.027,.139]],.012,6,5)
-  else braid.scale.multiplyScalar(i%2?.68:1.14)
- }
- bake(mane)
+ const mane=crest(root,horse,dress,low)
  for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),i===0,low))
  const tail=plume(body,low,which)
  const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
@@ -289,7 +285,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw-flexion))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
-  move(body,spine);move(neck,neckM);move(head,headM)
+  move(body,spine);move(head,headM)
   ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
   for(let j=0;j<2;j++){
    ears[j].rotation.z=-.21+.54*Math.pow(Math.max(0,sin(t*1.58+2*j)),18)+.18*k

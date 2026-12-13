@@ -1,3 +1,4 @@
+import {fitSkin} from './skin'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {bindMuscles} from './muscle'
@@ -91,6 +92,7 @@ export function cinematicModel(original:T.Group){
  if(next!==capacity||j!==indices.length)throw Error('Unexpected horse topology')
  g.setIndex(new T.BufferAttribute(indices,1))
  mesh.geometry=g
+ fitSkin(g)
  bindMuscles(mesh)
  return group
 }

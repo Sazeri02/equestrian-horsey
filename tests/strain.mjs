@@ -1,0 +1,74 @@
+// Inspect every undirected edge once. All dimensions in local horse space.
+// The same lesson and field ticks are used at the three levels of detail.
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
+try{
+ const p=await b.newPage()
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
+ await p.waitForFunction(()=>!!window.inspect)
+ const data=await p.evaluate(async()=>{
+  const {pair}=await import('/web/pair.ts'),{schooling,xc}=await import('/content/courses.ts')
+  const {Run}=await import('/web/run.ts'),{cinematicModel}=await import('/web/detail.ts')
+  const {GLTFLoader}=await import('/tests/hem-model.ts'),{V,withDetail}=await import('/web/mesh.ts')
+  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
+  const lessons=await (await fetch('/rounds.json')).json()
+  const model=(await new GLTFLoader().loadAsync('/thalia.glb')).scene
+  const lite=(await new GLTFLoader().loadAsync('/thalia-lite.glb')).scene
+  const results=[]
+  for(const [mode,asset] of [['Cinematic',cinematicModel(model)],['Balanced',model],['Performance',lite]]){
+   const low=mode==='Performance'
+   const samples=[],g=asset.getObjectByName('Thalia').geometry,idx=g.index.array,{position:pos}=g.attributes
+   const a=V(),b=V(),c=V(),v=V()
+   const points=new Float32Array(3*pos.count)
+   const edges=[]
+   const names=['pastern','cannon','knee','forearm','elbow','shoulder','stifle','hind','neck','barrel']
+   const totals=names.map(()=>0)
+   for(let j=0;j<idx.length;j++){
+    const x=idx[j],y=idx[j%3===2?j-2:j+1]
+    if(x>=y)continue
+    a.fromBufferAttribute(pos,x);b.fromBufferAttribute(pos,y)
+    const mid=v.copy(a).lerp(b,.5),h=mid.y
+    const group=mid.x>.26&&h<1.48?(h<.27?0:h<.424?1:h<.65?2:h<.87?3:h<1.081?4:5):mid.x<-.28&&h<1.36?(h>.78?6:7):mid.x>.48?8:9
+    edges.push(x*3,y*3,1/a.distanceToSquared(b),group)
+    totals[group]++
+   }
+   const list=new Float64Array(edges)
+   for(const id of ['balanced','deep','xc']){
+    const course=id==='xc'?xc:schooling,lesson=lessons.find(d=>d.id===id)
+    const d=lesson||await (await fetch('/tests/traces/'+id+'.json')).json()
+    d.c=course;d.version=lesson?14:15
+    const actor=withDetail(low,()=>pair(asset,0,course.mode,low,course)),horse=actor.horse
+    const run=new Run(wasm,course,0,d.help,0,0,d)
+    const ticks=id==='xc'?[20500,20800,21200,21600]:[0,59,128,146,162,289,520,676,746,776,797,810,833,852,874,875,878,889,907,929]
+    for(const tick of ticks){
+     run.seek(tick)
+     const s=run.s
+     actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s))
+     actor.root.updateMatrixWorld(true)
+     for(let j=0;j<pos.count;j++)horse.getVertexPosition(j,v).toArray(points,j*3)
+     const stretch=totals.map(()=>0),compress=totals.map(()=>0),rms=totals.map(()=>0)
+     let peak=0,location=[],tiny=0
+     for(let j=0;j<list.length;j+=4){
+      const u=list[j],w=list[j+1],group=list[j+3]
+      const ratio=Math.sqrt(((points[u]-points[w])**2+(points[u+1]-points[w+1])**2+(points[u+2]-points[w+2])**2)*list[j+2])
+      if(ratio>1.5)stretch[group]++
+      if(ratio<.5)compress[group]++
+      if(ratio<.1)tiny++
+      if(ratio>peak){peak=ratio;location=a.fromBufferAttribute(pos,u/3).toArray()}
+      rms[group]+=(ratio-1)**2
+     }
+     samples.push({id,tick,stretch,compress,rms:rms.map((n,i)=>Math.sqrt(n/totals[i])),peak,location,tiny})
+    }
+   }
+   results.push({mode,names,totals,samples})
+  }
+  return results
+ })
+ console.log(JSON.stringify(data))
+ for(const r of data){
+  assert.equal(r.samples.length,44)
+  assert.equal(r.totals.reduce((a,b)=>a+b),{Cinematic:525000,Balanced:120000,Performance:27000}[r.mode])
+  for(const s of r.samples)assert(s.rms.every(Number.isFinite))
+ }
+}finally{await b.close()}
