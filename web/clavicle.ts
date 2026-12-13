@@ -1,3 +1,4 @@
+import {receivingTick} from './back'
 import {Vector3} from 'three'
 import {ramp} from './grip'
 
@@ -24,7 +25,7 @@ export function clavicle(side:number,reach:number,open:number,lift:number,catchU
 export function catchStride(tick:number,flight:number,incoming:number){
  if(!(flight>0&&incoming>-.024&&incoming<.012))return 0
  const duration=flight*120,fraction=Math.ceil(duration)-duration
- const t=incoming<0?incoming*120-fraction:incoming>0?incoming*120:tick-Math.ceil(tick)
+ const t=receivingTick(tick,incoming,fraction)
  const hat=(u:number)=>Math.max(0,1-Math.abs(u))
  return fraction*(hat(t+1)-hat(t))
 }

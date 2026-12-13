@@ -20,6 +20,13 @@ export class PoseBuffer{
   // previous negative arc is a sentinel, so begin at zero instead.
   const launch=p[19]<0&&current[19]>=0
   if(launch){d[19]=current[19]*a;d[36]=p[36]}
+  // Stay in flight through the last partial interval. The contact
+  // pose has a new canter phase and a negative arc sentinel. Neither
+  // applies until the actual landing sample, returned above at a=1.
+  if(p[19]>=0&&current[19]<0){
+   d[19]=p[19]+(1-p[19])*a
+   d[7]=p[7]
+  }
   // Landing and gait changes can deliberately reset the stride.
   const sameStride=current[6]===p[6]&&current[8]===p[8]&&(current[19]<0)===(p[19]<0)
   if(launch||sameStride){

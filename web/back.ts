@@ -94,6 +94,18 @@ export function riderBack(jacket:T.Group){
  return {pose,align,dress,lumbar,thoracic}
 }
 
+// The last interval runs from the last whole airborne tick to the
+// landing tick, even when the ballistic arc ends partway through it.
+// Map the remaining fraction of that arc onto one display interval.
+// Use the arc near zero since a late float32 tick can round up early.
+export function receivingTick(tick:number,incoming:number,over:number){
+ if(incoming>0)return incoming*120
+ if(incoming===0)return tick-Math.ceil(tick)
+ const left=-incoming*120
+ // Allow for float32 accumulation in the previous whole arc.
+ return left+over<.9997?-left/(1-over):-left-over
+}
+
 // A flight ends on the first whole tick at or after the ballistic end.
 // When only a fraction of a tick remains, the last two saddle positions
 // can be nearly identical. Distribute the rider's remaining descent over
@@ -102,7 +114,7 @@ export function landingPad(tick:number,flight:number,incoming:number){
  if(!(flight>0&&incoming>-.041&&incoming<.034))return 0
  const duration=flight*120
  const over=Math.ceil(duration)-duration
- const u=incoming<0?incoming*120-over:incoming>0?incoming*120:tick-Math.ceil(tick)
+ const u=receivingTick(tick,incoming,over)
  const support=(t:number,width:number)=>Math.max(0,1-Math.abs(t)/width)**2
  return .009*over*support(u+1,3)+.004*(1-over)*support(u,4)
 }
@@ -113,7 +125,7 @@ export function landingPad(tick:number,flight:number,incoming:number){
 export function landingFlex(tick:number,flight:number,incoming:number){
  if(!(flight>0&&incoming>-.018&&incoming<.009))return 0
  const duration=flight*120,over=Math.ceil(duration)-duration
- const u=incoming<0?incoming*120-over:incoming>0?incoming*120:tick-Math.ceil(tick)
+ const u=receivingTick(tick,incoming,over)
  const weight=(t:number)=>Math.max(0,1-Math.abs(t))
  return .0052*(over*weight(u+1)+(1-over)*weight(u))
 }

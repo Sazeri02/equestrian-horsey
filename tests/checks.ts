@@ -181,5 +181,14 @@ for(const t of [0,.25,.5,.75]){
 ok.equal(interpolator.sample(now,1),now)
 ok.deepEqual(now,launched)
 before.set(now);now[0]++;now[19]=-1;now[7]=.48
-ok.equal(interpolator.sample(now,.5)[7],now[7])
-console.log('Wrapped takeoff, retained preparation, unmodified launch and discrete landing passed')
+before[19]=.992
+const landed=now.slice()
+for(const t of [0,.25,.5,.75,.99999]){
+ const v=interpolator.sample(now,t)
+ ok.ok(Math.abs(v[19]-(.992+.008*t))<1e-7)
+ ok.equal(v[7],before[7])
+ ok.equal(v[15],now[15])
+}
+ok.equal(interpolator.sample(now,1),now)
+ok.deepEqual(now,landed)
+console.log('Wrapped takeoff, retained preparation, unmodified launch and fractional landing passed')
