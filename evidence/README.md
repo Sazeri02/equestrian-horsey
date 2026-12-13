@@ -1,5 +1,11 @@
 # Game evidence
 
+## Over the first vertical · 0.9.56
+
+Run `node evidence/checks/crest956.mjs` with the development server on port 5330. The weight sums for the jumping mane and dressage knots stayed within 0.00000003 of one on all three presets. In the sampled jump the furthest vertex moved 64 mm away from the position it would have had on a rigid neck. That checks the deformation path. It does not measure root clearance.
+
+See the [method and limits](../docs/strain.md), [paired measurements](checks/strain956.json) and [test output](checks/strain956.txt). The workspace study ZIP includes all 36 photos, full edge reports and the live Guided round.
+
 ## Under the visor · 0.9.55
 
 See the [method](../docs/visor.md), [eyelid and capture measurements](checks/visor955.json), [test output](checks/visor955.txt) and [Cinematic foot and rein contact](checks/contact955.md).

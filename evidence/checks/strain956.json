@@ -1,0 +1,2126 @@
+{
+  "version": "0.9.56",
+  "manifest": "3126f14d70593c9c",
+  "contact": [
+    {
+      "id": "balanced",
+      "start": 550,
+      "end": 940,
+      "poses": 391,
+      "loadedShoes": 343,
+      "minMM": 0,
+      "maxMM": 0.02768622107396368,
+      "p95absoluteMM": 0,
+      "peak": {
+        "tick": 785,
+        "limb": 0,
+        "mm": 0.02768622107396368
+      },
+      "reinMM": 0,
+      "strapMM": 7.947211852232031e-12,
+      "treadMM": 1.0132800170380906e-06
+    },
+    {
+      "id": "deep",
+      "start": 550,
+      "end": 940,
+      "poses": 391,
+      "loadedShoes": 339,
+      "minMM": 0,
+      "maxMM": 0.04446672755875625,
+      "p95absoluteMM": 0,
+      "peak": {
+        "tick": 787,
+        "limb": 0,
+        "mm": 0.04446672755875625
+      },
+      "reinMM": 0,
+      "strapMM": 7.947211852232031e-12,
+      "treadMM": 1.0132800170380906e-06
+    },
+    {
+      "id": "xc",
+      "start": 20500,
+      "end": 21600,
+      "poses": 1101,
+      "loadedShoes": 899,
+      "minMM": -0.009687952583270487,
+      "maxMM": 0.24365835415385284,
+      "p95absoluteMM": 0.009081030359681108,
+      "peak": {
+        "tick": 21314,
+        "limb": 0,
+        "mm": 0.24365835415385284
+      },
+      "reinMM": 0,
+      "strapMM": 1.1718655150363322e-10,
+      "treadMM": 1.0132992074649862e-06
+    }
+  ],
+  "surface": {
+    "vertices": 175002,
+    "triangles": 350000,
+    "bones": 100,
+    "ms": 460.33023199999997,
+    "error": 1.126900315284729e-07,
+    "minAreaMM2": 0.18271863071705677,
+    "edges": 525000,
+    "stats": [
+      {
+        "name": "Spine",
+        "verts": 126257,
+        "max": 1,
+        "total": 66317.39099592267
+      },
+      {
+        "name": "Neck",
+        "verts": 31912,
+        "max": 0.8276045918464661,
+        "total": 7579.333881449793
+      },
+      {
+        "name": "Poll",
+        "verts": 40723,
+        "max": 1,
+        "total": 25660.795587227185
+      },
+      {
+        "name": "LHUpper",
+        "verts": 15955,
+        "max": 0.2126004993915558,
+        "total": 929.0822400297401
+      },
+      {
+        "name": "LHLower",
+        "verts": 27718,
+        "max": 0.9999899864196777,
+        "total": 6351.322907931592
+      },
+      {
+        "name": "LHCannon",
+        "verts": 5028,
+        "max": 1,
+        "total": 2586.3830287517667
+      },
+      {
+        "name": "LHFoot",
+        "verts": 1946,
+        "max": 1,
+        "total": 1476.9043337311596
+      },
+      {
+        "name": "LFUpper",
+        "verts": 14929,
+        "max": 0.37014785408973694,
+        "total": 1932.0236487918437
+      },
+      {
+        "name": "LFLower",
+        "verts": 24090,
+        "max": 0.9385446906089783,
+        "total": 4567.8875414563845
+      },
+      {
+        "name": "LFCannon",
+        "verts": 4564,
+        "max": 1,
+        "total": 1905.3661515728154
+      },
+      {
+        "name": "LFFoot",
+        "verts": 2651,
+        "max": 1,
+        "total": 2043.3482244471088
+      },
+      {
+        "name": "RHUpper",
+        "verts": 14850,
+        "max": 0.18727661669254303,
+        "total": 834.2080971051894
+      },
+      {
+        "name": "RHLower",
+        "verts": 28330,
+        "max": 0.9999773502349854,
+        "total": 6290.795033378771
+      },
+      {
+        "name": "RHCannon",
+        "verts": 5109,
+        "max": 1,
+        "total": 2644.1598741394714
+      },
+      {
+        "name": "RHFoot",
+        "verts": 1964,
+        "max": 1,
+        "total": 1483.1861364552751
+      },
+      {
+        "name": "RFUpper",
+        "verts": 14679,
+        "max": 0.34519779682159424,
+        "total": 1806.8507597320167
+      },
+      {
+        "name": "RFLower",
+        "verts": 23871,
+        "max": 0.9408617615699768,
+        "total": 4549.465598197839
+      },
+      {
+        "name": "RFCannon",
+        "verts": 4642,
+        "max": 1,
+        "total": 1960.9440027518494
+      },
+      {
+        "name": "RFFoot",
+        "verts": 2673,
+        "max": 1,
+        "total": 2028.9576585441828
+      },
+      {
+        "name": "LFCarpus",
+        "verts": 4589,
+        "max": 0.9093295335769653,
+        "total": 2118.8151678898785
+      },
+      {
+        "name": "RFCarpus",
+        "verts": 4550,
+        "max": 0.9122699499130249,
+        "total": 2096.89736135387
+      },
+      {
+        "name": "Lumbar",
+        "verts": 7342,
+        "max": 0.567606508731842,
+        "total": 1352.7541930095176
+      },
+      {
+        "name": "Sacrum",
+        "verts": 5702,
+        "max": 0.5794979333877563,
+        "total": 1100.749823652899
+      },
+      {
+        "name": "Dock",
+        "verts": 3759,
+        "max": 0.5072717666625977,
+        "total": 662.1335105597173
+      },
+      {
+        "name": "Withers",
+        "verts": 7038,
+        "max": 0.5646650195121765,
+        "total": 1239.1078760800228
+      },
+      {
+        "name": "Sternum",
+        "verts": 6301,
+        "max": 0.5549638867378235,
+        "total": 1133.2300505719759
+      },
+      {
+        "name": "CervicalBase",
+        "verts": 5765,
+        "max": 0.08626411855220795,
+        "total": 151.7634328264976
+      },
+      {
+        "name": "CervicalArch",
+        "verts": 5791,
+        "max": 0.4321790337562561,
+        "total": 738.8409409874948
+      },
+      {
+        "name": "LJaw",
+        "verts": 3379,
+        "max": 0.5350131392478943,
+        "total": 635.2808812960138
+      },
+      {
+        "name": "LCheek",
+        "verts": 2529,
+        "max": 0.5746126770973206,
+        "total": 456.1439151079394
+      },
+      {
+        "name": "LNostril",
+        "verts": 707,
+        "max": 0.578220009803772,
+        "total": 135.6587249154545
+      },
+      {
+        "name": "LUpperLip",
+        "verts": 563,
+        "max": 0.4653429687023163,
+        "total": 84.324363443935
+      },
+      {
+        "name": "LBrow",
+        "verts": 920,
+        "max": 0.4760417342185974,
+        "total": 140.12814532571065
+      },
+      {
+        "name": "LThroat",
+        "verts": 927,
+        "max": 0.10888450592756271,
+        "total": 35.5849030642421
+      },
+      {
+        "name": "LCrest",
+        "verts": 2003,
+        "max": 0.5369764566421509,
+        "total": 356.41230750785326
+      },
+      {
+        "name": "LSplenius",
+        "verts": 2619,
+        "max": 0.45698997378349304,
+        "total": 435.26295319592464
+      },
+      {
+        "name": "LBrachiocephalicus",
+        "verts": 1798,
+        "max": 0.2871358096599579,
+        "total": 221.9547234390193
+      },
+      {
+        "name": "LLowerNeck",
+        "verts": 1607,
+        "max": 0.13596637547016144,
+        "total": 82.0897990399244
+      },
+      {
+        "name": "LRibs",
+        "verts": 4697,
+        "max": 0.5799497365951538,
+        "total": 1075.0741291205413
+      },
+      {
+        "name": "LGirth",
+        "verts": 3282,
+        "max": 0.5048922300338745,
+        "total": 705.4433352708293
+      },
+      {
+        "name": "LFlank",
+        "verts": 1748,
+        "max": 0.48503434658050537,
+        "total": 347.7931480881671
+      },
+      {
+        "name": "LOblique",
+        "verts": 2337,
+        "max": 0.5010517239570618,
+        "total": 466.3556277626194
+      },
+      {
+        "name": "LLoin",
+        "verts": 2432,
+        "max": 0.5782884955406189,
+        "total": 468.79144569992786
+      },
+      {
+        "name": "LPelvis",
+        "verts": 1897,
+        "max": 0.5760506391525269,
+        "total": 386.01742125414603
+      },
+      {
+        "name": "LGluteus",
+        "verts": 2690,
+        "max": 0.568898618221283,
+        "total": 524.1885477948235
+      },
+      {
+        "name": "LSemitendinosus",
+        "verts": 2849,
+        "max": 0.42985519766807556,
+        "total": 424.0197714740425
+      },
+      {
+        "name": "LPectoral",
+        "verts": 2635,
+        "max": 0.3968423306941986,
+        "total": 381.3055028556337
+      },
+      {
+        "name": "LScapula",
+        "verts": 4405,
+        "max": 0.5647581815719604,
+        "total": 905.8031617999222
+      },
+      {
+        "name": "LDeltoid",
+        "verts": 1998,
+        "max": 0.16958601772785187,
+        "total": 127.56937560856022
+      },
+      {
+        "name": "LTriceps",
+        "verts": 709,
+        "max": 0.1453300267457962,
+        "total": 60.598022657373804
+      },
+      {
+        "name": "LElbow",
+        "verts": 501,
+        "max": 0.22593261301517487,
+        "total": 46.69609125552233
+      },
+      {
+        "name": "LForeExtensor",
+        "verts": 1482,
+        "max": 0.49669745564460754,
+        "total": 242.6020808111425
+      },
+      {
+        "name": "LForeFlexor",
+        "verts": 1434,
+        "max": 0.29666033387184143,
+        "total": 166.06350283174834
+      },
+      {
+        "name": "LCarpalPad",
+        "verts": 2241,
+        "max": 0.5187681913375854,
+        "total": 354.74046399719373
+      },
+      {
+        "name": "LForeTendon",
+        "verts": 1609,
+        "max": 0.555756688117981,
+        "total": 302.7079188772623
+      },
+      {
+        "name": "LForeFetlock",
+        "verts": 1364,
+        "max": 0.3915534019470215,
+        "total": 118.31573319696327
+      },
+      {
+        "name": "LBicepsFemoris",
+        "verts": 1307,
+        "max": 0.09496704488992691,
+        "total": 62.05969684790762
+      },
+      {
+        "name": "LQuadriceps",
+        "verts": 499,
+        "max": 0.10634098947048187,
+        "total": 32.04722397914156
+      },
+      {
+        "name": "LStifle",
+        "verts": 136,
+        "max": 0.15168899297714233,
+        "total": 10.741218443959951
+      },
+      {
+        "name": "LGaskin",
+        "verts": 1721,
+        "max": 0.4973916709423065,
+        "total": 299.48321511117683
+      },
+      {
+        "name": "LAchilles",
+        "verts": 1304,
+        "max": 0.4532865285873413,
+        "total": 202.11797226905765
+      },
+      {
+        "name": "LHock",
+        "verts": 1641,
+        "max": 0.4316748082637787,
+        "total": 175.2456371546141
+      },
+      {
+        "name": "LHindTendon",
+        "verts": 1109,
+        "max": 0.5607689023017883,
+        "total": 233.17362432756636
+      },
+      {
+        "name": "LHindFetlock",
+        "verts": 1035,
+        "max": 0.42460426688194275,
+        "total": 103.94816702793469
+      },
+      {
+        "name": "RJaw",
+        "verts": 3265,
+        "max": 0.534180760383606,
+        "total": 601.5217428112519
+      },
+      {
+        "name": "RCheek",
+        "verts": 2513,
+        "max": 0.5747341513633728,
+        "total": 440.23635972135526
+      },
+      {
+        "name": "RNostril",
+        "verts": 740,
+        "max": 0.5794650316238403,
+        "total": 145.5369018957863
+      },
+      {
+        "name": "RUpperLip",
+        "verts": 575,
+        "max": 0.46503201127052307,
+        "total": 94.70569446403533
+      },
+      {
+        "name": "RBrow",
+        "verts": 951,
+        "max": 0.4693449139595032,
+        "total": 150.37780258200655
+      },
+      {
+        "name": "RThroat",
+        "verts": 944,
+        "max": 0.1090427041053772,
+        "total": 34.6691287750873
+      },
+      {
+        "name": "RCrest",
+        "verts": 2129,
+        "max": 0.5367555022239685,
+        "total": 387.8983321991982
+      },
+      {
+        "name": "RSplenius",
+        "verts": 2815,
+        "max": 0.45666152238845825,
+        "total": 453.1648726945132
+      },
+      {
+        "name": "RBrachiocephalicus",
+        "verts": 1767,
+        "max": 0.28718262910842896,
+        "total": 205.253846714666
+      },
+      {
+        "name": "RLowerNeck",
+        "verts": 1609,
+        "max": 0.1358465701341629,
+        "total": 80.24909082950035
+      },
+      {
+        "name": "RRibs",
+        "verts": 4444,
+        "max": 0.5796794891357422,
+        "total": 989.1528717905239
+      },
+      {
+        "name": "RGirth",
+        "verts": 2967,
+        "max": 0.5044407248497009,
+        "total": 618.1704050372718
+      },
+      {
+        "name": "RFlank",
+        "verts": 1666,
+        "max": 0.4970024526119232,
+        "total": 329.5712021622894
+      },
+      {
+        "name": "ROblique",
+        "verts": 1758,
+        "max": 0.4933674931526184,
+        "total": 314.2840326568621
+      },
+      {
+        "name": "RLoin",
+        "verts": 2684,
+        "max": 0.5780888199806213,
+        "total": 514.4654557634203
+      },
+      {
+        "name": "RPelvis",
+        "verts": 1992,
+        "max": 0.5762826800346375,
+        "total": 404.9916439512017
+      },
+      {
+        "name": "RGluteus",
+        "verts": 2825,
+        "max": 0.5687311291694641,
+        "total": 567.5784409832995
+      },
+      {
+        "name": "RSemitendinosus",
+        "verts": 2797,
+        "max": 0.4262586236000061,
+        "total": 398.38963687291835
+      },
+      {
+        "name": "RPectoral",
+        "verts": 2474,
+        "max": 0.3980405926704407,
+        "total": 404.32375747959304
+      },
+      {
+        "name": "RScapula",
+        "verts": 4518,
+        "max": 0.5649685859680176,
+        "total": 954.132783310517
+      },
+      {
+        "name": "RDeltoid",
+        "verts": 1831,
+        "max": 0.16558720171451569,
+        "total": 111.7447144069738
+      },
+      {
+        "name": "RTriceps",
+        "verts": 616,
+        "max": 0.13696517050266266,
+        "total": 49.371290907569346
+      },
+      {
+        "name": "RElbow",
+        "verts": 747,
+        "max": 0.2668066918849945,
+        "total": 87.3760090021533
+      },
+      {
+        "name": "RForeExtensor",
+        "verts": 1360,
+        "max": 0.4974699318408966,
+        "total": 254.05999010313826
+      },
+      {
+        "name": "RForeFlexor",
+        "verts": 1349,
+        "max": 0.2945946156978607,
+        "total": 156.6374439830106
+      },
+      {
+        "name": "RCarpalPad",
+        "verts": 2238,
+        "max": 0.5217733979225159,
+        "total": 355.6812007637054
+      },
+      {
+        "name": "RForeTendon",
+        "verts": 1665,
+        "max": 0.5575546622276306,
+        "total": 309.1838037582711
+      },
+      {
+        "name": "RForeFetlock",
+        "verts": 1391,
+        "max": 0.3900931477546692,
+        "total": 127.00615760489018
+      },
+      {
+        "name": "RBicepsFemoris",
+        "verts": 1146,
+        "max": 0.0892021581530571,
+        "total": 49.94368826543359
+      },
+      {
+        "name": "RQuadriceps",
+        "verts": 422,
+        "max": 0.08817275613546371,
+        "total": 22.90611471189186
+      },
+      {
+        "name": "RStifle",
+        "verts": 56,
+        "max": 0.0779939815402031,
+        "total": 2.4560829484835267
+      },
+      {
+        "name": "RGaskin",
+        "verts": 1776,
+        "max": 0.5023191571235657,
+        "total": 305.7190056382824
+      },
+      {
+        "name": "RAchilles",
+        "verts": 1402,
+        "max": 0.45440179109573364,
+        "total": 211.09247379105364
+      },
+      {
+        "name": "RHock",
+        "verts": 1682,
+        "max": 0.43180525302886963,
+        "total": 174.1410745889807
+      },
+      {
+        "name": "RHindTendon",
+        "verts": 1179,
+        "max": 0.5630549788475037,
+        "total": 236.15589820992318
+      },
+      {
+        "name": "RHindFetlock",
+        "verts": 1089,
+        "max": 0.4211023151874542,
+        "total": 111.41026043940656
+      }
+    ]
+  },
+  "motion": {
+    "samples": [
+      {
+        "id": "balanced",
+        "tick": 0,
+        "mask": 15,
+        "arc": -1,
+        "minMM2": 0.17151685501345848,
+        "collapsed": 0,
+        "extreme": 0
+      },
+      {
+        "id": "balanced",
+        "tick": 59,
+        "mask": 3,
+        "arc": -1,
+        "minMM2": 0.18105810892288035,
+        "collapsed": 0,
+        "extreme": 0.005097142857142857
+      },
+      {
+        "id": "balanced",
+        "tick": 128,
+        "mask": 13,
+        "arc": -1,
+        "minMM2": 0.08845180517963114,
+        "collapsed": 0,
+        "extreme": 0.0017314285714285715
+      },
+      {
+        "id": "balanced",
+        "tick": 146,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.18287485342481968,
+        "collapsed": 0,
+        "extreme": 0.009865714285714285
+      },
+      {
+        "id": "balanced",
+        "tick": 162,
+        "mask": 11,
+        "arc": -1,
+        "minMM2": 0.14756700784459578,
+        "collapsed": 0,
+        "extreme": 0.005568571428571429
+      },
+      {
+        "id": "balanced",
+        "tick": 289,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.06377498295998753,
+        "collapsed": 0,
+        "extreme": 0.0012514285714285715
+      },
+      {
+        "id": "balanced",
+        "tick": 520,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.10136454480208476,
+        "collapsed": 0,
+        "extreme": 0.008317142857142856
+      },
+      {
+        "id": "balanced",
+        "tick": 676,
+        "mask": 7,
+        "arc": -1,
+        "minMM2": 0.12799081808716434,
+        "collapsed": 0,
+        "extreme": 0.0033628571428571427
+      },
+      {
+        "id": "balanced",
+        "tick": 746,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.10365866124235054,
+        "collapsed": 0,
+        "extreme": 0.003
+      },
+      {
+        "id": "balanced",
+        "tick": 776,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.07403834759898827,
+        "collapsed": 0,
+        "extreme": 0.0031914285714285716
+      },
+      {
+        "id": "balanced",
+        "tick": 797,
+        "mask": 0,
+        "arc": 0.17932486534118652,
+        "minMM2": 0.04484073577440541,
+        "collapsed": 0,
+        "extreme": 0.006945714285714286
+      },
+      {
+        "id": "balanced",
+        "tick": 810,
+        "mask": 0,
+        "arc": 0.3164556920528412,
+        "minMM2": 0.17213015091925207,
+        "collapsed": 0,
+        "extreme": 0.013737142857142857
+      },
+      {
+        "id": "balanced",
+        "tick": 833,
+        "mask": 0,
+        "arc": 0.5590718984603882,
+        "minMM2": 0.18040318227905788,
+        "collapsed": 0,
+        "extreme": 0.014288571428571428
+      },
+      {
+        "id": "balanced",
+        "tick": 852,
+        "mask": 0,
+        "arc": 0.7594940066337585,
+        "minMM2": 0.17023651618598662,
+        "collapsed": 0,
+        "extreme": 0.01232
+      },
+      {
+        "id": "balanced",
+        "tick": 874,
+        "mask": 2,
+        "arc": 0.9915617108345032,
+        "minMM2": 0.10667422835331145,
+        "collapsed": 0,
+        "extreme": 0.016425714285714287
+      },
+      {
+        "id": "balanced",
+        "tick": 875,
+        "mask": 10,
+        "arc": -1,
+        "minMM2": 0.06099841966693856,
+        "collapsed": 0,
+        "extreme": 0.016428571428571428
+      },
+      {
+        "id": "balanced",
+        "tick": 878,
+        "mask": 10,
+        "arc": -1,
+        "minMM2": 0.10521677779300924,
+        "collapsed": 0,
+        "extreme": 0.006951428571428571
+      },
+      {
+        "id": "balanced",
+        "tick": 889,
+        "mask": 8,
+        "arc": -1,
+        "minMM2": 0.1828506040080345,
+        "collapsed": 0,
+        "extreme": 0.0022085714285714287
+      },
+      {
+        "id": "balanced",
+        "tick": 907,
+        "mask": 0,
+        "arc": -1,
+        "minMM2": 0.165535753984976,
+        "collapsed": 0,
+        "extreme": 0.006088571428571428
+      },
+      {
+        "id": "balanced",
+        "tick": 929,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.13957996792472327,
+        "collapsed": 0,
+        "extreme": 0.005531428571428572
+      },
+      {
+        "id": "deep",
+        "tick": 0,
+        "mask": 15,
+        "arc": -1,
+        "minMM2": 0.17151685501345848,
+        "collapsed": 0,
+        "extreme": 0
+      },
+      {
+        "id": "deep",
+        "tick": 59,
+        "mask": 3,
+        "arc": -1,
+        "minMM2": 0.18105810892288035,
+        "collapsed": 0,
+        "extreme": 0.005097142857142857
+      },
+      {
+        "id": "deep",
+        "tick": 128,
+        "mask": 13,
+        "arc": -1,
+        "minMM2": 0.08845180517963114,
+        "collapsed": 0,
+        "extreme": 0.0017314285714285715
+      },
+      {
+        "id": "deep",
+        "tick": 146,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.18287485342481968,
+        "collapsed": 0,
+        "extreme": 0.009865714285714285
+      },
+      {
+        "id": "deep",
+        "tick": 162,
+        "mask": 11,
+        "arc": -1,
+        "minMM2": 0.14756700784459578,
+        "collapsed": 0,
+        "extreme": 0.005568571428571429
+      },
+      {
+        "id": "deep",
+        "tick": 289,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.06377498295998753,
+        "collapsed": 0,
+        "extreme": 0.0012514285714285715
+      },
+      {
+        "id": "deep",
+        "tick": 520,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.10136454480208476,
+        "collapsed": 0,
+        "extreme": 0.008317142857142856
+      },
+      {
+        "id": "deep",
+        "tick": 676,
+        "mask": 7,
+        "arc": -1,
+        "minMM2": 0.12799081808716434,
+        "collapsed": 0,
+        "extreme": 0.0033628571428571427
+      },
+      {
+        "id": "deep",
+        "tick": 746,
+        "mask": 6,
+        "arc": -1,
+        "minMM2": 0.103001018069735,
+        "collapsed": 0,
+        "extreme": 0.0030285714285714286
+      },
+      {
+        "id": "deep",
+        "tick": 776,
+        "mask": 9,
+        "arc": -1,
+        "minMM2": 0.11156641239704203,
+        "collapsed": 0,
+        "extreme": 0.0037028571428571427
+      },
+      {
+        "id": "deep",
+        "tick": 797,
+        "mask": 0,
+        "arc": 0.14767931401729584,
+        "minMM2": 0.0418157924516975,
+        "collapsed": 0,
+        "extreme": 0.003857142857142857
+      },
+      {
+        "id": "deep",
+        "tick": 810,
+        "mask": 0,
+        "arc": 0.2848100960254669,
+        "minMM2": 0.16761290799090423,
+        "collapsed": 0,
+        "extreme": 0.014188571428571429
+      },
+      {
+        "id": "deep",
+        "tick": 833,
+        "mask": 0,
+        "arc": 0.5274263024330139,
+        "minMM2": 0.1314592716563158,
+        "collapsed": 0,
+        "extreme": 0.012417142857142857
+      },
+      {
+        "id": "deep",
+        "tick": 852,
+        "mask": 0,
+        "arc": 0.7278484106063843,
+        "minMM2": 0.05337654059385668,
+        "collapsed": 0,
+        "extreme": 0.013168571428571429
+      },
+      {
+        "id": "deep",
+        "tick": 874,
+        "mask": 2,
+        "arc": 0.9599161148071289,
+        "minMM2": 0.07631651944373179,
+        "collapsed": 0,
+        "extreme": 0.014248571428571428
+      },
+      {
+        "id": "deep",
+        "tick": 875,
+        "mask": 2,
+        "arc": 0.9704646468162537,
+        "minMM2": 0.08012421586263488,
+        "collapsed": 0,
+        "extreme": 0.012794285714285715
+      },
+      {
+        "id": "deep",
+        "tick": 878,
+        "mask": 10,
+        "arc": -1,
+        "minMM2": 0.027906372739074606,
+        "collapsed": 0,
+        "extreme": 0.012437142857142857
+      },
+      {
+        "id": "deep",
+        "tick": 889,
+        "mask": 8,
+        "arc": -1,
+        "minMM2": 0.18204400569103416,
+        "collapsed": 0,
+        "extreme": 0.0008885714285714286
+      },
+      {
+        "id": "deep",
+        "tick": 907,
+        "mask": 0,
+        "arc": -1,
+        "minMM2": 0.18261181122012018,
+        "collapsed": 0,
+        "extreme": 0.004822857142857143
+      },
+      {
+        "id": "deep",
+        "tick": 929,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.13930704022232418,
+        "collapsed": 0,
+        "extreme": 0.00576
+      },
+      {
+        "id": "xc",
+        "tick": 20500,
+        "mask": 1,
+        "arc": -1,
+        "minMM2": 0.1318402095425983,
+        "collapsed": 0,
+        "extreme": 0.006002857142857143
+      },
+      {
+        "id": "xc",
+        "tick": 20800,
+        "mask": 8,
+        "arc": -1,
+        "minMM2": 0.07167107983656465,
+        "collapsed": 0,
+        "extreme": 0.005022857142857143
+      },
+      {
+        "id": "xc",
+        "tick": 21200,
+        "mask": 4,
+        "arc": -1,
+        "minMM2": 0.0931299003818359,
+        "collapsed": 0,
+        "extreme": 0.005365714285714285
+      },
+      {
+        "id": "xc",
+        "tick": 21600,
+        "mask": 2,
+        "arc": -1,
+        "minMM2": 0.07123058505417258,
+        "collapsed": 0,
+        "extreme": 0.011114285714285714
+      }
+    ],
+    "peak": {
+      "Lumbar": 3.1208807779839596,
+      "Sacrum": 3.969071851270854,
+      "Dock": 1.2451000456738028,
+      "Withers": 1.6618726655130374,
+      "Sternum": 5.022448562979814,
+      "CervicalBase": 0.30331554201109884,
+      "CervicalArch": 2.2499930710719225,
+      "LJaw": 0.911213921971144,
+      "LCheek": 0.86748790136335,
+      "LNostril": 2.006053053979179,
+      "LUpperLip": 0.5188486153867383,
+      "LBrow": 0.6739367854015466,
+      "LThroat": 0.3219864757904484,
+      "LCrest": 0.5045148599353823,
+      "LSplenius": 3.875805991726892,
+      "LBrachiocephalicus": 1.6649009496570326,
+      "LLowerNeck": 0.5831348336977635,
+      "LRibs": 8.3792924247401,
+      "LGirth": 4.09934531485522,
+      "LFlank": 7.091257048634063,
+      "LOblique": 2.787441219569199,
+      "LLoin": 1.0091897194398807,
+      "LPelvis": 3.102911994640463,
+      "LGluteus": 5.097087548151443,
+      "LSemitendinosus": 4.817820664750267,
+      "LPectoral": 2.7201006992643912,
+      "LScapula": 6.976183629367249,
+      "LDeltoid": 1.8337833631391478,
+      "LTriceps": 1.5189228585875965,
+      "LElbow": 1.284220986035127,
+      "LForeExtensor": 3.322215264138801,
+      "LForeFlexor": 1.5611582333770617,
+      "LCarpalPad": 3.3521817814638304,
+      "LForeTendon": 1.8414356133196828,
+      "LForeFetlock": 1.8672300286765973,
+      "LBicepsFemoris": 0.8370838944154038,
+      "LQuadriceps": 1.3011499244856075,
+      "LStifle": 1.1772131586871273,
+      "LGaskin": 3.6024292167597753,
+      "LAchilles": 2.2642471561964355,
+      "LHock": 1.995575268315208,
+      "LHindTendon": 1.5056261576324628,
+      "LHindFetlock": 1.640788354086482,
+      "RJaw": 0.9097962461163789,
+      "RCheek": 0.8676712900359786,
+      "RNostril": 2.0103724821934783,
+      "RUpperLip": 0.5185019037272068,
+      "RBrow": 0.6644560336241123,
+      "RThroat": 0.32245428958376116,
+      "RCrest": 0.5969193035752253,
+      "RSplenius": 3.8730203422424463,
+      "RBrachiocephalicus": 1.9709681705825686,
+      "RLowerNeck": 0.5826210105967061,
+      "RRibs": 8.375387806207558,
+      "RGirth": 4.095679432214778,
+      "RFlank": 7.266232113497856,
+      "ROblique": 2.78199845095638,
+      "RLoin": 1.1941069786934004,
+      "RPelvis": 3.1463538101719024,
+      "RGluteus": 5.16484638630689,
+      "RSemitendinosus": 4.581005106010064,
+      "RPectoral": 3.2293473142416844,
+      "RScapula": 8.26038089941221,
+      "RDeltoid": 1.7780994805770771,
+      "RTriceps": 1.4215489169204794,
+      "RElbow": 1.5060134739724174,
+      "RForeExtensor": 3.327214364894186,
+      "RForeFlexor": 1.5395136698289318,
+      "RCarpalPad": 3.371430937848909,
+      "RForeTendon": 2.0705052175225402,
+      "RForeFetlock": 2.0849333696867918,
+      "RBicepsFemoris": 0.7969565034451258,
+      "RQuadriceps": 1.0344755015622036,
+      "RStifle": 0.5803918175271129,
+      "RGaskin": 3.3739874363206654,
+      "RAchilles": 2.1764575608341965,
+      "RHock": 1.851254390854717,
+      "RHindTendon": 1.552083011101253,
+      "RHindFetlock": 1.6706549136466573
+    },
+    "setup": 455.70000000298023,
+    "grip": 0,
+    "shoe": 0,
+    "rig": 0,
+    "attachments": {
+      "mane": {
+        "vertices": 5159,
+        "triangles": 8040
+      },
+      "ears": {
+        "vertices": 1428,
+        "triangles": 2116
+      },
+      "nose": {
+        "vertices": 740,
+        "triangles": 1296
+      },
+      "feet": {
+        "vertices": 16028,
+        "triangles": 26752
+      },
+      "tail": {
+        "vertices": 5148,
+        "triangles": 9828
+      }
+    }
+  },
+  "summary": {
+    "Cinematic": {
+      "prior": {
+        "edges": 525000,
+        "apex": {
+          "samples": 1,
+          "stretched": {
+            "pastern": 0,
+            "cannon": 709,
+            "knee": 140,
+            "forearm": 1325,
+            "elbow": 455,
+            "shoulder": 1545,
+            "stifle": 265,
+            "hind": 56,
+            "neck": 7678,
+            "barrel": 702
+          },
+          "compressed": {
+            "pastern": 0,
+            "cannon": 0,
+            "knee": 131,
+            "forearm": 32,
+            "elbow": 286,
+            "shoulder": 596,
+            "stifle": 149,
+            "hind": 1,
+            "neck": 20,
+            "barrel": 0
+          },
+          "outside": 14090,
+          "peakRatio": 8.123816131289058,
+          "underTenPercent": 6
+        },
+        "overall": {
+          "samples": 44,
+          "stretched": {
+            "pastern": 1427,
+            "cannon": 1623,
+            "knee": 2993,
+            "forearm": 29125,
+            "elbow": 39134,
+            "shoulder": 10586,
+            "stifle": 37385,
+            "hind": 4423,
+            "neck": 36748,
+            "barrel": 25113
+          },
+          "compressed": {
+            "pastern": 2299,
+            "cannon": 0,
+            "knee": 548,
+            "forearm": 462,
+            "elbow": 3649,
+            "shoulder": 5164,
+            "stifle": 12198,
+            "hind": 423,
+            "neck": 6613,
+            "barrel": 59
+          },
+          "outside": 219972,
+          "peakRatio": 11.586031196404166,
+          "underTenPercent": 51
+        }
+      },
+      "current": {
+        "edges": 525000,
+        "apex": {
+          "samples": 1,
+          "stretched": {
+            "pastern": 0,
+            "cannon": 709,
+            "knee": 140,
+            "forearm": 1327,
+            "elbow": 226,
+            "shoulder": 301,
+            "stifle": 265,
+            "hind": 56,
+            "neck": 2870,
+            "barrel": 697
+          },
+          "compressed": {
+            "pastern": 0,
+            "cannon": 0,
+            "knee": 131,
+            "forearm": 32,
+            "elbow": 246,
+            "shoulder": 557,
+            "stifle": 149,
+            "hind": 1,
+            "neck": 20,
+            "barrel": 0
+          },
+          "outside": 7727,
+          "peakRatio": 3.4912770292009725,
+          "underTenPercent": 4
+        },
+        "overall": {
+          "samples": 44,
+          "stretched": {
+            "pastern": 1427,
+            "cannon": 1623,
+            "knee": 2993,
+            "forearm": 28711,
+            "elbow": 35400,
+            "shoulder": 2101,
+            "stifle": 37385,
+            "hind": 4423,
+            "neck": 9835,
+            "barrel": 24466
+          },
+          "compressed": {
+            "pastern": 2299,
+            "cannon": 0,
+            "knee": 548,
+            "forearm": 457,
+            "elbow": 5956,
+            "shoulder": 4377,
+            "stifle": 12198,
+            "hind": 423,
+            "neck": 1070,
+            "barrel": 56
+          },
+          "outside": 175748,
+          "peakRatio": 4.5419631502767555,
+          "underTenPercent": 51
+        }
+      }
+    },
+    "Balanced": {
+      "prior": {
+        "edges": 120000,
+        "apex": {
+          "samples": 1,
+          "stretched": {
+            "pastern": 0,
+            "cannon": 135,
+            "knee": 18,
+            "forearm": 295,
+            "elbow": 84,
+            "shoulder": 372,
+            "stifle": 54,
+            "hind": 8,
+            "neck": 1879,
+            "barrel": 149
+          },
+          "compressed": {
+            "pastern": 0,
+            "cannon": 0,
+            "knee": 22,
+            "forearm": 5,
+            "elbow": 81,
+            "shoulder": 124,
+            "stifle": 34,
+            "hind": 0,
+            "neck": 0,
+            "barrel": 0
+          },
+          "outside": 3260,
+          "peakRatio": 4.466417451505457,
+          "underTenPercent": 1
+        },
+        "overall": {
+          "samples": 44,
+          "stretched": {
+            "pastern": 283,
+            "cannon": 308,
+            "knee": 38,
+            "forearm": 6887,
+            "elbow": 8627,
+            "shoulder": 2123,
+            "stifle": 8317,
+            "hind": 793,
+            "neck": 9012,
+            "barrel": 5014
+          },
+          "compressed": {
+            "pastern": 496,
+            "cannon": 0,
+            "knee": 49,
+            "forearm": 90,
+            "elbow": 891,
+            "shoulder": 1186,
+            "stifle": 2701,
+            "hind": 89,
+            "neck": 1605,
+            "barrel": 0
+          },
+          "outside": 48509,
+          "peakRatio": 6.093941606223924,
+          "underTenPercent": 6
+        }
+      },
+      "current": {
+        "edges": 120000,
+        "apex": {
+          "samples": 1,
+          "stretched": {
+            "pastern": 0,
+            "cannon": 135,
+            "knee": 18,
+            "forearm": 293,
+            "elbow": 41,
+            "shoulder": 62,
+            "stifle": 54,
+            "hind": 8,
+            "neck": 671,
+            "barrel": 149
+          },
+          "compressed": {
+            "pastern": 0,
+            "cannon": 0,
+            "knee": 22,
+            "forearm": 5,
+            "elbow": 59,
+            "shoulder": 119,
+            "stifle": 34,
+            "hind": 0,
+            "neck": 0,
+            "barrel": 0
+          },
+          "outside": 1670,
+          "peakRatio": 2.025344135980933,
+          "underTenPercent": 1
+        },
+        "overall": {
+          "samples": 44,
+          "stretched": {
+            "pastern": 283,
+            "cannon": 308,
+            "knee": 38,
+            "forearm": 6856,
+            "elbow": 7617,
+            "shoulder": 286,
+            "stifle": 8317,
+            "hind": 793,
+            "neck": 2292,
+            "barrel": 4892
+          },
+          "compressed": {
+            "pastern": 496,
+            "cannon": 0,
+            "knee": 49,
+            "forearm": 84,
+            "elbow": 1351,
+            "shoulder": 892,
+            "stifle": 2701,
+            "hind": 89,
+            "neck": 194,
+            "barrel": 0
+          },
+          "outside": 37538,
+          "peakRatio": 3.319677035566757,
+          "underTenPercent": 6
+        }
+      }
+    },
+    "Performance": {
+      "prior": {
+        "edges": 27000,
+        "apex": {
+          "samples": 1,
+          "stretched": {
+            "pastern": 0,
+            "cannon": 31,
+            "knee": 3,
+            "forearm": 85,
+            "elbow": 11,
+            "shoulder": 87,
+            "stifle": 15,
+            "hind": 0,
+            "neck": 423,
+            "barrel": 33
+          },
+          "compressed": {
+            "pastern": 0,
+            "cannon": 0,
+            "knee": 7,
+            "forearm": 1,
+            "elbow": 13,
+            "shoulder": 35,
+            "stifle": 8,
+            "hind": 0,
+            "neck": 0,
+            "barrel": 0
+          },
+          "outside": 752,
+          "peakRatio": 2.3921013642020057,
+          "underTenPercent": 1
+        },
+        "overall": {
+          "samples": 44,
+          "stretched": {
+            "pastern": 66,
+            "cannon": 67,
+            "knee": 6,
+            "forearm": 1218,
+            "elbow": 1260,
+            "shoulder": 355,
+            "stifle": 1848,
+            "hind": 126,
+            "neck": 2032,
+            "barrel": 830
+          },
+          "compressed": {
+            "pastern": 86,
+            "cannon": 0,
+            "knee": 17,
+            "forearm": 16,
+            "elbow": 162,
+            "shoulder": 289,
+            "stifle": 705,
+            "hind": 25,
+            "neck": 358,
+            "barrel": 0
+          },
+          "outside": 9466,
+          "peakRatio": 3.9342524704521566,
+          "underTenPercent": 10
+        }
+      },
+      "current": {
+        "edges": 27000,
+        "apex": {
+          "samples": 1,
+          "stretched": {
+            "pastern": 0,
+            "cannon": 31,
+            "knee": 3,
+            "forearm": 84,
+            "elbow": 6,
+            "shoulder": 24,
+            "stifle": 15,
+            "hind": 0,
+            "neck": 155,
+            "barrel": 33
+          },
+          "compressed": {
+            "pastern": 0,
+            "cannon": 0,
+            "knee": 7,
+            "forearm": 1,
+            "elbow": 12,
+            "shoulder": 23,
+            "stifle": 8,
+            "hind": 0,
+            "neck": 0,
+            "barrel": 0
+          },
+          "outside": 402,
+          "peakRatio": 2.099358333545794,
+          "underTenPercent": 0
+        },
+        "overall": {
+          "samples": 44,
+          "stretched": {
+            "pastern": 66,
+            "cannon": 67,
+            "knee": 6,
+            "forearm": 1219,
+            "elbow": 1099,
+            "shoulder": 79,
+            "stifle": 1848,
+            "hind": 126,
+            "neck": 533,
+            "barrel": 809
+          },
+          "compressed": {
+            "pastern": 86,
+            "cannon": 0,
+            "knee": 17,
+            "forearm": 14,
+            "elbow": 274,
+            "shoulder": 182,
+            "stifle": 705,
+            "hind": 25,
+            "neck": 46,
+            "barrel": 0
+          },
+          "outside": 7201,
+          "peakRatio": 2.777027181886318,
+          "underTenPercent": 7
+        }
+      }
+    }
+  },
+  "crest": [
+    {
+      "name": "Performance",
+      "id": "school",
+      "ticks": [
+        620,
+        730,
+        800,
+        850,
+        875,
+        914
+      ],
+      "vertices": 1295,
+      "shared": true,
+      "maxWeightError": 2.9802322387695312e-08,
+      "peakCentroidTravelM": 0.264231466962611,
+      "peakDifferenceFromRigidNeckM": 0.06330462793830464
+    },
+    {
+      "name": "Performance",
+      "id": "test",
+      "ticks": [
+        0,
+        200,
+        550,
+        1200,
+        2400
+      ],
+      "vertices": 2640,
+      "shared": true,
+      "maxWeightError": 2.9802322387695312e-08,
+      "peakCentroidTravelM": 0.02447195664667694,
+      "peakDifferenceFromRigidNeckM": 0.01284317289065146
+    },
+    {
+      "name": "Balanced",
+      "id": "school",
+      "ticks": [
+        620,
+        730,
+        800,
+        850,
+        875,
+        914
+      ],
+      "vertices": 5159,
+      "shared": true,
+      "maxWeightError": 2.9802322387695312e-08,
+      "peakCentroidTravelM": 0.2646323183300831,
+      "peakDifferenceFromRigidNeckM": 0.06387074374846548
+    },
+    {
+      "name": "Balanced",
+      "id": "test",
+      "ticks": [
+        0,
+        200,
+        550,
+        1200,
+        2400
+      ],
+      "vertices": 9450,
+      "shared": true,
+      "maxWeightError": 2.9802322387695312e-08,
+      "peakCentroidTravelM": 0.024489696237365424,
+      "peakDifferenceFromRigidNeckM": 0.012858366915995725
+    },
+    {
+      "name": "Cinematic",
+      "id": "school",
+      "ticks": [
+        620,
+        730,
+        800,
+        850,
+        875,
+        914
+      ],
+      "vertices": 5159,
+      "shared": true,
+      "maxWeightError": 2.9802322387695312e-08,
+      "peakCentroidTravelM": 0.2646323183300831,
+      "peakDifferenceFromRigidNeckM": 0.06387074374846548
+    },
+    {
+      "name": "Cinematic",
+      "id": "test",
+      "ticks": [
+        0,
+        200,
+        550,
+        1200,
+        2400
+      ],
+      "vertices": 9450,
+      "shared": true,
+      "maxWeightError": 2.9802322387695312e-08,
+      "peakCentroidTravelM": 0.024489696237365424,
+      "peakDifferenceFromRigidNeckM": 0.012858366915995725
+    }
+  ],
+  "prior": [
+    {
+      "mode": "cinematic",
+      "tick": 746,
+      "cam": 9,
+      "mask": 6,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 803,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 860,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 875,
+      "cam": 9,
+      "mask": 10,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 833,
+      "cam": 7,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 746,
+      "cam": 9,
+      "mask": 6,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 803,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 860,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 875,
+      "cam": 9,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 833,
+      "cam": 7,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 746,
+      "cam": 9,
+      "mask": 6,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 803,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 860,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 875,
+      "cam": 9,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 833,
+      "cam": 7,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    }
+  ],
+  "current": [
+    {
+      "mode": "cinematic",
+      "tick": 746,
+      "cam": 9,
+      "mask": 6,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 803,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 860,
+      "cam": 9,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 875,
+      "cam": 9,
+      "mask": 10,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "cinematic",
+      "tick": 833,
+      "cam": 7,
+      "mask": 0,
+      "bones": 100,
+      "vertices": 175002,
+      "triangles": 350000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 746,
+      "cam": 9,
+      "mask": 6,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 803,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 860,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 875,
+      "cam": 9,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "balanced",
+      "tick": 833,
+      "cam": 7,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 40002,
+      "triangles": 80000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 746,
+      "cam": 9,
+      "mask": 6,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 803,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 833,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 860,
+      "cam": 9,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 875,
+      "cam": 9,
+      "mask": 10,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    },
+    {
+      "mode": "performance",
+      "tick": 833,
+      "cam": 7,
+      "mask": 0,
+      "bones": 21,
+      "vertices": 9002,
+      "triangles": 18000,
+      "backend": "WebGL 2",
+      "width": 960,
+      "height": 540
+    }
+  ],
+  "switching": [
+    "Cinematic 0:00.08",
+    "Resumed 1 0:00.09",
+    "Resumed 2 0:00.09",
+    "Resumed 3 0:00.09"
+  ],
+  "live": {
+    "browser": "156.0.8078.79",
+    "size": {
+      "width": 960,
+      "height": 540
+    },
+    "canvas": [
+      680,
+      383
+    ],
+    "timeToSheet": 58695,
+    "samples": 408,
+    "intervals": [
+      116.7,
+      216.6,
+      283.3,
+      366.7
+    ]
+  }
+}

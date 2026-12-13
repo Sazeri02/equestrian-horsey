@@ -501,3 +501,7 @@ Reviewed the moving MP4s with audio at six visual samples per second for these i
 - horse2.mp4, 13.12–14.80, eleven frames. From the rear, both hind feet rise into view above the white and gold rails. The fence drops away as the rider sits up and begins a left turn. Compare the Follow view at tick 833. The horse stays centered with the rail still visible. The game camera is farther back and reveals more of the wings and horizon.
 
 Used as timing and silhouette references. Skin weights, muscle excursions and camera distances are authored values. No source video frames, sounds or protected game assets are packaged.
+
+## Over the first vertical · 0.9.56
+
+This comparison returns to the moving sequences logged above for horse1.mp4 at 4798.34–4799.93 and horse2.mp4 at 13.12–14.80. The side view informed the order of lift, reach and foreleg extension. The rear view shows recovery and the beginning of the bend. The new close inspection camera at ticks 746, 803, 833, 860 and 875 reveals the neck and shoulder previously hidden by distance. Compare the full horse at tick 833 in Grandstand. The lower neck now has a shallower curve over the obstacle and the crest follows the shoulder. The lock shapes and precise skin weights are artistic choices. The footage does not establish them. No additional footage viewing is claimed for this pass.

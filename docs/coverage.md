@@ -1,4 +1,6 @@
-# Development review · 0.9.55
+# Development review · 0.9.56
+
+[Over the first vertical](strain.md) follows Thalia’s neck, shoulder and mane through the jump. At the apex the number of Cinematic edges stretched beyond 150% or compressed below 50% of resting length fell from 14,090 to 7,727. Compression around the elbows still needs work. All seven visual groups remain open. See the [release notes](release.md).
 
 [Under the visor](visor.md) adds a rider close-up to Replays. Follow Elena through the first vertical and switch to Trackside at the same instant. The eyes follow the turn and the eyelids close over the iris. Cinematic on software WebGL now simplifies the venue while retaining the 100-joint horse. All seven visual groups remain open. See the [release notes](release.md).
 

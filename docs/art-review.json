@@ -1,5 +1,5 @@
 {
-  "version": "b445898cafe38870",
+  "version": "3126f14d70593c9c",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -27,7 +27,12 @@
         "web/detail.ts",
         "web/muscle.ts",
         "tests/rig-motion.mjs",
-        "tests/rig-surface.ts"
+        "tests/rig-surface.ts",
+        "web/skin.ts",
+        "web/mane.ts",
+        "tests/strain.mjs",
+        "tests/strain-views.mjs",
+        "tests/strain-report.py"
       ],
       "delivery": [
         "thalia.glb",
@@ -152,9 +157,13 @@
         "rig954/motion.json",
         "rig954/surface.json",
         "rig954/cinematic-833-7.jpg",
-        "rig954/cinematic-875-7.jpg"
+        "rig954/cinematic-875-7.jpg",
+        "flex956/current-cinematic-833-9.jpg",
+        "flex956/prior-cinematic-833-9.jpg",
+        "flex956/current-performance-875-9.jpg",
+        "flex956/round.mp4"
       ],
-      "finding": "0.9.54 adds a 100-joint Cinematic horse. Edge strain remains concentrated in flight. Inspect shoulder folds, the recovery of the tail and sustained performance on a hardware GPU."
+      "finding": "0.9.56 softens the bend at the throat and distributes weight across the chest. The mane follows the crest. Inspect elbow compression, pointed tips, hand intersections and the transition to landing."
     },
     {
       "id": "feet",
