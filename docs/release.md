@@ -1,6 +1,39 @@
-# Development release · 0.9.29
+# Development release · 0.9.30
 
 ## Current build
+
+See [the stadium study](stance.md) for takeoff timing, measured contact and testing. New rides use revision 14. Archived states from revisions 5–13 are compared at every tick in six recordings per revision. A separate binary plays revision 4. The four packaged Suno edits are unchanged. Manifest 4f68d80d49912c63 lists 28 payloads totalling 7,682,413 bytes. Their individual gzip estimates sum to 5,063,278 bytes before the manifest and service worker.
+
+### Live capture
+
+The Guided keyboard schooling round on Thalia finished eight efforts in 46.10 seconds with zero penalties. The time from requesting the ride to the sheet was 60.98 seconds including startup. Chromium 156.0.8078.79 used WebGL 2 on software SwiftShader on Linux x86-64. The canvas was 680 × 383 inside a 960 × 540 recording. The 356 intervals had a median of 149.9 ms, p95 of 233.3 ms, p99 of 316.5 ms and maximum of 533.3 ms, including capture overhead. This corresponds to about 6.7 fps at the median. The quarter-speed comparison is sampled independently at every simulation tick. It does not measure live performance. Safari, physical controller and hardware GPU performance remain unverified. The measurements below for earlier builds are historical.
+
+### Build and checks
+
+With Node 24, Emscripten, Python 3, Chromium and FFmpeg available, run the following from the source root. Adjust the SDK path as needed. Omit --offline if dependencies have yet to be cached.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    npx --no-install tsx tests/studies/pace.ts
+    bash tools/stage.sh ../staged930
+    python3 -m http.server 4230 --bind 127.0.0.1 -d ../staged930
+
+In another shell use these checks. The last browser check expects the restored review site on port 4230. For source-level measurements use the [study commands](stance.md). The quality command still reports seven open groups and exits with a failure.
+
+    BASE=http://localhost:4230/game/ node tests/stance-game.mjs
+    BASE=http://localhost:4230/game/ node tests/rise-game.mjs --offline
+    BASE=http://localhost:4230/game/ node tests/lesson.mjs
+    BASE=http://localhost:4230/game/ node tests/live.mjs --trackside --stadium
+    PAGE=http://localhost:4230/kit/#stanceRide node tests/stance-page.mjs
+    node tools/quality.mjs
+
+The review includes the failure of the first stride response check and the test that compared repeat intervals against separate minima. The final interval check uses the prior minimum of 47 ticks across the two sets. The contact sweep measures the residual vertical gap instead of demanding exact floating-point zero. See reports/test930a.log, test930.log, pace930.log and their final counterparts retest930.log and pace930b.log.
+
+## 0.9.29
 
 The [first vertical study](rise.md) covers the rider and measured comparison. Manifest 3491c4e2cce6bf7b lists 28 payloads totalling 7,681,079 bytes. Individual gzip estimates sum to 5,062,928 bytes before the manifest and service worker. The simulation remains at revision 13. The four local Suno edits are unchanged.
 

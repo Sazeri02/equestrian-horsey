@@ -1,5 +1,5 @@
 {
-  "version": "3491c4e2cce6bf7b",
+  "version": "4f68d80d49912c63",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -167,9 +167,14 @@
         "screens/orion927.jpg",
         "motion/push928.mp4",
         "reports/shoes928.log",
-        "screens/thalia928.jpg"
+        "screens/thalia928.jpg",
+        "motion/stance930.mp4",
+        "screens/current930.jpg",
+        "reports/shoes930.log",
+        "reports/pace930b.log",
+        "motion/live-trackside930.mp4"
       ],
-      "finding": "All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
+      "finding": "All 19,000 sampled revision 14 stadium jumps showed hind support at launch. In the first vertical the lower shoe now meets the grass at takeoff. The two hind legs still overlap in profile and the fastest swing is visible. All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
     },
     {
       "id": "rider",
@@ -262,7 +267,7 @@
         "reports/contact929.log",
         "motion/live-trackside929.mp4"
       ],
-      "finding": "The rider now closes earlier on the first vertical. At tick 796 inclination increased from 39.5° to 51.7°. A late request still changes the torso by up to 3.54° per tick. The recorded stadium launch lacks hind support. The 0.9.25 rider closes at the hip earlier. Maximum torso movement during the sampled departures rose from 1.56 to 1.99 degrees per tick. The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. On the two field traces the largest hand step through takeoff fell from 58.5 to 49.2 mm. An abrupt first lift remains. The horse’s foreleg attachment moves farther from its bind position at full reach. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. The waist is still rigid and individual strides repeat."
+      "finding": "The rider now closes earlier on the first vertical. At tick 796 inclination increased from 39.5° to 51.7°. A late request still changes the torso by up to 3.54° per tick. The first vertical now has left hind support at release. The 0.9.25 rider closes at the hip earlier. Maximum torso movement during the sampled departures rose from 1.56 to 1.99 degrees per tick. The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. On the two field traces the largest hand step through takeoff fell from 58.5 to 49.2 mm. An abrupt first lift remains. The horse’s foreleg attachment moves farther from its bind position at full reach. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. The waist is still rigid and individual strides repeat."
     },
     {
       "id": "tack",

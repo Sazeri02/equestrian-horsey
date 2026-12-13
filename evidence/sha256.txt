@@ -1,3 +1,3 @@
-55bf127d3cc943c4d346edafd4dc2924606bea3c32fe45bd327b91ffc63158b0  the-last-stride-web.zip
-b7ab8fed99ced38d4af4658cbd5a31dd1f7e8a14198817e8af6210796cf7e53e  the-last-stride-source.zip
-7aff1b5c8bd551585df3170b3f19277f6fd3e605b8005a75137c26abbb8354e2  the-last-stride-review.zip
+0e70119b4994855831328a6f2f0b18b78aad270b75363b3c2c77866853908847  the-last-stride-web.zip
+e96b6a31a72b9d50bceb229a2636d43543abb37232e790db00c963497b38be90  the-last-stride-source.zip
+31ce2ea8f02f68dd7934a0dba96f0e6dd6decb3df64f5f2f84a6491104395069  the-last-stride-review.zip

@@ -84,11 +84,12 @@ def review_archive():
     archive=Patch(archive,'update927','map927.json')
     archive=Patch(archive,'update928','map928.json')
     archive=Patch(archive,'update929','map929.json')
+    archive=Patch(archive,'update930','map930.json')
     yield from archive.segment(0,archive.size)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder',nargs='?',type=Path,default=Path('local-review-0.9.29'))
+    parser.add_argument('folder',nargs='?',type=Path,default=Path('local-review-0.9.30'))
     parser.add_argument('--verify-only',action='store_true',help='Check every part and reconstructed ZIP without writing the site.')
     parser.add_argument('--archives-only',action='store_true',help='Write just the three deliverable ZIPs and SHA-256 list.')
     args=parser.parse_args()
@@ -109,6 +110,7 @@ def main():
     extra=Patch(extra,'extras927','extras927-map.json')
     extra=Patch(extra,'extras928','extras928-map.json')
     extra=Patch(extra,'extras929','extras929-map.json')
+    extra=Patch(extra,'extras930','extras930-map.json')
     chunks=io.BytesIO(b''.join(extra.segment(0,extra.size)))
     with ZipFile(chunks) as site:
         if (bad:=site.testzip()) is not None:

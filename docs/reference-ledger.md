@@ -348,3 +348,9 @@ I watched these passages from the moving uploads without sound. The first refere
 * horse2.mp4, 13.05–14.13 s, 10 samples per second. From behind the grey, the blue jacket rises above the croup and narrows as the rider bends. The upper body stays near the middle of the two standards. The hind feet trail beneath and then rise. This angle gives little information about the absolute torso angle.
 
 In the synchronized broadside game comparison I watched 0.98–2.26 s of the quarter-speed sequence at seven samples per second. The two profiles stay together on the approach. As the forelegs leave the ground the earlier rider stays high longer. The current helmet moves down towards the mane sooner, with the hands following forward, then the two silhouettes converge above the rails. The hind feet in this example have already lost support at launch. This remains a weakness in stadium takeoff. The comparison measures inclination in the game only. Neither video supplies target degrees.
+
+## 0.9.30 · Support before the first vertical
+
+I returned to the observations from the two moving uploads recorded in 0.9.29. The red rider’s profile in horse1.mp4 shows the forehand coming up as the hind limbs extend beneath the rider. From behind the grey in horse2.mp4, the feet trail under the rising croup. These are qualitative references. Neither sequence gives a reliable ground clearance measurement.
+
+I watched the new quarter-speed game comparison at 1.55–2.55 s, eight samples per second. On the right the white sock advances under the body, the foot settles on the grass, then the line of the leg lengthens behind the horse as the forehand lifts. On the left there is a gap before the forehand rises. Both hind limbs can overlap visually as the horse leaves the ground. The ground contact timing and height in this study come from game data.

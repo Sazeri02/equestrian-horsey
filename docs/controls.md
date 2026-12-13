@@ -2,6 +2,8 @@
 
 Start with **Ride → Guided → Start riding**. Tap W three times, allowing the horse to move through walk and trot into canter. The line aid steers the suggested route unless you steer. Guided asks for an effort automatically on a balanced approach. Try **Club** for the second ride. Aim through the middle of the wings, leave the red triangle to your right, and tap Space when the timing cue appears. On the straight schooling line, aim for 3–7 m before the vertical. A single request carries through a combination. Each separate fence needs a fresh request.
 
+Open **Replays → Thalia · Last stride**. Switch between **Current** and **Earlier**. Watch the white sock as the horse starts to lift. Step back five ticks for first contact. Cycle the camera to **Footwork** for a close view.
+
 In **Replays → Rider · First vertical**, select **Earlier** or **Current** to compare the rider at the same instant. Look at the gloves and shoulders as the horse lifts. Step forward to Crest to see where both versions meet.
 
 To feel the balance on a bend, use Club in the schooling arena and choose Follow. Establish canter, look for a clear stretch, then hold D for a right turn. Use Q to shorten the stride or tap Shift for a half-halt. Release the steering aid to straighten before presenting. Watch the neck and shoulders in the replay. X requests a change of lead.

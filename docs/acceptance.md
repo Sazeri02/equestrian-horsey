@@ -1,4 +1,8 @@
-# Acceptance review · 0.9.29
+# Acceptance review · 0.9.30
+
+The [stadium study](stance.md) checks 19,000 sampled jumps. Revision 14 retained hind support at launch throughout those sets and preserved the previous competition decisions. The Balanced, Deep and Late lessons use the revised canter. Saved rides retain their original revision. The shoe measurements cover selected windows at two detail levels. Fast swing, leg overlap and all seven visual groups remain open.
+
+### 0.9.29
 
 The [first vertical study](rise.md) covers 115 jumps and one refusal at both detail levels. The rider follows the neck sooner. The largest measured step in early flight fell from 8.01° to 3.54°. Hind support in the recorded Balanced stadium launch remains unresolved. All seven visual groups still need work.
 
