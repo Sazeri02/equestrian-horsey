@@ -1,0 +1,379 @@
+// Single competition instance. The caller owns the input and reads a bounded event batch each tick.
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <algorithm>
+#ifdef __EMSCRIPTEN__
+#define ABI extern "C" __attribute__((used,visibility("default")))
+#else
+#define ABI extern "C"
+#endif
+using std::max;using std::min;
+constexpr float dt=1.f/120.f,pi=3.141592654f;
+float clamp(float x,float a=0,float b=1){return min(b,max(a,x));}
+float ease(float a,float b,float x){float t=clamp((x-a)/(b-a));return t*t*(3-2*t);}
+float follow(float v,float target,float rate){return v+clamp(target-v,-rate*dt,rate*dt);}
+float wave(float x){return sinf(x*pi);}
+struct Gate{float u,v,dx,dv,width,h,depth,kind,number,part,alt,style;}; // 0 gate 1 pole 2 open water 3 timber 4 bank 5 brush 6 ditch
+struct Event{float tick,type,index,value,limb,plane,u,v;};
+struct Input{float tick,steer,pace,stride,collection,lateral;uint32_t actions,assist;float specialty;};
+struct Foot{float x,y,z,flex;};
+struct State{
+ float tick,u,v,yaw,speed,target,gait,phase,lead,stride,rate,balance,fatigue,collect,steer,mask; //0
+ float height,lift,pitch,air,focus,dist,offset,request,next,start,elapsed,penalty,refusals,status,efforts,limit; //16
+ float turn,ground,roll,reach,prep,pace,tempo,lat,mode,change,launch,flight,danger,spec,effort,alt; //32
+ Foot foot[4]; //48
+ float rails[64]; // instant of unseating, signed by front or back
+};
+struct World {
+ State s; float anchor[4][2], endTick,release,wait,touched,waiting,courseHash;
+ int active,chosen,signal,hit,backing,refTarget,combo,wasGait;
+ float planeMask,stopRate,tempoBias,landing;
+ Foot launchFoot[4],arrivalFoot[4];
+};
+static_assert(sizeof(State)==128*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==32);
+static World world,copybuf;static State& s=world.s;static Gate gates[64],loadbuf[64];static int n;
+static Event events[24];static int count;static Input input;
+static float settings[16]; // start u v yaw gait, mode, time, horse, starting fitness, hash
+void emit(int type,int id=-1,float value=0,int foot=-1,int plane=-1,float u=0,float v=0){
+ if(count<24)events[count++]={s.tick,(float)type,(float)id,value,(float)foot,(float)plane,u,v};
+}
+float terrain(float x,float y){return s.mode==2?2.7f*sinf(x*.016f)*cosf(y*.011f)+1.9f*sinf(y*.022f)+.43f*sinf((x+y)*.045f):0;}
+float along(Gate g,float u,float v){return (u-g.u)*g.dx+(v-g.v)*g.dv;}
+float across(Gate g,float u,float v){return (u-g.u)*g.dv-(v-g.v)*g.dx;}
+float cross(Gate g,float u,float v,float a,float b){
+ float d=along(g,u,v),e=along(g,a,b);
+ if(d>=0||e<0||d==e)return -1;
+ float t=d/(d-e);return fabsf(across(g,u+t*(a-u),v+t*(b-v)))<=g.width*.5f?t:-1;
+}
+float official(float seconds){return roundf(seconds*100)/100;}
+float overtime(float t,float allowed,int mode){
+ float excess=max(0.f,official(t)-allowed);
+ return mode==2?.4f*ceilf(excess):ceilf(excess/(mode==3?1:4));
+}
+void end(int code,float when){
+ s.status=code;world.endTick=when;
+ s.elapsed=s.start<0?0:(when-s.start)*dt;
+ float fault=overtime(s.elapsed,s.limit,(int)s.mode);
+ if(fault){s.penalty+=fault;emit(10,-1,fault);}
+ emit(code==1?9:11,s.next,s.penalty);
+}
+void fault(int i,int kind,float amount,int foot=-1,int plane=-1){
+ s.penalty+=amount;emit(kind,i,amount,foot,plane);
+}
+void refuse(int i){
+ if(world.wait>0)return;
+ world.wait=1.1f;s.target=0;s.request=0;world.backing=0;world.combo=0;
+ world.stopRate=clamp(s.speed*s.speed/(2.f*max(.46f,s.dist-1.36f)),4.8f,22.f);
+ int nth=++s.refusals;
+ fault(i,7,s.mode==2?(nth==1?20:40):4);
+ if(gates[i].part>=2){
+   while(s.next>1&&gates[int(s.next)].part>=2)s.next--;
+   for(int j=s.next;j<=i;j++)s.rails[j]=0;
+ }
+ if(nth>=(s.mode==2?3:2))end(2,s.tick);
+}
+float beat(int gait,int leg,bool right){
+ if(!right)leg=(leg+2)%4;
+ static const float phases[][4]={{0,0,0,0},{0,.25,.5,.75},{0,.5,.5,0},{0,.235,.235,.48},{0,.38,.19,.575}};
+ return phases[gait][leg];
+}
+void feet(){
+ float dx=sinf(s.yaw),dz=cosf(s.yaw);
+ int prev=int(s.mask);s.mask=0;
+ int gait=int(s.gait);
+ float duty=std::array<float,5>{1,.63,.404,.295,.22}[gait];
+ float amp=std::array<float,5>{0,.115,.204,.25,.314}[gait];
+ if(s.spec==1||s.spec==2){amp=.31f;duty=.42;}
+ if(world.backing){amp=.1f;duty=.65f;}
+ for(int i=0;i<4;i++){
+  auto &f=s.foot[i];bool fore=i%2;float side=i<2?-1:1;
+  float q=s.phase-beat(world.backing?2:gait,i,gait==1||s.lead>0);if(q<0)q+=1;
+  float home=fore?.699f:-.71f, z=side*.167f;
+  float reach=clamp(s.speed/max(.4f,s.rate)*duty,.0,1.21f);
+  if(world.backing)reach=-.545f;
+  if(s.spec==3)reach*=fore?1.75f:.23f;
+  float x=home+reach*(.5f-clamp(q/duty)),y=0,flex=0;
+  bool stance=q<duty;
+  if(!stance){
+   float t=(q-duty)/(1-duty);
+   x=home+reach*(-.5f+ease(.05,.85,t)-.12f*wave(2*t));
+   y=amp*wave(t)*(.95f+.15f*wave(2*t));
+   flex=(fore?1.1f:.72f)*wave(t)*ease(.99,.35,t);
+  }
+  if(s.spec==4||fabsf(s.spec)==5){
+   float sweep=s.lat*(fore?.067f:.044f);
+   z+=sweep*wave(q*2+.35f);
+   if(s.spec==4&&fore)z+=sweep*.53f;
+  }
+  if(s.air>=0){
+   float p=s.air+side*s.lead*.014f;
+   float k=fore?ease(0,.275,p)*ease(.9,.54,p):ease(.14,.535,p)*ease(.995,.71,p);
+   float wide=gates[world.active].kind==2;
+   float reachOut=fore?ease(.5,.88,p):ease(0,.35,p);
+   float delta=fore?(.38f-.72f*k+.44f*reachOut):(-.595f*reachOut+.47f*ease(.57,.91,p));
+   x=home+delta;
+   float toe=fore?.77f:(.31f+.43f*ease(.41f,.65f,p));
+   float height=clamp(gates[world.active].h-.92f,0,.75);
+   float drop=fore?0:world.touched;
+   y=(toe+.47f*height-drop-.25f*wide)*k;
+   y=max(.0f,s.lift+y-(fore?(side*s.lead>0?.046f:.287f)*ease(.76,1,p):.39f*ease(.235,0,p)));
+   flex=k*(fore?1.94f:.84f);
+   // Preserve the actual approach pose at commitment. The first forefoot opens
+   // before the second. A bank has a more deliberate forelimb extension.
+   float join=ease(0.f,fore?.195f:.235f,s.air);
+   Foot first=world.launchFoot[i];
+   x=first.x+(x-first.x)*join;
+   y=max(0.f,first.y*(1-join)+y*join);
+   flex=first.flex+(flex-first.flex)*join;
+   if(gates[world.active].kind==4&&fore)x+=.13f*ease(.56f,.83f,p);
+   if(fore){
+    // The trailing foreleg opens first. It takes support while the leading
+    // forefoot is still reaching beyond it, then the second foot accepts load.
+    const float leadSide=side*s.lead;
+    float extend=ease(.56f,.86f,s.air);
+    x+=extend*(-.136f+.121f*leadSide);
+    z+=.023f*side*k;
+    if(leadSide>0){
+     y+=extend*(.24f*ease(1.f,.82f,s.air)+.087f*ease(1.f,.984f,s.air));
+     flex+=.26f*extend*ease(.97f,.75f,s.air);
+    }else{
+     y=max(0.f,y-.041f*extend);
+    }
+   }else y+=.107f*ease(.78f,1.f,p);
+   stance=y<=.0005f;
+  } else if(gait==0&&!world.backing){
+   x=home+side*(fore?.033f:-.035f);stance=true;
+  }
+  if(s.air<0&&world.landing>0&&!stance){
+   Foot end=world.arrivalFoot[i];
+   float f=ease(1,0,world.landing);
+   x=end.x+(x-end.x)*f;
+   y=end.y+(y-end.y)*f;
+   flex=end.flex+(flex-end.flex)*f;
+  }
+  if(stance){
+   s.mask+=1<<i;
+   if(!(prev&(1<<i))||(gait==0&&!world.backing)||(world.wasGait==0&&!world.backing)){
+     world.anchor[i][0]=s.u+dx*x+dz*z;world.anchor[i][1]=s.v+dz*x-dx*z;
+     if((gait||world.backing)&&!(prev&(1<<i)))emit(1,-1,s.speed,i,-1,world.anchor[i][0],world.anchor[i][1]);
+   }else{
+     float a=world.anchor[i][0]-s.u,b=world.anchor[i][1]-s.v;
+     x=clamp(a*dx+b*dz,home-.69f,home+.69f);
+     z=clamp(a*dz-b*dx,z-.14f,z+.14f);
+   }
+  }
+  if(s.mode==2)y+=terrain(s.u+dx*x+dz*z,s.v+dz*x-dx*z)-s.ground;
+  f={x,y,z,flex};
+ }
+ world.wasGait=gait;
+}
+ABI int sim_create(){return 4;}
+ABI void sim_destroy(){world={};n=0;}
+ABI float* sim_config(){return settings;}
+ABI Gate* sim_course(){return loadbuf;}
+ABI Input* sim_input(){return &input;}
+ABI State* sim_get_state(){return &s;}
+ABI Event* sim_read_events(){return events;}
+ABI int sim_snapshot(){copybuf=world;return sizeof(World);}
+ABI World* sim_buffer(){return &copybuf;}
+ABI int sim_restore(int bytes){
+ if(bytes!=sizeof(World)||copybuf.courseHash!=settings[8]||copybuf.active>=n||copybuf.active< -1||copybuf.s.next>n||copybuf.s.next<1||copybuf.s.gait<0||copybuf.s.gait>4||copybuf.s.air>=0&&copybuf.active<0)return 0;
+ for(int i=0;i<128;i++)if(!std::isfinite(((float*)&copybuf.s)[i]))return 0;
+ world=copybuf;count=0;return 1;
+}
+ABI int sim_load_course(int len,int version){
+ if(len<2||len>64||version!=4)return 0;
+ for(int i=0;i<len;i++){
+   Gate g=loadbuf[i];
+   for(int j=0;j<12;j++)if(!std::isfinite(((float*)&g)[j]))return 0;
+   if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
+ }
+ for(float val:settings)if(!std::isfinite(val))return 0;
+ if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
+ n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
+ s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
+ if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
+ s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];
+ s.air=s.focus=-1;s.lead=s.balance=1;s.next=1;s.start=-1;s.dist=999;world.active=-1;s.ground=terrain(s.u,s.v);s.rate=1.67f;
+ feet();count=0;return 1;
+}
+void launch(int index,float distance,float offset,float align){
+ Gate &g=gates[index];s.air=0;s.launch=s.speed;s.effort=0;
+ s.flight=.79f+.208f*(g.h-.8f)+.041f*g.depth;
+ if(g.kind==2||g.kind==6)s.flight=.87f+.03f*g.depth;
+ if(s.mode==2)s.flight=max(.78f,s.flight);
+ memcpy(world.launchFoot,s.foot,sizeof(s.foot));
+ world.active=index;world.hit=0;world.planeMask=0;world.signal=0;
+ // Diminished hind flexion with a late request, unbalanced turn, or oblique line.
+ world.touched=clamp(1.46f*max(0.f,s.speed*s.flight*.496f-g.depth*.5f/align-distance-.09f)+.96f*max(0.f,.52f-s.request)+.66f*(1-s.balance)+
+       .42f*fabsf(offset)/g.width+1.32f*(1-align)+.16f*max(0.f,5.6f-s.speed)+.12f*s.fatigue,0,.78f);
+ s.danger=world.touched;
+ s.request=0;s.prep=0;emit(3,index,distance);
+}
+void judgeFoot(int i,Gate g,Foot old,Foot f,int leg,float pu,float pv,float dx,float dz){
+ float a=along(g,pu+old.x*dx+old.z*dz,pv+old.x*dz-old.z*dx);
+ float b=along(g,s.u+f.x*dx+f.z*dz,s.v+f.x*dz-f.z*dx);
+ int nr=g.depth>.01f?2:1;
+ for(int j=0;j<nr;j++){
+  float plane=j?g.depth:0;
+  if(a>=plane||b<plane||a==b)continue;
+  float t=(plane-a)/(b-a);float toe=old.y+t*(f.y-old.y);
+  float rail=g.h-((!j&&nr>1)?.11f:0.f);
+  if(g.kind==2||g.kind==6){
+   if(toe<=.01f&&!world.hit){world.hit=1;fault(i,8,g.kind==2?4:20,leg,j);}
+  }else if(toe<rail+.046f&&!(int(world.planeMask)&(1<<j))){
+   world.planeMask+=(1<<j);emit(5,i,rail+.046f-toe,leg,j);
+   if(toe<rail+.015f&&!world.hit){
+    world.hit=1;world.backing=0;
+    if(g.kind==1){s.rails[i]=s.tick*(j?1:-1);world.release=s.tick+35;world.refTarget=i;world.chosen=leg;world.waiting=j;}
+    else if(g.kind!=5&&toe<rail-.18f){emit(14,i);end(5,s.tick);}
+   }
+  }
+ }
+}
+ABI int sim_step(){
+ count=0;
+ if(s.status||n==0)return 0;
+ if(input.tick!=s.tick+1||input.assist>2||input.actions>255||input.specialty< -5||input.specialty>8||!std::isfinite(input.steer+input.pace+input.stride+input.collection+input.lateral+input.specialty))return -1;
+ s.tick++;
+ unsigned buttons=input.actions;float dx=sinf(s.yaw),dz=cosf(s.yaw);
+ bool xc=s.mode==2,dress=s.mode==1;float skill=settings[6];
+ s.spec=dress?input.specialty:0;
+ if(buttons&1){s.target=min(xc?4.f:3.f,s.target+1);world.backing=0;}
+ if(buttons&2)s.target=max(0.f,s.target-1);
+ if(buttons&4)s.target=0;
+ if(buttons&8)s.request=1.02f;
+ if(buttons&16)s.change=1;
+ if(buttons&32)s.collect=1;
+ world.backing=(buttons&64)&&s.gait==0&&s.target==0;
+ world.landing=max(0.f,world.landing-5.15f*dt);
+ s.request=max(0.f,s.request-dt);world.wait=max(0.f,world.wait-dt);
+ if(s.air<0&&world.wait<=0){
+  float mult=skill==1?1.074f:skill==2?.943f:1;
+  s.collect=follow(s.collect,clamp(input.collection),1.35f);
+  s.pace=follow(s.pace,clamp(input.stride+input.pace,-1,1),1.65f);
+  float speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.target)];
+  speed*=mult*(1+s.pace*.22f-s.collect*.215f);
+  if(s.spec==1)speed=.085f;
+  if(s.spec==2)speed=1.72f;
+  if(s.spec==3)speed=1.15f;
+  s.speed=follow(s.speed,speed,(s.speed>speed?4.7f:3.75f)/mult);
+  s.gait=s.speed<.04f?0:s.speed<2.24f?1:s.speed<4.32f?2:s.speed<7.7f?3:4;
+  if(s.spec==1||s.spec==2)s.gait=2;
+  if(s.spec==3)s.gait=3;
+  float wanted=clamp(input.steer,-1,1);
+  s.steer=follow(s.steer,wanted,(skill==2?7:5.4f)*(1-.75f*world.landing));
+  s.turn=s.steer*min(1.21f,(skill==1?5.2f:5.95f)/max(1.f,s.speed))*ease(.02,.72,s.speed);
+  if(s.spec==3)s.turn=s.steer*1.3f;
+  s.yaw+=dt*s.turn;
+  s.lat=follow(s.lat,dress?clamp(input.lateral,-1,1)*min(1.68f,s.speed*.57f):0,3.4f);
+  s.balance=clamp(s.balance+dt*(.2f+.37f*s.collect-.43f*fabsf(s.steer*s.speed/6)-.12f*max(.0f,s.pace)-.1f*s.fatigue),.22f,1);
+ }else if(world.wait>0){s.speed=follow(s.speed,0,world.stopRate);s.gait=s.speed>.07?1:0;s.turn=0;}
+ dx=sinf(s.yaw);dz=cosf(s.yaw);
+ float u=s.u,v=s.v,velocity=world.backing?-.92f:s.speed;
+ s.u+=dt*(velocity*dx+s.lat*dz);s.v+=dt*(velocity*dz-s.lat*dx);
+ if(!xc){
+  float half=dress?10:44;
+  bool passage=!dress&&settings[3]==1&&s.start<0&&s.v< -59;
+  if(passage)s.u=clamp(s.u,gates[0].u-2.21f,gates[0].u+2.21f);
+  s.u=clamp(s.u,-half,half);s.v=clamp(s.v,dress?(fabsf(s.u)<1.4?-7.f:0.f):(passage?-78.f:-59.f),dress?60.f:59.f);
+ }
+ s.ground=terrain(s.u,s.v);
+ s.fatigue=clamp(s.fatigue+dt*(s.speed>7?.0007f:s.speed<3?-.006f:.00023f));
+ s.rate=std::array<float,5>{0,.946f,1.38f,1.667f,1.865f}[int(s.gait)]*(1+.066f*s.pace-.084f*s.collect);
+ if(s.spec==1||s.spec==2)s.rate=1.05f;
+ if(world.backing)s.rate=1.11f;
+ // Plan for a hind push roughly 0.18 cycles after the outside hind landed.
+ // Distribute up to 7.5% cadence correction over the remaining cycles.
+ float adjust=0;
+ if(s.air<0&&s.focus>0&&s.dist<18&&s.gait>=3){
+    Gate target=gates[int(s.focus)];
+    float duration=(target.kind==2||target.kind==6)?.87f+.03f*target.depth:.79f+.208f*(target.h-.8f)+.041f*target.depth;
+    float cycles=(s.dist+target.depth*.5f-s.speed*duration*.496f)*s.rate/max(1.f,s.speed);
+    if(cycles>.19f){
+     float budget=input.assist==2?.032f:.075f;
+     float best=100;
+     for(int step=0;step<8;step++){
+      float bias=(step+.18f-s.phase)/cycles-1;
+      float error=fabsf(bias)+.55f*fabsf(bias-world.tempoBias);
+      if(error<best){best=error;adjust=clamp(bias,-budget,budget);}
+     }
+    }
+ }
+ world.tempoBias=follow(world.tempoBias,adjust,.39f);
+ s.tempo=world.tempoBias;s.rate*=1+s.tempo;
+ s.stride=s.rate?s.speed/s.rate:0;
+ s.phase+=dt*s.rate;
+ if(s.phase>=1){s.phase-=1;if(s.change){s.lead*=-1;s.change=0;emit(13);}}
+ if(s.start<0){
+  float t=cross(gates[0],u,v,s.u,s.v);
+  if(t>=0){s.start=s.tick-1+t;emit(2,0,s.start);}
+ }
+ if(s.start>=0)s.elapsed=(s.tick-s.start)*dt;
+ if(world.release&&s.tick>=world.release){fault(world.refTarget,6,4,world.chosen,world.waiting);world.release=0;}
+ s.focus=-1;s.dist=999;s.offset=0;s.prep=0;
+ if(s.air<0&&!dress&&world.wait<=0){
+  float best=30,align=1;
+  for(int i=1;i<n-1;i++){
+   Gate g=gates[i];float near=along(g,s.u,s.v);
+   if(fabsf(near)>27)continue;
+   float speed=dx*g.dx+dz*g.dv;
+   if(speed<-.28&&near>=g.depth&&near<g.depth+1.8f&&fabsf(across(g,s.u,s.v))<g.width*.5f+.28f&&s.speed>.7f){
+    emit(15,i);if(s.start>=0)end(3,s.tick);else refuse(i);break;
+   }
+   if(speed<.42f||near>.05f)continue;
+   float d=-near/speed,off=across(g,s.u+dx*d,s.v+dz*d);
+   if(d>best||fabsf(off)>g.width*.5f+.43f)continue;
+   best=d;s.dist=d;s.focus=i;s.offset=off;align=speed;
+  }
+  if(s.focus>=0&&!s.status){
+   int i=s.focus;Gate g=gates[i];
+   float T=(g.kind==2||g.kind==6)?.87f+.03f*g.depth:.79f+.208f*(g.h-.8f)+.041f*g.depth;
+   float take=max(1.66f,s.speed*T*.496f-g.depth*.5f/align);
+   bool ready=align>.775f&&fabsf(s.offset)<g.width*.5f-.17f&&s.speed>(g.kind==2?5.25f:4.03f);
+   if(ready&&(input.assist==0||world.combo==i)&&best<take+3.3f)s.request=.86f;
+   if(s.request>0)s.prep=ease(take+2,take,best);
+   if(best<=take&&ready&&s.request>0&&best>take-.56f&&s.start>=0)launch(i,best,s.offset,align);
+   else if(s.speed>.2f&&best<(s.request>0&&ready?max(1.08f,take-.55f):max(1.76f,take-.13f)))refuse(i);
+  }
+ }
+ Foot old[4];memcpy(old,s.foot,sizeof(old));
+ if(s.air>=0){
+  s.air=clamp(s.air+dt/s.flight);
+  float t=s.air*s.flight;s.lift=4.905f*t*(s.flight-t);
+  s.pitch=.296f*wave(2*s.air);
+ }else{s.lift=0;s.pitch=.03f*s.prep;}
+ float a=s.phase*2*pi;
+ s.height=s.lift+(s.air>=0?0:s.gait==0?.005f*sinf(s.tick*.02f):s.gait==1?.024f*sinf(a*2):s.gait==2?-.05f*cosf(a*2-1.8f):-.075f*cosf(a-1.85f))-.037f*s.prep;
+ if(s.air<0&&world.landing>0)s.height=s.height*(1-world.landing)-.066f*wave(world.landing);
+ s.roll=-.123f*s.steer*clamp(s.speed/6);s.reach=s.air<0?0:wave(s.air);
+ feet();
+ if(s.air>=0&&!s.status){
+  int i=world.active;Gate g=gates[i];
+  for(int j=0;j<4;j++)judgeFoot(i,g,old[j],s.foot[j],j,u,v,dx,dz);
+  if(!world.signal&&cross(g,u,v,s.u,s.v)>=0){
+   world.signal=1;s.efforts++;s.effort=i;
+   if(g.number!=gates[int(s.next)].number||g.part!=gates[int(s.next)].part){emit(15,i);end(3,s.tick);}
+   else{
+    s.alt=g.alt;emit(4,i,g.alt);s.next++;
+    while(s.next<n-1&&gates[int(s.next)].alt)s.next++;
+    world.combo=gates[int(s.next)].part>=2?s.next:0;
+   }
+  }
+  if(s.air>=1){
+   memcpy(world.arrivalFoot,s.foot,sizeof(s.foot));world.landing=1;
+   s.air=-1;s.phase=.48f;s.balance=clamp(s.balance-.09f);
+   s.fatigue=clamp(s.fatigue+.005f);emit(12,i);
+   if(!world.signal)refuse(i);
+  }
+ }
+ if(s.start>=0&&!dress&&!s.status){
+  float t=cross(gates[n-1],u,v,s.u,s.v);
+  if(t>=0&&s.next==n-1)end(1,s.tick-1+t);
+  else if(t>=0)emit(16,n-1);
+  if(s.elapsed>2*s.limit&&!s.status)end(4,s.tick);
+ }
+ return count;
+}

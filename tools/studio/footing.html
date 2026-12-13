@@ -1,0 +1,75 @@
+<section id="footing" style="max-width:960px;margin:2.75rem auto">
+<style>
+#footing{scroll-margin-top:24px}
+#footing .pair{position:relative;aspect-ratio:16/9;background:#162945;overflow:hidden;touch-action:pan-y;cursor:ew-resize}
+#footing .pair img{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0;pointer-events:none;user-select:none}
+#footing .pair span{position:absolute;top:10px;background:#081629e8;padding:6px 9px;font:bold 12px system-ui;color:white}
+#footing .pair i{display:block;position:absolute;top:0;bottom:0;border-left:2px solid #ffdc87;box-shadow:0 0 4px #0004}
+#footing .pair i:after{content:'‹  ›';position:absolute;top:48%;background:#ffdc87;color:#081629;padding:.12rem .36rem;white-space:pre;left:0;transform:translateX(-50%);font:700 18px system-ui}
+#footing .fbar{display:flex;gap:10px;align-items:center;margin:1rem 0;flex-wrap:wrap}
+#footing .fbar select{flex:1;min-width:0;width:auto;font:600 15px system-ui}
+#footing .fbar button,#footing .fbar a{font:600 14px system-ui;margin:0;padding:10px 14px;border:1px solid #687e95;background:#123150;color:#fff;cursor:pointer;min-width:42px}
+#footing .fbar input{accent-color:#f5ce82;flex:1;min-width:68px;margin:0;width:auto}
+#footing .fbar button:hover,#footing .fbar a:hover{color:#ffdc87}
+#footing p{line-height:1.55}
+</style>
+<h2>Grass and sand</h2>
+<p>Drag the divider or move the slider to compare the same camera and simulation tick. Select a close view to see the crushed grass or the rim of a hoofprint. The last two studies compare the surface before and after contact in this build.</p>
+<div class="fbar"><button type="button" id="footPrev" aria-label="Previous view">‹</button><select id="footChoice" aria-label="Surface and camera"></select><button type="button" id="footNext" aria-label="Next view">›</button></div>
+<div class="pair" id="footPair"><img id="footRight" width="960" height="540" alt=""><img id="footLeft" width="960" height="540" alt=""><span id="footLabelA" style="left:10px"></span><span id="footLabelB" style="right:10px"></span><i id="footDivider" aria-hidden="true"></i></div>
+<div class="fbar"><a id="footA" target="_blank" rel="noopener">Left</a><input aria-label="Width of left image" type="range" id="footWipe" min="0" max="100" value="44"><a id="footB" target="_blank" rel="noopener">Right</a></div>
+<p id="footExplain" aria-live="polite"></p>
+<p>Chromium 156 · WebGL 2 · 960 × 540 · Full detail except where marked. These are frames from the running game with the interface hidden. Ground studies hide the horse and use a low inspection camera. The raised sand changes the visible surface only. The judge and the rider use the same level reference plane.</p>
+<script>
+(()=>{
+const shots=[
+ ['Grass · Touchdown','grass','landing','Tick 724. The forefeet take the load beyond the first vertical. The grass is short enough to see the edge of the shoe.'],
+ ['Grass · Working canter','grass','canter','Tick 523. Watch the near foot against the grass while the other legs swing.'],
+ ['Grass · Approach','grass','approach','Tick 535. From Follow, the same marks are much smaller. The horizon and fence use the same framing.'],
+ ['Grass · Lift','grass','lift','Tick 629. The hind pair are still pushing.'],
+ ['Grass · Side view','grass','contact','Tick 723. The wide view shows the relationship between the feet and the ground on landing.'],
+ ['Grass · Close view','grass','hoof','Tick 731. Look at the blades under the horse. Some individual tufts still look angular.'],
+ ['Grass · Performance','grass','compact','Tick 724, compact mesh. The ground uses fewer blades per square metre.'],
+ ['Sand · Hoofprint','court','first-groove','Tick 855. The open heel, compressed toe and rake lines are visible in the full version.'],
+ ['Sand · Grazing light','court','first-lip','Tick 855. The low lens reveals the shallow hollow and sand pushed out at the toe.'],
+ ['Sand · Centre line','court','first-wear','Tick 855. Alternating steps leave a track over the groomed pattern.'],
+ ['Sand · Diagonal','court','diagonal-line','Tick 4150. Stride and surface on the long diagonal.'],
+ ['Sand · Final halt','court','spent-court','Tick 16469. The new court retains the entire test, including the earlier pass through X.'],
+ ['Sand · Performance','court','compact-groove','Tick 855, compact mesh. The contact history is shared with the full version.'],
+ ['Grass · After landing','grass','first','Tick 748. The clean surface is on the left. The landing pressure is visible on the right.','fresh'],
+ ['Sand · After contact','court','first-groove','Tick 855. The new groomed sand before and after the forefoot passes.','clean-groove']
+]
+const el=id=>document.getElementById('foot'+id),choice=el('Choice'),wipe=el('Wipe'),pair=el('Pair')
+for(const [title] of shots)choice.add(new Option(title))
+function render(){
+ const value=+wipe.value
+ el('Left').style.clipPath='inset(0 '+(100-value)+'% 0 0)'
+ el('Divider').style.left=value+'%'
+ el('LabelA').hidden=value<19;el('LabelB').hidden=value>81
+ wipe.setAttribute('aria-valuetext',value+' percent left, '+(100-value)+' percent right')
+}
+function show(i){
+ choice.selectedIndex=(i+shots.length)%shots.length
+ const [title,kind,id,description,clean]=shots[choice.selectedIndex]
+ const a='./'+kind+'-'+(clean?'098-'+clean:'097-'+id)+'.jpg',b='./'+kind+'-098-'+id+'.jpg'
+ el('Left').src=el('A').href=a;el('Right').src=el('B').href=b
+ el('LabelA').textContent=clean?'Clean':'0.9.7';el('LabelB').textContent=clean?'Ridden':'0.9.8'
+ el('Left').alt=title+' · '+el('LabelA').textContent
+ el('Right').alt=title+' · '+el('LabelB').textContent
+ el('Explain').textContent=description
+ render()
+}
+choice.onchange=()=>show(choice.selectedIndex)
+el('Prev').onclick=()=>show(choice.selectedIndex-1)
+el('Next').onclick=()=>show(choice.selectedIndex+1)
+wipe.oninput=render
+const drag=e=>{
+ const rect=pair.getBoundingClientRect()
+ wipe.value=String(Math.round(100*(e.clientX-rect.left)/rect.width));render()
+}
+pair.onpointerdown=e=>{pair.setPointerCapture(e.pointerId);drag(e)}
+pair.onpointermove=e=>{if(pair.hasPointerCapture(e.pointerId))drag(e)}
+show(0)
+})()
+</script>
+</section>

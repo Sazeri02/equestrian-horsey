@@ -1,0 +1,180 @@
+import * as T from 'three'
+import {V,clip,mesh,loft,curve,group,oval,box,bake,material} from './mesh'
+type Row=[number,number,number,number?,number?]
+// Centre distance in limb segments, front and lateral radii, value, fold.
+const breeches:Row[]=[
+ [-.19,.002,.002,.75],[-.161,.069,.067,.82],[-.107,.096,.091,.91],[0,.112,.107],[.119,.117,.106],[.231,.111,.103],
+ [.35,.107,.098],[.52,.097,.088],[.67,.085,.08],[.75,.081,.076,.95],[.8,.078,.073,1,.001],
+ [.844,.076,.071,.99,.004],[.883,.075,.068,.95,-.002],[.91,.075,.068,1,.004],[.944,.073,.067,.95,-.001],
+ [.984,.072,.066,1,.003],[1.03,.069,.065],[1.088,.066,.061,1,.001],[1.13,.065,.061,.96,.003],[1.186,.061,.057,.81],[1.244,.053,.049,.73]]
+const coat:Row[]=[
+ [-.208,.002,.002,.9],[-.183,.038,.038],[-.115,.06,.061],[-.026,.071,.071],[.052,.073,.075],
+ [.15,.071,.072],[.38,.066,.065],[.57,.061,.059],[.68,.059,.056,.97,.002],[.75,.058,.054,1,.003],
+ [.79,.056,.053,.91,-.001],[.836,.056,.052,1.09,.006],[.867,.055,.052,.78,-.002],[.906,.054,.051,1,.004],
+ [.957,.054,.051,.95,-.001],[1.02,.054,.05,1,.004],[1.075,.055,.05,.91,-.002],[1.103,.056,.051,1.04,.004],
+ [1.163,.056,.052,1,.001],[1.207,.055,.051],[1.296,.054,.05],[1.52,.049,.046],[1.74,.042,.043],
+ [1.81,.042,.042,.87],[1.84,.043,.044,1.04],[1.895,.041,.042],[1.91,.041,.042,.7],[1.916,.035,.036,.62],[1.963,.034,.035,.88]]
+const shaft:Row[]=[
+ [1.123,.066,.066,.75],[1.129,.078,.072,1.13],[1.149,.077,.071],[1.19,.076,.07],[1.21,.075,.068,.85],
+ [1.223,.074,.068,1.07],[1.243,.073,.067],[1.362,.074,.067],[1.47,.075,.066],[1.57,.068,.062],[1.714,.055,.054],
+ [1.8,.049,.051,1,.001],[1.854,.05,.051,1,.003],[1.877,.048,.049,.91,-.001],[1.905,.051,.051,1,.002],
+ [1.93,.051,.05,.91,-.001],[1.97,.054,.051],[2.043,.049,.046],[2.07,.036,.043]]
+export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'|'boot',color:T.Color){
+ const arm=kind==='arm',boot=kind==='boot',rows=arm?coat:boot?shaft:breeches
+ const n=low?10:20
+ const positions=new T.BufferAttribute(new Float32Array(n*rows.length*3),3).setUsage(T.DynamicDrawUsage)
+ const rgb=[],tri=[],circle:number[][]=[]
+ for(let j=0;j<n;j++){
+  const a=Math.PI*2*j/n
+  circle.push([Math.cos(a),Math.sin(a)])
+ }
+ for(let i=0;i<rows.length;i++)for(let j=0;j<n;j++){
+  const [s,,,value=1]=rows[i],a=i*n+j,b=i*n+(j+1)%n
+  if(i)tri.push(a-n,a,b,b,b-n,a-n)
+  const seam=j===(side===1?1:3)*Math.round(n/4)
+  const tint=color.clone()
+  if(arm&&s>1.91)tint.set(0xfff6e1)
+  const fade=(seam?(boot?1.32:arm?.81:.89):1)*value
+  rgb.push(tint.r*fade,tint.g*fade,tint.b*fade)
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',positions);g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri)
+ const cloth=mesh(parent,g,new T.MeshStandardMaterial({roughness:boot?.32:.82,vertexColors:true}))
+ cloth.name=kind+' garment '+side;cloth.frustumCulled=false
+ const u=V(),v=V(),d=V(),a=V(),b=V(),p=V(),delta=V()
+ const bend=arm?.375:.27
+ function pose(start:T.Vector3,joint:T.Vector3,end:T.Vector3,lateral:T.Vector3){
+  u.subVectors(joint,start);v.subVectors(end,joint)
+  const flex=clip((1-u.dot(v)/(u.length()*v.length()))*.85)
+  delta.subVectors(v,u)
+  for(let i=0;i<rows.length;i++){
+   const [s,f,w,,wrinkle=0]=rows[i]
+   const k=clip((s-1+bend)/(2*bend))
+   // Quadratic centreline through the bend, with matching tangents at
+   // the transition to each straight section. Round the outside of the joint.
+   d.lerpVectors(u,v,k).normalize()
+   p.copy(joint)
+   if(k===1)p.addScaledVector(v,s-1)
+   else p.addScaledVector(u,s-1).addScaledVector(delta,bend*k*k)
+   a.crossVectors(d,lateral).normalize()
+   b.crossVectors(a,d)
+   for(let j=0;j<n;j++){
+    const [x,y]=circle[j],out=(arm?1:-1)*x
+    const ridge=wrinkle*(boot?.75:1.4*flex)*(.54-.42*out)*(.71+.29*y*side)
+    const raise=boot&&s<1.24?(1.24-s)*.153*y*side:0
+    const round=boot?0:4*k*(1-k)*flex*.019*out
+    const dx=(f+ridge+round)*x,dz=(w+ridge)*y
+    positions.setXYZ(i*n+j,p.x+a.x*dx+b.x*dz-d.x*raise,p.y+a.y*dx+b.y*dz-d.y*raise,p.z+a.z*dx+b.z*dz-d.z*raise)
+   }
+  }
+  positions.needsUpdate=true
+  g.computeVertexNormals()
+ }
+ return {cloth,pose}
+}
+
+export function footwear(parent:T.Group,side:number,low:boolean){
+ const shoe=group(parent),body=group(shoe)
+ const boot=material(0x191619,.34),sole=material(0x100e10,.52),metal=material(0xb8c2cb,.21,.8)
+ // Cross-sections along heel to toe. The underside at the ball of
+ // the foot lies in the same local plane as the top of the stirrup tread.
+ const section=(x:number,width:number,depth:number,z:number)=>[x,depth,width,z]
+ const upper=loft(body,boot,[section(-.078,.005,.01,.008),section(-.067,.042,.048,.003),section(-.037,.05,.067,-.012),
+  section(.001,.052,.069,-.014),section(.046,.053,.057,-.002),section(.082,.056,.044,.011),section(.115,.059,.038,.017),section(.152,.055,.035,.02),section(.182,.046,.031,.025),section(.198,.022,.019,.03),section(.2,.001,.002,.03)],20)
+ upper.rotation.z=-Math.PI/2
+ const tread=loft(body,sole,[[-.063,.0001,.0001,.064],[-.063,.145,.058,.064],[-.06,.147,.059,.064],[-.052,.146,.06,.064],[-.049,.14,.057,.064],[-.049,.0001,.0001,.064]],28)
+ // Broaden the outline below the toe and heel, preserving the underside.
+ const v=tread.geometry.getAttribute('position')
+ for(let i=0;i<v.count;i++){
+  const z=v.getZ(i)
+  v.setZ(i,Math.sign(z)*Math.min(.058,Math.abs(z)*1.28))
+ }
+ tread.geometry.computeVertexNormals()
+ box(body,sole,-.027,-.073,0,.083,.023,.082)
+ for(const s of [-1,1]){
+  curve(body,0x342c2a,[[-.067,-.039,.032*s],[-.041,-.04,.049*s],[.042,-.043,.046*s],[.115,-.041,.055*s],[.169,-.042,.043*s],[.192,-.041,0]],.0016,12,4)
+  if(!low)curve(body,0x352e2c,[[.113,-.039,.047*s],[.122,-.006,.049*s],[.124,.014,.021*s],[.125,.018,0]],.0014,9,4)
+ }
+ bake(body)
+ const iron=group(shoe)
+ curve(iron,metal,[[.106,-.063,-.067],[.106,.014,-.067],[.093,.077,-.049],[.089,.095,0],[.093,.077,.049],[.106,.014,.067],[.106,-.063,.067]],.006,28,8)
+ const bar=box(iron,metal,.106,-.07,0,.054,.014,.144)
+ const loop=V(.089,.1,0)
+ box(iron,metal,loop.x,loop.y,0,.021,.018,.036)
+ if(!low)for(let j=-3;j<=3;j++)box(iron,0x3b4145,.134,-.067,.016*j,.002,.006,.006)
+ bake(iron)
+ return {shoe,loop,soleGeometry:tread.geometry,treadGeometry:bar.geometry,treadOrigin:bar.position.clone(),treadScale:bar.scale.clone()}
+}
+
+// A cutaway skirt sits over the thighs and splits below the waist. Formal
+// tails fall toward the saddle flaps rather than rotating with the head.
+export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
+ const geo=new T.BufferGeometry(),pos=[],indices=[],color=[]
+ const n=30
+ for(const side of [-1,1]){
+  const offset=pos.length/3
+  for(let row=0;row<16;row++)for(let j=0;j<=n;j++){
+   const a=j/n*Math.PI*.755,t=row/15
+   const hem=xc?.012:dress?-.055:-.041
+   const drape=(dress?.231:.025)*Math.pow(Math.sin(j/n*Math.PI),2.35)
+   const sidecut=Math.pow(j/n,5)
+   const y=.202*(1-t)+(hem+.091*sidecut-drape)*t
+   const blend=clip((.19-y)*5.15)
+   const drop=clip(-y*3.2)
+   const x=-(.098+.043*blend)*Math.cos(a)-.005-.009*blend-drop*(dress?.234:.033)
+   const z=side*((.143+.112*blend+.036*drop)*Math.sin(a)+.004+.011*t)
+   pos.push(x,y,z)
+   const shade=(row===15?.57:row===14?1.088:1)*(1-.115*Math.cos(7*a+.57*t)*t)
+   color.push(shade,shade,shade)
+   const k=offset+row*(n+1)+j
+   if(row&&j)indices.push(k-n-2,k-n-1,k,k,k-1,k-n-2)
+  }
+ }
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ const m=silk.clone();m.vertexColors=true;m.side=T.DoubleSide
+ const hem=mesh(jacket,geo,m)
+ // Limit the rotation of the lower hem as the rider folds.
+ const original=geo.getAttribute('position').clone()
+ const live=geo.getAttribute('position')
+ const q=new T.Quaternion(),origin=V(),axis=V()
+ hem.name='Coat panels'
+ hem.frustumCulled=false
+ const dynamic=live as T.BufferAttribute
+ dynamic.setUsage(T.DynamicDrawUsage)
+ return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group)=>{
+  q.copy(torso.quaternion).invert()
+  origin.subVectors(hip,torso.position).applyQuaternion(q)
+  axis.subVectors(knee,hip).applyQuaternion(q).normalize()
+  const angle=dress?0:Math.max(0,-fold-.19)*.62
+  const length=live.count/2,start=side>0?length:0
+  const plane=Math.max(.01,axis.x**2+axis.y**2)
+  for(let i=start;i<start+length;i++){
+   const x=original.getX(i),y=original.getY(i),z=original.getZ(i)
+   const a=angle*clip((.11-y)*6.8)
+   const X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a)
+   const dx=X-origin.x,dy=Y-origin.y
+   const dot=dx*axis.x+dy*axis.y,t=dot/plane
+   const across=dx*dx+dy*dy-dot*t
+   // Keep the open edge outside the moving thigh. Extend the circular
+   // cross section along its tangent before the edge reaches vertical.
+   // The extension prevents a step when the cloth swings past a leg.
+   const r=.126-.017*clip((t-.075)/.17)
+   const w2=(r*r-across)/plane
+   const w=w2>.0036?Math.sqrt(w2):.06+(w2-.0036)/.12
+   const cap2=.119*.119-dx*dx-dy*dy
+   const cap=cap2>.0025?Math.sqrt(cap2):.05+(cap2-.0025)/.1
+   const cylinder=t*axis.z*side+w
+   const d=clip(.5+(t+axis.z*side*w)/.135)
+   const pad=cap+(cylinder-cap)*d*d*(3-2*d)
+   const delta=origin.z*side+pad-side*z
+   const offset=delta<-.014?0:delta>.014?delta:(delta+.014)**2/.056
+   live.setXYZ(i,X,Y,z+side*offset)
+  }
+  if(side>0){
+   live.needsUpdate=true
+   geo.computeVertexNormals()
+  }
+ }
+}

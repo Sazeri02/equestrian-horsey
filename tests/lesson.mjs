@@ -1,0 +1,50 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdirSync} from 'node:fs'
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const p=await b.newPage({viewport:{width:1200,height:750}})
+const errors=[]
+p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
+p.setDefaultTimeout(40000)
+const click=k=>p.locator('[data-act="'+k+'"]').first().click({force:true})
+const seek=t=>p.locator('#seek').evaluate((e,t)=>{e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}))},t)
+const shot=async name=>{await p.waitForTimeout(600);await p.screenshot({path:'../review/'+name+'.jpg',quality:94})}
+mkdirSync('../review',{recursive:true})
+try{
+ await p.goto(process.env.BASE||'http://localhost:4173/')
+ await click('archive');await click('compare')
+ await p.waitForSelector('#lesson')
+ assert.equal(await p.locator('#seek').inputValue(),'698')
+ assert.equal(await p.locator('#speedplay').inputValue(),'0.25')
+ await p.locator('#bookmark').selectOption('784')
+ for(let [i,decision] of [[0,'Takeoff'],[1,'Takeoff'],[2,'Refusal']]){
+  await click('attempt'+i)
+  assert.equal(await p.locator('#seek').inputValue(),'784')
+  assert.equal(await p.locator('#lesson .active').getAttribute('aria-pressed'),'true')
+  assert.match(await p.locator('#moment').innerText(),new RegExp(decision,'i'))
+  console.log(i,await p.locator('#moment').innerText(),await p.locator('#insight').innerText())
+ }
+ await click('hud')
+ assert.equal(await p.locator('#fault').textContent(),'4')
+ await seek(820);assert.equal(await p.locator('#cue').isVisible(),false,'Riding instructions must not obscure replay controls');await shot('lesson-stop')
+ await click('attempt1')
+ assert.equal(await p.locator('#fault').textContent(),'0')
+ await click('hud')
+ await shot('lesson-deep')
+ await click('next')
+ assert.equal(await p.locator('#seek').inputValue(),'821')
+ await click('prev');await click('attempt0')
+ assert.equal(await p.locator('#seek').inputValue(),'820')
+ await p.setViewportSize({width:390,height:844});await shot('lesson-phone')
+ assert.ok(await p.evaluate(()=>document.querySelector('#lesson').getBoundingClientRect().right<=innerWidth))
+ await p.setViewportSize({width:844,height:390});await shot('lesson-wide')
+ await p.setViewportSize({width:1200,height:750})
+ await click('play');await p.waitForFunction(()=>+document.querySelector('#seek').value>835)
+ await click('back')
+ assert.equal(await p.locator('[data-act^=watch]').count(),0)
+ await click('demo1');await p.waitForSelector('#seek')
+ assert.equal(await p.locator('#lesson').count(),0)
+ assert.equal(await p.locator('#speedplay').inputValue(),'0.25')
+ assert.deepEqual(errors,[])
+ console.log('Comparison preserved tick and restored score. Play, step, resize, clean exit and original demonstration passed.')
+}finally{await b.close()}

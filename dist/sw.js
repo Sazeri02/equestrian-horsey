@@ -1,0 +1,42 @@
+const version='eebf8f4e95924b4c', files=[["./Barlow-license.txt","046ee27d8bddc6b6ee08eee53c96dbf3ec1f6df561644e018507dd8ffcb11d31"],["./Manrope-license.txt","638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21"],["./Three-license.txt","bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601"],["./assets/barlow-condensed-latin-600-normal-BFJEwTuo.woff","02e9d2ca2e9af5d8dbdfd30c4a5aa59632205901e9045140b559a44d361d8a46"],["./assets/barlow-condensed-latin-600-normal-DepVgxBB.woff2","215a93c696f442034a46fbb382958f753fda60e30490683aeea6b235fcbb2b66"],["./assets/barlow-condensed-latin-700-normal-Dmwat-ge.woff","bd414ee6698edb13ec58b3084b68c1804eeb55acb6b65f628822320dcd1e5431"],["./assets/barlow-condensed-latin-700-normal-v1xN8_Wq.woff2","3787a5a419171630e6890cfa47c4da067474d005cd0ff8dc11ec090fdc3ee2b8"],["./assets/index-C5WLEV27.js","d4c7577f6bc0e5fab20298953d2705be39c66fd7481e44cd26b3411ab18869d6"],["./assets/index-w8peQSpT.css","8d5eb7030fc51768764ea2a085c335297dee82e59632f36a5e6bf37ed882fde0"],["./assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2","447c49583b1b735cc6f566151db1d24354cec41076c55dd98455cfbde9e806c1"],["./assets/manrope-greek-wght-normal-DYTlBpHj.woff2","e507c109c31789b33994646b457ee288639324516357250607c9b1398186e069"],["./assets/manrope-latin-ext-wght-normal-C-cYlMBm.woff2","2f7335119075b2079f1d882530bbc18728461612bf90743203d73a74a48f4d9b"],["./assets/manrope-latin-wght-normal-B6Sd7_ZV.woff2","8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e"],["./assets/manrope-vietnamese-wght-normal-CYN2vEce.woff2","dbf64d973b3987844df30992c93f47d24ac8935ee8c9b1e320942aeb1b367703"],["./assets/three.webgpu-Drjzkze3.js","ff879c1dbed444d2292acb713d5e57adc129f32353e55cf9edcc257bdf47091b"],["./index.html",null],["./recovery.json","17c88f4c0d6ca41f46fbe0b0be3a57e5c89e24ed1bf3ed23c373e9c28a73f6c9"],["./ride-v4.wasm","7c6901d626f7ee8e1d581c88d91b8f90c8652d8e619866f1930b04dc0495f1e7"],["./ride.wasm","279dc0d242ae2f2bcc993ca0941d5261697279cdd73a9a6a873d991e75d3c513"],["./rounds.json","a522e98f11e74b8e2c22a2dc38bbde0c0c7e362cbe3cdad6b5f653b27ecd049d"],["./thalia-lite.glb","1e96ef2576b18316ad591c451bae3b95c5234c31bb199d3d7a4c1cb0700cdbb9"],["./thalia.glb","e16f2e6d3aed6ebc605ef188e0bb90655f9e9e0e0644fe2783d9f9d59fed8a4c"],["./manifest.json","b372d59df014e226d1844bb8931466ee1656d00203f5f6788d8dac66a379710c"]]
+// The packer supplies the version and the list of assets, with SHA-256 digests.
+const prefix='stride-'+encodeURIComponent(new URL(self.registration.scope).pathname)+'-'
+const cache=prefix+version
+async function agrees(response,expected){
+ if(!response?.ok)return false
+ if(!expected)return true
+ const digest=await crypto.subtle.digest('SHA-256',await response.arrayBuffer())
+ return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')===expected
+}
+async function provision(fresh){
+ const box=await caches.open(cache)
+ try{
+  // Keep the last working version intact through a failed download.
+  for(const [path,expected] of files){
+   if(!fresh&&await agrees(await box.match(path),expected))continue
+   const res=await fetch(path,{cache:'reload'})
+   if(!await agrees(res.clone(),expected))throw Error('Check failed for '+path)
+   await box.put(path,res)
+  }
+  for(const [path,expected] of files){
+   if(!await agrees(await box.match(path),expected))throw Error(path)
+  }
+ }catch(e){if(fresh)await caches.delete(cache);throw e}
+}
+self.addEventListener('install',e=>e.waitUntil(provision(true)))
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+ for(const id of await caches.keys())if(id.startsWith(prefix)&&id!==cache)await caches.delete(id)
+ await clients.claim()
+})()))
+self.addEventListener('message',e=>{
+ if(e.data!=='verify'||!e.ports[0])return
+ e.waitUntil(provision(false).then(()=>e.ports[0].postMessage(true),()=>e.ports[0].postMessage(false)))
+})
+self.addEventListener('fetch',event=>{
+ if(event.request.method!=='GET'||!event.request.url.startsWith(self.registration.scope))return
+ event.respondWith((async()=>{
+  const box=await caches.open(cache)
+  const request=event.request.mode==='navigate'&&new URL(event.request.url).pathname===new URL(self.registration.scope).pathname?'./index.html':event.request
+  return await box.match(request,{ignoreSearch:true})||fetch(event.request)
+ })())
+})

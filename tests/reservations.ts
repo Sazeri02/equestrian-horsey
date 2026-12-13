@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict'
+import {reservation} from '../web/seating'
+const R=14,C=15
+for(const n of [-1,211])assert.throws(()=>reservation(R,C,n,4),RangeError)
+let h=0,v=0,empty=0
+for(let seed=0;seed<64;seed++){
+ for(const count of [0,1,67,126,188,210]){
+  const occupied=reservation(R,C,count,seed)
+  assert.deepEqual(occupied,reservation(R,C,count,seed),'Moving between views relocated a spectator')
+  assert.equal(occupied.length,count)
+  const seats=new Set<number>()
+  for(const {row,col} of occupied){
+   assert.ok(row>=0&&row<R&&col>=0&&col<C)
+   const i=row*C+col
+   assert.ok(!seats.has(i),'Duplicated seat')
+   seats.add(i)
+  }
+  if(count!==126)continue
+  for(let r=0;r<R;r++)for(let k=0;k<C;k++){
+   const i=r*C+k
+   if(k>0&&seats.has(i)===seats.has(i-1))h++
+   if(r>0&&seats.has(i)===seats.has(i-C))v++
+   if(k>=2&&r>=2&&[0,1,2].every(y=>[0,1,2].every(x=>!seats.has(i-C*y-x))))empty++
+  }
+ }
+}
+h/=64*R*(C-1);v/=64*C*(R-1)
+console.log('384 bay layouts. Same status horizontally and vertically',h,v,'Empty 3 by 3 windows',empty)
+assert.ok(h>.64&&h<.91&&v>.57&&v<.86,'Seating clusters lost or too uniform')
+assert.ok(empty>80,'Lost groups of empty seats')

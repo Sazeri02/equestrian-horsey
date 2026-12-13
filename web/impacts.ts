@@ -1,0 +1,123 @@
+import type {Gate,Course} from '../content/courses'
+import type {RideEvent} from './sim'
+
+export function water(g:Gate,c:Course){return c.mode===2&&(g.num===11||g.num===26)&&g.k}
+export function wet(c:Course,x:number,v:number){
+ return c.g.some(g=>(water(g,c)||g.k===2)&&Math.abs((x-g.p[0])*g.d[1]-(v-g.p[1])*g.d[0])<g.w*.5+(g.k===2?0:3)&&
+ (x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]>=0&&(x-g.p[0])*g.d[0]+(v-g.p[1])*g.d[1]< (g.k===2?g.l:14))
+}
+// The pole centre drops to one radius above the ground. The loss at first
+// impact leaves enough energy for at most one audible rebound.
+export function fall(g:Gate,plane:number){
+ const rest=g.h-(!plane&&g.l?.11:0),height=Math.max(0,rest-.055)
+ const impact=Math.sqrt(height/4.905),velocity=9.81*impact
+ const rebound=velocity*.215
+ return {rest,height,impact,velocity,rebound,end:impact+2*rebound/9.81}
+}
+export function polePose(f:ReturnType<typeof fall>,t:number){
+ const drop=Math.min(f.height,4.905*t*t),after=t-f.impact
+ const bounce=after<=0?0:Math.max(0,after*(f.rebound-4.905*after))
+ return {y:f.rest-drop+bounce,tilt:Math.min(drop,f.height-drop)*.4,slide:.35*(1-Math.exp(-3*t))}
+}
+export const timbres=['grass','sand','earth','water','wood','cup','pole','scuff','leather','buckle'] as const
+export type Timbre=typeof timbres[number]
+export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number}
+type Listener={u:number,v:number,rightX:number,rightV:number}
+export function space(l:Listener,x:number,v:number,near:boolean){
+ const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
+ return {gain:1/Math.hypot(1,Math.max(0,d-7)/(near?19:13)),
+  pan:Math.min(1,Math.max(-1,(dx*l.rightX+dv*l.rightV)/Math.max(near?5:3,d)))*(near?.42:.82)}
+}
+const clamp=(v:number)=>Math.max(0,Math.min(1,v))
+export const horizon=.096
+// Fit a late batch into a bounded window. Keep offsets at full precision when
+// the contacts fit. Never predict a contact that the simulation has yet to make.
+export function offsets(batch:Hit[],tick:number){
+ if(!batch.length)return []
+ const first=batch[0].tick,span=(batch[batch.length-1].tick-first)/120
+ const head=Math.max(0,.024-(tick-first)/120)
+ const scale=span>horizon?horizon/span:1
+ return batch.map(h=>head+(h.tick-first)/120*scale)
+}
+export class Impacts{
+ hits:Hit[]=[]
+ private feet:(RideEvent|undefined)[]=[]
+ private last=new Map<Timbre,number>()
+ private collection=false
+ private listener?:Listener
+ listen(l?:Listener){this.listener=l}
+ clear(){this.feet=[];this.hits.length=0;this.last.clear();this.collection=false}
+ private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1){
+  const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
+  let sample=(hash>>>19)%6
+  if(sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%5)%6
+  this.last.set(kind,sample)
+  const point=this.listener||{u:s[1],v:s[2],rightX:Math.cos(s[3]),rightV:-Math.sin(s[3])}
+  const {gain,pan}=space(point,x,v,limb>=0)
+  this.hits.push({kind,tick,limb,pan,sample,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255)})
+ }
+ event(e:RideEvent,c:Course,s:Float32Array){
+  if(e.type===1){
+   if(!(s[15]&(1<<e.limb)))return
+   this.feet[e.limb]=e
+   const kind=wet(c,e.u,e.v)?'water':c.mode===1?'sand':c.mode===2?'earth':'grass'
+   const landing=e.impression?.landing||s[19]>.7
+   const speed=clamp(Math.abs(e.value)/9)
+   const load=(.118+.136*speed)*(landing?1.56:1)*(e.limb%2?1:.91)
+   this.add(kind,s,e.u,e.v,load,e.limb,.95+speed*.11-(landing?.085:0))
+   if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.245,e.limb)
+   if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.018,e.limb)
+  }else if(e.type===5){
+   const g=c.g[e.index],d=e.plane?g.l:0,x=g.p[0]+g.d[0]*d,v=g.p[1]+g.d[1]*d
+   this.add('wood',s,x,v,.09+.19*clamp(e.value/.065))
+   if(s[64+e.index]===(e.plane?e.tick:-e.tick))this.add('cup',s,x,v,.154)
+  }
+ }
+ step(c:Course,s:Float32Array){
+  if(!this.collection&&s[13]>.27)this.add('leather',s,s[1],s[2],.083,0,.84)
+  this.collection=s[13]>.19
+  for(let i=0;i<4;i++){
+   const e=this.feet[i]
+   if(!e||s[15]&(1<<i))continue
+   this.feet[i]=undefined
+   // Release noise follows actual support loss. Steering and hind propulsion
+   // are proxies for disturbed surface, not a measurement of hoof sliding.
+   if(wet(c,e.u,e.v))continue
+   const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076))
+   if(force>.09)this.add('scuff',s,e.u,e.v,force*(c.mode===1?.127:.075),i,c.mode===1?.78:1.08)
+  }
+  if(c.mode===1||c.mode===2)return
+  for(let i=0;i<c.g.length;i++){
+   const t=s[64+i],age=s[0]-Math.abs(t)
+   if(!t||age<1||age>120)continue
+   const g=c.g[i],p=t>0?1:0,f=fall(g,p)
+   const first=age===Math.ceil(f.impact*120)
+   if(!first&&!(age===Math.ceil(f.end*120)&&f.rebound>.79))continue
+   const d=(p?g.l:0)+polePose(f,age/120).slide
+   this.add('pole',s,g.p[0]+g.d[0]*d,g.p[1]+g.d[1]*d,(first?.077*f.velocity:.092*f.rebound),-1,first?1:1.13)
+  }
+ }
+}
+
+// Anchor successive frames on the audio clock. A long display stall may
+// leave a previous batch pending. Never let later contacts overtake it.
+export class BeatClock{
+ private epoch?:number
+ private latest=-Infinity
+ reset(){this.epoch=undefined;this.latest=-Infinity}
+ times(list:Hit[],tick:number,now:number){
+  if(!list.length)return []
+  const delta=offsets(list,tick),span=delta[delta.length-1]-delta[0]
+  const first=list[0].tick/120
+  this.epoch??=now+.024-tick/120
+  let head=this.epoch+first-now
+  if(head<.003||head+span>horizon){
+   head=Math.max(.003,delta[0]);this.epoch=now+.024-tick/120
+  }
+  head=Math.min(horizon,Math.max(this.latest-now+.0005,head))
+  const scale=span>0?Math.min(1,(horizon-head)/span):1
+  const schedule=delta.map(d=>now+head+(d-delta[0])*scale)
+  this.latest=schedule[schedule.length-1]
+  return schedule
+ }
+}

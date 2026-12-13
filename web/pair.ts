@@ -1,0 +1,379 @@
+import {ridingGlove,ramp} from './grip'
+import {clothing,footwear,skirt} from './apparel'
+import {portrait} from './portrait'
+import * as T from 'three'
+import {earUnit,eyeUnit,muzzle} from './features'
+import {hoof} from './hoof'
+import {plume} from './tail'
+import {balance,bendJoint,reach} from './equitation'
+import {placeLeg} from './limb'
+import {headstall,forelock} from './headstall'
+import {coat,breathing} from './coat'
+import {terrain,type Course} from '../content/courses'
+import {clone} from 'three/addons/utils/SkeletonUtils.js'
+import {V,box,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,rand,bake,canvasTexture} from './mesh'
+const pi=Math.PI,{sin,cos}=Math
+const hide=material(0x25150f,.36),dark=material(0x150f11,.46),hair=material(0x140f0e,.76),steel=material(0xb5bfd0,.21,.8),brass=material(0xe3b878,.25,.72),edge=0xb09066
+const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
+const eye=material(0x100906,.14),lid=0x3a1e16
+const sx=[-1,1]
+const apply=(p:T.Vector3,m:T.Matrix4)=>p.clone().applyMatrix4(m)
+function segment(a:T.Vector3,b:T.Vector3,c:T.Vector3,d:T.Vector3){
+ const q=new T.Quaternion().setFromUnitVectors(b.clone().sub(a).normalize(),d.clone().sub(c).normalize())
+ return new T.Matrix4().makeRotationFromQuaternion(q).setPosition(c.clone().sub(a.clone().applyQuaternion(q)))
+}
+function pivot(x:number,y:number,a:number,z=0){
+ let m=new T.Matrix4().makeRotationZ(a)
+ return m.setPosition(V(x,y,z).sub(apply(V(x,y,z),m)))
+}
+function move(g:T.Object3D,m:T.Matrix4){g.matrix.copy(m);g.matrixAutoUpdate=false;g.matrixWorldNeedsUpdate=true}
+function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
+ const d=b.clone().sub(a);g.position.copy(a);g.scale.y=d.length()
+ g.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())
+}
+// Elliptical leather section. A single flat ribbon disappears if viewed
+// edge-on. Orient the broad face across the tangent at every point.
+function rein(parent:T.Object3D,low:boolean){
+ // Preserve the hand and bit contact centres. Give the edge-on leather
+ // a little extra coverage at the smaller internal resolution.
+ const thickness=low?.0064:.0042
+ const n=20,sides=6,geom=new T.BufferGeometry(),idx:number[]=[]
+ const pos=new T.BufferAttribute(new Float32Array((n+1)*sides*3),3).setUsage(T.DynamicDrawUsage)
+ for(let i=0;i<n;i++)for(let j=0;j<sides;j++){
+  const a=i*sides+j,b=i*sides+(j+1)%sides
+  idx.push(a,b,a+sides,b,b+sides,a+sides)
+ }
+ geom.setIndex(idx);geom.setAttribute('position',pos)
+ const leather=mesh(parent,geom,hide)
+ leather.frustumCulled=false
+ const first=V(),last=V(),tangent=V(),broad=V(),thin=V(),offset=V()
+ function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number){
+  first.copy(start);last.copy(grip)
+  for(let i=0;i<=n;i++){
+   const t=i/n,arc=sin(t*pi),rate=pi*cos(t*pi)
+   tangent.subVectors(grip,start);tangent.y-=sag*rate;tangent.z+=bow*rate;tangent.normalize()
+   broad.set(-tangent.y,tangent.x,0).normalize()
+   thin.crossVectors(tangent,broad)
+   for(let j=0;j<sides;j++){
+    const a=j*2*pi/sides
+    offset.lerpVectors(start,grip,t).addScaledVector(broad,.009*cos(a)).addScaledVector(thin,thickness*sin(a))
+    pos.setXYZ(i*sides+j,offset.x,offset.y-arc*sag,offset.z+arc*bow)
+   }
+  }
+  pos.needsUpdate=true;geom.computeVertexNormals()
+ }
+ return {first,last,set,leather}
+}
+export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
+ const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
+ root.add(rig)
+ const {m:coatMat,state:coatState}=coat(which,low)
+ rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
+ const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
+ const bones=slots.map(name=>{
+  const b=horse.skeleton.getBoneByName(name)
+  if(!b)throw Error('Missing horse joint '+name)
+  return b
+ })
+ const body=group(root),neck=group(root),head=group(root),saddle=group(body),details=group(head),mane=group(neck)
+ const dress=mode===1,xc=mode===2
+ const silk=material([0x12284d,0x822733,0x164744][which],.86)
+ const skin=material([0xc8875d,0x905034,0xd39877][which],.63)
+ const cloth=material(0x102141,.77)
+ const tack=group(saddle)
+ // Saddle blanket draped across the back
+ for(let side of sx){
+  const P=(a:number,b:number,c:number)=>V(a,b,c*side)
+  let pad=loft(tack,ivory,[[1.219,.227,.021,-.04,.35*side],[1.241,.29,.025,-.05,.35*side],[1.47,.322,.043,-.044,.276*side],[1.568,.349,.076,0,.162*side],[1.62,.274,.044,.014,.041*side]])
+  pad.material.side=T.DoubleSide
+  curve(tack,silk,[[-.32,1.49,.297*side],[-.316,1.262,.367*side],[-.264,1.24,.37*side],[.186,1.24,.377*side],[.25,1.326,.346*side]],.009)
+  loft(tack,hide,[[1.274,.059,.01,.104,.367*side],[1.31,.159,.022,.118,.366*side],[1.47,.18,.036,.091,.316*side],[1.601,.21,.042,.012,.13*side],[1.64,.14,.047,.02,.065*side]])
+  oval(tack,hide,.219,1.43,.334*side,.061,.16,.048).rotation.z=-.35
+  curve(tack,hide,[[.265,1.41,.32*side],[.279,1.19,.344*side],[.265,.97,.279*side],[.26,.849,.14*side],[.26,.832,0]],.037)
+  box(tack,brass,.271,1.252,.364*side,.038,.055,.008)
+  for(let k=0;k<3;k++)oval(tack,brass,-.235,1.544-k*.023,.275*side,.006,.006,.004)
+ }
+ oval(tack,hide,-.023,1.614,0,.32,.059,.208)
+ oval(tack,dark,-.251,1.635,0,.095,.049,.169).rotation.z=-.37
+ oval(tack,hide,.232,1.658,0,.092,.044,.144).rotation.z=.28
+ bake(tack)
+ const ears:T.Group[]=[],eyes:((blink:number)=>void)[]=[],nose:T.Group[]=[],feet:T.Group[]=[]
+ // Head, noseband, cheekpieces, browband, two bit rings and a separate mouth line
+ for(const side of sx){
+  ears.push(earUnit(head,side,low))
+  eyes.push(eyeUnit(head,side,low))
+  nose.push(muzzle(head,details,side,low))
+  hoop(details,steel,1.377,1.507,.109*side,.042,.005)
+  rod(details,steel,V(1.405,1.515,0),V(1.418,1.515,.112*side),.007)
+  if(dress)hoop(details,steel,1.391,1.476,.111*side,.021,.004)
+ }
+ headstall(details,low)
+ forelock(details,low,dress)
+ bake(details)
+ const rng=rand(413)
+ for(let i=0;i<34;i++){
+  const t=i/33,x=.419+.62*t,y=1.66+.4*t+.065*sin(t*pi)
+  let braid=oval(mane,i%3?hair:dark,x,y,0,.042,.038+.012*rng(),.047)
+  if(!dress)curve(mane,hair,[[x,y+.021,0],[x-.025,y-.003,.059],[x-.062,y-.055,.104],[x-.074,y-.117-rng()*.027,.139]],.012,6,5)
+  else braid.scale.multiplyScalar(i%2?.68:1.14)
+ }
+ bake(mane)
+ for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),i===0,low))
+ const tail=plume(body,low)
+ const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
+ // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
+ const rider=group(root),torso=group(rider),jacket=group(torso)
+ loft(jacket,silk,[[-.091,.107,.137],[.041,.128,.165],[.16,.098,.143],[.32,.125,.177,.014],[.43,.112,.189,.005],[.474,.082,.142],[.485,.054,.075]])
+ if(xc)loft(jacket,cloth,[[.045,.135,.175],[.28,.145,.195],[.445,.132,.184],[.476,.089,.109]])
+ for(const side of sx){
+  curve(jacket,cloth,[[-.106,.145,.031*side],[-.092,.245,.082*side],[-.083,.349,.121*side],[-.072,.446,.114*side]],.0021)
+  if(dress)oval(jacket,brass,-.113,.163,.048*side,.008,.008,.008)
+  if(xc)for(const h of [.137,.195,.253,.311,.369]){
+   curve(jacket,0x1d3351,[[.131,h,.082*side],[.061,h,.182*side],[-.035,h,.192*side],[-.108,h,.129*side]],.0037)
+  }
+ }
+ for(let i=0;i<4;i++)oval(jacket,brass,[.111,.114,.129,.14][i],.115+.068*i,0,.008,.008,.008)
+ rod(jacket,skin,V(0,.439,0),V(.023,.57,0),.068,.061)
+ rod(jacket,ivory,V(.009,.455,0),V(.016,.512,0),.089,.079)
+ loft(jacket,ivory,[[.315,.013,.014,.138],[.384,.015,.045,.13],[.443,.015,.051,.098],[.5,.016,.041,.071]])
+ oval(jacket,brass,.14,.385,0,.006,.005,.024)
+ for(let side of sx)curve(jacket,cloth,[[.145,.295,0],[.129,.395,.084*side],[.068,.463,.093*side]],.018)
+ const bib=canvasTexture(256,256,c=>{c.fillStyle='#fffdf0';c.fillRect(0,0,256,256);c.fillStyle='#123d7a';c.fillRect(0,0,256,65);c.fillStyle='white';c.font='bold 33px sans-serif';c.textAlign='center';c.fillText('ATHENS 04',128,46);c.fillStyle='#102039';c.font='bold 124px sans-serif';c.fillText(String([124,209,316][which]),128,208)})
+ let number=mesh(jacket,new T.PlaneGeometry(.222,.209),new T.MeshStandardMaterial({map:bib}),xc?-.147:-.122,.313,0);number.rotation.y=-pi/2
+ bake(jacket)
+ const hem=skirt(jacket,silk,dress,xc)
+ const face=group(rider),expression=portrait(face,which,low,silk,xc)
+ const limbs=sx.map(side=>{
+  const thigh=group(rider),shin=group(rider),arm=group(rider),sleeve=group(rider)
+  const legFabric=clothing(rider,side,low,'leg',new T.Color(0xf7f1dc))
+  const bootShaft=clothing(rider,side,low,'boot',new T.Color(0x191619))
+  const jacketArm=clothing(rider,side,low,'arm',(silk as T.MeshStandardMaterial).color)
+  const footwearSet=footwear(rider,side,low)
+  const {shoe}=footwearSet
+  const leather=loft(rider,hide,[[0,.014,.007],[1,.014,.007]])
+  const hand=group(rider)
+  const glove=ridingGlove(hand,side,low,dress)
+  return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
+ })
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity){
+  const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
+  coatState.set(breath,clip(s[12]*2+.12*active),speed)
+  root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
+  let pitch=s[18]
+  const dx=sin(s[3]),dv=cos(s[3])
+  const localHeight=(x:number,z:number)=>terrain(s[1]+dx*x+dv*z,s[2]+dv*x-dx*z)
+  const grade=xc?Math.atan2(localHeight(.72,0)-localHeight(-.72,0),1.44):0
+  pitch+=grade*(1-k*.75)
+  // The pelvis follows the pushing hind pair. At the opposite end of
+  // flight the ribcage yields to the first carrying forelimb. Preserve
+  // the authoritative collision path and all four terrain anchors.
+  const arc=s[19]
+  const push=air?ease(clip(arc/.126))*ease(clip((.384-arc)/.243)):0
+  const brace=air?ease(clip((arc-.63)/.257))*ease(clip((1-arc)/.098)):0
+  const effort=clip((speed-5)/4)
+  // Let the scapula clear the sternum before the withers turn down.
+  // The load moves onto the leading pair as the first foreleg uncurls.
+  const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163)):0
+  pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
+  let sink=(.077+.038*effort)*push+.084*brace-.067*opening
+  // Banks reach farther out and ditches have a longer low flight.
+  // Shift the chest towards the receiving hoof before it loads, with
+  // rotation around the hindquarters. Keep all the sole anchors intact.
+  const obstacle=xc?field?.g[s[46]]?.k:0
+  let counter=0
+  if(obstacle===4||obstacle===6){
+   const time=air?(arc-1)*s[43]:landing
+   const incoming=ease(clip((time+.205)/.133))
+   const settle=ease(clip((.081-time)/.14))
+   const yieldAngle=incoming*settle*(obstacle===4?.094:.052)
+   counter=.91*yieldAngle
+   pitch-=yieldAngle
+   sink+=.69*yieldAngle
+  }
+  // Small additional allowance for the reach demanded by the slope.
+  if(xc){
+   const reach=(l:number)=>{
+    const flex=s[l+3]
+    const dx=s[l]-.079*cos(flex)+.178*sin(flex)-.569*cos(pitch)+.018*sin(pitch)
+    const dy=s[l+1]+.079*sin(flex)+.178*cos(flex)-1.22-s[16]+sink-.569*sin(pitch)-.018*cos(pitch)
+    return Math.hypot(dx,dy)
+   }
+   const excess=Math.max(0,reach(52)-1.282,reach(60)-1.282)
+   const yieldAngle=Math.min(.043,excess*excess/(excess+.018))
+   pitch-=yieldAngle
+   sink+=.69*yieldAngle
+  }
+  // While the forefeet receive the weight, use actual hind toe lift to
+  // turn the croup over the shoulders. Keep the pivot just aft of the
+  // point of shoulder. Arrest neck rotation as the first leg takes load.
+  const incoming=air?(arc-1)*s[43]:landing
+  const spread=clip((s[58]-s[50]-.3342)/.0738)
+  const carry=clip((.5*(s[49]+s[57])-s[17]-.211)/.702)
+  // Follow the spreading pair until the first support. Then lateral
+  // spacing depends on the steering aid. Use vertical travel alone so
+  // asking for a bend does not whip the dock sideways on recovery.
+  const receive=ease(clip((incoming+.032)/.030))
+  const transfer=!xc&&incoming>-.23&&incoming<.2?
+   .273*ease(carry)*ease(clip((incoming+.23)/.175))*(spread+(1-spread)*receive)*ease(clip((.20-incoming)/.04)):0
+  pitch-=transfer
+  sink-=.45*transfer
+  counter+=.80*transfer
+  const crossfall=xc?Math.atan2(localHeight(0,-.48)-localHeight(0,.48),.96):0
+  const {roll,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,s[32],crossfall,k,col)
+  const spine=pivot(0,1.22,pitch).premultiply(matrix)
+  spine.premultiply(new T.Matrix4().makeTranslation(0,s[16]-sink,0))
+  // Blend by speed through gait changes. During flight phase is held,
+  // then reset at contact. Settle into the receiving beat in advance.
+  const seek=air?ease(clip((arc-.54)/.46)):0
+  const sway=sin(phase)*(1-seek)+sin((g===4?.575:.48)*2*pi)*seek
+  const walk=1-ease(clip((speed-1.55)/1.29))
+  const nod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
+  const turnNeck=new T.Matrix4().makeRotationY(neckYaw)
+  turnNeck.setPosition(.51*(1-cos(neckYaw)),0,.51*sin(neckYaw))
+  const impact=air?ease(clip((arc-.72)/.28)):ease(clip(1-landing/.39))
+  // Extend from the base of the neck, then let the poll come back
+  // as the second forefoot takes support.
+  const stretch=air?ease(clip((arc-.21)/.275))*ease(clip((.92-arc)/.267)):0
+  const catchLoad=air?ease(clip((arc-.897)/.103)):ease(clip(1-landing/.321))
+  const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))))
+  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+nod*.31))
+  const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
+  headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
+  move(body,spine);move(neck,neckM);move(head,headM)
+  ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
+  for(let j=0;j<2;j++){
+   ears[j].rotation.z=-.21+.54*Math.pow(Math.max(0,sin(t*1.58+2*j)),18)+.18*k
+   ears[j].rotation.x=sx[j]*(.22+.12*sin(t*1.9+j))
+   const blink=clip((cos(2+t*1.79+.22*sin(t*.77))-.976)/.022)
+   eyes[j](blink*blink*(3-2*blink))
+   ears[j].rotation.y=sx[j]*(.48+.37*sin(t*1.11+j)+.35*k)
+   const flare=.082*breath*(1+.17*j)+.096*active+.035*k
+   nose[j].scale.set(1+flare,1+.72*flare,1+.54*flare)
+  }
+  for(let i=0;i<4;i++){
+   const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]),flex=s[l+3]
+   // Estimate a support plane from the four extremities of the shoe. Use
+   // the same local frame for the hoof mesh and the lowest skinned bone.
+   const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0
+   const slope=groundWeight?Math.atan2(localHeight(toe.x+.084,toe.z)-localHeight(toe.x-.084,toe.z),.168)*groundWeight:0
+   const bank=groundWeight?Math.atan2(localHeight(toe.x,toe.z-.07)-localHeight(toe.x,toe.z+.07),.14)*groundWeight:0
+   const sole=new T.Matrix4().makeRotationZ(slope-flex)
+   if(bank)sole.premultiply(new T.Matrix4().makeRotationX(bank))
+   sole.setPosition(toe)
+   const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
+   const leading=side*s[8]>0
+   const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
+   const {bind,points}=placeLeg(i,spine,foot,flex,unfold)
+   const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
+   let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot]
+   chain.forEach((m,j)=>move(bones[3+i*4+j],m))
+   if(fore){
+    // Distribute the bend around the carpus without changing either
+    // segment, the elbow, or the orientation of the supported shoe.
+    const middle=new T.Quaternion().setFromRotationMatrix(chain[1])
+    middle.slerp(new T.Quaternion().setFromRotationMatrix(chain[2]),.5)
+    const arc=new T.Matrix4().makeRotationFromQuaternion(middle)
+    arc.setPosition(knee.clone().sub(apply(B,arc)))
+    move(bones[i===1?19:20],arc)
+   }
+   move(feet[i],sole)
+  }
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],transfer)
+  // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
+  const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)
+  const rise=(!dress?.065*trotWeight*(1+sin(phase)):0)+.079*clip((speed-7.3)/1.1)
+  // The seat rises over the irons while the horse is still coming up.
+  // Fade the weight off the saddle separately from the rider's inclination.
+  // Arc is a fraction of flight. Incoming and landing are in seconds.
+  const gather=air?ease(clip(arc/.467))*ease(clip((1-arc)/.372)):0
+  const release=air?ease(clip((arc-.57)/.384)):0
+  const recovery=landing<.48?ease(clip(landing/.206))*ease(clip((.48-landing)/.258)):0
+  const close=(.43*k+.57*gather)*(1-.29*release)+.18*impact+.178*recovery
+  const ready=air?ease(clip(1-arc/.236)):s[36]
+  const seat=apply(V(-.034-.017*close-.018*impact,1.733+rise+.079*close-(dress?.14:.4)*bob,0),spine)
+  // The withers arrest their descent faster than the rider. Let the
+  // knees take up the last few centimetres before the pelvis settles.
+  // This rounded corner is relative to the landing event on either side,
+  // so a reverse seek needs no previously simulated rider velocities.
+  const clearance=.024*clip(1-Math.abs(incoming)/.042)**2
+  seat.y+=clearance
+  const cantering=clip((speed-3.7)/1.45)
+  // Keep a quiet upper body relative to the horizon as the saddle pitches
+  // down through the hands. Interpolate toward the receiving angle before
+  // first support and come back over the foot on the following canter beat.
+  const riding=-.089-.133*cantering*(dress?0:1)+.06*sway*active-.19*salute+.24*pitch
+  let fold=riding-.134*ready
+  if(air||landing<.48){
+   const effort=clip((s[43]-.79)/.206)
+   const apex=-1.134-.052*effort+.08*grade
+   const receiver=-.447-.042*effort+.17*grade
+   if(air){
+    const rise=ease(clip(arc/.493))
+    const open=ease(clip((arc-.538)/.462))
+    const entry=mix(riding-.134,-.375+.16*grade,ease(clip(arc/.207)))
+    fold=mix(mix(entry,apex,rise),receiver,open)
+   }else{
+    const compress=ease(clip(landing/.202))
+    const recover=ease(clip((landing-.202)/.278))
+    fold=mix(receiver-.158*compress,fold,recover)
+   }
+  }
+  const gatherHands=ramp(salute,0,.35),handoff=ramp(salute,.35,.49)
+  const drop=ramp(salute,.49,1)
+  const pressure=clip(.54+.31*col+.17*ready+.11*brace-.33*close+.055*active*sway)
+  torso.position.copy(seat);torso.rotation.z=fold
+  // Stabilize the shoulders above a turning saddle.
+  torso.rotation.x=shoulderRoll
+  torso.rotation.y=-.118*bend
+  const at=(x:number,y:number,z:number)=>V(x,y,z).applyQuaternion(torso.quaternion).add(seat)
+  expression(t)
+  face.position.copy(at(.029,.631,0))
+  face.position.y-=.23*bob*(1-k)
+  face.rotation.z=.081*fold-.006-.28*salute
+  face.rotation.y=-.396*bend
+  face.rotation.x=shoulderRoll*.24
+  const lateral=V(0,0,1).transformDirection(spine)
+  const hipAxis=V(0,0,1).applyAxisAngle(V(1,0,0),roll)
+  limbs.forEach(({thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet},j)=>{
+   const side=sx[j],hip=seat.clone().addScaledVector(hipAxis,.119*side)
+   const heel=apply(V(-.029+(dress?.019:.011*close),dress?.914:xc?1.135:1.083,.39*side),spine)
+   reach(hip,heel,.938,.034)
+   const knee=bendJoint(hip,heel,.489,.457,1,apply(V(.21,1.365,.394*side),spine),lateral)
+   const anklePitch=.085+.079*cantering-.015*k+.052*brace+clip(-bob,-.035,.039)
+   shoe.rotation.set(roll*.72,-side*.118,anklePitch)
+   link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
+   link(leather,apply(V(.036,1.531,.269*side),spine),heel.clone().add(footwearSet.loop.clone().applyQuaternion(shoe.quaternion)))
+   legFabric.pose(hip,knee,heel,lateral)
+   hem(fold,side,hip,knee,torso)
+   bootShaft.pose(hip,knee,heel,lateral)
+   // Follow the motion of the crest with the knuckles outside the neck.
+   const shoulder=at(0,.419,.179*side)
+   const grip=apply(V(.405+.235*close-.035*col,1.818-.049*k+nod*.076,(.209+.016*k)*side),neckM)
+   grip.y+=.028*k+.38*clearance
+   if(salute){
+    // Join above the crest, exchange reins, then swing the free arm clear.
+    grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
+    if(j===1){
+     grip.lerp(seat.clone().add(V(.047,-.069,.347)),drop)
+     grip.z+=.114*Math.sin(Math.PI*drop)
+    }
+   }
+   reach(shoulder,grip,.582,.024)
+   const el=bendJoint(shoulder,grip,.304,.284,-1,seat.clone().addScaledVector(lateral,.226*side),lateral)
+   link(arm,shoulder,el);link(sleeve,el,grip);hand.position.copy(grip)
+   jacketArm.pose(shoulder,el,grip,lateral)
+   const forearm=grip.clone().sub(el)
+   const wrist=.48*Math.atan2(forearm.y,Math.max(.03,forearm.x))-.058-.08*close
+   hand.rotation.set(roll*.4,-.073*side,j===1?mix(wrist,-1.46,drop):wrist)
+   glove.pose(pressure+.14*gatherHands,j===1?ramp(salute,.43,.84):0)
+   const holding=j===1&&salute?grip.clone().lerp(limbs[0].hand.position,handoff):grip
+   reins[j].forEach(({set},r)=>{
+    const start=apply(V(r?1.371:1.336,r?1.472:1.5,(r?.111:.109)*side),headM)
+    const target=r?holding.clone().add(V(-.004,.013,0)):holding
+    set(start,target,.068-.043*col+.038*r+.018*k+.024*close,side*(.131+.012*r+.027*k+.077*gatherHands+.017*handoff))
+   })
+  })
+ }
+ return {root,pose,rider,face,horse,head,feet,limbs,torso,saddle,bones,reins,tail}
+}
+function ease(x:number){return x*x*(3-2*x)}

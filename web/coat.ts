@@ -1,0 +1,119 @@
+import * as T from 'three'
+import {rand,clip} from './mesh'
+
+// An envelope reconstructed from the official clock, stride phase and pace.
+// Canter and gallop use one respiratory cycle per stride. Quieter gaits
+// blend into the resting oscillator, which drifts a little between breaths.
+export function breathing(seconds:number,phase:number,speed:number){
+ const weight=clip((speed-3.1)/1.5)
+ const quiet=Math.sin(2*Math.PI*seconds/3.47+.106*Math.sin(.91*seconds))
+ return quiet*(1-weight)+weight*Math.sin(2*Math.PI*(phase-.18))
+}
+
+// Make one neutral mipmapped noise tile. The fragment shader integrates short strokes
+// in the direction of the hair in undeformed metres, before skinning.
+function grain(){
+ const data=new Uint8Array(256*256),rng=rand(7706)
+ for(let i=0;i<data.length;i++)data[i]=Math.floor(256*rng())
+ const t=new T.DataTexture(data,256,256,T.RedFormat)
+ t.wrapS=t.wrapT=T.RepeatWrapping
+ t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter
+ t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true
+ return t
+}
+const pigment=grain()
+export function coat(which:number,low:boolean){
+ const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.486,sheen:.31,sheenColor:0xa57a5e,sheenRoughness:.67})
+ const state=new T.Vector3()
+ m.color.setRGB(.59,.56,.54)
+ if(which===1)m.color.setRGB(.29,.355,.45)
+ if(which===2)m.color.setRGB(1.79,1.22,.72)
+ // WebGPU retains the authored vertex colours, physical material and skin.
+ // The detailed hair layer is currently specific to WebGL 2.
+ m.onBeforeCompile=shader=>{
+  shader.uniforms.hideNoise={value:pigment}
+  shader.uniforms.hideMotion={value:state}
+  const shared='varying vec3 hideP, brushed; varying vec4 hideData, hideComb;\nuniform vec3 hideMotion;\n'
+  shader.vertexShader=shared+'attribute vec4 _groom, _hide;\n'+shader.vertexShader.replace('#include <skinnormal_vertex>',`
+   #include <skinnormal_vertex>
+   hideComb=vec4(_groom.xyz*2.-1.,_groom.w);
+   hideData=_hide;
+   vec3 stroke=hideComb.xyz;
+   #ifdef USE_SKINNING
+    stroke=mat3(skinMatrix)*stroke;
+   #endif
+   brushed=mat3(modelViewMatrix)*stroke;
+  `).replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   hideP=position;
+   vec2 ribs=(position.xy-vec2(-.05,1.16))/vec2(.53,.38);
+   float expansion=exp(-dot(ribs,ribs))*hideMotion.x;
+   transformed.z+=position.z*.019*expansion;
+   transformed.y-=.003*expansion;
+  `)
+  shader.fragmentShader=shared+'uniform sampler2D hideNoise;\n'+shader.fragmentShader
+  // Integrate a short tapered line in rest space. The second projection
+  // keeps strands visible over the top of the crest and down the face.
+  const fine=low?'0.0':`(
+    texture2D(hideNoise,p0-2.4*ds).r*.08+
+    texture2D(hideNoise,p0-1.6*ds).r*.13+
+    texture2D(hideNoise,p0-.8*ds).r*.17+
+    texture2D(hideNoise,p0).r*.21+
+    texture2D(hideNoise,p0+.8*ds).r*.18+
+    texture2D(hideNoise,p0+1.6*ds).r*.14+
+    texture2D(hideNoise,p0+2.4*ds).r*.09-.5)`
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec3 h=hideP;
+   float muzzle=smoothstep(1.355,1.49,h.x)*smoothstep(.0,.15,1.73-h.y);
+   float neck=smoothstep(.4,1.,h.x)*smoothstep(1.26,1.8,h.y);
+   float skin=hideData.w;
+   float shoulder=exp(-dot((h.xy-vec2(.53,1.33))*3.85,(h.xy-vec2(.53,1.33))*3.85));
+   float bowl=exp(-36.*dot(h.xy-vec2(-.57,1.19),h.xy-vec2(-.57,1.19)));
+   vec3 comb=hideComb.xyz;
+   vec2 p0=(h.xy+vec2(.68,-.58)*h.z)*2.28;
+   vec2 ds=(comb.xy+vec2(.68,-.58)*comb.z)*(.0054*hideComb.w);
+   vec2 p1=(h.yz+vec2(.28,.72)*h.x)*1.02;
+   vec2 dt=(comb.yz+vec2(.28,.72)*comb.x)*(.0038*hideComb.w);
+   float pore=texture2D(hideNoise,vec2(h.x+.62*h.z,h.y-.73*h.z)*2.8).r-.5;
+   float coarse=.25*(texture2D(hideNoise,p1-dt).r+texture2D(hideNoise,p1+dt).r)
+               +.5*texture2D(hideNoise,p1).r-.5;
+   float fine=${fine};
+   float sweat=clamp(hideMotion.y*hideData.z,0.,.82);
+   float grain=mix(.21*coarse+.84*fine*(1.-sweat*.35),.32*pore,skin);
+   float fleck=texture2D(hideNoise,h.xy*.126+h.z*.08).r-.5;
+   float bloom=(.72*shoulder+.38*bowl+.2*neck)*(1.-skin);
+   float relief=.12*(hideData.y-.59);
+   diffuseColor.rgb*=clamp(1.+grain+.13*fleck+.115*bloom-.33*sweat+relief,.41,1.58);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.77,.87),muzzle);
+   vec2 orbit=vec2(h.x-1.254,h.y-1.902);
+   float socket=exp(-222.*dot(orbit,orbit));
+   diffuseColor.rgb*=1.-.23*socket;
+   float marking=h.z+.008+.003*sin(h.y*134.)+.003*fine;
+   float star=abs(marking)+abs(h.y-1.94)*.294+.004*coarse;
+   float mask=(1.-smoothstep(.017,.021,star))*smoothstep(1.24,1.30,h.x);
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.55,.47)*(1.+grain),mask);
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=clamp(roughnessFactor+.065*muzzle-.12*sweat+.08*grain,.28,.65);
+  `).replace('#include <normal_fragment_maps>',`
+   #include <normal_fragment_maps>
+   vec3 along=brushed-normal*dot(brushed,normal);
+   along*=inversesqrt(max(dot(along,along),1.e-17));
+   vec3 across=cross(normal,along);
+   normal=normalize(normal+across*(grain*.265)+along*(pore*.052));
+  `).replace('#include <aomap_fragment>',`
+   #include <aomap_fragment>
+   reflectedLight.indirectDiffuse*=mix(.23,1.,hideData.x);
+   reflectedLight.indirectSpecular*=mix(.58,1.,hideData.x);
+  `).replace('#include <opaque_fragment>',`
+   float edge=pow(clamp(1.-max(0.,dot(normal,normalize(vViewPosition))),0.,1.),2.15);
+   float directional=.24+.76*pow(max(0.,1.-abs(dot(along,normalize(vViewPosition)))),2.);
+   float velvet=edge*directional*(1.-skin)*(.5+.5*hideComb.w);
+   outgoingLight+=totalDiffuse*velvet*.41*hideData.x;
+   #include <opaque_fragment>
+  `)
+ }
+ m.customProgramCacheKey=()=>low?'field-coat-8':'portrait-coat-8'
+ return {m,state}
+}

@@ -1,0 +1,160 @@
+import {joinedInstances} from './batches'
+import {edgePass} from './resolve'
+import {pursuit} from './pursuit'
+import * as T from 'three'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+import {Course} from '../content/courses'
+import {V,clip,mix,withDetail} from './mesh'
+import {pair} from './pair'
+import {venue} from './venue'
+import {renderer} from './render'
+import {angle} from './sim'
+export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait']
+const {sin,cos,PI}=Math
+export async function gameView(canvas:HTMLCanvasElement){
+ const {r,gpu,software,backend}=await renderer(canvas)
+ const smooth=software&&r instanceof T.WebGLRenderer?edgePass(r):undefined
+ const backdrop=document.createElement('canvas');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
+ let saved=false
+ const loader=new GLTFLoader()
+ // The full mesh is kept for close-ups. Lower geometry density is optional.
+ const model=(await loader.loadAsync('./thalia.glb')).scene
+ let lightModel:T.Group|undefined
+ const optional=loader.loadAsync('./thalia-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
+ if(software)await optional
+ const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.04,1800)
+ let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false
+ let comparison:ReturnType<typeof pair>|undefined
+ const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
+ // A single, depth-tested material keeps the ghost visually distinct. Fade
+ // it at overlap so the player and the flags stay legible during a jump.
+ function showGhost(s?:Float32Array,player?:Float32Array){
+  if(!s||!player||course.mode!==2){
+   if(comparison)comparison.root.visible=false
+   return
+  }
+  const gap=Math.hypot(s[1]-player[1],s[2]-player[2])
+  if(!comparison)prepareGhost()
+  const actor=comparison!
+  actor.root.visible=gap>2.3&&gap<75
+  if(!actor.root.visible)return
+  ghostInk.opacity=.23*clip((gap-2.3)/2.2)*clip((75-gap)/25)
+  actor.pose(s)
+ }
+ function prepareGhost(){
+  if(comparison)return
+  comparison=withDetail(true,()=>pair(lightModel||model,0,2,true,course))
+  comparison.root.visible=false
+  comparison.root.traverse(o=>{
+   if(o instanceof T.Mesh){o.material=ghostInk;o.castShadow=o.receiveShadow=false}
+  })
+  sc.add(comparison.root)
+ }
+ const chase=pursuit()
+ let streams:(()=>void)[]=[]
+ let yaw=0,reset=true,scale=1,offset=0,tilt=0
+ const resize=(s=scale)=>{
+  saved=false;scale=s;r.setSize(Math.round(innerWidth*s),Math.round(innerHeight*s),false)
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
+ }
+ resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())
+ function prepare(c:Course,h=0,perf=false){
+  reset=true;offset=tilt=0;saved=false
+  showGhost()
+  if(course===c&&h===horse&&low===perf){land.clear();return}
+  if(sc){
+   let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
+   sc.traverse(o=>{
+    if(o instanceof T.Mesh){mats.add(o.material);geos.add(o.geometry);if(o instanceof T.InstancedMesh)o.dispose()}
+    if(o instanceof T.DirectionalLight)o.shadow.dispose()
+    if(o instanceof T.SkinnedMesh)o.skeleton.dispose()
+    if(o instanceof T.Sprite){o.material.map?.dispose();o.material.dispose()}
+   })
+   mats.forEach(m=>{if(m instanceof T.MeshStandardMaterial||m instanceof T.MeshBasicMaterial||m instanceof T.MeshLambertMaterial)m.map?.dispose();if(m instanceof T.MeshPhysicalMaterial)m.bumpMap?.dispose();m.dispose()});geos.forEach(g=>g.dispose())
+  }
+  comparison=undefined
+  sc=new T.Scene();low=perf;course=c;horse=h
+  if(backend==='WebGL 2')r.shadowMap.type=T.PCFSoftShadowMap
+  withDetail(perf,()=>{
+   land=venue(sc,c,perf)
+   streams=[]
+   if(smooth&&c.mode!==2){
+    for(const o of sc.children.slice())if(o instanceof T.InstancedMesh&&o.userData.cell){
+     sc.remove(o);sc.add(joinedInstances(o).mesh)
+    }
+    const grass=land.turfLayer
+    if(grass)for(const o of [grass.clumps,grass.flat,grass.soil]){
+     const {mesh,write}=joinedInstances(o,true)
+     sc.remove(o);sc.add(mesh);streams.push(write)
+    }
+   }
+   actor=pair(perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+  })
+ }
+ function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity){
+  actor.pose(s,time,salute,landing);land.update(s,cam)
+  for(const write of streams)write()
+  const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
+  const arena=course.mode===0||course.mode===3
+  const follow=chase(s,reset,comfort,aspect)
+  yaw=cam===0&&arena?follow.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
+  reset=false
+  let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx
+  const pt=(d:number,l:number,side=0)=>V(x+dx*d+ox*side,y+l,z+dz*d+oz*side)
+  let pos=pt(-dist,3.27+.36*h),target=pt(2.06,1.08+.28*h)
+  actor.rider.visible=cam!==2
+  if(home){
+   let drift=comfort?0:sin(time*.19)
+   pos=pt(2.44+.028*drift,1.81+.016*drift,-2.05-.027*drift)
+   target=pt(narrow?1.035:1.161,1.795,-.02)
+   fov=narrow?42:Math.min(37,45/aspect)
+   camera.setViewOffset(innerWidth,innerHeight,-innerWidth*(narrow?.117:.191),narrow?innerHeight*.248:0,innerWidth,innerHeight)
+  }else{
+   camera.clearViewOffset()
+   if(cam===1){pos=pt(-9,7.2+.22*h);target=pt(2.7,.6);fov=51}
+   if(cam===2){pos=pt(.26,2.29+.85*h);target=pt(12,1.7+.6*h);fov=68}
+   if(cam===3){pos=pt(1,1.25+.41*h,6.4);target=pt(.19,1.26+.74*h);fov=narrow?61:33}
+   if(cam===3&&bottomInset>0){
+    const half=Math.max(1.93/(1-bottomInset),2.04/aspect)
+    fov=2*Math.atan(half/6.4)*180/PI
+    target=pt(.15,1.285+.55*h)
+    camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
+   }
+   if(cam===4){pos=pt(-.1,32);target=pt(0,0);fov=59}
+   if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
+   if(cam===5&&course.mode===1&&bottomInset>0){
+    // Keep the open right hand and helmet above the replay controls.
+    pos=pt(1.44,2.27,2.99);target=pt(.17,1.953)
+    fov=2*Math.atan(Math.max(.70/(1-bottomInset),.9/aspect)/3.26)*180/PI
+    camera.setViewOffset(innerWidth,innerHeight,0,.48*innerHeight*bottomInset,innerWidth,innerHeight)
+   }
+   if(cam===0&&!narrow){pos=pt(-dist,3.42+.39*h,.52);target=pt(2.5,.96+.36*h,.47)}
+   if(cam===0&&narrow){pos=pt(-dist*1.17,4.2+.38*h);fov=57}
+   if(cam===0&&arena&&!narrow){
+    const back=dist-follow.inset,high=3.32+follow.h
+    pos=pt(-back,high)
+    target=pt(2.5,high-(2.40+Math.max(0,5.67-back)*.51)*(back+2.5)/8.6,follow.look)
+    // Leave the transport bar clear on replay.
+    if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.54,innerWidth,innerHeight)
+   }
+   if(cam!==2&&cam!==4&&course.mode!==2){
+    const xbound=course.mode===1?19.35:44.7,zmin=course.mode===1?-69.45:-59.6,zmax=course.mode===1?9.5:59.6
+    if(Math.abs(pos.x)>xbound||pos.z<zmin||pos.z>zmax)pos.y=Math.max(3.69,pos.y)
+   }
+   pos.y=Math.max(.4+y,pos.y+tilt)
+  }
+  camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
+  backdrop.hidden=!home
+  if(home){
+   const scenery=sc.children.filter(o=>o!==actor.root&&!(o instanceof T.Light))
+   if(!saved){
+    actor.root.visible=false;r.render(sc,camera);actor.root.visible=true
+    backdrop.width=canvas.width;backdrop.height=canvas.height;backdrop.getContext('2d')!.drawImage(canvas,0,0);saved=true
+   }
+   const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);r.render(sc,camera)
+   scenery.forEach((o,j)=>o.visible=seen[j])
+  }else if(low&&smooth)smooth(sc,camera)
+  else r.render(sc,camera)
+ }
+ return {backend,gpu,software,r,listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
+}

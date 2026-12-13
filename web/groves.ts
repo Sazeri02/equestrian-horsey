@@ -1,0 +1,257 @@
+import * as T from 'three'
+import {xc,terrain,suggested} from '../content/courses'
+import {singles,linked} from '../content/field'
+import {audience,ropeOffset} from './banks'
+import {canvasTexture,rand,V} from './mesh'
+const {sin,cos,PI}=Math
+
+export type Species='olive'|'cypress'|'pine'|'scrub'
+export type Plant={kind:Species,x:number,y:number,z:number,w:number,h:number,yaw:number,tint:number}
+const species:Species[]=['olive','pine','cypress','scrub']
+// Plant in the common world frame. A short school's straight run-in can cut
+// the inside of a bend. Reserve it even in the full event and vice versa.
+export function planting(){
+ const r=rand(320042),sites:Plant[]=[]
+ const reserved=new Map<number,[number,number,number][]>()
+ function block(x:number,z:number,d:number){
+  const k=Math.floor(x/20)*1000+Math.floor(z/20)
+  let a=reserved.get(k)
+  if(!a)reserved.set(k,a=[])
+  a.push([x,z,d])
+ }
+ for(const c of [xc,...singles,...linked]){
+  for(const route of [c.route,suggested(c,true)]){
+   for(let i=0;i<route.length;i+=3)block(route[i][0],-route[i][1],5.8)
+   block(route.at(-1)![0],-route.at(-1)![1],5.8)
+  }
+  for(let i=0;i<=20;i++)block(c.spawn[0]+i*sin(c.yaw),-c.spawn[1]-i*cos(c.yaw),5.8)
+ }
+ for(const g of xc.g.filter(g=>g.k&&!g.alt)){
+  const margin=ropeOffset(xc,g)
+  for(let f=-20;f<=24;f+=2)for(const side of [-1,1]){
+   block(g.p[0]+f*g.d[0]+side*margin*g.d[1],-g.p[1]-f*g.d[1]+side*margin*g.d[0],2.9)
+  }
+  block(g.p[0],-g.p[1],margin+.4)
+  if(margin>8||[2,18,30,35].includes(g.num)){
+   const a=margin>12?-11.4:12.7
+   block(g.p[0]+11*g.d[0]+a*g.d[1],-g.p[1]-11*g.d[1]+a*g.d[0],4)
+  }
+ }
+ for(const v of audience(xc))block(v.x,v.z,1.2)
+ function place(kind:Species,x:number,z:number,scale=1){
+  const c=kind==='cypress',p=kind==='pine',b=kind==='scrub'
+  const w=(c?.73+r()*.48:p?3.3+r()*1.35:b?.59+r()*.66:2.05+r()*1.48)*scale
+  const h=(c?6+r()*5:p?6+r()*3.9:b?.51+r()*.76:3.46+r()*2.53)*scale
+  const k=Math.floor(x/20)*1000+Math.floor(z/20)
+  for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+   const bucket=reserved.get(k+1000*i+j)
+   if(bucket)for(const [u,v,d] of bucket)if((u-x)**2+(v-z)**2<(d+w)**2)return
+  }
+  sites.push({kind,x,z,y:terrain(x,-z),w,h,yaw:r()*PI*2,tint:.77+r()*.42})
+  block(x,z,b?w*.41:w*.72)
+ }
+ // High, dark verticals around the first crossing. Umbrella pines frame
+ // the second. Leave the open meadow substantially clearer on the skyline.
+ for(const g of xc.g.filter(g=>g.k&&!g.alt)){
+  const at=(kind:Species,f:number,a:number,s=1)=>place(kind,g.p[0]+g.d[0]*f+g.d[1]*a,-g.p[1]-g.d[1]*f+g.d[0]*a,s)
+  if(g.num===11)for(let i=0;i<6;i++)at('cypress',28+i*3.7,19.4+i*1.07,1.11)
+  if(g.num===26)for(let i=0;i<6;i++)at('pine',26+i*7,-17-i*1.63,1.14)
+  for(const side of [-1,1]){
+   const open=g.num>=13&&g.num<=16
+   const k=g.num>=29&&g.num<=32?'olive':r()<.32?'pine':'olive'
+   const a=side*(open?60:16+r()*14)
+   for(let i=0;i<(open?4:15);i++)at(i%8===7?'cypress':k,r()*127-72,a+side*(r()*17-5))
+   for(let i=0;i<21;i++)at('scrub',r()*148-75,side*(7+r()*13))
+  }
+ }
+ for(let i=0;i<1850;i++){
+  const x=r()*1810-1030,z=r()*1510-1200
+  place(r()<.29?'pine':r()<.23?'cypress':'olive',x,z)
+ }
+ return sites
+}
+
+// Four original foliage sprays, including the fine silver glints at the
+// edge of an olive branch. Dark twig cores keep the mip chain continuous.
+function foliage(low:boolean){
+ const n=low?128:256
+ const tex=canvasTexture(2*n,2*n,ctx=>{
+  const r=rand(714)
+  ctx.scale(n/256,n/256)
+  function mark(x:number,y:number,a:number,b:number,t:number,col:string){
+   ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(x,y,a,b,t,0,2*PI);ctx.fill()
+  }
+  for(let cell=0;cell<4;cell++){
+   ctx.save();ctx.translate(256*(cell%2),cell>1?256:0)
+   const conifer=cell===2,pine=cell===1
+   const palette=[
+    ['#283325','#3c4932','#526044','#6c794f','#87946c','#abb28a','#d3d2aa'],
+    ['#212e20','#303f26','#465632','#566536','#677a3e','#899556','#b6b977'],
+    ['#192720','#22362a','#304432','#3b5339','#536747','#66784d','#91a06b'],
+    ['#383516','#514a1f','#675f2e','#78743a','#93904b','#a59e63','#d7c689']
+   ][cell]
+   const twigs=[]
+   for(let j=0;j<112;j++){
+    const a=r()*PI*2,q=Math.sqrt(r())
+    let x=128+90*q*cos(a),y=126+85*q*sin(a)
+    if(conifer)x=128+(x-128)*(.38+y/307)
+    twigs.push({x,y,q})
+   }
+   for(const {x,y} of twigs){
+    ctx.lineWidth=2+r()*1.9;ctx.strokeStyle='#393724';ctx.beginPath();ctx.moveTo(128,174);ctx.lineTo(x,y);ctx.stroke()
+    mark(x,y,15+r()*9,13+r()*6,r(),palette[y<100?2:1])
+   }
+   for(const {x,y,q} of twigs.sort((a,b)=>b.y-a.y)){
+    const base=(1-y/230)*2.8+r()*2.25
+    for(let i=0;i<52;i++){
+     const a=r()*PI*2,d=Math.sqrt(r())*22
+     const dx=d*cos(a),dy=d*sin(a)
+     const b=base+.53-dy/18+r()*1.8-.7*q
+     mark(x+dx,y+dy,pine?5.7:5.1,1.55+r()*1.85,conifer?-1.46+(r()-.5)*1.2:a+r()*.59,palette[Math.min(6,Math.max(0,Math.floor(b)))])
+    }
+   }
+   ctx.restore()
+  }
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,12,12)
+ })
+ tex.anisotropy=1
+ return tex
+}
+
+export function treeShape(kind:Species,low:boolean,variant=0){
+ const r=rand(48520+variant*269+species.indexOf(kind)),pos:number[]=[],uv:number[]=[],co:number[]=[],idx:number[]=[],motion:number[]=[]
+ const c=kind==='cypress',p=kind==='pine',b=kind==='scrub'
+ // Trunk and leaves share the same material and submission. The solid
+ // upper corner in the atlas carries the vertex colours of the bark.
+ function stem(a:T.Vector3,z:T.Vector3,w:number,v:number,sides=3){
+  const start=pos.length/3
+  for(let i=0;i<sides;i++){
+   const t=2*PI*i/sides
+   for(const k of [0,1]){
+    const q=k?z:a,rad=k?v:w
+    pos.push(q.x+cos(t)*rad,q.y,q.z+sin(t)*rad);uv.push(.0117,.9883)
+    const col=new T.Color(p?0x755439:0x5f503f).multiplyScalar(.49+.81*r())
+    co.push(col.r,col.g,col.b);motion.push(0)
+   }
+   const j=start+2*i,l=start+(i+1)%sides*2
+   idx.push(j,j+1,l,l,j+1,l+1)
+  }
+ }
+ function spray(x:number,y:number,z:number,width:number,height:number,angle:number,lean:number,light:number){
+  const start=pos.length/3,k=species.indexOf(kind),sx=(k%2)*.5,sy=k>1?0:.5
+  const phase=r()*6.28
+  for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
+   const a=width*u*.5,h=height*v*.5
+   pos.push(x+a*cos(angle)-sin(angle)*lean*h,y+h,z+a*sin(angle)+cos(angle)*lean*h)
+   uv.push(sx+(u===1?.462:.038),sy+(v===1?.462:.038))
+   const amp=light*(v>0?1.18:.75)
+   co.push(amp,amp,amp);motion.push(v>0?phase:0)
+  }
+  idx.push(start,start+1,start+2,start+2,start+1,start+3)
+ }
+ if(c){
+  stem(V(0,-.07,0),V(.08,.66,0),.126,.062,4)
+  for(let i=0;i<(low?3:5);i++){
+   const t=i*2.399
+   spray(.05,.358,0,1.81,.694,t,.45,.91+r()*.27)
+   spray(.054,.639,.02,1.38,.569,t+1.3,.39,.94+r()*.22)
+   spray(.084,.854,.04,.84,.342,t,.22,.98+r()*.25)
+  }
+ }else{
+  const base=V(.073,p?.44:.217,.036),joint=V(.016,p?.615:.325,-.032)
+  if(!b){
+   stem(V(0,-.075,0),base,p?.062:.105,p?.039:.067,low?4:7)
+   stem(base,joint,p?.04:.072,.049,low?4:6)
+  }
+  const count=b?4:p?6:5
+  for(let i=0;i<count;i++){
+   const t=i*2*PI/count+.57*r(),u=cos(t),v=sin(t),d=(b?.36:.52)*(.78+.37*r())
+   const h=(p?.748:b?.37:.564)+r()*(p?.105:.139)
+   const end=V(u*d,h,v*d),elbow=V(u*d*.59,h*.59+joint.y*.41,v*d*.62)
+   if(!b){
+    if(low)stem(joint,end,.036,.011)
+    else{
+     stem(joint,elbow,.044,.027,4)
+     stem(elbow,end,.028,.008)
+     stem(elbow,V(end.x+v*.22,h+.04,end.z-u*.22),.021,.007)
+    }
+   }
+   const w=.92+r()*.37,a=p?.335:b?.956:.593
+   spray(end.x,h,end.z,w,a,t+.42,.24+r()*.58,.78+r()*.24)
+   spray(end.x,h+.055,end.z,w*.94,a*.93,t+1.87,-.34-r()*.71,.96+r()*.21)
+   if(!low)spray(end.x*1.24,h+.015,end.z*1.24,w*.67,a*.72,t+1.54,.92,.94+r()*.2)
+  }
+  for(let i=0;i<(low?3:5);i++)spray(.09*cos(i),p?.871:b?.555:.776,.13*sin(i),1.34+r()*.36,p?.34:.587,2.4*i,.61,1.11+r()*.21)
+ }
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geo.setAttribute('color',new T.Float32BufferAttribute(co,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setIndex(idx);geo.computeBoundingSphere()
+ // Only the loose tips move. Return to the exact same pose on a replay seek.
+ const position=geo.attributes.position
+ function wind(tick:number){
+  const t=tick/120
+  for(let i=0;i<motion.length;i++)if(motion[i]){
+   const f=motion[i],d=(.009+.005*sin(t*.74+variant))*(sin(2.43*t+f)+.44*sin(4.19*t+f*.32))
+   position.setXYZ(i,pos[3*i]+d,pos[3*i+1]+d*.18,pos[3*i+2]-d*.51)
+  }
+  position.needsUpdate=true
+ }
+ return {geo,wind}
+}
+
+let layout:Plant[]|undefined
+export function groves(sc:T.Scene,low:boolean){
+ const plan=layout??=planting()
+ const foliageMat=new T.MeshBasicMaterial({map:foliage(low),vertexColors:true,alphaTest:.34,side:T.DoubleSide})
+ const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.52,map:canvasTexture(64,64,ctx=>{
+  const g=ctx.createRadialGradient(32,32,0,32,32,32)
+  g.addColorStop(0,'#241e17fa');g.addColorStop(.53,'#383622c9');g.addColorStop(1,'#39362700')
+  ctx.fillStyle=g;ctx.fillRect(0,0,64,64)
+ })})
+ const start=plan.map((p,i)=>{
+  const {x,y,z,w,h,yaw,tint,kind}=p
+  const shape=species.indexOf(kind)*2+i%2
+  const matrix=new T.Matrix4().makeRotationY(yaw).scale(V(w,h,w)).setPosition(x,y,z)
+  const colour=new T.Color(tint,tint*(1+.075*cos(yaw)),tint*(1+.135*sin(yaw)))
+  const length=kind==='cypress'?h*.55:w*1.64
+  const u=x-h*.237,v=z+h*.199
+  const up=V(terrain(u-.5,-v)-terrain(u+.5,-v),1,terrain(u,-v+.5)-terrain(u,-v-.5)).normalize()
+  const shade=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),up))
+  shade.multiply(new T.Matrix4().makeRotationY(.7)).scale(V(2*length,1,w*2.31)).setPosition(u,terrain(u,-v)+.047,v)
+  return {x,z,matrix,colour,shape,shade}
+ })
+ function batch(geo:T.BufferGeometry,material:T.Material,n:number,name:string){
+  const mesh=new T.InstancedMesh(geo,material,n)
+  mesh.name=name;mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  sc.add(mesh);return mesh
+ }
+ const shade=batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,start.length,'Grove shadows')
+ const groups=species.flatMap((kind,i)=>[0,1].map(j=>{
+  const {geo,wind}=treeShape(kind,low,j)
+  const mesh=batch(geo,foliageMat,start.filter(m=>m.shape===i*2+j).length,'Attica '+kind+' '+j)
+  return {mesh,wind}
+ }))
+ let prior=''
+ return (s:Float32Array)=>{
+  for(const a of groups)a.wind(s[0])
+  const x=Math.round(s[1]/5)*5,z=-Math.round(s[2]/5)*5,key=x+'/'+z
+  if(key===prior)return
+  prior=key
+  for(const {mesh} of groups)mesh.count=0
+  shade.count=0
+  for(const p of start){
+   const dx=x-p.x,dz=z-p.z,d=dx*dx+dz*dz
+   if(d>(p.shape>=6?(low?75:108):low?169:242)**2)continue
+   const {mesh}=groups[p.shape]
+   mesh.setMatrixAt(mesh.count,p.matrix);mesh.setColorAt(mesh.count++,p.colour)
+   if(d<106*106)shade.setMatrixAt(shade.count++,p.shade)
+  }
+  for(const {mesh} of groups){
+   mesh.visible=mesh.count!==0;mesh.instanceMatrix.needsUpdate=true
+   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+  }
+  shade.instanceMatrix.needsUpdate=true
+ }
+}

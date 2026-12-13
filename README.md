@@ -1,1 +1,209 @@
-# equestrian-horsey
+# The Last Stride
+
+An independent single-player equestrian game set at Markopoulo in August 2004. All riders and horses are fictional. The game uses original models, art, courses and synthesized sound. It has no official affiliation. This is a development build.
+
+## Play
+
+For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
+
+    python3 -m http.server 8008 --bind 127.0.0.1
+
+The static files can also be served in a subfolder. Keep the assets directory beside index.html. Use HTTP or HTTPS so the browser can load modules, the horse and WebAssembly. No account or gameplay server is needed. On localhost or HTTPS, Settings → Saves & guide → Install or check offline copy caches the distribution at that address. Use the same address and browser for your progress. Export a save before clearing site data or changing hosts.
+
+Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
+
+## New in 0.9.18
+
+The daytime stands have uneven patches of empty blue seats, different poses in the front rows and darker colours under the roof. The night session has a larger crowd. Watch the steps and rows move behind the rider. Choose **Ride → Guided → Start riding**, use **C** three times for Trackside and tap **W** three times to canter.
+
+In the review archive, open **review/compare.html#stands**. Select **Over the rail** to switch between two rides at the same instant. **motion/stands918.mp4** shows the full meshes at 24 fps. **motion/stands-compact918.mp4** shows the lighter models. The uninterrupted browser captures with audio are **motion/live918.mp4**, **motion/live-trackside918.mp4** and **motion/live-stadium918.mp4**. See [Along the grandstand](docs/stands.md) for measurements and [the reference ledger](docs/reference-ledger.md) for the two uploaded films.
+
+## Changes in 0.9.17
+
+The browser now groups stadium seats, trees and short grass on software WebGL. Take Thalia into **Ride → Quick round → Guided → Walk in**. Tap **W** once to walk, twice more for canter and **X** for the other lead. Watch the blue seating pass as she turns away from fence three.
+
+Open **review/compare.html#flow** in the review archive for the live comparison. Use **Right turn** and switch between the two versions. Both runs include the time to load and the full ride with audio. The [rendering notes](docs/flow.md) describe the controlled timing tests, the extra memory and the difference between a browser update and a new image in a screen recording. The live clips are **motion/live917.mp4**, **motion/live-trackside917.mp4** and **motion/live-stadium917.mp4**.
+
+## Changes in 0.9.16
+
+Watch the rider stay close to the crest as Thalia opens her forelegs, then let the knee and hip take the landing. The review archive contains a [guide to this movement](docs/seat.md). In **review/studio.html** select **Rider and reins → Fold → Play ¼×**. Check the right elbow and forward lean at either forefoot contact. For the same ride in the stadium use **review/compare.html#seat**. The continuous recordings with game audio are **motion/live916.mp4**, **motion/live-trackside916.mp4** and **motion/live-stadium916.mp4**. The studio and fixed-rate film are inspection tools. Use the live recordings for browser timing.
+
+## Changes in 0.9.15
+
+After the forefeet touch, watch how Thalia’s tail lifts, fans to one side and settles as she finds the next canter stride. The [motion study](docs/tail.md) explains how to check that sequence. In **review/studio.html** in the review archive select **Croup and tail**, choose **Open**, then press **Play ¼×**. You can turn the model, pause and step by a single simulation tick. Use **review/compare.html#tail** for the two-camera comparison and **motion/live-stadium915.mp4** for the whole schooling ride at the actual rendering speed.
+
+## Changes in 0.9.14
+
+Try **Ride → Guided → Start riding**. Press **C** three times to place the camera alongside the fence, then tap **W** three times. On landing, look for the back feet still high as the first forefoot takes weight. To change canter lead, tap **X** on the approach. The [landing study](docs/landing.md) explains the new motion, why a short effort can still hit the rail and how to reproduce the checks. In the separate review archive open **review/compare.html#landing** for two cameras, a synchronized height graph and a continuous keyboard recording. The interactive horse in **review/studio.html** has bookmarks at both forefoot contacts.
+
+## Changes in 0.9.13
+
+In **Ride → Quick round → Guided → Walk in**, press W once to walk, then twice more to canter. As you turn after fence 3, watch the white posts pass the fabric, seating and flags. A dropped rail also draws a response from the nearby stands. The [stadium study](docs/terraces.md) has a six-second comparison, ten paired views and a complete keyboard round with sound. The recording and comparison are in the review archive at review/compare.html#stadium.
+
+## Changes in 0.9.12
+
+The compact setting draws less distant geometry and keeps more of the rein line visible. Auto now evaluates the last 21 frame intervals and waits through takeoff and landing before changing detail. See [A turn and a jump](docs/pace.md) for the synchronized replay, browser measurements and three live rides. Open review/compare.html#pace in the separate review archive. The measured software renderer remains slow.
+
+## Changes in 0.9.11
+
+Choose **Training → Cross-country school → Water complex → Fence 10** for the painted bank, or **Ditch and fork → Fence 4** for the excavated ditch. Choose Guided, start and tap W four times. See [Reading the fence](docs/woodwork.md) for the tests and caveats. The review archive includes a six-second replay and ten matched views in **review/compare.html#timber**. The keyboard recordings are motion/live911.mp4, motion/live-bank911.mp4 and motion/live-ditch911.mp4.
+
+## Changes in 0.9.10
+
+Watch the shoulders and neck on the way down, then the tail after the first shoe lands. Compare the same ride from two angles in **review/compare.html#reach** in the review archive. The [jump study](docs/reach.md) records the two MP4 sequences reviewed, how to reproduce the checks and what remains different. For the continuous browser recording use motion/live910.mp4.
+
+## Changes in 0.9.9
+
+Listen to the release of a back pole, its impact and the smaller rebound. The footfalls, tack, turf and water sounds follow real contact events. Choose Settings → Audio to set individual levels, reduce the dynamic range, test the musical offset or enable optional controller feedback. See [Footfalls and a falling pole](docs/acoustics.md) for the event timeline and the sound study. The review archive includes review/compare.html#listen, the replay study motion/pole.mp4 and the full-speed browser capture motion/live99.mp4. The previous clips remain for comparison.
+
+## Changes in 0.9.8
+
+Groomed sand, shallow hoof hollows, compressed grass and hind scuffs persist in the stadium and on the dressage court. Scrubbing reconstructs earlier tracks. See [Grass and sand](docs/footing.md) for reproduction and measurements. Open review/compare.html#footing in the extracted review archive to move a divider across 15 pairs of game images. The updated live keyboard recording is motion/live98.mp4. The faster silent film motion/ride.mp4 documents the camera and movement changes in 0.9.7.
+
+## Changes in 0.9.7
+
+The two uploaded MP4s are the primary references for this pass. See the [reference ledger](docs/reference-ledger.md) for shot times, observations and limitations. The uploaded files are excluded from the distribution.
+
+Choose **Ride → Guided** to see the first approach. For turns use **Replays → Clear schooling round** and cycle **C** to Follow. The first right bend starts around 14 seconds on the replay timeline. The new paired dashes appear during live Guided jumping with line assistance, cues and HUD on. Use **U** to hide the HUD. Camera motion reduction suppresses the turn offset. The 4:3 and landscape follow views use a critically damped heading, vertical response and speed adjustment. Portrait framing remains wider. The rising tail, neck yield and rider recovery use the original simulation and landing events. The horse, surfaces and broadcast styling remain artistic reconstructions. The decorative flower beds have no collision behaviour. The Trackside view omits palm fronds to keep the front legs visible. On the dressage court the halt cue now uses distance to X and current speed.
+
+To render the 11.4-second silent study from source, run the following after installing the dependencies. Leave the server running in the first terminal.
+
+    npm run dev -- --port 5197
+
+In another terminal in the source directory run the following. The capture needs Chromium, FFmpeg and a writable parent directory. Set CHROME if Chromium is installed outside /usr/bin/chromium.
+
+    MOVIE=1 OUT=../motion node tests/reference.mjs
+    BASE=http://localhost:5197/ VERSION=ref97 node tests/rig.mjs
+    DENSE=1 CLEAR=1 VERSION=ref97 node tests/hem.mjs
+
+The study at motion/ride.mp4 uses 342 frames at four simulation ticks per frame. The script renders each pose to completion. Playback at 30 fps does not measure performance. The older review studies remain dated to the builds they tested.
+
+## Changes in 0.9.6
+
+Try **Replays → Dressage · Halt at X**. Choose **Moments → Hand over** and use the arrow keys to watch the rider gathering the reins. In **Training → Schooling test**, tap W twice, use H as you reach X and press Space once the salute cue appears. C changes cameras.
+
+The new knee weights are in both horse models. Spectators in the front rows now turn to follow you. See [Halt at X](docs/salute.md) for the measurements and remaining issues. In the review archive, open **review/compare.html** for 15 matched views of the hands and stands or **review/studio.html** for the current horse.
+
+## Changes in 0.9.5
+
+Thalia’s coat follows the direction of hair growth over her shoulders, flank, face and lower legs. Her forelegs have a smoother transition through the knee and her browband runs continuously across the forehead.
+
+In the extracted review ZIP, open **review/studio.html** to turn the model, change the lighting, step through the jump or compare the two mesh densities. Try **Browband → Hair direction** to see the whorl above the white marking. Firefox 142 ran this page with networking disabled. Where a browser restricts local HTML, start the same localhost command from the review directory and open http://localhost:8008/studio.html. **review/compare.html** includes still comparisons for browsers without 3D support.
+
+See [Thalia in the light](docs/coat.md) for the model data, test results, remaining creases and camera controls. Only the review package contains the diagnostic pages. The playable build loads no study assets.
+
+## Changes in 0.9.4
+
+Watch Thalia over the first vertical. Two extra joints distribute the bend through her knees. Her withers stay up a little longer while her front feet unfold. See [Thalia over the first vertical](docs/shoulder.md) for the anatomy map, improvements and visible creases that remain.
+
+Open review/compare.html from the extracted review ZIP. The jump comparison has twelve camera pairs. The contact study links actual browser frames with the rhythm of the four feet. Choose First vertical and use the arrows beside the passage name to step through contacts. The chart also covers the first strides, the second effort, a change of lead, the night round, the water complex and a dressage diagonal.
+
+## Changes in 0.9.3
+
+In **Training → Cross-country school → Water complex → Fence 11**, choose Guided, start riding and tap W four times for gallop. The second crossing is at Fence 26. Watch for cypresses at the first water and pines at the second. Hoof contacts leave short expanding wakes. The same groves appear in practice, the event and replays. Open review/compare.html from the extracted review archive for eight split views and see [Landscape and water](docs/groves.md) for measurements and limitations.
+
+## Changes in 0.9.2
+
+The rider uses a shorter jumping stirrup, continuous fabric over the elbow and knee, different coat hems by discipline, and a new face and helmet. See [Over the saddle](docs/rider.md) for the side view, stirrup contacts, rig measurements and visual limits. Open review/compare.html in the extracted review archive for twelve matched pairs. In the game, try the Trackside replay of the first vertical.
+
+The game now queues your gait requests while the first frame renders. The timer starts counting movement only when the view is ready. A long interruption during a ride still pauses the game. If the first view times out, lower the graphics preset in Settings and choose Continue.
+
+## Changes in 0.9.1
+
+To ride the first water crossing, select **Training → Cross-country school → Water complex → Fence 11**. Choose Guided, start riding, then tap W four times. Watch for the photographers and the paper programmes behind the rope. Try Second crossing → Fence 26 for the other entry. Read [Water crossings](docs/banks.md) for placement checks, replay frames and cost.
+
+## Changes in 0.9
+
+On a circle Thalia leans into the bend, turns her head and swings her tail outward. The rider looks through the turn. The knees and elbows move with the saddle and the open steel shoes follow the ground. The simulation and save revision are unchanged. Read [Turning and hoof contact](docs/balance.md) for the before and after measurements, the six-second film and known limitations.
+
+## Changes in 0.8.1
+
+Watch Thalia take the first vertical from the side. The forelegs fold under the chest, the hind pair rotate through push-off and the rider follows the crest. The field gallop also has a corrected first stride after landing. A hind foot already behind the pelvis at takeoff now retains its previous reach as it leaves the ground. Earlier saved inputs play under their original simulation revision. See [Motion and contact review](docs/movement.md) for matched frames, joint measurements and limits.
+
+## Comparing approaches
+
+Choose **Replays → The last stride**. The replay starts paused at quarter speed. Press Space to play. Use Moments → Decision, then switch between Balanced, Deep and Late to compare the first vertical at the same instant. Press the left and right arrows to step one simulation tick. Turn the HUD on to see the four faults on the refusal. The replay leaves your personal records alone.
+
+The horse now has moving eyelids and nostrils, a forelock, flat fitted bridle straps and a common breath rhythm for sound and movement. WebGL 2 adds directional coat grain, a changing sheen and visible rib expansion. The same coat effects have yet to be implemented on WebGPU.
+
+## Cross-country practice
+
+Open **Training → Cross-country school → Ditch and fork → Fence 5**. Select Guided and Wide, enter, then tap W four times. After a finish, choose Practice options, switch to Direct and select Show ghost. The cyan horse and diamond show your saved line relative to the official start. There are 35 individual efforts and ten connected sectors. In Replays, **Country · Re-approach** shows the return to a refused fence.
+
+## Build the editable source
+
+The source includes the generated horse, simulation module and practice recordings in public/. A normal web build requires only Node and npm. Tested with Node 24 and npm 11 on Linux. The test command also uses Bash and a C++17 compiler named g++.
+
+    npm ci
+    npm run dev
+    npm test
+    npm run build
+    python3 -m http.server 8008 --directory dist --bind 127.0.0.1
+
+Run the development server separately. The release is the complete dist/ folder. npm run serve is an alternative Vite preview. The manifest describes packaged payloads and SHA-256 values. Its own file and the generated service worker are excluded from the payload total.
+
+## Rebuild the simulation
+
+Use the Emscripten SDK with 4.0.15 installed and activated. With em++ on PATH, run the following from the source root.
+
+    npm run sim
+    npm test
+    npx tsx tests/accept.ts --traces
+    npx tsx tests/line.ts --traces
+    npx tsx tests/return.ts --fixture
+    node tools/demo.mjs
+    npm run build
+
+tools/compile.sh contains the exact compiler flags. It also detects an SDK in ../emsdk. The module uses fixed 2 MiB memory and no host imports. sim/ride.cpp owns the 120 Hz movement, ground contact, course state and jumping decisions. web/sim.ts defines the boundary. web/run.ts records input changes and restores snapshots, including the dressage judge. Rebuild traces whenever inputs, movement or judging change. Incompatible recordings require a version change.
+
+## Rebuild Thalia
+
+The shipped GLB was generated from the editable field sculpture with Python 3.12 on x86-64 Linux. This optional operation uses substantially more memory than playing the game. Run from the project root.
+
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r tools/requirements.txt
+    export OPENBLAS_NUM_THREADS=1
+    .venv/bin/python tools/sculpt.py
+    .venv/bin/python tools/sculpt.py --lite
+    node tools/audit.mjs
+    node tools/validate.mjs
+    npm run build
+
+tools/sculpt.py defines field shapes, skin weights, vertex colour and skeleton. tools/groom.py writes hair directions, local ambient visibility, curvature and skin masks. tools/forehand.py refines the shoulder weights and knee flexion. tools/fold/fit.py fits the carpal skin to the supplied reference poses. web/grip.ts builds the articulated gloves. web/terrace.ts animates front-row spectators. Model coordinates use metres, positive X forward and Y up. web/pair.ts drives the horse, rider, tack and mane. web/features.ts, web/headstall.ts and web/coat.ts build the mobile face, leatherwork and shader. web/venue.ts creates both arenas and the open course. web/audio.ts synthesizes music, effects and ambience. web/competition.ts owns the draw, progression and scoring. content/courses.ts and content/tests.ts contain the authored tracks and movement sequences.
+
+## Rebuild the 3D study
+
+After npm ci, run the command below from the source directory. It bundles the included models, font files, simulation and recorded input with the authoring page. The result is ../review/studio.html and can be kept separate from dist/.
+
+    node tools/studio.mjs
+
+## Inspecting the motion
+
+Start the development server with npm run dev and open http://localhost:5173/tests/lab.html in a desktop browser. Drag the timeline or play at normal or quarter speed. The four trails follow the hooves. Squares show load, with drift given in millimetres. The ground grid has 0.5 m spacing. Switch between side, front quarter and rear quarter views. The lab is development-only and uses the same horse, tack, rider and simulation as the regular game.
+
+The Joint measurements menu isolates each side. Jump to the apex and step one tick at a time with −1 and +1. The source includes automated Chromium checks. With the development server running, use the following commands in another terminal.
+
+    node tests/rig.mjs
+    node tests/rigshots.mjs
+    node tests/bends.mjs
+    node tests/lab.mjs
+
+The first three programs need Playwright and Chromium. Set CHROME to the local executable if it is outside /usr/bin/chromium. The last program also needs FFmpeg.
+
+More tests of balance and contact are listed in [the study](docs/balance.md). npm ci installs the pinned glTF validator used by npm test.
+
+New rides use revision 8. The current module also runs revision 5, 6 and 7 inputs. A separate version 4 module and its source handle older saved input. The game still uses the current Three.js renderer to pose those earlier rides. Both WebAssembly modules use the same version 4 input and state layout. Snapshots belong to their creating module and are rebuilt from inputs on load.
+
+## Visual release review
+
+After npm run build, run **node tools/quality.mjs** to compare the distribution with [the art inventory](docs/art-review.json). Optionally set REVIEW to the extracted review folder containing the motion and review directories. This verifies the evidence paths. The command checks every payload hash and deliberately returns a nonzero status while any visual issues remain open. The seven findings in the current report include simplified audience and vegetation forms, rider clothing and incomplete pressure transfer. The visual review is separate from npm test and the local development build.
+
+## Verification and credits
+
+- [Review of all 27 sections](docs/coverage.md)
+- [Acceptance checks and remaining work](docs/acceptance.md)
+- [Test commands, measurements and limitations](docs/release.md)
+- [Reference ledger and historical decisions](docs/reference-ledger.md)
+- [Controls and riding guide](docs/controls.md)
+
+Three.js r180 and loaders use the MIT license. Barlow Condensed by the Barlow Project Authors and Manrope by the Manrope Project Authors use the SIL Open Font License 1.1. Fonts are delivered locally via Fontsource. The three license files are included with the static distribution and in the source archive. No third-party photography, motion footage, commercial game assets or recordings are embedded. The arena branding and decorative patterns are original.

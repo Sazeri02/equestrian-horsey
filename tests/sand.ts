@@ -1,0 +1,54 @@
+import {strict as assert} from 'node:assert'
+import {readFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {Run} from '../web/run'
+import {empty} from '../web/sim'
+import {dressage} from '../content/courses'
+import {Impression,sandGrid,relief} from '../web/footing'
+const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
+const c=dressage('test','Schooling test')
+const data=JSON.parse(readFileSync('tests/traces/test.json','utf8'))
+data.c=c
+const r=new Run(wasm,c,0,data.help,0,0,data)
+const contacts:Impression[]=[]
+const history=(run:Run)=>{const out:Impression[]=[];run.restoreFooting(m=>out.push(m));return out}
+const press=(x:number,v:number,dir=0,tick=1):Impression=>({x,v,dir,tick,limb:1,speed:4.2})
+const grid=sandGrid()
+assert.equal(grid.depth(0,0),0)
+grid.add(press(0,0))
+assert.equal(grid.tiles.size,4)
+assert.ok(grid.depth(0,.068)<-.011,'Missing toe hollow')
+assert.ok(grid.depth(0,.106)>.004,'Missing raised lip')
+assert.ok(Math.abs(grid.depth(0,-.079))<.002,'Heels are closed')
+assert.ok(Math.abs(relief(.067,0,true,1)-relief(.067,0,false,1))>.002)
+for(let k=1;k<=200;k++)grid.add(press(0,0,0,k+1))
+assert.equal(grid.depth(0,.068),-.018)
+assert.ok(grid.depth(0,.106)<=.0105)
+assert.equal(grid.depth(0,.22),0)
+grid.clear();grid.add(press(0,0,Math.PI*.5))
+assert.ok(grid.depth(.068,0)<-.011&&grid.depth(.106,0)>.004)
+grid.clear()
+assert.equal(grid.depth(.068,0),0)
+assert.equal(grid.tiles.size,0)
+while(!r.finished&&r.s[0]<data.ticks){
+ r.step(empty(),e=>{
+  if(e.type!==1)return
+  assert.ok(r.s[19]<0)
+  contacts.push({x:e.u,v:e.v,dir:r.s[3],tick:e.tick,limb:e.limb,speed:e.value})
+ })
+}
+assert.equal(r.s[0],data.ticks)
+assert.ok(Math.abs(r.score-data.result.score)<.0001)
+assert.equal(contacts.length,693)
+assert.deepEqual(history(r),contacts)
+const hash=(a:Impression[])=>createHash('sha256').update(JSON.stringify(a)).digest('hex')
+const replay=new Run(wasm,c,0,data.help,0,0,data)
+for(const t of [855,16469,719,855,1,15000,0,360,7240,7200,7201,16469]){
+ replay.seek(t)
+ const list=history(replay)
+ assert.deepEqual(list,contacts.filter(m=>m.tick<=t),'Incorrect replay contacts at '+t)
+ grid.clear()
+ for(const m of list)grid.add(m)
+ console.log('tick',t,'contacts',list.length,'cells',grid.tiles.size,hash(list).slice(0,16))
+}
+console.log('score',r.score,'checked against the saved round')

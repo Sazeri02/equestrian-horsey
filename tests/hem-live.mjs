@@ -1,0 +1,31 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const page=await browser.newPage({viewport:{width:960,height:540}})
+const errors=[]
+page.on('pageerror',e=>errors.push(e.message))
+page.setDefaultTimeout(45000)
+const click=a=>page.locator('[data-act="'+a+'"]').first().click()
+const status=async ()=>console.log((await page.locator('main').innerText()).replaceAll('\n','  ').slice(0,390))
+try {
+ await page.goto(process.env.BASE||'http://localhost:4173/')
+ for(const a of ['train','school2','start'])await click(a)
+ await page.waitForSelector('#hud')
+ await page.keyboard.press('w')
+ await page.keyboard.press('w')
+ await status()
+ await page.waitForFunction(()=>document.querySelector('#cue')?.textContent.includes('Halt at X'))
+ await page.keyboard.press('h')
+ await status()
+ await page.waitForFunction(()=>document.querySelector('#cue')?.textContent.includes('Salute'),null,{timeout:20000})
+ await status()
+ assert.match(await page.locator('#pace').textContent(),/^0.0 m\/s/)
+ await page.screenshot({path:'../fitting/hold-at-x.jpg',quality:94})
+ await page.keyboard.press('Space')
+ await page.waitForFunction(()=>document.querySelector('#nextlabel')?.textContent.startsWith('Movement 3 /'))
+ await status()
+ await page.keyboard.press('Escape')
+ await page.waitForSelector('[data-act="continue"]')
+ assert.deepEqual(errors,[])
+ console.log(browser.version(),'Schooling test accepted live keyboard salute from halt')
+}catch(e){await status();throw e}finally{await browser.close()}

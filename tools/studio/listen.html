@@ -1,0 +1,102 @@
+<section id="listen" aria-labelledby="listen-title">
+<style>
+#listen{max-width:960px;margin:3.5rem auto;scroll-margin-top:24px}
+#listen h2{margin:.4em 0}
+#listen .tracklist{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:20px 0 8px}
+#listen button{background:#112c49;color:#fff;border:1px solid #315274;padding:12px 16px;text-align:left;cursor:pointer;font:600 .92rem/1.3 system-ui;width:auto;height:auto;min-height:46px}
+#listen button:hover{border-color:#f5c875}
+#listen button[aria-pressed=true],#listen #mixPlay{background:#f3c877;border-color:#f3c877;color:#0c2037}
+#listen .rail{background:#102741;padding:1.2rem}
+#listen .rail p{margin:0;color:#d5dfed;min-height:3.4em}
+#listen .wave{position:relative;height:112px;overflow:hidden;cursor:crosshair;margin:.65rem 0}
+#listen svg{display:block;width:100%;height:100%}
+#listen #mixCursor{position:absolute;left:0;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 4px #0008;pointer-events:none}
+#listen .transport{display:flex;gap:10px;align-items:center}
+#listen #mixPlay{text-align:center;min-width:78px}
+#listen input{width:0;min-width:0;flex:1;accent-color:#f5c875}
+#listen output{font-variant-numeric:tabular-nums;min-width:52px;color:#ffdb91;text-align:right}
+#listen #mixTags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+#listen #mixTags button{background:transparent;border-color:#446380;font-weight:500;font-size:.85rem;padding:8px 12px}
+#listen #mixTags button:hover{border-color:#ffdb91;color:#ffdb91}
+#listen .source{font-size:.86rem;color:#b9c7d8;max-width:95ch}
+@media(max-width:690px){#listen .tracklist{grid-template-columns:repeat(2,minmax(0,1fr))}#listen .rail{padding:14px}#listen .wave{height:84px}#listen button{padding:10px}#listen .rail p{font-size:.88rem}#listen .transport{gap:6px}}
+</style>
+<div class="label">Sound study &nbsp; / &nbsp; 0.9.9</div>
+<h2 id="listen-title">Listen for the back rail</h2>
+<p>Ride the same spread twice. Listen for the silence between the last hind push and the first forefoot, then for the pole as it leaves its cup and strikes the ground.</p>
+<div class="tracklist" role="group" aria-label="Choose a six-second recording">
+<button type="button" aria-pressed="true">Pole down</button><button type="button" aria-pressed="false">Clear jump</button><button type="button" aria-pressed="false">Dressage sand</button><button type="button" aria-pressed="false">Water crossing</button>
+</div>
+<div class="rail">
+<p id="mixCaption" aria-live="polite"></p>
+<div class="wave"><svg viewBox="0 0 960 112" preserveAspectRatio="none" aria-hidden="true"></svg><i id="mixCursor"></i></div>
+<div class="transport"><button id="mixPlay" type="button">Play</button><input id="mixSeek" type="range" min="0" max="6" step=".01" value="0" aria-label="Clip time in seconds"><output id="mixTime">0.00 s</output></div>
+<div id="mixTags" aria-label="Listen from just before a marked event"></div>
+<audio id="mixAudio" preload="auto"></audio>
+</div>
+<p class="source">Gold marks show selected events. Select one to hear the lead-in. These are isolated sounds from the game, rendered in Chromium at the simulation timestamps. The recording of a live ride includes the crowd, music, reflections and any frame delays.</p>
+<div id="pole" style="scroll-margin-top:24px;margin:25px auto 0;max-width:864px">
+<div class="label">Replay study &nbsp; / &nbsp; 3.6 seconds</div>
+<p>Watch the hind hoof and the red pole. This close view uses the same ride as Pole down. It starts 0.45 seconds into the sound clip and runs at 30 replay frames per second.</p>
+<video style="width:100%;display:block;aspect-ratio:16/9" controls playsinline preload="none" poster="./pole.jpg" src="./pole.mp4" aria-label="Thalia catches the back pole, followed by the fall and rebound"></video>
+</div>
+<script>
+(()=>{
+ const tracks=LISTEN_DATA
+ const $=s=>document.querySelector('#listen '+s),buttons=[...document.querySelectorAll('#listen .tracklist button')]
+ const audio=$('#mixAudio'),play=$('#mixPlay'),slider=$('#mixSeek'),time=$('#mixTime'),wave=$('.wave')
+ const film=$('#pole video')
+ film.addEventListener('play',()=>audio.pause())
+ audio.addEventListener('play',()=>film.pause())
+ let cycle=0,frame=0,objectURL=null,loading
+ function sync(){
+  const t=audio.currentTime||0
+  time.textContent=t.toFixed(2)+' s';slider.value=t;$('#mixCursor').style.left=Math.min(99.75,t/6*100)+'%'
+  play.textContent=audio.paused?'Play':'Pause'
+  cancelAnimationFrame(frame)
+  if(!audio.paused)frame=requestAnimationFrame(sync)
+ }
+ async function start(at){
+  const current=cycle
+  try{
+   await loading
+   if(current!==cycle)return
+   if(at!==undefined)audio.currentTime=at
+   await audio.play()
+  }catch(e){if(current===cycle&&e.name!=='AbortError')$('#mixCaption').textContent='Playback unavailable. Open the WAV files in the review archive.'}
+ }
+ function select(j){
+  const keep=!audio.paused
+  audio.pause()
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===j?'true':'false'))
+  const t=tracks[j]
+  $('#mixCaption').textContent=t.caption
+  const bars=t.bins.map((v,k)=>{const half=Math.max(.7,v*1.68);return '<rect x="'+(k*4)+'" y="'+(56-half)+'" width="2.75" height="'+2*half+'" fill="#73b4d4"/>'})
+  $('#mixTags').replaceChildren()
+  for(const [sec,label] of t.marks){
+   bars.push('<path d="M'+sec*160+' 2v108" stroke="#f3c877" stroke-width="2"/>')
+   const b=document.createElement('button');b.textContent=label+' · '+sec.toFixed(2)+' s'
+   b.onclick=()=>start(Math.max(0,sec-.48));$('#mixTags').appendChild(b)
+  }
+  $('svg').innerHTML=bars.join('')
+  const epoch=++cycle,url='./mix-'+t.id+'.wav'
+  if(objectURL){URL.revokeObjectURL(objectURL);objectURL=null}
+  audio.removeAttribute('src');audio.load();sync()
+  loading=(async()=>{
+   if(location.protocol==='file:'){audio.src=url;return}
+   try{
+    const file=await (await fetch(url)).blob()
+    if(epoch===cycle)audio.src=objectURL=URL.createObjectURL(file)
+   }catch{if(epoch===cycle)audio.src=url}
+  })()
+  if(keep)start(0)
+ }
+ buttons.forEach((b,j)=>b.onclick=()=>select(j))
+ play.onclick=()=>audio.paused?start(audio.ended?0:undefined):audio.pause()
+ for(const event of ['pause','play','timeupdate','ended','loadedmetadata'])audio.addEventListener(event,sync)
+ slider.oninput=()=>{audio.currentTime=Number(slider.value);sync()}
+ wave.onclick=e=>{audio.currentTime=Math.min(6,Math.max(0,6*(e.clientX-wave.getBoundingClientRect().left)/wave.clientWidth));sync()}
+ select(0)
+})()
+</script>
+</section>

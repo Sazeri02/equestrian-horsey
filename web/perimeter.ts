@@ -1,0 +1,256 @@
+import * as T from 'three'
+import type {Course} from '../content/courses'
+import {bake,box,canvasTexture,group,mesh,rand,rod,V} from './mesh'
+
+const {sin,cos,PI}=Math
+const white=0xfffdee,steel=0x8a9aa4,shadow=0x394b56
+const depth=2.96,stripHeight=1.46
+// Coordinates are local to each side, with positive z facing the field.
+// The three rails terminate either side of the opening in the south side.
+export function enclosure(side:number,entry:number){
+ const end=side%2?60:45
+ const bounds=side===2?[[-end,-entry-2.8],[-entry+2.8,end]]:[[-end,end]]
+ return bounds.map(([start,finish])=>{
+  const span=finish-start,count=Math.max(1,Math.round(span/9))
+  return {start,finish,count,pitch:span/count,posts:Math.ceil(span/2.76)}
+ })
+}
+
+// The corners are tied back. The fabric billows between the four pins and
+// the upper seam sags under its weight. A panel always occupies one UV band.
+export function cloth(u:number,v:number,phase:number,time:number){
+ const across=u*(1-u)*4,weight=across*v*(1-v)*4
+ const bow=across*(.032+.036*(1-v))
+ const fold=.018*sin(u*47+1.8*v+phase)+.012*cos(71*u-4*v)
+ return {sag:bow+weight*.013*sin(time*2.35+u*8+phase),
+  z:weight*(.043+.024*sin(10*u-time*2.35+phase)+fold)+.015*across}
+}
+export function pennant(u:number,v:number,phase:number,time:number){
+ const theta=8*u-4.2*time+phase+.51*v
+ return {x:1.79*u-.085*u*cos(theta*.66),y:1.04*v-u*(.23+.068*sin(theta-.5)),
+  z:.25*u+u*(.18*sin(theta)+.061*sin(2*theta+v))}
+}
+
+function branding(){
+ const atlas=canvasTexture(1536,768,ctx=>{
+  const light=['#0964b5','#1278cf','#ffcb53','#abb635','#498fc5','#157dc4']
+  const dark=['#063977','#094ca2','#e49714','#8c9a23','#2475a9','#095494']
+  for(let row=0;row<6;row++){
+   ctx.save();ctx.translate(0,row*128)
+   ctx.beginPath();ctx.rect(0,0,1536,128);ctx.clip()
+   const fill=ctx.createLinearGradient(0,128,390,-210)
+   fill.addColorStop(0,dark[row]);fill.addColorStop(1,light[row])
+   ctx.fillStyle=fill;ctx.fillRect(0,0,1536,128)
+   for(let j=0;j<7;j++){
+    ctx.lineWidth=j===4?5:2.5;ctx.strokeStyle=j===4?'#f3d16eaa':'#fff9e650'
+    ctx.beginPath();ctx.moveTo(-20,124-j*8)
+    ctx.bezierCurveTo(224,90-j*16,343,-69+j*8,606,70+j*8)
+    ctx.bezierCurveTo(930,219+j*11,1230,31+j*10,1600,65-j*18)
+    ctx.stroke()
+   }
+   if(row===0||row===5){
+    ctx.font='bold 61px sans-serif';ctx.textAlign='center'
+    ctx.fillStyle='#fffaea';ctx.fillText('A T H E N S    2 0 0 4',882,91)
+   }
+   for(let i=0;i<88;i++){
+    const x=1536*i/88
+    ctx.strokeStyle='rgba(10,36,70,'+(.013+.016*(1+sin(i*5.3)))+')'
+    ctx.lineWidth=3+2*sin(i*11);ctx.beginPath();ctx.moveTo(x,0)
+    ctx.quadraticCurveTo(x+8*cos(i),67,x+sin(i*4.5)*11,128);ctx.stroke()
+   }
+   ctx.fillStyle='#102d4639';ctx.fillRect(0,122,1536,5)
+   for(let i=0;i<8;i++)for(let y of [6,121]){
+    ctx.fillStyle='#f9f3d6';ctx.beginPath();ctx.arc(13+215.8*i,y,2.8,0,PI*2);ctx.fill()
+   }
+   ctx.restore()
+  }
+ })
+ return new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide})
+}
+
+// Original mesh strips for national colours on the promenade. Stripes
+// are painted into a single atlas so hue stays constant with distance.
+function colours(){
+ const A='#f8f7ed',B='#1148a1',R='#d43237',Y='#ffc938',G='#14805a',D='#172637'
+ const flags=[[B,A,R],[G,A,R],[R,A,G],[D,R,Y],[R,A,B],[B,Y,R],[R,Y,R],[B,A,B],[A,R],[G,A,'#e88027'],[B,A,R],[R,A,R],[Y,G,R],[D,Y,R]]
+ const tex=canvasTexture(512,1024,ctx=>{
+  flags.forEach((stripes,k)=>{
+   const vertical=[0,1,5,9,13].includes(k)
+   stripes.forEach((color,i)=>{
+    const n=stripes.length
+    ctx.fillStyle=color
+    if(vertical)ctx.fillRect(512*i/n,k*64,512/n+1,64)
+    else ctx.fillRect(0,k*64+64*i/n,512,64/n+1)
+   })
+  })
+  // Greece, with a blue canton and white cross.
+  ctx.fillStyle=B;ctx.fillRect(0,896,512,64)
+  ctx.fillStyle=A
+  for(let j=1;j<9;j+=2)ctx.fillRect(0,896+j*64/9,512,64/9)
+  ctx.fillStyle=B;ctx.fillRect(0,896,164,64*5/9)
+  ctx.fillStyle=A;ctx.fillRect(0,896+128/9,164,64/9);ctx.fillRect(65.6,896,32.8,64*5/9)
+  // Sweden
+  ctx.fillStyle=B;ctx.fillRect(0,960,512,64)
+  ctx.fillStyle=Y;ctx.fillRect(0,985,512,13);ctx.fillRect(160,960,64,64)
+ })
+ return new T.MeshLambertMaterial({map:tex,side:T.DoubleSide})
+}
+
+type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
+function fabric(sc:T.Scene,panels:Piece[],flags:boolean,low:boolean){
+ const cols=flags?low?6:10:low?9:21,rows=flags?2:low?2:4,bands=flags?16:6
+ const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
+ const per=(cols+1)*(rows+1)
+ const p=new T.BufferAttribute(new Float32Array(panels.length*per*3),3)
+ g.setAttribute('position',p.setUsage(T.DynamicDrawUsage))
+ for(const [k,a] of panels.entries())for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+  uv.push(.003+.994*i/cols,1-(a.band+.03+.94*(1-j/rows))/bands)
+  const t=k*per+j*(cols+1)+i
+  if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
+ }
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
+ const m=mesh(sc,g,flags?colours():branding())
+ m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
+ m.userData.pieces=panels.length
+ function pose(time:number){
+  let t=0
+  for(const a of panels){
+   const c=cos(a.turn),s=sin(a.turn)
+   for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+    const u=i/cols,v=j/rows
+    if(flags){
+     const f=pennant(u,v,a.phase,time)
+     p.setXYZ(t++,a.x+f.x,a.y+f.y,a.z+f.z)
+    }else{
+     const f=cloth(u,v,a.phase,time)
+     p.setXYZ(t++,a.x+a.width*u*c+s*f.z,a.y+stripHeight*v-f.sag,a.z+c*f.z-a.width*u*s)
+    }
+   }
+  }
+  p.needsUpdate=true;g.computeVertexNormals()
+ }
+ pose(0);g.computeBoundingSphere();g.boundingSphere!.radius+=.6
+ return pose
+}
+
+// A low berm rises behind the open bleachers. Its return at each corner
+// hides the underside of the end bays. The northern mast sits on a plinth.
+function earth(st:T.Group,a:number,b:number,cap:number,low:boolean){
+ const r=rand(987+Math.round(b*10)),n=low?18:30
+ const shape=[[2.9,-.025],[4,.43],[9,cap*.51],[15.7,cap],[20.5,cap],[27,-.05]]
+ const geo=new T.BufferGeometry(),p=[],rgb=[],indices=[]
+ for(const [row,[z,h]] of shape.entries())for(let i=0;i<=n;i++){
+  const x=a+(b-a)*i/n
+  p.push(x,h,-z)
+  const color=new T.Color(row===4?0xaeb0a3:0x486d2e)
+  color.multiplyScalar((.81+.18*r()+.086*sin(x*.82))*(row===0?.67:1))
+  rgb.push(...color.toArray())
+  const t=row*(n+1)+i
+  if(i&&row)indices.push(t-n-2,t-n-1,t,t,t-1,t-n-2)
+ }
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ geo.setIndex(indices);geo.computeVertexNormals()
+ const m=mesh(st,geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ m.castShadow=false;m.receiveShadow=false;m.name='Grass bank'
+}
+
+function pavilion(st:T.Group,x:number,h:number,z:number,width:number,low:boolean){
+ const base=group(st,x,h,z)
+ box(base,0xebebe4,0,1.3,-2.2,width,2.6,4.4)
+ box(base,0x556d7a,0,1.42,.008,width-.32,1.72,.048)
+ const panels=Math.round(width/3.5)
+ for(let i=0;i<=panels;i++)box(base,white,width*(i/panels-.5),1.35,.044,.13,2.7,.107)
+ box(base,0x92b8d2,0,.62,.075,width,1.1,.07)
+ for(let j of [1,-1]){
+  box(base,0xfffdef,0,3.064,-2.2+1.33*j,width+.18,.118,2.92).rotation.x=j*.36
+  box(base,0xd7d8cf,0,2.468,-2.2+2.68*j,width+.17,.23,.111)
+ }
+ box(base,white,0,3.12,-2.2,width,.87,1.34)
+ if(!low)for(let i=0;i<panels;i++)box(base,0xcdcfc6,width*((i+.5)/panels-.5),1.55,.045,.042,1.78,.053)
+}
+
+export function perimeter(sc:T.Scene,course:Course,low:boolean){
+ const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
+ const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
+ const entry=course.g[0].p[0]
+ for(let side=0;side<4;side++){
+  const turn=side*PI/2,c=cos(turn),s=sin(turn),long=side%2===1
+  const w=long?60:45,d=long?45:60
+  const root=group(solid,-d*s,0,-d*c),green=group(land,-d*s,0,-d*c)
+  root.rotation.y=green.rotation.y=turn
+  // Keep the whole entrance passage clear, including the opening arc.
+  for(const {start,finish,count,pitch,posts} of enclosure(side,entry)){
+   const span=finish-start,x=(start+finish)*.5
+   box(root,0xc7c3b5,x,-.054,-1.87,span,.096,3.74)
+   box(root,0x7f817a,x,.023,-2.76,span,.092,.19)
+   box(root,0x485361,x,.112,-3.082,span,.252,.1)
+   box(root,0x626461,x,-.001,-.16,span,.024,.28)
+   for(const y of [.312,.696,1.08])box(root,white,x,y,-.1,span,.094,.088)
+   for(let i=0;i<=posts;i++){
+    const u=start+span*i/posts
+    box(root,white,u,.59,-.173,.147,1.205,.131)
+    if(!low)box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
+   }
+   for(let j=0;j<count;j++){
+    const a=start+j*pitch+.036,band=palette[(j+side*4)%12]
+    cloths.push({x:c*a-(d+depth)*s,y:.221,z:-s*a-(d+depth)*c,turn,width:pitch-.072,phase:r()*6,band})
+    box(root,steel,a-.036,.865,-3.021,.073,1.73,.088)
+   }
+   box(root,steel,x,1.675,-3.011,span,.052,.067)
+   if(side===2){
+    // The view into the collecting area passes between these small tents.
+    const safe=span-2.7
+    if(safe>7)pavilion(root,x,0,-9.2,safe,low)
+    continue
+   }
+  }
+  // A mitred fabric return closes the gap behind the corner post.
+  cloths.push({x:-c*w-(d+depth)*s,y:.221,z:s*w-(d+depth)*c,
+   turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:side%2?2:1})
+  if(side===2)continue
+  const crest=6.96
+  earth(green,-w-15.7,w+15.7,crest,low)
+  box(root,0x6db0d8,0,crest+.601,-16.11,2*w+29,1.23,.16)
+  box(root,0xa7c9dc,0,crest+1.227,-16.11,2*w+29,.08,.166)
+  for(let j=-w-13;j<w+15;j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
+  if(side===0)for(const j of [-1,1]){
+   box(root,0x619abf,j*60.23,crest+.623,-15.69,2.18,1.29,.124).rotation.y=-j*PI/4
+  }
+  if(side===3)pavilion(root,3,crest,-18,48,low)
+  if(side===0)for(const j of [-1,1])pavilion(root,22*j,crest,-18,20,low)
+  const poles=long?16:14
+  for(let i=0;i<poles;i++){
+   const x=(i+.5-poles/2)*(2*w-1)/poles
+   if(side===1&&Math.abs(x)<38)continue
+   const y=crest+4.82
+   box(root,white,x,y-2.41,-15.62,.085,4.86,.085)
+   flags.push({x:c*x-(d+15.62)*s,y:y-1.095,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:1.79,band:(i+side*3+8)%16})
+  }
+ }
+ // Catwalk, working access ladder and cabinet supports at the timing end.
+ for(const j of [-1,1]){
+  // A continuous grass bank runs behind the scoreboard. The texture
+  // opening is intentionally left clear of poles and braces.
+  const x=6.3*j
+  box(solid,shadow,x,1.56,-64.33,1.04,3.09,.66)
+  box(solid,steel,x,.461,-64.33,1.57,.96,1.29)
+  rod(solid,steel,V(x,1.22,-64.11),V(x+1.42*j,3.12,-64.11),.115,.115,5)
+  box(solid,0x253244,8.398*j,6.1,-63.73,.186,5.93,1.06)
+  for(const a of [-1,1])box(solid,steel,x+a*.3,2.28,-64.788,.076,3.4,.082)
+  if(!low)for(let i=0;i<11;i++)box(solid,steel,x,.689+i*.274,-64.839,.64,.061,.079)
+ }
+ box(solid,shadow,0,2.94,-64.03,17.22,.281,1.12)
+ // Only the original arena casts detailed shadows. This assembly sits
+ // behind the playable rail and uses baked contact strips for the posts.
+ bake(solid,true,39)
+ for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
+ const fly=fabric(sc,flags,true,low),drape=fabric(sc,cloths,false,low)
+ // The straps move just a few centimetres. Sample them at 24 Hz even
+ // on faster machines, using the absolute tick so a seek restores the pose.
+ let frame=-1
+ return (tick:number)=>{
+  fly(tick/120)
+  const clothTick=Math.floor(tick/5)
+  if(frame!==clothTick){frame=clothTick;drape(frame/24)}
+ }
+}

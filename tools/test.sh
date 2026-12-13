@@ -1,0 +1,36 @@
+#!/bin/bash
+set -eu
+outdir="$(mktemp -d)"
+g++ -std=c++17 -ffp-contract=off -O2 tests/native.cpp -o "$outdir/native"
+"$outdir/native"
+npx --no-install tsc
+npx --no-install tsx tests/accept.ts
+npx --no-install tsx tests/contact.ts
+npx --no-install tsx tests/bridle.ts
+npx --no-install tsx tests/salute.ts
+npx --no-install tsx tests/line.ts
+npx --no-install tsx tests/variants.ts
+npx --no-install tsx tests/field.ts
+npx --no-install tsx tests/banks.ts
+npx --no-install tsx tests/groves.ts
+npx --no-install tsx tests/woodwork.ts
+npx --no-install tsx tests/bank-clearance.ts
+npx --no-install tsx tests/return.ts
+npx --no-install tsx tests/checks.ts
+npx --no-install tsx tests/present.ts
+npx --no-install tsx tests/budget.ts
+npx --no-install tsx tests/batches.ts
+npx --no-install tsx tests/blocks.ts
+npx --no-install tsx tests/perimeter.ts
+npx --no-install tsx tests/reservations.ts
+npx --no-install tsx tests/pursuit.ts
+npx --no-install tsx tests/sand.ts
+npx --no-install tsx tests/turf.ts
+npx --no-install tsx tests/impacts.ts
+npx --no-install tsx tests/championships.ts
+npx --no-install tsx tests/roundtrip.ts
+npx --no-install tsx tests/follow-through.ts
+npx --no-install tsx tests/backrail.ts
+
+node tools/audit.mjs
+node tools/validate.mjs

@@ -1,0 +1,1140 @@
+# Development release · 0.9.18
+
+## Current build
+
+Open [Along the grandstand](stands.md) for the seating change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
+
+Manifest eebf8f4e95924b4c lists 22 payloads totalling 6,276,570 bytes. The per-file gzip estimate is 3,854,034 bytes. The service worker and manifest are extra. The current WebAssembly simulation still uses revision 8. The stands have new seating patterns, spectators and shade. Mechanical inputs and the underlying simulation are unchanged. The offline tests include recordings from revisions 4, 5, 6 and 7.
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2 on ANGLE Vulkan SwiftShader with a 680 × 383 drawing buffer under a 960 × 540 HUD. These are actual requestAnimationFrame intervals from the first displayed HUD to the sheet, including recording overhead. The game clock starts at the line. Wall time from the start command includes loading. The file also includes menu time. The 25 fps video container repeats frames. Audio comes from the mix bus aligned approximately by duration.
+
+| Live recording in motion/ | Intervals | Median, ms | p95 | p99 | Worst | Command to sheet, s | Game clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| live918.mp4 · First fence | 57 | 150.0 | 283.3 | 433.2 | 433.2 | 15.745 | 0:06.50 | 19.96 |
+| live-trackside918.mp4 · First fence from the side | 65 | 116.7 | 216.7 | 350.0 | 350.0 | 15.690 | 0:06.50 | 19.28 |
+| live-stadium918.mp4 · Left lead from a walk | 374 | 133.3 | 200.0 | 349.9 | 516.7 | 58.974 | 0:46.10 | 62.52 |
+
+The median interval during the full ride corresponds to about 7.5 frames per second. Movement on this software renderer is uneven. The two sides of motion/stands918.mp4 sample the same replay at 24 fps. It cannot establish live performance. Firefox 142.0.1 under Xvfb reported llvmpipe or similar and passed the first line, pause, resume, the result, Trackside replay and seeking. The physical scoreboard matched the HUD at all 27 sampled Chromium updates. A tab switch held the clock at 0:03.45. Stepping between ticks 1305 and 1306 changed the faults from zero to four and back. No real controller, Safari, hardware WebGPU or integrated or discrete GPU performance was verified.
+
+### Rendering probe
+
+The Chromium performance probe used WebGL 2, 680 × 384, scale 1 and Performance meshes. All 39 intervals total 11.253 s with seeks and readback. First intervals after scene changes were 1,993.1, 1,799.6, 2,989.7 ms respectively. The 36 warm intervals have a median of 113.7 ms, p95 of 212.4 ms and p99 and worst of 214.3 ms. These are wall times. The separate batch medians in reports/cost918.log were 1.7688 ms per full pose, 0.8125 ms per compact pose and 0.0006 ms per simulation operation. GPU timestamps were unavailable.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 220,625 | 27 | 20,360,912 | 23,822,940 |
+| Night | 204 | 181,882 | 27 | 23,996,468 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The dressage court uses 9,849,056 compact geometry bytes and an estimated 11,081,652 mapped bytes. The shadow estimate adds 2,097,152 bytes per compact scene. Counts of geometries, textures and programs were steady over four cycles. These figures count the scene buffers and estimates for textures. Driver memory, source matrices retained by the dynamic turf and temporary allocations are excluded. See reports/resources918.log for full meshes.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4208 address is the local staging server. Use a separate shell for each server.
+
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    bash tools/stage.sh ../staged918
+    python -m http.server 4208 --bind 127.0.0.1 --directory ../staged918
+    export BASE=http://localhost:4208/game/
+    node tests/mix-live.mjs
+    node tests/update.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --trackside
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The local browser and SDK paths describe this test machine. See [the grandstand study](stands.md) for the comparison commands. With the extracted review archive served locally, the new control test is PAGE=http://127.0.0.1:4281/review/compare.html#stands node tests/stands-page.mjs.
+
+The additional tests include the studio views in both browsers, 100 jumping efforts on each mesh, sleeve and tack clearance, attendance while changing detail and reverse seeks. The logs in reports/phase918.log and reports/recheck918.log preserve the test order and outcomes. The first pose and rendering probes ran while the comparison film was being captured. I repeated cost, stress and all three live runs in sequence after the other tests and captures were finished. The table, JSON and playable movies use that second set. The initial logs end in -shared-initial918.log and reports/quiet918.log records the repeats. Both the calibration and live pause and seek audio tests passed.
+
+To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm918.log, reports/clean918.log and reports/retest918.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
+
+## Earlier release record
+
+### 0.9.17
+
+
+
+Open [Rendering the stadium](flow.md) for the rendering change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
+
+Manifest cfe41bd52f3b3431 lists 22 payloads totalling 6,274,090 bytes. The per-file gzip estimate is 3,852,632 bytes. The service worker and manifest are extra. The current WebAssembly simulation still uses revision 8. Software WebGL groups the seating, trees and grass. Mechanical inputs and the underlying simulation are unchanged. The offline tests include recordings from revisions 4, 5, 6 and 7.
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2 on ANGLE Vulkan SwiftShader with a 680 × 383 drawing buffer under a 960 × 540 HUD. These are actual requestAnimationFrame intervals from the first displayed HUD to the sheet, including recording overhead. The game clock starts at the line. Wall time from the start command includes loading. The file also includes menu time. The 25 fps video container repeats frames. Audio comes from the mix bus aligned approximately by duration.
+
+| Live recording in motion/ | Intervals | Median, ms | p95 | p99 | Worst | Command to sheet, s | Game clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| live917.mp4 · First fence | 64 | 133.3 | 183.4 | 350.1 | 350.1 | 16.303 | 0:06.50 | 19.88 |
+| live-trackside917.mp4 · First fence from the side | 69 | 116.7 | 200.0 | 316.6 | 316.6 | 16.726 | 0:06.50 | 20.04 |
+| live-stadium917.mp4 · Left lead from a walk | 366 | 133.4 | 199.9 | 316.7 | 466.6 | 59.880 | 0:46.10 | 62.96 |
+
+The median interval during the full ride corresponds to about 7.5 frames per second. Movement on this software renderer is uneven. The two sides of motion/flow917.mp4 sample the same replay at 24 fps. It cannot establish live performance. Firefox 142.0.1 under Xvfb reported llvmpipe or similar and passed the first line, pause, resume, the result, Trackside replay and seeking. The physical scoreboard matched the HUD at all 48 sampled Chromium updates. A tab switch held the clock at 0:03.39. Stepping between ticks 1305 and 1306 changed the faults from zero to four and back. No real controller, Safari, hardware WebGPU or integrated or discrete GPU performance was verified.
+
+### Rendering probe
+
+The Chromium performance probe used WebGL 2, 680 × 384, scale 1 and Performance meshes. All 39 intervals total 11.735 s with seeks and readback. First intervals after scene changes were 2,319.1, 2,002.0, 3,296.8 ms respectively. The 36 warm intervals have a median of 111.7 ms, p95 of 151.9 ms and p99 and worst of 190.4 ms. These are wall times. The separate batch medians in reports/cost917.log were 1.8438 ms per full pose, 0.8500 ms per compact pose and 0.0006 ms per simulation operation. GPU timestamps were unavailable.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 206,123 | 27 | 18,740,532 | 23,822,940 |
+| Night | 204 | 178,022 | 27 | 21,608,592 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The dressage court uses 9,447,032 compact geometry bytes and an estimated 11,081,652 mapped bytes. The shadow estimate adds 2,097,152 bytes per compact scene. Counts of geometries, textures and programs were steady over four cycles. These figures count the scene buffers and estimates for textures. Driver memory, source matrices retained by the dynamic turf and temporary allocations are excluded. See reports/resources917.log for full meshes.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4207 address is the local staging server. Use a separate shell for each server.
+
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    bash tools/stage.sh ../staged917
+    python -m http.server 4207 --bind 127.0.0.1 --directory ../staged917
+    export BASE=http://localhost:4207/game/
+    node tests/mix-live.mjs
+    node tests/update.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --trackside
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The local browser and SDK paths describe this test machine. See [the rendering study](flow.md) for the controlled timings and comparison commands. With the extracted review archive served locally, the new control test is PAGE=http://127.0.0.1:4281/review/compare.html#flow node tests/flow-page.mjs.
+
+The additional tests include the studio views in both browsers, 100 jumping efforts on each mesh, sleeve and tack clearance and reverse seeks. The studio build label now follows package.json. Its final HTML differed from the tested file only in that version string. The logs in reports/phase917.log and reports/recheck917.log preserve the test order and exit codes. The concurrent audio test passed calibration but did not find an explicit stop on the most recent mono sample at pause. The implementation removes already ended sources from its active set. The failed check did not establish whether this sample had already ended. I retained reports/mix-live-initial917.log and repeated the unmodified check in isolation. See reports/mix-live917.log for the stop call, silent pause and silent seek in that run.
+
+To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm917.log, reports/clean917.log and reports/retest917.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
+
+### 0.9.16
+
+
+
+Open [Over the saddle](seat.md) for the motion change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
+
+Manifest 8ed23e6d5fcca641 lists 22 payloads totalling 6,271,791 bytes. The per-file gzip estimate is 3,851,556 bytes. The service worker and manifest are extra. The current WebAssembly simulation still uses revision 8. The new movement affects the rider and rein path and leaves the previous simulation inputs intact. The offline tests include recordings from revisions 4, 5, 6 and 7.
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2 on ANGLE Vulkan SwiftShader with a 680 × 383 drawing buffer under a 960 × 540 HUD. These are actual requestAnimationFrame intervals from the first displayed HUD to the sheet, including recording overhead. The game clock starts at the line. Wall time from the start command includes loading. The file also includes menu time. The 25 fps video container repeats frames. Audio comes from the mix bus aligned approximately by duration.
+
+| Live recording in motion/ | Intervals | Median, ms | p95 | p99 | Worst | Command to sheet, s | Game clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| live916.mp4 · First fence | 42 | 200.0 | 333.4 | 2766.7 | 2766.7 | 16.547 | 0:06.50 | 20.64 |
+| live-trackside916.mp4 · First fence from the side | 57 | 149.9 | 316.6 | 350.0 | 350.0 | 16.902 | 0:06.50 | 20.04 |
+| live-stadium916.mp4 · Left lead from a walk | 281 | 183.3 | 299.9 | 500.0 | 683.2 | 59.150 | 0:46.10 | 62.72 |
+
+The median interval during the full ride corresponds to about 5.5 frames per second. Movement on this software renderer is uneven. The matched replay in motion/seat916.mp4 samples the simulated action at 30 fps. It cannot establish live performance. Firefox 142.0.1 under Xvfb reported llvmpipe or similar and passed the first line, pause, resume, the result, Trackside replay and seeking. The physical scoreboard matched the HUD at all 37 sampled Chromium updates. A tab switch held the clock at 0:03.67. Stepping between ticks 1305 and 1306 changed the faults from zero to four and back. No real controller, Safari, hardware WebGPU or integrated or discrete GPU performance was verified.
+
+### Rendering probe
+
+The Chromium performance probe used WebGL 2, 680 × 384, scale 1 and Performance meshes. All 39 intervals total 13.091 s with seeks and readback. First intervals after scene changes were 2,277.5, 2,230.6, 3,050.9 ms respectively. The 36 warm intervals have a median of 134.6 ms, p95 of 237.2 ms and p99 and worst of 267.3 ms. These are wall times. The separate batch medians in reports/cost916.log were 1.8438 ms per full pose, 0.8562 ms per compact pose and 0.0006 ms per simulation operation. GPU timestamps were unavailable.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 206,123 | 28 | 12,938,148 | 23,822,940 |
+| Night | 204 | 178,022 | 28 | 15,806,208 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The measured counts match 0.9.15. The dressage court uses 7,585,292 compact geometry bytes and an estimated 11,081,652 mapped bytes. The shadow estimate adds 2,097,152 bytes per compact scene. Counts of geometries, textures and programs were steady over four cycles. Driver memory and temporary allocations are excluded. See reports/resources916.log for full meshes.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4206 address is the local staging server. Use a separate shell for each server.
+
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    bash tools/stage.sh ../staged916
+    python -m http.server 4206 --bind 127.0.0.1 --directory ../staged916
+    export BASE=http://localhost:4206/game/
+    node tests/mix-live.mjs
+    node tests/update.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --trackside
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The local browser and SDK paths describe this test machine. See [the motion study](seat.md) for the additional comparison commands, Chrome and Firefox studio checks and the paired 277-tick recordings. With the extracted review archive served locally, the new control test is PAGE=http://127.0.0.1:4281/review/compare.html#seat node tests/seat-page.mjs.
+
+The additional tests are in reports/seat916.log, reports/seat-compare916.log, reports/rig916.log and reports/landings916.log. The studio tests cover the two angles, bookmarks, playback and narrow-screen layout. The logs in reports/phase916.log and reports/recheck916.log preserve the test order and exit codes. During concurrent recordings and pose tests the first-fence ride finished in 6.50 seconds but gave fewer than five scoreboard samples. I preserved that result in reports/play-initial916.log. The same check run separately passed in reports/play916.log. The browser blocked file navigation in Chromium. The studio worked over localhost in Chromium and offline from the extracted file in Firefox. See the movement notes for the first comparison of floating-point values and the subsequent tolerance.
+
+The 0.9.16 live recordings ran against the staged game at port 4206. The screenshot writer still used the previous filename suffix. The timestamps matched the Trackside and stadium recordings in reports/phase916.log. I copied these six new captures into screens/ with the correct suffix and updated tests/live.mjs to derive the suffix from package.json. The video, gameplay and measurements were unchanged.
+
+To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm916.log, reports/clean916.log and reports/retest916.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
+
+### 0.9.15
+
+
+
+Open [The tail in motion](tail.md) for the motion change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
+
+Manifest 60c9f9f8fa375cde lists 22 payloads totalling 6,271,433 bytes. The per-file gzip estimate is 3,851,298 bytes. The service worker and manifest are extra. The current WebAssembly simulation still uses revision 8. The new movement affects the rendered hair and leaves the previous simulation inputs intact. The offline tests include recordings from revisions 4, 5, 6 and 7.
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2 on ANGLE Vulkan SwiftShader with a 680 × 383 drawing buffer under a 960 × 540 HUD. These are actual requestAnimationFrame intervals from the first displayed HUD to the sheet, including recording overhead. The game clock starts at the line. Wall time from the start command includes loading. The file also includes menu time. The 25 fps video container repeats frames. Audio comes from the mix bus aligned approximately by duration.
+
+| Live recording in motion/ | Intervals | Median, ms | p95 | p99 | Worst | Command to sheet, s | Game clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| live915.mp4 · First fence | 40 | 216.7 | 250.1 | 466.6 | 466.6 | 16.089 | 0:06.50 | 19.40 |
+| live-trackside915.mp4 · First fence from the side | 55 | 150.0 | 316.8 | 383.3 | 383.3 | 15.227 | 0:06.50 | 18.52 |
+| live-stadium915.mp4 · Left lead from a walk | 286 | 183.3 | 266.7 | 433.3 | 633.3 | 59.349 | 0:46.10 | 64.04 |
+
+The median interval during the full ride corresponds to about 5.5 frames per second. Movement on this software renderer is uneven. The matched replay in motion/tail915.mp4 samples the simulated action at 30 fps. It cannot establish live performance. Firefox 142.0.1 under Xvfb reported llvmpipe or similar and passed the first line, pause, resume, the result, Trackside replay and seeking. The physical scoreboard matched the HUD at all eight sampled Chromium updates. A tab switch held the clock at 0:03.46. Stepping between ticks 1305 and 1306 changed the faults from zero to four and back. No real controller, Safari, hardware WebGPU or integrated or discrete GPU performance was verified.
+
+### Rendering probe
+
+The Chromium performance probe used WebGL 2, 680 × 384, scale 1 and Performance meshes. All 39 intervals total 13.380 s with seeks and readback. First intervals after scene changes were 2,474.8, 2,047.9, 3,400.2 ms respectively. The 36 warm intervals have a median of 124.4 ms, p95 of 229.2 ms and p99 and worst of 281.2 ms. These are wall times. The separate batch medians in reports/cost915.log were 1.7500 ms per full pose, 0.8250 ms per compact pose and 0.0006 ms per simulation operation. GPU timestamps were unavailable.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 206,123 | 28 | 12,938,148 | 23,822,940 |
+| Night | 204 | 178,022 | 28 | 15,806,208 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The measured counts match 0.9.14. The dressage court uses 7,585,292 compact geometry bytes and an estimated 11,081,652 mapped bytes. The shadow estimate adds 2,097,152 bytes per compact scene. Counts of geometries, textures and programs were steady over four cycles. Driver memory and temporary allocations are excluded. See reports/resources915.log for full meshes.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4205 address is the local staging server. Use a separate shell for each server.
+
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    bash tools/stage.sh ../staged915
+    python -m http.server 4205 --bind 127.0.0.1 --directory ../staged915
+    export BASE=http://localhost:4205/game/
+    node tests/mix-live.mjs
+    node tests/update.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --trackside
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The local browser and SDK paths describe this test machine. See [the motion study](tail.md) for the additional comparison commands, Chrome and Firefox studio checks and the paired 277-tick recordings. With the extracted review archive served locally, the new control test is PAGE=http://127.0.0.1:4281/review/compare.html#tail node tests/tail-page.mjs.
+
+The additional movement checks are in reports/hair915.log, reports/tail-compare915.log, reports/rig915.log and reports/landings915.log. The studio checks include tick stepping, quarter-speed playback, pause, bookmark selection, playback at the end of the clip, lighting, orbit and narrow-screen layout. The run order and exit codes are in reports/phase915.log. The two initial failures in the previous release remain documented below.
+
+To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm915.log, reports/clean915.log and reports/retest915.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
+
+### 0.9.14
+
+
+
+Open [The landing stride](landing.md) for the motion change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
+
+Manifest 17be1fa2028c7947 lists 22 payloads totalling 6,270,815 bytes. The per-file gzip estimate is 3,850,967 bytes. The service worker and manifest are extra. The new WebAssembly simulation uses revision 8. I retained the earlier riding paths for stored inputs. The offline tests include recordings from revisions 4, 5, 6 and 7.
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2 on ANGLE Vulkan SwiftShader with a 680 × 383 drawing buffer under a 960 × 540 HUD. These are actual requestAnimationFrame intervals from the first displayed HUD to the sheet, including recording overhead. The game clock starts at the line. Wall time from the start command includes loading. The file also includes menu time. The 25 fps video container repeats frames. Audio comes from the mix bus aligned approximately by duration.
+
+| Live recording in motion/ | Intervals | Median, ms | p95 | p99 | Worst | Command to sheet, s | Game clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| live914.mp4 · First fence | 38 | 233.3 | 316.6 | 383.3 | 383.3 | 16.152 | 0:06.50 | 19.68 |
+| live-trackside914.mp4 · First fence from the side | 52 | 150.1 | 283.2 | 383.3 | 383.3 | 15.140 | 0:06.50 | 18.76 |
+| live-stadium914.mp4 · Left lead from a walk | 276 | 183.3 | 283.4 | 516.7 | 666.6 | 59.594 | 0:46.10 | 62.92 |
+
+The median interval in the full ride corresponds to about 5.5 frames per second. Several poses disappear in the first jump on this software renderer. The fixed-step comparison in motion/landing914.mp4 shows the simulated action at 30 fps. It cannot establish live performance. Firefox 142.0.1 under Xvfb reported llvmpipe or similar and passed the first line, pause, resume, the result, Trackside replay and seeking. The physical board matched the HUD at all 32 sampled Chromium updates. A tab switch held the clock at 0:03.51. Stepping between ticks 1305 and 1306 changed the faults from zero to four in both directions. No real controller, Safari, hardware WebGPU or integrated or discrete GPU performance was verified.
+
+### Rendering probe
+
+The Chromium performance probe used WebGL 2, 680 × 384, scale 1 and Performance meshes. All 39 intervals total 13.489 s with seeks and readback. First intervals after scene changes were 2,443.3 ms, 2,333.9 ms and 3,400.2 ms respectively. The 36 warm intervals have a median of 134.4 ms, p95 of 213.5 ms and p99 and worst of 225.4 ms. These are wall times. The separate batch medians in reports/cost914.log were 1.8500 ms per full pose, 0.8438 ms per compact pose and 0.0006 ms per simulation operation. GPU timestamps were unavailable.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 206,123 | 28 | 12,938,148 | 23,822,940 |
+| Night | 204 | 178,022 | 28 | 15,806,208 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The measured counts match 0.9.13. The dressage court uses 7,585,292 compact geometry bytes and an estimated 11,081,652 mapped bytes. The shadow estimate adds 2,097,152 bytes per compact scene. Counts of geometries, textures and programs were steady over four cycles. Driver memory and temporary allocations are excluded. See reports/resources914.log for full meshes.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4204 address is the local staging server. Use a separate shell for each server.
+
+    npm run sim
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    bash tools/stage.sh ../staged914
+    python -m http.server 4204 --bind 127.0.0.1 --directory ../staged914
+    export BASE=http://localhost:4204/game/
+    node tests/mix-live.mjs
+    node tests/update.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --trackside
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The local browser and SDK paths describe this test machine. See [the motion study](landing.md) for the additional comparison commands, Chrome and Firefox studio checks and the paired 277-tick recordings. With the extracted review archive served locally, the new control test is PAGE=http://127.0.0.1:4281/review/compare.html#landing node tests/landing-page.mjs.
+
+The first main run exposed a ghost filter that excluded revision 8. The first delivery fixture tried to read a blank score while replay HUD was hidden. The game now accepts the correct range, and the test turns the display on before checking both sides of the penalty. The initial logs are reports/test-initial914.log and reports/delivery-initial914.log. Check reports/phase914.log followed by reports/recheck914.log for the reruns. The latest results supersede the two failures.
+
+To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm914.log, reports/clean914.log and reports/retest914.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
+
+### 0.9.13
+
+
+
+Manifest 0ae74a9316662cd1 lists 22 payloads. Total transfer before compression is 6,269,734 bytes, with an estimated 3,850,517 bytes after per-file gzip. The worker and manifest are separate. This is a static Three.js game with a local C++ simulation compiled to WebAssembly. The riding core has not changed in this pass. [From the saddle](terraces.md) covers the arena changes, reproducible film and two prior and current cameras. The [reference ledger](reference-ledger.md) lists the moving passages I reviewed in the two uploaded MP4s. Earlier studies cover [the performance setting](pace.md), [cross-country](woodwork.md), [landing](reach.md), [the audio mix](acoustics.md) and [sand and turf](footing.md).
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used ANGLE Vulkan SwiftShader, WebGL 2 and a 680 × 383 drawing buffer under a 960 × 540 HUD. Live recordings include the time spent loading and entering the arena, the transition to results and capture overhead. The interval sample uses requestAnimationFrame callbacks from the first displayed HUD to the sheet. The MP4 container cadence can repeat rendered frames. The mono game output was captured at the mix bus and aligned by duration. Audio offsets are estimates. Look for the recording in motion/live-stadium913.mp4 in the review archive. The first-fence recording is motion/live913.mp4.
+
+| Recording | Intervals | Median, ms | p95 | p99 | Worst | Start command to sheet, s | Official clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| First fence | 37 | 233.4 | 333.3 | 383.3 | 383.3 | 16.613 | 0:06.50 | 20.20 |
+| Schooling from a walk | 292 | 166.7 | 283.3 | 466.6 | 733.3 | 59.247 | 0:46.10 | 62.72 |
+
+The previous first-fence run measured 166.8 ms median and 2,400 ms worst. Capture conditions vary. Live riding on this software renderer is visibly uneven. No hardware performance target is verified. Firefox 142.0.1 on Xvfb reported llvmpipe or similar and completed the first line with pause, resume, replay and seeking. All 17 sampled Chromium board updates agreed with the HUD. A tab switch held time at 0:03.50. A separate seek showed zero penalty on tick 1305, then four on tick 1306. Offline restart and playback of stored v4, v5 and v6 rides passed on a nested host. Hardware WebGPU, Safari and physical controller play remain unverified.
+
+### Rendering probe
+
+Chromium used a 680 × 384 WebGL 2 drawing buffer at scale 1, Performance meshes and software rendering. The 39 measured intervals in tests/stress.mjs totalled 12.274 s and include replay seeks and a one-pixel readback. The first interval after each change was 2,466.5 ms for schooling, 1,987.0 ms at night and 2,932.6 ms in the field. The 36 warm intervals measured 130.7 ms median, 186.2 ms p95 and 195.8 ms p99 and worst. The previous warm median was 135.2 ms. These are wall times. No GPU timestamps were available. Native and WebAssembly test logs are in reports/test913.log. The separate batch probe in reports/cost913.log measured medians of 1.6938 ms for a full pose, 0.8000 ms for a compact pose and 0.0006 ms for simulation.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 206,123 | 28 | 12,938,148 | 23,822,940 |
+| Night | 204 | 178,022 | 28 | 15,806,208 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The compact schooling scene uses 1,519,020 more geometry bytes and an estimated 4,893,356 more texture bytes than 0.9.12. Compact dressage uses 7,585,292 geometry bytes and 11,081,652 mapped bytes. The compact shadow estimate adds 2,097,152 bytes per scene. Driver overhead and transient allocations are excluded. Counts of geometry, shader programs and textures stayed constant over four cycles. The full setting has separate estimates in reports/resources913.log.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4203 address is the local staging server. Use a separate shell for each server.
+
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    node tests/update.mjs
+    bash tools/stage.sh ../staged913
+    python -m http.server 4203 --bind 127.0.0.1 --directory ../staged913
+    export BASE=http://localhost:4203/game/
+    node tests/mix-live.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The paths above describe the test machine. Substitute local browser paths as needed. reports/phase913.log records the sequence. For the archive check, extract the current source separately. Run npm ci --offline --no-audit --no-fund with a populated cache, npm run build, diff -qr against the packaged game files and npm test. See reports/clean913.log. For the additional comparison commands see [From the saddle](terraces.md). The final art check runs with node tools/quality.mjs and returns a failure for seven outstanding groups. The [coverage index](coverage.md) and [A–H guide](acceptance.md) distinguish implemented checks from open review.
+
+· 0.9.6
+
+## What can be ridden
+
+From Ride, take one vertical or choose a complete schooling round. Walk in opens the collecting lane before the start. Training adds dressage, ten connected sectors and all 35 individual cross-country questions. Competition includes individual and team jumping, a two-round final, three dressage rounds and a three-day event with a separate final for individual qualifiers. Single rounds include a short jump-off course. Rival scores use deterministic estimates. The game does not render full runs by rivals.
+
+## Test environment and commands
+
+Tests ran on x86-64 Debian Linux, Node 24.22.3, npm 11.19.1, g++ 14.2, Emscripten 4.0.15, Python 3.12.14 and Chromium 156.0.8078.79 with Playwright 1.56.1. The headless Chromium browser used ANGLE and SwiftShader on Vulkan for WebGL 2. Firefox 142.0.1 was tested separately with an isolated Xvfb display and software OpenGL. No physical GPU, controller or mobile device was available. Safari and WebKit remain untested. The forced WebGPU probe encountered device loss in software and recovered through WebGL 2. WebGPU rendering remains unverified.
+
+The following commands run from the source root. For a different Chromium executable, set CHROME. Browser tests write logs to stdout and captures in the parent directory. Use separate terminals for the servers. Stage the production build in an empty testing directory.
+
+    PYTHONPATH=../deps python tools/sculpt.py
+    PYTHONPATH=../deps python tools/sculpt.py --lite
+    node tools/audit.mjs
+    npm run sim
+    npm test
+    npx tsx tests/accept.ts --traces
+    npx tsx tests/return.ts --fixture
+    node tools/demo.mjs
+    npm run build
+    bash tools/stage.sh
+    python -m http.server 3000 --bind 0.0.0.0 --directory ../showcase
+    python -m http.server 4173 -d dist
+    npm run dev
+
+    BASE=http://localhost:4173/ node tests/play.mjs
+    BASE=http://localhost:4173/ node tests/entrance.mjs
+    BASE=http://localhost:4173/ node tests/webgpu.mjs
+    npx tsx tests/field.ts
+    node tests/country.mjs
+    node tests/delivery.mjs
+    node tests/pack.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    node tests/gallery.mjs --perf
+    BASE=http://localhost:5191/ node tests/gallery.mjs
+    BASE=http://localhost:5191/ FRAMES=../frames5 node tests/motion.mjs
+    BASE=http://localhost:5191/ node tests/lab.mjs
+    WASM=public/ride-v4.wasm npx tsx tests/contact.ts
+    npx tsx tests/contact.ts
+    node tests/gallery.mjs --portraits
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+    node tests/hub.mjs
+    node tests/survey.mjs
+    BASE=http://localhost:5191/ node tests/stress.mjs --baseline
+    node tests/stress.mjs
+    npx tsx tests/championships.ts --fixture
+    BASE=http://localhost:4173/ node tests/scenic.mjs
+    BASE=http://localhost:4173/ node tests/freestyle.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers npx --no-install playwright install firefox
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/compatibility.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The Firefox commands show the test environment’s browser directory. Substitute a local browser directory and Xvfb installation when reproducing. Firefox headless could not initialize WebGL in this Linux environment. Under Xvfb, Firefox reported “llvmpipe, or similar” and passed the keyboard ride, pause, resume, clear result in 6.50 s, Trackside replay and seek. The Firefox test was repeated on the 0.6 static build and passed. The new cross-country school was tested in Chromium. Performance figures below are from Chromium only.
+
+The --baseline measurement was recorded from the earlier Performance renderer. Repeating the baseline flag runs the current renderer. The second gallery and motion capture used a separate Vite server on port 5191 started with npm run dev -- --port 5191. The ordinary development server on 5173 is also supported. The movie capture requires FFmpeg with libx264. It renders ticks 1072 through 1428 at intervals of four ticks, for clean and faulted runs in that order. It plays the 180 captured frames at 15 fps for half-speed analysis. It has no sound. The gallery records a full-detail frame at each camera bookmark. The performance run predates the final landing adjustment. The test machine produced a display-interruption pause when two graphics suites competed at once. The isolated entrance test then passed.
+
+The authoring environment installed the packages in tools/requirements.txt into ../deps. The README gives the portable virtual environment equivalent. The ordinary build uses the existing GLB and WASM. The SDK, compiler and Python libraries are separate build dependencies.
+
+## Halt at X, the knees and the stands in 0.9.6
+
+See [Halt at X](salute.md) for the new gesture, fitted skin, spectator changes and before-and-after studies. The nine riding pairs, six venue pairs and silent two-second salute film are in review/compare.html. review/studio.html is the 6,391,983-byte current study. review/fold.html is the earlier trial with the 0.9.5 rider. The main gallery, live keyboard jump, rider film and field audience film use 0.9.6. Earlier recordings remain labelled by version.
+
+The keyboard schooling test earned 9.8 for A to X and 8.5 for the halt. It reached the Space cue at zero speed and advanced to the third movement. The replay check covered a 385 px viewport and skipped backwards across the salute without changing the marks. The full script still finishes five programmes with 16 stages. Scripted completion is distinct from human playtesting.
+
+Chromium and Firefox both completed the first vertical at 6.50 s. In the 960 × 540 Chromium recording, the internal canvas was 680 × 383. Wall time to the sheet including preparation and recording overhead was 14.291 s. The 38 samples gave 233.3 / 483.3 / 599.9 ms median / p95 / p99 frame intervals. See motion/live.mp4. Audio and picture were recorded separately and aligned at the end.
+
+The Performance probe below used 36 warm samples across three scenes, including replay seeks and synchronization. Worst warm sample was 299.2 ms. Calls, triangles and program counts were 151 / 244,904 / 24 in schooling, 168 / 212,777 / 24 at night and 164 / 323,277 / 30 at the water. Four venue cycles settled. Schooling geometry increased from 25,353,576 to 36,440,400 bytes at Full. Compact uses 15,534,864 bytes. These are buffer estimates. Full and compact pose updates cost 2.413 and 0.994 ms at the median in batches. Median simulation time was 0.0006 ms per step. Software rendering is too slow for the intended experience. Hardware frame targets remain untested.
+
+The manifest digest begins 9f8201615426111c. The 22 files total 6,219,212 bytes or 3,827,091 gzip bytes. The WebGPU probe fell back. Both GLBs imported in Blender with 21 bones. The glTF validator found no errors or warnings and noted one unused texture coordinate set on each model. The seven entries in docs/art-review.json remain open. Next work includes the tailcoat and thigh overlap, the far spectator rows and more convincing material response in movement.
+
+### Additional commands for 0.9.6
+
+The 4173 server serves dist. A separate localhost server on 4196 serves ../staged96 with the optional review kit at /kit/. Only the historical comparisons use a frozen 0.9.5 tree on port 5196. The current source uses port 5173. Commands below include the environment paths used here. Restore the earlier review/foreleg/surface-prior.json and review/surface-093.json in ../review before comparing. See the README for replacing the authoring environment paths. The source archive includes all input required to rebuild the game independently of the comparison files.
+
+    npm run build
+    bash tools/stage.sh ../staged96
+    npm test
+    node tests/crossing.mjs
+    node tests/country.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    node tests/resources.mjs
+    env BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/lesson.mjs
+    env BASE=http://localhost:4196/game/ node tests/delivery.mjs
+    node tests/update.mjs
+    node tests/pack.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    env BASE=http://localhost:4173/ node tests/webgpu.mjs
+    node tests/survey.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+    node tests/gallery.mjs
+    node tests/athlete.mjs
+    node tests/banks.mjs
+    node tests/bank-film.mjs
+    node tests/athlete-film.mjs
+    node tools/studio.mjs
+    env STUDY=http://localhost:4196/kit/studio.html node tests/studio.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers xvfb-run -a -s '-screen 0 1320x860x24' node tests/studio.mjs --firefox
+    env REFERENCE=../review/surface-093.json node tests/surface.mjs
+    node tests/salute-browser.mjs
+    node tests/handoff.mjs --film
+    node tests/terrace.mjs
+    env BASE=http://localhost:5196/ VERSION=095 node tests/terrace.mjs
+    node tests/rig.mjs
+    node tests/fit.mjs
+    env VERSION=096 node tests/shoulder.mjs
+    npx --no-install tsx tests/salute.ts
+    node tests/halt-live.mjs
+    VERSION=096 node tests/foreleg.mjs
+    REQUIRE_CLEAR=1 node tests/strap.mjs
+    BASE=http://localhost:5196/ VERSION=095 node tests/handoff.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a blender -b -t 2 --factory-startup --python-exit-code 1 --python tools/neutral.py
+    BASE=http://localhost:4196/ node tests/hub.mjs
+
+## Thalia and the back rail in 0.9.5
+
+Open review/studio.html in the extracted review archive to look at the moving model under different light. See [Thalia in the light](coat.md) for the coat, bridle and joint measurements, including the remaining compact knee crease. Chromium ran the 6,389,156-byte study over localhost. Local file navigation was unavailable there. Firefox ran it directly from disk offline. Both tests checked nine camera views, nine display layers, both mesh densities, lighting, bookmarks and a 375-pixel viewport. The study includes the two meshes, simulation, ride and font. It needs WebGL 2.
+
+### A request half a second later
+
+Open review/compare.html and find **One rail, two outcomes**. The pictures show the Guided and early Club replays, with the shoe height measured at each sample. The full sequence in motion/school.mp4 plays 180 frames at half speed. At fence two both rides take off at tick 1193, 2.125 m out, travelling at 6 m/s. In Club the left hind knocks the back rail free at 1271. The pole has to fall before the score changes. At 1306, 35 ticks or about 292 ms later, the score rises to four.
+
+For a separate timing test, tests/backrail.ts moved the Club request in two-tick steps, keeping the same input trace otherwise. Of 56 trials, four dropped the pole, three rattled it and 49 cleared it. The request at 7.53 m dropped it. The one 60 ticks later at 4.53 m cleared it at the same takeoff point. The 12 paired pictures do not depict this later Club trial. See review/backrail.json and reports/rail95.log for the data. This is one approach, pace and fence combination.
+
+### What ran
+
+All 22 commands in reports/suite95.log exited successfully. Scripted competition inputs completed all 16 stages across the five programmes. The first vertical finished clear in 6.50 s in both browsers. Twelve samples of the production stadium board agreed with the HUD. The two bank practices each finished in 8.95 s. The gallery and the silent Trackside, bank and rider films are sampled from the 0.9.5 browser renderer. The continuous keyboard recording motion/live.mp4 runs for 17.80 s. The interval from clicking Start riding to the result sheet was 15.20 s, including startup and recording overhead. The 34 frame intervals had a median of 266.6 ms and a 95th percentile of 866.7 ms. Its audio was recorded separately and aligned approximately. The continuous water ride is from 0.9.3.
+
+On the Linux software renderer the Performance preset took 239.5 / 359.1 / 393.5 ms per warmed synchronized sample at p50 / p95 / p99 over 36 frames at 680 × 384. Cold scenes took 2.59, 2.50 and 4.10 seconds. School, night and water used 135, 164 and 162 draw calls and 203,194, 192,349 and 323,193 triangles. See review/performance.json. The compact pose took 0.869 ms per operation at the median in batches and the compact simulation took 0.0006 ms. These CPU measurements exclude rendering. The resource counts settled over four scene cycles. There is no verified 30 or 60 fps hardware result. Device loss in the WebGPU test triggered the WebGL 2 fallback.
+
+### Commands for this pass
+
+Use the servers and dependencies above. The 5195 server held a frozen 0.9.4 tree for the previous views. For comparisons without that tree copy the earlier JSON and pictures from the review archive into ../review. Set the browser path variables to the directories used locally. The developer machine had the following layout.
+
+    export OPENBLAS_NUM_THREADS=1 PYTHONPATH=../deps
+    python tools/sculpt.py
+    python tools/sculpt.py --lite
+    node tools/audit.mjs
+    node tools/validate.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a blender -b -t 2 --factory-startup --python-exit-code 1 --python tools/neutral.py
+    BASE=http://localhost:5195/ VERSION=094 node tests/groom.mjs
+    node tests/groom.mjs
+    node tests/inspect-coat.mjs
+    VERSION=095 node tests/shoulder.mjs
+    node tests/rig.mjs
+    node tests/fit.mjs
+    REFERENCE=../review/surface-094.json node tests/surface.mjs
+    node tests/signals.mjs
+    node tests/step-views.mjs
+    node tools/chart.mjs
+    npx --no-install tsc --target ES2022 --module ESNext --moduleResolution Bundler --noEmit --strict --allowImportingTsExtensions --skipLibCheck --resolveJsonModule --types vite/client tools/studio/view.ts
+    node tools/studio.mjs
+    mkdir -p ../showcase/kit
+    cp ../review/studio.html ../showcase/kit/studio.html
+    node tests/studio.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers xvfb-run -a -s '-screen 0 1320x860x24' node tests/studio.mjs --firefox
+    FRAMES=../frames95 node tests/motion.mjs
+    FRAMES=../frames95 npx --no-install tsx tests/backrail.ts
+
+The following commands generated the main suite reports. Staging copies the static game to the preview root and a nested game directory. Keep an existing kit directory separate from game files.
+
+    npm run build
+    bash tools/stage.sh
+    npm test
+    node tests/crossing.mjs
+    node tests/country.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    node tests/resources.mjs
+    node tests/gallery.mjs
+    node tests/athlete.mjs
+    node tests/banks.mjs
+    node tests/bank-film.mjs
+    node tests/athlete-film.mjs
+    env BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/lesson.mjs
+    node tests/delivery.mjs
+    node tests/update.mjs
+    node tests/pack.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    env BASE=http://localhost:4173/ node tests/webgpu.mjs
+    node tests/survey.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+
+### Rebuilding from the downloads
+
+For build ef6654e0955dff2c, the static payload measured 6,209,576 bytes, or 3,823,010 bytes summed after gzip. That adds 393,662 raw bytes and 295,542 compressed bytes over 0.9.4. Download all three ZIPs and sha256.txt into a fresh directory. The clean check used a populated npm cache. Use npm ci without --offline on a connected machine to populate an empty cache. For the optional model regeneration use the dependencies in tools/requirements.txt and the sculpt commands above in a separate copy.
+
+    sha256sum -c sha256.txt
+    for f in the-last-stride-*.zip; do unzip -oq "$f"; done
+    cd the-last-stride-source
+    npm ci --offline --no-audit --no-fund
+    source /workspace/work/emsdk/emsdk_env.sh
+    npm run sim
+    cmp public/ride.wasm ../the-last-stride-web/ride.wasm
+    npm test
+    npm run build
+    diff -qr dist ../the-last-stride-web --exclude=docs --exclude=README.md
+    node tools/studio.mjs
+    cmp ../review/studio.html ../the-last-stride-review/review/studio.html
+    REVIEW=../the-last-stride-review node tools/quality.mjs
+
+The static files, WASM, both sculpted GLBs and interactive study rebuilt byte for byte. See reports/clean95.log, horse95.log and studioBuild95.log. The extracted comparison and contact pages passed 255 local image checks offline in Firefox. The last command above deliberately returns 1 while the seven visual findings listed in reports/quality95.log remain open. The findings cover Thalia, feet, rider, tack, stands, dressage surface and cross-country scenery. For the separate download and playback check, run node tests/hub.mjs with the kit and game on localhost port 3000. The first packaged run verified the downloads, all eight clips, retirement replay, export, reimport, course preview, focus loss and restart screen. See reports/hub95.log. The file hashes for the archives including this report are in sha256.txt beside the ZIPs.
+
+## The first vertical in 0.9.4
+
+Ride from the home screen or open Replays → The last stride. At the shared bookmark the Balanced input requested the jump at 5.4 m and left the ground at 2.345 m. Deep moved the takeoff 15 cm closer. Late followed the refusal and cost four faults. The production lesson check switched attempts at a common tick, verified the decision and fault total, stepped a frame in each direction and restored the original demonstration. See reports/lesson94.log.
+
+Open [Thalia over the first vertical](shoulder.md) for the joint map, pose comparisons and contact data. The viewer in review/compare.html includes 12 foreleg comparisons, a 296-tick first approach with 76 matching side views, and six other rhythm studies. For a standalone offline chart open review/hoofbeats.html. The 0.9.4 gallery, rider and bank comparisons, motion/rider.mp4 and motion/water.mp4 were captured again with the updated horse. Both films are sampled replays. Earlier labelled material, including the continuous water ride and landscape split views, retains the versions listed in its captions.
+
+Thalia’s revised shoulder and knee weights reduce the average area error during the jump. There is still a visible crease in the tightest fold. The compact knee performs worse in the dressage sample. The 18 tread measurements on the boots remain within 0.01 mm of the stirrups. The fully assembled rider and tack still need visual work. Manual review of the 800 × 450 side and quarter views identified clipping of the lower legs in the close tracking shot, prompting a wider second camera for the chart. The 76 wider views check the projected anchors of all feet and the head. Their greatest absolute normalized screen coordinate was 0.852 or less. This does not guarantee clearance for every vertex.
+
+Manifest be4717c9e094ca4c has 22 payload files, 5,815,914 bytes or 3,527,468 summed gzip bytes. These counts exclude the installer, manifest and documentation. The optional renderer and main JavaScript bundle still trigger Vite size advisories. The earlier and later builds use the same revision 7 simulation. The two sculpt exports have 80,000 and 18,000 triangles and measure 1.67928 m and 1.67126 m at the withers. Both repeated exports were byte-identical. The glTF validator reported zero errors and warnings, with an informational unused UV entry. Blender imported the skin and 21 joints on both. See reports/repeat94.log and neutral94.log.
+
+Scripted inputs completed all 16 rounds of the five championship programs. Both Guided water entries in Chromium completed clear in 8.95 seconds. Fourteen sampled arena board updates agreed with the HUD. The introductory ride finished clear in 6.50 seconds. Repeated scene switches stabilized geometry and texture totals in four passes. Production checks covered reinstating a removed offline module, rejected damaged packs, storage failure, renderer fallback and replay versions 4–7. This remains software rendering on one Linux host. No physical gamepad or GPU, Safari, mobile hardware or sustained 30 or 60 fps result is verified.
+
+### Commands for this pass
+
+Run the current development server on 5173. The comparison commands using 5194 ran against a separate, frozen 0.9.3 checkout. That checkout is optional. For the numerical comparison without the older checkout, set REFERENCE to the extracted review/surface-093.json. Camera captures from both versions are already in the review ZIP. The single-threaded sculpture commands ran twice with both outputs compared using cmp. The system path for the X display tools was extended by /workspace/work/browsers/display/usr/bin. Local Playwright browser binaries were in /workspace/work/browsers. Set these locations to match your installation.
+
+    npm run dev
+    npm run dev -- --port 5194
+    export OPENBLAS_NUM_THREADS=1 PYTHONPATH=../deps
+    python tools/sculpt.py
+    python tools/sculpt.py --lite
+    node tools/audit.mjs
+    node tools/validate.mjs
+    cmp ../proof94/thalia.glb public/thalia.glb
+    cmp ../proof94/thalia-lite.glb public/thalia-lite.glb
+    env LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a blender -b -t 2 --factory-startup --python-exit-code 1 --python tools/neutral.py
+    BASE=http://localhost:5194/ VERSION=093 node tests/shoulder.mjs
+    VERSION=fit node tests/shoulder.mjs
+    node tests/rig.mjs
+    node tests/fit.mjs
+    BASE=http://localhost:5194/ VERSION=093 node tests/surface.mjs
+    node tests/surface.mjs
+    node tests/signals.mjs
+    node tests/step-views.mjs
+    node tools/chart.mjs
+    npm run build
+    bash tools/stage.sh
+    python -m http.server 4173 -d dist
+    python -m http.server 3000 --bind 0.0.0.0 --directory ../showcase
+    npm test
+    node tests/crossing.mjs
+    node tests/country.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    node tests/resources.mjs
+    node tests/gallery.mjs
+    node tests/athlete.mjs
+    node tests/banks.mjs
+    node tests/bank-film.mjs
+    node tests/athlete-film.mjs
+    BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/lesson.mjs
+    node tests/delivery.mjs
+    node tests/update.mjs
+    node tests/pack.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    BASE=http://localhost:4173/ node tests/webgpu.mjs
+    node tests/survey.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+
+The 3000 preview additionally has a review and download page. tests/hub.mjs exercises that page and the production game. Use the ordinary distribution at 4173 to exercise just its game path. The optional source rebuild used the following commands in a fresh extraction with the npm cache populated and the SDK environment active.
+
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    cmp public/ride.wasm ../the-last-stride-web/ride.wasm
+    npm test
+    npm run build
+    diff -qr dist ../the-last-stride-web --exclude=docs --exclude=README.md
+    REVIEW=../the-last-stride-review node tools/quality.mjs
+    node tests/hub.mjs
+
+### Continuous keyboard ride and release status
+
+motion/live.mp4 is an 18.44 s Chromium 156 recording with a 960 × 540 viewport and a 680 × 383 Auto canvas. It took 15.664 s from the start command to the clear sheet, including startup and capture overhead. The 32 observed frame intervals had median 250.1 ms, 95th percentile 550.1 ms and maximum 800 ms. The 16.68 s game audio stream was aligned to the video by end time with a 1.76 s offset. These are actual wall-clock delays on the software renderer. The warmed three-view test below measures a different workload. Neither result meets the target frame rate.
+
+The forced device probe encountered a destroyed device, selected WebGL 2 and completed with zero page errors. Firefox 142.0.1 on software OpenGL completed the first fence by keyboard, including pause and resume, then sought in the Trackside replay. Review reports/suite94.log for the 21 batch exits, reports/signals94.log for the six contact exports and reports/steps94.log for the wider camera. The visual quality check keeps seven groups open. The earlier dated studies below describe their own builds. Files without a version suffix may have been refreshed as described above.
+
+### Archive checks in 0.9.4
+
+The clean build reproduced the simulation module and the complete static payload byte for byte. The two horse assets also matched on rebuilding from a separate extraction of the source tools. All three archives were downloaded from the preview host and their SHA-256 digests checked. Firefox with networking disabled loaded 200 images across the comparisons and chart. All 296 contact labels and all 76 corresponding first-jump views loaded. A separate check at 375 CSS pixels opened review/hoofbeats.html and stepped to the exact landing at tick 716.
+
+See reports/clean94.log, horse94.log, offline94ff.log and quality94.log. The quality check confirmed all 22 files and found the referenced evidence. It exited with status 1 because horse, feet, rider, tack, stadium, court and field still require visual work. See docs/art-review.json for the specific findings.
+
+## The landscape and the two crossings in 0.9.3
+
+[Landscape and water](groves.md) describes the new field geometry, contact effects, replay samples and limitations. The shared planting plan covers the 5,570 m reference route, all 35 single questions and all ten connected sectors. Both water crossings finished clear in 8.95 s with keyboard input on Guided in Chromium 156 and Firefox 142. See reports/crossing93.log, reports/waterfox93.log and the two sets of screenshots in review. The introductory ride in Chromium produced 21 sampled physical board updates matching the HUD and a 6.50 s result. The wide practice line, personal ghost at a different pace, refusal and re-presentation checks passed. The scripted simulation suite completed all 16 stages in five championship programs. No change to replay version, score, course hash, hero GLB or compiled simulation was required.
+
+Use the two version numbers below the split-view slider in review/compare.html to open the separate frames. The current 1280 × 720 gallery, bank views, water film and field practice views were captured again. Of 18 main gallery bookmarks, 16 matched the 0.9.2 files byte for byte. Only water and exit changed. The paired rider comparison, turning and stadium studies and live introductory ride remain from 0.9.2 or earlier as individually labelled. The three-second water study samples every five ticks and plays at 24 fps. Refer to the continuous water recording for the delays observed during actual browser play.
+
+The static manifest version is 6aaee24f5b39fb52 with 22 payload entries, 5,815,484 bytes in total and 3,516,870 after gzip. This includes the optional renderer and compact horse. Both JavaScript bundles still exceed the Vite chunk warning level. The 0.9.3 field estimates and change in the geometry and texture counts are in the [landscape study](groves.md) and the Performance table below. Hardware results are unavailable.
+
+### Continuous water ride in 0.9.3
+
+motion/live-water.mp4 records a 24.08 s continuous Chromium 156 browser session with game audio, through the training menus and first water entry to the score sheet. This used software WebGL 2 on Linux, the Auto preset, a 960 × 540 viewport and 680 × 383 internal pixels sampled at entry. The wall clock from Start riding to the sheet was 20.772 s including preparation. The 61 captured animation intervals had median 183.4 ms, p95 366.6 ms, p99 599.9 ms and maximum 599.9 ms. These include recording overhead. The mono mix peak was 0.2714, RMS 0.0158. The 21.360 s audio track is offset by 2.720 s to align the ends. Synchronization is approximate. See reports/waterlive93.log and review/live-water.json. Software rendering remains too slow for reliably timed manual jumping.
+
+The fresh source extraction regenerated identical static files and WebAssembly. Firefox loaded all 100 offline comparison images. Both corrupt-pack cases rejected the bad content, the evicted replay module was repaired and an installed update waited for the previous client to close. The reported GPU test covers fallback only. The 30 and 60 fps hardware targets, physical controllers and Safari remain unverified.
+
+### Reproducing the 0.9.3 checks
+
+Use the same local SDK and browser prerequisites as the previous study. The stock game is served at 4173, the local diagnostic harness at 5173 and the staged personal preview at 3000. The 5193 command is for the archived 0.9.2 source copy. The --before command saves the historical study from the current test tool pointed at that earlier server. The paired images and metadata are already included in the review archive. For the gallery comparison, REVIEW points at its review subdirectory. For the art check it points at the archive root.
+
+    npm run dev -- --port 5193
+    BASE=http://localhost:5193/ node tests/grove-view.mjs --before
+    npx --no-install tsc
+    npx --no-install tsx tests/groves.ts
+    node tests/banks.mjs
+    npm run build
+    bash tools/stage.sh
+    npm test
+    node tests/crossing.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/crossing.mjs --firefox
+    node tests/country.mjs
+    node tests/stress.mjs
+    node tests/resources.mjs
+    node tests/grove-view.mjs
+    node tests/landscape-compare.mjs
+    node tests/gallery.mjs
+    node tests/banks.mjs
+    node tests/bank-film.mjs
+    env BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/delivery.mjs
+    node tests/update.mjs
+    node tests/pack.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    env BASE=http://localhost:4173/ node tests/webgpu.mjs
+    node tests/survey.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs --water
+
+The standalone source extraction and staged preview were checked with the following commands. Offline npm installation uses the local dependency cache. Use npm ci on a fresh machine. The final command needs the additional preview page for the download and comparison checks.
+
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    cmp public/ride.wasm ../the-last-stride-web/ride.wasm
+    npm test
+    npm run build
+    diff -qr dist ../the-last-stride-web --exclude=docs --exclude=README.md
+    REVIEW=../the-last-stride-review/review node tests/landscape-compare.mjs
+    REVIEW=../the-last-stride-review node tools/quality.mjs
+    node tests/hub.mjs
+
+The art check deliberately returns a failure while there are open findings. Read docs/art-review.json before interpreting the automated passes as visual acceptance. The principal visible issues are the shoulder fold, repeated foliage and audience poses, clothing intersections and ground shading. The court, hoof and tack findings remain under review.
+
+## Rider, clothing and startup in 0.9.2
+
+Start with the [rider study](rider.md) for original and revised angles, sample points on the sole and stirrup, the elbow and knee surfaces, gaze and the three-camera sequence. The first vertical now has 28 mm less rise at the pelvis reference point, a more flexed leg and an unchanged grip-to-bit distance at tick 675. In the earlier image the sole crossed the inside edge of the iron and missed its far edge. The measured local contact plane now includes all 18 sample points on the two treads.
+
+The renderer now holds the start until the first submitted frame completes. WebGL 2 uses a nonblocking sync object, and WebGPU uses the renderer completion promise. The game keeps gait requests buffered and drops elapsed preparation time. This also applies to resuming from pause. A cancelled entry releases the pending sync. A failed first view or a wait longer than 20 s offers a recovery pause. The existing rule that a live interval longer than three seconds holds the clock is unchanged.
+
+The delayed-callback test reproduced the earlier false pause after 3.350 s. With 0.9.2 the first 3.353 s delay left the game ready to ride. The three queued W taps reached canter. Another 3.350 s delay held the live clock at 0:00.85. The resumed round finished clear in 6.50 s. This test delays a browser callback. It simulates a missed frame and does not directly suspend a GPU. The WebAssembly clock was never mocked. The unit tests separately simulate missing, pending, signalled, rejected, cancelled and timed-out graphics operations. See reports/cold091.log, cold92.log and accept92.log.
+
+In the built distribution, both single-question keyboard water rides finished in 8.95 s without faults. The wide practice route, saved ghost and re-presentation checks passed. The stadium test compared all 29 observed board updates with the visible HUD and verified 0:06.50 at the result. The three-ride lesson preserved the selected tick and restored the correct score. Offline installation and update, two corrupted packs, recovery from an evicted replay module, denied storage and saved revisions 4–7 passed. Firefox under Xvfb completed the first ride and replayed it. Browser evidence uses actual WebGL 2. The forced WebGPU attempt lost the software device and fell back to WebGL 2. A real tab switch held the timer at 0:03.38. Stepping from tick 1305 to 1306 showed the penalty only when the rail fell.
+
+The distribution version is 78bbc3bd29bf7d14. Its 22 payload entries use 5,806,823 bytes, approximately 3,513,031 after gzip. The two JavaScript chunks still trigger Vite’s advisory size warning. The horse model and the WebAssembly binaries are unchanged from 0.9.1. The source includes all generated assets. Reports/clean92.log records a clean extraction, simulation rebuild, tests, build and byte comparison. The art review intentionally remains open. Seven groups need visual work. The main rider limits are finger articulation, cloth clipping, simulated seat pressure and facial expression. The horse shoulder fold, audience repetition and field vegetation also remain visible issues.
+
+### Reviewing the current evidence
+
+Start with review/compare.html, motion/rider.mp4 and motion/live.mp4. The paired rider files have prefixes athlete-091 and athlete-current. The three-camera study, field film and turn film use fixed sample spacing. The live MP4 preserves delays. The original contact-inspector film and the four-second horse portrait are retained from 0.9. The older film of the two schooling approaches is retained from 0.5. These earlier films show the previous rider. The current browser gallery, joint inspector overlays, water, turning and athlete stills use 0.9.2. The earlier timing comparisons are archived under performance-091.json, resources-091.json, cpu-091.json and live-091.json.
+
+### Commands for this pass
+
+The browser and compiler prerequisites and the two server commands are listed above. The current build used the ordinary development server on 5173 and the static host on 4173. For the historical images and measurements the same diagnostic files ran against an isolated 0.9.1 source copy on 5192. The --before switches are intended for that previous version. The ordinary test paths require no earlier source tree. Before generating new comparison data, preserve the original frames.
+
+    npm run dev -- --port 5192
+    node tests/startup.mjs --before
+    BASE=http://localhost:5192/ VERSION=091 node tests/athlete.mjs
+    BASE=http://localhost:5192/ node tests/fit.mjs --before
+    npx --no-install tsc
+    BASE=http://localhost:5173/ node tests/startup.mjs
+    node tests/athlete.mjs
+    node tests/fit.mjs
+    node tests/rig.mjs
+    node tests/releases.mjs
+    npx --no-install tsx tests/present.ts
+    npm test
+    npm run build
+    bash tools/stage.sh
+    node tests/startup.mjs
+    node tests/crossing.mjs
+    node tests/country.mjs
+    node tests/gallery.mjs
+    node tests/stress.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+    env BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/lesson.mjs
+    node tests/delivery.mjs
+    node tests/update.mjs
+    node tests/pack.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    env BASE=http://localhost:4173/ node tests/webgpu.mjs
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/cost.mjs
+    node tests/banks.mjs
+    node tests/balance.mjs
+    node tests/bends.mjs
+    node tests/bank-film.mjs
+    node tests/turnmovie.mjs
+    node tests/athlete-film.mjs
+    node tests/stress.mjs
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    npm test
+    npm run build
+    diff -qr dist ../the-last-stride-web --exclude=docs --exclude=README.md
+    REVIEW=../the-last-stride-review node tools/quality.mjs
+    node tests/hub.mjs
+
+Use the clean build and quality commands from the extracted source with the sibling web and review folders available. Run the preview check against the separately staged host. The offline npm option uses the test machine’s populated cache. Use npm ci for a clean machine with network access.
+
+## Field audience and water entries in 0.9.1
+
+Open [Water crossings](banks.md) for the geometry checks, camera views, scene resource estimates and limits. This version changes field spectator placement, meshes, attention and brush clearance. Of 18 JPEG gallery bookmarks, 16 are byte-identical to 0.9. Only the two water views changed. The models, simulation binaries, recorded rounds and refusal recovery are unchanged. See reports/compare91.log. The bank study, gallery and timings use the same code and model exports as the built distribution. The 0.9 laboratory and other motion studies remain in the archive.
+
+The production payload dc6b01edde6acea3 contains 5,796,287 bytes, approximately 3,508,502 after gzip. The game and optional WebGPU chunks still exceed Vite’s advisory size. The source rebuild reproduced the game distribution byte for byte, including the simulation. See reports/clean91.log. The unchanged model rebuild is in reports/artifact9.log. The 16 scripted championship rounds, 153 field lines and native and WebAssembly checks passed in the clean copy. The game decisions remained the same. A fresh Chromium introductory ride had 21 sampled board updates matching the HUD, with a 0:06.50 result in the HUD, texture and sheet. Firefox under Xvfb also cleared the introductory line in 6.50 s and replayed it. The offline installation, update, cache repair and legacy replay tests passed.
+
+Under competing software rendering workloads the first wide-line and water practice attempts paused at 0:00.00. A display interval over three seconds triggers the clock hold. Reports/country91.log and crossing91.log record the timeouts. On an overloaded machine, close other graphics-intensive tabs and choose Continue if the display pause appears. The automatic pause remains a limitation on very slow systems.
+
+With the concurrent graphics jobs finished, the wide route at fence 5, saved ghost, refusal recovery and both water entries all passed. See reports/country91solo.log and reports/crossing91solo.log for the reruns. Review the actual Guided rides and sheets in review/crossing-11.jpg, crossing-11-sheet.jpg, crossing-26.jpg and crossing-26-sheet.jpg. A separate interruption check held the clock at 0:03.50 in another tab and verified the rail penalty across ticks 1305–1306. The forced WebGPU attempt lost its software device and fell back to WebGL 2.
+
+The final source also includes tools/quality.mjs. With REVIEW set to the extracted review folder, the visual check verified all 22 payload entries and the named evidence files, then returned status 1 for the open art findings. See docs/art-review.json and reports/quality91.log. The final clean build report is reports/clean91b.log.
+
+### Commands used for the field pass
+
+The initial server and build setup follows the commands above. For the clean rebuild follow the first five commands under the 0.9 checks. The bank placement and clearance fixtures also run inside npm test. Browser tests read the local executable path from CHROME and use localhost ports 5173 for development, 4173 for dist and 3000 for the private preview. The optional preview packaging and comparison page are outside the static runtime.
+
+    npm test
+    npx --no-install tsx tests/banks.ts
+    npx --no-install tsx tests/bank-clearance.ts
+    node tests/resources.mjs
+    node tests/bank-film.mjs
+    node tests/crossing.mjs
+    npm run build
+    bash tools/stage.sh
+    node tests/banks.mjs
+    node tests/gallery.mjs
+    node tests/stress.mjs
+    node tests/country.mjs
+    node tests/update.mjs
+    node tests/delivery.mjs
+    node tests/pack.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    env BASE=http://localhost:4173/ node tests/play.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    env BASE=http://localhost:4173/ node tests/webgpu.mjs
+    node tests/survey.mjs
+    node tests/lesson.mjs
+    node tests/hub.mjs
+
+## Changes and verification in 0.9
+
+Revision 7 recordings continue to work. [Turning and hoof contact](balance.md) records three visible corrections. Thalia leaned outward on a circle, the rider's limbs changed length under load and the hooves had a circular bottom. The new pose inclines toward the turn, keeps the four limb segment lengths fixed and uses individual open shoes. The tail moves in tapered locks. Camera pairs, vertex samples, angles and the new film can be reviewed independently.
+
+The production payload a51ade8a92e5fc02 contains 5,789,931 bytes, estimated at 3,505,655 after gzip, excluding the manifest, service worker and documentation. Vite warns about the size of the main and optional WebGPU chunks. Both GLBs have zero validator errors, warnings and hints. Each has one informational entry for a UV set unused by the embedded material. The full model measures 1.67928 m at the withers and the compact model 1.67126 m. The last exporter change cleared unused joint slots and specified buffer targets. The visible data, bind rig and every nonzero skin influence match the earlier export byte for byte. See reports/equivalence9.log. The isolated motion, gallery and stress tests used the earlier export. The static distribution tests use the final export.
+
+The tests in reports/accept9final.log cover the native and WebAssembly simulation, 16 championship rounds, the five assessed dressage programs, 153 practice lines, the 35-effort course and replay migration. The school finished in 46.10 s with zero and four faults at the same time. The long course took 571.08 s clean. In Chromium all 26 sampled texture updates agreed with the HUD. Board, HUD and sheet showed 0:06.50. Switching tabs held the timer at 0:03.41, and stepping from tick 1305 to 1306 added four faults exactly once. The field practice test completed the wide route, recovered a personal ghost on restart and replayed a refusal with successful re-presentation. Firefox under Xvfb cleared the same introductory line and replayed it. The nested Chromium host reopened offline and played revisions 4–7. Corrupt and truncated installations failed safely. A valid update waited until the previous tab closed.
+
+The versioned test logs end in 9, with 9final for the last simulation and build checks. Gallery, contact, turn, portrait and live captures have been refreshed. The 0.5 school movie, the slider frames marked 0.7, 0.8 and 0.8.1 and the old button, chart and competition examples are historical. The strongest visual limitations are easy to see in the current files. In exit.jpg the field spectators have simplified faces and stiff arms. In apex.jpg the rider’s clothing bends sharply at the joints, the foreleg fold looks compressed and the stands repeat. The field foliage remains faceted. These scenes and the live software performance fall short of the visual target.
+
+### Repeating the new checks
+
+Use the development and static servers described above. In this pass a frozen source copy ran on 5191 during the isolated graphics tests. The additional batch timing used 5173. The optional Blender command assumes the display tools are on PATH. The emsdk shell environment and offline npm cache were present for the clean rebuild. With an empty npm cache use npm ci online once.
+
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    npm test
+    npm run build
+    diff -qr dist ../the-last-stride-web --exclude=docs --exclude=README.md
+    OPENBLAS_NUM_THREADS=1 PYTHONPATH=/workspace/work/deps python tools/sculpt.py
+    OPENBLAS_NUM_THREADS=1 PYTHONPATH=/workspace/work/deps python tools/sculpt.py --lite
+    node tools/validate.mjs
+    LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a blender -b -t 2 --factory-startup --python-exit-code 1 --python tools/neutral.py
+    node tests/rig.mjs
+    node tests/releases.mjs
+    node tests/turnmovie.mjs
+    node tests/cost.mjs
+    node tests/update.mjs
+    env BASE=http://localhost:5191/ node tests/balance.mjs
+    env BASE=http://localhost:5191/ node tests/shoes.mjs
+    env BASE=http://localhost:5191/ node tests/bends.mjs
+    env BASE=http://localhost:5191/ node tests/lab.mjs
+    env BASE=http://localhost:5191/ node tests/gallery.mjs
+    env BASE=http://localhost:5191/ node tests/stress.mjs
+    env BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/lesson.mjs
+    node tests/delivery.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    env PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+    node tests/pack.mjs
+    env BASE=http://localhost:4173/ node tests/webgpu.mjs
+    env BASE=http://localhost:5191/ node tests/survey.mjs
+    node tests/country.mjs
+    env PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    env BASE=http://localhost:5191/ node tests/portrait.mjs
+    node tests/hub.mjs
+
+## Night correction in 0.8.1
+
+The [motion review](movement.md) describes the problem at a night takeoff and measurements across 100 releases. The new recordings use simulation revision 7. Tests match the revision 5 and 6 compatibility paths to archived state digests on all six traces. The original revision 6 binary had SHA-256 cf95317b06c8a99474621d4609a1b45ed9502c2932530c328cada08083e45baa. The replay library can also use the separate version 4 module. Both contemporary and legacy recordings use current graphics.
+
+The test sequence below was repeated for 0.8.1, excluding regeneration of the unchanged GLBs, inspector movie, still portrait sequence, gridded schooling frames and joint overlay images. These remain from 0.8. The comparison of the first vertical uses 0.7 and 0.8, and the separate night comparison uses 0.8 and 0.8.1. The full venue gallery, timing samples and continuous keyboard recording were refreshed. Reports ending in 81 refer to the patch build. The corrected offline test is in reports/delivery81b.log. The earlier method of comparing rounded gate directions rejected a valid import, and the corrected build accepts it while keeping the checks below. The corrected night test output is in reports/launch81b.log. The two-sided sliders in the review archive also work locally by opening review/compare.html.
+
+Run `node tests/releases.mjs` against the development server for the 100-effort rotation comparison. The night close-up was run with `BASE=http://localhost:5191/ node tests/launch.mjs`. Its first version used a fixed 6 mm tolerance for the left hind, which was already in swing. The test now checks the velocities on both sides of the release, limits the change of displacement to 20 mm per tick and requires the displacement at release to be smaller than the incoming step. The separate test for all takeoffs enforces a 105 mm absolute bound for either hind foot. The package manifest totals 5,785,936 bytes, with 3,503,885 bytes under local gzip estimation.
+
+The offline import fixture found that Node and Chromium rounded a trigonometric direction differently at the seventeenth decimal place. The original night replay was valid, but its hash differed from the course computed by the browser. Import now checks the saved hash against the saved gates, compares geometry at the simulation precision and then uses the trusted local course and local hash. A position or component of direction must agree as a 32-bit float and differ by less than a nanometre in position or 10⁻⁹ in direction. Heights, widths, lengths and competition settings must agree exactly. The test suite rejects changed geometry even with a recalculated hash. The packer now excludes its own outputs on a repeated run. Consecutive runs of `node tools/pack.mjs` produced identical manifest and worker bytes.
+
+## Changes and verification in 0.8
+
+See the [movement review](movement.md) for the leg solve, skin envelopes, rider changes, comparison measurements and unresolved poses. The tests use the same control traces for the older and newer physics. The revision 5 reference was captured from the original module with SHA-256 dfb254648511bab57d9efedd697b391698db99b3dede5b85db1572028d8f254c. The source includes the six state digests and compatibility logic. Running npm test compares the entire 512-byte output after each step as one digest per ride. The compatibility path reproduced all six. A raw snapshot from another revision is rejected.
+
+At cross-country fence 13 the former gallop re-entry caused the right fore to strike at ticks 22,141 and 22,153. The new trace gives one strike at 22,141. For that effort the largest single-tick movement of any sole between ticks 22,016 and 22,179 decreased from 181.7 to 148.7 mm. In the full field trace the shortest same-leg interval observed within 45 ticks of landing increased from 12 to 127 ticks. The earlier breakover, altered trajectory and updated right-fore reach leave the schooling clearance and the separate four-fault back rail intact.
+
+The production test compared 31 physical board updates with the HUD. Both and the final sheet showed 0:06.50 on the clear first-fence ride. Firefox also completed that ride, pause, resume and replay. The nested Chromium test removed a cached module, repaired the pack, restarted offline and opened revisions 4, 5 and 6. A separate test interrupted and corrupted installation in turn and verified each failed attempt left no partial cache.
+
+The 0.8 payload is 5,785,354 bytes or an estimated 3,503,663 bytes after gzip, excluding the manifest, worker and documentation. Both GLBs are included. Smoother skin weights compress less. Vite reports a chunk-size warning for the main and optional WebGPU modules. The packaged game runs with local data. The lab, version comparison and test fixtures are separate.
+
+### Reproducing this pass
+
+Run the build commands from the source root with Emscripten active. The two dev ports used the same source and assets for the browser tests. The second server kept captures independent of live edits. A single server also works if you change BASE. The development inspector received its optional angle display after the marker-only recording. The side-view 0.7 frames were made with the previous build before the second server was updated.
+
+    OPENBLAS_NUM_THREADS=1 PYTHONPATH=../deps python tools/sculpt.py
+    OPENBLAS_NUM_THREADS=1 PYTHONPATH=../deps python tools/sculpt.py --lite
+    node tools/audit.mjs
+    npm run sim
+    npx --no-install tsx tests/accept.ts --traces
+    npx --no-install tsx tests/line.ts --traces
+    npx --no-install tsx tests/return.ts --fixture
+    node tools/demo.mjs
+    npm test
+    npm run build
+    bash tools/stage.sh
+    npm run dev
+    npm run dev -- --port 5191
+    python -m http.server 4173 -d dist
+    python -m http.server 3000 --bind 0.0.0.0 --directory ../showcase
+
+The server commands use separate terminals. The kit link is present only on the private preview. The source tests use localhost. The following commands generated the measurements and images for this pass.
+
+    VERSION=current node tests/rig.mjs
+    FRAMES=../passescurrent node tests/rigshots.mjs
+    node tests/bends.mjs
+    BASE=http://localhost:5191/ node tests/lab.mjs
+    BASE=http://localhost:5191/ node tests/gallery.mjs
+    BASE=http://localhost:5191/ node tests/stress.mjs
+    BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/lesson.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+    node tests/pack.mjs
+    BASE=http://localhost:4173/ node tests/webgpu.mjs
+    BASE=http://localhost:5191/ node tests/survey.mjs
+    node tests/country.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    BASE=http://localhost:5191/ node tests/portrait.mjs
+    node tests/hub.mjs
+
+For the archive check, extract the source and web ZIPs side by side. From the extracted source with Emscripten on PATH use the commands below. Offline npm installation assumes an existing dependency cache. Use npm ci for the first installation.
+
+    npm ci --offline --no-audit --no-fund
+    npm run sim
+    cmp public/ride.wasm ../the-last-stride-web/ride.wasm
+    npm test
+    npm run build
+    diff -qr dist ../the-last-stride-web --exclude=docs --exclude=README.md
+
+The extracted source rebuilt the distribution byte for byte, including both simulation modules. Regenerating both horse models from the extracted Python source also matched their archived bytes. The records are reports/clean8.log and reports/artifact8.log. The following sections preserve earlier test passes and comparisons.
+
+## Face, tack and approach comparison in 0.7
+
+The following commands extend the earlier list. The line trace generator runs on the compiled WebAssembly. Run it before rebuilding the three demonstration excerpts. All browser evidence is from the actual Three.js client or a development camera attached to it. No external video or pre-rendered horse is used.
+
+    npx --no-install tsx tests/line.ts --traces
+    node tools/demo.mjs
+    npm run build
+    bash tools/stage.sh
+    npm test
+    node tests/line.mjs
+    node tests/lesson.mjs
+    node tests/portrait.mjs
+    node tests/gallery.mjs
+    BASE=http://localhost:5191/ node tests/lab.mjs
+    node tests/survey.mjs
+    node tests/stress.mjs
+    BASE=http://localhost:4173/ node tests/play.mjs
+    node tests/delivery.mjs
+    node tests/pack.mjs
+    node tests/country.mjs
+    BASE=http://localhost:4173/ node tests/webgpu.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers BASE=http://localhost:4173/ node tests/live.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+    node tests/hub.mjs
+
+The player now has a comparison in Replays → The last stride. The excerpts hold 950 ticks of the same Club exercise with the line aid on. Balanced asks at about 5.4 m and takes off at 2.345 m. Deep asks at about 2.25 m and takes off at 2.195 m. Both complete all eight efforts in 46.31 s. The late request occurs on tick 785, one tick after the refusal. The horse halts and the original test retires at 950. No result is awarded in demonstration playback. The three full inputs live under tests/traces. Tests record a change of stride length from 3.891 m to 2.981 m before the effort. No hoof contact event fires between launch and the initial forefoot landing 87 ticks later. The other forefoot lands at 94 ticks. The effect timing still depends on presentation rate.
+
+The portrait comparison checks all four lid influences at rest and after seeking through a blink. The eye has a generated iris, shaped lids and a view-dependent glint. A projecting rim at the far nostril originally revealed the background, and an open cuff separated the breeches and boot. Extending those surfaces closed the visible gaps in the checked views. New leather straps follow the bind-space profile, including the attachment near the ear. The grain and rib motion use WebGL shader hooks. WebGPU retains the base mesh and vertex colour. The low detail renderer now filters coarse shadows. Displaying the lesson at landscape width showed an obscured top pole. The Trackside replay now reserves space for the transport controls. Stylized surfaces, the round eye socket, head proportions, crest motion, rider joints and distant spectators remain visible limitations.
+
+**Evidence correction.** A gallery call previously passed a bookmark name in place of a graphics flag and used the compact horse. The full-detail and compact captures now verify 80,000 and 18,000 horse triangles respectively. Compare the compact shots in bridle-06.jpg and bridle-performance.jpg. The 17 full-detail frames in review/data.json include the gate and a separate arena display after the official finish. The 0.7 portrait clip uses a held initial pose and 96 frames sampled in Chromium at 24 Hz. The 0.7 motion inspector uses the same revised horse and 207 source frames. The half-speed school.mp4 is retained from 0.5. The real-time ride and timing checks preceded the final lesson and replay camera work. Gallery and inspector cameras are separate from the player’s replay overlay. Earlier logs and auxiliary screenshots remain for comparison.
+
+The 0.7 manifest counts 5,783,559 bytes before the worker, manifest and documentation. Gzip compression of those files totals 3,276,338 bytes. The manifest includes the separate WebGPU chunk and the compact model. Build warnings concern large chunks. Performance and total GPU residency still need testing on the target hardware.
+
+## Field changes in 0.6
+
+Use npm test for the native and WebAssembly suite. The additional browser run used node tests/country.mjs with dist served on localhost port 4173. The fixture opens the practice school at desktop and phone widths, finishes the fifth fence on the wider route, races the archived gallop in canter, reloads progress and checks three recovery bookmarks. The attached practice excerpt is the first 7,420 ticks of tests/traces/return.json and opens at tick 3,680. It does not award a result. The original complete input remains in the source.
+
+Three turns initially placed their timing gates outside the path of a turning horse. For the new segments, timing lines now follow the actual path tangent at the ends. The tests require zero penalties on every one of 153 combinations of horse, exercise and available suggested line. The ghost plays a separate version 5 input stream with its own WebAssembly instance, aligned at the fractional start. It is tested at five positions against a separate replay, including a reverse seek and the finish. Altering the practice line does not alter the archived input. Current saves also keep one best completed ride per cross-country route, so file sizes can grow with use.
+
+On the full course the Club fixture deliberately withholds the request at the second timber, crosses the 280 m cell boundary, backs across it, circles in trot and recrosses it on approach. No teleport or progress reset is used. Thalia receives 20 refusal penalties, clears 35 questions in 610.38 s and incurs 10 time penalties. The ten split durations sum to the result. Six backwards seeks reproduce the recorded states exactly.
+
+The renderer keeps 49 square ground tiles in view range, each 140 m wide. Reusable buffers concentrate detail near the horse, ahead of travel and around upcoming alternatives. Heights come from the continuous course surface. Fine tile edges stitch to coarser neighbours. The entire course judge, flag layout and contact model remain resident. This is local geometry generation, with no network fetch on approach. The scripted return used 51 allocated patches and measured up to 3.049 mm difference from the analytic surface on the sampled Performance terrain. The test checks the position below the body, not every sole, edge or obstacle. Scene updates also place roped lanes, shelters, route-side vegetation and a worn track on the alternative line. The shelters, placings, landscape features and controlled approach lengths are original interpretations.
+
+The distributable asset manifest reports 5,767,465 bytes, approximately 3,270,580 bytes gzipped, before the service worker, manifest and documentation. That figure describes 0.6. The current field captures use Chromium WebGL 2 on Auto. The ground grid belongs to the development lab only.
+
+## Motion review and changes in 0.5
+
+The original schooling trace had a 0.9124 m discontinuity in a single 1/120 s step during the trot to canter transition. Anchors were also being moved during stance. Measuring every supported hoof from first contact until release over the first 5,750 ticks gives the following comparison. The same inputs ran through the two included WebAssembly versions.
+
+| Simulation | 99th percentile drift | Maximum drift | Largest one-tick movement across all phases |
+| --- | ---: | ---: | ---: |
+| 4 | 28.703 mm | 190.098 mm | 912.4 mm |
+| 5 | 0.004 mm | 0.261 mm | 131.4 mm |
+
+The simulation now carries hoof endpoints and the residual torso angle through changes in support. The renderer fits the shoe to four ground samples and adjusts stirrups, elbows and shoulders. The test measures a point at the centre of each sole. It does not guarantee every edge of a tilting hoof or skinned leg is clear of the surface. The largest movement includes the airborne sweep. Two complete turns on each canter lead, a halt, a gallop and standing on sloped ground have separate fixtures. The native fixture requests a lead change immediately before the phase wraps and checks each limb for duplicate beats.
+
+The first rein strip became almost invisible edge-on. The new reins have a six-sided section connecting each bit ring to its hand, with both held on the left in the full salute. The diagnostic recording in motion/contacts.mp4 shows the transition, lift and landing, then repeats at quarter speed. The 207 browser frames sample every five simulation ticks. The laboratory replaces the stadium with a half-metre grid, keeping the original jump. Hoof trails are colour coded. The square denotes a planted sole, the circle its position and the angle the simulated flexion. Maximum measured attachment error was 0.407 mm. Seeking to four test poses after a jump ahead reproduced the hand positions, seat, joint matrices, rein samples and tail tips. See reports/lab.log, contact-old.log and contact-new.log. The schooling comparison and full gallery were taken after the contact corrections and before the thicker rein geometry. The laboratory and portrait captures include the revised leather.
+
+During riding, the renderer interpolates two simulation ticks. Recorded decisions, input, pole release and score remain discrete. Manual replay steps and seeks show the exact requested tick. Native fixtures also exercise a pass parallel to the back of a rail, an early finish, a wrong fence, skipping A and returning to A after refusing B. That last fixture resets the approach position after the refusal.
+
+The installer reports the game file size and validates the manifest, scripts, models, fonts, simulations and recordings using SHA-256. Its entry HTML can differ on a private host and is checked for a successful response only. Test runs on a disposable origin truncated the download and then returned a changed file with HTTP 200. Both attempts left zero cached packs. A healthy retry installed one complete pack and restarted offline. The browser also entered and exited fullscreen. A second test deletes the old simulation from the completed cache and verifies that the installer repairs it. The nested site then reloads offline and plays a version 4 personal ride and a current demonstration. The build manifest lists 5,657,199 bytes, estimated at 3,254,653 bytes with gzip, before the manifest, worker and documentation.
+
+The Chromium interruption test used two tabs in one window under Xvfb with Playwright focus emulation disabled. Moving focus to the second tab during flight held the competition clock at 3.38 seconds for 1.1 seconds. Returning to the ride produced a 6.50 second clear result. The test also paused the faulted replay on tick 1280 after rail release, verified zero on 1305, four on 1306, then stepped back and forward over the decision. The browser reported the unfocused tab as visible. This checks loss of focus. It does not establish the hidden-document audio path. Earlier attempts to observe a hidden document in Firefox and Chromium under automation timed out.
+
+## Measurements
+
+The full-detail table below is a historical baseline from before the contact changes. The Performance preset has measurements from 0.5 through 0.9.3.
+
+| Scene | First sample, ms | Draw calls | Triangles | Programs | Geometries | Textures |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 2,934 | 206 | 535,518 | 18 | 157 | 13 |
+| Night | 3,183 | 227 | 574,947 | 18 | 186 | 20 |
+| Water | 3,506 | 176 | 686,659 | 22 | 130 | 11 |
+
+The 960 × 540 full-detail WebGL 2 harness sought to recorded poses, reconstructed recent contacts, rendered and waited for a synchronous pixel readback. After excluding the first sample of each scene, the 36 samples had nearest-rank p50 **632.9 ms**, p95 **954.5 ms** and p99 **964.8 ms**. This software path is too slow for smooth play. The results include browser scheduling and seeking. They do not predict a hardware frame rate. Auto selects lower rendering resolution and detail for a software adapter during play. No 30 or 60 fps target has been established on hardware. review/perf.json preserves the raw data.
+
+### Performance preset
+
+The same three-scene harness at 680 × 384 produced the following timings. These measurements include synchronization and seeking. Each row has three initial samples plus 36 warmed samples. The final three columns exclude the initial samples. The 99th percentile is the largest warmed sample in this small set.
+
+| Variant | Sum of 39 intervals | School, night, water first samples in ms | p50 ms | p95 ms | p99 ms |
+| --- | ---: | --- | ---: | ---: | ---: |
+| Earlier Performance | 20.11 s | 2,342 / 2,229 / 2,721 | 343.2 | 579.3 | 596.6 |
+| 0.5 Performance | 15.44 s | 2,451 / 2,198 / 2,541 | 216.8 | 302.4 | 339.0 |
+| 0.6 Performance | 14.37 s | 2,224 / 2,372 / 2,602 | 191.0 | 253.5 | 294.7 |
+| 0.7 Performance | 15.18 s | 2,171 / 2,611 / 2,561 | 203.9 | 284.4 | 286.0 |
+| 0.8 Performance | 14.20 s | 2,214 / 2,005 / 2,102 | 215.4 | 286.2 | 288.7 |
+| 0.8.1 Performance | 14.37 s | 2,044 / 2,383 / 2,145 | 200.3 | 279.0 | 284.9 |
+| 0.9 Performance | 15.63 s | 2,753 / 2,225 / 2,297 | 227.5 | 286.5 | 356.6 |
+| 0.9.1 Performance | 15.22 s | 2,400 / 2,118 / 2,563 | 212.9 | 300.4 | 318.6 |
+| 0.9.2 shared | 18.84 s | 2,667.1 / 2,705.2 / 2,744.7 | 291.2 | 414.3 | 567.4 |
+| 0.9.2 isolated | 15.35 s | 2,052.5 / 2,256.5 / 2,535.5 | 233.2 | 314.9 | 319.2 |
+| 0.9.3 Performance | 17.04 s | 2,636.7 / 2,197.1 / 3,849.7 | 220.9 | 303.5 | 489.3 |
+| 0.9.4 Performance | 18.46 s | 2,832.3 / 2,126.7 / 4,654.6 | 234.0 | 324.1 | 576.9 |
+| 0.9.6 Performance | 16.02 s | 2,249.8 / 2,261.9 / 3,080.4 | 229.7 | 298.8 | 299.2 |
+| 0.9.5 Performance | 17.91 s | 2,593.6 / 2,497.2 / 4,099.2 | 239.5 | 359.1 | 393.5 |
+
+0.9.4 submitted the same draw, triangle and program counts in all three samples as 0.9.3. The 36 warmed samples were slower by 13.1 ms at the median and 87.6 ms at the 99th percentile. The sample is too small to attribute this difference to skinning. See reports/stress94.log and review/performance-094.json. The camera and replay costs are included. A separate batched CPU probe measured a median of 2.0687 ms per full pose and 0.8125 ms per compact pose. The corresponding simulation costs were 0.0006 and 0.0005 ms per tick. See reports/cost94.log.
+
+In 0.9.3, the school and night views submitted 135 / 164 draws, 203,254 / 192,409 triangles and 23 / 23 programs. Water used 162 draws, 323,253 triangles and 30 programs, a change of +4 draws, −12,260 triangles and +3 programs in the sampled Performance view. The warmed median fell by 12.3 ms from the isolated 0.9.2 sample, while the longest warmed interval grew by 170.1 ms. Neither indicates sustained frame rate. Geometry counts were 118 / 108 / 157 / 164 and texture counts 17 / 17 / 25 / 18 on all four passes. See reports/stress93.log and review/performance-093.json. The earlier isolated sample is in review/performance-092.json.
+
+The first 0.9.2 run overlapped other checks. The second ran after the capture suite finished. See reports/stress92.log, reports/solo92.log, review/performance-092shared.json and review/performance.json. Both measured 135 / 164 / 158 draw calls, 203,254 / 192,409 / 335,513 triangles and 23 / 23 / 27 programs. The new rider reduces submissions by 12 / 12 / 11 draws and adds 7,552 / 7,552 / 8,192 triangles compared with 0.9.1. Resource counts stayed at 118 / 108 / 157 / 156 geometries and 17 / 17 / 25 / 16 textures on each of four passes through school, dressage, night and water. Software timings vary with host load. These figures cannot establish real-time hardware performance.
+
+The 0.9.1 school and night submission counts are unchanged. The water view uses 169 draws, 327,321 triangles and 27 programs. The warmed p95 increased 13.9 ms while p50 and p99 decreased. The maximum in the warmed run was 318.6 ms. See reports/stress91.log and review/performance-091.json. Four returns to each scene held geometry counts at 122 / 112 / 160 / 160 and texture counts at 17 / 17 / 25 / 16. The software path remains too slow for responsive manual timing.
+
+The 0.9 run submitted 147 / 176 / 142 draws, 195,702 / 184,857 / 313,991 triangles and 23 / 23 / 26 programs. Each sampled view used 25 fewer draws and 4,440 more triangles. The warmed median increased 27.2 ms on this software renderer. See reports/stress9.log and review/performance-09.json. Four repetitions of school, court, night and water held geometry counts at 122 / 112 / 160 / 125 and textures at 17 / 17 / 25 / 16.
+
+The 0.7, 0.8 and 0.8.1 runs submitted 172 / 201 / 167 draws, 191,262 / 180,417 / 309,551 triangles and 23 / 23 / 26 programs. Four returns to each of the stadium, court, night and field scenes passed the resource-count check. See reports/stress81.log and review/performance-081.json, with the earlier data in review/performance-07.json. These are wall-clock samples from software rendering. Hardware CPU and GPU intervals and complete memory use remain unknown.
+
+The 0.6 preset has 170 / 194 / 167 draw calls and 189,958 / 179,103 / 308,251 submitted triangles on the three sampled views. A separate four-pass sequence alternated schooling, dressage, night and water. The renderer reported 129 / 118 / 161 / 133 geometries and 11 / 11 / 19 / 10 textures respectively on every pass. This checks count stability, without measuring total process or GPU memory. Raw samples are in review/baseline.json, review/performance-05.json and review/performance-06.json. Low-preset captures start with low-. The file manifest includes the optional mesh, demonstration rides and WebGPU code. Its gzip figures are estimates from local compression. Actual transferred bytes depend on the host.
+
+### Live recording and resource costs in 0.9.2
+
+The 18.08 s continuous keyboard recording in motion/live.mp4 used Chromium 156, SwiftShader WebGL 2, Auto, a 960 × 540 viewport and 680 × 383 internal pixels. The time from Start riding to the result was 14.876 s. Of 34 animation intervals, p50 was 266.7 ms, p95 was 466.6 ms and p99 and maximum were 683.3 ms. Rendering at this speed is inadequate for manual timing. The Web Audio track lasts 15.9 s. It was offset by 2.18 s to align the ends, with mono peak 0.3842 and RMS 0.0161. Sync is approximate. See reports/live92.log and review/live.json. Recording and initial preparation contribute to the observed delays.
+
+The same 80-batch timing protocol described in the 0.9 section measured full poses at 2.1875 / 2.8563 / 10.7813 ms per pose, and compact poses at 0.8563 / 1.2813 / 4.5687 ms for median / p95 / p99 batch averages. Peak batch times increased. The pose now updates the garment vertices, normals and hem. The 1,024-step simulation batches averaged 0.0006 / 0.0010 / 0.0020 ms and 0.0006 / 0.0008 / 0.0019 ms per tick on the same WebAssembly module. See reports/cost92.log and review/cpu.json. These are main-thread wall-clock batch means. They exclude the actual draw and do not imply a GPU frame budget.
+
+| Scene | Full geometry | Performance geometry | Material maps including mips |
+| --- | ---: | ---: | ---: |
+| School | 25,039,320 B | 10,348,964 B | 16,624,912 B |
+| Court | 20,083,000 B | 6,627,708 B | 11,032,508 B |
+| Night | 27,424,384 B | 12,081,076 B | 17,957,400 B |
+| Field | 45,195,008 B | 22,553,716 B | 19,398,140 B |
+
+The additional directional shadow allowance is 18,874,368 B for full detail and 2,097,152 B for Performance. See review/resources-092.json for the earlier array counts and the [inventory method and limitations](banks.md). These estimates omit driver overhead, browser composition, loading peaks and other allocations.
+
+### Live recording in 0.9.1
+
+The prior live recording preserved 16.16 s of a keyboard ride in Chromium WebGL 2 on SwiftShader. Auto used a 680 × 383 canvas within a 960 × 540 viewport. Start riding to the result took 13.301 s. Across 24 animation intervals p50 was 250.0 ms, p95 was 433.2 ms and p99 and the worst interval were 600.1 ms. The separate 14.40 s game audio was offset by 1.76 s to align the ends, with a mono peak of 0.5137 and RMS of 0.0188. See review/live-091.json and reports/live91.log. The test includes recording overhead and a small sample. The figures cannot establish hardware frame rates.
+
+### Live recording and isolated timings in 0.9
+
+The previous recording ran for 15.32 s. The keyboard ride used Chromium WebGL 2 with SwiftShader, Auto, a 960 × 540 viewport and a 680 × 383 canvas. Start riding to the sheet took 12.682 s. Among 24 animation intervals the median was 250.0 ms, p95 was 516.6 ms and p99 and maximum were 683.3 ms. The 13.74 s audio track was shifted by 1.58 s to align the ends. Mono peak was 0.6155 and RMS 0.0183. See review/live-09.json and reports/live9.log. Recording adds overhead. This is too slow for responsive manual timing.
+
+For a CPU check without drawing, tests/cost.mjs timed 80 batches of 16 poses after 240 warm-up poses. Each pose includes world matrices and the skeleton. Batch averages in ms per pose at p50 / p95 / p99 were 1.1813 / 2.4187 / 3.2562 in full detail and 0.3500 / 0.3938 / 1.5188 in compact detail. The WebAssembly stepping loop used the same start snapshot and 1,024 steps per batch with JavaScript state exchange. Its batch averages were 0.0006 / 0.0007 / 0.0010 and 0.0005 / 0.0007 / 0.0009 ms per tick. Both use the same simulation. Rounding and browser timer precision limit that comparison. These are batch means, excluding the venue, GPU, audio, HUD and browser composition. See review/cpu.json and reports/cost9.log.
+
+### Live recording from 0.8.1
+
+The earlier continuous ride ran 15.04 seconds at a 960 × 540 viewport and 680 × 383 internal resolution. Auto used SwiftShader WebGL 2 in Chromium. Start riding to result took 12.663 seconds. The median of 25 recorded browser animation intervals was 233.3 ms. The 95th percentile was 383.3 ms and the 99th percentile and maximum were 666.6 ms. The game audio lasted 13.68 seconds and was offset by 1.36 seconds to align the ends. Mono peak was 0.6219 and RMS 0.0197. These times include recording overhead and sync is approximate. The recording preceded the import-only change to saved course validation. See reports/live81.log and review/live-081.json.
+
+### Live recording from 0.8
+
+The earlier continuous keyboard capture ran 16.12 seconds. Chromium used Auto on SwiftShader WebGL 2, 960 × 540 with a 680 × 383 canvas. From Start riding to the result took 12.955 seconds including load time. During the ride, 29 browser frame intervals had a median of 233.3 ms, p95 of 433.4 ms and p99 and maximum of 700 ms. The 14.04-second game audio track was aligned to the end of the screen capture with a 2.08-second offset. The mono peak was 0.2844 and RMS was 0.0181. Recording adds overhead and audio sync is approximate. The ride is visibly slow in software. See reports/live8.log and review/live-08.json.
+
+### Live recording from 0.7
+
+The hardware-free Chromium test captured a 960 × 540 screen with the Auto internal canvas at 680 × 383, using the software WebGL 2 backend. The uninterrupted recording runs 16.04 seconds from menu through result. The Start riding action to results took 13.68 seconds including scene setup. The sample covers 21 browser animation intervals after the ride UI appeared, with 250.1 ms median, 466.7 ms p95 and 483.3 ms p99 and maximum. This short recorded segment includes capture overhead. The clock covers 6.50 seconds inside the gates. The slow frame delivery and grouped sounds are apparent. The test mirrored the game output into a browser media stream, then combined that 14.76-second recording with the screen using a 1.28-second offset derived from their durations. Sync is approximate. No microphone was used. The measured mono peak was 0.648 and RMS 0.020. See reports/live7.log and review/live-07.json. FFmpeg and ffprobe are required to reproduce the recording.
+
+### Live playback sample from 0.5
+
+The former continuous silent recording preserves browser timing from the opening screen to the first clear result. Chromium used Auto on SwiftShader with a 960 × 540 viewport and 680 × 383 internal canvas. The clip lasts 18.68 seconds. Start riding to the result took 16.05 seconds including scene setup. The official 6.50 seconds are from crossing the start line to the finish. The sample spans 37 browser animation intervals during the ride. The median was 233.2 ms, p95 316.7 ms and p99 and maximum 683.3 ms. The interval includes work by the recording tool. This is visibly slow. See review/live-05.json. The recorder uses Playwright video capture and a local FFmpeg executable. In this installation the Playwright FFmpeg location linked to /usr/bin/ffmpeg. Use the Playwright FFmpeg installation for your platform if needed.
+
+### Asset and geometry checks
+
+The field sculpt generator measured 1.67928 m at the withers. The mesh has 40,002 vertices and 80,000 triangles. The compact rig has 9,002 vertices, 18,000 triangles and 1.67126 m at the withers. The compact version is used in Performance where available. The asset checks inspect both GLB containers, vertex attribute lengths, indices, normals, joint references, skin weights, bounds and scale. The browser survey measured the two Three.js ground meshes, 12 external letter boards by their placement data and 98 movable top poles across the stadium tracks. The listed pole height refers to its central axis above local ground. The round pole extends approximately 5 cm above that height. review/measurements.json records the actual mesh bounds for each pole. The local grass surface is 90 × 120 m. The dressage court sits within 40 × 80 m of sand. The reference cross-country line measures 5,570 m over the terrain to within 1 cm. See the reference ledger for how those measurements were obtained.
+
+## Test results and review notes
+
+1. Native C++ tested crossing direction and width, first-start latching, time thresholds, contact masks and both leads, a rattle, a delayed single knockdown, water contact, wrong direction and a refusal at B. The geometry fixtures cover schooling height data, spacing and route length. The straight canter sole test measured 260 supported samples. It does not validate every animated joint or slope.
+2. Fixed input reached a clear first fence in 6.50 s and eight schooling efforts in 46.10 s. A long request at the second fence caused exactly one four-fault left hind contact on its back rail. Replay state matched at 30, 60, 90 and 120 presentation steps per second and after seeking back. These are simulated presentation schedules.
+3. All five stadium tracks and the jump-off finished clear on assisted traces. The full cross-country trace completed 35 questions in 571.08 s. All five dressage scripts reached the end of their sheets. GP, Special and Freestyle contain 35, 44 and 35 original movements. Scripted rides took 339.85, 423.11 and 338.33 seconds. Each result depends on the actual pace and aids used. Competition fixtures inject known results for advancement, quota, best-three team scores and sealing the team classification. A complete championship played in real time on a controller remains untested.
+4. Browser exercises include keyboard gait requests, pause, resume, clear result, replay, entering dressage and cross-country, night, the walk-in, unavailable storage, a rejected adapter, portrait and landscape layout, remapping, a nested URL and an offline restart. The stored input traces are in tests/traces in the source package. The gallery uses the actual browser renderer at 1280 × 720, WebGL 2, full detail and no HUD. Its camera and tick list is in tests/gallery.mjs. The interface captures use Auto.
+5. Corrections during development included a lost second gait command, a stalled replay button, contact timing when the hind feet pass a spread, small-screen button placement and adapter failure during first presentation. The new bridle and headon bookmarks use a close shaded view and a view down the first line. The opening, warm-up, dark arena and water are useful places to check lighting and silhouette. Use Trackside and quarter speed in Replays to inspect the neck, rider and landing.
+
+## Follow-up checks
+
+- A review of the first trackside sequences exposed a nearly simultaneous foreleg extension and occasional loss of sight of the reins. The revised leg phases place the first forefoot on the ground at tick 716 and the second at 723 in the first vertical test. The order reverses on a change of lead. The new grip follows a point on the animated neck. The current movie is from the revised renderer.
+- The training sector ending at 24 previously aligned its finish with the wide route. The corrected finish uses the centreline. Each of the three horses completed both alternatives in the narrow sector and on the full course. The wide course passes flags 5, 24 and 33, with 35 total credits. Thalia recorded 571.08 s direct and 571.58 s wide at the same pace setting. The suggested wide line measures approximately 5,575 m.
+- The submitted round sheet is reduced from ordered decisions with stable IDs. Duplicate delivery, backwards seeking over a falling pole, corrupted inputs, altered totals, competition retirement, tied places and simultaneous team and individual standings have fixtures. The synthetic controller fixture covers menu actions, rapid gait requests and disconnect. The dressage fixtures cover premature halts, drift during a salute, lead accuracy and changes.
+- tests/championships.ts runs the actual input and simulation for all 16 stages across the five formats. At each stage it serializes and reloads progress and tests the final replay state and judge marks. Automatic steering and scripted aids were used. No end-to-end human skill assessment is implied.
+
+- Browser tests dragged the schooling bend, checked the 9 m/s turning circle, opened a 72-entry draw, withdrew, rejected a damaged file, loaded final standings from a tested event, showed the closing salute and recovered the previous campaign after deliberate corruption of the active browser record in a disposable test profile. The first ride also started with both the compact horse and recordings unavailable. The browser displayed the three advanced movement counts and started Freestyle in trot with the 96 BPM label.
+- The advanced test definitions were expanded after the first gallery pass. Versioned dressage replays preserve the previous choreography. The current judge accumulates signed turning angle on the 20 m circle. A regression reverses at E, returns along the same half, verifies zero net angle, then rides the full circle to advance. Phrasing is measured against a beat clock anchored at A. The score has ten original sections. The browser test checks the pulse and interface. It does not measure perceived audio latency.
+- The three downloads were verified by SHA-256. A fresh extraction of the source was tested with npm ci --offline --no-audit --no-fund using the populated local npm cache, Emscripten 4.0.15, npm run sim, npm test and npm run build. The verification compares the resulting WebAssembly and dist files with the web archive, excluding the additional README and documentation.
+
+### Reviewing the end of the event
+
+The review archive includes sample-save/event-final.json from the scripted full event. In a fresh browser profile, use Settings → Saves & guide → Import save, then Competition → Final standings → Closing salute. Confirming import replaces that browser profile’s progress. Use a separate profile or export your own progress first. The sample contains the result and has an empty personal replay archive. The original schooling recordings remain available.
+
+## Open quality work
+
+The horse, articulated rider, clothing and faces are original procedural interpretations. Hind flexion, rein contact, integrated shoulder motion and tail response need further anatomical and motion-reference work. Collision judging includes discrete rail planes and hoof sweeps. Wings, bodies and complex combinations need broader contact coverage. The crowd, landscape, course layout, architecture and lighting remain stylized reconstructions. There is no surveyed shared site or frame-by-frame match to broadcast footage. The roster shares a rig. Advanced dressage execution and rhythmic judging are approximations. Eventing terrain and alternative routes are authored, with simplified footing and arena transitions. Keyboard play has the broadest test coverage.
+
+Hardware performance and memory stability, WebGPU visuals, gamepad feel, full accessibility, detailed pause and failure edge cases, time-synchronized human motion review and sustained play on target browsers remain unverified. Audio is synthetic. Further material work, integrated sound, distance-based mesh transitions and human review are needed before treating this as a finished high-end sports production.

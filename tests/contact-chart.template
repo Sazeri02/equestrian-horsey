@@ -1,0 +1,98 @@
+<h2 id="beats">When the hoofbeats stop</h2>
+<p>Each strip represents a foot. A coloured bar shows time on the ground. Select a passage and drag the time marker, or step one tick at a time with the arrow keys. Each tick lasts 1/120 second.</p>
+<div class="scrub">
+<select id="beatChoice" aria-label="Passage" style="flex:1;min-width:0"></select>
+<button id="beatBack" type="button" aria-label="Previous change of support">‹</button>
+<button id="beatForward" type="button" aria-label="Next change of support">›</button>
+</div>
+<div id="beatPicture">
+<img src="./steps/695.jpg" width="800" height="450" id="beatFrame" style="display:block;max-width:100%;width:min(100%,80vh);height:auto;margin:0 auto" alt="Thalia’s first schooling vertical from the side">
+<p id="beatCaption" style="font-size:.85em;margin:6px auto 14px;text-align:center;color:inherit"></p>
+</div>
+<div style="padding:16px 10px;background:#0d223a;color:#f6f0e3;font:14px Verdana,sans-serif">
+<div style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px 4px">
+<div style="display:grid;grid-template-rows:repeat(4,36px);line-height:36px;font-size:12px"><span>Left hind</span><span>Left fore</span><span>Right hind</span><span>Right fore</span></div>
+<div id="beatArea" style="position:relative;cursor:crosshair;touch-action:pan-y">
+<svg viewBox="0 0 296 144" preserveAspectRatio="none" style="width:100%;height:144px;display:block" aria-hidden="true" id="bars"></svg>
+<div style="position:absolute;top:0;bottom:0;border-left:2px solid white;box-shadow:0 0 2px black;left:50%" id="beatTime"></div>
+</div>
+<span style="line-height:32px" id="beatTick"></span>
+<input type="range" min="0" max="295" id="beatScrub" aria-label="Replay tick" style="width:100%;min-width:0;height:32px;margin:0;accent-color:#e6b677">
+</div>
+<div style="font-weight:bold;margin:14px 0 9px;color:#f8db9f" id="beatLoad" aria-live="polite"></div>
+<div style="font-variant-numeric:tabular-nums;line-height:1.65" id="beatStatus"></div>
+</div>
+<p id="beatAbout"></p>
+<p>These are simulation contacts for the four shoe centres. The bars show the support state used for hoof sounds. They cannot show pressure under the shoe or sliding at its rim. The arrows beside the passage name jump to the next or previous change in support.</p>
+<script>
+{
+ const clips=__SAMPLES__
+ const stills=__FRAMES__
+ const notes=[
+ 'At tick 631 the last hind foot leaves the ground. The left fore lands at 716 and the right fore at 723. The rider has about seven tenths of a second without a hoofbeat.',
+ 'At the start of the schooling ride, watch four walking beats turn into diagonal pairs. The first canter sequence settles on the right lead.',
+ 'At the spread, the back rail can move while every foot is off the ground. A pole strike and a footfall are different events.',
+ 'In the stadium, check the rhythm in the approach and the recovery after the fourth fence.',
+ 'The longer spaces between contacts alternate with the diagonal pairs in trot. The nominal stride is forward speed divided by stride frequency.',
+ 'At a gallop the diagonal beat separates into two. The water complex includes a jump and a return to the longer stride.',
+ 'At tick 300 the rider asks for the opposite lead. At 320 the new pattern begins. Look for right hind, left hind with right fore, then left fore.'
+ ]
+ const el=id=>document.getElementById(id),menu=el('beatChoice'),time=el('beatScrub'),area=el('beatArea')
+ const colors=['#ebb956','#85e2ff','#ff887d','#7de1b5'],feet=['Left hind','Left fore','Right hind','Right fore']
+ clips.forEach((c,i)=>menu.add(new Option(c.name,i)))
+ function update(){
+  const c=clips[menu.selectedIndex],k=+time.value,t=c.start+k
+  const [mask,speed,lead,phase,lift,gait,stride]=c.clip[k]
+  const load=feet.filter((_,i)=>mask&(1<<i)).join(' + ')||'All four feet off the ground'
+  el('beatPicture').hidden=menu.selectedIndex!==0
+  if(!menu.selectedIndex){
+   // Only use a frame in this same continuous support interval.
+   let left=k,right=k
+   while(left>0&&c.clip[left-1][0]===mask)left--
+   while(right+1<c.clip.length&&c.clip[right+1][0]===mask)right++
+   const match=stills.filter(n=>n>=left+c.start&&n<=right+c.start).reduce((a,b)=>Math.abs(a-t)<=Math.abs(b-t)?a:b)
+   const img=el('beatFrame'),url='./steps/'+match+'.jpg'
+   if(img.getAttribute('src')!==url)img.src=url
+   img.alt='Side view of Thalia at tick '+match+' · '+load
+   el('beatCaption').textContent='Frame '+match+' · '+(match===t?'Exact tick':'Closest frame in this support interval')+' · Chromium WebGL 2'
+  }
+  el('beatLoad').textContent=load
+  el('beatTick').textContent='Tick '+t
+  el('beatTime').style.left=((k+.5)/296*100)+'%'
+  const detail=['Halt','Walk','Trot','Canter','Gallop'][gait]+(gait>=3?(lead===1?' · right lead':' · left lead'):'')+' · '+(speed/100).toFixed(2)+' m/s · '+(stride/100).toFixed(2)+' m stride · phase '+(phase/1000).toFixed(3)+(lift?' · '+(lift/1000).toFixed(3)+' m lift':'')
+  el('beatStatus').textContent=detail
+  time.setAttribute('aria-valuetext','Tick '+t+', '+load+', '+detail)
+ }
+ function show(){
+  const {clip,start,selected}=clips[menu.selectedIndex]
+  let s=''
+  for(let i=0;i<4;i++){
+   s+='<rect width="296" y="'+(i*36+4)+'" height="28" fill="#1c3b57"/>'
+   for(let j=0;j<clip.length;j++)if(clip[j][0]&(1<<i)){
+    const first=j
+    while(j+1<clip.length&&clip[j+1][0]&(1<<i))j++
+    s+='<rect x="'+first+'" y="'+(i*36+6)+'" width="'+(1+j-first)+'" height="24" fill="'+colors[i]+'"/>'
+   }
+  }
+  el('bars').innerHTML=s
+  el('beatAbout').textContent=notes[menu.selectedIndex]
+  time.value=selected-start
+  update()
+ }
+ function move(d){
+  const clip=clips[menu.selectedIndex].clip,k=+time.value
+  let j=k
+  while(j+d>=0&&j+d<clip.length){
+   j+=d
+   if(j>0&&clip[j][0]!==clip[j-1][0])break
+  }
+  time.value=j;update()
+ }
+ el('beatBack').onclick=()=>move(-1)
+ el('beatForward').onclick=()=>move(1)
+ function seek(e){const r=area.getBoundingClientRect();time.value=Math.floor((e.clientX-r.left)*296/r.width);update()}
+ area.onpointerdown=e=>{area.setPointerCapture(e.pointerId);seek(e)}
+ area.onpointermove=e=>{if(area.hasPointerCapture(e.pointerId))seek(e)}
+ menu.onchange=show;time.oninput=update;show()
+}
+</script>

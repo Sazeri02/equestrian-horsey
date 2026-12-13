@@ -1,0 +1,215 @@
+import * as T from 'three'
+import {clip,canvasTexture,mesh} from './mesh'
+
+// World axes +x and +v point right and forward from A. The outside
+// apron goes ten metres past the short sides. Use integral tile IDs
+// and sample both sides of a shared edge at the same grid coordinate.
+export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number}
+const size=.4,nx=100,nv=200,extent=.187
+const ix=(x:number)=>Math.floor((x+20)/size),iv=(v:number)=>Math.floor((v+10)/size)
+const id=(i:number,j:number)=>j*nx+i
+const {sin,cos,exp,sqrt,min,max,abs}=Math
+const smooth=(a:number)=>{a=clip(a);return a*a*(3-2*a)}
+type Stamp=Impression & {c:number,s:number,load:number}
+// Underside of an open-heeled shoe. The toe shears a little more sand
+// forward than the heels. Ridges move outwards with increasing load.
+export function relief(dx:number,dv:number,fore:boolean,load:number){
+ const z=dv/(fore?.086:.091),a=dx/(fore?.078:.069)
+ const r=sqrt(a*a*(1+.07*z)+z*z)
+ if(r>=1.58)return 0
+ const toe=clip(z+.08),ends=smooth((z+.85)*4.6)+.13*clip(-z)
+ const groove=exp(-((r-.788)**2)*32)*ends
+ const hollow=smooth((1.03-r)*3.1)*(.86+.14*toe)
+ const lip=exp(-((r-1.105-.092*toe)**2)*43)*(.51+.71*toe)*ends
+ return load*(.0081*lip-.0064*hollow-.0073*groove)*smooth((1.58-r)*5)
+}
+export function sandGrid(){
+ const tiles=new Map<number,Stamp[]>()
+ const impressions:Stamp[]=[]
+ function add(m:Impression){
+  if(abs(m.x)>20+extent||abs(m.v-30)>40+extent||m.limb<0||m.limb>3)return
+  const dir=m.dir+(m.limb<2?-.026:.026)
+  const stamp={...m,s:sin(dir),c:cos(dir),load:.69+.23*clip(m.speed/3.3)+.08*Number(m.limb%2===1)}
+  impressions.push(stamp)
+  for(let j=max(0,iv(m.v-extent));j<=min(nv-1,iv(m.v+extent));j++)
+   for(let i=max(0,ix(m.x-extent));i<=min(nx-1,ix(m.x+extent));i++){
+    const key=id(i,j)
+    let bin=tiles.get(key)
+    if(!bin)tiles.set(key,bin=[])
+    bin.push(stamp)
+   }
+ }
+ function depth(x:number,v:number,bin=tiles.get(id(ix(x),iv(v)))){
+  let h=0
+  if(bin)for(const m of bin){
+   const dx=x-m.x,dv=v-m.v
+   if(dx*dx+dv*dv>.023)continue
+   const k=relief(dx*m.c-dv*m.s,dx*m.s+dv*m.c,!!(m.limb%2),m.load)
+   // A new impression compresses old ridges without excavating an
+   // arbitrarily deep pit even during repeated steps on the spot.
+   if(k<0)h=min(0,h)*.49+k
+   else h+=k*.86
+  }
+  return clip(h,-.018,.0105)
+ }
+ return {add,depth,tiles,impressions,clear(){tiles.clear();impressions.length=0}}
+}
+// Passes parallel to the long side, overlapping on the return. The
+// compacted perimeter follows the dressage track inside the boards.
+function tone(x:number,v:number){
+ const edge=min(10-abs(x),30-abs(v-30))
+ const wear=exp(-((edge-.84)**2)*2.95)
+ const strip=x+.061*sin(.24*v+x*.078)+.01*sin(1.11*v)
+ return .948+.043*Math.tanh(sin(strip*1.42)*5)+.018*sin(x*.68)*cos(v*.5)
+     -.164*wear-.04*exp(-x*x*.93)*smooth((v+7)/4)
+}
+export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean){
+ const grid=sandGrid(),segments=low?14:24,capacity=low?52:112
+ const width=segments+1,step=size/segments,samples=width*width
+ const geo=new T.PlaneGeometry(40,80,nx,nv)
+ geo.rotateX(-Math.PI/2);geo.translate(0,0,-30)
+ const index=geo.index!,original=index.array.slice(),positions=geo.attributes.position
+ const colour=new T.BufferAttribute(new Float32Array(positions.count*3),3)
+ for(let i=0;i<positions.count;i++){
+  const l=tone(positions.getX(i),-positions.getZ(i))
+  colour.setXYZ(i,l,l,l)
+ }
+ geo.setAttribute('color',colour)
+ tex.repeat.set(40/1.75,80/1.75)
+ const mat=low?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,map:tex,bumpMap:tex,bumpScale:.0021,roughness:.94})
+ const floor=mesh(sc,geo,mat);floor.name='Competition surface';floor.castShadow=false
+ const g=new T.BufferGeometry(),count=capacity*samples
+ function attribute(name:string,n=3){
+  const a=new T.BufferAttribute(new Float32Array(count*n),n).setUsage(T.DynamicDrawUsage)
+  g.setAttribute(name,a);return a
+ }
+ const p=attribute('position'),normal=attribute('normal'),color=attribute('color'),uv=attribute('uv',2)
+ const triangles:number[]=[]
+ for(let k=0;k<capacity;k++)for(let j=0;j<segments;j++)for(let i=0;i<segments;i++){
+  const a=k*samples+j*width+i
+  triangles.push(a,a+1,a+width,a+1,a+width+1,a+width)
+ }
+ g.setIndex(triangles);g.setDrawRange(0,0)
+ const reliefMesh=mesh(sc,g,mat);reliefMesh.name='Pressed sand';reliefMesh.castShadow=false;reliefMesh.frustumCulled=false
+ // A low-contrast shoe profile remains when the elevated detail fades.
+ const stamp=canvasTexture(96,96,ctx=>{
+  const rgba=ctx.createImageData(96,96)
+  for(let j=0;j<96;j++)for(let i=0;i<96;i++){
+   const h=relief((i-48)/320,(48-j)/320,true,1)
+   const shade=h<0?[104,74,49]:[255,233,184]
+   rgba.data.set([...shade,Math.round(abs(h)*7680)],(i+96*j)*4)
+  }
+  ctx.putImageData(rgba,0,0)
+ })
+ const far=new T.InstancedMesh(new T.PlaneGeometry(.30,.30).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:stamp,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),8192)
+ far.frustumCulled=false;far.count=0;far.name='Compacted sand';sc.add(far)
+ const matrix=new T.Matrix4(),previous:number[]=[]
+ // Retain one height field per resident patch. Only rim patches need
+ // a new fade as the camera travels. All cached data can be discarded
+ // and reconstructed directly from the world contact history.
+ const stride=width+2,halo=stride*stride
+ const cache=Array.from({length:capacity},()=>({
+  key:-1,h:new Float32Array(halo),stampCount:-1,complete:false,
+  tint:new Float32Array(samples),source:new Float32Array(halo)
+ }))
+ const attributes=[p,normal,color,uv]
+ const base=(key:number)=>id(key%nx,nv-1-Math.floor(key/nx))
+ let dirty=true,px=Infinity,pv=Infinity,reach=0
+ function clear(){
+  grid.clear();far.count=0;dirty=true;for(const entry of cache)entry.key=-1
+ }
+ function stepAt(m:Impression){
+  grid.add(m);dirty=true
+ }
+
+ function update(x:number,v:number){
+  x=Math.round(x*12.5)*.08;v=Math.round(v*12.5)*.08
+  if(!dirty&&x===px&&v===pv)return
+  dirty=false;px=x;pv=v
+  const radius=low?3.45:5.8
+  const near:{key:number,d:number}[]=[]
+  for(const key of grid.tiles.keys()){
+   const d=Math.hypot((key%nx+.5)*size-20-x,(Math.floor(key/nx)+.5)*size-10-v)
+   if(d<radius+.33)near.push({key,d})
+  }
+  if(near.length>capacity)near.sort((a,b)=>a.d-b.d||a.key-b.key)
+  reach=min(radius,(near[capacity]?.d??Infinity)-.32)
+  const fade=(u:number,w:number)=>smooth((reach-Math.hypot(u-x,w-v))/1.18)
+  const selected=near.filter(cell=>cell.d<=reach+.30)
+  const old=new Set(previous)
+  const active=new Map(selected.map(t=>[t.key,t.d]))
+  const held=new Set(cache.slice(0,selected.length).map(slot=>slot.key))
+  const adding=selected.filter(t=>!held.has(t.key))
+  let changes=false
+  for(const key of previous)if(!active.has(key)){
+   const cell=base(key)
+   index.array.set(original.subarray(cell*6,cell*6+6),cell*6);changes=true
+  }
+  let uploads=false
+  // The renderer consumes pending ranges after upload. A second
+  // update before the draw must keep every earlier write.
+  for(let slot=selected.length;slot<previous.length;slot++)cache[slot].key=-1
+  previous.length=selected.length
+  for(let slot=0;slot<selected.length;slot++){
+   const info=cache[slot],key=active.has(info.key)?info.key:adding.pop()!.key,d=active.get(key)!
+   previous[slot]=key
+   if(!old.has(key)){
+    const cell=base(key)
+    index.array.fill(0,cell*6,cell*6+6);changes=true
+   }
+   const bin=grid.tiles.get(key)!
+   const full=d<=reach-1.53
+   const refresh=info.key!==key||info.stampCount!==bin.length
+   if(!refresh&&full&&info.complete)continue
+   const a=key%nx,b=Math.floor(key/nx),left=a*segments,top=b*segments
+   const {h,source,tint}=info
+   if(refresh){
+    const row=(nv-b-1)*(nx+1)+a
+    const l00=colour.getX(row+nx+1),l10=colour.getX(row+nx+2),l01=colour.getX(row),l11=colour.getX(row+1)
+    for(let j=-1;j<=width;j++)for(let i=-1;i<=width;i++){
+     const u=(left+i)*step-20,w=(top+j)*step-10
+     source[(j+1)*stride+i+1]=grid.depth(u,w,i<0||j<0||i>=width||j>=width?undefined:bin)
+     if(i>=0&&j>=0&&i<width&&j<width){
+      const du=i/segments,dv=j/segments
+      tint[j*width+i]=l00+(l10-l00)*du+(l01-l00)*dv+(l00+l11-l10-l01)*min(du,dv)
+      uv.setXY(slot*samples+j*width+i,(u+20)/40,(w+10)/80)
+     }
+    }
+    info.key=key;info.stampCount=bin.length
+   }
+   if(full)h.set(source)
+   else for(let j=-1;j<=width;j++)for(let i=-1;i<=width;i++){
+    const q=(j+1)*stride+i+1
+    h[q]=source[q]?source[q]*fade((left+i)*step-20,(top+j)*step-10):0
+   }
+   info.complete=full
+   for(let j=0;j<width;j++)for(let i=0;i<width;i++){
+    const u=(left+i)*step-20,w=(top+j)*step-10,n=slot*samples+j*width+i,q=(j+1)*stride+i+1
+    const y=h[q],dx=h[q-1]-h[q+1],dz=h[q+stride]-h[q-stride]
+    const inv=1/sqrt(dx*dx+dz*dz+4*step*step)
+    const l=tint[j*width+i]*(1+25*y)
+    p.setXYZ(n,u,y,-w)
+    normal.setXYZ(n,dx*inv,2*step*inv,dz*inv)
+    color.setXYZ(n,l,l,l)
+   }
+   uploads=true
+   for(const attr of attributes)attr.addUpdateRange(slot*samples*attr.itemSize,samples*attr.itemSize)
+  }
+  if(changes)index.needsUpdate=true
+  g.setDrawRange(0,previous.length*segments*segments*6)
+  if(uploads)for(const attr of attributes){
+   if(attr.updateRanges.length>capacity*2){
+    attr.clearUpdateRanges();attr.addUpdateRange(0,attr.count*attr.itemSize)
+   }
+   attr.needsUpdate=true
+  }
+  far.count=0
+  for(const m of grid.impressions){
+   if(fade(m.x,m.v)>=1||far.count>=8192)continue
+   matrix.makeRotationY(-Math.atan2(m.s,m.c)).setPosition(m.x,.0006,-m.v)
+   far.setMatrixAt(far.count++,matrix)
+  }
+  if(far.count)far.instanceMatrix.needsUpdate=true
+ }
+ return {grid,update,stepAt,clear,geo,g,far,get radius(){return reach},get active(){return previous.length},capacity}
+}

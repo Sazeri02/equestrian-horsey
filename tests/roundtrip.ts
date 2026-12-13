@@ -1,0 +1,93 @@
+// Hash the exposed 512-byte state at every simulation tick. Compare the
+// compatibility branch with archived output of the original v5, v6 and v7 binaries.
+import assert from 'node:assert/strict'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {empty,Sim} from '../web/sim'
+import {Run} from '../web/run'
+import {schooling,ring,xc,dressage} from '../content/courses'
+const file='tests/traces/revision-five.json'
+const seven='tests/traces/revision-seven.json',ref7=process.env.ARCHIVED_V7
+const v7=ref7?{}:JSON.parse(readFileSync(seven,'utf8'))
+const ref=process.env.ARCHIVED_V5
+const six='tests/traces/revision-six.json',ref6=process.env.ARCHIVED_V6
+const v6=ref6?{}:JSON.parse(readFileSync(six,'utf8'))
+const prior=ref?{}:JSON.parse(readFileSync(file,'utf8'))
+const bytes=readFileSync(ref7||ref6||ref||'public/ride.wasm'),wasm=new WebAssembly.Module(bytes)
+if(ref7)v7.sha256=createHash('sha256').update(bytes).digest('hex')
+if(ref6)v6.sha256=createHash('sha256').update(bytes).digest('hex')
+if(ref)prior.sha256=createHash('sha256').update(bytes).digest('hex')
+for(const [id,c] of [['school',schooling],['contact',schooling],['xc',xc],['c',ring[2]],['test',dressage('test','Schooling test')],['return',xc]] as const){
+ const saved=JSON.parse(readFileSync('tests/traces/'+id+'.json','utf8'))
+ saved.c=c
+ for(const v of ref7?[7]:ref6?[6]:ref?[5]:[5,6,7,8]){
+  saved.version=v
+  const r=new Run(wasm,c,0,saved.help,0,0,saved),h=createHash('sha256')
+  const near:number[]=[],previous=[-100,-100,-100,-100]
+  let lastLanding=-1e4,short=1e6,when=0
+  let worst=0,night=0,releases=0,whenWorst=0
+  let priorPosition:number[][]=[],max=0
+  while(!r.finished&&r.s[0]<saved.ticks){
+   const u0=r.s[48],u1=r.s[56],before=r.s[19]
+   r.step(empty(),e=>{
+    if(e.type===12)lastLanding=e.tick
+    if(e.type!==1)return
+    if(e.limb===3&&e.tick>22110&&e.tick<22180)near.push(e.tick)
+    const gap=e.tick-previous[e.limb]
+    if(previous[e.limb]>0&&e.tick-lastLanding<45&&gap<short){short=gap;when=e.tick}
+    previous[e.limb]=e.tick
+   })
+   if(before<0&&r.s[19]>=0){
+    const step=Math.max(Math.abs(r.s[48]-u0),Math.abs(r.s[56]-u1))
+    releases++
+    if(step>worst){worst=step;whenWorst=r.s[0]}
+    if(id==='c'&&r.s[0]===2786)night=step
+   }
+   h.update(r.s)
+   if(id==='xc'&&r.s[0]>22015&&r.s[0]<22180){
+    const s=r.s
+    for(let j=0;j<4;j++){
+     const x=s[48+4*j],y=s[49+4*j],z=s[50+4*j],si=Math.sin(s[3]),co=Math.cos(s[3])
+     const pt=[s[1]+si*x+co*z,s[33]+y,s[2]+co*x-si*z]
+     if(priorPosition[j])max=Math.max(max,Math.hypot(...pt.map((v,k)=>v-priorPosition[j][k])))
+     priorPosition[j]=pt
+    }
+   }
+  }
+  assert.equal(r.s[0],saved.ticks,id+' v'+v+' duration')
+  const hash=h.digest('hex')
+  if(v===5){
+   if(ref)prior[id]=hash
+   else assert.equal(hash,prior[id],id+' differs from the v5 reference')
+  }
+  if(v===6){
+   if(ref6)v6[id]=hash
+   else assert.equal(hash,v6[id],id+' differs from the v6 reference')
+  }
+  if(releases)console.log('Revision',v,id,'releases',releases,'peak hind x step m',worst,'at',whenWorst,...(night?['night at 2786',night]:[]))
+  if(v===7){
+   if(ref7)v7[id]=hash
+   else assert.equal(hash,v7[id],id+' differs from the v7 reference')
+  }
+  if(v>=7){
+   assert.ok(worst<.105,'Abrupt hind translation at '+id+' '+whenWorst)
+   if(id==='c')assert.ok(night>0&&night<.065,'Night release was not continuous')
+  }
+  if(id==='xc'&&v>=6){
+   assert.deepEqual(near,[22141],'Duplicate leading fore strike at the thirteenth field effort')
+   assert.ok(max<.18,'Abrupt sole translation at 13')
+   assert.ok(short>28,'Short landing interval at '+when)
+  }
+  console.log('Revision',v,id,r.s[0],hash.slice(0,12),...(when?['shortest landing repeat',short,'tick',when]:[]),...(id==='xc'?['RF at 13',near,'largest sole step m',max]:[]))
+ }
+}
+if(ref7)writeFileSync(seven,JSON.stringify(v7,null,2)+'\n')
+else if(ref6)writeFileSync(six,JSON.stringify(v6,null,2)+'\n')
+else if(ref)writeFileSync(file,JSON.stringify(prior,null,2)+'\n')
+else{
+ const old=new Sim(wasm,xc,0,0,0,5),now=new Sim(wasm,xc)
+ assert.throws(()=>now.restore(old.snapshot()),/Incompatible ride/)
+ assert.throws(()=>now.restore(new Sim(wasm,xc,0,0,0,6).snapshot()),/Incompatible ride/)
+ assert.throws(()=>now.restore(new Sim(wasm,xc,0,0,0,7).snapshot()),/Incompatible ride/)
+ console.log('V5, V6 and V7 inputs reproduce archived state digests and cross-revision snapshot rejected')
+}

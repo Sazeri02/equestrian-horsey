@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Thalia · Motion lab</title><link rel="icon" href="data:,">
+<style>body{margin:0;background:#101f32;font:14px system-ui;color:white}canvas{display:block;width:min(100vw,calc((100dvh - 110px)*16/9));height:auto;margin:auto}#arena,#behind{position:fixed;left:-200vw}footer{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:1em;padding:10px 20px}input[type=range]{flex:1}button,select{font:inherit;background:#253c53;border:1px solid #587592;color:white;padding:.35em .7em}</style>
+<canvas id="arena"></canvas><canvas id="review" width="960" height="540"></canvas><footer>
+<button id="play">Play</button><select id="rate" aria-label="Playback speed"><option value=".25">¼ speed</option><option value="1">Normal</option></select>
+<select id="camera" aria-label="Camera"><option>Side</option><option>Front quarter</option><option>Rear quarter</option></select>
+<input id="seek" aria-label="Tick" type="range" min="0" value="139"><label><input type="checkbox" checked id="debug">Markers</label>
+<select id="joints" aria-label="Joint measurements"><option value="">No joints</option><option value="near">Right pair</option><option value="far">Left pair</option><option value="both">All legs</option></select>
+<button id="prev" aria-label="One tick back">−1</button><button id="next" aria-label="One tick ahead">+1</button>
+<select id="moment" aria-label="Jump to moment"><option value="">Go to…</option><option value="139">Transition</option><option value="628">Approach</option><option value="645">Push</option><option value="675">Apex</option><option value="716">First landing</option><option value="723">Second landing</option></select></footer><script type="module" src="./lab.ts"></script></html>

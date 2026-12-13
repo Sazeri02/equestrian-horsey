@@ -1,0 +1,37 @@
+<h2 id="backrail">One rail, two outcomes</h2>
+<p>Both horses leave the ground 2.125 m before the spread at 6 m/s. Watch the left hind. Drag the time slider or use the arrow buttons to move both rides together.</p>
+<div id="railPair" class="grid">
+<a class="shot" href="./rail-clear-1272.jpg" target="_blank"><img src="./rail-clear-1272.jpg" width="960" height="540" style="width:100%;height:auto" alt="Guided, clean jump"><span id="railClear">Guided · Clear</span></a>
+<a class="shot" href="./rail-early-1272.jpg" target="_blank"><img src="./rail-early-1272.jpg" width="960" height="540" style="width:100%;height:auto" alt="Club, early request"><span id="railEarly">Club · Early request</span></a>
+</div>
+<div class="scrub"><button type="button" id="railBack" aria-label="Earlier jump sample">‹</button>
+<input type="range" id="railSeek" value="4" min="0" max="11" step="1" aria-label="Second jump sample" style="flex:1;min-width:0;height:36px;accent-color:#f4c67b">
+<button type="button" id="railNext" aria-label="Later jump sample">›</button></div>
+<p id="railResult" aria-live="polite"></p>
+<p>At the second fence the Club rider asks with 7.53 m remaining. To isolate timing, the test repeats that Club ride with only the request shifted half a second later. At 4.53 m the rail stays up. These distances apply to this line and pace.</p>
+<p>The two pictures show the Guided and early Club recordings in Chromium WebGL 2, Full detail. Each height refers to the left hind shoe centre above the level ground at that instant. The judge checks the height where the shoe crosses the plane of the rail, between ticks.</p>
+<script>
+{
+ const data=__RAIL__
+ const el=id=>document.getElementById(id),slider=el('railSeek')
+ function paintRail(){
+  const n=+slider.value,left=data.guided.frames[n],right=data.early.frames[n],t=left.tick
+  for(const [i,a] of Array.from(el('railPair').querySelectorAll('a')).entries()){
+   const r=i?right:left
+   a.href='./rail-'+(i?'early':'clear')+'-'+t+'.jpg'
+   const name=(i?'Club':'Guided')+' · '+Math.round(100*r.height)+' cm · '+r.score+' faults'
+   const img=a.querySelector('img')
+   img.src=a.href;img.alt='Tick '+t+' · '+name
+   a.querySelector('span').textContent=name
+  }
+  const note=t<1193?'On approach. The early Club request is already active.':t<1271?'Both riders are in flight. Watch the difference in hind-leg clearance.':t<1306?'The left hind unseated the rail at tick 1271. The score stays at zero while it falls.':'The judge added four faults at tick 1306, 35 ticks after contact. No further penalty follows.'
+  el('railResult').textContent='Tick '+t+' · '+note
+  slider.setAttribute('aria-valuetext','Tick '+t+' · '+note)
+  el('railBack').disabled=n===0;el('railNext').disabled=n===11
+ }
+ slider.oninput=paintRail
+ el('railBack').onclick=()=>{slider.stepDown();paintRail()}
+ el('railNext').onclick=()=>{slider.stepUp();paintRail()}
+ paintRail()
+}
+</script>

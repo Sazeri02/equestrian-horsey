@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thalia · Horse study · The Last Stride</title>
+<style>
+@font-face{font-family:Display;src:url(data:font/woff2;base64,@@DISPLAY@@)}
+@font-face{font-family:Text;src:url(data:font/woff2;base64,@@TEXT@@)}
+:root{color-scheme:dark;--gold:#ffd482;--ink:#0b1b2d;--line:#33485d;--dim:#bbcad9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:white;font:15px/1.55 Text,system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) 326px;min-height:100svh}
+header{display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:62px;background:#071626}
+header .word{font:25px Display;letter-spacing:.04em;text-transform:uppercase}
+header .word::before{content:"";display:inline-block;width:19px;height:.71em;margin-right:12px;transform:skewX(-18deg);border-left:7px solid var(--gold);border-right:3px solid var(--gold)}
+small,label,.key{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.115em}
+small,.key{color:var(--gold)}
+article{display:flex;flex-direction:column;min-width:0;position:sticky;top:0;height:100svh}
+#stage{min-height:0;flex:1;position:relative;overflow:hidden;background:radial-gradient(ellipse at 42% 36%,#e2e8eb 0%,#c7d2d9 63%,#98aeba 100%)}
+#stage.dark{background:radial-gradient(ellipse at 48% 47%,#425465,#182a3b)}
+#arena{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#arena:active{cursor:grabbing}
+#stage .caption{position:absolute;top:16px;left:22px;background:#e7eef4e0;border-radius:4px;padding:4px 9px;color:#22384b;pointer-events:none;font-size:12px;font-weight:800;letter-spacing:.04em}
+#stage.dark .caption{color:white;background:#091d31ee}
+#stage .caption::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#168471;margin-right:9px}
+#stage.dark .caption::before{background:#efd185}
+#notice{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#142a3e;font-weight:800;padding:25px}
+#notice:empty{display:none}
+#orbit{white-space:nowrap;background:#071626cc;position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:3px;border-radius:8px;padding:4px}
+footer{padding:16px 22px 20px;background:#102439}
+footer>div{display:flex;align-items:center;gap:10px}
+input{min-width:0;accent-color:var(--gold);cursor:pointer;height:28px;margin:0}
+#tick{flex:1}#slow{min-width:72px;font-variant-numeric:tabular-nums}
+aside{display:flex;flex-direction:column;justify-content:center;padding:26px;gap:18px;border-left:1px solid var(--line)}
+h1{font:clamp(40px,6vh,70px)/1 Display;text-transform:uppercase;margin:6px 0 4px}
+p{font-size:13px;color:var(--dim);margin:0}
+label{color:var(--dim);display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+output{font:700 13px Text;letter-spacing:0;color:white;font-variant-numeric:tabular-nums}
+select,button{min-width:0;border:1px solid #527087;border-radius:5px;background:#142c43;color:white;font:700 14px/1.2 Text;min-height:39px;cursor:pointer;padding:6px 12px}
+select{width:100%}
+button:hover,select:hover{background:#284866}
+button[aria-pressed=true]{background:var(--gold);color:#142439;border-color:#ffda94}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ffb44a;outline-offset:2px}
+#orbit button{font-size:19px;border:none;min-width:40px}
+#orbit button:nth-child(3){font-size:13px}
+#light{width:100%}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#note{min-height:60px;margin-top:8px;color:#d7e0e8}
+#detail{font-size:12px;color:var(--dim);margin-top:6px}
+#stepPrev,#stepNext{font-size:21px;min-height:34px;width:36px;padding:0}
+#bookmarks{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+#bookmarks button{font-size:12px;flex:1 0 auto;min-height:32px;padding:4px 8px}
+details{font-size:12px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer}
+details p{margin-top:6px}
+@media(max-width:850px){
+ main{display:block}article{height:auto;position:relative}header{height:53px;padding:0 15px}header .word{font-size:20px}small{font-size:10px}
+ #stage{height:clamp(305px,56svh,620px);flex:auto}
+ #stage .caption{top:10px;left:14px;font-size:11px}
+ #orbit{bottom:7px}#orbit button{min-height:35px}
+ footer{padding:12px 14px}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px;padding:20px 16px}
+ aside>div:nth-child(1),aside>div:nth-child(3),aside>details{grid-column:1/-1}
+ aside>div:nth-child(4){grid-row:2;grid-column:2}
+ aside>div:nth-child(5){grid-column:1/-1}
+ #note{min-height:0}h1{font-size:38px}select,button{font-size:13px;padding:6px 8px}
+}
+@media(max-width:540px){aside{display:flex;align-items:stretch}#stage{height:clamp(306px,50svh,475px)}#orbit button{min-width:36px}#bookmarks{display:grid;grid-template-columns:repeat(4,1fr)}#bookmarks button{font-size:11px}#bookmarks button:last-child{grid-column:3/5}footer>div{gap:7px}}
+</style>
+</head>
+<body>
+<main>
+<article aria-label="Horse and rider">
+<header><span class="word">The Last Stride</span><small>Horse study &nbsp; / &nbsp; @@VERSION@@</small></header>
+<div id="stage">
+<canvas id="arena" tabindex="0" aria-label="Thalia in 3D. Drag or use left and right arrows to rotate. Scroll or use plus and minus to zoom.">This study requires WebGL 2.</canvas>
+<span class="caption" id="caption">Preparing Thalia</span>
+<div id="notice" role="status">Loading the horse and recorded rides…</div>
+<div id="orbit" role="group" aria-label="Camera">
+<button id="left" aria-label="Rotate left">↶</button><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button><button id="in" aria-label="Zoom in">+</button><button id="right" aria-label="Rotate right">↷</button>
+</div>
+</div>
+<footer>
+<label for="tick">First vertical <output id="time"></output></label>
+<div><button id="slow" aria-label="Play at quarter speed" aria-pressed="false">Play ¼×</button><button id="stepPrev" aria-label="Previous tick">‹</button><input type="range" min="500" max="795" value="675" id="tick"><button id="stepNext" aria-label="Next tick">›</button></div>
+<div id="bookmarks" aria-label="Jump bookmarks">
+<button data-tick="558">Canter</button><button data-tick="625">Gather</button><button data-tick="645">Lift</button><button data-tick="675">Fold</button><button data-tick="695">Open</button><button data-tick="716">First support</button><button data-tick="723">Second support</button><button data-tick="732">Tail lift</button><button data-tick="750">Recover</button>
+</div>
+</footer>
+</article>
+<aside>
+<div><span class="key">01 &nbsp; / &nbsp; Dark bay warmblood</span><h1>Thalia</h1><p>Drag to turn the model. Use the wheel or pinch to move closer.</p></div>
+<div><label for="focus">View</label><select id="focus">
+<option value="side">Horse and rider</option><option value="profile">Side profile</option><option value="brow">Browband</option><option value="face">Eye and bridle</option><option value="nose">Muzzle</option><option value="neck">Shoulder</option><option value="knee">Fore knee</option><option value="flank">Flank</option><option value="seat">Rider and reins</option><option value="tail">Croup and tail</option><option value="boot">Stirrup</option></select></div>
+<div><label for="layer">Surface</label><select id="layer">
+<option value="coat">Competition coat</option><option value="flow">Hair direction</option><option value="clay">Clay sculpt</option><option value="colour">Base colour</option><option value="ao">Ambient occlusion</option><option value="curve">Curvature</option><option value="damp">Sweat zones</option><option value="skin">Exposed skin</option><option value="wire">Triangle edges</option></select>
+<p id="note"></p></div>
+<div><label for="light">Light angle <output id="angle"></output></label><input id="light" type="range" min="-180" max="180" step="1" value="36"></div>
+<div><label>Horse detail</label><div class="row"><button id="full" aria-pressed="true">Full</button><button id="compact" aria-pressed="false">Performance</button></div><div id="detail"></div></div>
+<details><summary>About this study</summary><p>The schooling input runs through the game’s WebAssembly simulation at 120 ticks per second. The horse and rider use the game’s current rig. A neutral background replaces the stadium. Diagnostic layers isolate the body mesh, excluding tack, separate eyes and rigid feet. Lighting here is for inspection. Use the game to judge performance.</p><p>Original artwork. Three.js, Manrope and Barlow Condensed licenses accompany this study.</p></details>
+</aside>
+</main>
+<script>@@CODE@@</script>
+</body></html>

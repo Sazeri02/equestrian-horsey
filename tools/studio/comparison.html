@@ -1,0 +1,88 @@
+<h2 id="coat">The lay of the coat</h2>
+<p>Move the divider to compare the two versions. Look for the join above the white marking, the direction of the hairs across the shoulder and the bend in the foreleg. For a closer inspection, open the 3D study.</p>
+<a class="shot" href="./studio.html" target="_blank" rel="noopener"><img width="1160" height="770" src="./studio-first.jpg" style="width:100%;height:auto;display:block" loading="lazy" alt="Thalia and her rider in the interactive 3D study"><span>Open the 3D study &nbsp; ↗ &nbsp; · &nbsp; Rotate Thalia, adjust the light and scrub the landing</span></a>
+<div class="scrub">
+<button type="button" id="groomBack" aria-label="Previous coat view">‹</button>
+<select style="min-width:0;flex:1" id="groomSelect" aria-label="Coat and bridle view">
+<option value="blaze">Forehead and browband</option>
+<option value="near">Shoulder in sunlight</option>
+<option value="neck">Base of the neck</option>
+<option value="nose">Noseband and bit</option>
+<option value="opening">Three-quarter portrait</option>
+<option value="flight">Front knee in flight</option>
+<option value="trot">Working trot</option>
+<option value="compact">Working trot · Performance</option>
+<option value="study">Hair direction · Shoulder</option>
+<option value="whorl">Hair direction · Forehead</option>
+<option value="flank">Hair direction · Flank</option>
+<option value="fold">Hair direction · Fold</option>
+<option value="side">Hair direction · Profile</option>
+</select>
+<button type="button" id="groomNext" aria-label="Next coat view">›</button>
+</div>
+<div id="groomView" style="position:relative;--fraction:40%;overflow:hidden">
+<img width="960" height="540" src="./groom-095-blaze.jpg" style="display:block;width:100%;height:auto" alt="Revised browband">
+<img width="960" height="540" src="./groom-094-blaze.jpg" style="position:absolute;inset:0;width:100%;height:auto;clip-path:inset(0 calc(100% - var(--fraction)) 0 0)" alt="Previous browband">
+<div style="position:absolute;left:var(--fraction);top:0;bottom:0;width:2px;background:white;box-shadow:0 0 3px #111"></div>
+</div>
+<div style="display:flex;align-items:center;gap:10px;padding:8px 0">
+<a class="underline" href="./groom-094-blaze.jpg" id="groomOld" target="_blank">0.9.4</a>
+<input type="range" min="0" max="100" value="40" id="groomSlider" aria-label="Percentage of previous coat" style="flex:1;min-width:0;height:34px;accent-color:#f4c67b">
+<a class="underline" href="./groom-095-blaze.jpg" id="groomNew" target="_blank">0.9.5</a>
+</div>
+<div class="scrub" id="groomActions" style="margin:0" hidden><button type="button" id="groomFlow" style="width:auto;padding:0 12px;font-size:15px" aria-pressed="false">Show arrows</button></div>
+<p id="groomNote" aria-live="polite"></p>
+<p>Chromium · WebGL 2 · 960 × 540. Both cameras use the same position and recording. The five hair direction views isolate the body in neutral light. Gold arrows follow the model’s stored directions. Click either version number to open the full frame.</p>
+<script>
+{
+ const item=id=>document.getElementById(id),picker=item('groomSelect'),slider=item('groomSlider'),flow=item('groomFlow')
+ const view=item('groomView'),links=[item('groomNew'),item('groomOld')]
+ const notes=[
+ 'At the centre of the browband, the former gap has closed. The leather now runs across the forehead in one piece. The forelock still passes through part of the upper trim.',
+ 'A turn of the coat follows the front of the shoulder. Compare the texture beside the girth and along the lower edge of the neck.',
+ 'Follow the direction of the grain as the neck meets the crest. The darker colours under the jaw include local occlusion from the sculpt.',
+ 'Check the rim of the nostril, the visible join in the noseband and the end of the bit where it meets the ring.',
+ 'Compare the overall colour and light on the neck with the earlier shot from the same camera.',
+ 'At tick 695 the forearm opens. The leg no longer inherits an abrupt change in the weight of the torso at the top of the knee.',
+ 'At tick 4,150 of the dressage ride, watch the line from the forearm through the knee. This view uses the full 80,000-triangle horse.',
+ 'The same tick and lens with the 18,000-triangle horse. The denser hair texture is omitted at this level.',
+ 'The hair field bends down the shoulder. Look at the turn from the crest towards the chest.',
+ 'The forehead has a local whorl. The body study excludes the separate eyes, nostrils, forelock and leatherwork.',
+ 'Near the flank the direction turns back towards the hip before dropping towards the hind leg.',
+ 'At tick 675 the bend is tightest. Pinching and compressed hair remain visible under the chest.',
+ 'The body alone at rest. Separate hooves, eyes, rider, hair pieces and tack are hidden to expose the mesh.'
+ ]
+ const show=()=>{
+  const key=picker.value,title=picker.selectedOptions[0].textContent,can=picker.selectedIndex>=8
+  const arrows=can&&flow.getAttribute('aria-pressed')==='true'
+  item('groomActions').style.display=can?'flex':'none'
+  item('groomActions').hidden=!can
+  flow.textContent=arrows?'Hide arrows':'Show arrows'
+  for(const [i,link] of links.entries()){
+   const name='./groom-'+(i?'094':'095')+'-'+key+(!i&&arrows?'-flow':'')+'.jpg'
+   const img=view.querySelectorAll('img')[i]
+   img.src=link.href=name
+   img.alt=title+' in '+link.textContent+(!i&&arrows?' with hair direction arrows':'')
+  }
+  item('groomNote').textContent=notes[picker.selectedIndex]
+ }
+ function reveal(){view.style.setProperty('--fraction',slider.value+'%')}
+ flow.onclick=()=>{
+  const next=flow.getAttribute('aria-pressed')!=='true'
+  flow.setAttribute('aria-pressed',String(next))
+  slider.value=next?0:40;reveal();show()
+ }
+ for(const [name,d] of [['groomBack',-1],['groomNext',1]])item(name).onclick=()=>{
+  picker.selectedIndex=(picker.selectedIndex+d+notes.length)%notes.length
+  picker.onchange()
+ }
+ picker.onchange=()=>{
+  if(picker.selectedIndex<8&&flow.getAttribute('aria-pressed')==='true'){
+   flow.setAttribute('aria-pressed','false');slider.value=40;reveal()
+  }
+  show()
+ }
+ slider.oninput=reveal
+ show()
+}
+</script>

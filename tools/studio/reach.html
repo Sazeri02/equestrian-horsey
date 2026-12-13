@@ -1,0 +1,112 @@
+<section id="reach" aria-labelledby="reachTitle">
+<style>
+#reach{margin:3rem auto;max-width:980px;color:#fff8e9;font:16px/1.55 Text,system-ui,sans-serif}
+#reach .reachBox{position:relative;overflow:hidden;aspect-ratio:16/9;background:#11253a;border-radius:5px}
+#reach video{position:absolute;max-width:none!important;margin:0;width:200%!important;height:200%!important;top:0;left:-100%}
+#reach [data-rev="past"] video{left:0}
+#reach [data-rev="both"]{aspect-ratio:32/9}
+#reach [data-rev="both"] video{width:100%!important;left:0}
+#reach [data-cam="follow"] video{top:-100%}
+#reach .reachBar{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:1rem 0}
+#reach button,#reach select{font:600 .89rem/1.3 system-ui,sans-serif;border:1px solid #698197;border-radius:4px;padding:10px;background:#102741;color:#fff;cursor:pointer;min-height:44px;max-width:100%}
+#reach button:hover,#reach button[aria-pressed=true]{color:#0a2036;background:#f7cd80}
+#reach input{flex:1;min-width:110px;accent-color:#f6c172;width:100px}
+#reach output{font-variant-numeric:tabular-nums;min-width:5em;text-align:center}
+#reach .reachKey{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;pointer-events:none}
+#reach .reachKey span{margin:7px;padding:3px 8px;background:#07182dea;color:white;font:bold 12px/1.5 system-ui,sans-serif;border-radius:2px}
+#reach [data-rev="now"] .prevKey,#reach [data-rev="past"] .nextKey{display:none}
+#reach .reachBox[data-rev="both"]::before{content:'';position:absolute;inset:0 auto 0 50%;border-right:2px solid #fff9e8;z-index:2}
+#reach a{color:#f6cc85;text-decoration:underline}
+</style>
+<div class="label">Movement study &nbsp; / &nbsp; 0.9.10</div>
+<h2 id="reachTitle">Over the first vertical</h2>
+<p>Watch the neck lengthen over the top rail. As the forelegs open, the rider starts to sit up. The tail flicks to one side after the first shoe meets the grass. Switch to Follow to see that last movement from behind.</p>
+<div class="reachBar">
+<select aria-label="Replay camera" id="reachView"><option value="side">Trackside</option><option value="follow">Follow</option></select>
+<select aria-label="Version to display" id="reachRev"><option value="now">Current · 0.9.10</option><option value="both">Side by side</option><option value="past">Previous · 0.9.9</option></select>
+<select aria-label="Replay speed" id="reachRate"><option value=".5">Half speed</option><option value="1">Normal speed</option><option value=".25">Quarter speed</option></select>
+</div>
+<div class="reachBox" data-cam="side" data-rev="now">
+<video loop muted playsinline preload="none" aria-label="Same schooling jump across versions, from the side and behind" poster="./reach.jpg" data-clip="./reach.mp4"></video>
+<div class="reachKey"><span class="prevKey">0.9.9</span><span class="nextKey">0.9.10</span></div></div>
+<div class="reachBar">
+<button type="button" id="reachGo">Play</button>
+<button type="button" id="reachPrev" aria-label="Previous frame">−</button>
+<input type="range" min="0" max="69" value="28" step="1" aria-label="Replay frame">
+<button type="button" id="reachNext" aria-label="Next frame">+</button>
+<output>Tick 676</output></div>
+<div class="reachBar">
+<button type="button" data-frame="16">Lift</button>
+<button type="button" data-frame="28">Fold</button>
+<button type="button" data-frame="36">Reach</button>
+<button type="button" data-frame="38">Contact</button>
+<button type="button" data-frame="43">Recovery</button>
+</div>
+<p>Two cameras on one set of inputs. Each view uses 70 frames from the full-detail WebGL 2 replay, four simulation ticks apart. The silent loop shows the motion at a fixed rate. <a href="#live">See the live keyboard ride</a> for actual browser timing.</p>
+<details id="bankStudy">
+<summary style="cursor:pointer;color:#f7cd80;padding:12px 0">Cross-country · Landing on the slope</summary>
+<p>The bank asks for a longer reach. Compare the point of the shoulder with the chest just before the first forefoot lands. Both versions use the same hoof path. On the right the chest tips down sooner.</p>
+<div class="reachBar">
+<label>Trackside &nbsp; <select id="bankTime" aria-label="Bank landing frame">
+<option value="19010">Over the bank</option><option value="19038">Opening</option><option value="19048">Extension</option><option value="19055" selected>First support</option><option value="19063">Second support</option><option value="19076">Recovery</option>
+</select></label>
+<output id="bankTick">Tick 19055</output></div>
+<div style="display:flex;flex-wrap:wrap;gap:12px">
+<a style="flex:1 1 320px;min-width:0" href="./bank-099-19055.jpg" target="_blank" rel="noopener"><img src="./bank-099-19055.jpg" loading="lazy" width="832" height="468" style="width:100%;height:auto" alt="Earlier bank landing">0.9.9 · Open full size</a>
+<a style="flex:1 1 320px;min-width:0" href="./bank-910-19055.jpg" target="_blank" rel="noopener"><img src="./bank-910-19055.jpg" loading="lazy" width="832" height="468" style="width:100%;height:auto" alt="Revised bank landing">0.9.10 · Open full size</a>
+</div>
+<p>Across 100 landings, the largest measured shoulder displacement from its resting position on the trunk fell from 27.6 cm to 21.7 cm. These are measurements of the game’s rig.</p>
+</details>
+<script>
+;(()=>{
+ const root=document.getElementById('reach'),get=s=>root.querySelector(s),v=get('video'),box=get('.reachBox'),slider=get('input'),out=get('output'),play=get('#reachGo')
+ get('#bankTime').addEventListener('change',e=>{
+  const tick=e.target.value
+  get('#bankTick').textContent='Tick '+tick
+  root.querySelectorAll('#bankStudy a').forEach((link,i)=>{
+   link.href='./bank-'+(i?'910':'099')+'-'+tick+'.jpg'
+   link.querySelector('img').src=link.href
+  })
+ })
+ const view=()=>{box.dataset.cam=get('#reachView').value;box.dataset.rev=get('#reachRev').value;v.playbackRate=Number(get('#reachRate').value)}
+ root.querySelectorAll('select').forEach(s=>s.onchange=view)
+ const show=i=>{slider.value=String(i);out.textContent='Tick '+(564+i*4);root.querySelectorAll('[data-frame]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.frame)===i)))}
+ // Some local HTTP servers provide no byte ranges. A single local
+ // object URL lets frame stepping work on those servers as well.
+ let loaded,request=0,started=false
+ async function load(){
+  const url=v.dataset.clip
+  if(location.protocol==='file:')v.src=url
+  else{
+   const r=await fetch(url)
+   if(!r.ok)throw Error('Missing study')
+   v.src=URL.createObjectURL(await r.blob())
+  }
+  return new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;v.load()})
+ }
+ async function change(i,go){
+  const id=++request
+  v.pause();view();i=(i+70)%70;show(i)
+  if(!loaded)out.textContent='Loading…'
+  try{
+   await (loaded??=load())
+   if(id!==request)return
+   started=true;show(i);v.currentTime=(i+.15)/30
+   if(go)await v.play()
+  }catch(e){if(id===request){loaded=null;out.textContent='Video unavailable'}}
+ }
+ const seek=i=>change(i,false)
+ get('#reachPrev').onclick=()=>seek(Number(slider.value)-1)
+ get('#reachNext').onclick=()=>seek(Number(slider.value)+1)
+ root.querySelectorAll('[data-frame]').forEach(b=>b.onclick=()=>seek(Number(b.dataset.frame)))
+ slider.oninput=()=>seek(Number(slider.value))
+ play.onclick=()=>{if(!v.paused){v.pause();return}change(started?Number(slider.value):0,true)}
+ v.onclick=()=>play.click()
+ let raf
+ function sync(){if(v.paused)return;show(Math.min(69,Math.floor(30*v.currentTime+.001)));raf=requestAnimationFrame(sync)}
+ v.onplay=()=>{play.textContent='Pause';cancelAnimationFrame(raf);sync()}
+ v.onpause=()=>{play.textContent='Play';cancelAnimationFrame(raf)}
+ view();show(28)
+})()
+</script>
+</section>
