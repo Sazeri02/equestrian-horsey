@@ -1,6 +1,8 @@
-# Development review · 0.9.25
+# Development review · 0.9.26
 
 The game is playable. The [Expert approach](expert.md) extends the [field stride study](stride.md) to manual requests and changes of pace. Final art and performance acceptance remain open. This index describes which parts of the specification have a working path and where the gaps are. See [acceptance](acceptance.md) for executable checks A–H, [release](release.md) for commands and measurements, and [controls](controls.md) to ride. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
+
+The [Ditch and fork study](gather.md) adds Expert field coverage for B, C, D, F and H. Step through **review/compare.html#gatherRide**, then use **#fieldRide926** for a separate live keyboard run at fence 20. Reports include approach926.log, late926.log, shoes926.log and legacy926.log. All seven original gaps have a planted hind hoof in the new replay. The wider timing sweep still has 20 unsupported efforts and the shoulder attachment needs more work.
 
 The [foreleg and rider study](fold.md) compares the two cameras at **review/compare.html#foldRide**. The 0.9.25 review includes reports/approach925.log for scoring and hoof contacts and reports/fold925.log for rendered poses, shoe drift, knee motion and reverse seeking. The live ride with sound is at **#fieldRide925**.
 

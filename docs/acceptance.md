@@ -1,6 +1,8 @@
-# Acceptance review · 0.9.25
+# Acceptance review · 0.9.26
 
 Open the source archive for the fixtures, the web archive for local play, and the review archive for inputs to the visual assessment. See [Release notes](release.md) for commands and measured results. Passing an individual check only establishes the behaviour that it exercises. The [field study](push.md) compares both hands, both forelegs and four shoe matrices during cross-country takeoffs. The [seat study](hips.md) checks the hips, shoulders and hands on the approach and through landing. It includes the limits of the tests.
+
+The [Ditch and fork study](gather.md) adds Expert field coverage for B, C, D, F and H. Step through **review/compare.html#gatherRide**, then use **#fieldRide926** for a separate live keyboard run at fence 20. Reports include approach926.log, late926.log, shoes926.log and legacy926.log. All seven original gaps have a planted hind hoof in the new replay. The wider timing sweep still has 20 unsupported efforts and the shoulder attachment needs more work.
 
 The [foreleg and rider study](fold.md) compares the two cameras at **review/compare.html#foldRide**. The 0.9.25 review includes reports/approach925.log for scoring and hoof contacts and reports/fold925.log for rendered poses, shoe drift, knee motion and reverse seeking. The live ride with sound is at **#fieldRide925**.
 

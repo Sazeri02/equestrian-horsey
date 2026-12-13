@@ -308,3 +308,14 @@ I watched the moving clips with audio again for this pass.
 * horse2.mp4, 13.44–14.13 s at 12 samples/s. In the rear view, the rider’s back shortens in projection and the patch of white pad appears under the seat while the hind legs trail. The whole pair stays framed between the striped wings as the fence passes beneath. This angle is useful for checking the rider outline and the camera. It hides the foreleg joints.
 
 I watched the silent game comparison motion/fold925.mp4 from 1.37 to 2.69 s at 8 samples/s in two adjoining windows. The right column shows revision 11. In the upper view the knees start to lift sooner while the toes on the left still point down. The rider tips closer to the mane as the horse pushes, and the silhouettes converge as the forelegs fold past the flag. In the lower pair the saddle pad becomes visible earlier below the rider in the right view. The line and framing stay consistent. The real bay appears to carry the hind support farther into the lift. Its neck rounds more continuously than the model. The obstacles, pace, viewing angles and surfaces differ. I used the clips for sequence and silhouette only.
+
+## 0.9.26 · Ground support after the ditch
+
+I reviewed both moving MP4 sequences again for the order of the support and the rise. This pass used video only.
+
+* horse1.mp4, 600.76–601.52 s at 12 samples/s. In profile the hind legs swing forward together underneath the rider. The rider in red starts coming forward as the front of the horse rises. The hind toes stay low and pass behind the quarters during the lift. The horse turns very little relative to the panning camera.
+* horse2.mp4, 13.10–14.05 s at 10 samples/s. The rider rises between the wings. Looking from behind, the lower legs remain visible and separated as the quarters begin to rise, then tuck past the rail. The camera keeps the pair centred.
+
+The game trial is a different effort over timber on a bend. These views guide the sequence of motion and camera framing. They give no calibrated ground clearance or cadence for Sienna.
+
+I watched the Trackside row of the 0.9.26 comparison from 0.90–1.62 s at 11 samples/s in a silent 30 fps export of its first 49 frames. Sienna's left hind is on the ground as the knees lift on the right. In the older ride the toes still hang above the grass in the same part of the stride. The chest remains much more level and the green rider stays more upright through support than in the side view of the bay. The ground interval still looks short. The two fences differ, and this is a visual comparison of the movement order.

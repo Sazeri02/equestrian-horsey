@@ -1,5 +1,5 @@
 {
-  "version": "05863bb76a036bd5",
+  "version": "49979f6e0090f159",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -101,9 +101,12 @@
         "reports/fold925.log",
         "reports/approach925.log",
         "review/fold925.json",
-        "motion/live-timber925.mp4"
+        "motion/live-timber925.mp4",
+        "motion/gather926.mp4",
+        "reports/shoes926.log",
+        "reports/late926.log"
       ],
-      "finding": "In 0.9.25 peak carpal motion dropped on both sides of all 105 straight field efforts. The shoulder attachment still moves up to 57.2 mm per tick. In the revision 10 Expert tests a hind foot supported 1,178 of 1,185 efforts. Seven still lacked support, including two new misses at fence 33 under a pace change. The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
+      "finding": "Revision 12 has hind contact at all 1,185 standard Expert test takeoffs. Shoulder separation reached 215 mm during the seven recovered approaches. In 0.9.25 peak carpal motion dropped on both sides of all 105 straight field efforts. The shoulder attachment still moves up to 57.2 mm per tick. In the revision 10 Expert tests a hind foot supported 1,178 of 1,185 efforts. Seven still lacked support, including two new misses at fence 33 under a pace change. The tail now holds its volume through the moving shots, but the ends read as groups of strands at close range. Contact with the hind legs is approximate. Knee creasing during a high fold, shoulder shape and the recovery of the torso still need visual work. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse."
     },
     {
       "id": "feet",
@@ -149,9 +152,12 @@
         "reports/fold925.log",
         "reports/approach925.log",
         "review/fold925.json",
-        "motion/live-timber925.mp4"
+        "motion/live-timber925.mp4",
+        "motion/gather926.mp4",
+        "reports/shoes926.log",
+        "reports/late926.log"
       ],
-      "finding": "The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
+      "finding": "At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Twenty of 870 takeoffs in the timing sweep still lacked hind support. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
     },
     {
       "id": "rider",
@@ -232,7 +238,10 @@
         "reports/fold925.log",
         "reports/approach925.log",
         "review/fold925.json",
-        "motion/live-timber925.mp4"
+        "motion/live-timber925.mp4",
+        "motion/gather926.mp4",
+        "reports/shoes926.log",
+        "reports/late926.log"
       ],
       "finding": "The 0.9.25 rider closes at the hip earlier. Maximum torso movement during the sampled departures rose from 1.56 to 1.99 degrees per tick. The rider now opens later over the crest and settles more gradually after both forefeet take weight. The high shoulder, joint lines, face, folds around the elbow and gloved fingers still appear rigid up close. The changing weight is timed to the jump, with a lead-dependent seat in canter. On the two field traces the largest hand step through takeoff fell from 58.5 to 49.2 mm. An abrupt first lift remains. The horse’s foreleg attachment moves farther from its bind position at full reach. The 0.9.19 comparison brings the face closer to vertical while the forelegs rise. In 0.9.20 the neck reaches down during leading fore support and the rider shows less forward and backward swing. The neck still bends about too few pivots and the torso lacks the elasticity of the live horse. In 0.9.21 the shoulders travel less fore and aft while the hips roll above the saddle. The waist is still rigid and individual strides repeat."
     },
