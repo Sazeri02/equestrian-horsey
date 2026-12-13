@@ -1,6 +1,38 @@
-# Development release · 0.9.56
+# Development release · 0.9.57
 
 ## Current build
+
+[The landing stride](expression.md) adds movement to the brows, cheeks, lips and jaw of all three riders. The neck follows the head and upper spine. Compare Contact and Recovery in Replays → Elena · Under the visor. Simulation revision 15 and the four Suno edits remain unchanged. Manifest b2b2fe8305f42ef3 lists 29 payloads totalling 7,722,555 bytes. The gzip estimates sum to 5,110,336 bytes before the manifest and service worker.
+
+### Live capture
+
+Thalia cleared all eight schooling efforts on Guided with line assistance in 46.10 seconds. The 960 × 540 Auto recording used a 680 × 383 canvas on Linux x86-64 with Chromium 156.0.8078.79 and SwiftShader WebGL 2. Over 389 browser intervals the median was 116.7 ms, p95 183.4 ms, p99 416.7 ms and the maximum 600 ms. The median corresponds to 8.6 fps, below the play target. Recording adds overhead. The results appeared after 59.34 seconds including startup. Hardware GPU speed, physical controllers and Safari remain unverified.
+
+### Build and checks
+
+Use Node 24, Emscripten, Python 3, Chromium and FFmpeg. Adjust the SDK path as needed. Omit --offline when the dependency cache is empty.
+
+    npm ci --offline --no-audit --no-fund
+    source ../../emsdk/emsdk_env.sh
+    npm run sim
+    python3 tools/sound.py
+    npm run build
+    npm test
+    bash tools/stage.sh ../staged957
+    python3 -m http.server 4396 --bind 127.0.0.1 -d ../staged957
+
+In another shell run the browser checks. The page test uses the extracted workspace review ZIP served from its expression-study-957 folder on port 8008. Git includes the game, tests and readable reports for 0.9.57. The historical archive restoration tool covers 0.9.36. See [the study](expression.md) for the paired capture commands.
+
+    BASE=http://127.0.0.1:4396/game/ node tests/extension-game.mjs
+    BASE=http://127.0.0.1:4396/game/ node tests/lesson.mjs
+    BASE=http://127.0.0.1:4396/game/ node tests/live.mjs --grandstand --stadium
+    BASE=http://127.0.0.1:4396/game/ node tests/delivery.mjs
+    PAGE=http://127.0.0.1:8008/index.html#lookRide node tests/expression-page.mjs
+    node tools/quality.mjs
+
+The quality check returns a failure while the horse, feet, rider, tack, stadium, dressage court and cross-country field await visual acceptance. Older results below describe earlier releases.
+
+## 0.9.56
 
 [Over the first vertical](strain.md) follows Thalia’s neck, shoulder and mane through the jump. At the apex the number of Cinematic edges stretched beyond 150% or compressed below 50% of resting length fell from 14,090 to 7,727. Compression around the elbows still needs work. Simulation revision 15 and the four Suno edits remain unchanged. Manifest 3126f14d70593c9c lists 29 payloads totalling 7,718,155 bytes. The gzip estimates sum to 5,108,616 bytes before the manifest and service worker.
 

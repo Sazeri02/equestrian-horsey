@@ -1,5 +1,5 @@
 {
-  "version": "3126f14d70593c9c",
+  "version": "b2b2fe8305f42ef3",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -277,7 +277,14 @@
         "tests/visor.ts",
         "tests/face-views.mjs",
         "tests/visor-game.mjs",
-        "tests/visor-film.mjs"
+        "tests/visor-film.mjs",
+        "web/expression.ts",
+        "web/throat.ts",
+        "tests/expression.ts",
+        "tests/expression-motion.mjs",
+        "tests/expression-views.mjs",
+        "tests/expression-game.mjs",
+        "tests/expression-film.mjs"
       ],
       "delivery": [
         "application"
@@ -416,9 +423,14 @@
         "face955/current-front.jpg",
         "face955/current-fold.jpg",
         "face955/lift.jpg",
-        "face955/visor.mp4"
+        "face955/visor.mp4",
+        "look957/current-contact.jpg",
+        "look957/current-release.jpg",
+        "look957/current-ride.jpg",
+        "look957/focus.mp4",
+        "look957/round.mp4"
       ],
-      "finding": "0.9.55 adds sculpted eyes, ear folds and flat helmet straps. The expression remains limited and the eye highlight is painted. Review the neck, collar and cheek contact at full flexion."
+      "finding": "0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
     },
     {
       "id": "tack",

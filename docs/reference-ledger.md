@@ -505,3 +505,7 @@ Used as timing and silhouette references. Skin weights, muscle excursions and ca
 ## Over the first vertical · 0.9.56
 
 This comparison returns to the moving sequences logged above for horse1.mp4 at 4798.34–4799.93 and horse2.mp4 at 13.12–14.80. The side view informed the order of lift, reach and foreleg extension. The rear view shows recovery and the beginning of the bend. The new close inspection camera at ticks 746, 803, 833, 860 and 875 reveals the neck and shoulder previously hidden by distance. Compare the full horse at tick 833 in Grandstand. The lower neck now has a shallower curve over the obstacle and the crest follows the shoulder. The lock shapes and precise skin weights are artistic choices. The footage does not establish them. No additional footage viewing is claimed for this pass.
+
+## The landing stride · 0.9.57
+
+The previously viewed sequence in horse1.mp4 at 4798.34–4799.93 informed the order of the rider folding, then sitting up as the front legs extend. The rear view in horse2.mp4 at 13.12–14.80 informed recovery into the next turn. Neither view resolves eyebrow motion or lip movement. The three original riders use authored facial expressions. Compare the browser close-up at ticks 833, 875 and 910 with the matched riding-distance view at 833. The film shows the rider at quarter speed. The hands and crest remain visible briefly below the face. The new neck changes angle as the collar comes up during the fold.

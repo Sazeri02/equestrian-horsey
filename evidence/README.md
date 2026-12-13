@@ -1,5 +1,11 @@
 # Game evidence
 
+## The landing stride · 0.9.57
+
+Run `node evidence/checks/glint957.mjs` from the repository with the development server on port 5330. This WebGL 2 check compares paired 384 × 192 draws of the right eye with the reflection mask on and off. It uses the active portrait model, a fixed hemisphere light and three camera angles. In the detailed mesh the centroid of the stronger blue-channel changes moved from +14.12 to −19.00 pixels relative to the socket landmark. The compact mesh tracked within 0.02 pixels at all three angles. In the closed-eye draws no pixel changed by more than two blue levels. This measures the shader response to camera movement under test lighting.
+
+See the [method and limits](../docs/expression.md), [face and neck measurements](checks/expression957.json) and [test output](checks/expression957.txt). The review ZIP includes 24 matched views, the Close-up replay, mobile layouts and the live Guided round.
+
 ## Over the first vertical · 0.9.56
 
 Run `node evidence/checks/crest956.mjs` with the development server on port 5330. The weight sums for the jumping mane and dressage knots stayed within 0.00000003 of one on all three presets. In the sampled jump the furthest vertex moved 64 mm away from the position it would have had on a rigid neck. That checks the deformation path. It does not measure root clearance.

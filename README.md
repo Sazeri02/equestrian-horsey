@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.56
+## New in 0.9.57
+
+[The landing stride](docs/expression.md) adds movement to the brows, cheeks, lips and jaw of all three riders. The neck follows the head and upper spine. Compare Contact and Recovery in Replays → Elena · Under the visor. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+
+## 0.9.56
 
 [Over the first vertical](docs/strain.md) follows Thalia’s neck, shoulder and mane through the jump. At the apex the number of Cinematic edges stretched beyond 150% or compressed below 50% of resting length fell from 14,090 to 7,727. Compression around the elbows still needs work. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 

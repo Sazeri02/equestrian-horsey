@@ -1,4 +1,6 @@
-# Development review · 0.9.56
+# Development review · 0.9.57
+
+[The landing stride](expression.md) adds movement to the brows, cheeks, lips and jaw of all three riders. The neck follows the head and upper spine. Compare Contact and Recovery in Replays → Elena · Under the visor. All seven visual groups remain open. See the [release notes](release.md).
 
 [Over the first vertical](strain.md) follows Thalia’s neck, shoulder and mane through the jump. At the apex the number of Cinematic edges stretched beyond 150% or compressed below 50% of resting length fell from 14,090 to 7,727. Compression around the elbows still needs work. All seven visual groups remain open. See the [release notes](release.md).
 
