@@ -7,7 +7,7 @@ import {suggested,terrain} from '../content/courses'
 import {singles,linked} from '../content/field'
 import {createHash} from 'node:crypto'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-const versions=[9,10],digests=versions.map(()=>createHash('sha256'))
+const versions=process.argv.includes('--fold')?[10,11]:[9,10],digests=versions.map(()=>createHash('sha256'))
 const film:any[][]=[[],[]],totals=[0,0],gaps=[0,0]
 let ticks=0,rides=0,losses=0,refusals=0
 const misses:string[]=[]
@@ -34,8 +34,14 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
     const r=sims[j],a=r.state
     r.step(cmd,e=>{
      if(e.type===3)jumped=true
-     if(e.type!==1)events[j].push([e.type,e.tick,e.index,e.value,e.limb,e.plane,e.u,e.v])
+     if(e.type!==1||versions[0]===10)events[j].push([e.type,e.tick,e.index,e.value,e.limb,e.plane,e.u,e.v])
     })
+    if(j&&versions[0]===10){
+     for(let field=0;field<a.length;field++){
+      if((field>=52&&field<56||field>=60&&field<64)&&a[19]>=0&&a[19]<.29)continue
+      if(a[field]!==s[field])throw Error('Non-fold state changed at '+[label,t,field])
+     }
+    }
     rows[j].peak=Math.max(rows[j].peak,Math.abs(a[38]))
     if(a[20]!==s[20]||a[21]!==s[21]||a[22]!==s[22]||a[23]!==s[23]||a[29]!==s[29])throw Error('Cue or status '+label+' '+t)
     if(a[6]>=3&&Math.abs(a[4]-a[9]*a[10])>.00001)throw Error('Stride identity '+label)
@@ -68,14 +74,20 @@ for(const kind of ['straight','bends','pace','turns','withheld']){
   else{assert.equal(s[29],1,label);assert.equal(s[30],asks,label);completed++}
  }
  console.log(kind,{total,completed,rows,lost})
- assert.ok(rows[0].peak<=.03201&&rows[1].peak<=.07501)
+ assert.ok(rows[0].peak<=(versions[0]===10?.07501:.03201)&&rows[1].peak<=.07501)
 }
 const hashes=digests.map(h=>h.digest('hex'))
 console.log({ticks,rides,refusals,totals,gaps,losses,misses,hashes})
 if(process.argv.includes('--record')){
  mkdirSync('../review',{recursive:true})
- writeFileSync('../review/expert924.json',JSON.stringify(film))
+ writeFileSync(versions[0]===10?'../review/approach925.json':'../review/expert924.json',JSON.stringify(film))
 }
-assert.deepEqual({ticks,rides,refusals,totals,gaps,losses},{ticks:1936671,rides:825,refusals:105,totals:[845,1178],gaps:[134,3],losses:2})
-assert.equal(hashes[0],'724cc23db68d6eaec55ffc94eaaa50da1bcbfc97a74c12092a46ffb2e52ba5a8','Revision 9 Expert replay changed')
-assert.equal(hashes[1],'396b30eaa1c356f2d696dc898414df7081e89f312d83a7ddea35ae33b943484d','Revision 10 Expert replay changed')
+if(versions[0]===10){
+ assert.deepEqual({ticks,rides,refusals,totals,gaps,losses},{ticks:1936671,rides:825,refusals:105,totals:[1178,1178],gaps:[3,3],losses:0})
+ assert.equal(hashes[0],'396b30eaa1c356f2d696dc898414df7081e89f312d83a7ddea35ae33b943484d')
+ assert.equal(hashes[1],'06905664ef46ba724298f9c4be41069e7d7c49736250158fafa74355666fcbbb','Revision 11 Expert replay changed')
+}else{
+ assert.deepEqual({ticks,rides,refusals,totals,gaps,losses},{ticks:1936671,rides:825,refusals:105,totals:[845,1178],gaps:[134,3],losses:2})
+ assert.equal(hashes[0],'724cc23db68d6eaec55ffc94eaaa50da1bcbfc97a74c12092a46ffb2e52ba5a8','Revision 9 Expert replay changed')
+ assert.equal(hashes[1],'396b30eaa1c356f2d696dc898414df7081e89f312d83a7ddea35ae33b943484d','Revision 10 Expert replay changed')
+}

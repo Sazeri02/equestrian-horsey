@@ -153,6 +153,23 @@ void feet(){
     float opening=ease(.052f-.05f*trailing,.225f-.129f*trailing,s.air);
     y=max(y,s.lift*opening*ease(.385f,.195f,s.air));
    }
+   // Keep the anchor and its original release for a loaded front foot.
+   if(fore&&world.revision>=11&&s.air<.29f&&first.y>.001f){
+    // Carry the forefoot forward from breakover. The old blend let the
+    // shoulder run away from the hoof and eased the knee twice, first
+    // into the airborne curve and again into the departure pose.
+    float age=s.air*s.flight;
+    float release=ease(0.f,.105f,s.air);
+    float close=ease(.148f,.29f,s.air);
+    float arc=ease(0.f,.257f,s.air);
+    float advance=first.x-s.launch*age*.14f*(1-release);
+    float folded=home-.34f;
+    float scoop=advance+(folded-advance)*arc+.04f*wave(arc);
+    float rise=first.y*(1-arc)+s.lift*(.93f+.07f*release)+(.77f+.47f*height-.25f*wide)*arc;
+    float curl=first.flex+(1.94f-first.flex)*ease(0.f,.25f,s.air);
+    departure=scoop;first.y=rise;first.flex=curl;
+    join=close;
+   }
    x=departure+(x-departure)*join;
    y=max(0.f,first.y*(1-join)+y*join);
    flex=first.flex+(flex-first.flex)*join;
@@ -283,10 +300,10 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10)return 0;
+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11)return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
- world.revision=settings[9]?int(settings[9]):10;
+ world.revision=settings[9]?int(settings[9]):11;
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];

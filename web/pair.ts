@@ -349,10 +349,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    const apex=-1.134-.052*effort+.08*grade
    const receiver=-.447-.042*effort+.17*grade
    if(air){
+    // Close at the hip as the shoulders rise, keeping the pelvis
+    // on its existing path. The extra inclination
+    // eases out by the apex and does not change the landing response.
     const rise=ease(clip(arc/.493))
     const open=ease(clip((arc-.538)/.462))
     const entry=mix(riding-.134,-.375+.16*grade,ease(clip(arc/.207)))
-    fold=mix(mix(entry,apex,rise),receiver,open)
+    const lift=ease(clip(arc/.137))*ease(clip((.487-arc)/.35))
+    fold=mix(mix(entry,apex,rise),receiver,open)-(.119+.019*effort)*lift
    }else{
     const compress=ease(clip(landing/.202))
     const recover=ease(clip((landing-.202)/.278))
