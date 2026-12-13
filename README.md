@@ -7,6 +7,8 @@ An independent single-player equestrian game set at Markopoulo in August 2004. A
 **From a Git checkout** run `python3 -m http.server 8008 --bind 127.0.0.1 --directory dist` and open [the local game](http://127.0.0.1:8008/). The compiled WebAssembly and all game assets are included. For editing, use Node 24 and run `npm ci`, then `npm run dev`. Run `npm run build` for a fresh static build and `npm test` for the verification suite. Full details follow below.
 
 
+**Recordings and offline downloads** are stored in [evidence/](evidence/README.md). From this checkout run `python3 tools/restore_review.py` and serve the resulting `local-review-0.9.19/` folder. The game is at the root and the interactive comparison, playable audio samples, live rides and three original ZIPs are in `/kit/`. Run `python3 tools/restore_review.py --verify-only` to check all three downloads without writing files.
+
 For the **web distribution**, extract the archive and run the following command in the folder containing index.html. Visit http://localhost:8008/ in a desktop browser. A recent hardware-accelerated WebGL 2 browser with WebAssembly is recommended. Use http://localhost:8008/?graphics=gl to select WebGL 2 explicitly. The WebGPU path is experimental.
 
     python3 -m http.server 8008 --bind 127.0.0.1

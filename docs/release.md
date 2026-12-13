@@ -1,6 +1,72 @@
-# Development release · 0.9.18
+# Development release · 0.9.19
 
 ## Current build
+
+Open [Following the neck](poll.md) for the takeoff change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
+
+Manifest eb774c33f320628a lists 26 payloads totalling 7,468,825 bytes. The per-file gzip estimate is 5,037,345 bytes. The service worker and manifest are extra. The current WebAssembly simulation still uses revision 8. The [four new audio assets](sound.md) play locally. The decoded stereo data occupy about 20.36 MB together. Mechanical inputs and the underlying simulation are unchanged. The offline tests include recordings from revisions 4, 5, 6 and 7.
+
+### Live browser timing
+
+Chromium 156.0.8078.79 on Linux x86-64 used WebGL 2 on ANGLE Vulkan SwiftShader with a 680 × 383 drawing buffer under a 960 × 540 HUD. These are actual requestAnimationFrame intervals from the first displayed HUD to the sheet, including recording overhead. The game clock starts at the line. Wall time from the start command includes loading. The file also includes menu time. The 25 fps video container repeats frames. Audio comes from the mix bus aligned approximately by duration.
+
+| Live recording in motion/ | Intervals | Median, ms | p95 | p99 | Worst | Command to sheet, s | Game clock | File length, s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| live919.mp4 · First fence | 59 | 133.4 | 300.0 | 333.3 | 333.3 | 17.037 | 0:06.50 | 20.88 |
+| live-trackside919.mp4 · First fence from the side | 61 | 133.3 | 250.0 | 366.6 | 366.6 | 16.112 | 0:06.50 | 20.04 |
+| live-stadium919.mp4 · Left lead from a walk | 366 | 133.4 | 200.0 | 283.3 | 566.7 | 60.331 | 0:46.10 | 64.04 |
+
+The median interval during the full ride corresponds to about 7.5 frames per second. Movement on this software renderer is uneven. The two sides of motion/poll919.mp4 sample the same replay at 30 fps. It cannot establish live performance. Firefox 142.0.1 under Xvfb reported llvmpipe or similar and passed the first line, pause, resume, the result, Trackside replay and seeking. The physical scoreboard matched the HUD at all 47 sampled Chromium updates. A tab switch held the clock at 0:03.47. Stepping between ticks 1305 and 1306 changed the faults from zero to four and back. No real controller, Safari, hardware WebGPU or integrated or discrete GPU performance was verified.
+
+### Rendering probe
+
+The Chromium performance probe used WebGL 2, 680 × 384, scale 1 and Performance meshes. All 39 intervals total 12.325 s with seeks and readback. First intervals after scene changes were 2,713.2, 2,445.6, 3,195.5 ms respectively. The 36 warm intervals have a median of 109.3 ms, p95 of 158.2 ms and p99 and worst of 205.3 ms. These are wall times. The separate batch medians in reports/cost919.log were 1.8375 ms per full pose, 0.8125 ms per compact pose and 0.0006 ms per simulation operation. GPU timestamps were unavailable.
+
+| Sample | Draw calls | Triangles | Programs | Geometry bytes | Mapped RGBA estimate incl. mipmaps |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Schooling | 191 | 220,625 | 27 | 20,360,912 | 23,822,940 |
+| Night | 204 | 181,882 | 27 | 23,996,468 | 25,155,428 |
+| Cross-country | 176 | 188,509 | 31 | 21,829,820 | 11,468,288 |
+
+The dressage court uses 9,849,056 compact geometry bytes and an estimated 11,081,652 mapped bytes. The shadow estimate adds 2,097,152 bytes per compact scene. Counts of geometries, textures and programs were steady over four cycles. These figures count the scene buffers and estimates for textures. Driver memory, source matrices retained by the dynamic turf and temporary allocations are excluded. See reports/resources919.log for full meshes.
+
+### Commands and build evidence
+
+From the source root, with the dependencies in package-lock.json installed, run the following. See docs/footing.md for the two-server comparison and isolated surface probes. The 4209 address is the local staging server. Use a separate shell for each server.
+
+    npm run build
+    npm test
+    npm run dev
+    node tests/survey.mjs
+    node tests/resources.mjs
+    node tests/stress.mjs
+    node tests/cost.mjs
+    bash tools/stage.sh ../staged919
+    python -m http.server 4209 --bind 127.0.0.1 --directory ../staged919
+    export BASE=http://localhost:4209/game/
+    node tests/mix-live.mjs
+    node tests/update.mjs
+    node tests/play.mjs
+    node tests/halt-live.mjs
+    node tests/salute-browser.mjs
+    node tests/delivery.mjs
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" xvfb-run -a -s '-screen 0 1320x860x24' node tests/interruption.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --trackside
+    PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers node tests/live.mjs --stadium
+    PATH="/workspace/work/browsers/display/usr/bin:$PATH" PLAYWRIGHT_BROWSERS_PATH=/workspace/work/browsers TEST_DISPLAY=1 xvfb-run -a -s '-screen 0 1320x860x24' node tests/compatibility.mjs
+
+The local browser and SDK paths describe this test machine. The [neck and poll study](poll.md) and [Suno edit recipe](sound.md) include the new commands. With the extracted review archive served locally, run PAGE=http://127.0.0.1:4281/review/compare.html#poll node tests/poll-page.mjs.
+
+The additional tests include the studio views in both browsers, 100 jumping efforts on each mesh, sleeve and tack clearance, attendance while changing detail and reverse seeks. See reports/phase919.log for the test order. The first footage comparison finished before these tests began. Calibration, pause and seek behaviour are in reports/mix-live919.log. The separate programme fixture checks all four decoded stereo files. Its first run paused the replay before waiting for its ambience. Correcting that test allowed playback to begin before checking the two loops and the subsequent pause. See reports/programme919.log. Media recording and background file transfers can add overhead to measured playback.
+
+To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm919.log, reports/clean919.log and reports/retest919.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
+
+## Earlier release record
+
+### 0.9.18
+
+
 
 Open [Along the grandstand](stands.md) for the seating change, its limitations and the repeatable tests. Both MP4 uploads informed this pass. The [viewing record](reference-ledger.md) lists the actual windows reviewed and which parts of the revised ride they informed. The [A–H guide](acceptance.md) and [coverage index](coverage.md) flag open work.
 
@@ -61,8 +127,6 @@ The local browser and SDK paths describe this test machine. See [the grandstand 
 The additional tests include the studio views in both browsers, 100 jumping efforts on each mesh, sleeve and tack clearance, attendance while changing detail and reverse seeks. The logs in reports/phase918.log and reports/recheck918.log preserve the test order and outcomes. The first pose and rendering probes ran while the comparison film was being captured. I repeated cost, stress and all three live runs in sequence after the other tests and captures were finished. The table, JSON and playable movies use that second set. The initial logs end in -shared-initial918.log and reports/quiet918.log records the repeats. Both the calibration and live pause and seek audio tests passed.
 
 To verify the archive, extract the source elsewhere. With a populated npm cache run npm ci --offline --no-audit --no-fund. Activate the Emscripten SDK, run npm run sim and use cmp on public/ride.wasm and public/ride-v4.wasm against the packaged modules. Run npm run build, diff -qr against the original dist, then npm test. The records are reports/wasm918.log, reports/clean918.log and reports/retest918.log. The visual check node tools/quality.mjs deliberately returns a nonzero status with seven open art groups. With REVIEW pointing to the extracted review folder it also verifies each listed evidence path.
-
-## Earlier release record
 
 ### 0.9.17
 

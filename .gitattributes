@@ -1,0 +1,7 @@
+*.part binary
+*.wasm binary
+*.glb binary
+*.mp3 binary
+*.woff binary
+*.woff2 binary
+*.zip binary

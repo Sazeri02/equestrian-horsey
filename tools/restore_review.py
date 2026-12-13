@@ -1,0 +1,114 @@
+"""Restore the versioned game, evidence and local review site with only Python 3."""
+import argparse
+import hashlib
+import io
+import json
+from pathlib import Path
+from shutil import copyfile,copyfileobj
+from zipfile import ZipFile
+
+EVIDENCE=Path(__file__).resolve().parents[1]/'evidence'
+def read(name):
+    return json.loads((EVIDENCE/name).read_text(encoding='utf-8'))
+
+class Parts:
+    def __init__(self,name):
+        section=EVIDENCE/name
+        info=read(name+'-manifest.json')
+        self.files=[section/f'{i:03d}.part' for i in range(info['parts'])]
+        self.width=self.files[0].stat().st_size
+        self.size=info['size']
+        digest=hashlib.sha256()
+        for f in self.files:
+            digest.update(f.read_bytes())
+        if digest.hexdigest()!=info['sha256']:
+            raise ValueError('Invalid or incomplete part set in '+str(section))
+        self.last=-1
+        self.block=b''
+    def segment(self,offset,length):
+        if offset<0 or length<0 or offset+length>self.size:
+            raise ValueError('Invalid archive segment')
+        while length:
+            index,start=divmod(offset,self.width)
+            if index!=self.last:
+                self.block=self.files[index].read_bytes()
+                self.last=index
+            buf=self.block[start:start+length]
+            if not buf:
+                raise ValueError('Missing data')
+            yield buf
+            length-=len(buf)
+            offset+=len(buf)
+
+def review_archive():
+    base=Parts('historical')
+    additions=Parts('data')
+    cursor=0
+    for count,source,length in read('map.json'):
+        yield from additions.segment(cursor,count)
+        yield from base.segment(source,length)
+        cursor+=count
+    yield from additions.segment(cursor,additions.size-cursor)
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder',nargs='?',type=Path,default=Path('local-review-0.9.19'))
+    parser.add_argument('--verify-only',action='store_true',help='Check every part and reconstructed ZIP without writing the site.')
+    parser.add_argument('--archives-only',action='store_true',help='Write just the three deliverable ZIPs and SHA-256 list.')
+    args=parser.parse_args()
+    root=args.folder.resolve()
+    kit=root if args.archives_only else root/'kit'
+    if not args.verify_only:
+        if root.exists() and any(root.iterdir()):
+            parser.error('Choose a new or empty folder. Existing files will be left intact.')
+        kit.mkdir(exist_ok=True,parents=True)
+        copyfile(EVIDENCE/'sha256.txt',kit/'sha256.txt')
+    extra=Parts('extras')
+    chunks=io.BytesIO(b''.join(extra.segment(0,extra.size)))
+    with ZipFile(chunks) as site:
+        if (bad:=site.testzip()) is not None:
+            raise ValueError('Invalid supplemental file '+bad)
+        for entry in (EVIDENCE/'sha256.txt').read_text().splitlines():
+            expected,name=entry.split()
+            parts=review_archive() if name.endswith('-review.zip') else [site.read(name)]
+            digest=hashlib.sha256()
+            path=kit/name
+            out=None if args.verify_only else path.with_suffix('.partial').open('wb')
+            try:
+                for data in parts:
+                    digest.update(data)
+                    if out:
+                        out.write(data)
+            finally:
+                if out:
+                    out.close()
+            if digest.hexdigest()!=expected:
+                raise ValueError('SHA-256 mismatch for '+name)
+            print(expected,name)
+            if out:
+                path.with_suffix('.partial').rename(path)
+        if args.verify_only or args.archives_only:
+            return
+        for name in site.namelist():
+            if not name.endswith(('-web.zip','-source.zip')):
+                site.extract(name,kit)
+    # Use the exact static build that accompanied the evidence, even if the
+    # checkout subsequently moved on and dist/ changed.
+    with ZipFile(kit/'the-last-stride-web.zip') as game, ZipFile(kit/'the-last-stride-review.zip') as study:
+        def save(z,name,path):
+            path.parent.mkdir(parents=True,exist_ok=True)
+            with z.open(name) as src, path.open('wb') as dest:
+                copyfileobj(src,dest)
+        for name in game.namelist():
+            save(game,name,root/name.split('/',1)[1])
+        for name,(kind,key) in read('website.json').items():
+            if kind=='game':
+                save(game,'the-last-stride-web/'+key,kit/name)
+            else:
+                save(study,'the-last-stride-review/'+key,kit/name)
+    print('Local game and review site written to',root)
+    print('Run python3 -m http.server 8008 --bind 127.0.0.1 in this folder.')
+    print('Play at http://127.0.0.1:8008/ and review at http://127.0.0.1:8008/kit/')
+
+if __name__=='__main__':
+    main()

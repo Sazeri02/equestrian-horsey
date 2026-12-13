@@ -60,6 +60,8 @@ I viewed both uploaded movies in the video viewer, including the audio in the fo
 
 The views are aligned by phases of the jump. They establish qualitative movement goals. The game’s angle and distance measurements come entirely from its own 3D rig. Neither film has been embedded as a game asset.
 
+I also played back the game running in the browser at its own speed with the actual audio. In motion/live-trackside919.mp4 at 13.25–19.25 seconds (1.5 samples per second), the new lower carriage is visible at 16.58 seconds and there is a gap in the contact sounds over the rail. In motion/live-stadium919.mp4 at 58.40–64.02 seconds (1.5 samples per second), the last rail passes out of the view below, the rider sits back up, the finish bell sounds and the crowd response starts over the sheet. The sheet shows 0:46.10, eight efforts and no penalties. The displayed movement is visibly uneven on this machine. The silent comparison is more useful for timing the fold.
+
 ## Direct MP4 comparison in 0.9.18
 
 I watched these moving windows in the uploaded files using the video viewer. Times are relative to the beginning of each upload. The sample rates below describe the inspection. Both sources have a nominal rate near 29.97 fps. I used the broadcast to judge the scene and the other clip to check how the arena reads behind a moving player. The models, scenery, sound and interface are original.
