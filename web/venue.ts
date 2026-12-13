@@ -111,6 +111,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  const ground=mesh(sc,geo,performanceMode?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.003,roughness:.94,vertexColors:true}))
  if(ground.material instanceof T.MeshLambertMaterial)grassShadow(ground.material)
  ground.name='Competition surface';ground.castShadow=false
+ ground.userData.groundGrid=true
  }
  if(!xc){
   for(let j of [-1,1]){

@@ -29,6 +29,7 @@ function createPatch(sc:T.Scene,m:T.Material,n:number):Patch{
  geo.setAttribute('color',new T.BufferAttribute(new Float32Array(count*3),3))
  const obj=new T.Mesh(geo,m)
  obj.name='Attica terrain'
+ obj.userData.groundGrid=true
  obj.receiveShadow=true
  sc.add(obj)
  return {obj,n,id:'',cut:trenchCutter(geo,320)}

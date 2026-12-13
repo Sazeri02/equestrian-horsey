@@ -1,3 +1,4 @@
+import {surfaceView} from './surface-view'
 import {joinedInstances} from './batches'
 import {edgePass} from './resolve'
 import {pursuit} from './pursuit'
@@ -14,6 +15,7 @@ const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
  const smooth=software&&r instanceof T.WebGLRenderer?edgePass(r):undefined
+ const surface=surfaceView()
  const backdrop=document.createElement('canvas');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false
  const loader=new GLTFLoader()
@@ -171,7 +173,9 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);r.render(sc,camera)
    scenery.forEach((o,j)=>o.visible=seen[j])
-  }else if(low&&smooth)smooth(sc,camera)
+  }else if(low&&smooth){
+   try{surface.begin(sc,camera);smooth(sc,camera)}finally{surface.end()}
+  }
   else r.render(sc,camera)
  }
  return {backend,gpu,software,r,listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}

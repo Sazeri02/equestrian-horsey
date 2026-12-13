@@ -36,6 +36,7 @@ npx --no-install tsx tests/checks.ts
 npx --no-install tsx tests/present.ts
 npx --no-install tsx tests/budget.ts
 npx --no-install tsx tests/batches.ts
+npx --no-install tsx tests/surface-view.ts
 npx --no-install tsx tests/blocks.ts
 npx --no-install tsx tests/perimeter.ts
 npx --no-install tsx tests/reservations.ts

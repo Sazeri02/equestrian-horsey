@@ -78,6 +78,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean){
  tex.repeat.set(40/1.75,80/1.75)
  const mat=low?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,map:tex,bumpMap:tex,bumpScale:.0021,roughness:.94})
  const floor=mesh(sc,geo,mat);floor.name='Competition surface';floor.castShadow=false
+ floor.userData.groundGrid='court';geo.userData.floorIndex=original
  const g=new T.BufferGeometry(),count=capacity*samples
  function attribute(name:string,n=3){
   const a=new T.BufferAttribute(new Float32Array(count*n),n).setUsage(T.DynamicDrawUsage)
