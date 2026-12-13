@@ -30,3 +30,13 @@ All six courses use Guided steering. The baseline supplies identical input to th
 The first two sets overlap at full extension. Both preserved all competition events exactly. The trial kept the same hind foot in contact across each launch in these sets. It uses gallop timing for the last swing and carries the supporting forefoot through the change of gait. The shortest interval between strikes by the same foot ending in gallop rose from 16 to 40 ticks at steady settings.
 
 The acceleration set still has 59 unsupported takeoffs. It changed 191 rail contact depth readings by up to 0.555 mm. One contact and the following penalty each occurred one tick later. The final penalties, clocks, effort counts and completion states agreed throughout. Vertical hind swing reached 60 mm per tick relative to the body in the trial, up from 53 mm in this set. These results describe a simulation experiment. The trial has no visual sign-off and is excluded from the release.
+
+## Shipped gallop in 0.9.31
+
+Run these commands with the 0.9.31 source and its packaged WASM.
+
+    npx --no-install tsx tests/studies/extension.ts
+    npx --no-install tsx tests/studies/gallop.ts
+    npx --no-install tsx tests/studies/gallop.ts --grid
+
+The first checks Orion’s replay. The second now compares revision 14 with the released revision 15. The third adds four initial pace inputs and 39 acceleration distances per course. Each check requires one hind foot to span both ticks at takeoff. The shell command above still reproduces the discarded trial in isolation. See [Into gallop](../../docs/extension.md) for the measurements.

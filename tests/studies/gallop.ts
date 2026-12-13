@@ -6,22 +6,23 @@ import {Sim,empty,nearest,followLine} from '../../web/sim'
 import {ring,suggested} from '../../content/courses'
 const baseline=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const trial=process.env.TRIAL?new WebAssembly.Module(readFileSync(process.env.TRIAL)):baseline
-for(const test of ['all','extended','transition']){
- const late=test==='transition',extended=test!=='all'
+const grid=process.argv.includes('--grid')
+for(const test of grid?['.55','.7','.8','.88']:['all','extended','transition']){
+ const late=grid||test==='transition',extended=test!=='all'
  let changedContacts=0,shifted=0,delta=0
- const amounts=late?Array.from({length:14},(_,i)=>i+5):extended?Array.from({length:31},(_,i)=>1-i*.005):[0,-.5,.5,1,-1]
+ const amounts=grid?Array.from({length:39},(_,i)=>4.5+i*.25):late?Array.from({length:14},(_,i)=>i+5):extended?Array.from({length:31},(_,i)=>1-i*.005):[0,-.5,.5,1,-1]
  let jumps=0,missing=0,unsupported=0,noPrior=0,finished=0,starts=0,gallop=0
  let highest=0,peakX=0,peakY=0,priorX=0,priorY=0,shortest=Infinity,drift=0,gap=0
  for(const course of ring)for(const horse of extended?[1]:[0,1,2])for(const pace of amounts){
   const path=suggested(course,false)
-  const a=new Sim(baseline,course,horse,0,0,14),b=new Sim(trial,course,horse,0,0,process.env.TRIAL?15:14)
+  const a=new Sim(baseline,course,horse,0,0,14),b=new Sim(trial,course,horse,0,0,15)
   const s=b.state,p=a.state,previous=[-1000,-1000,-1000,-1000]
   starts++
   const expected:string[]=[]
   let j=0
   for(let t=0;t<course.limit*240&&!p[29];t++){
    const c=empty()
-   c[6]=0;c[1]=late?(p[20]>0&&p[21]<pace?1:.7):pace
+   c[6]=0;c[1]=late?(p[20]>0&&p[21]<pace?1:(grid?Number(test):.7)):pace
    if(t<3)c[5]=1
    j=nearest(path,p[1],p[2],j)
    c[0]=Math.round(followLine(p,path,j)*1000)/1000
@@ -35,7 +36,7 @@ for(const test of ['all','extended','transition']){
      previous[e.limb]=e.tick
     }else{
      const source=expected.shift()
-     if(late&&source&&JSON.stringify(e)!==source){
+     if(process.env.TRIAL&&late&&source&&JSON.stringify(e)!==source){
       const event=JSON.parse(source)
       if(e.type===5&&event.value!==e.value){
        delta=Math.max(delta,Math.abs(event.value-e.value))
@@ -82,8 +83,21 @@ for(const test of ['all','extended','transition']){
   if(p[29]===1)finished++
  }
  console.log({test,shifted,changedContacts,delta,starts,finished,jumps,gallop,missing,highest,unsupported,noPrior,drift,gap,priorX,priorY,peakX,peakY,shortest})
+ if(grid){
+  assert.equal(starts,234)
+  assert.equal(jumps,2886)
+  assert.equal(finished,starts)
+  assert.equal(noPrior,0,'Hind support missing at a gait change')
+  assert.ok(shortest>=36&&peakX<.096&&peakY<.062)
+  assert.ok(gap<.0005&&drift<.00001)
+  continue
+ }
  assert.deepEqual([starts,finished,jumps,missing],late?[84,84,1036,372]:extended?[186,186,2294,489]:[90,78,1022,22])
- if(process.env.TRIAL){
+ if(!process.env.TRIAL){
+  assert.equal(noPrior,0,'Each takeoff needs support on the previous tick and at launch')
+  assert.ok(shortest>=36&&peakX<.096&&peakY<.062,'Abrupt foot movement or repeated strike')
+  assert.ok(gap<.0005&&drift<.00001,'Hind anchor moved during takeoff')
+ }else{
   assert.equal(noPrior,late?59:0)
   assert.equal(shifted,late?2:0)
   assert.ok(delta<.001)

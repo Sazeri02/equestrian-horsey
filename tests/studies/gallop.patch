@@ -1,33 +1,47 @@
 diff --git a/sim/ride.cpp b/sim/ride.cpp
-index ae305f1..9753e67 100644
+index 4a54303..9753e67 100644
 --- a/sim/ride.cpp
 +++ b/sim/ride.cpp
-@@ -91,9 +91,9 @@ float returnSpeed(float side){return side*s.lead<0?3.65f:1.35f;}
+@@ -91,17 +91,7 @@ float returnSpeed(float side){return side*s.lead<0?3.65f:1.35f;}
  // support. The planted foot still uses the original anchor and reach limit.
  // Taper on very late requests and fade out near the half-cycle boundary,
  // where a change of stride count would otherwise reverse the correction.
--bool arenaCanter(){return world.revision>=14&&(s.mode==0||s.mode==3)&&s.gait==3;}
+-bool extendedStride(){
+- return world.revision>=15&&(s.mode==0||s.mode==3)&&s.gait>=3;
+-}
+-bool arenaGather(){
+- return world.revision>=14&&(s.mode==0||s.mode==3)&&(s.gait==3||extendedStride());
+-}
+-// Carry the diagonal into two separate contacts as the stride opens.
+-// Keep the competition clock, cadence and obstacle decisions independent.
+-float separation(){
+- return extendedStride()?ease(7.1f,7.86f,s.speed):0;
+-}
 +bool arenaGather(){return world.revision>=14&&(s.mode==0||s.mode==3)&&(s.gait==3||(world.revision>=15&&s.gait==4));}
  float hindGather(){
-- const bool arena=arenaCanter();
-+ const bool arena=arenaGather();
+  const bool arena=arenaGather();
   if((!arena&&(world.revision<12||s.mode!=2||input.assist!=2||s.gait!=4))||
-     s.air>=0||s.focus<=0||(world.revision<13&&s.request<=0)||s.speed<.1f)return 0;
-  const Gate &g=gates[int(s.focus)];
-@@ -112,13 +112,16 @@ float hindGather(){
+@@ -122,22 +112,16 @@ float hindGather(){
    const float cruise=6.f*mult*(1+.22f*pace-.215f*collect);
    const float delta=cruise-s.speed;
    const float gap=.5f*delta*fabsf(delta)*mult/(delta>0?3.75f:4.7f);
--  const float rate=1.667f*(1+.066f*pace-.084f*collect)*(1+s.tempo);
+-  const bool opening=world.revision>=15&&cruise>=7.7f;
+-  const float rate=(s.gait==4||opening?1.865f:1.667f)*(1+.066f*pace-.084f*collect)*(1+s.tempo);
 +  const float rate=(s.gait==4?1.865f:1.667f)*(1+.066f*pace-.084f*collect)*(1+s.tempo);
    const float rest=(s.dist+gap+g.depth*.5f/align-cruise*duration*.496f)*rate/cruise;
    const float estimate=predicted+(rest-cycles)*ease(.23f,.86f,cycles);
    // Prefer the same support window while the hind pair is gathering.
--  const float error=.235f-estimate+floorf(estimate+.265f+world.hindShift);
--  const float shift=error-clamp(error,-.166f,.162f);
--  return clamp(shift,-.47f,.47f)*ease(1.96f,.18f,cycles);
-+  // At gallop the hind strikes are .19 cycles apart, with .22
-+  // cycles of support per foot. Allow more time for the shorter duty.
+   // At gallop the hind strikes are .19 cycles apart, with .22
+   // cycles of support per foot. Allow more time for the shorter duty.
+-  const float blend=separation();
+-  const float middle=.235f-0.047f*blend;
+-  const float error=middle-estimate+floorf(estimate+(.265f+0.047f*blend)+world.hindShift);
+-  const float shift=error-clamp(error,-.166f+0.081f*blend,.162f-0.077f*blend);
+-  const float extra=extendedStride()?.24f*ease(6.8f,7.5f,s.speed):0;
+-  // Allow the advancing hind another fraction of a cycle on a late
+-  // acceleration. Keep the previous limit for collection and old rides.
+-  const float advance=opening?.485f:.47f;
+-  return clamp(shift,-.47f,advance)*ease(1.96f+extra,.18f,cycles);
 +  const float middle=s.gait==4?.193f:.235f;
 +  const float error=middle-estimate+floorf(estimate+(s.gait==4?.307f:.265f)+world.hindShift);
 +  const float shift=error-(s.gait==4?clamp(error,-.125f,.134f):clamp(error,-.166f,.162f));
@@ -35,27 +49,85 @@ index ae305f1..9753e67 100644
   }
   const float error=.22f-predicted+floorf(predicted+.28f);
   if(world.revision>=13){
-@@ -137,8 +140,8 @@ void feet(){
+@@ -152,16 +136,12 @@ float hindGather(){
+  return clamp(error,-.058f,.058f)*weight*blend;
+ }
+ void feet(){
+- const bool stretch=extendedStride()&&s.air<0;
+- const bool transfer=stretch&&world.wasGait>=3;
+- const float openStride=separation();
+  float gather=hindGather();
   if(world.revision>=13){
    // Limit phase velocity if the projected footfall moves across the
    // stride boundary. The snapshot includes this filter for reverse seeks.
--  if(s.air>=0||(s.gait!=4&&!arenaCanter()))world.hindShift=0;
--  world.hindShift=follow(world.hindShift,gather,arenaCanter()?.65f:.36f);
-+  if(s.air>=0||(s.gait!=4&&!arenaGather()))world.hindShift=0;
+   if(s.air>=0||(s.gait!=4&&!arenaGather()))world.hindShift=0;
+-  const float gain=extendedStride()?.27f*ease(6.8f,7.5f,s.speed):0;
+-  world.hindShift=follow(world.hindShift,gather,arenaGather()?.65f+gain:.36f);
 +  world.hindShift=follow(world.hindShift,gather,arenaGather()?.65f:.36f);
    gather=world.hindShift;
   }
   float dx=sinf(s.yaw),dz=cosf(s.yaw);
-@@ -357,7 +360,7 @@ ABI int sim_load_course(int len,int version){
-    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
-  }
-  for(float val:settings)if(!std::isfinite(val))return 0;
-- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13&&settings[9]!=14)return 0;
-+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13&&settings[9]!=14&&settings[9]!=15)return 0;
+@@ -170,18 +150,10 @@ void feet(){
+  float duty=std::array<float,5>{1,.63,.404,.295,.22}[gait];
+  float amp=std::array<float,5>{0,.115,.204,.25,.314}[gait];
+  if(s.spec==1||s.spec==2){amp=.31f;duty=.42;}
+- if(stretch){
+-  duty=.295f-.075f*openStride;
+-  amp=.25f+.064f*openStride;
+- }
+  if(world.backing){amp=.1f;duty=.65f;}
+  for(int i=0;i<4;i++){
+   auto &f=s.foot[i];bool fore=i%2;float side=i<2?-1:1;
+   float q=s.phase-beat(world.backing?2:gait,i,gait==1||s.lead>0);
+-  if(stretch){
+-   const float from=beat(3,i,s.lead>0);
+-   q=s.phase-(from+(beat(4,i,s.lead>0)-from)*openStride);
+-  }
+   if(!fore)q+=gather;
+   if(q<0)q+=1;
+   if(q>=1)q-=1;
+@@ -305,9 +277,7 @@ void feet(){
+    Foot end=world.arrivalFoot[i];
+    float f=ease(1,0,world.landing);
+    x=end.x+(x-end.x)*f;
+-   // Settle earlier from the previous jump on linked lines.
+-   const float progress=stretch&&!fore?f+0.2f*ease(6.8f,7.55f,s.speed)*f*(1-f):f;
+-   y=end.y+(y-end.y)*progress;
++   y=end.y+(y-end.y)*f;
+    flex=end.flex+(flex-end.flex)*f;
+    if(!fore&&world.revision>=8&&world.active>=0&&gates[world.active].kind==1){
+     // Match the velocity of the descending foot when the clock moves
+@@ -329,7 +299,7 @@ void feet(){
+    const float b=world.oldV+cosf(world.oldYaw)*f.x-sinf(world.oldYaw)*f.z-s.v;
+    const float oldX=a*dx+b*dz,oldZ=a*dz-b*dx;
+    const float oldY=f.y+world.oldGround-terrain(s.u+dx*oldX+dz*oldZ,s.v+dz*oldX-dx*oldZ);
+-   bool switchGait=(!transfer&&world.wasGait!=gait)||s.lead!=world.wasLead||world.wasBacking!=world.backing;
++   bool switchGait=world.wasGait!=gait||s.lead!=world.wasLead||world.wasBacking!=world.backing;
+    if(!stance||switchGait||s.air>=0)world.early&=~bit;
+    if(stance&&planted&&s.air<0&&gait&&(oldX<home-.704f||fabsf(oldZ-side*.167f)>.39f))world.early|=bit;
+    if(world.early&bit)stance=false;
+@@ -351,11 +321,6 @@ void feet(){
+      }
+    }
+   }
+-  if(stretch&&!fore&&!planted&&s.tick>0&&world.wasGait>=3&&s.speed>6.8f){
+-   // Bound a swing in the body frame before establishing its next anchor.
+-   const float maxSweep=.095f;
+-   x=f.x+clamp(x-f.x,-maxSweep,maxSweep);
+-  }
+   if(stance){
+    s.mask+=1<<i;
+    if(!planted||!s.tick){
+@@ -398,7 +363,7 @@ ABI int sim_load_course(int len,int version){
+  if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13&&settings[9]!=14&&settings[9]!=15)return 0;
   if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
   n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
-  world.revision=settings[9]?int(settings[9]):14;
-@@ -525,6 +528,14 @@ ABI int sim_step(){
+- world.revision=settings[9]?int(settings[9]):15;
++ world.revision=settings[9]?int(settings[9]):14;
+  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
+  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
+  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];
+@@ -563,6 +528,14 @@ ABI int sim_step(){
   // remaining limbs inherit a short swing bridge from their old endpoints.
   if(s.air<0&&world.wasGait!=int(s.gait)){
    const int load=int(s.mask);
