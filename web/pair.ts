@@ -1,3 +1,4 @@
+import {clavicle,catchStride} from './clavicle'
 import {hangingRein,spans} from './rein'
 import {backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
@@ -414,8 +415,21 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   torso.rotation.y=-.118*bend-.17*sweep
   const angles=backAngles(seat.x,incoming,xc,close,carriage,phase,
    trotWeight*(dress?.58*sin(2*phase-1.8):sin(phase)))
-  back.pose(angles.lumbar,angles.thoracic)
+  const catchUp=catchStride(s[0],s[43],incoming)
+  const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0
+  const openArm=air?ramp(arc,0,.27):1-ramp(landing,.029,.304)
+  const targets=sx.map(side=>{
+   const grip=apply(V(.405+.235*close-.035*col,1.818-.049*k+nod*.076,(.209+.016*k)*side),neckM)
+   grip.x+=.123*give+slide+.0011*catchUp
+   grip.y+=pad+.028*k+.38*clearance-.071*give
+   return grip
+  })
+  // Fit each shoulder from the unshifted chest to its own hand.
+  // The ribcage, head and seat are independent of the sleeve correction.
+  back.align(angles.lumbar,angles.thoracic)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
+  const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm,liftArm,catchUp))
+  back.dress(sockets[0],sockets[1])
   expression(t)
   face.position.copy(at(.029,.631,0))
   face.position.y-=.23*bob*(1-k)
@@ -444,13 +458,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    hem(fold,side,hip,knee,torso)
    bootShaft.pose(hip,knee,heel,lateral)
    // Follow the motion of the crest with the knuckles outside the neck.
-   const shoulder=at(0,.419,.179*side)
-   const grip=apply(V(.405+.235*close-.035*col,1.818-.049*k+nod*.076,(.209+.016*k)*side),neckM)
-   // Let the elbows open and slide the knuckles forward along
-   // the crest as the chest approaches it. Solve the reins to the
-   // actual grip after applying the existing arm length limit.
-   grip.x+=.123*give+slide
-   grip.y+=pad+.028*k+.38*clearance-.071*give
+   const joint=sockets[j]
+   const shoulder=at(joint.x,.419+joint.y,.179*side+joint.z)
+   const grip=targets[j]
    if(salute){
     // Join above the crest, exchange reins, then swing the free arm clear.
     grip.lerp(seat.clone().add(V(.394,.224,side*.034)),gatherHands)
@@ -459,18 +469,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
      grip.z+=.114*Math.sin(Math.PI*drop)
     }
    }
-   // The scapula slides along the ribcage before the elbow reaches
-   // its limit. Keep both upper arm and forearm lengths fixed. Feed
-   // the remaining error back to the glove before solving the leather.
+   // Leave enough bend for the elbows to receive the landing.
    const limit=.582-offer*(.039-.021*extendArm)
-   if(offer>0){
-    const span=shoulder.distanceTo(grip)
-    const demand=ease(clip((span-.48)/.125))
-    const glide=offer*demand
-    shoulder.addScaledVector(grip.clone().sub(shoulder),.024*glide/Math.max(.1,span))
-   }
    reach(shoulder,grip,limit,.024+.014*offer)
-   const el=bendJoint(shoulder,grip,.304,.284,-1,seat.clone().addScaledVector(lateral,.226*side),lateral)
+   const el=bendJoint(shoulder,grip,.304,.284,-1,seat.clone().addScaledVector(lateral,(.226+.031*liftArm+.012*openArm)*side),lateral)
    link(arm,shoulder,el);link(sleeve,el,grip);hand.position.copy(grip)
    jacketArm.pose(shoulder,el,grip,lateral)
    const forearm=grip.clone().sub(el)

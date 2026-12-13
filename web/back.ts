@@ -29,11 +29,22 @@ export function riderBack(jacket:T.Group){
   const p=g.getAttribute('position') as T.BufferAttribute,n=g.getAttribute('normal') as T.BufferAttribute
   const bind=p.clone(),norm=n.clone()
   p.setUsage(T.DynamicDrawUsage);n.setUsage(T.DynamicDrawUsage)
-  const weights=new Float32Array(p.count*2)
+  const weights=new Float32Array(p.count*5)
+  const slope=(x:number,a:number,b:number)=>{
+   const u=(x-a)/(b-a)
+   return u<=0||u>=1?0:6*u*(1-u)/(b-a)
+  }
   for(let i=0;i<p.count;i++){
    const h=p.getY(i)
-   weights[2*i]=ramp(h,.078,.202)
-   weights[2*i+1]=ramp(h,.226,.394)
+   weights[5*i]=ramp(h,.078,.202)
+   weights[5*i+1]=ramp(h,.226,.394)
+   // Pin the sternum, collar and number. The outside of the coat
+   // travels with the shoulder underneath the sleeve cap.
+   const z=p.getZ(i)
+   const lateral=ramp(Math.abs(z),.116,.179),upper=ramp(h,.26,.414)
+   weights[5*i+2]=Math.sign(z)*lateral*upper
+   weights[5*i+3]=lateral*slope(h,.26,.414)
+   weights[5*i+4]=Math.sign(z)*slope(Math.abs(z),.116,.179)*upper
   }
   g.computeBoundingSphere()
   g.boundingSphere!.radius+=.12
@@ -42,26 +53,45 @@ export function riderBack(jacket:T.Group){
  function rotate(m:T.Matrix4,h:number,a:number){
   m.makeRotationZ(a).setPosition(h*Math.sin(a),h*(1-Math.cos(a)),0)
  }
- function pose(a:number,b:number){
+ function align(a:number,b:number){
   rotate(lumbar,lower,a)
   rotate(thoracic,upper,b)
   thoracic.premultiply(lumbar)
+ }
+ function dress(left?:T.Vector3,right?:T.Vector3){
   const l=lumbar.elements,r=thoracic.elements
   for(const {p,n,bind,norm,weights} of parts){
    for(let i=0;i<p.count;i++){
-    const u=weights[2*i],v=weights[2*i+1]
+    const u=weights[5*i],v=weights[5*i+1]
     if(!u)continue
     const c=1-u+(u-v)*l[0]+v*r[0],s=(u-v)*l[1]+v*r[1]
     const dx=(u-v)*l[12]+v*r[12],dy=(u-v)*l[13]+v*r[13]
     const x=bind.getX(i),y=bind.getY(i)
-    p.setXY(i,c*x-s*y+dx,s*x+c*y+dy)
-    const nx=norm.getX(i),ny=norm.getY(i)
-    n.setXY(i,c*nx-s*ny,s*nx+c*ny)
+    const w=weights[5*i+2],delta=w<0?left:right
+    let X=c*x-s*y+dx,Y=s*x+c*y+dy,Z=bind.getZ(i)
+    if(delta&&w){
+     const k=Math.abs(w)
+     X+=k*(r[0]*delta.x+r[4]*delta.y)
+     Y+=k*(r[1]*delta.x+r[5]*delta.y)
+     Z+=k*delta.z
+    }
+    p.setXYZ(i,X,Y,Z)
+    const nx=norm.getX(i)
+    let ny=norm.getY(i),nz=norm.getZ(i)
+    if(delta&&w){
+     // Inverse transpose of the local weighted translation. Preserve
+     // cloth highlights as the sleeve rolls around the clavicle.
+     const wy=weights[5*i+3],wz=weights[5*i+4]
+     const d=(nx*delta.x+ny*delta.y+nz*delta.z)/(1+wy*delta.y+wz*delta.z)
+     ny-=d*wy;nz-=d*wz
+    }
+    n.setXYZ(i,c*nx-s*ny,s*nx+c*ny,nz)
    }
    p.needsUpdate=n.needsUpdate=true
   }
  }
- return {pose,lumbar,thoracic}
+ function pose(a:number,b:number){align(a,b);dress()}
+ return {pose,align,dress,lumbar,thoracic}
 }
 
 // A flight ends on the first whole tick at or after the ballistic end.
