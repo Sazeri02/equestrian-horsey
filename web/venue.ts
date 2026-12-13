@@ -45,9 +45,13 @@ const stripe=(amber=false)=>sign(2048,192,c=>{
  }else{c.textAlign='center';c.fillStyle='#fff9ee';c.font='bold 82px sans-serif';c.fillText('A T H E N S    2 0 0 4',1480,121)}
  for(let i=0;i<20;i++){c.fillStyle='#ffffff15';c.fillRect(102.4*i,0,2,192)}
 })
+// The ring is built from the same seeded pixels every time. Reuse the
+// canvas only. Each surface still owns its sampler, tiling and GPU lifetime.
+let grassTile:HTMLCanvasElement|undefined
 function soil(sand:boolean,xc:boolean){
  const r=rand()
- const tex=canvasTexture(1024,1024,c=>{
+ const grass=!sand&&!xc
+ const tex=grass&&grassTile?new T.CanvasTexture(grassTile):canvasTexture(1024,1024,c=>{
   let d=c.createImageData(1024,1024)
   // Give the short grass a natural, tileable fleck. Randomise each
   // octave independently, with no sinusoidal checker at riding distance.
@@ -81,6 +85,8 @@ function soil(sand:boolean,xc:boolean){
    c.fillStyle=r()>.52?'#f5db9635':'#2a301e32';c.fillRect(x,y,1.2,sand?1.5:2+r()*4)
   }
  })
+ if(grass)grassTile=tex.image
+ tex.colorSpace=T.SRGBColorSpace
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;return tex
 }
 function landscape(sc:T.Scene,c:Course,performanceMode:boolean){

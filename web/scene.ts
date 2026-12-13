@@ -59,7 +59,11 @@ export async function gameView(canvas:HTMLCanvasElement){
  let streams:(()=>void)[]=[]
  let yaw=0,reset=true,scale=1,offset=0,tilt=0
  const resize=(s=scale)=>{
-  saved=false;scale=s;r.setSize(Math.round(innerWidth*s),Math.round(innerHeight*s),false)
+  const w=Math.round(innerWidth*s),h=Math.round(innerHeight*s)
+  scale=s
+  if(canvas.width!==w||canvas.height!==h){
+   saved=false;r.setSize(w,h,false)
+  }
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()
  }
  resize(Math.min(1.32,devicePixelRatio));window.addEventListener('resize',()=>resize())

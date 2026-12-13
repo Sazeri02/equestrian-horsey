@@ -97,8 +97,56 @@ function finishPresentation(){
  document.getElementById('preparing')?.remove()
  document.getElementById('hud')?.removeAttribute('aria-busy')
 }
+// On the software renderer, build the stadium while the player is
+// reading the briefing. Never create an active ride, touch its clock or
+// inject controls. The real first frame still uses the presentation gate.
+let settleBrief=0
+let pendingMenu:ReturnType<typeof firstView>|undefined
+let primed:{course:Course,horse:number}|undefined
+function cancelPreview(){
+ clearTimeout(settleBrief)
+ pendingMenu?.dispose()
+ pendingMenu=undefined
+}
+function previewArena(){
+ if(!view.software||view.backend!=='WebGL 2'||!low()||course.mode!==0)return
+ if(primed?.course===course&&primed.horse===horse)return
+ const active=()=>!document.hidden&&screen==='brief'&&low()
+ // Resizing a canvas before the menu draw retires can block the UI.
+ // Poll the GPU without waiting on the main thread. A failed or cancelled
+ // preview leaves the normal first-frame path in charge.
+ const prepare=()=>{
+  if(!pendingMenu)return
+  const status=pendingMenu.poll()
+  if(status==='pending'&&active()){
+   settleBrief=window.setTimeout(prepare,86)
+   return
+  }
+  cancelPreview()
+  if(status!=='ready'||!active())return
+  view.prepare(course,horse,true)
+  // Yield between building the venue and uploading the geometry.
+  settleBrief=window.setTimeout(()=>{
+   if(!active())return
+   const pose=new Run(wasm,course,horse,cfg.help,round?.fatigue||0)
+   quality()
+   view.reset()
+   view.land.board('0:00.00','0',pairs[horse].team+'   '+pairs[horse].bib+'   '+pairs[horse].name,'NEXT   1')
+   if(cfg.cues&&pose.follow)view.land.guide?.(planned||pose.path,0)
+   view.draw(pose.s,1/120,0,0,cfg.reduced,cfg.dist,cfg.fov)
+   primed={course,horse}
+  },64)
+ }
+ settleBrief=window.setTimeout(()=>{
+  if(!active())return
+  pendingMenu=firstView(view.r)
+  prepare()
+ },1050)
+}
 let calibrating=0
 function page(name:string,back='home'){
+ cancelPreview()
+ if(name!=='brief')primed=undefined
  if(screen==='riding'&&['results','bow'].includes(name))audio.endRide()
  if(calibrating||name==='riding'||name==='replay'||screen==='replay'||screen==='salute'||screen==='results'||(screen==='riding'&&!['results','bow'].includes(name)))audio.clear()
  calibrating=0
@@ -159,6 +207,7 @@ function brief(){
  ${ghostControl()}<div class="coach">${help}${planned?'<br>Your adjusted line is shown in gold.':''}</div>${round?.id==='event'&&round.stage>=2?'<p>Stadium penalties add to your total. Each fallen rail costs four, plus one per started four seconds over time. '+(round.stage===3?'Team results are already final.':'The top 25 reach the individual final.')+'</p>':''}${round?btn('draw','Start list & standings','link','cup'):''}${round&&round.stage?`<p>Carried result · ${round.field.find(q=>q.player)!.total.toFixed(2)}${round.id==='dress'?'%':' penalties'}</p>`:''}</section><section class="card">${guideCanvas}</section></div>`,
  primary('start',course===intro?'Start riding':'Enter arena')+(!d&&!xc?btn('warm','Walk in'):'')+(course===intro?btn('quick0','Quick round'):'')+btn('guide','Course guide')+btn('controls','Controls'),true)
  map(el('course') as HTMLCanvasElement,course,undefined,route,true,true)
+ previewArena()
 }
 function guide(){
  page('guide',guideFrom)
