@@ -1,4 +1,6 @@
-# Acceptance review · 0.9.50
+# Acceptance review · 0.9.51
+
+[The first instant of lift](blend.md) fixes the jump in glove, elbow and bit position between the approach and first flight sample. In **Replays → The last stride** choose **Moments → Before lift** and watch the three approaches at **0.05×**. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 
 [Following the withers](wrist.md) compares both hands and shoulders through takeoff. The peak change in vertical wrist speed fell by 39% in the stadium and 44% in the field. The visible rein length changes faster for one tick. All seven visual groups remain open. See the [release notes](release.md) for the live recording.
 

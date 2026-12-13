@@ -1,5 +1,5 @@
 {
-  "version": "2908e5f7785592a3",
+  "version": "3fe7e1a294c0439e",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -250,7 +250,10 @@
         "tests/give-check.py",
         "tests/give-film.mjs",
         "tests/wrist-film.mjs",
-        "tests/wrist-check.py"
+        "tests/wrist-check.py",
+        "web/pose.ts",
+        "tests/transition.mjs",
+        "tests/transition-check.py"
       ],
       "delivery": [
         "application"
@@ -376,9 +379,12 @@
         "motion/wrist950.mp4",
         "reports/check950.log",
         "reports/dense950.log",
-        "screens/release950/rising.jpg"
+        "screens/release950/rising.jpg",
+        "reports/check951.log",
+        "screens/blend951/now-balanced1.jpg",
+        "screens/blend951/now-deep1.jpg"
       ],
-      "finding": "0.9.50 reduces the vertical speed change at the glove and elbow. Check the remaining lateral shoulder movement in the field and the release from behind."
+      "finding": "0.9.51 removes the display gap at launch on both arms. Check the lateral shoulder motion on slopes and arm movement on landing with each mount."
     },
     {
       "id": "tack",
@@ -392,7 +398,10 @@
         "tests/give-fit.mjs",
         "web/clavicle.ts",
         "tests/wrist-film.mjs",
-        "tests/wrist-check.py"
+        "tests/wrist-check.py",
+        "web/pose.ts",
+        "tests/transition.mjs",
+        "tests/transition-check.py"
       ],
       "delivery": [
         "application"
@@ -448,9 +457,12 @@
         "motion/wrist950.mp4",
         "reports/check950.log",
         "reports/dense950.log",
-        "screens/release950/rising.jpg"
+        "screens/release950/rising.jpg",
+        "reports/check951.log",
+        "screens/blend951/now-balanced1.jpg",
+        "screens/blend951/now-deep1.jpg"
       ],
-      "finding": "0.9.50 keeps both reins attached on sampled jumps. Check lateral clearance along the entire leather and the larger change in visible length at lift."
+      "finding": "0.9.51 matches the bit and gloves across the first flight boundary. The change in visible length and the edges of both straps still need inspection."
     },
     {
       "id": "stadium",

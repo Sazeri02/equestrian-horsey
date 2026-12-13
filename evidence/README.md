@@ -1,5 +1,9 @@
 # Game evidence
 
+## The first instant of lift · 0.9.51
+
+See the [method](../docs/blend.md), [boundary distances](checks/transition951.json), [24 frame records](checks/frames951.json) and [test output](checks/blend951.txt). The [earlier experiment](checks/transition950.md) applies to the previous source.
+
 ## Following the withers · 0.9.50
 
 See the [method](../docs/wrist.md), [measurements](checks/wrist950.json), [prior frame records](checks/wrist-prior.json), [current frame records](checks/wrist-now.json), [twelve gameplay frames](checks/release950.json) and [test results](checks/wrist950.txt).

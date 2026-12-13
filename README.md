@@ -17,7 +17,11 @@ The static files can also be served in a subfolder. Keep assets/ and sound/ besi
 
 Start with **Ride → Guided → Start riding**. Tap **W** three times. The line aid steers to the centre and requests the effort on a good approach. Use **A / D** to steer yourself. For Club, ask with **Space** about 3–7 metres before the first vertical. **Esc** pauses. In Replays, compare the two schooling rounds from the Trackside camera. The second catches the back rail of the spread. See [Controls](docs/controls.md).
 
-## New in 0.9.50
+## New in 0.9.51
+
+[The first instant of lift](docs/blend.md) fixes the jump in glove, elbow and bit position between the approach and first flight sample. In **Replays → The last stride** choose **Moments → Before lift** and watch the three approaches at **0.05×**. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+
+## 0.9.50
 
 [Following the withers](docs/wrist.md) compares both hands and shoulders through takeoff. The peak change in vertical wrist speed fell by 39% in the stadium and 44% in the field. The visible rein length changes faster for one tick. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 
