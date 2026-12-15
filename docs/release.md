@@ -1,6 +1,10 @@
-# Development release · 0.10.167
+# Development release · 0.10.168
 
 ## Current build
+
+[Where the neck meets the shoulder](brachial.md) compares the first jump through takeoff, flight and recovery in isolation. Manifest d1b8ed9ad375599b lists 49 payloads totalling 15,644,069 bytes. Estimated gzip size is 12,072,644 bytes.
+
+## Previous build · 0.10.167
 
 [Fabric at the knee](piping.md) compares the left leg through takeoff and flight with the opposite leg on WebGPU. Manifest af910f788a485d94 lists 49 payloads totalling 15,643,816 bytes. Estimated gzip size is 12,072,545 bytes.
 

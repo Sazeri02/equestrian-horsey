@@ -66,6 +66,17 @@ export function definition(g:T.BufferGeometry){
    d+=band(y-1.126,.142)*(.011*band(x-.49-.27*(y-1.1),.096)-.006*band(x-.606-.36*(y-1.1),.033))
    const v=y-1.57-.78*(x-.83)
    d+=band(x-.815,.206)*(.009*band(v-.073,.096)-.006*band(v+.033,.028))
+   // The brachiocephalicus passes forward from the point of the
+   // shoulder. The jugular groove follows the lower border as the
+   // neck narrows toward the throat. Fade out before the mandible.
+   const collar=y-1.421-1.137*(x-.731)+.72*(x-.821)**2
+   const reach=band(x-.814,.178)*edge((x-.54)/.154)*edge((1.044-x)/.114)
+   d+=reach*(.008*band(collar-.058,.055)-.008*band(collar+.018,.038))
+   // Fan the deltoid into the outer arm and hollow the interval
+   // against the longer head of the triceps behind it.
+   const arm=x-.5-.47*(y-1.114)
+   const cap=band(y-1.218,.127)*edge((side-.127)/.12)
+   d+=cap*(.008*band(arm-.045,.068)-.009*band(arm+.054,.042))
    // Keep shallow sliver triangles along the axillary crease flat.
    d*=1-band(x-.655,.083)*band(y-1.417,.065)
    d*=edge((x-.36)/.099)*edge((1.14-x)/.142)*edge((1.96-y)/.12)

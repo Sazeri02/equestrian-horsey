@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.167** adds a [recessed seam and knee folds](piping.md) to the rider. Check both legs during the release.
+The current build **0.10.168** separates the [forearm and neck contours](brachial.md). Watch the shoulder as the knees fold.
+
+Build **0.10.167** adds a [recessed seam and knee folds](piping.md) to the rider. Check both legs during the release.
 
 Build **0.10.166** uses [painted cladding and a blue balcony](fascia.md) on the judges’ gallery. Check legibility from both reins.
 

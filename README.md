@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.167** fits [riding breeches](docs/piping.md) over the moving thigh and knee.
+**Development build 0.10.168** defines the [shoulder and lower neck](docs/brachial.md) during the jump.
+
+Build 0.10.167 fits [riding breeches](docs/piping.md) over the moving thigh and knee.
 
 Build 0.10.166 adds a [jumping horse mural](docs/fascia.md) to the Athens judges’ gallery.
 
