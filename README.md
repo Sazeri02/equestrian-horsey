@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.172** keeps [the muzzle and whiskers](docs/lips.md) with the jaw when the horse folds.
+**Development build 0.10.173** threads [the reins through the bit rings](docs/keeper.md) as the hands release.
+
+Build 0.10.172 keeps [the muzzle and whiskers](docs/lips.md) with the jaw when the horse folds.
 
 Build 0.10.171 follows [the rider’s balance in the saddle camera](docs/saddle-view.md).
 

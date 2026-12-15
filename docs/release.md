@@ -1,6 +1,10 @@
-# Development release · 0.10.172
+# Development release · 0.10.173
 
 ## Current build
+
+[Leather at the bit](keeper.md) follows both rein ends over the first Athens fence. Manifest 31a5eaceb42ded55 lists 49 payloads totalling 15,648,558 bytes. Estimated gzip size is 12,074,865 bytes.
+
+## Previous build · 0.10.172
 
 [The jaw over the fence](lips.md) follows the mouth and the whiskers through the first Athens effort. Manifest ef7848a3d0dbc858 lists 49 payloads totalling 15,647,175 bytes. Estimated gzip size is 12,074,249 bytes.
 

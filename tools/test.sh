@@ -9,6 +9,7 @@ npx --no-install tsx tests/contact.ts
 npx --no-install tsx tests/bridle.ts
 npx --no-install tsx tests/lips.ts
 npx --no-install tsx tests/rein.ts
+npx --no-install tsx tests/keeper.ts
 npx --no-install tsx tests/walk-length.ts
 npx --no-install tsx tests/salute.ts
 npx --no-install tsx tests/glove.ts

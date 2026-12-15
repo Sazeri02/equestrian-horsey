@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.172** fixes [the loop below the bit](lips.md). Check the new contact from both sides.
+The current build **0.10.173** adds [moving leather folds](keeper.md) to each rein. Inspect the connection in flight.
+
+Build **0.10.172** fixes [the loop below the bit](lips.md). Check the new contact from both sides.
 
 Build **0.10.171** aims [into the turn](saddle-view.md) from the saddle. Compare the reduced motion setting over a fence.
 

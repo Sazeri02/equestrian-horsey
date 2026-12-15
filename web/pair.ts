@@ -1,3 +1,4 @@
+import {reinEnd} from './keeper'
 import {lips} from './lips'
 import {polish} from './polish'
 import {cervicalShape,extension} from './cervical'
@@ -62,7 +63,8 @@ function link(g:T.Object3D,a:T.Vector3,b:T.Vector3){
 }
 // Elliptical leather section. A single flat ribbon disappears if viewed
 // edge-on. Orient the broad face across the tangent at every point.
-function rein(parent:T.Object3D,low:boolean){
+function rein(parent:T.Object3D,low:boolean,side:number){
+ const keeper=reinEnd(parent,side,low),next=V()
  // Preserve the hand and bit contact centres. Give the edge-on leather
  // a little extra coverage at the smaller internal resolution.
  const thickness=low?.0064:.0042
@@ -85,6 +87,11 @@ function rein(parent:T.Object3D,low:boolean){
    tangent.subVectors(grip,start);tangent.y-=sag*rate+slope;tangent.z+=bow*rate;tangent.normalize()
    broad.set(-tangent.y,tangent.x,0).normalize()
    thin.crossVectors(tangent,broad)
+   if(i===1){
+    next.lerpVectors(start,grip,t)
+    next.y-=arc*sag+wave;next.z+=arc*bow
+    keeper(start,next)
+   }
    for(let j=0;j<sides;j++){
     const a=j*2*pi/sides
     offset.lerpVectors(start,grip,t).addScaledVector(broad,.009*cos(a)).addScaledVector(thin,thickness*sin(a))
@@ -189,7 +196,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),(i===0&&(mount===0||mount===2))||mount===5,low))
  const tail=plume(body,low,mount)
  const rear=[V(),V(),V(),V()]
- const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
+ const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const rider=group(root),torso=group(rider),jacket=group(torso)
  habit(jacket,silk,xc,low,number,!!field?.circuit)
