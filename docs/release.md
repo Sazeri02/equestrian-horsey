@@ -1,6 +1,10 @@
-# Development release · 0.10.64
+# Development release · 0.10.65
 
 ## Current build
+
+[Hoof weight and tack](ground-load.md) documents four matched gait pairs and a live recording with very slow frames. Manifest edd68991d18bdffb lists 42 payloads totalling 15,522,929 bytes. Estimated gzip size is 12,019,638 bytes.
+
+## Previous build · 0.10.64
 
 [Breathing at the muzzle](nostril.md) compares the fold on both sides of the face. All six horses share the breath timing with the rib cage. Manifest 25b167760324b722 lists 42 payloads totalling 15,522,184 bytes. Estimated gzip size is 12,019,373 bytes.
 

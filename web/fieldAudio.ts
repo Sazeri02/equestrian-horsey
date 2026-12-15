@@ -18,51 +18,80 @@ export function fieldAudio(data:ArrayBuffer){
   const {kind,sample}=h
   if(kind==='breath'){
    const air=clip(165120,11520,sample)
-   return Float32Array.from(air,x=>x/32768)
+   // Softer exhalation, with a little more weight on the occasional
+   // long blow. Keep the same breath timing and original sample length.
+   const amount=sample<4?[.31,.45,.36,.51][sample]:.63
+   let low=0
+   return Float32Array.from(air,(x,i)=>{
+    low+=.224*(x/32768-low)
+    return amount*(.3*x/32768+.7*low)*Math.min(1,i/1760,(air.length-1-i)/1920)
+   })
   }
   const turf=kind==='grass',sand=kind==='sand',earth=kind==='earth',release=kind==='scuff'
   const out=voice(kind,sample)
+  if(kind==='leather'||kind==='buckle'){
+   let warm=0
+   const metal=kind==='buckle'
+   return out.map((x,i)=>{
+    warm+=(metal?.5:.19)*(x-warm)
+    return (metal?.66:.72)*warm*Math.min(1,i/(metal?96:440),(out.length-1-i)/192)
+   })
+  }
   if(!turf&&!sand&&!earth&&!release)return out
   // A light, slower foot disturbs more loose material relative to its
   // weight. Retain a little of the procedural soil response underneath.
   const light=h.light,fore=h.limb%2===1
-  const impact=clip(0,4800,sample)
   const grain=(sample*5+(sample>>3)*3+(light?2:0)+(fore&&!release?3:0))%8
   const leaves=turf||(release&&h.turf)
   const grit=leaves?clip(76800,5280,grain):clip(119040,5760,grain)
-  const lag=release?0:Math.round(rate*((fore?.004:.014)+.0027*(sample%6)))
-  const mix=release?.58:(sand?.36:turf?.348:.28)*(light?1.13:1)*(fore?.87:1.07)
-  const weight=release?0:(sand?.54:earth?.85:.72)*(light?.73:1)
-  const depth=release?.42:(light?.189:.259)
+  if(release){
+   // A grazing toe stirs loose grains without reloading the ground.
+   let lo=0,roll=0
+   const brush=new Float32Array(Math.max(out.length,grit.length))
+   for(let i=0;i<brush.length;i++){
+    lo+=.26*((grit[i]||0)/32768-lo)
+    roll+=.26*(lo-roll)
+    const y=.87*(.42*(out[i]||0)+.58*roll)
+    brush[i]=y/Math.sqrt(1+1.2*y*y)*Math.min(1,(brush.length-1-i)/128)
+   }
+   return brush
+  }
+  const impact=clip(0,4800,sample)
+  const lag=Math.round(rate*((fore?.004:.014)+.0027*(sample%6)))
+  const mix=(sand?.232:turf?.286:.218)*(light?1.13:1)*(fore?.87:1.07)
+  const weight=(sand?.235:earth?.367:.289)*(light?.8:1)
+  const depth=light?.10:.136
   const pcm=new Float32Array(Math.max(out.length,grit.length+lag))
-  let sub=0,grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
-  const softness=release?.26:leaves?.384:.286
-  const cushion=(earth?.42:sand?.21:.29)*(light?.88:1)
-  // Keep the two loading peaks close together, but let the sole settle
-  // at different rates on loose and firm ground. Vary by take to keep
-  // identical feet in a diagonal pair from doubling a sharp edge.
-  const roll=Math.round(rate*(.011+.0015*(sample%7)))
-  const follow=release?0:light?.17:.27
+  let grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
+  const softness=leaves?.481:.386
+  const cushion=(earth?.345:sand?.185:.239)*(light?.88:1)
+  // Broad, damped soil response. Excite it with the impact and the
+  // weight of the step, with no fixed interval between peaks.
+  const pitch=(sand?140:turf?135:144)*(fore?1.045:.979)*(light?1.064:1)
+  const omega=2*Math.PI*pitch*(.927+.011*((sample*7)%15))/rate
+  const alpha=Math.sin(omega)/(sand?3.08:turf?3.51:3.18)
+  const b=alpha/(1+alpha),c=2*Math.cos(omega)/(1+alpha),d=(alpha-1)/(1+alpha)
+  const decay=rate*(sand?.076:light?.055:.065)
+  let x1=0,x2=0,y1=0,y2=0
   for(let i=0;i<pcm.length;i++){
-   // Give the drier grains a soft edge. The shoe brushes loose grains
-   // on release without a second sharp attack.
    grainLow+=softness*((grit[i-lag]||0)/32768-grainLow)
    rounded+=softness*(grainLow-rounded)
-   const raw=((impact[i]||0)+follow*(impact[i-roll]||0))/32768
+   const raw=(impact[i]||0)/32768
    shoe+=cushion*(raw-shoe)
    sole+=cushion*(shoe-sole)
-   const load=sole/Math.sqrt(1+4.4*sole*sole)
-   const x=depth*(out[i]||0)+weight*load+mix*rounded
-   // The recorded transients and generated soil overlap around
-   // 300–700 Hz. Recess that band with two low-pass crossovers.
-   soil+=.057*(x-soil)
-   high+=.226*(x-high)
-   // Give the toe room to brush the footing after the heel settles.
-   // Recess rumble from the synthesized layer, especially at a walk.
-   sub+=.021*(x-sub)
-   const shaped=release?x:.915*x-.684*high+1.068*soil-(light?.27:.15)*sub
-   const gain=release?1.57:light?3.67:2.96
-   pcm[i]=gain*shaped/Math.sqrt(1+(release?1.2:2.1)*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
+   const load=sole/Math.sqrt(1+5.3*sole*sole)
+   const hold=1/(1+(i/decay)**3)
+   const pressure=((out[i]||0)+.84*sole)*hold
+   const ground=b*(pressure-x2)+c*y1+d*y2
+   x2=x1;x1=pressure;y2=y1;y1=ground
+   const x=hold*(depth*(out[i]||0)+weight*load)+mix*rounded*(.43+.57*hold)
+   // Keep the hiss of kicked-up grains while recessing the hard
+   // midrange in the close recordings.
+   soil+=.042*(x-soil)
+   high+=.277*(x-high)
+   const shaped=1.44*x-1.342*high+.58*soil+(light?.522:.692)*ground
+   const gain=light?2.595:2.37
+   pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm
  }
