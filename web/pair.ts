@@ -170,7 +170,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const number=pairs[which].bib
  const strap=girth(saddle,low)
  const tack=group(saddle)
- saddlecloth(tack,silk,xc?undefined:number,low)
+ const drawPad=saddlecloth(saddle,silk,xc?undefined:number,low,!!field?.circuit)
  for(const side of sx){
   flap(tack,side,hide,low)
   oval(tack,hide,.219,1.43,.334*side,.061,.16,.048).rotation.z=-.35
@@ -382,6 +382,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const leadWave=Math.sin(phase-1.36)*(s[8]||1)*crossing
   const shift=loadBlend*mix((.008+.019*walk)*diagonal,.016*leadWave,runWeight)
   const {roll:incline,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,k,col)
+  // At landing the trailing corners continue upward for a few ticks.
+  const airTime=air?(arc-1)*s[43]:landing
+  const loftWeight=air?ease(clip((arc-.18)/.43)):0
+  const flick=airTime<.31?ramp(airTime,-.13,.067)*(1-ramp(airTime,.067,.31)):0
+  drawPad(breath,.36*loftWeight*(1-ramp(arc,.78,1))+.82*flick+.14*loadBlend*(1-diagonal),shift/.027)
   const barrel=-.79*shift,roll=incline+barrel
   const swing=new T.Matrix4().makeRotationX(barrel)
   swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))

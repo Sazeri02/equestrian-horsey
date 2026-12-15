@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import {Vector3,Group,Mesh,MeshStandardMaterial} from 'three'
 import type {BufferGeometry} from 'three'
 import {habitShape} from '../web/habit'
-import {clothShape} from '../web/saddlecloth'
+import {clothShape,drape} from '../web/saddlecloth'
 import {riderBack} from '../web/back'
 
 let count=0,min=1
@@ -32,6 +32,23 @@ for(const low of [false,true]){
    assert.ok(Math.abs((uv.getX(i)-.5)*.8-side*p.getX(i))<1e-6)
    assert.ok(Math.abs(uv.getY(i)*.45+1.2-p.getY(i))<1e-6)
   }
+  const draw=drape(g),bind=p.array.slice(),print=uv.array.slice()
+  draw(0,.82,0)
+  const free=p.array.slice()
+  assert.ok(side*(free[2]-bind[2])>.01)
+  for(const breath of [-1,0,1])for(const release of [0,.5,1])for(const swing of [-1,0,1]){
+   draw(breath,release,swing)
+   check(g)
+   assert.deepEqual(uv.array,print)
+   for(let i=0;i<p.count;i++){
+    const k=i*3
+    const d=Math.hypot(p.getX(i)-bind[k],p.getY(i)-bind[k+1],p.getZ(i)-bind[k+2])
+    assert.ok(d<.036)
+    if(bind[k+1]>=1.47||bind[k]>.19)assert.equal(d,0)
+   }
+  }
+  draw(0,.82,0)
+  assert.deepEqual(p.array,free)
  }
  for(const xc of [true,false]){
   const g=habitShape(xc,low),root=new Group()

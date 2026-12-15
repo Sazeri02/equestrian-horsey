@@ -1,3 +1,4 @@
+import {ramp} from './grip'
 import * as T from 'three'
 import {canvasTexture,mesh,mix,curve,oval} from './mesh'
 import {blanket} from './equipment'
@@ -36,16 +37,66 @@ export function clothShape(side:number,low:boolean){
  return g
 }
 
-export function saddlecloth(root:T.Group,silk:T.Material,number:number|undefined,low:boolean){
+// Keep the spine, saddle tree and forward edge fixed. The bottom
+// follows the breathing barrel. The free rear corner curls outward
+// as the pad unloads and settles back against the flank on landing.
+export function drape(g:T.BufferGeometry){
+ const p=g.getAttribute('position') as T.BufferAttribute
+ const rest=p.array.slice(),weight=new Float32Array(3*p.count)
+ p.setUsage(T.DynamicDrawUsage)
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  const free=1-ramp(x,-.28,.064),edge=1-ramp(y,1.23,1.47)
+  const bottom=1-ramp(y,1.22,1.345)
+  const rear=(1-ramp(x,-.335,-.136))*edge
+  weight[3*i]=bottom*(1-ramp(x,.065,.19))*Math.exp(-(((x+.05)/.53)**2+((y-1.16)/.38)**2))
+  weight[3*i+1]=rear
+  weight[3*i+2]=free*edge
+ }
+ return (breath:number,release:number,swing:number)=>{
+  for(let i=0;i<p.count;i++){
+   const k=3*i,z=rest[k+2],side=Math.sign(z)
+   const b=weight[k]*breath
+   const lift=weight[k+1]*(release+.24*side*swing)
+   const ripple=weight[k+2]*Math.sin(71*rest[k]+22*rest[k+1]+.55*swing)
+   p.setXYZ(i,rest[k]-.004*lift,rest[k+1]-.003*b+.009*lift,
+    z+.019*b*z+side*(.017*lift+.0024*ripple+.002*weight[k+2]))
+  }
+  p.needsUpdate=true
+  g.computeVertexNormals()
+ }
+}
+
+export function saddlecloth(root:T.Group,silk:T.Material,number:number|undefined,low:boolean,colours=false){
+ const panels:ReturnType<typeof drape>[]=[]
  for(const side of [-1,1]){
   const map=canvasTexture(low?512:1024,low?288:576,c=>{
    c.scale(low?.64:1.28,low?.64:1.28);c.translate(400,0)
-   c.fillStyle='#fffef8';c.fillRect(-400,0,800,450)
+   // Ten millimetres of binding, a narrow gold cord and inset
+   // backstitch around the competition pad.
+   const team='#'+(silk as T.MeshStandardMaterial).color.getHexString()
+   c.fillStyle=colours?team:'#f6f2e1'
+   c.fillRect(-400,0,800,450)
+   c.save()
+   c.translate(0,300)
+   c.rotate(Math.PI/4)
+   const step=50/Math.SQRT2
+   for(let j=0;j<2;j++){
+    c.rotate(Math.PI/2)
+    c.beginPath()
+    for(let n=-16;n<=16;n++){
+     c.moveTo(n*step,-600);c.lineTo(n*step,600)
+    }
+    c.strokeStyle='rgba(28,18,12,.25)';c.lineWidth=2.1;c.stroke()
+    c.setLineDash([2.8,2.1]);c.strokeStyle='rgba(255,249,225,.32)';c.lineWidth=.95;c.stroke()
+    c.setLineDash([])
+   }
+   c.restore()
    c.beginPath()
    for(const [y,,x] of rows)c.lineTo(side*1000*x,1650-1000*y)
    for(const [y,,,x] of rows.slice().reverse())c.lineTo(side*1000*x,1650-1000*y)
    c.closePath();c.lineJoin='round'
-   for(const [width,color] of [[46,'#b49a66'],[39,'#fffaf0'],[31,'#'+(silk as T.MeshStandardMaterial).color.getHexString()]] as const){
+   for(const [width,color] of [[46,'#b49a66'],[40,'#fffaf0'],[32,colours?'#bb9754':team],[25,team]] as const){
     c.lineWidth=width;c.strokeStyle=color;c.stroke()
    }
    if(number!==undefined){
@@ -58,7 +109,12 @@ export function saddlecloth(root:T.Group,silk:T.Material,number:number|undefined
   })
   const mat=blanket(map,low)
   mat.name=side>0?'Offside saddlecloth':'Nearside saddlecloth'
-  mesh(root,clothShape(side,low),mat)
+  const geo=clothShape(side,low)
+  mesh(root,geo,mat)
+  panels.push(drape(geo))
+ }
+ return (breath:number,release:number,swing:number)=>{
+  for(const draw of panels)draw(breath,release,swing)
  }
 }
 

@@ -1,25 +1,33 @@
 import * as T from 'three'
 import {V,mesh,loft,curve,group,oval,bake,box,rand} from './mesh'
 
-// Diamond stitching in blanket space. Fade the recessed seam and its
-// relief together before the weave drops below a pixel.
+// A 50 mm repeat, with two lines of stitching meeting on the diagonal.
+// The print uses the same coordinates as the padded relief. Filtering
+// away the thread at distance leaves the underlying fabric colour.
+export function quilting(){
+ const size=64,data=new Uint8Array(size*size)
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const a=(x+.5)/size,b=(y+.5)/size
+  const d=Math.abs(Math.sin(Math.PI*(a+b))*Math.sin(Math.PI*(a-b)))
+  data[y*size+x]=Math.round(255*(.73*Math.sqrt(d)+.27*(1-Math.exp(-24*d))))
+ }
+ const pad=new T.DataTexture(data,size,size,T.RedFormat)
+ pad.wrapS=pad.wrapT=T.RepeatWrapping
+ pad.repeat.set(16,9)
+ pad.generateMipmaps=true
+ pad.minFilter=T.LinearMipmapLinearFilter
+ pad.magFilter=T.LinearFilter
+ pad.needsUpdate=true
+ return pad
+}
+
 export function blanket(map:T.Texture,low:boolean){
- const mat=new T.MeshStandardMaterial({map,color:0xf1edda,roughness:.88,side:T.DoubleSide})
- if(low)return mat
- mat.onBeforeCompile=s=>{
-  s.vertexShader='varying vec3 quilt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nquilt=position;')
-  s.fragmentShader='varying vec3 quilt;\n'+s.fragmentShader.replace('#include <color_fragment>',`
-   #include <color_fragment>
-   vec2 xy=vec2(quilt.x,quilt.y-.44*abs(quilt.z));
-   vec2 uv=vec2(xy.x+xy.y,xy.x-xy.y)*17.;
-   vec2 pitch=fwidth(uv);
-   vec2 seam=abs(fract(uv)-.5);
-   vec2 width=clamp(.57*pitch,.032,.45);
-   vec2 thread=(1.-smoothstep(vec2(.0),width+.05,seam))*.07/width;
-   float fade=1.-smoothstep(.25,.85,max(pitch.x,pitch.y));
-   float crest=sin(6.283185*uv.x)*sin(6.283185*uv.y);
-   diffuseColor.rgb*=1.+fade*(.052*crest-.275*max(thread.x,thread.y));
-  `)
+ const mat=new T.MeshPhysicalMaterial({map,color:0xfffdf6,roughness:.86,side:T.DoubleSide})
+ if(!low){
+  mat.bumpMap=quilting()
+  mat.bumpScale=.0022
+  mat.sheen=.22
+  mat.sheenColor.setHex(0x989ba7)
  }
  return mat
 }

@@ -1,6 +1,10 @@
-# Development release · 0.10.191
+# Development release · 0.10.192
 
 ## Current build
+
+[Quilting and the free corner](pad.md) compares saddlecloth drape on approach, takeoff and landing. Manifest 014aea6aa2712caf lists 49 payloads totalling 15,663,035 bytes. Estimated gzip size is 12,081,182 bytes.
+
+## Previous build · 0.10.191
 
 [Rider profile in motion](profile.md) follows the mouth and chin through a turn with paired WebGL 2 and WebGPU views. Manifest 07bb232dfded53d8 lists 49 payloads totalling 15,661,915 bytes. Estimated gzip size is 12,080,709 bytes.
 

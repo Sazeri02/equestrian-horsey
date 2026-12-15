@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.191** compares [the lower face in a turn](profile.md). Review the eye line and neck facets.
+The current build **0.10.192** reviews [the moving saddlecloth](pad.md). Check the binding and boot counter at close range.
+
+Build **0.10.191** compares [the lower face in a turn](profile.md). Review the eye line and neck facets.
 
 Build **0.10.190** reviews [tail shape over the fence](fringe.md). The historical landing limits remain open.
 
