@@ -1,6 +1,10 @@
-# Development release · 0.10.36
+# Development release · 0.10.37
 
 ## Current build
+
+[Receiving a rail](receiving.md) compares the landing in two builds. Manifest f33462673f803507 lists 42 payloads totalling 15,480,967 bytes. Estimated gzip size is 12,001,262 bytes.
+
+## Previous build · 0.10.36
 
 [Flank motion](flank.md) compares a replay and isolated rib movement. Manifest c61484102b04b114 lists 42 payloads totalling 15,480,268 bytes. Estimated gzip size is 12,000,852 bytes.
 

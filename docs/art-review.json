@@ -1,5 +1,5 @@
 {
-  "version": "c61484102b04b114",
+  "version": "f33462673f803507",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -99,7 +99,10 @@
         "evidence/circuit/coat-fibres.jpg",
         "tests/flank.ts",
         "docs/flank.md",
-        "evidence/circuit/flank.mp4"
+        "evidence/circuit/flank.mp4",
+        "tests/receiving.mjs",
+        "docs/receiving.md",
+        "evidence/circuit/hip-ride.mp4"
       ],
       "delivery": [
         "thalia.glb",
@@ -241,7 +244,7 @@
         "elbow958/current-balanced-balanced-875-7.jpg",
         "elbow958/round.mp4"
       ],
-      "finding": "0.10.36 reduces the step in skin motion behind the pad. Side-to-side balance and amplitude through the stride remain open. 0.10.35 reduces dark speckling in the outer coat. Inspect the line behind the pad and the edges of the folded foreleg. 0.10.32 carries a wave from the dock out along the tail on landing. The locks still group into spikes. Look at the reset between close fences and the recovery of the rider. 0.10.28 separates the folded foreleg profiles and lets each shoulder rise with compression in flight. The release still looks abrupt at some fences. 0.10.24 recesses the eyes, reshapes both lids and attaches tapered lashes. The lower lid border remains too distinct in close-up. 0.10.23 adds asymmetric ear movement and coordinated eyelid and brow closure. Check the dark eye socket in daylight and the forelimb deformation during flight. 0.10.20 aligns highlights with the coat. Review the shoulder in motion and brighten the eye carefully. 0.10.17 · Check hair near the inside leg through turns and compare guard hairs on dark and light coats. 0.10.15 · Check the increase in forearm stretch during reach after adjusting the shoulder and elbow. 0.10.14 · Each shoulder follows its own foreleg. Review the remaining breast and elbow stretch on takeoff and the changing highlight along the blade. 0.10.11 · Hind hoof reach and lift now move the hips. The tail trails through landing. Check the width and shine of the hair, hind leg clearance on tight bends and shoulder stretch. See docs/dock.md. 0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
+      "finding": "0.10.37 holds the quarters up longer while the forelegs take weight over a rail. Check the rider’s head and the hind feet returning to gait, including open water. 0.10.36 reduces the step in skin motion behind the pad. Side-to-side balance and amplitude through the stride remain open. 0.10.35 reduces dark speckling in the outer coat. Inspect the line behind the pad and the edges of the folded foreleg. 0.10.32 carries a wave from the dock out along the tail on landing. The locks still group into spikes. Look at the reset between close fences and the recovery of the rider. 0.10.28 separates the folded foreleg profiles and lets each shoulder rise with compression in flight. The release still looks abrupt at some fences. 0.10.24 recesses the eyes, reshapes both lids and attaches tapered lashes. The lower lid border remains too distinct in close-up. 0.10.23 adds asymmetric ear movement and coordinated eyelid and brow closure. Check the dark eye socket in daylight and the forelimb deformation during flight. 0.10.20 aligns highlights with the coat. Review the shoulder in motion and brighten the eye carefully. 0.10.17 · Check hair near the inside leg through turns and compare guard hairs on dark and light coats. 0.10.15 · Check the increase in forearm stretch during reach after adjusting the shoulder and elbow. 0.10.14 · Each shoulder follows its own foreleg. Review the remaining breast and elbow stretch on takeoff and the changing highlight along the blade. 0.10.11 · Hind hoof reach and lift now move the hips. The tail trails through landing. Check the width and shine of the hair, hind leg clearance on tight bends and shoulder stretch. See docs/dock.md. 0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
     },
     {
       "id": "feet",
@@ -394,7 +397,10 @@
         "tests/opening.ts",
         "tests/compare-opening.mjs",
         "docs/opening.md",
-        "evidence/circuit/opening.mp4"
+        "evidence/circuit/opening.mp4",
+        "tests/receiving.mjs",
+        "docs/receiving.md",
+        "evidence/circuit/hip-ride.mp4"
       ],
       "delivery": [
         "application"
@@ -540,7 +546,7 @@
         "look957/focus.mp4",
         "look957/round.mp4"
       ],
-      "finding": "0.10.33 opens the hip earlier and leaves the contact pose unchanged. Check arm motion through compression and the fast return to canter. 0.10.31 softens the jaw and maps brows to the face. Shadow transitions, skin, helmet and the fast opening of the upper body still need review. 0.10.30 reshapes the ear and sweeps the hair behind it. The neck seam, stylised eyes, brow hairs and flat helmet strap remain visible. 0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
+      "finding": "0.10.37 holds the quarters up longer while the forelegs take weight over a rail. Check the rider’s head and the hind feet returning to gait, including open water. 0.10.33 opens the hip earlier and leaves the contact pose unchanged. Check arm motion through compression and the fast return to canter. 0.10.31 softens the jaw and maps brows to the face. Shadow transitions, skin, helmet and the fast opening of the upper body still need review. 0.10.30 reshapes the ear and sweeps the hair behind it. The neck seam, stylised eyes, brow hairs and flat helmet strap remain visible. 0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
     },
     {
       "id": "tack",

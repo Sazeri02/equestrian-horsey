@@ -10,7 +10,7 @@ import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {hangingRein,spans} from './rein'
-import {openingAt,backAngles,riderBack,landingPad,landingFlex} from './back'
+import {receivingTick,openingAt,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
@@ -177,7 +177,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0}){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=15){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -257,8 +257,43 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // spacing depends on the steering aid. Use vertical travel alone so
   // asking for a bend does not whip the dock sideways on recovery.
   const receive=ease(clip((incoming+.032)/.030))
-  const transfer=!xc&&incoming>-.23&&incoming<.2?
+  let transfer=!xc&&incoming>-.23&&incoming<.2?
    .273*ease(carry)*ease(clip((incoming+.23)/.175))*(tuck+(1-tuck)*receive)*ease(clip((.20-incoming)/.04)):0
+  let releaseSeat=0,slideBack=0
+  // On a rail the hocks unfold before the hind pair take weight. Stop
+  // following toe height through that interval or the croup will dip,
+  // then rise again as the canter resumes. Leave older replays before
+  // the introduction of the hind tuck (revision 8) alone.
+  const kind=field?.g[s[46]]?.k
+  if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>-.185&&incoming<.25){
+   const duration=s[43]*120
+   const over=Math.ceil(duration)-duration
+   const time=receivingTick(s[0],incoming,over)/120
+   const drive=kind===1?ease(clip((.275-s[44])/.253)):0
+   const blend=ramp(time,-.18,-.086)*(1-ramp(time,.157,.245))
+   const size=clip((s[43]-.79)/.16)
+   // A longer flight carries more height and downward speed. Round
+   // the end of the weight-bearing beat (5.15/s in the riding core).
+   const rail=2.018+.076*size-(2+.32*size)*time+2.71*time*time
+   // The hind feet stay much lower over water or after a late aid.
+   // Ease the sharper change in descent speed over 90 milliseconds.
+   const early=time<-.045?-time:Math.max(0,.045-time)**2/.18
+   const flat=1.798-1.14*time+3.71*time*time+1.28*early
+   const target=mix(flat,rail,drive)
+   sink+=.011*clip(1-Math.abs(time-1/5.15)/.032)**2
+   // One Newton step on the height of (-.735,1.61,0) in the spine
+   // frame. Vary pitch and height together around the shoulder.
+   const q=pitch-transfer
+   const croup=1.22+s[16]-sink+.45*transfer+.39*cos(q)-.735*sin(q)
+   const slope=.45+.39*sin(q)+.735*cos(q)
+   const offset=(target-croup)/slope
+   transfer+=blend*offset
+   // The saddle rotates under the rider. Distribute the slide across
+   // both ticks at the join, including a fractional last flight sample.
+   const spread=(x:number)=>.048*.25*clip(1-Math.abs(x)/.048)**2
+   slideBack=.0021*blend*clip(1-Math.abs(time)*120)
+   releaseSeat=blend*((1-over)*spread(time)+over*spread(time+1/120))
+  }
   pitch-=transfer
   sink-=.45*transfer
   counter+=.80*transfer
@@ -408,7 +443,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const blendTime=.067
   const cushion=clip(1-Math.abs(incoming)/blendTime)**2*blendTime*.25
   const slide=.51*.296*2*pi/Math.max(.72,s[43])*cushion
-  seat.x+=slide
+  seat.x+=slide-2.1*releaseSeat-slideBack
+  seat.y-=1.52*releaseSeat+.45*slideBack
   // Keep a quiet upper body relative to the horizon as the saddle pitches
   // down through the hands. Interpolate toward the receiving angle before
   // first support and come back over the foot on the following canter beat.

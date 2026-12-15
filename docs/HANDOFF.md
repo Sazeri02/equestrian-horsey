@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.36** blends [muscle motion across the last ribs](flank.md). Check the remaining difference between sides through every gait, particularly while turning and receiving the rider. Hardware, lighting, audio and the broader visual review remain open.
+The current build **0.10.37** carries [the croup over the receiving forelegs](receiving.md). Review the rider’s head through touchdown, the quick return of the hind pair and the flatter arc over water. Hardware, lighting, crowd detail and audio remain open.
+
+Build **0.10.36** blends [muscle motion across the last ribs](flank.md). Check the remaining difference between sides through every gait, particularly while turning and receiving the rider. Hardware, lighting, audio and the broader visual review remain open.
 
 Build **0.10.35** improves [guard hair lighting](coat-fibres.md). A separate line behind the pad is present with the outer hairs hidden. Check that area through the landing stride and compare the contact pass with the raw frame.
 

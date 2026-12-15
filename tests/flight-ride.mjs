@@ -8,7 +8,7 @@ mkdirSync(root,{recursive:true})
 const outer=process.env.COAT==='1',field=outer||process.env.FIELD==='1',rich=process.env.PERF!=='1',rider=process.env.RIDER==='1',tail=process.env.TAIL==='1'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const p=await b.newPage({viewport:field?{width:960,height:540}:rider||tail?{width:576,height:324}:{width:640,height:360}})
+ const p=await b.newPage({viewport:field?{width:960,height:540}:rider||tail||process.env.HIPS?{width:576,height:324}:{width:640,height:360}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
@@ -92,10 +92,10 @@ try{
     console.log(site,cam,take+dt)
    }
   }
- }else if(process.env.FLANK){
+ }else if(process.env.FLANK||process.env.HIPS){
   const take=await p.evaluate(()=>window.prepare(0,0,false,2))
-  for(let i=0;i<28;i++){
-   const jpg=await p.evaluate(args=>window.frame(...args),[take+93+5*i,6,i===0])
+  for(let i=0;i<(process.env.HIPS?30:28);i++){
+   const jpg=await p.evaluate(args=>window.frame(...args),[take+(process.env.HIPS?60:93)+5*i,process.env.HIPS?3:6,i===0])
    assert.deepEqual(errors,[])
    writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
   }
