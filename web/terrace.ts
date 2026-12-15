@@ -40,7 +40,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  // On the compact tier, reuse the same vertices, shading and seat
  // assignments in the distance. The second range contains the front
  // and flanks of the figure. Keep the original range for close views.
- const far:number[]=[],gaze:number[]=[]
+ const far:number[]=[],tiny:number[]=[],gaze:number[]=[]
  const dye=new T.Color(),wash=new T.Color(),compact=low&&upper
  for(const a of rows){
   ends.push(pos.length/3)
@@ -63,6 +63,20 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    rgb.push(dye.r,dye.g,dye.b)
   }
   function form(color:number,rings:number[][],torso=false){
+   // Below eight pixels per metre, span the intermediate rings with
+   // the same front and side vertices. Keep the original colour,
+   // normals, seating pattern and head pivots across the switch.
+   if(low){
+    const base=pos.length/3
+    const band=(a:number,b:number)=>{
+     const p=base+a*n,q=base+b*n
+     tiny.push(p,q,q+1,q+1,p+1,p)
+     tiny.push(p+1,q+1,q+2,p,q+5,q)
+    }
+    if(torso){band(0,2);band(2,4)}
+    else if(color===skin[k])band(1,3)
+    else band(0,2)
+   }
    for(let i=0;i<rings.length;i++){
     const [h,w,d,z,light=1]=rings[i],first=pos.length/3
     for(let j=0;j<n;j++){
@@ -89,7 +103,10 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     vertex(x+w*side,h+up*y+rise*side,v+up*depth,col,j<2?.74:1)
    }
    tri.push(f,f+1,f+3,f,f+3,f+2)
-   if(low&&w>=.1)far.push(f,f+1,f+3,f,f+3,f+2)
+   if(low&&w>=.1){
+    far.push(f,f+1,f+3,f,f+3,f+2)
+    if(h<=1.21||y>.03)tiny.push(f,f+1,f+3,f,f+3,f+2)
+   }
   }
   const style=headStyle(k,appearance(phase)),{cap,glasses,brim}=style
   const crown=cap?style.hat:style.hair
@@ -176,6 +193,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    }
    for(let r=0;r<3;r++){
     tri.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
+    if(low&&r===2)tiny.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
     if(low&&r!==0)far.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
    }
   }
@@ -206,7 +224,11 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    vertex(j*(chest-.058),.4*1.403+.6*elbow+.027,z*.65+.105,cloth,.96)
    if(j>0)tri.push(sleeve,sleeve+3,sleeve+2,sleeve,sleeve+2,sleeve+1)
    else tri.push(sleeve,sleeve+2,sleeve+3,sleeve,sleeve+1,sleeve+2)
-   if(low)far.push(...tri.slice(-6))
+   if(low){
+    far.push(...tri.slice(-6))
+    if(j>0)tiny.push(sleeve,f+2,f+1,f+2,f+3,f+1)
+    else tiny.push(sleeve,f+1,f+2,f+2,f+1,f+3)
+   }
    t(0,2,1);t(2,3,1);t(2,4,3)
    if(compact){
     vertex(e,elbow-.032,z-.031,skin[k],.54)
@@ -221,6 +243,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     t(0,9,2);t(2,9,4);t(1,3,10);t(0,1,10)
    }
   }
+  // Preserve the raised sleeve, hand or programme in silhouette.
   if(paper)patch(0,1.207,.136,.088,.36,0xeee7d8,.025*sin(phase),-.043)
   if(camera)patch(0,chin+.117,.104,.058,.273,0x13202a)
  }
@@ -231,9 +254,10 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  g.setIndex(tri);g.computeVertexNormals()
  if(low){
-  g.setIndex([...tri,...far]);g.setDrawRange(0,tri.length)
+  g.setIndex([...tri,...far,...tiny]);g.setDrawRange(0,tri.length)
   g.userData.near=tri.length
   g.userData.far=far.length
+  g.userData.tiny=tiny.length
  }
  if(!upper)g.userData.ends=[...ends,pos.length/3]
  return g
@@ -297,7 +321,9 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
     // at larger drawing sizes where the missing detail would be visible.
     const focal=.5*renderer.domElement.height*lens.projectionMatrix.elements[5]
     const far=lens.isPerspectiveCamera&&inward.dot(delta)>.67*distance&&distance>Math.max(24,focal/16)
-    g.setDrawRange(far?g.userData.near:0,far?g.userData.far:g.userData.near)
+    const tiny=far&&distance-g.boundingSphere!.radius>Math.max(30,focal/8)
+    if(tiny)g.setDrawRange(g.userData.near+g.userData.far,g.userData.tiny)
+    else g.setDrawRange(far?g.userData.near:0,far?g.userData.far:g.userData.near)
    }
   }
   sc.add(m);return m

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.70** adds [Athens cross-lighting](crosslight.md). Review the silhouette on longer turns and measure texture upload time.
+The current build **0.10.71** uses [simpler distant spectators](upper-tier.md). Check moving transitions at intermediate resolutions on a physical GPU.
+
+Build **0.10.70** adds [Athens cross-lighting](crosslight.md). Review the silhouette on longer turns and measure texture upload time.
 
 Build **0.10.69** adds [the gate signal](steward.md). Compare repeated starts and profile the distant stands.
 

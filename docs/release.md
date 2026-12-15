@@ -1,6 +1,10 @@
-# Development release · 0.10.70
+# Development release · 0.10.71
 
 ## Current build
+
+[The far rows](upper-tier.md) compares 48 pairs of views on a recorded schooling ride. Manifest e267e2f476e1e26f lists 42 payloads totalling 15,531,458 bytes. Estimated gzip size is 12,023,369 bytes.
+
+## Previous build · 0.10.70
 
 [Shadows under the Athens lights](crosslight.md) compares additional ground shadows from three banks through the second effort. Manifest 263d7479f1500bd6 lists 42 payloads totalling 15,530,992 bytes. Estimated gzip size is 12,023,186 bytes.
 

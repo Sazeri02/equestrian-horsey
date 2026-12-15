@@ -28,26 +28,31 @@ for(const low of [true,false]){
    m.onBeforeRender(r,sc,camera,g,m.material as T.Material,new T.Group())
    return {...g.drawRange}
   }
-  const near=choose(0,9),far=choose(0,60)
-  if(!low){assert.deepEqual(far,near);continue}
+  const near=choose(0,9),far=choose(0,40),tiny=choose(0,100)
+  if(!low){assert.deepEqual(far,near);assert.deepEqual(tiny,near);continue}
   assert.ok(far.count>0&&far.count<near.count*.5)
   assert.equal(near.start,0)
   assert.equal(far.start,near.count)
-  assert.equal(far.start+far.count,index.count)
+  assert.equal(far.start+far.count,tiny.start)
+  assert.equal(tiny.start+tiny.count,index.count)
+  assert(tiny.count>0&&tiny.count<far.count*.76)
+  assert.deepEqual(choose(0,100,1,1000),far)
   assert.deepEqual(choose(100,6),near,'Oblique view lost side detail')
   assert.deepEqual(choose(0,-90),near,'Back of tier lost detail')
   assert.deepEqual(choose(0,60,4),near,'Zoom did not restore original shapes')
   assert.deepEqual(choose(0,60,1,1440),near,'Large canvas needs original faces')
-  assert.deepEqual(choose(0,60),far,'Seek changed the active range')
+  assert.deepEqual(choose(0,40),far,'Seek changed the active range')
   const p=g.attributes.position
+  for(const range of [far,tiny]){
   const seats=new Set<number>()
-  for(let i=far.start;i<index.count;i++){
+  for(let i=range.start;i<range.start+range.count;i++){
    const j=index.getX(i)
    assert.ok(j>=0&&j<p.count)
    seats.add(Math.round(p.getX(j)+3.5))
   }
   assert.equal(seats.size,8,'A distant occupant disappeared')
-  console.log(name,near.count/3,far.count/3,'triangles for eight patrons')
+  }
+  console.log(name,near.count/3,far.count/3,tiny.count/3,'triangles for eight patrons')
  }
 }
 console.log('Near, far, zoom, reverse, oblique, high resolution and full detail passed')
