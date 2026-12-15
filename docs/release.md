@@ -1,6 +1,10 @@
-# Development release · 0.10.98
+# Development release · 0.10.99
 
 ## Current build
+
+[Skin over the stifle](haunch.md) compares the outer thigh at three levels of detail on nine jumps. Manifest 1f9dd2b38734cc9a lists 45 payloads totalling 15,563,660 bytes. Estimated gzip size is 12,036,792 bytes.
+
+## Previous build · 0.10.98
 
 [Hock clearance](gaskin.md) compares two views of the Athens jump and checks 32,274 leg samples. Manifest 1340e7d8677ce7e4 lists 45 payloads totalling 15,562,319 bytes. Estimated gzip size is 12,036,235 bytes.
 

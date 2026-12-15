@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.98** changes [how the hock opens in flight](gaskin.md). Review the skin crease and late-flight transition.
+The current build **0.10.99** adjusts [outer thigh weights](haunch.md). Check the crease on other mounts and the modest increase in stretched Performance edges.
+
+Build **0.10.98** changes [how the hock opens in flight](gaskin.md). Review the skin crease and late-flight transition.
 
 Build **0.10.97** fixes [missing shadows at entry](first-shadow.md). Check hardware shadows at the start and on course changes.
 
