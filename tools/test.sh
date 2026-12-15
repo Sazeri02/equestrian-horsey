@@ -67,6 +67,7 @@ npx --no-install tsx tests/opening.ts
 npx --no-install tsx tests/receive.ts
 npx --no-install tsx tests/sight.ts
 npx --no-install tsx tests/attention.ts
+npx --no-install tsx tests/inclination.ts
 npx --no-install tsx tests/orbit.ts
 npx --no-install tsx tests/clavicle.ts
 npx --no-install tsx tests/visor.ts

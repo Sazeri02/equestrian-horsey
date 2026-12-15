@@ -7,7 +7,10 @@ export function balance(speed:number,turn:number,crossfall:number,air:number,col
  const demand=speed*turn/9.81
  const onGround=1-.86*air
  const bend=Math.tanh(turn*1.38)*(.68+.32*clip(speed/4))*onGround
- const load=.17*Math.tanh(2.65*demand)*(1-.16*collection)*onGround
+ // Transfer more of the required centripetal lean to the barrel at
+ // canter. Keep walk and trot supple and limit roll as speed rises.
+ const u=clip((speed-3.5)/2.42),canter=u*u*(3-2*u)
+ const load=(.17+.06*canter)*Math.tanh((2.65-.30*canter)*demand)*(1-.16*collection)*onGround
  const ground=crossfall*(.63-.27*clip(speed/6))*onGround
  const roll=load+ground
  const pivot=.52

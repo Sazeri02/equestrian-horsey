@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.129** adds [paired pectorals to the horse](pectoral.md). Check the midline as the forelegs unfold.
+The current build **0.10.130** increases [canter inclination](banking.md). Inspect hard reversals on the slope and leg clearance at the saddle.
+
+Build **0.10.129** adds [paired pectorals to the horse](pectoral.md). Check the midline as the forelegs unfold.
 
 Build **0.10.128** adds [directional coat highlights](velvet.md) on WebGPU. Check the turn and shoulder in motion on hardware.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.129
+# Development release · 0.10.130
 
 ## Current build
+
+[Following a bend](banking.md) shows a one-second steering change from the riding camera. Manifest 3458d79c6540e564 lists 48 payloads totalling 15,602,997 bytes. Estimated gzip size is 12,053,902 bytes.
+
+## Previous build · 0.10.129
 
 [Between the forelegs](pectoral.md) follows the horse from below the bit through the first vertical. Manifest 101ef51106481c32 lists 48 payloads totalling 15,602,950 bytes. Estimated gzip size is 12,053,875 bytes.
 
