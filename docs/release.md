@@ -1,6 +1,10 @@
-# Development release · 0.10.141
+# Development release · 0.10.142
 
 ## Current build
+
+[The neck in extension](cervical.md) compares two moving views of the neck from the same Athens round. Manifest f39047a451908bcf lists 49 payloads totalling 15,614,694 bytes. Estimated gzip size is 12,059,352 bytes.
+
+## Previous build · 0.10.141
 
 [WebGPU contact shadows](depth.md) includes a Follow jump and matched crops of the tack, legs and rider. Manifest db8ac384ee8fcda9 lists 49 payloads totalling 15,613,291 bytes. Estimated gzip size is 12,058,839 bytes.
 

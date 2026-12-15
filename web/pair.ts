@@ -1,3 +1,4 @@
+import {cervicalShape,extension} from './cervical'
 import {seatPanel} from './seat-panel'
 import {girth} from './girth'
 import {respiration} from './ribcage'
@@ -127,6 +128,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const stifles:ReturnType<typeof stifle>[]=[]
  const elbows:ReturnType<typeof elbow>[]=[]
  const shoulders:ReturnType<typeof blades>[]=[]
+ const necks:ReturnType<typeof cervicalShape>[]=[]
  const lungs:ReturnType<typeof respiration>[]=[]
  function articulate(mesh:T.SkinnedMesh){
   flexors.push(hinge(mesh))
@@ -134,6 +136,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   elbows.push(elbow(mesh))
   stifles.push(stifle(mesh))
   if(gpuBreath)lungs.push(respiration(mesh))
+  if(!low)necks.push(cervicalShape(mesh))
  }
  if(!low){
   horse.geometry=definition(horse.geometry)
@@ -418,6 +421,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const hind=spine.clone().multiply(pelvis.local)
   for(const flex of flexors)flex(pelvis.angles)
   const inverseSpine=spine.clone().invert()
+  const lengthening=extension(inverseSpine,neckM)
+  for(const respond of necks)respond(lengthening)
   move(body,spine);move(head,headM)
   ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
   const focus=attention(mount,t,active,bend,phase,air?prepared:Math.min(s[36],prepared),arc,landing)

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.141** adds [WebGPU shading at close surfaces](depth.md). Check frame times and edge stability across all cameras on hardware.
+The current build **0.10.142** adds [neck muscle displacement](cervical.md) through the jump. Inspect the mane against the crest.
+
+Build **0.10.141** adds [WebGPU shading at close surfaces](depth.md). Check frame times and edge stability across all cameras on hardware.
 
 Build **0.10.140** revises [the nose, cheeks, lips and chin](profile.md) on both levels of facial detail. Review eyelids during a round.
 

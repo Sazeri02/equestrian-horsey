@@ -57,7 +57,7 @@ try{
    actor.pose(s,tick/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),run.lookAt())
    root.position.set(0,0,0);root.rotation.set(0,0,0)
    if(!side)root.traverse(o=>{
-    if(o.isSkinnedMesh&&o.morphTargetInfluences?.length===9)o.morphTargetInfluences.fill(0,7,9)
+    if(o.isSkinnedMesh&&o.morphTargetInfluences?.length>=9)o.morphTargetInfluences.fill(0,7,9)
    })
    root.updateMatrixWorld(true)
    const at=V(-.638,1.034,0).applyMatrix4(actor.bones[0].matrix)
