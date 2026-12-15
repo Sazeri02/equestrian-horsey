@@ -51,11 +51,12 @@ export class Impacts{
  private feet:(RideEvent|undefined)[]=[]
  private last=new Map<Timbre,number>()
  private air=0
+ private touch=-Infinity
  private lastBreath=-Infinity
  private collection=false
  private listener?:Listener
  listen(l?:Listener){this.listener=l}
- clear(){this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.air=0;this.lastBreath=-Infinity}
+ clear(){this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.air=0;this.touch=-Infinity;this.lastBreath=-Infinity}
  private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
   const light=s[4]<3.85
@@ -72,6 +73,7 @@ export class Impacts{
   this.hits.push({kind,tick,limb,pan,sample,light,turf,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255)})
  }
  event(e:RideEvent,c:Course,s:Float32Array){
+  if(e.type===12)this.touch=e.tick
   if(e.type===1){
    if(!(s[15]&(1<<e.limb)))return
    this.feet[e.limb]=e
@@ -83,10 +85,22 @@ export class Impacts{
    // forefoot. Retain the actual onset, even on a near-synchronous pair.
    const gallop=clamp((s[4]-4.1)/3.7),lead=(s[8]>0)===(e.limb>=2)
    const support=e.limb%2?1+.12*gallop*(lead?1:-1):.79+.15*speed
-   const load=(.074+.143*speed)*(landing?1.59:1)*support
+   // Weight transfers to the outside on a turn. The trailing hind
+   // gathers under the body and the leading hind carries the push.
+   // Preserve the exact tick and receiving load of the landing.
+   const turn=Math.max(-1,Math.min(1,s[14]))
+   const outside=(e.limb>=2?-1:1)*turn
+   const push=e.limb%2?0:(lead?.082:-.111)
+   const supportShift=landing?1:1+gallop*(push+.114*outside-.067*clamp(s[13]))
+   const load=(.074+.143*speed)*(landing?1.59:1)*support*supportShift
    const fore=!!(e.limb%2)
    const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)
-   this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed),e.limb,pace-(landing?.085:0))
+   // Neighbouring contacts sample similar firmness. Two scales in
+   // course coordinates avoid a fixed timbre at steady stride length.
+   const firm=.57*Math.sin(1.73*e.u+.91*e.v)+.43*Math.sin(4.27*e.u-3.81*e.v)
+   const change=(kind==='sand'?.52:kind==='water'?0:1)*firm
+   this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed)*(1+.092*change),e.limb,
+    pace-(landing?.085:0)+.048*change-.017*outside*gallop)
    if(kind==='earth'&&mix>0)this.hits[this.hits.length-1].grassMix=mix
    if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.084,e.limb)
    if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
@@ -102,7 +116,16 @@ export class Impacts{
   const air=breathing(s[0]/120,s[7],s[4])
   if(this.air>=.35&&air<.35&&s[0]-this.lastBreath>=47){
    const work=clamp((s[4]-1)/8)
-   this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),.016+.021*work,-1,.88+.37*work)
+   // Keep the exhale locked to the falling rib cage, but vary the
+   // pressure across consecutive strides. A tucked head over a rail
+   // damps the puff, with a stronger release on the recovery stride.
+   const t=s[0]/120
+   const cycle=.51*Math.sin(2.38*t+.52*Math.sin(1.63*t))+.33*Math.cos(4.81*t+.17)+.16*Math.sin(8.22*t)
+   const airTime=s[19]>=0
+   const landing=airTime?0:clamp(1-(s[0]-this.touch)/62)
+   const pressure=.84+.31*cycle+.29*landing-(airTime?.24:0)
+   const pitch=.89+.264*work+.057*Math.sin(3.56*t)+.038*cycle
+   this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),(.016+.021*work)*pressure,-1,pitch)
    this.lastBreath=s[0]
   }
   this.air=air

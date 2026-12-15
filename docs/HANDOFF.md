@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.148** adds [individual arena acoustics](reflections.md). Check the hall decay with the crowd and bell.
+The current build **0.10.149** rebalances [footfalls and breath](stride-load.md). Check the gallop on speakers and through headphones.
+
+Build **0.10.148** adds [individual arena acoustics](reflections.md). Check the hall decay with the crowd and bell.
 
 Build **0.10.147** adds [drag and a low rebound](rebound.md) to the sand spray. Check the last grains at the edge of the print.
 

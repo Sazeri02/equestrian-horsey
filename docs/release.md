@@ -1,6 +1,10 @@
-# Development release · 0.10.148
+# Development release · 0.10.149
 
 ## Current build
+
+[The sound of a turning stride](stride-load.md) includes four matched gait comparisons. Manifest 8c80b6f3c3d19694 lists 49 payloads totalling 15,619,322 bytes. Estimated gzip size is 12,061,502 bytes.
+
+## Previous build · 0.10.148
 
 [Open rings and indoor halls](reflections.md) compares four spaces with a matched dry canter. Manifest 7803e8cc77f58456 lists 49 payloads totalling 15,618,804 bytes. Estimated gzip size is 12,061,264 bytes.
 
