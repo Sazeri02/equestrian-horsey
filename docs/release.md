@@ -1,6 +1,10 @@
-# Development release · 0.10.55
+# Development release · 0.10.56
 
 ## Current build
+
+[Tail edges in motion](silk.md) compares the Athens replay and covers six mounts. Manifest 810449c73ce014b1 lists 42 payloads totalling 15,509,482 bytes. Estimated gzip size is 12,013,919 bytes.
+
+## Previous build · 0.10.55
 
 [Balance over the first forefoot](arrival-balance.md) compares 40 landings and the Athens replay. Manifest 4416f794cbb2f1f8 lists 42 payloads totalling 15,508,656 bytes. Estimated gzip size is 12,013,631 bytes.
 

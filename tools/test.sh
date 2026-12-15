@@ -82,6 +82,7 @@ node tools/locality.mjs
 node tools/audit.mjs
 node tools/validate.mjs
 npx --no-install tsx tests/mane.ts
+npx --no-install tsx tests/silk.ts
 npx --no-install tsx tests/forelock.ts
 npx --no-install tsx tests/conformation.ts
 npx --no-install tsx tests/guard.ts

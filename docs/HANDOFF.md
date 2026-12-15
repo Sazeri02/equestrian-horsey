@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.55** adjusts [the rider’s balance on landing](arrival-balance.md). Check the brief acceleration peaks at touchdown.
+The current build **0.10.56** changes [tail rendering](silk.md). Check overlap with translucent objects.
+
+Build **0.10.55** adjusts [the rider’s balance on landing](arrival-balance.md). Check the brief acceleration peaks at touchdown.
 
 Build **0.10.54** adds [motion to the passing scenery](pan.md). Check turning lines and GPU cost on real hardware.
 
