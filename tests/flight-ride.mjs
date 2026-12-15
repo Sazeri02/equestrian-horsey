@@ -5,10 +5,10 @@ import assert from 'node:assert/strict'
 const root=process.env.OUT||'../flight-ride'
 mkdirSync(root,{recursive:true})
 // RIDER=1 records the same jump twice, through two gameplay lenses.
-const rich=true,rider=process.env.RIDER==='1',tail=process.env.TAIL==='1'
+const field=process.env.FIELD==='1',rich=process.env.PERF!=='1',rider=process.env.RIDER==='1',tail=process.env.TAIL==='1'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const p=await b.newPage({viewport:rider||tail?{width:576,height:324}:{width:640,height:360}})
+ const p=await b.newPage({viewport:field?{width:960,height:540}:rider||tail?{width:576,height:324}:{width:640,height:360}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
@@ -44,7 +44,8 @@ try{
    if(sand&&view.scene.getObjectByName('Pressed sand').material!==ground)throw Error('Mismatched sand relief')
    return rec.events.find(e=>e.type===3&&e.index===index).tick
   }
-  window.frame=(tick,camera)=>{
+  window.frame=(tick,camera,reset=false)=>{
+   if(reset)view.reset()
    run.seek(tick)
    const s=run.s
    view.land.clear();run.restoreFooting(view.land.footing.stepAt)
@@ -61,15 +62,37 @@ try{
    console.log('Lighting',view.r.info.render.calls,view.scene.environment?.name||'direct',view.scene.environmentIntensity,view.scene.environmentRotation.y)
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
- },[rich,true])
- const shots=tail?[[0,0,false,3],[4,4,true,0]]:rider?[[0,0,false,8],[0,0,false,3]]:[[0,0,false,3],[4,4,true,0]]
- for(const [site,mount,sand,cam] of shots){
-  const take=await p.evaluate(args=>window.prepare(...args),[site,mount,sand,2])
-  console.log(site,take)
-  for(let i=0;i<(tail?30:36);i++){
-   const jpg=await p.evaluate(args=>window.frame(...args),[take+(tail?35:-30)+5*i,cam])
-   assert.deepEqual(errors,[])
-   writeFileSync(root+'/'+(rider||tail?cam:site)+'-'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+ },[rich,process.env.FULL!=='1'])
+ if(field){
+  // FIELD=1 compares identical Challenge ticks in four cameras. Include clean ground, wear and canopy shade.
+  for(const site of (process.env.ATHENS?[0]:[0,4])){
+   const take=await p.evaluate(site=>window.prepare(site,site,false,2),site)
+   for(const [cam,dt] of [[0,-150],[4,16],[3,92],[6,138]]){
+    const jpg=await p.evaluate(args=>window.frame(...args),[take+dt,cam,true])
+    assert.deepEqual(errors,[])
+    writeFileSync(root+'/'+site+'-'+cam+'.jpg',Buffer.from(jpg,'base64'))
+    console.log(site,cam,take+dt)
+   }
+  }
+ }else if(process.env.GRASS){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,2))
+  for(const [camera,start] of [[0,-185],[6,75]]){
+   for(let i=0;i<24;i++){
+    const jpg=await p.evaluate(args=>window.frame(...args),[take+start+5*i,camera,i===0])
+    assert.deepEqual(errors,[])
+    writeFileSync(root+'/'+camera+'-'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+   }
+  }
+ }else{
+  const shots=tail?[[0,0,false,3],[4,4,true,0]]:rider?[[0,0,false,8],[0,0,false,3]]:[[0,0,false,3],[4,4,true,0]]
+  for(const [site,mount,sand,cam] of shots){
+   const take=await p.evaluate(args=>window.prepare(...args),[site,mount,sand,2])
+   console.log(site,take)
+   for(let i=0;i<(tail?30:36);i++){
+    const jpg=await p.evaluate(args=>window.frame(...args),[take+(tail?35:-30)+5*i,cam])
+    assert.deepEqual(errors,[])
+    writeFileSync(root+'/'+(rider||tail?cam:site)+'-'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+   }
   }
  }
 }finally{await b.close()}

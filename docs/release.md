@@ -1,6 +1,10 @@
-# Development release · 0.10.33
+# Development release · 0.10.34
 
 ## Current build
+
+[Cut grass](mowing.md) compares the grass from the saddle approach, overhead and footwork cameras. Manifest f8791b24d535d458 lists 42 payloads totalling 15,478,953 bytes. Estimated gzip size is 12,000,313 bytes.
+
+## Previous build · 0.10.33
 
 [Opening the hip](opening.md) compares the rider’s rotation and grip through the flight. Manifest b4fd14f8bc13005e lists 42 payloads totalling 15,477,736 bytes. Estimated gzip size is 11,999,763 bytes.
 

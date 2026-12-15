@@ -46,16 +46,16 @@ export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,san
  `:`
    vec3 turf=sampled/vec3(.158,.117,.048);
    float cover=dot(turf,vec3(.40,.50,.10));
-   float drySpot=clamp(1.5*(turf.r-turf.g),-.43,.49);
-   diffuseColor.rgb*=clamp(1.+1.18*(cover-1.),.36,1.85)
-     *(1.+drySpot*vec3(.48,-.12,.08));
+   float drySpot=clamp(1.09*(turf.r-turf.g),-.43,.49);
+   diffuseColor.rgb*=clamp(1.+1.12*(cover-1.),.36,1.85)
+     *(1.+drySpot*vec3(.34,-.09,.06));
  `
  return {albedo,fragment:`
    vec2 st=vNormalMapUv;
    vec2 turn=mat2(.284,.217,-.217,.284)*st;
    vec3 principal=texture2D(surfaceColour,st).rgb;
    vec3 mottling=texture2D(surfaceColour,turn).rgb;
-   vec3 sampled=mix(principal,mottling,.32);
+   vec3 sampled=mix(principal,mottling,${sand?'.32':'.18'});
    ${blend}
  `}
 }

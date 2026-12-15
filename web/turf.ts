@@ -72,6 +72,11 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
   o.count=0;o.frustumCulled=false;o.receiveShadow=true;sc.add(o)
  }
  const grassMat=clumps.material as T.MeshLambertMaterial
+ // The subpixel tips cannot give a stable depth gradient for contact
+ // shadows. Draw them over the opaque field after the horse, keeping the
+ // ground depth for occlusion and the existing depth test against shoes.
+ grassMat.depthWrite=false
+ clumps.renderOrder=3
  // Soft transmission on the reverse face of a blade.
  grassMat.emissive.setHex(night?0x222509:0x24280f)
  // A subpixel blade should contribute close to the average grass colour.

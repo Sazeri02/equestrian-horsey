@@ -2,6 +2,7 @@ import {scannedSoil} from './footing-scans'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
+import {mowing} from './mowing'
 import {noise} from './weather'
 import type {Course} from '../content/courses'
 
@@ -12,6 +13,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
  const scan=scannedSoil(mat,sand,low)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
+ const cut=mowing(c.circuit?.site??0)
  const field=noise(seed),density=low?12:20
  const w=90*density,h=120*density
  const map=canvasTexture(w,h,ctx=>{
@@ -38,10 +40,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      const d=1.038+.8*(l-1)+.48*rake+.13*(r()-.5)-.055*boundary-.093*moisture+rail*(.056*rut-.097)
      data[n++]=d*(195+dry*8);data[n++]=d*(163+dry*11);data[n++]=d*(120+dry*17)
     }else{
-     const cut=Math.tanh(5*Math.sin(.65*z+.053*x+.067*clump))
-     const d=l+.064*cut+.036*patch+.042*clump-.073*rail+.043*rut*rail
+     const lay=cut.nap(x,z)*cut.strength*(1-.86*rail)
+     const d=l+.21*lay-.024*patch-.014*clump-.056*rail+.032*rut*rail
      const worn=rail*(.52-.31*rut+.24*grain)
-     data[n++]=(78+dry*30+worn*31)*d;data[n++]=(119+dry*10-worn*5)*d;data[n++]=(49+dry*10-worn*8)*d
+     data[n++]=(81+dry*17+worn*24)*d;data[n++]=(119+dry*6-worn*7)*d;data[n++]=(60+dry*6-worn*9)*d
     }
     data[n++]=255
    }
@@ -103,14 +105,29 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    vec3 grains=texture2D(bumpMap,rake*.196).rgb;
    diffuseColor.rgb*=clamp(.27+.73*grains.g/.49,.59,1.43);
   `:`
-   vec2 crossCut=mat2(.079,.053,-.053,.079)*vBumpMapUv;
+   // Map UV increases towards -z. Looking along the nap reveals more
+   // of the pale sides of the leaves than looking back into their tips.
+   vec2 local=(vMapUv-.5)*vec2(90.,-120.);
+   vec2 run=mower.xy;
+   float across=dot(local,vec2(-run.y,run.x));
+   float lay=clamp(5.*sin(across*mower.z+mower.w),-1.,1.);
+   float wear=smoothstep(4.,8.,length(max(abs(local)-vec2(33.,48.),vec2(0.))));
+   vec3 eye=normalize(vec3(cameraPosition.xz-local,max(.2,cameraPosition.y)));
+   float shine=lay*dot(eye.xy,run)*napStrength*(1.-.87*wear);
+   diffuseColor.rgb*=1.+shine*vec3(1.06,1.,1.16);
+   vec2 crossCut=mat2(.147,.109,-.109,.147)*vBumpMapUv;
    vec3 blades=texture2D(bumpMap,crossCut).rgb;
    float tuft=clamp(blades.g/.258-.97,-.42,.57);
-   diffuseColor.rgb*=1.+tuft*vec3(.69,.57,.35);
+   diffuseColor.rgb*=1.+tuft*vec3(.49,.46,.36);
   `
  const old=mat.onBeforeCompile
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
+  if(!sand){
+   shader.uniforms.mower={value:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase)}
+   shader.uniforms.napStrength={value:cut.strength}
+   shader.fragmentShader='uniform vec4 mower; uniform float napStrength;\n'+shader.fragmentShader
+  }
   if(scan){
    shader.uniforms.surfaceColour={value:scan.albedo}
    shader.fragmentShader='uniform sampler2D surfaceColour;\n'+shader.fragmentShader
@@ -124,6 +141,6 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'granular-sand-3':'mown-grass-3')+(scan?'-scan':'')
+ mat.customProgramCacheKey=()=>(sand?'granular-sand-3':'mown-grass-4')+(scan?'-scan':'')
  mat.addEventListener('dispose',()=>detail.dispose())
 }
