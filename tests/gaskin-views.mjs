@@ -1,6 +1,7 @@
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+const landing=!!process.env.DESCENT
 const out=process.env.OUT||'../stifle'
 mkdirSync(out,{recursive:true})
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
@@ -49,7 +50,7 @@ try{
    actor=pair(model,0,0,low,c)
    scene.add(actor.root)
   }
-  window.sample=tick=>{
+  window.sample=(tick,landing)=>{
    run.seek(tick)
    const s=run.s
    const root=actor.root
@@ -57,17 +58,17 @@ try{
    root.position.set(0,0,0);root.rotation.set(0,0,0)
    root.updateMatrixWorld(true)
    const pts=landmarks(0).map((q,i)=>q.applyMatrix4(actor.bones[3+Math.min(i,3)].matrix))
-   const at=pts[0].clone().lerp(pts[2],.5)
+   const at=landing?V(0,1.9,0):pts[0].clone().lerp(pts[2],.5)
    const info=[s[19],run.landingAt(s),...pts.flatMap(p=>[p.x,p.y]),...pts.slice(1,4).map((p,i)=>pts[i].clone().sub(p).angleTo(pts[i+2].clone().sub(p))*180/Math.PI)].map(v=>Math.round(v*100)/100)
-   lens.position.copy(at).add(V(.02,-.06,-2.82)).applyMatrix4(root.matrixWorld)
+   lens.position.copy(at).add(landing?V(0,0,8.15):V(.02,-.06,-2.82)).applyMatrix4(root.matrixWorld)
    lens.lookAt(at.applyMatrix4(root.matrixWorld))
    r.render(scene,lens)
    return {info,img:canvas.toDataURL('image/jpeg',.97).split(',')[1],joints:actor.horse.skeleton.bones.length}
   }
  })
  await p.evaluate(()=>window.setup(false,false))
- for(let tick=777;tick<=867;tick+=5){
-   const result=await p.evaluate(t=>window.sample(t),tick)
+ for(let tick=landing?792:777;tick<=(landing?878:867);tick+=landing?2:5){
+   const result=await p.evaluate(args=>window.sample(...args),[tick,landing])
    console.log(tick,result.info.join(' '));assert.equal(result.joints,205)
    assert.deepEqual(errors,[])
    writeFileSync(out+'/'+'now'+tick+'.jpg',Buffer.from(result.img,'base64'))

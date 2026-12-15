@@ -1,6 +1,10 @@
-# Development release · 0.10.107
+# Development release · 0.10.108
 
 ## Current build
+
+[Landing balance](receiving-beat.md) compares descent through the first supporting beat on ten Challenge courses. Manifest 827f7ab5fb35ed92 lists 48 payloads totalling 15,579,869 bytes. Estimated gzip size is 12,044,300 bytes.
+
+## Previous build · 0.10.107
 
 [Horse markings](blaze.md) compares the star, blaze and snip on two renderers. Manifest a851c9796eccfc90 lists 48 payloads totalling 15,579,033 bytes. Estimated gzip size is 12,043,831 bytes.
 

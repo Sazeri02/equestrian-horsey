@@ -89,6 +89,26 @@ function rein(parent:T.Object3D,low:boolean){
  }
  return {first,last,set,leather}
 }
+// Millimetres of vertical displacement at the withers and croup.
+// End values vanish. Blend the two fractional endpoints, then evaluate
+// between fixed samples during a slow replay or a seek.
+const wholeStep=[0,0,.1,2.6,9.5,21.8,7.9,4.6,2.1,.5,0]
+const shortStep=[0,0,3.4,11,26.7,16.1,3.5,2.2,1,0,0]
+const rearSupport=[0,0,.6,1.5,3,3.4,2,1.1,.45,0,0]
+// The final partial step can end at either of two adjacent ticks.
+// Let the croup carry through the transition and the seat absorb it.
+const carryThrough=[0,.05,.24,.5,.96,1.95,1,.45,.14,0,0]
+const kneeFlex=[0,0,.1,.28,.7,1.26,.81,.24,.04,0,0]
+const pollRelease=[0,0,.12,.46,.8,.4,-1.8,-1.15,-.52,-.15,0]
+function supportArc(tick:number,over:number){
+ const i=Math.floor(tick)+5,f=tick-Math.floor(tick)
+ const sample=(a:number[])=>mix(a[i],a[i+1],f)*.001
+ const carry=(a:number[])=>mix(sample(a),mix(a[i+1],a[i+2]??0,f)*.001,over)
+ const chest=mix(sample(wholeStep),sample(shortStep),over)
+ const hip=sample(rearSupport)+carry(carryThrough)
+ const release=sample(pollRelease)+over*carry(kneeFlex)
+ return {chest,hip,release,seat:carry(kneeFlex)}
+}
 export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
@@ -262,7 +282,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const receive=ease(clip((incoming+.032)/.030))
   let transfer=!xc&&incoming>-.23&&incoming<.2?
    .273*ease(carry)*ease(clip((incoming+.23)/.175))*(tuck+(1-tuck)*receive)*ease(clip((.20-incoming)/.04)):0
-  let releaseSeat=0,slideBack=0
+  let releaseSeat=0,slideBack=0,soften=0,raise=0,yieldSeat=0,releasePoll=0
   // On a rail the hocks unfold before the hind pair take weight. Stop
   // following toe height through that interval or the croup will dip,
   // then rise again as the canter resumes. Leave older replays before
@@ -271,7 +291,18 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   if(!xc&&revision>=8&&(kind===1||kind===2)&&incoming>-.185&&incoming<.25){
    const duration=s[43]*120
    const over=Math.ceil(duration)-duration
-   const time=receivingTick(s[0],incoming,over)/120
+   const tick=receivingTick(s[0],incoming,over),time=tick/120
+   // The contact tick ends a fractional ballistic step. The next
+   // tick still holds the core height while stride motion restarts.
+   // Blend into the receiving stride across the
+   // last four airborne and first four grounded samples.
+   if(Math.abs(tick)<5){
+    const {chest,hip,release,seat}=supportArc(tick,over)
+    yieldSeat=seat
+    releasePoll=release
+    soften=(chest-hip)/1.07
+    raise=hip+.51*soften
+   }
    const drive=kind===1?ease(clip((.275-s[44])/.253)):0
    const blend=ramp(time,-.18,-.086)*(1-ramp(time,.157,.245))
    const size=clip((s[43]-.79)/.16)
@@ -282,7 +313,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    // Ease the sharper change in descent speed over 90 milliseconds.
    const early=time<-.045?-time:Math.max(0,.045-time)**2/.18
    const flat=1.798-1.14*time+3.71*time*time+1.28*early
-   const target=mix(flat,rail,drive)
+   // A high rail carries the quarters over the receiving foreleg
+   // while the neck starts to come back. Keep water jumps level.
+   const rise=drive*ramp(time,-.165,-.018)*(1-ramp(time,.012,.218))
+   const target=mix(flat,rail,drive)+(.032+.041*size)*rise
    sink+=.011*clip(1-Math.abs(time-1/5.15)/.032)**2
    // One Newton step on the height of (-.735,1.61,0) in the spine
    // frame. Vary pitch and height together around the shoulder.
@@ -297,9 +331,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    slideBack=.0021*blend*clip(1-Math.abs(time)*120)
    releaseSeat=blend*((1-over)*spread(time)+over*spread(time+1/120))
   }
-  pitch-=transfer
-  sink-=.45*transfer
-  counter+=.80*transfer
+  pitch+=soften-transfer
+  sink-=.45*transfer+raise
+  counter+=.80*transfer-1.85*soften+releasePoll/.65
+  const drift=.425*soften
   const crossfall=xc?Math.atan2(localHeight(0,-.48)-localHeight(0,.48),.96):0
   // Carry the rib cage over the supporting diagonal. The gait mix
   // changes continuously, with a short handover to the jump pose.
@@ -315,7 +350,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
   matrix.multiply(swing)
   const spine=pivot(0,1.22,pitch).premultiply(matrix)
-  spine.premultiply(new T.Matrix4().makeTranslation(0,s[16]-sink,0))
+  spine.premultiply(new T.Matrix4().makeTranslation(drift,s[16]-sink,0))
   // Blend by speed through gait changes. During flight phase is held,
   // then reset at contact. Settle into the receiving beat in advance.
   const seek=air?ease(clip((arc-.54)/.46)):0
@@ -451,7 +486,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // so a reverse seek needs no previously simulated rider velocities.
   const clearance=.024*clip(1-Math.abs(incoming)/.042)**2
   const pad=landingPad(s[0],s[43],incoming)+landingFlex(s[0],s[43],incoming)
-  seat.y+=clearance+pad
+  if(soften||raise){
+   // The existing thigh travel already absorbs the old join. Move
+   // only the spine under the rider during the interpolation.
+   const u=seat.x-drift,v=seat.y-1.22-s[16]+sink
+   seat.x+=(cos(soften)-1)*u+sin(soften)*v-drift
+   seat.y+=(cos(soften)-1)*v-sin(soften)*u-raise
+  }
+  seat.y+=clearance+pad+yieldSeat
   // The ballistic pitch stops at the end of flight. The hip sits half
   // a metre above its pivot, so copying that stop checks the rider's
   // head and hands abruptly. Round the corner over the two fore beats,
