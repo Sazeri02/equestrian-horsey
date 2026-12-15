@@ -1,5 +1,5 @@
 {
-  "version": "4cdbf19b8c1ef52d",
+  "version": "d6dfaa9036c0ddf0",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -529,7 +529,13 @@
         "web/equipment.ts",
         "tests/blade-film.mjs",
         "evidence/circuit/blade.mp4",
-        "evidence/circuit/blade.jpg"
+        "evidence/circuit/blade.jpg",
+        "web/resolve.ts",
+        "tests/contact-pass.mjs",
+        "tests/contact-views.mjs",
+        "docs/contact-light.md",
+        "evidence/circuit/contact-track.jpg",
+        "evidence/circuit/contact-pairs.jpg"
       ],
       "delivery": [
         "application"
@@ -593,7 +599,7 @@
         "screens/touch952/now-balanced1.jpg",
         "screens/touch952/now-deep1.jpg"
       ],
-      "finding": "0.10.14 · Check the front leather panel, buckle and girth against each mount at extension, under the belly and on landing. 0.10.10 · Review the quilt and piping at grazing angles, rider boot intersections and girth contact. 0.9.52 matches the bit and gloves across the last flight boundary. The change in visible length and the edges of both straps still need inspection."
+      "finding": "0.10.25 adds short contact shadows at the leg, saddle and bridle in WebGL 2 Cinematic. They can vanish when the occluder leaves the screen. 0.10.14 · Check the front leather panel, buckle and girth against each mount at extension, under the belly and on landing. 0.10.10 · Review the quilt and piping at grazing angles, rider boot intersections and girth contact. 0.9.52 matches the bit and gloves across the last flight boundary. The change in visible length and the edges of both straps still need inspection."
     },
     {
       "id": "stadium",

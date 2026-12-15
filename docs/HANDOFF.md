@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.24** changes the [horse’s eyelids and corneal reflections](eye.md). The lower lid still needs closer integration with the coat. Compare the shading where the rider, tack, legs and footing meet in the riding cameras.
+The current build **0.10.25** adds [screen-space contact shading](contact-light.md) to Cinematic rides on WebGL 2. Check for flicker at the silhouette, the lower hem of the saddle cloth and the near edge of the grass. Compare frame times at 1080p on hardware and check the distinct WebGPU presentation.
+
+Build **0.10.24** changes the [horse’s eyelids and corneal reflections](eye.md). The lower lid still needs closer integration with the coat. Compare the shading where the rider, tack, legs and footing meet in the riding cameras.
 
 Build **0.10.23** adds [independent ear movement and coordinated blinking](attention.md). Check the brow and eyelids in profile, especially on the grey. The ears respond to approach and landing but do not follow individual sounds. The neck, shoulder and folded front legs still need higher resolution comparisons against the competition video.
 

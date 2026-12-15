@@ -1,22 +1,67 @@
-// Single-sample compatibility path for a software rasterizer at the compact
-// preset. No frame history and no filtering of the UI. Linear values in
-// the colour target are encoded only on output to the drawing buffer.
+// A single screen-space pass. Nearby geometry absorbs some of the sky
+// light. Sample in camera-space metres so a camera cut does not change
+// the size of the contact shadows. No previous frame or random seed.
 import * as T from 'three'
-export function edgePass(renderer:T.WebGLRenderer){
- const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,colorSpace:T.SRGBColorSpace,minFilter:T.NearestFilter,magFilter:T.NearestFilter})
+export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
+ const z=contacts?new T.DepthTexture(1,1,T.UnsignedIntType):null
+ const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:z,samples:compact?0:Math.min(4,renderer.capabilities.maxSamples),colorSpace:T.SRGBColorSpace,minFilter:T.NearestFilter,magFilter:T.NearestFilter})
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
  const scene=new T.Scene(),cam=new T.Camera()
  const shader=new T.ShaderMaterial({
-  depthTest:false,depthWrite:false,uniforms:{src:{value:target.texture},pixel:{value:new T.Vector2()}},
+  depthTest:false,depthWrite:false,defines:{CONTACTS:Number(contacts),COMPACT:Number(compact)},
+  uniforms:{src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
    uniform sampler2D src;
    uniform vec2 pixel;
    float luma(vec3 v){ return dot(v,vec3(.22,.69,.09)); }
+   #if CONTACTS
+   uniform sampler2D depthMap;
+   uniform mat4 projection;
+   vec3 positionAt(vec2 uv){
+    float z=projection[3][2]/(texture2D(depthMap,uv).x*2.-1.+projection[2][2]);
+    return vec3((uv*2.-1.+projection[2].xy)*z/vec2(projection[0][0],projection[1][1]),-z);
+   }
+   vec3 tangentAt(vec3 p,vec2 uv,vec2 stepUV){
+    vec3 a=positionAt(uv+stepUV)-p;
+    vec3 b=p-positionAt(uv-stepUV);
+    return abs(a.z)<abs(b.z)?a:b;
+   }
+   float contact(vec2 uv){
+    // At the outside pixel the clamped neighbour would fake a tangent.
+    if(any(lessThan(uv,pixel))||any(greaterThan(uv,1.-pixel)))return 1.;
+    vec3 p=positionAt(uv);
+    if(p.z < -46.)return 1.;
+    vec3 dx=tangentAt(p,uv,vec2(pixel.x,0.));
+    vec3 dy=tangentAt(p,uv,vec2(0.,pixel.y));
+    vec3 normal=normalize(cross(dx,dy));
+    float radius=clamp(-.09*projection[1][1]/(pixel.y*p.z),3.,42.);
+    vec2 dir=vec2(.9578263,.2873479);
+    float total=0.;
+    for(int i=0;i<20;i++){
+     // Sample a spiral in opposing pairs, rounding to texel centres
+     // before unprojection so a sloped sand surface stays flat.
+     float ring=floor(float(i)*.5)*.1+.065;
+     vec2 offset=floor(dir*max(1.,radius*ring*ring)+.5);
+     vec2 at=uv+offset*pixel;
+     if(all(greaterThan(at,vec2(0.)))&&all(lessThan(at,vec2(1.)))){
+      vec3 ray=positionAt(at)-p;
+      float squared=dot(ray,ray);
+      float rise=dot(normal,ray)-max(.0014,-p.z*.00031);
+      float horizon=max(0.,rise*inversesqrt(squared+1.e-7)-.075);
+      total+=horizon*(1.-smoothstep(.006,.084,squared));
+     }
+     dir=(i%2==0)?-dir:mat2(.7373689,-.6754903,.6754903,.7373689)*dir;
+    }
+    float shade=min(.59,total*.145)*smoothstep(0.,.78,total);
+    return 1.-shade*(1.-smoothstep(21.,46.,-p.z));
+   }
+   #endif
    void main(){
     vec2 uv=gl_FragCoord.xy*pixel;
     vec3 c=texture2D(src,uv).rgb;
+    #if COMPACT
     vec3 u=texture2D(src,uv+vec2(0.,pixel.y)).rgb;
     vec3 d=texture2D(src,uv-vec2(0.,pixel.y)).rgb;
     vec3 l=texture2D(src,uv-vec2(pixel.x,0.)).rgb;
@@ -28,18 +73,26 @@ export function edgePass(renderer:T.WebGLRenderer){
     float corner=smoothstep(.013,.104,min(slope.x,slope.y));
     float glint=smoothstep(.055,.25,luma(c-average));
     float w=.61*max(corner,glint);
-    gl_FragColor=vec4(mix(c,average,w),1.);
+    c=mix(c,average,w);
+    #endif
+    #if CONTACTS
+    c*=contact(uv);
+    #endif
+    gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
    }`
  })
  const tri=new T.Mesh(geo,shader);tri.frustumCulled=false;scene.add(tri)
- return (world:T.Scene,eye:T.Camera)=>{
+ const render=(world:T.Scene,eye:T.Camera)=>{
   const {width,height}=renderer.domElement
   target.setSize(width,height);shader.uniforms.pixel.value.set(1/width,1/height)
+  shader.uniforms.projection.value.copy(eye.projectionMatrix)
   renderer.setRenderTarget(target)
   try{renderer.render(world,eye)}finally{renderer.setRenderTarget(null)}
   const reset=renderer.info.autoReset
   renderer.info.autoReset=false
   try{renderer.render(scene,cam)}finally{renderer.info.autoReset=reset}
  }
+ render.dispose=()=>{target.dispose();shader.dispose();geo.dispose()}
+ return render
 }

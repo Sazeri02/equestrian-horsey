@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.24** reshapes the [horse’s eyes and eyelids](docs/eye.md). [Compare profiles](evidence/circuit/eye.jpg) or [see the arena view](evidence/circuit/ridge-track.jpg).
+**Development build 0.10.25** adds [contact shadows](docs/contact-light.md) to Cinematic rides on WebGL 2. [See the trackside jump](evidence/circuit/contact-track.jpg) or [compare the lighting](evidence/circuit/contact-pairs.jpg).
+
+Build 0.10.24 reshapes the [horse’s eyes and eyelids](docs/eye.md). [Compare profiles](evidence/circuit/eye.jpg) or [see the arena view](evidence/circuit/ridge-track.jpg).
 
 Build 0.10.23 gives all six horses [different timing for blinks and ear movement](docs/attention.md). [Watch the close-up](evidence/circuit/attention.mp4) or [see the latest arena view](evidence/circuit/ridge-track.jpg).
 

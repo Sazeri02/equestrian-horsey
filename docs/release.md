@@ -1,6 +1,10 @@
-# Development release · 0.10.24
+# Development release · 0.10.25
 
 ## Current build
+
+[Light at the point of contact](contact-light.md) compares six cameras and measures the effect on a neutral surface. Manifest d6dfaa9036c0ddf0 lists 42 payloads totalling 15,469,839 bytes. Estimated gzip size is 11,996,249 bytes.
+
+## Previous build · 0.10.24
 
 [Horse eyes in profile](eye.md) compares the new eyelids and blink with the previous build. Manifest 4cdbf19b8c1ef52d lists 42 payloads totalling 15,467,520 bytes. Estimated gzip size is 11,995,313 bytes.
 
