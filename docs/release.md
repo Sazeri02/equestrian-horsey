@@ -1,6 +1,10 @@
-# Development release · 0.10.46
+# Development release · 0.10.47
 
 ## Current build
+
+[The crest in motion](crest.md) compares the approach to a rail and the neck stretch in flight. Manifest 0b99133168873c6e lists 42 payloads totalling 15,497,520 bytes. Estimated gzip size is 12,008,592 bytes.
+
+## Previous build · 0.10.46
 
 [Indoor rings](halls.md) compares the Paris skylight and Geneva concourse in riding cameras. Manifest ca00110946283dd5 lists 42 payloads totalling 15,496,471 bytes. Estimated gzip size is 12,008,145 bytes.
 

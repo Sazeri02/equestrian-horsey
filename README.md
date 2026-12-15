@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.46** puts [daylight through the Paris vault and lamp reflections in Geneva](docs/halls.md).
+**Development build 0.10.47** changes the [swept mane](docs/crest.md). [Compare the saddle view in motion](evidence/circuit/crest.mp4).
+
+Build 0.10.46 puts [daylight through the Paris vault and lamp reflections in Geneva](docs/halls.md).
 
 Build 0.10.45 smooths the [hind legs on descent](docs/descent.md). [Watch the slow replay](evidence/circuit/descent.mp4).
 

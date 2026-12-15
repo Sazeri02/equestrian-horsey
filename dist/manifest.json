@@ -136,21 +136,21 @@
     "estimatedResident": 23813
   },
   {
-    "id": "assets/index-DjR6l1wp.js",
+    "id": "assets/index-CqiQSkt0.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1204971,
-    "gzip": 392651,
-    "sha256": "7baede401e1029798215788d9c67f156428db4238e8ecc8b5a015f0510b5a164",
+    "bytes": 1206020,
+    "gzip": 393098,
+    "sha256": "4d182afb3898d81f03bc80a5f6f1ebf85349ecd0a3cd1bf40b7f664db9fd1453",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 1204971
+    "estimatedResident": 1206020
   },
   {
     "id": "assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-BwA-Ee4d.js",
+    "id": "assets/three.webgpu-CfYf0mdn.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
     "gzip": 164427,
-    "sha256": "e522a09cb82645cd39f119dc187d7ddd5e00d2850aabff77055a792ba1777a33",
+    "sha256": "f4432918cb1e39f155076a3304a8aaa906a91d54f8b766b4a7ad21d8c25629af",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -327,7 +327,7 @@
     "status": "runtime",
     "bytes": 780,
     "gzip": 525,
-    "sha256": "a88eb39be3371fd8e3a413ef88a3b95fa95bd3cfdc2081801e7c0296dab46f60",
+    "sha256": "3c6b21f6811f9a9aa6ae10bf325af9b25d21d8708df5cbdcba625498d0033bf2",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,

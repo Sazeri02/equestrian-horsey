@@ -24,9 +24,9 @@ function grain(){
  }
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const u=j/h,k=4*(j*w+i)
-  const x=i+3.5*sin(6*u+.068*i)+2*sin(12*u+.028*i)
-  const y=i+4*sin(.014*i-9*u)-11*u
-  const v=clip(186+79*line(x)+52*line(x/3)+44*line(y)+45*line(y/11)+7*(rng()-.5),85,255)
+  const x=i+9*sin(5*u+.023*i)+2*sin(12*u+.028*i)+126*u*u+63*u
+  const y=i+5*sin(.014*i-9*u)+168*u*u+38*u
+  const v=clip(176+101*line(x)+61*line(x/3)+46*line(y)+52*line(y/16)+7*(rng()-.5),85,255)
   pixels[k]=pixels[k+1]=pixels[k+2]=v;pixels[k+3]=255
  }
  const map=new T.DataTexture(pixels,w,h)
@@ -66,8 +66,13 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   return {mane,set:()=>{}}
  }
 
- const g=new T.BufferGeometry(),rng=rand(413)
- const pos:number[]=[],color:number[]=[],uv:number[]=[],idx:number[]=[],stream:number[]=[],lift:number[]=[]
+ const rng=rand(413)
+ function layer(){
+  const pos:number[]=[],color:number[]=[],uv:number[]=[],idx:number[]=[],stream:number[]=[],lift:number[]=[]
+  return {pos,color,uv,idx,stream,lift}
+ }
+ const body=layer(),wisps=layer()
+ let data=body
  const dark=new T.Color(base),light=new T.Color(streak),end=new T.Color(tip),dye=new T.Color()
  // Start below the near side, round over the bone and let the ends
  // drape down the opposite cheek of the neck. Coordinates in metres.
@@ -78,71 +83,96 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
  ],false,'catmullrom',.49)
  const section=V()
  const n=low?12:18,cols=low?66:112
- function add(t:number,u:number,outer:number,flow:number,brightness:number){
+ function add(t:number,u:number,outer:number,flow:number,brightness:number,phase=0){
+  const {pos,color,uv,stream,lift}=data
   cross.getPoint(u,section)
   const arch=sin(PI*t),fan=.55+.45*arch
-  const sweep=section.x*(.43+.57*arch)+u*u*(.005*sin(27*t+3*u)+flow)
+  // A lock bends over the crest before lying back along the neck.
+  // Drift is shared by neighbouring strands but the tips part in the wind.
+  const comb=sin(17*t+1.9*u)+.46*sin(35*t-3*u)+.21*sin(62*t+2*u)
+  const sweep=section.x*(.43+.57*arch)-.068*u*arch+
+   .008*comb*sin(PI*u)+u*u*(.005*sin(27*t+3*u)+flow)
   // The last few centimetres are trimmed back to clear the bridle.
   const edge=clip(Math.min(t*15,(1-t)*20))
   const x=.446+.547*t+sweep
   const free=clip((u-.21)/.79),fall=clip((u-.5)*2)
-  const y=height(x)-.018*(1-edge)**2+section.y*(section.y>0?.76+.24*arch:fan)+outer*sin(PI*u)*(.33+.67*edge)+
+  const y=height(x)-.018*(1-edge)**2+section.y*(section.y>0?.76+.24*arch:fan)+outer*sin(PI*u)*(.33+.67*edge)+.0026*comb*sin(PI*u)+
    .0024*sin(37*t-2*u)+.0011*cos(89*t+u)+fall*.004*sin(17*t+u)
-  const z=section.z*(1-.092*(1-arch)*fall)+outer*free+.003*sin(t*28-4*u)*free+.006*fall
+  // Vary the visible parting where the short roots meet the hide.
+  const part=.0027*sin(39*t)+.001*sin(93*t)+.0013*sin(54*t-13*u)+.00095*sin(181*t)
+  const z=part*(1-free)+section.z*(1-.092*(1-arch)*fall)+outer*free+.003*sin(t*28-4*u)*free+.006*fall
   pos.push(x,y,z);uv.push(t,u)
   const strength=brightness*(.65+.42*sin(PI*u)+.16*free)
   dye.copy(dark).lerp(light,.19+.10*cos(t*43+u)).lerp(end,.065*u**3).multiplyScalar(strength)
   color.push(dye.r,dye.g,dye.b)
   const bend=free*free*(.55+.45*arch)
-  stream.push(-.026*bend,.006*bend,.006*bend)
-  lift.push(-.005*bend,bend*(.025+.008*sin(t*31)),bend*(.015+.003*cos(42*t)))
+  const loft=sin(PI*free)*(.75+.25*arch)
+  const ripple=loft*(.0026*sin(t*21-u*5)+.0015*sin(phase+t*39+u*6))
+  stream.push(-.026*bend-.009*loft,.006*bend+ripple,.006*bend+.002*loft)
+  lift.push(-.005*bend-.003*loft,bend*(.025+.008*sin(t*31))+.008*loft-ripple,bend*(.015+.003*cos(42*t))+.005*loft+ripple)
  }
  // A continuous underlayer keeps the roots closed as the neck flexes.
  for(let i=0;i<=cols;i++){
   const t=i/cols
   for(let j=0;j<=n;j++){
-   const u=j/n,k=pos.length/3
+   const u=j/n,k=data.pos.length/3
    add(t,u*(.776+.026*sin(47*t)+.021*sin(83*t)-.16*(1-clip(Math.min(t,1-t)*14))),0,0,.95)
-   if(i&&j)idx.push(k-n-2,k-n-1,k,k-n-2,k,k-1)
+   if(i&&j)data.idx.push(k-n-2,k-n-1,k,k-n-2,k,k-1)
   }
  }
  // Overlapping ribbons break up the cut edge. The fine flyaways have
  // more freedom to curl out from the dense part of the mane.
  const count=low?125:202
  for(let i=0;i<count;i++){
-  const t=(i+.5)/count,thin=i%2===1
-  const width=(thin?.00155:.0083)*(.61+.64*rng())*(low?1.48:1)
+  const t=(i+.16+.68*rng())/count,thin=rng()<.4,phase=rng()*2*PI
+  data=thin?wisps:body
+  const width=(thin?.0016:.0113)*(.55+.84*rng())*(low?1.48:1)
   const trim=1-clip(Math.min(t,1-t)*14)
   const length=Math.min(1,.838+.123*rng()+.026*sin(47*t)+.024*cos(96*t)+(thin?.037:0)-.16*trim)
   const flow=(rng()-.5)*.035+.006*cos(49*t)
-  const depth=.001+(thin?.009:.004)*rng(),brightness=.84+.74*rng()
+  const depth=thin?.003+.005*rng():.0004+.0025*rng()
+  const brightness=thin?1.1+1.79*rng():.78+.59*rng()
+  const drift=(rng()-.5)*(thin?.158:.063)
   for(let j=0;j<=n;j++){
-   const a=j/n,u=a*length,k=pos.length/3
+   const a=j/n,u=a*length,k=data.pos.length/3
    const half=width*(1-.964*a**2.35)
-   const center=clip(t+.007*sin(7*a+33*t)*a,half,1-half)
-   for(const side of [-1,1])add(center+side*half,u,depth,flow,brightness*(1+.12*side))
-   if(j)idx.push(k-2,k,k+1,k-2,k+1,k-1)
+   const center=clip(t+.012*sin(7*a+33*t+phase)*a+drift*a,half,1-half)
+   for(const side of [-1,1])add(center+side*half,u,depth*(thin?1:clip((a-.36)*2.2)),flow,brightness*(1+.085*side),phase)
+   if(j)data.idx.push(k-2,k,k+1,k-2,k+1,k-1)
   }
  }
- g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
- g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- g.setAttribute('color',new T.Float32BufferAttribute(color,3))
- g.setIndex(idx);g.computeVertexNormals()
- g.morphTargetsRelative=true
- g.morphAttributes.position=[stream,lift].map(a=>new T.Float32BufferAttribute(a,3))
- // Preserve the moving light band along the drape. Recompute both
- // normal offsets once, then interpolate them on the GPU during play.
- g.morphAttributes.normal=g.morphAttributes.position.map(delta=>{
-  const p=g.attributes.position.clone()
-  for(let i=0;i<p.array.length;i++)p.array[i]+=delta.array[i]
-  const shape=new T.BufferGeometry().setAttribute('position',p).setIndex(g.index)
-  shape.computeVertexNormals()
-  const normal=shape.attributes.normal as T.BufferAttribute
-  for(let i=0;i<normal.array.length;i++)normal.array[i]-=g.attributes.normal.array[i]
-  return normal
- })
- const mat=new T.MeshStandardMaterial({map:fibres,vertexColors:true,roughness:.58,side:T.DoubleSide})
- const hair=bind(mane,horse,g,mat)
+ function geometry({pos,color,uv,idx,stream,lift}:ReturnType<typeof layer>){
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+  g.setIndex(idx);g.computeVertexNormals()
+  g.morphTargetsRelative=true
+  g.morphAttributes.position=[stream,lift].map(a=>new T.Float32BufferAttribute(a,3))
+  // Preserve the moving light band along the drape. Recompute both
+  // normal offsets once, then interpolate them on the GPU during play.
+  g.morphAttributes.normal=g.morphAttributes.position.map(delta=>{
+   const p=g.attributes.position.clone()
+   for(let i=0;i<p.array.length;i++)p.array[i]+=delta.array[i]
+   const shape=new T.BufferGeometry().setAttribute('position',p).setIndex(g.index)
+   shape.computeVertexNormals()
+   const normal=shape.attributes.normal as T.BufferAttribute
+   for(let i=0;i<normal.array.length;i++)normal.array[i]-=g.attributes.normal.array[i]
+   return normal
+  })
+  return g
+ }
+ const mat=low?new T.MeshStandardMaterial({map:fibres,vertexColors:true,roughness:.61}):
+  new T.MeshPhysicalMaterial({map:fibres,vertexColors:true,roughness:.55,anisotropy:.62,anisotropyRotation:PI/2})
+ const hair=bind(mane,horse,geometry(body),mat)
+ // Fine raised hairs must not write a new depth ridge for the contact
+ // pass. Keep their translucency separate from the solid locks.
+ const veil=bind(mane,horse,geometry(wisps),new T.MeshStandardMaterial({
+  map:fibres,vertexColors:true,roughness:.51,opacity:.48,transparent:true,depthWrite:false,
+  side:T.DoubleSide,forceSinglePass:true
+ }))
+ veil.name='Crest filaments';veil.castShadow=false
+ const fine=veil.morphTargetInfluences!
  hair.name='Swept mane'
  const weights=hair.morphTargetInfluences!
  // Use the replay clock and the same incoming phase as the tail. The
@@ -151,6 +181,8 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   const drive=clip(speed/9)
   weights[0]=drive*(.8+.12*sway+.08*sin(9*t))
   weights[1]=.012*(1+sin(3*t))+drive*(.23+.17*sway+.06*sin(15*t))+.49*Math.exp(-(((touch-.079)/.118)**2))
+  fine[0]=clip(weights[0]+drive*.112*sin(t*14.3))
+  fine[1]=.024*(1+sin(3.8*t))+drive*(.25+.16*sway+.085*sin(t*17))+.45*Math.exp(-(((touch-.123)/.139)**2))
  }
  return {mane,set}
 }

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.46** changes the [indoor arenas](halls.md). Check roof and ironwork aliasing, repeat flags, static reflections and sand contrast on hardware.
+The current build **0.10.47** splits [loose hair from the dense mane](crest.md). Inspect shimmering tips against a bright floor, the shape of the parting and the ears in the saddle view.
+
+Build **0.10.46** changes the [indoor arenas](halls.md). Check roof and ironwork aliasing, repeat flags, static reflections and sand contrast on hardware.
 
 Build **0.10.45** changes [hind recovery](descent.md) with physics revision 17. Keep revision 16 playback. Recheck the join at fore contact and the stifle on shorter efforts.
 
