@@ -1,6 +1,10 @@
-# Development release · 0.10.179
+# Development release · 0.10.180
 
 ## Current build
+
+[Neck and jaw in motion](nape.md) shows the corrected jaw blend and checks normal changes across 442 poses per rider and detail setting. Manifest 987a6c66f6f10bf3 lists 49 payloads totalling 15,652,166 bytes. Estimated gzip size is 12,076,498 bytes.
+
+## Previous build · 0.10.179
 
 [Plaits in the jumping ring](plaits.md) compares the two grooms and measures the roots on both moving meshes. Manifest c72f77318d358093 lists 49 payloads totalling 15,652,053 bytes. Estimated gzip size is 12,076,432 bytes.
 

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.179** checks [braids through the first vertical](plaits.md). Review the fine strands and the rider’s neck in hard light.
+The current build **0.10.180** checks [neck shading](nape.md) through the jump and a turn. Compare the helmet shade between renderers.
+
+Build **0.10.179** checks [braids through the first vertical](plaits.md). Review the fine strands and the rider’s neck in hard light.
 
 Build **0.10.178** checks [WebGPU sunlight and live drawing speed](sun-link.md). Software frame times remain very high.
 

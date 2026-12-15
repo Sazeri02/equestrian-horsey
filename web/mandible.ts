@@ -42,23 +42,29 @@ export function jawTransition(which:number,g:T.BufferGeometry){
   for(let k=0;k<p.count;k++){
    point.fromBufferAttribute(p,k).sub(face.position).applyQuaternion(inverse)
    const {x,y,z}=point
-   // Extend the last reliable section along the downward normal.
-   // Otherwise the first neck ring below the chin loses the blend.
-   if(y<-.116||y>=0||x>.06)continue
-   const sampleY=Math.max(-.096,y),index=(sampleY+.1)*2000,j=Math.min(199,Math.floor(index)),t=index-j
-   const a=rows[j],b=rows[j+1]
-   const w=a.w+t*(b.w-a.w),d=a.d+t*(b.d-a.d)
-   const u=(x-a.x-t*(b.x-a.x))/d,v=z/w
-   // Use the gradient of the swept ellipse, including the slope of
-   // the chin. A radial normal alone would light the underside sideways.
-   const nx=u/d,nz=v/w
-   const ny=-nx*(a.dx+t*(b.dx-a.dx)+u*(a.dd+t*(b.dd-a.dd)))-nz*v*(a.dw+t*(b.dw-a.dw))
-   const mag=Math.sqrt(nx*nx+ny*ny+nz*nz)
-   if(mag<.01)continue
-   const gap=(u*u+v*v-1)/(2*mag)+(y-sampleY)*ny/mag
-   const weight=(1-ramp(gap,.0015,.032))*ramp(y,-.116,-.097)*(1-ramp(x,.031,.06))
+   if(y<-.142||y>=0||x>.06)continue
+   // A slice through the tip of the chin is much narrower than the
+   // neck. Project onto the lower jaw before blending. Evaluating the
+   // steep chin gradient at the nape turned its normals straight down.
+   let u=x,v=y,w=z,gap=0
+   for(let projection=0;projection<4;projection++){
+    const sampleY=clip(v,-.095,0),index=(sampleY+.1)*2000,j=Math.min(199,Math.floor(index)),t=index-j
+    const a=rows[j],b=rows[j+1]
+    const width=a.w+t*(b.w-a.w),d=a.d+t*(b.d-a.d)
+    const along=(u-a.x-t*(b.x-a.x))/d,side=w/width
+    const nx=along/d,nz=side/width
+    const ny=-nx*(a.dx+t*(b.dx-a.dx)+along*(a.dd+t*(b.dd-a.dd)))-nz*side*(a.dw+t*(b.dw-a.dw))
+    const mag=Math.sqrt(nx*nx+ny*ny+nz*nz)
+    if(mag<.01){gap=1;break}
+    const step=(along*along+side*side-1)/(2*mag)+(v-sampleY)*ny/mag
+    target.set(nx,ny,nz).multiplyScalar(1/mag)
+    u-=step*target.x;v-=step*target.y;w-=step*target.z
+    gap+=step
+    if(Math.abs(step)<.00012||gap>.044)break
+   }
+   const weight=(1-ramp(gap,.0015,.044))*ramp(y,-.142,-.102)*(1-ramp(x,.031,.06))
    if(!weight)continue
-   target.set(nx,ny,nz).multiplyScalar(1/mag).applyQuaternion(face.quaternion)
+   target.applyQuaternion(face.quaternion)
    axis.fromBufferAttribute(n,k).lerp(target,weight).normalize()
    n.setXYZ(k,axis.x,axis.y,axis.z)
    const tone=(.99-.32*clip((-y-.075)/.025)-.18*bell(z,.061)*bell(y+.095,.011))*
