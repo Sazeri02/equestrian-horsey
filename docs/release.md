@@ -1,6 +1,10 @@
-# Development release · 0.10.136
+# Development release · 0.10.137
 
 ## Current build
+
+[Reading the crowd](forearms.md) compares the same seated group with cameras and programmes. Manifest d75bf3d76817cdfb lists 48 payloads totalling 15,608,751 bytes. Estimated gzip size is 12,056,701 bytes.
+
+## Previous build · 0.10.136
 
 [Open Athens tribune](tribune.md) compares the eastern seating during a schooling replay. Manifest 2de07b35202d02ff lists 48 payloads totalling 15,607,819 bytes. Estimated gzip size is 12,056,269 bytes.
 

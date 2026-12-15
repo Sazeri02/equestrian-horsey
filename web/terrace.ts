@@ -52,12 +52,16 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   // The seat anchors the pelvis. A forward lean shortens the torso's
   // projection in Y, and brings the shoulders and temples forward.
   const push=sin(a.lean),sink=1-cos(a.lean)
-  function vertex(x:number,h:number,v:number,color:number,light=1){
+  function place(x:number,h:number,v:number,out?:T.Vector3){
    const shoulder=clip((h-.926)*1.68),neck=clip((h-1.51)*5)
    const rise=Math.max(h-.926,0)
    const X=(x+rock*shoulder+head*neck)*a.width,Z=(v+push*rise)*a.width
    const y=h-.46-sink*rise+x*(slant*shoulder+roll*neck)
-   pos.push(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
+   if(out)out.set(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
+   else pos.push(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
+  }
+  function vertex(x:number,h:number,v:number,color:number,light=1){
+   place(x,h,v)
    dye.set(color).multiplyScalar(a.shade*light)
    if(color===cloth&&!a.supporter)dye.multiply(wash)
    rgb.push(dye.r,dye.g,dye.b)
@@ -222,6 +226,43 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    const x=j*(waving?.221:camera?.103:paper?.159:k===7?.16:.06)
    const reach=waving?.35:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
+   if(!low){
+    // Keep the forearm solid in oblique views. Build its sections
+    // normal to the long axis and carry a smaller hand past the wrist.
+    const shoulder=V(j*(chest-.052),1.406,.037)
+    const joint=V(j*(chest-.004),elbow,camera?.234:.111)
+    const palm=V(x,hand,reach)
+    const axis=V(),side=V(),up=V()
+    const ring=(a:T.Vector3,b:T.Vector3,layers:number[][])=>{
+     axis.subVectors(b,a).normalize()
+     side.set(1,0,0).cross(axis).normalize()
+     up.crossVectors(axis,side)
+     const sides=4
+     for(let k=0;k<layers.length;k++){
+      const [along,radius,scale,col,light]=layers[k]
+      const u=a.x+(b.x-a.x)*along,v=a.y+(b.y-a.y)*along,w=a.z+(b.z-a.z)*along
+      const first=pos.length/3
+      for(let i=0;i<sides;i++){
+       const angle=2*Math.PI*(i+.5)/sides,dx=radius*cos(angle),dy=radius*sin(angle)*scale
+       vertex(u+side.x*dx+up.x*dy,v+side.y*dx+up.y*dy,w+side.z*dx+up.z*dy,col,light)
+       if(k){
+        const h=first+i,q=first+(i+1)%sides
+        tri.push(h-sides,q-sides,h,q-sides,q,h)
+       }
+      }
+     }
+    }
+    ring(shoulder,joint,[
+     [-.1,.087,1.18,cloth,1.1],[.56,.084,1.06,cloth,.99],
+     [.59,.069,1,skin[k],.59],[1.1,.064,.98,skin[k],.81]
+    ])
+    ring(joint,palm,[
+     [-.08,.065,1,skin[k],.91],[.76,.04,1,skin[k],.79],
+     [1,.049,1.21,skin[k],1.03],[1.17,.009,1,skin[k],.83]
+    ])
+    if(waving)place(x,hand,reach,a.grip=V())
+    continue
+   }
    vertex(j*(chest-.06),1.407,.115,cloth,1.08)
    vertex(j*(chest+.023),elbow,z,skin[k],.8)
    vertex(j*(chest-.056),elbow+.039,z+.075,skin[k],1.04)

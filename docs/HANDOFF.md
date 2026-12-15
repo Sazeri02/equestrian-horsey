@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.136** adds two [raised press booths and divided tiers](tribune.md) facing the course. Review the spectators from the bend.
+The current build **0.10.137** updates [seated spectators](forearms.md) in Quality and Cinematic scenery. Check cost and head motion on each backend.
+
+Build **0.10.136** adds two [raised press booths and divided tiers](tribune.md) facing the course. Review the spectators from the bend.
 
 Build **0.10.135** follows the [national flags behind the open tiers](colours.md). The service bays still need work.
 
