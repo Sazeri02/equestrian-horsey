@@ -40,7 +40,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  // On the compact tier, reuse the same vertices, shading and seat
  // assignments in the distance. The second range contains the front
  // and flanks of the figure. Keep the original range for close views.
- const far:number[]=[],tiny:number[]=[],gaze:number[]=[]
+ const far:number[]=[],tiny:number[]=[],profile:number[]=[],gaze:number[]=[]
  const dye=new T.Color(),wash=new T.Color(),compact=low&&upper
  for(const a of rows){
   ends.push(pos.length/3)
@@ -68,6 +68,18 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    // normals, seating pattern and head pivots across the switch.
    if(low){
     const base=pos.length/3
+    // Across the arena a long stand is often seen end-on. Join two
+    // full six-sided rings so both temples and the back of the head
+    // stay solid as the people turn. Retain shoulder and collar width.
+    const loop=(a:number,b:number)=>{
+     for(let i=0;i<n;i++){
+      const j=(i+1)%n,p=base+a*n,q=base+b*n
+      profile.push(p+i,q+i,q+j,q+j,p+j,p+i)
+     }
+    }
+    if(torso){loop(0,2);loop(2,4)}
+    else if(color===skin[k])loop(0,3)
+    else loop(0,2)
     const band=(a:number,b:number)=>{
      const p=base+a*n,q=base+b*n
      tiny.push(p,q,q+1,q+1,p+1,p)
@@ -105,6 +117,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    tri.push(f,f+1,f+3,f,f+3,f+2)
    if(low&&w>=.1){
     far.push(f,f+1,f+3,f,f+3,f+2)
+    if(y>.03)profile.push(f,f+1,f+3,f,f+3,f+2)
     if(h<=1.21||y>.03)tiny.push(f,f+1,f+3,f,f+3,f+2)
    }
   }
@@ -193,6 +206,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    }
    for(let r=0;r<3;r++){
     tri.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
+    if(low)profile.push(...tri.slice(-6))
     if(low&&r===2)tiny.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
     if(low&&r!==0)far.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
    }
@@ -225,11 +239,13 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    if(j>0)tri.push(sleeve,sleeve+3,sleeve+2,sleeve,sleeve+2,sleeve+1)
    else tri.push(sleeve,sleeve+2,sleeve+3,sleeve,sleeve+1,sleeve+2)
    if(low){
+    profile.push(...tri.slice(-6))
     far.push(...tri.slice(-6))
     if(j>0)tiny.push(sleeve,f+2,f+1,f+2,f+3,f+1)
     else tiny.push(sleeve,f+1,f+2,f+2,f+1,f+3)
    }
    t(0,2,1);t(2,3,1);t(2,4,3)
+   if(low)profile.push(...tri.slice(-9))
    if(compact){
     vertex(e,elbow-.032,z-.031,skin[k],.54)
     t(1,3,9);t(0,1,9)
@@ -254,10 +270,11 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  g.setIndex(tri);g.computeVertexNormals()
  if(low){
-  g.setIndex([...tri,...far,...tiny]);g.setDrawRange(0,tri.length)
+  g.setIndex([...tri,...far,...tiny,...profile]);g.setDrawRange(0,tri.length)
   g.userData.near=tri.length
   g.userData.far=far.length
   g.userData.tiny=tiny.length
+  g.userData.profile=profile.length
  }
  if(!upper)g.userData.ends=[...ends,pos.length/3]
  return g
@@ -322,7 +339,11 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
     const focal=.5*renderer.domElement.height*lens.projectionMatrix.elements[5]
     const far=lens.isPerspectiveCamera&&inward.dot(delta)>.67*distance&&distance>Math.max(24,focal/16)
     const tiny=far&&distance-g.boundingSphere!.radius>Math.max(30,focal/8)
-    if(tiny)g.setDrawRange(g.userData.near+g.userData.far,g.userData.tiny)
+    // At grazing angles keep a closed profile. Restore fine features
+    // when zooming or passing a bay on the near rail.
+    const profile=!far&&lens.isPerspectiveCamera&&inward.dot(delta)>0&&distance-g.boundingSphere!.radius>Math.max(30,focal/10)
+    if(profile)g.setDrawRange(g.userData.near+g.userData.far+g.userData.tiny,g.userData.profile)
+    else if(tiny)g.setDrawRange(g.userData.near+g.userData.far,g.userData.tiny)
     else g.setDrawRange(far?g.userData.near:0,far?g.userData.far:g.userData.near)
    }
   }

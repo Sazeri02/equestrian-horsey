@@ -34,16 +34,21 @@ for(const low of [true,false]){
   assert.equal(near.start,0)
   assert.equal(far.start,near.count)
   assert.equal(far.start+far.count,tiny.start)
-  assert.equal(tiny.start+tiny.count,index.count)
+  const profile=choose(100,6)
+  assert.equal(tiny.start+tiny.count,profile.start)
+  assert.equal(profile.start+profile.count,index.count)
+  assert(profile.count<near.count*.55&&profile.count>far.count)
   assert(tiny.count>0&&tiny.count<far.count*.76)
   assert.deepEqual(choose(0,100,1,1000),far)
-  assert.deepEqual(choose(100,6),near,'Oblique view lost side detail')
+  assert.deepEqual(choose(25,6),near,'Oblique view lost side detail')
+  assert.deepEqual(choose(-100,6),profile)
+  assert.deepEqual(choose(100,6,4),near)
   assert.deepEqual(choose(0,-90),near,'Back of tier lost detail')
   assert.deepEqual(choose(0,60,4),near,'Zoom did not restore original shapes')
   assert.deepEqual(choose(0,60,1,1440),near,'Large canvas needs original faces')
   assert.deepEqual(choose(0,40),far,'Seek changed the active range')
   const p=g.attributes.position
-  for(const range of [far,tiny]){
+  for(const range of [far,tiny,profile]){
   const seats=new Set<number>()
   for(let i=range.start;i<range.start+range.count;i++){
    const j=index.getX(i)

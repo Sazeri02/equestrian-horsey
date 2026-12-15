@@ -1,6 +1,10 @@
-# Development release · 0.10.75
+# Development release · 0.10.76
 
 ## Current build
+
+[The stand profile study](tier-profile.md) reports two sets of 48 pairs with mixed timing results. Manifest b699742a197765e1 lists 42 payloads totalling 15,536,074 bytes. Estimated gzip size is 12,024,939 bytes.
+
+## Previous build · 0.10.75
 
 [The floodlit blade test](tips.md) compares both densities with a no-blade control across the Athens turn. Manifest 7a21287e4fde84bd lists 42 payloads totalling 15,535,518 bytes. Estimated gzip size is 12,024,849 bytes.
 

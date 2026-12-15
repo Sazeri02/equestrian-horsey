@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.75** adjusts [night blade lighting](tips.md). Inspect the dark grain on dense grass in motion, including indoors.
+The current build **0.10.76** keeps [distant silhouettes](tier-profile.md) at oblique angles with fewer triangles. Time it on hardware and watch the changeover in replay.
+
+Build **0.10.75** adjusts [night blade lighting](tips.md). Inspect the dark grain on dense grass in motion, including indoors.
 
 Build **0.10.74** adds [cross-cut turf](mowing.md). Inspect floodlit blade sparkle, especially on the turn, and check hardware motion.
 
