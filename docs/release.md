@@ -1,6 +1,10 @@
-# Development release · 0.10.84
+# Development release · 0.10.85
 
 ## Current build
+
+[Horse eye transition](orbit.md) checks eyelid closure, local pigment and a 29-pose comparison across two horses. Manifest 72aae8d49dca6519 lists 42 payloads totalling 15,542,448 bytes. Estimated gzip size is 12,027,906 bytes.
+
+## Previous build · 0.10.84
 
 [Athens standards](standards.md) pairs 41 moving approach views with padded flag tiles at half the previous texture area. Manifest ec234f4a128a8414 lists 42 payloads totalling 15,541,096 bytes. Estimated gzip size is 12,027,267 bytes.
 

@@ -1,3 +1,4 @@
+import {orbitalHair} from './orbit'
 import {stifle,stifleReach} from './stifle'
 import {elbow,armReach} from './elbow'
 import {tendons} from './tendons'
@@ -95,6 +96,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  if(!mount)horse.geometry=horse.geometry.clone()
+ orbitalHair(horse.geometry,mount)
  tendons(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]

@@ -88,15 +88,27 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
   function lid(down:number){
    const skin=sheet(n,low?8:16,(a,b)=>{
     const u=2*a-1,{y,arc}=margin(u,down)
-    const x=u*(1+.18*b)
-    const depth=upper?1.55:1.34
+    // The lid turns outwards into a shallow skirt over the orbital
+    // hollow. Only the inner seam follows the entire blink excursion.
+    const x=u*(1+.46*b)
+    const depth=upper?1.65:1.87
     const v=T.MathUtils.lerp(y,sign*depth*sqrt(arc)-.1*u,b)
     const lip=.0017*sin(pi*Math.min(1,b*4))
     const hollow=.00175*Math.exp(-((b-.39)**2)/.012)
-    const p=point(x,v,.0013+(lip-hollow+.0045*sin(pi*b))*arc-.024*b**3-.012*b*(1-arc))
+    const p=point(u,y,.0013)
+    p.x=.042*x;p.y=.027*v
+    const dip=upper?.0019:.0015
+    const base=.019-.013*u*u-.009*(margin(u,0).y**2)
+    const flux=side*p.z-.0013-base
+    const corner=1-arc
+    const rim=upper?.022-.01*u:-.008-.009*u
+    const fold=lip-hollow+dip*sin(pi*b*2)
+    const delta=(rim-base)*(upper?b*b:b)
+    p.z=side*(.0013+base+delta+flux*(1-b)**2+fold*arc-.012*b*corner-.016*b**6)
     const edge=upper?0x171110:0x553a30
     const color=new T.Color(edge).lerp(new T.Color(0x231c1b),clip(b*9)).lerp(tone,clip(b*1.65))
     color.multiplyScalar(.92+.065*sin(87*u+2*sin(9*b))+.048*cos(147*u-7*b)-.23*hollow/.00175)
+    color.lerp(new T.Color(grooming[mount].rim),clip((b-.25)*1.45))
     if(u>.78&&b<.13)color.lerp(new T.Color(0x633e37),.43)
     return [p,color]
    })
@@ -126,7 +138,18 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
   // Two short chords follow the curved globe more closely through a blink.
   const open=lid(0),poses=[lid(.5),lid(1)]
   for(const k of ['position','normal'] as const)open.morphAttributes[k]=poses.map(p=>p.getAttribute(k) as T.BufferAttribute)
-  const skin=mesh(socket,open,soft(.81));lids.push(skin)
+  const col=open.attributes.color,uv=open.attributes.uv
+  const rgba=new Float32Array(col.count*4)
+  for(let i=0;i<col.count;i++){
+   const u=2*uv.getX(i)-1,b=uv.getY(i)
+   const edge=clip((b-.13)/(.67-.46*u*u))
+   const alpha=i<(n+1)*(low?9:17)?1-edge*edge*(3-2*edge):1
+   rgba.set([col.getX(i),col.getY(i),col.getZ(i),alpha],4*i)
+  }
+  open.setAttribute('color',new T.BufferAttribute(rgba,4))
+  const mat=soft(.84)
+  mat.transparent=true;mat.forceSinglePass=true;mat.alphaTest=.01
+  const skin=mesh(socket,open,mat);skin.castShadow=false;lids.push(skin)
  }
  return (amount:number)=>{
   for(const lid of lids){

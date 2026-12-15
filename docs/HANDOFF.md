@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.84** separates the [national flags and Athens standards](standards.md). Check distant cloth in motion, screen interference and oblique views on hardware.
+The current build **0.10.85** includes the [bay and grey eye study](orbit.md). Check the remaining brow shadow, rim at oblique angles and sorting of lashes under different lighting.
+
+Build **0.10.84** separates the [national flags and Athens standards](standards.md). Check distant cloth in motion, screen interference and oblique views on hardware.
 
 Build **0.10.83** includes a [WebGPU and WebGL presentation test](gpu-surface.md). Check driver support, performance under load and lighting differences on hardware.
 
