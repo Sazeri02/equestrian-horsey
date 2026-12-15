@@ -35,9 +35,14 @@ export function pennant(u:number,v:number,phase:number,time:number){
   z:.25*u+u*(.18*sin(theta)+.061*sin(2*theta+v))}
 }
 
-function branding(course:Course){
+function branding(course:Course,low:boolean){
  const stop=course.circuit?.site?stops[course.circuit.site]:undefined
- const atlas=canvasTexture(1536,768,ctx=>{
+ // Each printed panel is about six times as wide as it is tall.
+ // Match texel density on both axes so text and the reinforcing hems
+ // stay legible at a grazing angle. Keep the smaller map on compact.
+ const width=low?1024:1536,band=low?176:256
+ const atlas=canvasTexture(width,band*6,ctx=>{
+  ctx.scale(width/1536,band/128)
   const light=['#0964b5','#1278cf','#ffcb53','#abb635','#498fc5','#157dc4']
   const dark=['#063977','#094ca2','#e49714','#8c9a23','#2475a9','#095494']
   for(let row=0;row<6;row++){
@@ -59,7 +64,10 @@ function branding(course:Course){
    }
    if(row===0||row===5){
     ctx.font='bold 61px sans-serif';ctx.textAlign='center'
-    ctx.fillStyle='#fffaea';ctx.fillText(stop?stop.city.toUpperCase()+'   /   GRAND PRIX':'A T H E N S    2 0 0 4',882,91)
+    ctx.fillStyle='#fffaea'
+    ctx.save();ctx.translate(825,86);ctx.scale(1.73,1)
+    ctx.fillText(stop?stop.city.toUpperCase()+'   /   GRAND PRIX':'A T H E N S    2 0 0 4',0,0,674)
+    ctx.restore()
    }
    for(let i=0;i<88;i++){
     const x=1536*i/88
@@ -67,13 +75,29 @@ function branding(course:Course){
     ctx.lineWidth=3+2*sin(i*11);ctx.beginPath();ctx.moveTo(x,0)
     ctx.quadraticCurveTo(x+8*cos(i),67,x+sin(i*4.5)*11,128);ctx.stroke()
    }
-   ctx.fillStyle='#102d4639';ctx.fillRect(0,122,1536,5)
-   for(let i=0;i<8;i++)for(let y of [6,121]){
-    ctx.fillStyle='#f9f3d6';ctx.beginPath();ctx.arc(13+215.8*i,y,2.8,0,PI*2);ctx.fill()
+   // Folded canvas edge, paired stitch lines and crimped eyelets.
+   // Keep these inside the guard band discarded by the UVs.
+   for(const edge of [-1,1]){
+    ctx.save();ctx.translate(0,64+edge*60);ctx.scale(1,-edge)
+    ctx.fillStyle='#0e23353d';ctx.fillRect(0,0,1536,4.2)
+    ctx.fillStyle='#fff9e740';ctx.fillRect(0,4,1536,.75)
+    for(let i=0;i<256;i++){
+     ctx.fillStyle='#f9ecd984';ctx.fillRect(i*6,2.85,3.5,.53)
+     ctx.fillStyle='#152e413b';ctx.fillRect(i*6,3.38,3.5,.5)
+    }
+    for(let i=0;i<8;i++){
+     ctx.save();ctx.translate(16+215*i,3.65);ctx.scale(1.94,1)
+     for(const [r,tint] of [[2.85,'#344855'],[2.43,'#f8f4dc'],[1.43,'#172c41']] as const){
+      ctx.fillStyle=tint;ctx.beginPath();ctx.arc(0,0,r,0,PI*2);ctx.fill()
+     }
+     ctx.restore()
+    }
+    ctx.restore()
    }
    ctx.restore()
   }
  })
+ atlas.anisotropy=low?4:8
  return new T.MeshLambertMaterial({map:atlas,side:T.DoubleSide})
 }
 
@@ -148,7 +172,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
  }
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
- const m=mesh(sc,g,flags?colours():branding(course))
+ const m=mesh(sc,g,flags?colours():branding(course,low))
  m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
  function pose(time:number){

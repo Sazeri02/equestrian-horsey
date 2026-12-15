@@ -1,6 +1,10 @@
-# Development release · 0.10.101
+# Development release · 0.10.102
 
 ## Current build
+
+[Printed panels](bunting.md) compares the edge of two rings under different light. Manifest 69d0245ff1b4e862 lists 45 payloads totalling 15,567,404 bytes. Estimated gzip size is 12,038,433 bytes.
+
+## Previous build · 0.10.101
 
 [The press walkway](walkway.md) checks both boundaries and the collecting gate in Athens and Rome. Manifest 2cc4d38bb73ed5f9 lists 45 payloads totalling 15,566,927 bytes. Estimated gzip size is 12,038,251 bytes.
 

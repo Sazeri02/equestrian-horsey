@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.101** includes [the press walkway and the open gate](walkway.md). Check daylight under the printed panels.
+The current build **0.10.102** improves [the arena lettering and hems](bunting.md). Review distant shimmer and the cost of the larger full-quality map.
+
+Build **0.10.101** includes [the press walkway and the open gate](walkway.md). Check daylight under the printed panels.
 
 Build **0.10.100** includes [sunlight at the rail](rail-shadow.md). Inspect the walkway and Rome shading across both renderers.
 
