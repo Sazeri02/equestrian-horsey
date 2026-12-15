@@ -1,6 +1,10 @@
-# Development release · 0.10.183
+# Development release · 0.10.184
 
 ## Current build
+
+[The trot on sand](sand-roll.md) measures the decay under a loaded diagonal and compares six matched audio renders. Manifest 23c1003e34e168c6 lists 49 payloads totalling 15,655,665 bytes. Estimated gzip size is 12,078,035 bytes.
+
+## Previous build · 0.10.183
 
 [Movement below the dock](stream.md) checks hind leg clearance, 216 landings and the older height and timing limits. Manifest c071a99e91038479 lists 49 payloads totalling 15,655,356 bytes. Estimated gzip size is 12,077,870 bytes.
 

@@ -62,7 +62,7 @@ export function fieldAudio(data:ArrayBuffer){
   // fine rustle. In the sand the displaced grit should slide under the
   // shoe as it bears weight. Keep a longer tail than on grass.
   const lag=Math.round(rate*(sand?.002+.00068*(sample%7):turf?.001+.00085*(sample%6):(fore?.004:.014)+.0027*(sample%6)))
-  const mix=(sand?.191:turf?.28:.218)*(light?1.13:1)*(fore?.87:1.07)
+  const mix=(sand?.125:turf?.28:.218)*(light?1.13:1)*(fore?.87:1.07)
   const weight=(sand?.235:earth?.367:.289)*(light?.8:1)
   const depth=light?.10:.136
   const pcm=new Float32Array(Math.max(out.length,grit.length+lag))
@@ -83,7 +83,7 @@ export function fieldAudio(data:ArrayBuffer){
   const slope=.033+.003*((sample*3)%7)
   // Let the blades of grass or displaced grit colour the onset. Keep
   // the weight of the low impact without a pitched, ringing decay.
-  const scrape=(1.04+.106*(sample%6))*(sand?.57:earth?.68:1.08)
+  const scrape=(1.04+.106*(sample%6))*(sand?.31:earth?.68:1.08)
   const rateMid=.177+.011*(sample%5)
   // The foot compresses a soft layer before the load reaches the
   // firmer ground beneath. Separate that slow pulse from the brush
@@ -95,7 +95,9 @@ export function fieldAudio(data:ArrayBuffer){
   // Offset each scrape within its own take. The contact itself stays
   // locked to the simulation and the original recording.
   const slip=rate*(.027+.003*((sample*5)%11))
-  const brush=(light?.106:.099)*(sand?.38:earth?.52:1)*(.56+.073*((sample*7+3)%11))
+  const brush=(light?.106:.099)*(sand?.24:earth?.52:1)*(.56+.073*((sample*7+3)%11))
+  const dragAt=.005+.002*((grain*3+sample)%11)
+  const slump=rate*(.031+.004*((sample*5)%8)+(fore?.008:0))
   let pad=0,under=0,grainBody=0,grainAir=0
   let fibre=0,silt=0,mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
@@ -149,7 +151,19 @@ export function fieldAudio(data:ArrayBuffer){
    grainBody+=.18*(grainAir-grainBody)
    const slide=i/slip
    shaped+=brush*(grainAir-grainBody)*slide*Math.exp(1-slide)
-   const gain=(light?3.68:2.71)*(sand?.971:turf?(light?.86:.91):earth?.86:1)
+   if(sand){
+    // Sand under a loaded diagonal gives gradually, followed by a
+    // quieter scatter as the toe presses through the loose surface.
+    const u=i/slump
+    const heel=1/(1+u*u)
+    const toe=Math.max(0,i/rate-dragAt)/(.044+.002*grain)
+    roll+=.072*(shaped-roll)
+    mid+=.048*(pressure-mid)
+    base+=.019*(mid-base)
+    shaped=(.54*shaped+.42*roll)*(.36+.77*heel)
+     +.172*heel*(mid-base)+(.018+.003*grain)*toe*Math.exp(1-toe)*(grainAir-.49*grainBody)+(.096+.008*(sample%6))*rounded*(1-heel)
+   }
+   const gain=(light?3.68:2.71)*(sand?.86:turf?(light?.86:.91):earth?.86:1)
    pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm

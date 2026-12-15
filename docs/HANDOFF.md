@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.183** shows the [tail in profile](stream.md). The historical lift and timing limits still fail on high flicks.
+The current build **0.10.184** compares [the same sand ride](sand-roll.md) with identical contact times. Review small speakers and late-frame sound.
+
+Build **0.10.183** shows the [tail in profile](stream.md). The historical lift and timing limits still fail on high flicks.
 
 Build **0.10.182** shows the [new oxer](span.md) through a clear Challenge replay. Review the tail in profile after takeoff.
 
