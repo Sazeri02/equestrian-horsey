@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.112** includes [turf contact audio](turf-sound.md). Check the walk and fast canter with the ambient sound on speakers.
+The current build **0.10.113** includes a revised [chase camera](pursuit.md). Check the next fence on a turn, headroom in combinations and comfort at full speed.
+
+Build **0.10.112** includes [turf contact audio](turf-sound.md). Check the walk and fast canter with the ambient sound on speakers.
 
 Build **0.10.111** includes [jump pole hardware](poles.md). Check the paint at speed and inspect the standard edges in close views.
 

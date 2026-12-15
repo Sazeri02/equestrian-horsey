@@ -1,6 +1,10 @@
-# Development release · 0.10.112
+# Development release · 0.10.113
 
 ## Current build
+
+[Through the bend](pursuit.md) compares the first jump and a right turn from the riding camera. Manifest 3a02839db1d7e5cc lists 48 payloads totalling 15,585,424 bytes. Estimated gzip size is 12,046,607 bytes.
+
+## Previous build · 0.10.112
 
 [Grass under load](turf-sound.md) compares matched sounds over three passages. Manifest 36efef138e233218 lists 48 payloads totalling 15,585,182 bytes. Estimated gzip size is 12,046,516 bytes.
 

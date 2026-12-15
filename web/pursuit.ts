@@ -35,3 +35,18 @@ export function pursuit(){
   return {yaw:heading.x,look:corner.x*Math.min(aspect,1.86)*.81,h:rise.x,inset:.27*distance.x}
  }
 }
+
+// Lower the lens on the flat to see past the rider's outside hip.
+// Preserve custom close zooms, headroom in the air and reduced motion.
+// The existing filtered corner signal brings the view back behind the
+// centre line without guessing the player's next steering input.
+export function chaseFrame(f:ReturnType<ReturnType<typeof pursuit>>,dist:number,fov:number,aspect:number){
+ const weight=clip((dist-5.3)/.8)*clip((fov-39)/8)*clip((aspect-1.1)/.39)
+ const pace=f.inset/.27*weight
+ const air=clip(f.h/.225)
+ const advance=pace*(1-.31*air*air*(3-2*air))
+ const back=dist-f.inset-.403*advance
+ const height=3.32+f.h-.266*advance
+ const drop=(2.40+Math.max(0,5.67-back)*.51+.05*advance)*(back+2.5)/8.6
+ return {back,height,drop,yaw:f.yaw-.17*f.look*pace}
+}

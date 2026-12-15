@@ -12,7 +12,7 @@ import {daylight} from './daylight'
 import {surfaceView} from './surface-view'
 import {joinedInstances} from './batches'
 import {edgePass} from './resolve'
-import {pursuit} from './pursuit'
+import {pursuit,chaseFrame} from './pursuit'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Course} from '../content/courses'
@@ -169,7 +169,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
   const follow=chase(s,reset,comfort,aspect)
-  yaw=cam===0&&arena?follow.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
+  const frame=chaseFrame(follow,dist,fov,aspect)
+  yaw=cam===0&&arena?frame.yaw:reset||comfort?s[3]:yaw+angle(s[3]-yaw)*(1-Math.exp(-dt*10))
   reset=false
   let a=yaw+offset,dx=sin(a),dz=-cos(a),ox=-dz,oz=dx
   const pt=(d:number,l:number,side=0)=>V(x+dx*d+ox*side,y+l,z+dz*d+oz*side)
@@ -245,9 +246,9 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(cam===0&&!narrow){pos=pt(-dist,3.42+.39*h,.52);target=pt(2.5,.96+.36*h,.47)}
    if(cam===0&&narrow){pos=pt(-dist*1.17,4.2+.38*h);fov=57}
    if(cam===0&&arena&&!narrow){
-    const back=dist-follow.inset,high=3.32+follow.h
+    const {back,height:high}=frame
     pos=pt(-back,high)
-    target=pt(2.5,high-(2.40+Math.max(0,5.67-back)*.51)*(back+2.5)/8.6,follow.look)
+    target=pt(2.5,high-frame.drop,follow.look)
     // Leave the transport bar clear on replay.
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.54,innerWidth,innerHeight)
    }
