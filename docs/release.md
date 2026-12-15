@@ -1,6 +1,10 @@
-# Development release · 0.10.59
+# Development release · 0.10.60
 
 ## Current build
+
+[Hoof wall](hoof-wall.md) compares the same landing before and after reshaping the heels. Manifest eeccf412935eb91e lists 42 payloads totalling 15,516,169 bytes. Estimated gzip size is 12,016,984 bytes.
+
+## Previous build · 0.10.59
 
 [Athens under floodlights](attica-night.md) compares night entries on both surfaces. Manifest 4debebcbd0fee769 lists 42 payloads totalling 15,515,392 bytes. Estimated gzip size is 12,016,618 bytes.
 

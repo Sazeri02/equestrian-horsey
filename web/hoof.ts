@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bake,group,loft,mesh,oval,V} from './mesh'
+import {bake,clip,group,loft,mesh,oval,V} from './mesh'
 
 // All dimensions are in the local shoe frame. The centre of the bearing
 // surface is the contact point in the WebAssembly state.
@@ -11,23 +11,55 @@ export function outline(fore:boolean){
  }
  return {length,width,point,toe:point(0),heels:[point(-2.61),point(2.61)]}
 }
+// Keratin ridges grow unevenly along the wall, then fade at the heel.
+function striae(t:number,a:number){
+ const wave=49*t+1.12*Math.sin(12*t+1.2*Math.cos(a))+.53*Math.sin(4*a+t)
+ return Math.sin(wave)*(.51+.29*Math.cos(26*t+a)+.19*Math.sin(5*a))
+}
+const hornFinish=new T.MeshStandardMaterial({vertexColors:true,roughness:.61})
 const iron=new T.MeshStandardMaterial({color:0x968c81,roughness:.33,metalness:.65})
 export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  const groupFoot=group(root),wall=group(groupFoot)
  const {length:a,width:b,point}=outline(fore)
  const horn=sock?0x6d5141:0x372925
- // Sloping toe wall, a slightly lighter growth band and a paired heel.
- const layers=[[.009,a,b],[.014,a+.001,b+.0005],[.032,a-.003,b-.002,-.005],[.071,a-.016,b-.008,-.019],[.09,a-.024,b-.011,-.024],[.103,a-.035,b-.019,-.026],[.106,0,0,-.026]]
- const shell=loft(wall,horn,layers,low?12:32)
+ // One sloping capsule up to the coronary band. Lower rings are
+ // almost level. The top slopes down towards the two bulbs of the heel.
+ const layers=[[.009,a,b,0],[.012,a+.0007,b+.0005,0]]
+ const count=low?5:27
+ for(let i=1;i<=count;i++){
+  const t=i/count
+  const top=clip((t-.7)/.3)
+  const lip=.0013*Math.sin(Math.PI*top)
+  layers.push([.012+.092*t,a+.0007-.028*t-.007*top*top+lip,
+   b+.0005-.012*t-.006*top*top+lip,-.028*t])
+ }
+ layers.push([.106,0,0,-.028])
+ const shell=loft(wall,horn,layers,low?12:96)
  const vertices=shell.geometry.getAttribute('position')
+ // loft may cap the ring resolution inside a compact parent.
+ const detail=vertices.count/layers.length
+ const pad=(x:number)=>Math.exp(-x*x)
  for(let i=0;i<vertices.count;i++){
   const x=vertices.getX(i),h=vertices.getY(i),z=vertices.getZ(i)
-  const front=(x+.025*h/.1)/a
-  vertices.setXYZ(i,x,h-(1-front)*.011*Math.min(1,Math.max(0,(h-.018)/.06)),z*(1+(fore?.045:-.11)*front))
+  const t=clip((h-.012)/.092),angle=2*Math.PI*(i%detail)/detail
+  if(i>=vertices.count-detail){vertices.setXYZ(i,-.028,.093,0);continue}
+  const front=Math.cos(angle),back=clip(-front)
+  const side=Math.sin(angle)
+  const bulb=back*back*Math.sin(Math.PI*t)*pad((Math.abs(side)-.41)/.35)
+  const heel=.009*bulb
+  const rim=pad((t-.84)/.088)
+  const ripple=low?0:.00016*striae(t,angle)*Math.sin(Math.PI*t)
+  const slope=(1-front)*(.013*t+.002*rim)
+  const line=.00089*t*(Math.sin(angle*8)+.5*Math.cos(angle*14))
+  vertices.setXYZ(i,x+front*ripple-heel,h-slope+line,
+   z*(1+(fore?.045:-.11)*front)+side*(ripple+heel))
  }
  shell.geometry.computeVertexNormals()
- loft(wall,sock?0x97816c:0x201817,[[.071,.064,b-.006,-.022],[.083,.062,b-.006,-.022],[.097,.051,b-.012,-.023]])
- for(const side of [-1,1])oval(wall,sock?0x6c5b52:0x211b1c,-.066,.053,.027*side,.027,.04,.032)
+ // The split runs into the pastern rather than projecting out of the wall.
+ for(const side of [-1,1]){
+  const bulb=oval(wall,sock?0x665449:0x302622,-.059,.052,.022*side,.026,.033,.025)
+  bulb.rotation.z=-.34
+ }
  // Concave sole surrounds the frog. These structures sit above the shoe.
  oval(wall,0x514236,0,.021,0,a-.004,.012,b-.004)
  for(const s of [-1,1]){
@@ -41,11 +73,23 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
   }
  }
  bake(wall,true)
- const geometryWall=(wall.children[0] as T.Mesh).geometry
+ const capsule=wall.children[0] as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
+ capsule.name='Hoof wall'
+ capsule.material=hornFinish
+ const geometryWall=capsule.geometry
  const pigment=geometryWall.getAttribute('color'),xyz=geometryWall.getAttribute('position')
  for(let i=0;i<pigment.count;i++){
   const h=xyz.getY(i),angle=Math.atan2(xyz.getZ(i),xyz.getX(i)+.3*h)
-  const light=.76+Math.min(.31,h*4)+.065*Math.sin(21*angle)+.043*Math.cos(43*angle+24*h)
+  let light=.76+Math.min(.31,h*4)+.065*Math.sin(21*angle)+.043*Math.cos(43*angle+24*h)
+  if(i<vertices.count){
+   const t=clip((Math.floor(i/detail)-1)/count)
+   const a=i%detail/detail*2*Math.PI
+   const grain=.12*Math.sin(33*a+2*t)+.084*Math.cos(45*a-1.7*t)
+   const ring=.038*striae(t,a)
+   const band=.31*pad((t-.89)/.078)
+   const dust=.35*clip((.032-h)*45)*(.6+.4*Math.cos(9*a))
+   light+=grain+ring+band+dust-.39*pad((t-.99)/.08)
+  }
   pigment.setXYZ(i,pigment.getX(i)*light,pigment.getY(i)*light,pigment.getZ(i)*light)
  }
  // An open U with a flat bearing surface and a bevel along each edge.

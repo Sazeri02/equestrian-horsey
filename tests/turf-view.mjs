@@ -62,6 +62,7 @@ try{
  for(const [label,tick,angle,low=false,mode='seek'] of [
   ['canter',523,'rail'],['approach',535,'follow'],['lift',629,'wide'],['contact',723,'wide'],['landing',724,'rail'],['hoof',731,'close'],['first',748,'surface',false,'ride'],['fresh',748,'surface',false,'clean'],['settled',1430,'surface'],['again',748,'surface'],['compact',724,'rail',true],['end',5768,'follow',true]
  ]){
+  if(process.env.FEW&&!process.env.FEW.split(',').includes(label))continue
   const {image,...row}=await p.evaluate(a=>window.take(...a),[tick,angle,low,mode])
   assert.equal(tick,row.tick)
   const raw=Buffer.from(image,'base64')
@@ -72,7 +73,7 @@ try{
  }
  assert.deepEqual(errors,[])
  writeFileSync(dir+'/grass-'+name+'.json',JSON.stringify(samples,null,2))
- if(name!=='097'){
+ if(!process.env.FEW&&name!=='097'){
   const d=Object.fromEntries(samples.map(s=>[s.label,s.hash]))
   assert.equal(d.first,d.again)
   assert.notEqual(d.first,d.fresh)

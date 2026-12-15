@@ -69,6 +69,7 @@ npx --no-install tsx tests/settle.ts
 npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/entries.ts
 npx --no-install tsx tests/turf.ts
+npx --no-install tsx tests/horn.ts
 npx --no-install tsx tests/mowing.ts
 npx --no-install tsx tests/sward.ts
 npx --no-install tsx tests/track-wear.ts
