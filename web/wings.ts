@@ -1,3 +1,4 @@
+import {span} from './span'
 import {pegasus} from './pegasus'
 import {aqueductWing} from './aqueduct'
 import {meander,meanderPanel} from './meander'
@@ -19,6 +20,8 @@ export function wingStyle(c:Course,g:Gate){
  if(!site&&g.num===8&&!g.part&&!g.l&&g.h>=1.29&&g.style===3)return 'aqueduct'
  if(!site&&g.num===9&&!g.part&&g.h>=1.12)return 'meander'
  if(!site&&g.style===6&&!g.part&&g.num===c.g.find(a=>a.k===1&&a.style===6&&!a.part&&a.h>=1.1&&a.num>2&&a.num!==9)?.num)return 'pegasus'
+ if(!site&&g.style===4&&g.l>=1&&!g.part&&g.num>=6&&
+    !c.g.some(a=>a.k===1&&a.style===4&&a.l>=1&&!a.part&&a.num>g.num))return 'span'
  if(!site&&g.style===0)return 'drachma'
  if(g.style===2)return 'lattice'
  return g.style===1?'athens':''
@@ -280,6 +283,7 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  wing.rotation.y=side<0?PI:0
  const n=low?10:24,stop=stops[c.circuit?.site??0]
  if(style==='aqueduct')aqueductWing(wing,low)
+ else if(style==='span')span(wing,y,g.l,side,low)
  else if(style==='meander')meander(wing,y,g.l,side,low)
  else if(style==='pegasus')pegasus(wing,y,low)
  else if(style==='ionic')volute(wing,y,n)

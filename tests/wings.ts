@@ -70,7 +70,28 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,16)
+assert.equal(kinds.size,17)
+for(const [site] of stops.entries())for(const track of coursesAt(site)){
+ const c=visit(track,site,0,false)
+ const found=c.g.filter(g=>wingStyle(c,g)==='span')
+ assert(found.length<=(site?0:1))
+ for(const g of found){
+  assert(g.l>=1&&!g.part)
+  for(const low of [false,true])for(const side of [-1,1]){
+   const local=new T.Group(),p=group(local)
+   decorateWing(local,p,c,g,side,g.h+.44,low)
+   // The two wings must agree in travel coordinates even though
+   // their local origins are related by a half turn.
+   const b=new T.Box3().setFromObject(p)
+   assert(Math.abs(b.max.z+b.min.z+g.l)<.002)
+   check(p,(x,_,z)=>{
+    assert(x*side>g.w/2+.1,'Brace inside the moving rail')
+    assert(z>=-g.l-.55&&z<=.55)
+   })
+  }
+ }
+ if(!site&&c.id==='challenge0')assert.deepEqual(found.map(g=>g.num),[7])
+}
 for(const c of coursesAt(0)){
  const found=c.g.filter(g=>wingStyle(c,g)==="pegasus")
  assert(found.length<=1)

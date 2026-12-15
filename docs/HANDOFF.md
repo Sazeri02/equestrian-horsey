@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.181** compares [face lighting](peak.md) on the two renderers. Check the eye highlights and the remaining brightness difference.
+The current build **0.10.182** shows the [new oxer](span.md) through a clear Challenge replay. Review the tail in profile after takeoff.
+
+Build **0.10.181** compares [face lighting](peak.md) on the two renderers. Check the eye highlights and the remaining brightness difference.
 
 Build **0.10.180** checks [neck shading](nape.md) through the jump and a turn. Compare the helmet shade between renderers.
 

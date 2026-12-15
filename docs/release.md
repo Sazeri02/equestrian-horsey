@@ -1,6 +1,10 @@
-# Development release · 0.10.181
+# Development release · 0.10.182
 
 ## Current build
+
+[White arches at Athens](span.md) checks the new wings and both falling rails on two detail settings. Manifest 3ea74ca7e44f29fd lists 49 payloads totalling 15,655,236 bytes. Estimated gzip size is 12,077,845 bytes.
+
+## Previous build · 0.10.181
 
 [Helmet shade through a turn](peak.md) compares matched portraits in daylight and follows the rider through a turn. Manifest 89adf8e762d01a51 lists 49 payloads totalling 15,653,536 bytes. Estimated gzip size is 12,077,028 bytes.
 

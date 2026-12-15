@@ -498,7 +498,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    continue
   }
   const X=x+.365*side
-  const foot=design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
+  const foot=design==='span'?0x467624:design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
   box(p,design==='aqueduct'?0xa6b5a3:design==='meander'?foot:white,x,y/2,0,.161,y,.16);box(p,foot,x,.082,0,.266,.164,1.1)
   box(p,foot,x,y-.042,0,.201,.076,.202)
   for(let n=0;n<9;n++)box(p,navy,x,.45+n*.093,.083,.022,.028,.008)
@@ -521,7 +521,11 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   }
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
-   if(j===1)box(p,white,x,.5*y,z,.138,y,.16)
+   if(j===1){
+    const rear=design==='span'?level+.14:y
+    box(p,white,x,.5*rear,z,.138,rear,.16)
+    if(design==='span')box(p,foot,x,rear,z,.168,.054,.19)
+   }
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style,low)
@@ -555,7 +559,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
      for(const side of [-1,1])cup(p,side,w,height,depth,low)
      const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
      pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>
-      design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
+      design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
      if(b===0){bake(rail,true);parts.push(rail)}
     }
    }
