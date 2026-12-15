@@ -4,12 +4,21 @@
 import * as T from 'three'
 export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
  const z=contacts?new T.DepthTexture(1,1,T.UnsignedIntType):null
- const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:z,samples:compact?0:Math.min(4,renderer.capabilities.maxSamples),colorSpace:T.SRGBColorSpace,minFilter:T.NearestFilter,magFilter:T.NearestFilter})
+ // Save overbright glints for the final pass. Some WebGL 2 drivers
+ // expose half-float colour buffers without a matching MSAA mode.
+ // Keep the original eight-bit path if either attachment is unsupported.
+ const gl=renderer.getContext() as WebGL2RenderingContext
+ const samples=compact?0:Math.min(4,renderer.capabilities.maxSamples)
+ const hdr=!!(contacts&&(gl.getExtension('EXT_color_buffer_float')||gl.getExtension('EXT_color_buffer_half_float'))&&
+  (!samples||gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA16F,gl.SAMPLES)?.includes(samples)))
+ const target=new T.WebGLRenderTarget(1,1,{depthBuffer:true,depthTexture:z,samples,
+  type:hdr?T.HalfFloatType:T.UnsignedByteType,colorSpace:hdr?T.LinearSRGBColorSpace:T.SRGBColorSpace,
+  minFilter:T.NearestFilter,magFilter:T.NearestFilter})
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
  const scene=new T.Scene(),cam=new T.Camera()
  const shader=new T.ShaderMaterial({
-  depthTest:false,depthWrite:false,defines:{CONTACTS:Number(contacts),COMPACT:Number(compact)},
+  depthTest:false,depthWrite:false,defines:{RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
   uniforms:{src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
@@ -58,14 +67,34 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     return 1.-shade*(1.-smoothstep(21.,46.,-p.z));
    }
    #endif
+   // Compress each tap separately. Otherwise a single metal highlight
+   // can turn a neighbouring dark rein white during reconstruction.
+   vec3 sampleLight(vec2 uv){
+    vec3 c=texture2D(src,uv).rgb;
+    #if RADIANCE
+    c=clamp(c,0.,65504.);
+    // Keep the slope continuous at the knee. Preserve channel ratios
+    // until the brightest reflections approach the display white.
+    float peak=max(c.r,max(c.g,c.b));
+    const float knee=.59;
+    if(peak>knee){
+     float range=1.-knee;
+     float x=(peak-knee)/range;
+     float outPeak=knee+range*x*inversesqrt(1.+x*x);
+     c*=outPeak/peak;
+     c=mix(c,vec3(outPeak),1.-1./(1.+.20*(peak-outPeak)));
+    }
+    #endif
+    return c;
+   }
    void main(){
     vec2 uv=gl_FragCoord.xy*pixel;
-    vec3 c=texture2D(src,uv).rgb;
+    vec3 c=sampleLight(uv);
     #if COMPACT
-    vec3 u=texture2D(src,uv+vec2(0.,pixel.y)).rgb;
-    vec3 d=texture2D(src,uv-vec2(0.,pixel.y)).rgb;
-    vec3 l=texture2D(src,uv-vec2(pixel.x,0.)).rgb;
-    vec3 r=texture2D(src,uv+vec2(pixel.x,0.)).rgb;
+    vec3 u=sampleLight(uv+vec2(0.,pixel.y));
+    vec3 d=sampleLight(uv-vec2(0.,pixel.y));
+    vec3 l=sampleLight(uv-vec2(pixel.x,0.));
+    vec3 r=sampleLight(uv+vec2(pixel.x,0.));
     // Cross an edge only where the two axes both carry contrast.
     // Protect horizontal rails, dark reins and isolated highlights.
     vec2 slope=abs(vec2(luma(l-r),luma(u-d)));

@@ -1,6 +1,10 @@
-# Development release · 0.10.37
+# Development release · 0.10.38
 
 ## Current build
+
+[Highlights on the uniform and course](exposure.md) includes a swatch test and camera comparison. Manifest 3b01bd3d84c15332 lists 42 payloads totalling 15,481,874 bytes. Estimated gzip size is 12,001,724 bytes.
+
+## Previous build · 0.10.37
 
 [Receiving a rail](receiving.md) compares the landing in two builds. Manifest f33462673f803507 lists 42 payloads totalling 15,480,967 bytes. Estimated gzip size is 12,001,262 bytes.
 

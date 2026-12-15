@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.37** carries [the croup over the receiving forelegs](receiving.md). Review the rider’s head through touchdown, the quick return of the hind pair and the flatter arc over water. Hardware, lighting, crowd detail and audio remain open.
+The current build **0.10.38** changes the [highlight response](exposure.md). Check memory and performance on real hardware and the brightness of whites under indoor lamps. Rome’s portrait camera can pass behind a jump wing.
+
+Build **0.10.37** carries [the croup over the receiving forelegs](receiving.md). Review the rider’s head through touchdown, the quick return of the hind pair and the flatter arc over water. Hardware, lighting, crowd detail and audio remain open.
 
 Build **0.10.36** blends [muscle motion across the last ribs](flank.md). Check the remaining difference between sides through every gait, particularly while turning and receiving the rider. Hardware, lighting, audio and the broader visual review remain open.
 
