@@ -81,7 +81,10 @@ export class ArenaAudio{
   this.correction=c.offsetMs/1000
  }
  buffer(a:BaseAudioContext,h:Hit){
-  const id=h.kind+h.sample+(h.light&&['grass','earth','sand','scuff'].includes(h.kind)?'L':'')+(h.turf?'T':'')
+  const step=h.kind==='grass'||h.kind==='sand'||h.kind==='earth'
+  const soft=h.light&&(step||h.kind==='scuff')
+  const fore=this.bank&&step&&h.limb%2===1
+  const id=h.kind+h.sample+(soft?'L':'')+(h.turf?'T':'')+(fore?'F':'')
   let b=this.samples.get(id)
   if(!b){
    const pcm=this.bank?this.bank(h):voice(h.kind,h.sample)

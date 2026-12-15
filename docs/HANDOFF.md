@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.26** adds [spectator variants](spectators.md). Front rows still share a limited set of seated poses. Check close passes at the rail for changes of detail. Prioritise the folded foreleg, shoulder, poll and landing rhythm against the live event. Final visual review remains open.
+The current build **0.10.27** revises [hoof contact on grass, sand and earth](foot-brush.md). Listen to the gait comparisons at a comfortable volume. The arena ambience and field recordings have the same sources as before. Verify on hardware, with particular attention to the timing and weight of landing after a long approach. The realism goal remains open.
+
+Build **0.10.26** adds [spectator variants](spectators.md). Front rows still share a limited set of seated poses. Check close passes at the rail for changes of detail. Prioritise the folded foreleg, shoulder, poll and landing rhythm against the live event. Final visual review remains open.
 
 Build **0.10.25** adds [screen-space contact shading](contact-light.md) to Cinematic rides on WebGL 2. Check for flicker at the silhouette, the lower hem of the saddle cloth and the near edge of the grass. Compare frame times at 1080p on hardware and check the distinct WebGPU presentation.
 

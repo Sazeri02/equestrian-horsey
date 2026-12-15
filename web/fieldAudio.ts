@@ -25,18 +25,18 @@ export function fieldAudio(data:ArrayBuffer){
   if(!turf&&!sand&&!earth&&!release)return out
   // A light, slower foot disturbs more loose material relative to its
   // weight. Retain a little of the procedural soil response underneath.
-  const light=h.light
+  const light=h.light,fore=h.limb%2===1
   const impact=clip(0,4800,sample)
-  const grain=(sample*5+(sample>>3)*3+(light?2:0))%8
+  const grain=(sample*5+(sample>>3)*3+(light?2:0)+(fore&&!release?3:0))%8
   const leaves=turf||(release&&h.turf)
   const grit=leaves?clip(76800,5280,grain):clip(119040,5760,grain)
-  const lag=release?0:Math.round(rate*(.006+.0027*(sample%6)))
-  const mix=release?.58:(sand?.38:turf?.315:.255)*(light?1.11:1)
-  const weight=release?0:(sand?.54:earth?.85:.72)*(light?.72:1)
-  const depth=release?.42:(light?.226:.295)
+  const lag=release?0:Math.round(rate*((fore?.004:.014)+.0027*(sample%6)))
+  const mix=release?.58:(sand?.36:turf?.348:.28)*(light?1.13:1)*(fore?.87:1.07)
+  const weight=release?0:(sand?.54:earth?.85:.72)*(light?.73:1)
+  const depth=release?.42:(light?.189:.259)
   const pcm=new Float32Array(Math.max(out.length,grit.length+lag))
-  let grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
-  const softness=release?.26:leaves?.32:.24
+  let sub=0,grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
+  const softness=release?.26:leaves?.384:.286
   const cushion=(earth?.42:sand?.21:.29)*(light?.88:1)
   // Keep the two loading peaks close together, but let the sole settle
   // at different rates on loose and firm ground. Vary by take to keep
@@ -57,9 +57,12 @@ export function fieldAudio(data:ArrayBuffer){
    // 300–700 Hz. Recess that band with two low-pass crossovers.
    soil+=.057*(x-soil)
    high+=.226*(x-high)
-   const shaped=release?x:.9*x-.49*high+.89*soil
-   const gain=release?1.57:light?3.01:2.64
-   pcm[i]=gain*shaped/Math.sqrt(1+1.2*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
+   // Give the toe room to brush the footing after the heel settles.
+   // Recess rumble from the synthesized layer, especially at a walk.
+   sub+=.021*(x-sub)
+   const shaped=release?x:.915*x-.684*high+1.068*soil-(light?.27:.15)*sub
+   const gain=release?1.57:light?3.67:2.96
+   pcm[i]=gain*shaped/Math.sqrt(1+(release?1.2:2.1)*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm
  }

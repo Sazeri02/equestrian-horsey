@@ -22,10 +22,18 @@ for(const kind of ['grass','earth','sand','scuff','breath'] as const){
    assert.deepEqual(a,bank(h))
    assert.ok(a[0]===0&&a.at(-1)===0&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<.951))
    variants.add(createHash('sha256').update(a).digest('hex'))
+   if(kind==='earth'||kind==='sand'||kind==='grass'){
+    const fore=bank({...h,limb:1})
+    assert.deepEqual(fore,bank({...h,limb:3}))
+    assert.deepEqual(a,bank({...h,limb:2}))
+    assert.notDeepEqual(a,fore)
+    assert.ok(fore[0]===0&&fore.at(-1)===0&&fore.every(x=>Number.isFinite(x)&&Math.abs(x)<.951))
+    variants.add(createHash('sha256').update(fore).digest('hex'))
+   }else assert.deepEqual(a,bank({...h,limb:1}))
   }
  }
 }
-assert.equal(variants.size,128)
+assert.equal(variants.size,224)
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const runs=[],poles:Hit[]=[]
 for(const sand of [false,true]){
