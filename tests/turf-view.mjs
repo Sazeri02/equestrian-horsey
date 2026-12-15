@@ -47,6 +47,11 @@ try{
     if(angle==='close'){lens.position.copy(point(.84,.136,.86));lens.lookAt(point(.80,.118,.11))}
     if(angle==='rail'){lens.position.copy(point(-1.02,.34,2.23));lens.lookAt(point(0,.34,.06))}
     if(angle==='wide'){lens.position.copy(point(1.20,.62,6.40));lens.lookAt(point(0,1.21,0))}
+    // The free lens bypasses draw(), which normally streams the
+    // clumps and both sets of impressions into the software meshes.
+    view.syncInstances()
+    const cut=view.scene.getObjectByName('Cut grass')
+    if(!cut.visible||(!cut.isInstancedMesh&&cut.geometry.drawRange.count!==turf.clumps.count*turf.clumps.geometry.attributes.position.count))throw Error('Missing blade geometry')
     view.r.render(view.scene,lens)
    }
    const info=view.r.info.render

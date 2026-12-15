@@ -1,3 +1,4 @@
+import type {Sward} from './sward'
 import * as T from 'three'
 import {canvasTexture,clip,rand,V} from './mesh'
 import type {Impression} from './footing'
@@ -23,13 +24,14 @@ function fan(low:boolean){
  const v:number[]=[],norm:number[]=[],rgb:number[]=[],r=rand(812)
  for(let j=0;j<(low?6:14);j++){
   const a=j*2.39996,b=.004+r()*.043,x=b*cos(a),z=b*sin(a)
-  const width=.00125+.00177*r(),y=.012+.018*r(),lean=.008+.012*r()
+  const width=low?.0011+.0016*r():.00072+.00124*r()
+  const y=.014+.018*r(),lean=.006+.013*r()
   const nx=cos(a)*width,nz=sin(a)*width
   const l=low?.94+.16*r():.92+.40*r()
   v.push(x-nx,-.002,z-nz,x+nx,-.002,z+nz,x+lean*sin(a),y,z-lean*cos(a))
   for(const f of low?[.84,.93,1.1]:[.62,.75,1.31]){
    norm.push(.37*sin(a),.916,-.37*cos(a))
-   rgb.push(l*f*.215,l*f*.286,l*f*.061)
+   rgb.push(l*f*.181,l*f*.318,l*f*.064)
   }
  }
  const g=new T.BufferGeometry()
@@ -54,13 +56,13 @@ function trace(torn:boolean){
  })
  return new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
 }
-export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean,light:(x:number,z:number)=>number){
+export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean,light:(x:number,z:number)=>number,grass?:Sward){
  const records:Impression[]=[],grid=new Map<number,Impression[]>()
  const patches=new Map<number,Float32Array>()
  // Longest-lived clumps form a sparse outer layer. The first N clumps
  // always have identical roots when moving between density bands.
- const bands=low?[[14,4.85],[34,3.35],[91,2.13]]:[[37,5.94],[113,3.99],[314,2.29]]
- const span=Math.ceil(bands[0][1]),per=bands[2][0],cells=(2*span+1)**2
+ const bands=low?[[14,4.85],[34,3.35],[91,2.13]]:[[32,5.94],[87,3.99],[237,2.42],[634,1.61]]
+ const span=Math.ceil(bands[0][1]),per=bands.at(-1)![0],cells=(2*span+1)**2
  // In a given row a circle of radius r intersects at most ceil(2r)+1 cells.
  const capacity=bands.reduce((n,[count,r],i)=>n+(count-(bands[i-1]?.[0]??0))*(Math.ceil(2*r)+1)**2,0)
  const clumps=new T.InstancedMesh(fan(low),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),capacity)
@@ -95,15 +97,19 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
   }
  }
  const mat=new T.Matrix4(),scale=V(),color=new T.Color()
+ const red=(grass?.red??81)/81,green=(grass?.green??119)/119,blue=(grass?.blue??60)/60
  function seed(i:number,j:number){
   const k=square(i,j)
   let a=patches.get(k)
   if(!a){
    const r=rand(Math.imul(k,31337317)^124086)
-   a=new Float32Array(per*6)
-   for(let n=0;n<a.length;n+=6){
+   a=new Float32Array(per*7)
+   for(let n=0;n<a.length;n+=7){
     const x=i+r(),v=j+r()
     a[n]=x;a[n+1]=v;a[n+2]=6.28*r();a[n+3]=.55+.62*r()
+    const wear=clip(grass?.wear(x,-v)??0)
+    a[n+6]=wear
+    a[n+3]*=1-.48*wear
     a[n+4]=night?.79+.36*r():.46+.25*r()
     a[n+5]=abs(x)<44.96&&abs(v)<59.96&&!wet(x,v)?light(x,-v):0
    }
@@ -137,8 +143,8 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
    if(near>=bands[0][1]**2)continue
    const bin=grid.get(square(u,w)),a=seed(u,w)
    let band=0
-   for(let n=0;n<a.length;n+=6){
-    if(n===bands[band][0]*6)band++
+   for(let n=0;n<a.length;n+=7){
+    if(n===bands[band][0]*7)band++
     const radius=bands[band][1]
     if(near>=radius*radius)break
     if(!a[n+5])continue
@@ -155,11 +161,12 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     const height=a[n+3]*fade*(1-.94*load)
     // Make sparse fans readable beyond the dense band. Flatten their
     // tips into the soil as they approach their own outer boundary.
-    const spread=1+.47*clip((d2-2.4)*.14)
+    const spread=1+.69*clip((d2-1.55)*.23)
     mat.makeRotationY(-dir).scale(scale.set(spread,height*1.19,spread)).setPosition(x,0,-v)
     const shade=a[n+4]*a[n+5]*(1-.39*load)
     clumps.setMatrixAt(clumps.count,mat)
-    clumps.setColorAt(clumps.count++,color.setScalar(shade))
+    const wear=a[n+6]
+    clumps.setColorAt(clumps.count++,color.setRGB(shade*(red+.24*wear),shade*(green-.11*wear),shade*(blue+.24*wear)))
    }
   }
   if(patches.size>cells*2)for(const k of patches.keys()){

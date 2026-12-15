@@ -123,9 +123,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(smooth&&light)restoreSun=daylight(sc)
   })
  }
+ function syncInstances(){for(const write of streams)write()}
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
   actor.pose(s,time,salute,landing,earlierSeat,prepared,turn,look,revision);land.update(s,cam);canopy?.update()
-  for(const write of streams)write()
+  syncInstances()
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
   const follow=chase(s,reset,comfort,aspect)
@@ -242,5 +243,5 @@ export async function gameView(canvas:HTMLCanvasElement){
   else if(occlusion)occlusion(sc,camera)
   else r.render(sc,camera)
  }
- return {backend,gpu,software,r,listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
+ return {backend,gpu,software,r,listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
 }

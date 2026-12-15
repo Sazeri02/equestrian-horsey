@@ -625,7 +625,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
  const light=illumination(c)
- if(border)ringSoil(sc,c,performanceMode,light.sun)
+ const grass=border?ringSoil(sc,c,performanceMode,light.sun):undefined
  const main=new T.DirectionalLight(light.key,c.night?2.42:light.soft?1.68:light.late?3.46:2.88)
  sc.add(main,main.target,new T.HemisphereLight(light.fill,court?0xffdfbe:0xd4c7a6,c.night?1.21:light.soft?2.05:1.47))
  const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.61:.7)
@@ -648,7 +648,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  let trackn=0
  const marks=[0,1,2,3,4].map(i=>{let o=plane(sc,new T.MeshBasicMaterial({map:shoe,transparent:true,depthWrite:false}),i===4?2.3:.321,i===4?3.3:.364,0,0,0);o.name=i===4?'Body shade':'Shoe shade '+i;o.rotation.order='YXZ';o.rotation.x=-pi/2;return o})
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
- const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),arenaLight(c.circuit?.site??0,c.night)):undefined
+ const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),arenaLight(c.circuit?.site??0,c.night),grass):undefined
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode):undefined
  if(spray)fragments.name='Loose sand'
  const footing=spray&&court?{

@@ -1,6 +1,10 @@
-# Development release · 0.10.57
+# Development release · 0.10.58
 
 ## Current build
+
+[Reading the turf through a turn](sward.md) compares the replay and the close-up camera. Manifest 6091bb969f8b6426 lists 42 payloads totalling 15,513,714 bytes. Estimated gzip size is 12,016,000 bytes.
+
+## Previous build · 0.10.57
 
 [Fence nine in Athens](meander.md) shows the new wings and the independent pole test. Manifest 0cb3d9d15f5450e1 lists 42 payloads totalling 15,511,657 bytes. Estimated gzip size is 12,014,973 bytes.
 

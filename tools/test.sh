@@ -70,6 +70,7 @@ npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/entries.ts
 npx --no-install tsx tests/turf.ts
 npx --no-install tsx tests/mowing.ts
+npx --no-install tsx tests/sward.ts
 npx --no-install tsx tests/track-wear.ts
 npx --no-install tsx tests/impacts.ts
 npx --no-install tsx tests/field-audio.ts

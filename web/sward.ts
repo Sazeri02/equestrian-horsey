@@ -1,0 +1,72 @@
+import type {Course} from '../content/courses'
+import {clip} from './mesh'
+import {noise} from './weather'
+
+// Base sRGB and summer stress. Independent of sun colour and cut.
+const mixes=[
+ [88,118,48,.21],[72,113,56,.08],[82,115,52,.15],[68,110,53,.05],
+ [89,115,49,.25],[79,115,55,.11],[87,121,53,.20],[95,123,54,.27],
+ [81,118,58,.10],[75,111,49,.14]
+]
+export type Sward=ReturnType<typeof sward>
+export function sward(c:Course){
+ const site=c.circuit?.site??0
+ const [red,green,blue,stress]=mixes[site]
+ const field=noise(4431+site*187)
+ // Stamp a quarter-metre grid in floor coordinates. Arc points are
+ // closer together than straight points, so weight by distance travelled.
+ const w=361,h=481
+ const traffic=new Float32Array(w*h)
+ function stamp(x:number,z:number,r:number,power:number){
+  const u=(x+45)*4,v=(z+60)*4,r2=16*r*r
+  for(let j=Math.max(0,Math.ceil(v-4*r));j<=Math.min(h-1,v+4*r);j++){
+   for(let i=Math.max(0,Math.ceil(u-4*r));i<=Math.min(w-1,u+4*r);i++){
+    const f=1-((i-u)**2+(j-v)**2)/r2
+    if(f>0)traffic[j*w+i]+=power*f*f
+   }
+  }
+ }
+ let d=0
+ for(let i=1;i<c.route.length;i++){
+  const [x,v]=c.route[i],[a,b]=c.route[i-1]
+  const step=Math.hypot(x-a,v-b)
+  if(step<1e-5)continue
+  d+=step
+  // Earlier rounds don't follow the ideal line exactly.
+  const offset=.66*Math.sin(.19*d)+.47*Math.cos(.31*d+site)
+  const width=2.35+.48*Math.sin(.134*d)
+  stamp(.5*(x+a)+(v-b)*offset/step,-.5*(v+b)+(x-a)*offset/step,width,
+   (.22+.12*Math.cos(.55*d+site)+.07*Math.sin(.15*d))*step/width)
+ }
+ // Suppress traffic through the jump itself. Add disturbed ground at
+ // the two ends. A wide oxer pushes the landing patch farther away.
+ for(const g of c.g){
+  if(!g.k)continue
+  const [x,v]=g.p,[a,b]=g.d
+  for(const side of [-1,1]){
+   const t=side<0?-2:2.35+g.l
+   // Break the edge along the line of travel. Several shallow,
+   // offset lobes prevent mirrored disks on either side of the rails.
+   for(let i=-2;i<=3;i++){
+    const u=t+side*(i*.49+.08*Math.sin(i+g.num))
+    const offset=.34*Math.cos(4*i+side+g.num)
+    const power=(side<0?.195:.25)*(1-.16*Math.abs(i))
+    stamp(x+a*u+b*offset,-v-b*u+a*offset,1.6+.17*Math.sin(g.num+i),power)
+   }
+  }
+  stamp(x+a*g.l*.5,-v-b*g.l*.5,1.54,-1)
+ }
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const x=i*.25-45,z=j*.25-60,k=j*w+i
+  const moisture=field(.096*x-.058*z,.058*x+.096*z)
+  const edge=Math.hypot(Math.max(Math.abs(x)-33,0),Math.max(Math.abs(z)-48,0))
+  const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
+  traffic[k]=Math.max(0,traffic[k])+.33*rail+stress+.57*moisture+.19*field(x*.87,z*.87)
+ }
+ function wear(x:number,z:number){
+  const u=clip((x+45)*4,0,w-1.001),v=clip((z+60)*4,0,h-1.001)
+  const i=Math.floor(u),j=Math.floor(v),k=i+j*w,a=u-i,b=v-j
+  return (traffic[k]*(1-a)+traffic[k+1]*a)*(1-b)+(traffic[k+w]*(1-a)+traffic[k+w+1]*a)*b
+ }
+ return {red,green,blue,wear}
+}

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.57** adds [openwork wings to fence nine](meander.md). Review oblique views and paint.
+The current build **0.10.58** adds [grass wear and denser blades](sward.md). Review the distance transition on hardware.
+
+Build **0.10.57** adds [openwork wings to fence nine](meander.md). Review oblique views and paint.
 
 Build **0.10.56** changes [tail rendering](silk.md). Check overlap with translucent objects.
 
