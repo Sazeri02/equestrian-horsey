@@ -1,6 +1,10 @@
-# Development release · 0.10.91
+# Development release · 0.10.92
 
 ## Current build
+
+[Grass at push-off](clippings.md) compares the same planted hoof in Athens and tests particle recovery across ten venues. Manifest 8670246218bfc52b lists 45 payloads totalling 15,559,009 bytes. Estimated gzip size is 12,034,679 bytes.
+
+## Previous build · 0.10.91
 
 [Light through grass blades](tips.md) compares a daylight landing in Athens and Aachen and checks the night surface in Athens. Manifest 0b53acf91c205113 lists 45 payloads totalling 15,557,670 bytes. Estimated gzip size is 12,033,994 bytes.
 

@@ -25,6 +25,7 @@ import {water,wet,polePose,fall} from './impacts'
 export {water,wet} from './impacts'
 import {courtSurface,Impression} from './footing'
 import {turf} from './turf'
+import {clippings} from './clippings'
 import {borders} from './borders'
 import {lane} from './lane'
 import {terraces,Bay} from './terrace'
@@ -668,6 +669,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
  const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),arenaLight(c.circuit?.site??0,c.night),grass):undefined
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode):undefined
+ const mow=turfLayer?clippings(grass):undefined
+ if(mow)fragments.name='Loose grass'
  if(spray)fragments.name='Loose sand'
  const footing=spray&&court?{
   stepAt(m:Impression){if(!wet(c,m.x,m.v)){court.stepAt(m);spray.strike(m)}},
@@ -681,9 +684,9 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   main.shadow.camera.updateProjectionMatrix()
   peopleFrame=treeFrame=-Infinity
  }
- return {load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];waves?.clear()},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];fragments.count=0;waves?.clear()},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   const splash=wet(c,x,v),r=rand(tick*13+limb)
-  for(let i=0;i<(splash?(c.mode===2?34:22):spray?0:court?6:4);i++){
+  for(let i=0;i<(splash?(c.mode===2?34:22):spray||mow?0:court?6:4);i++){
    let amp=splash?2:.76
    impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r(),wet:splash})
   }
@@ -708,6 +711,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
    fragments.setMatrixAt(n,new T.Matrix4().makeRotationZ(11*t).scale(o.wet?V(1.04,2.19,1.04):court?V(.37,.48,.35):V(.33,1.03,.61)).setPosition(o.x+o.vx*t,o.y+h,o.z+o.vz*t))
    fragments.setColorAt(n++,new T.Color(o.wet?(n%2?0x90bcc5:0xccecfc):court?0xe8cca6:0x829052));return true
   })
+  if(mow&&turfLayer)n=mow(fragments,turfLayer.records,s[0],n)
   if(spray)n=spray.draw(fragments,s[0],n)
   fragments.count=n;if(n){fragments.instanceMatrix.needsUpdate=true;fragments.instanceColor!.needsUpdate=true}
   if(c.mode===2){
