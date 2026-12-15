@@ -1,6 +1,10 @@
-# Development release · 0.10.48
+# Development release · 0.10.49
 
 ## Current build
+
+[Walking contact](walk-contact.md) compares slack and the length of each strap. Manifest 0fa3b62e6669ddc4 lists 42 payloads totalling 15,500,609 bytes. Estimated gzip size is 12,010,119 bytes.
+
+## Previous build · 0.10.48
 
 [Ears and forelock](ears.md) compares studio views of three horses and the view over the ears approaching a combination. Manifest 375c17e6d6f50670 lists 42 payloads totalling 15,500,458 bytes. Estimated gzip size is 12,010,050 bytes.
 

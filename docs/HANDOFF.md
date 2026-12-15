@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.48** changes the [ears and forelock](ears.md). Review coarse locks on the grey, ear attachment, shimmer at the tips, reins at a walk and the shape of the gloves.
+The current build **0.10.49** changes [rein slack at a walk](walk-contact.md). Check transitions on the other five mounts, rearward steps, lateral clearance and the grip. Dressage keeps its previous contact.
+
+Build **0.10.48** changes the [ears and forelock](ears.md). Review coarse locks on the grey, ear attachment, shimmer at the tips, reins at a walk and the shape of the gloves.
 
 Build **0.10.47** splits [loose hair from the dense mane](crest.md). Inspect shimmering tips against a bright floor, the shape of the parting and the ears in the saddle view.
 

@@ -20,17 +20,23 @@ export function leatherLength(x:number,y:number,z:number,bow:number,sag:number){
 // length change would otherwise cause a large change in sag. Round
 // both limits in length space before inverting the curve. The search
 // never moves the bit, grip or lateral neck guide.
-const shoulder=.064
-function positive(x:number){return .5*(x+Math.sqrt(x*x+shoulder*shoulder))}
-export function hangingRein(a:Vector3,b:Vector3,bow:number,paid:number,maxDrop=.219){
+function positive(x:number,shoulder:number){return .5*(x+Math.sqrt(x*x+shoulder*shoulder))}
+export function hangingRein(a:Vector3,b:Vector3,bow:number,paid:number,maxDrop=.219,shoulder=.064){
  const x=b.x-a.x,y=b.y-a.y,z=b.z-a.z
  let lo=.025,hi=maxDrop
  const min=leatherLength(x,y,z,bow,lo),max=leatherLength(x,y,z,bow,hi)
- const target=min+positive(paid-min)-positive(paid-max)
+ const target=min+positive(paid-min,shoulder)-positive(paid-max,shoulder)
  for(let i=0;i<12;i++){
   const mid=(lo+hi)*.5
   if(leatherLength(x,y,z,bow,mid)<target)lo=mid
   else hi=mid
  }
  return (lo+hi)*.5
+}
+
+// At a quiet walk allow a deeper loop than in contact. The smaller
+// rounding range lets the nod take up the slack without visibly stretching
+// the strap. The rider shortens it again when collecting the walk.
+export function walkingRein(a:Vector3,b:Vector3,bow:number,collection:number){
+ return hangingRein(a,b,bow,1.084-.068*collection,.197-.047*collection,.008-.005*collection)
 }

@@ -13,7 +13,7 @@ import {crest} from './mane'
 import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
-import {hangingRein,spans} from './rein'
+import {hangingRein,spans,walkingRein} from './rein'
 import {receivingTick,openingAt,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
@@ -483,6 +483,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const extendArm=ease(clip((incoming+.24)/.152))*ease(clip((.132-incoming)/.178))
   const gatherHands=ramp(salute,0,.35),handoff=ramp(salute,.35,.49)
   const drop=ramp(salute,.49,1)
+  // Leave dressage contact and airborne release to their own cues.
+  // Blend on speed, including both the halt and the transition to trot.
+  const loose=dress?0:walk*ramp(speed,.17,1.18)*(1-clip(k))*(1-feed)
   const pressure=clip(.54+.31*col+.17*ready+.11*brace-.33*close+.055*active*sway)
   torso.position.copy(seat);torso.rotation.z=fold
   // Stabilize the shoulders above a turning saddle.
@@ -582,6 +585,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     const target=r?holding.clone().add(V(-.004,.013,0)):holding
     const bow=side*(.131+.012*r+.027*k+.077*gatherHands+.017*handoff)
     let sag=.068-.043*col+.038*r+.018*k+.024*close
+    if(loose>0)sag=mix(sag,walkingRein(start,target,bow,col),loose)
     if(feed>0){
      // Feed leather over the crest as the horse opens, then shorten
      // it on recovery. Outside the slack range the arm takes the load.

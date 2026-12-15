@@ -8,6 +8,7 @@ npx --no-install tsx tests/accept.ts
 npx --no-install tsx tests/contact.ts
 npx --no-install tsx tests/bridle.ts
 npx --no-install tsx tests/rein.ts
+npx --no-install tsx tests/walk-length.ts
 npx --no-install tsx tests/salute.ts
 npx --no-install tsx tests/line.ts
 npx --no-install tsx tests/studies/stadium.ts
