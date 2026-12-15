@@ -294,6 +294,14 @@ void feet(){
      z+=.037f*side*tuck;
      const float remaining=(1-s.air)*s.flight;
      x-=remaining*ease(.081f,0.f,remaining)*drive*returnSpeed(side);
+     if(world.revision>=16){
+      // Keep the hock behind the gaskin as the fetlock rises.
+      // Trail the shoe while the forehand opens, then rejoin the
+      // original descent before the first fore support.
+      const float trail=ease(.282f,.666f,p)*ease(.913f,.654f,p)*ease(.181f,.043f,world.touched);
+      x-=.356f*trail;
+      flex-=.18f*trail;
+     }
     }
    }
    stance=y<=.0005f;
@@ -395,10 +403,10 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13&&settings[9]!=14&&settings[9]!=15)return 0;
+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13&&settings[9]!=14&&settings[9]!=15&&settings[9]!=16)return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
- world.revision=settings[9]?int(settings[9]):15;
+ world.revision=settings[9]?int(settings[9]):16;
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];

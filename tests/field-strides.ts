@@ -40,7 +40,7 @@ for(const pace of [.12,0,-.18])for(let horse=0;horse<3;horse++){
   assert.deepEqual(ev[0],ev[1],c.id+' changed an event other than hoof contact')
   assert.deepEqual(previous.state.slice(26,31),guide.s.slice(26,31))
   assert.equal(guide.s[29],1)
-  assert.equal(guide.rec.version,15)
+  assert.equal(guide.rec.version,16)
  }
  console.log({horse,pace,count,old,now})
  total+=count;base+=old;trial+=now

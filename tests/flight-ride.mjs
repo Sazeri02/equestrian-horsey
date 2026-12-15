@@ -21,7 +21,7 @@ try{
   const {paceSections,Pace}=await import('/content/pace.ts')
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
   let run
-  window.prepare=(site,mount,sand,index)=>{
+  window.prepare=(site,mount,sand,index,revision)=>{
    const c=visit(coursesAt(site)[3],site,mount,sand)
    const ride=new Run(wasm,c,mount%3,0)
    const zones=paceSections(c)
@@ -34,6 +34,7 @@ try{
    const rec=ride.finish()
    if(rec.result.status!==1||rec.result.score!==0)throw Error('Expected a clear ride')
    run=new Run(wasm,c,mount%3,0,0,0,rec)
+   if(revision)window.restart=v=>{run=new Run(wasm,c,mount%3,0,0,0,{...rec,version:v})}
    view.prepare(c,mount%3,!rich,rich,!!compact)
    view.reset();view.land.clear()
    const expected=site===0?'orlando_stadium':site===4?'stadium_01':undefined
@@ -98,6 +99,16 @@ try{
    const jpg=await p.evaluate(args=>window.frame(...args),[take+(process.env.HIPS?60:93)+5*i,process.env.HIPS?3:6,i===0])
    assert.deepEqual(errors,[])
    writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+  }
+ }else if(process.env.HOCK){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,2,true))
+  for(const version of [15,16]){
+   await p.evaluate(v=>window.restart(v),version)
+   for(let i=0;i<29;i++){
+    const jpg=await p.evaluate(args=>window.frame(...args),[take+22+4*i,3,i===0])
+    assert.deepEqual(errors,[])
+    writeFileSync(root+'/'+version+'-'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+   }
   }
  }else if(process.env.COATBACK){
   const take=await p.evaluate(()=>window.prepare(0,0,false,2))

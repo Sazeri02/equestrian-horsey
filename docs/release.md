@@ -1,6 +1,10 @@
-# Development release · 0.10.42
+# Development release · 0.10.43
 
 ## Current build
+
+[Hind clearance over the rails](hock.md) covers the changed scoring path, replay compatibility and timing tests. Manifest 2ee7c99977333d8c lists 42 payloads totalling 15,489,753 bytes. Estimated gzip size is 12,005,087 bytes.
+
+## Previous build · 0.10.42
 
 [Riding coats and saddlecloths](habit.md) shows the number placement in motion and describes the geometry checks. Manifest 0774e804f69ffce0 lists 42 payloads totalling 15,489,513 bytes. Estimated gzip size is 12,005,025 bytes.
 

@@ -1,5 +1,5 @@
 // Hash the exposed 512-byte state at every simulation tick. Compare the
-// compatibility branch with archived output of the original v5, v6, v7, v8, v9, v10, v11, v12, v13 and v14 binaries.
+// compatibility branch with archived output of the original v5, v6, v7, v8, v9, v10, v11, v12, v13, v14 and v15 binaries.
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -7,6 +7,8 @@ import {empty,Sim} from '../web/sim'
 import {Run} from '../web/run'
 import {schooling,ring,xc,dressage} from '../content/courses'
 const file='tests/traces/revision-five.json'
+const v15file='tests/traces/revision-fifteen.json',ref15=process.env.ARCHIVED_V15
+const v15=ref15?{}:JSON.parse(readFileSync(v15file,'utf8'))
 const v14file='tests/traces/revision-fourteen.json',ref14=process.env.ARCHIVED_V14
 const v13file='tests/traces/revision-thirteen.json',ref13=process.env.ARCHIVED_V13
 const v12file='tests/traces/revision-twelve.json',ref12=process.env.ARCHIVED_V12
@@ -27,7 +29,8 @@ const ref=process.env.ARCHIVED_V5
 const six='tests/traces/revision-six.json',ref6=process.env.ARCHIVED_V6
 const v6=ref6?{}:JSON.parse(readFileSync(six,'utf8'))
 const prior=ref?{}:JSON.parse(readFileSync(file,'utf8'))
-const bytes=readFileSync(ref14||ref13||ref12||ref11||ref10||ref9||ref8||ref7||ref6||ref||'public/ride.wasm'),wasm=new WebAssembly.Module(bytes)
+const bytes=readFileSync(ref15||ref14||ref13||ref12||ref11||ref10||ref9||ref8||ref7||ref6||ref||'public/ride.wasm'),wasm=new WebAssembly.Module(bytes)
+if(ref15)v15.sha256=createHash('sha256').update(bytes).digest('hex')
 if(ref14)v14.sha256=createHash('sha256').update(bytes).digest('hex')
 if(ref13)v13.sha256=createHash('sha256').update(bytes).digest('hex')
 if(ref12)v12.sha256=createHash('sha256').update(bytes).digest('hex')
@@ -41,7 +44,7 @@ if(ref)prior.sha256=createHash('sha256').update(bytes).digest('hex')
 for(const [id,c] of [['school',schooling],['contact',schooling],['xc',xc],['c',ring[2]],['test',dressage('test','Schooling test')],['return',xc]] as const){
  const saved=JSON.parse(readFileSync('tests/traces/'+id+'.json','utf8'))
  saved.c=c
- for(const v of ref14?[14]:ref13?[13]:ref12?[12]:ref11?[11]:ref10?[10]:ref9?[9]:ref8?[8]:ref7?[7]:ref6?[6]:ref?[5]:[5,6,7,8,9,10,11,12,13,14,15]){
+ for(const v of ref15?[15]:ref14?[14]:ref13?[13]:ref12?[12]:ref11?[11]:ref10?[10]:ref9?[9]:ref8?[8]:ref7?[7]:ref6?[6]:ref?[5]:[5,6,7,8,9,10,11,12,13,14,15,16]){
   saved.version=v
   const r=new Run(wasm,c,0,saved.help,0,0,saved),h=createHash('sha256')
   const near:number[]=[],previous=[-100,-100,-100,-100]
@@ -94,6 +97,10 @@ for(const [id,c] of [['school',schooling],['contact',schooling],['xc',xc],['c',r
    if(ref8)v8[id]=hash
    else assert.equal(hash,v8[id],id+' differs from the v8 reference')
   }
+  if(v===15){
+   if(ref15)v15[id]=hash
+   else assert.equal(hash,v15[id],id+' differs from the v15 reference')
+  }
   if(v===14){
    if(ref14)v14[id]=hash
    else assert.equal(hash,v14[id],id+' differs from the v14 reference')
@@ -130,7 +137,8 @@ for(const [id,c] of [['school',schooling],['contact',schooling],['xc',xc],['c',r
   console.log('Revision',v,id,r.s[0],hash.slice(0,12),...(when?['shortest landing repeat',short,'tick',when]:[]),...(id==='xc'?['RF at 13',near,'largest sole step m',max]:[]))
  }
 }
-if(ref14)writeFileSync(v14file,JSON.stringify(v14,null,2)+'\n')
+if(ref15)writeFileSync(v15file,JSON.stringify(v15,null,2)+'\n')
+else if(ref14)writeFileSync(v14file,JSON.stringify(v14,null,2)+'\n')
 else if(ref13)writeFileSync(v13file,JSON.stringify(v13,null,2)+'\n')
 else if(ref12)writeFileSync(v12file,JSON.stringify(v12,null,2)+'\n')
 else if(ref11)writeFileSync(v11file,JSON.stringify(v11,null,2)+'\n')
@@ -152,5 +160,6 @@ else{
  assert.throws(()=>now.restore(new Sim(wasm,xc,0,0,0,10).snapshot()),/Incompatible ride/)
  assert.throws(()=>now.restore(new Sim(wasm,xc,0,0,0,13).snapshot()),/Incompatible ride/)
  assert.throws(()=>now.restore(new Sim(wasm,xc,0,0,0,14).snapshot()),/Incompatible ride/)
- console.log('V5, V6, V7, V8, V9, V10, V11, V12, V13 and V14 inputs reproduce archived state digests and cross-revision snapshot rejected')
+ assert.throws(()=>now.restore(new Sim(wasm,xc,0,0,0,15).snapshot()),/Incompatible ride/)
+ console.log('V5, V6, V7, V8, V9, V10, V11, V12, V13, V14 and V15 inputs reproduce archived state digests and cross-revision snapshot rejected')
 }
