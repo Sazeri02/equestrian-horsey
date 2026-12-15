@@ -39,7 +39,7 @@ import {balance,bendJoint,reach,turnAids} from './equitation'
 import {blades,excursion} from './scapula'
 import {placeLeg,yieldPastern} from './limb'
 import {headstall,forelock} from './headstall'
-import {coat,breathing} from './coat'
+import {bay,coat,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,bake} from './mesh'
@@ -131,7 +131,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  horse.geometry=mountBody(horse.geometry,mount)
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
- if(!mount)horse.geometry=horse.geometry.clone()
+ if(!mount){
+  horse.geometry=horse.geometry.clone()
+  bay(horse.geometry)
+ }
  orbitalHair(horse.geometry,mount)
  tendons(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.187** records the [Athens seating checks](balconies.md). Compare the stand and the horse as the camera pans.
+The current build **0.10.188** shows [Thalia at the aqueduct](copper.md) in both renderers. Compare the shoulder under the western canopy.
+
+Build **0.10.187** records the [Athens seating checks](balconies.md). Compare the stand and the horse as the camera pans.
 
 Build **0.10.186** documents the [revised hoof](coronet.md). Check the shape of the frog and the hairline on pale feet.
 

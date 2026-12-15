@@ -183,6 +183,36 @@ function dapple(x:number,y:number,z:number){
  return shade
 }
 
+// A dark bay has warm soft points at the flank and elbow, a clearer
+// copper tone over the large muscle bellies and dark roots along the
+// topline. Bake the variation before the guard hairs sample their roots.
+export function bay(g:T.BufferGeometry){
+ const {position:p,color:c}=g.attributes
+ const step=(v:number)=>{const t=clip(v);return t*t*(3-2*t)}
+ const bell=(u:number,v:number)=>Math.exp(-u*u-v*v)
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=Math.abs(z)
+  if(y<=.505||x>=1.15)continue
+  const strength=step((y-.505)/.31)*step((1.15-x)/.29)*step((side-.016)/.157)
+  const scapula=x-.53+.49*(y-1.29)
+  const blade=bell(scapula/.138,(y-1.322)/.218)
+  const arm=bell((x-.501-.31*(y-1.11))/.12,(y-1.08)/.149)
+  const hip=bell((x+.69)/.223,(y-1.436)/.141)
+  const thigh=bell((x+.686-.23*(y-1.17))/.158,(y-1.153)/.233)
+  const crest=bell((x-.809)/.226,(y-1.687-.62*(x-.81))/.14)
+  const muscle=.54*blade+.48*arm+.38*hip+.44*thigh+.42*crest
+  const flank=bell((x+.407)/.169,(y-1.063+.46*(x+.402))/.128)
+  const elbow=bell((x-.369)/.123,(y-.956)/.112)
+  const soft=.44*flank+.28*elbow
+  const roan=dapple(x,y,z)*step((y-.85)/.24)*step((.83-x)/.23)
+  const cloud=Math.cos(16*x+10*z-4*y)*Math.sin(13*y+5*x)
+  const base=.156+muscle+soft+.042*cloud+.24*roan
+  c.setXYZ(i,c.getX(i)*(1+strength*base),
+   c.getY(i)*(1+strength*(1.12*base+.117+.64*soft)),
+   c.getZ(i)*(1+strength*(.78*base+.024+.26*soft)))
+ }
+}
+
 // Tint in rest space so markings follow the skin on both rendering backends.
 // Each mount owns its pigment attribute. Never edit a shared source model.
 export function pigmentFor(source:T.BufferGeometry,mount:number){

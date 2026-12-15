@@ -4,7 +4,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {mounts,stops,tracks,visit} from '../content/circuit'
 import {grooming} from '../web/groom'
-import {pigmentFor,coat} from '../web/coat'
+import {bay,pigmentFor,coat} from '../web/coat'
 import {plume} from '../web/tail'
 import {arenaLight} from '../web/arena-light'
 
@@ -63,3 +63,39 @@ assert.equal(samples.size,stops.length)
 assert.ok(arenaLight(0,false)(40,0)<.6)
 assert.equal(arenaLight(1,false)(40,0),1)
 console.log(coats.size,'distinct coats and tails, source intact,',samples.size,'venue light patterns')
+
+// The warm points must follow the skin without tinting the star or socks.
+for(const path of ['public/thalia.glb','public/thalia-lite.glb']){
+ const file=readFileSync(path)
+ const rig=await new GLTFLoader().parseAsync(file.buffer.slice(file.byteOffset,file.byteOffset+file.length),'')
+ const src=(rig.scene.getObjectByName('Thalia') as T.SkinnedMesh).geometry
+ const copy=src.clone(),{position:p,color:c}=copy.attributes
+ const base=src.attributes.color
+ bay(copy)
+ const bands=[[.53,1.29],[0,1.2],[-.69,1.41],[-.42,1.07]]
+ const samples=bands.map(()=>[0,0,0])
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),side=Math.abs(p.getZ(i))
+  for(let j=0;j<3;j++){
+   const b=base.getComponent(i,j),a=c.getComponent(i,j)
+   if(x>=1.15||y<=.505||side<=.016)assert.equal(a,b)
+   assert.ok(a>=b&&a<=b*2.65)
+  }
+  if(side<.22)continue
+  for(const [j,[u,v]] of bands.entries()){
+   if(Math.hypot(u-x,v-y)>.065)continue
+   samples[j][0]++
+   samples[j][1]+=c.getX(i)/base.getX(i)
+   samples[j][2]+=c.getY(i)/base.getY(i)
+  }
+ }
+ const gain=samples.map(([n,r,g])=>[n,r/n,g/n])
+ console.log(path,gain)
+ assert.ok(gain.every(([n])=>n>3))
+ assert.ok(gain[0][1]>gain[1][1]+.32&&gain[2][1]>gain[1][1]+.19)
+ assert.ok(gain[3][2]>gain[3][1]+.24)
+ assert.deepEqual(p.array,src.attributes.position.array)
+ const second=src.clone()
+ bay(second)
+ assert.deepEqual(c.array,second.attributes.color.array)
+}

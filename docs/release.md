@@ -1,6 +1,10 @@
-# Development release · 0.10.187
+# Development release · 0.10.188
 
 ## Current build
+
+[Copper in a dark bay coat](copper.md) tracks Thalia through the same effort with three views of the pigment change. Manifest f9ef7d9ce7d98c03 lists 49 payloads totalling 15,661,092 bytes. Estimated gzip size is 12,080,293 bytes.
+
+## Previous build · 0.10.187
 
 [Athens from the blue gate](balconies.md) checks the two-storey pavilion, crowd continuity and moving views around fence seven. Manifest 778d1f30f575e5e6 lists 49 payloads totalling 15,660,230 bytes. Estimated gzip size is 12,079,968 bytes.
 
