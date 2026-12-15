@@ -62,3 +62,37 @@ for(const site of [0,1,2,3,4,5,6,7,8,9]){
  assert.ok(widths.length>600&&widths[Math.floor(widths.length/2)]<.0065)
  console.log('Sand',site,widths.length,widths[Math.floor(widths.length/2)],widths.at(-1))
 }
+
+// Follow one identified grain through contact with the floor. The first
+// particle is still first in the buffer until it has settled. Independent
+// reference integrates the differential equations in 0.1 ms steps.
+for(const site of [5,7]){
+ const sand=sandSpray(site,false)
+ const mark=sample(true,8)
+ sand.strike(mark)
+ const damp=site===5?.62:.23,dry=1-damp
+ // Fixed random stream of this impact. Verify a particular particle,
+ // including its release delay, instead of comparing different clumps.
+ const vy=.22+(.16+.79*.9049083017744124**1.5)*(1.84+.51*dry)
+ const size=.1960121828597039,drag=.42+dry*2.13*(1-size)**2
+ const delay=.45287572126835585*.028
+ let h=0,v=vy,t=0,hit=-1,peak=0,bounce=0,error=0
+ for(let k=1;k<=5400;k++){
+  const dt=.0001
+  h+=v*dt
+  v-=(9.81+(hit<0?drag*v:0))*dt
+  t+=dt
+  if(h<0){
+   if(hit>0)break
+   hit=t;h=0;v*=-1*(.085+.23*dry)*(.66+.34*size)
+  }
+  if(hit<0)peak=Math.max(peak,h)
+  else bounce=Math.max(bounce,h)
+  if(k%50||h<.001)continue
+  assert(sand.draw(mesh,25+120*(t+delay),0)>0)
+  error=Math.max(error,Math.abs(mesh.instanceMatrix.array[13]-.007-h))
+ }
+ assert(peak>.1&&peak<.23&&hit>.24&&hit<.46)
+ assert(bounce>.001&&bounce<.012&&error<.00045)
+ console.log({site,hit,peak,bounce,error})
+}

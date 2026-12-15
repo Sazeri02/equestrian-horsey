@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.146** adds [grass cuttings and sand grains](cuttings.md). Inspect fine detail stability in hardware play.
+The current build **0.10.147** adds [drag and a low rebound](rebound.md) to the sand spray. Check the last grains at the edge of the print.
+
+Build **0.10.146** adds [grass cuttings and sand grains](cuttings.md). Inspect fine detail stability in hardware play.
 
 Build **0.10.145** adds [grass that bends along the leaf](blades.md). Check the texture below the blades and frame cost on hardware.
 

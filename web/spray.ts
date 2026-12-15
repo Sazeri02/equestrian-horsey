@@ -39,17 +39,40 @@ export function sandSpray(site:number,low:boolean){
     const t=age-r()*.028,size=r()
     const diameter=(.076+(.204+.109*damp)*size**2.27)*(.67+.54*energy)
     const shade=.77+.72*r()-.13*size*damp,spin=(r()-.5)*22
-    const h=vy*t-4.905*t*t
-    if(t<0||h<0)continue
-    const u=Math.sin(angle)*(reach+speed*t)
-    const v=kick?-.062-speed*t*(.91+.44*Math.cos(angle)):
-     Math.cos(angle)*(reach+speed*t)-.38*pace*t
+    if(t<0)continue
+    // Exact flight under gravity and linear drag. Small dry grains
+    // lose speed before the heavier damp clumps. Integrate from age
+    // on every sample so a seek cannot inherit an earlier collision.
+    const drag=.42+dry*2.13*(1-size)**2
+    const elapsed=-Math.expm1(-drag*t)/drag
+    let h=vy*elapsed-9.81*(t-elapsed)/drag
+    let vertical=vy-(9.81+drag*vy)*elapsed
+    let travel=elapsed
+    if(h<0){
+     // A single low rebound. Use the time of impact on the original
+     // arc and dissipate most of the remaining lateral motion.
+     if(t>2*vy/9.81+.095||vy<.68)continue
+     let hit=2*vy/(9.81+.64*drag*vy)
+     for(let pass=0;pass<2;pass++){
+      const e=-Math.expm1(-drag*hit)/drag
+      hit-=(vy*e-9.81*(hit-e)/drag)/(vy-(9.81+drag*vy)*e)
+     }
+     const age=t-hit,at=-Math.expm1(-drag*hit)/drag
+     const up=((9.81+drag*vy)*at-vy)*(.085+.23*dry)*(.66+.34*size)
+     h=age*(up-4.905*age)
+     if(h<=0)continue
+     vertical=up-9.81*age
+     travel=at+.34*age*(1-drag*at)
+    }
+    const u=Math.sin(angle)*(reach+speed*travel)
+    const v=kick?-.062-speed*travel*(.91+.44*Math.cos(angle)):
+     Math.cos(angle)*(reach+speed*travel)-.38*pace*travel
     const d=diameter*clip(.15+h*141)
     // Stretch the fine fragments a little along their direction of
     // travel. Bigger clusters remain compact.
-    const streak=1+.64*(1-size)*clip(Math.abs(vy-9.81*t)*.65)
+    const streak=1+.64*(1-size)*clip(Math.abs(vertical)*.65)
     scale.set(d*(1.14+.4*Math.sin(angle)),d*.85*streak,d)
-    matrix.makeRotationZ(size>.56?spin*t+angle:-Math.atan2(speed*Math.sin(angle),vy-9.81*t)).scale(scale)
+    matrix.makeRotationZ(size>.56?spin*t+angle:-Math.atan2(speed*Math.sin(angle)*(1-drag*elapsed),vertical)).scale(scale)
     matrix.setPosition(m.x+b*u+a*v,.007+h,-m.v+a*u-b*v)
     mesh.setMatrixAt(n,matrix)
     mesh.setColorAt(n++,tint.copy(grain).multiplyScalar(shade))

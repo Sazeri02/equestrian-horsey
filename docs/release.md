@@ -1,6 +1,10 @@
-# Development release · 0.10.146
+# Development release · 0.10.147
 
 ## Current build
+
+[Sand in flight](rebound.md) compares grain paths during takeoff from the print. Manifest f274c17304dd4067 lists 49 payloads totalling 15,617,782 bytes. Estimated gzip size is 12,060,739 bytes.
+
+## Previous build · 0.10.146
 
 [Grass cuttings and sand grains](cuttings.md) compares both surfaces at hoof height. Manifest ddb493d36f474f67 lists 49 payloads totalling 15,617,396 bytes. Estimated gzip size is 12,060,508 bytes.
 
