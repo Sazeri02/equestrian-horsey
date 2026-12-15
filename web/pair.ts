@@ -1,4 +1,4 @@
-import {blanket} from './equipment'
+import {blanket,frontPanel} from './equipment'
 import {definition,guard} from './guard'
 import {carriageOffset} from './carriage'
 import {mountBody} from './conformation'
@@ -18,12 +18,13 @@ import {hoof,breakover} from './hoof'
 import {hinge,quarters} from './pelvis'
 import {plume} from './tail'
 import {balance,bendJoint,reach} from './equitation'
+import {blades,excursion} from './scapula'
 import {placeLeg} from './limb'
 import {headstall,forelock} from './headstall'
 import {coat,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
-import {V,box,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,bake,canvasTexture} from './mesh'
+import {V,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,bake,canvasTexture} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
 const hide=material(0x25150f,.36),dark=material(0x150f11,.46),steel=material(0xb5bfd0,.21,.8),brass=material(0xe3b878,.25,.72),edge=0xb09066
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
@@ -86,11 +87,16 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  if(!mount)horse.geometry=horse.geometry.clone()
  const flexors:ReturnType<typeof hinge>[]=[]
+ const shoulders:ReturnType<typeof blades>[]=[]
+ function articulate(mesh:T.SkinnedMesh){
+  flexors.push(hinge(mesh))
+  shoulders.push(blades(mesh))
+ }
  if(!low){
   horse.geometry=definition(horse.geometry)
-  if(horse.skeleton.bones.length===205)flexors.push(hinge(guard(horse,coatMat.color,coatState).hair))
+  if(horse.skeleton.bones.length===205)articulate(guard(horse,coatMat.color,coatState).hair)
  }
- flexors.push(hinge(horse))
+ articulate(horse)
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
  const bones=slots.map(name=>{
   const b=horse.skeleton.getBoneByName(name)
@@ -113,8 +119,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   if(!low)curve(tack,0xc5a371,[[-.31,1.49,.3*side],[-.305,1.272,.37*side],[-.264,1.253,.373*side],[.186,1.253,.379*side],[.24,1.326,.349*side]],.0029,32,6)
   loft(tack,hide,[[1.274,.059,.01,.104,.367*side],[1.31,.159,.022,.118,.366*side],[1.47,.18,.036,.091,.316*side],[1.601,.21,.042,.012,.13*side],[1.64,.14,.047,.02,.065*side]])
   oval(tack,hide,.219,1.43,.334*side,.061,.16,.048).rotation.z=-.35
-  curve(tack,hide,[[.265,1.41,.32*side],[.279,1.19,.344*side],[.265,.97,.279*side],[.26,.849,.14*side],[.26,.832,0]],.037)
-  box(tack,brass,.271,1.252,.364*side,.038,.055,.008)
+  frontPanel(tack,side,low,hide,dark,brass,edge)
   for(let k=0;k<3;k++)oval(tack,brass,-.235,1.544-k*.023,.275*side,.006,.006,.004)
  }
  oval(tack,hide,-.023,1.614,0,.32,.059,.208)
@@ -320,6 +325,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const pelvis=quarters(s,loadBlend,push,rounding,bend)
   const hind=spine.clone().multiply(pelvis.local)
   for(const flex of flexors)flex(pelvis.angles)
+  const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
   ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
   for(let j=0;j<2;j++){
@@ -352,6 +358,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot]
    chain.forEach((m,j)=>move(bones[3+i*4+j],m))
    if(fore){
+    const glide=excursion(inverseSpine,hip,shoulder)
+    for(const set of shoulders)set(side,glide)
     // Distribute the bend around the carpus without changing either
     // segment, the elbow, or the orientation of the supported shoe.
     const middle=new T.Quaternion().setFromRotationMatrix(chain[1])

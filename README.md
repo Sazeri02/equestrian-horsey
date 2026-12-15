@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.13** opens Grand Prix with [ten Challenge rounds](docs/challenge.md) of 831–953 metres and 21–23 efforts. Study each section, lengthen on green and release on orange. Earn gold on each horse by finishing clear inside its target. [See the Monaco course](evidence/circuit/challenge.jpg) or [watch two combinations](evidence/circuit/challenge.mp4).
+**Development build 0.10.14** moves each shoulder with its own foreleg and fits a leather panel and a wider girth below the saddle. [Watch the same jump side by side](evidence/circuit/blade.mp4) or [see the close-up and skin measurements](docs/blade.md).
+
+Build 0.10.13 opens Grand Prix with [ten Challenge rounds](docs/challenge.md) of 831–953 metres and 21–23 efforts. Study each section, lengthen on green and release on orange. Earn gold on each horse by finishing clear inside its target. [See the Monaco course](evidence/circuit/challenge.jpg) or [watch two combinations](evidence/circuit/challenge.mp4).
 
 Build 0.10.12 gave the horse recorded footfalls and breathing. [Compare four gaits before and after](evidence/circuit/field-audio.mp3), [hear the same ride on grass and sand](evidence/circuit/footing.mp3) or [watch two jumps with the new sounds](evidence/circuit/recorded.mp4).
 

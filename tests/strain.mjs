@@ -7,7 +7,7 @@ try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
- const data=await p.evaluate(async landing=>{
+ const data=await p.evaluate(async ([landing,mute])=>{
   const {pair}=await import('/web/pair.ts'),{schooling,xc}=await import('/content/courses.ts')
   const {Run}=await import('/web/run.ts'),{cinematicModel}=await import('/web/detail.ts')
   const {GLTFLoader}=await import('/tests/hem-model.ts'),{V,withDetail}=await import('/web/mesh.ts')
@@ -56,6 +56,7 @@ try{
      if(run.s[0]!==tick)throw Error(id+" stopped before "+tick)
      const s=run.s
      actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s))
+     if(mute)horse.morphTargetInfluences.fill(0,3)
      actor.root.updateMatrixWorld(true)
      for(const j of vertices)horse.getVertexPosition(j,v).toArray(points,j*3)
      const stretch=totals.map(()=>0),compress=totals.map(()=>0),rms=totals.map(()=>0)
@@ -75,7 +76,7 @@ try{
    results.push({mode,names,totals,samples})
   }
   return results
- },!!process.env.LANDING)
+ },[!!process.env.LANDING,!!process.env.MUTE_BLADES])
  console.log(JSON.stringify(data))
  for(const r of data){
   if(process.env.LANDING){

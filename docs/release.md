@@ -1,6 +1,10 @@
-# Development release · 0.10.13
+# Development release · 0.10.14
 
 ## Current build
+
+[Thalia over the first fence](blade.md) shows the foreleg-driven shoulder, coat movement and new saddle panels. [Compare the same jump](../evidence/circuit/blade.mp4). Manifest 057683a00c979acd lists 36 payloads totalling 8,501,078 bytes. Estimated gzip size is 5,673,990 bytes. No course, scoring, audio or replay format changes.
+
+## Previous build · 0.10.13
 
 [Grand Prix Challenge](challenge.md) adds ten rounds, four course views, pace cues and personal gold targets. Manifest b4eb7a374b84d707 lists 36 payloads totalling 8,498,425 bytes. Estimated gzip size is 5,672,861 bytes. The new courses use separate IDs. The riding engine, geometry of prior courses and save format are unchanged.
 
