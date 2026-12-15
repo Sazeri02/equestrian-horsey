@@ -1,6 +1,10 @@
-# Development release · 0.10.147
+# Development release · 0.10.148
 
 ## Current build
+
+[Open rings and indoor halls](reflections.md) compares four spaces with a matched dry canter. Manifest 7803e8cc77f58456 lists 49 payloads totalling 15,618,804 bytes. Estimated gzip size is 12,061,264 bytes.
+
+## Previous build · 0.10.147
 
 [Sand in flight](rebound.md) compares grain paths during takeoff from the print. Manifest f274c17304dd4067 lists 49 payloads totalling 15,617,782 bytes. Estimated gzip size is 12,060,739 bytes.
 

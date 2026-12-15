@@ -1,3 +1,4 @@
+import {reflections} from './reflections'
 import {competitionBell} from './bell'
 import {Recordings} from './recordings'
 import {Course} from '../content/courses'
@@ -25,7 +26,9 @@ export class ArenaAudio{
  private compressor?:DynamicsCompressorNode
  private send?:GainNode
  private clock=new RideClock()
- private lastMode=-1
+ private room?:Course
+ private detach?:()=>void
+ private closeRoom(){this.detach?.();this.detach=undefined;this.room=undefined}
  private correction=0
  private track(source:AudioScheduledSourceNode){
   this.active.add(source)
@@ -33,11 +36,11 @@ export class ArenaAudio{
  }
  // Keep the wind bed alive. Stop scheduled one-shots, including notes that
  // have not yet started. Never re-use the audio epoch across a seek.
- endRide(){this.location?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
+ endRide(){this.closeRoom();this.location?.clear();if(this.a)this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.15)}
  clear(){
   this.location?.clear()
   this.impacts.clear()
-  this.barBeat=this.beat=-1;this.clock.reset();this.lastMode=-1
+  this.barBeat=this.beat=-1;this.clock.reset();this.closeRoom()
   for(const node of this.active)try{node.stop()}catch{}
   this.active.clear()
   if(this.a){this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.017);this.send?.gain.setTargetAtTime(0,this.a.currentTime,.01)}
@@ -58,11 +61,6 @@ export class ArenaAudio{
     this.amb.connect(this.channels.space)
     const send=this.send=a.createGain();send.gain.value=0
     this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
-    for(const [time,pan,level] of [[.028,-.42,.115],[.047,.37,.088],[.079,-.18,.045],[.123,.22,.023]]){
-     const delay=a.createDelay(.15),eq=a.createBiquadFilter(),gain=a.createGain(),side=a.createStereoPanner()
-     delay.delayTime.value=time;eq.frequency.value=3100/(1+time*9);gain.gain.value=level;side.pan.value=pan
-     send.connect(delay).connect(eq).connect(gain).connect(side).connect(this.fx)
-    }
     let buf=this.noise=a.createBuffer(1,a.sampleRate*3,a.sampleRate),b=buf.getChannelData(0)
     for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1
     let wind=a.createBufferSource(),filter=a.createBiquadFilter();wind.buffer=buf;wind.loop=true;filter.type='lowpass';filter.frequency.value=700;wind.connect(filter).connect(this.amb);wind.start()
@@ -102,8 +100,11 @@ export class ArenaAudio{
  flush(tick:number,c:Course){
   const a=this.a,list=this.impacts.hits
   if(!a||a.state!=='running'){list.length=0;return}
-  if(this.lastMode!==c.mode){
-   this.lastMode=c.mode;this.send!.gain.setTargetAtTime(c.mode===2?.042:c.mode===1?.48:.9,a.currentTime,.04)
+  if(this.room!==c){
+   this.closeRoom()
+   this.room=c
+   if(this.fx)this.detach=reflections(a,this.send!,this.fx,c)
+   this.send!.gain.setTargetAtTime(1,a.currentTime,.04)
   }
   if(!list.length)return
   const b=list.map(h=>this.buffer(a,h)),times=this.clock.times(list,tick,a.currentTime)
