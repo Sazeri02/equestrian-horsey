@@ -1,6 +1,10 @@
-# Development release · 0.10.78
+# Development release · 0.10.79
 
 ## Current build
+
+[Hoof spacing under load](pulse.md) compares both schedulers on two browser traces and includes a live ride. Manifest e4c98282b56b0665 lists 42 payloads totalling 15,539,567 bytes. Estimated gzip size is 12,026,541 bytes.
+
+## Previous build · 0.10.78
 
 [Tail attachment and recovery](dock-fit.md) compares 41 paired poses and checks 216 landings. Manifest f6bef3fb96caecb5 lists 42 payloads totalling 15,538,494 bytes. Estimated gzip size is 12,026,148 bytes.
 

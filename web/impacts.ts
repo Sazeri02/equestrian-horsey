@@ -125,6 +125,46 @@ export class Impacts{
  }
 }
 
+// The audio device can fall behind wall time under load. Follow
+// its measured rate to keep receiving beats evenly spaced instead
+// of resetting the whole lead every time the two clocks drift apart.
+export class FootClock{
+ private latest=-Infinity
+ private lastTick=0
+ private anchor=0
+ private stamp=0
+ private rate=1
+ reset(){this.latest=-Infinity;this.rate=1}
+ times(list:Hit[],tick:number,now:number){
+  if(!list.length)return []
+  if(this.latest===-Infinity){
+   this.anchor=tick
+   this.stamp=now
+  }else if(tick-this.anchor>=45){
+   const elapsed=(tick-this.anchor)/120
+   const observed=Math.min(1.03,Math.max(.82,(now-this.stamp)/elapsed))
+   this.rate+=.48*(observed-this.rate)
+   this.anchor=tick
+   this.stamp=now
+  }
+  const first=list[0].tick,last=list[list.length-1].tick
+  const span=(last-first)*this.rate/120
+  const due=.024-(tick-first)*this.rate/120
+  const gap=(first-this.lastTick)*this.rate/120
+  const ideal=this.latest-now+gap
+  // Small corrections across several hits preserve the accent on
+  // short pairs. Keep the original lead for an on-time device.
+  const trim=Math.max(-.012,Math.min(.012,(due-ideal)*.06))
+  const target=Number.isFinite(ideal)?ideal+trim:due
+  const head=Math.min(horizon,Math.max(.003,this.latest-now+.0005,Math.min(horizon-span,target)))
+  const scale=span>0?Math.min(1,(horizon-head)/span):1
+  const schedule=list.map(h=>now+head+(h.tick-first)*this.rate*scale/120)
+  this.latest=schedule[schedule.length-1]
+  this.lastTick=last
+  return schedule
+ }
+}
+
 // Anchor successive frames on the audio clock. A long display stall may
 // leave a previous batch pending. Never let later contacts overtake it.
 export class BeatClock{
@@ -145,5 +185,24 @@ export class BeatClock{
   const schedule=delta.map(d=>now+head+(d-delta[0])*scale)
   this.latest=schedule[schedule.length-1]
   return schedule
+ }
+}
+
+// Let a delayed breath or tack sound catch up on its own. Only the
+// actual foot contacts should influence the spacing of a diagonal.
+export class RideClock{
+ private feet=new FootClock()
+ private effects=new BeatClock()
+ reset(){this.feet.reset();this.effects.reset()}
+ times(list:Hit[],tick:number,now:number){
+  const feet:Hit[]=[],effects:Hit[]=[]
+  const contact=(h:Hit)=>h.kind==='grass'||h.kind==='earth'||h.kind==='sand'||h.kind==='water'
+  for(const h of list){
+   if(contact(h))feet.push(h)
+   else effects.push(h)
+  }
+  const strikes=this.feet.times(feet,tick,now),other=this.effects.times(effects,tick,now)
+  let i=0,j=0
+  return list.map(h=>contact(h)?strikes[i++]:other[j++])
  }
 }

@@ -119,23 +119,6 @@
     "estimatedResident": 22444
   },
   {
-    "id": "assets/index-B23fPbdO.js",
-    "author": "The Last Stride",
-    "source": "Vite / web and content",
-    "rights": "Original work with bundled dependencies credited in licenses",
-    "status": "runtime",
-    "bytes": 1246358,
-    "gzip": 410481,
-    "sha256": "7e81831740154e07023d1b118fc66ada1a0a302348bca9f5ea562b97068e013b",
-    "modification": "See build recipe",
-    "orientation": null,
-    "scale": null,
-    "lods": [],
-    "clips": [],
-    "texture": "runtime",
-    "estimatedResident": 1246358
-  },
-  {
     "id": "assets/index-CxzWOnqb.css",
     "author": "The Last Stride",
     "source": "Vite / web and content",
@@ -151,6 +134,23 @@
     "clips": [],
     "texture": "runtime",
     "estimatedResident": 24449
+  },
+  {
+    "id": "assets/index-DuLa8482.js",
+    "author": "The Last Stride",
+    "source": "Vite / web and content",
+    "rights": "Original work with bundled dependencies credited in licenses",
+    "status": "runtime",
+    "bytes": 1247431,
+    "gzip": 410874,
+    "sha256": "4703978bf6e34e518524aa74fc6987b8e27668de37569de3b0da657f310f482e",
+    "modification": "See build recipe",
+    "orientation": null,
+    "scale": null,
+    "lods": [],
+    "clips": [],
+    "texture": "runtime",
+    "estimatedResident": 1247431
   },
   {
     "id": "assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-DjxbPIk9.js",
+    "id": "assets/three.webgpu-dr1yAVEK.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
     "gzip": 164427,
-    "sha256": "988e1e552994d0e7d01730c1a8acf814dcd45b50a6508538801a5f5d4305892e",
+    "sha256": "7c9cdfcf00003f72fca5a09cd021818e7bb54f26e79cbf12b0b8468cf0140e04",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -327,7 +327,7 @@
     "status": "runtime",
     "bytes": 780,
     "gzip": 526,
-    "sha256": "7e61f83c663c7922f535ca5da632af10dea65e4446d1bf889a0342d2709f5455",
+    "sha256": "fc3d6a12e486d22b0186ac0475ba6125c3d296daa61ca5394a6f79ff18f8359b",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,

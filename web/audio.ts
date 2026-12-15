@@ -2,7 +2,7 @@ import {Recordings} from './recordings'
 import {Course} from '../content/courses'
 import {RideEvent} from './sim'
 import {fieldAudio} from './fieldAudio'
-import {Impacts,BeatClock,Hit} from './impacts'
+import {Impacts,RideClock,Hit} from './impacts'
 import {voice,rate} from './voices'
 import type {Settings} from './controls'
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
@@ -23,7 +23,7 @@ export class ArenaAudio{
  private channels={} as Record<Bus,GainNode>
  private compressor?:DynamicsCompressorNode
  private send?:GainNode
- private clock=new BeatClock()
+ private clock=new RideClock()
  private lastMode=-1
  private correction=0
  private track(source:AudioScheduledSourceNode){

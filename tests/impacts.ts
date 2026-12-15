@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
-import {Impacts,BeatClock,offsets,space,fall,polePose,timbres,horizon} from '../web/impacts'
+import {Impacts,BeatClock,RideClock,type Hit,type Timbre,offsets,space,fall,polePose,timbres,horizon} from '../web/impacts'
 import {voice} from '../web/voices'
 import {dressage,schooling,xc,ring} from '../content/courses'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
@@ -114,5 +114,34 @@ for(const [name,c] of [['school',schooling],['contact',schooling],['c',ring[2]],
  if(process.env.MIX){
   mkdirSync(process.env.MIX,{recursive:true})
   writeFileSync(process.env.MIX+'/'+name+'.json',JSON.stringify({hits,events}))
+ }
+}
+
+// Independently delayed scuffs must leave footfalls in time. Compare
+// simultaneous pairs, both surface families and a reset after a seek.
+{
+ const clock=new RideClock()
+ const hit=(tick:number,kind:Timbre):Hit=>({tick,kind,limb:1,level:1,rate:1,sample:0,pan:0})
+ for(const k of ['grass','earth','sand','water'] as const){
+  clock.reset()
+  assert.deepEqual(clock.times([],0,0),[])
+  for(let tick=12;tick<=480;tick+=12){
+   const batch=[hit(tick-10,'leather'),hit(tick,k),hit(tick,k),hit(tick,'scuff')]
+   const times=clock.times(batch,tick,tick/120)
+   assert.equal(times[1],times[2])
+   assert.ok(Math.abs(times[1]-(tick/120+.024))<1e-9)
+   assert.ok(times.every(t=>t>=tick/120&&t<=tick/120+horizon+1e-9))
+  }
+ }
+ for(const ratio of [.89,1,1.02]){
+  clock.reset()
+  let then=0
+  for(let tick=0;tick<1200;tick+=17){
+   const now=tick*ratio/120
+   const [time]=clock.times([hit(tick,'sand')],tick,now)
+   assert.ok(time>=now&&time<=now+horizon+1e-9)
+   if(tick>120)assert.ok(Math.abs(time-then-17*ratio/120)<.009)
+   then=time
+  }
  }
 }

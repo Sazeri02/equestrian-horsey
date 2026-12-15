@@ -14,11 +14,19 @@ try{
  await p.waitForSelector('.home')
  await p.evaluate(async()=>{
   const loaded=name=>performance.getEntriesByType('resource').find(r=>new URL(r.name).pathname==='/web/'+name+'.ts').name
+  const impacts=await import(loaded('impacts'))
   const {ArenaAudio}=await import(loaded('audio')),{Run}=await import(loaded('run'))
   const strike=ArenaAudio.prototype.strike,step=Run.prototype.step
-  const m=window.metrics={hits:[],frames:[],ticks:0,early:0,contacts:[]}
+  const m=window.metrics={hits:[],frames:[],dispatch:[],ticks:0,early:0,contacts:[]}
   const frame=t=>{if(document.getElementById('hud'))m.frames.push([t,m.ticks]);requestAnimationFrame(frame)}
   requestAnimationFrame(frame)
+  const BeatClock=impacts.RideClock||impacts.BeatClock
+  const schedule=BeatClock.prototype.times
+  BeatClock.prototype.times=function(list,tick,now){
+   const times=schedule.call(this,list,tick,now)
+   m.dispatch.push([tick,now,list.map((h,i)=>[h.tick,h.kind,h.limb,times[i]])])
+   return times
+  }
   ArenaAudio.prototype.strike=function(ctx,h,b,when,dest){
    if(h.kind==='grass')m.hits.push([h.tick,h.limb,when,ctx.currentTime])
    return strike.call(this,ctx,h,b,when,dest)

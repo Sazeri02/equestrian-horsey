@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.78** adjusts [tail attachment and motion](dock-fit.md). Watch the rear view while turning after a combination.
+The current build **0.10.79** updates [hoofbeat scheduling](pulse.md). Verify startup, stall recovery and speaker timing on hardware.
+
+Build **0.10.78** adjusts [tail attachment and motion](dock-fit.md). Watch the rear view while turning after a combination.
 
 Build **0.10.77** adds [an aqueduct vertical](aqueduct.md). Review the approach and the landing in Attica Marathon.
 
