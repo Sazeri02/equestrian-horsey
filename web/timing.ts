@@ -1,3 +1,5 @@
+import {jury} from './officials'
+import {glazing,pane} from './glazing'
 import {fascia} from './fascia'
 import {planting,stairways} from './bank'
 import * as T from 'three'
@@ -37,7 +39,8 @@ function portal(g:T.Group,x:number,z:number){
  box(gate,gold,0,4.69,.2,8.43,.079,.14)
  for(let i=-3;i<=3;i++)box(gate,chalk,i*.84,5.18,.197,.5,.4,.065).rotation.z=.37
 }
-function gallery(g:T.Group,lit:T.Group,night:boolean){
+function gallery(sc:T.Scene,g:T.Group,lit:T.Group,night:boolean){
+ const windows=group(g)
  const front=group(g,0,0,-66)
  box(front,chalk,0,4.44,-3.2,15,8.88,6.4)
  box(front,gold,0,2.44,.038,14.99,4.88,.127)
@@ -49,7 +52,7 @@ function gallery(g:T.Group,lit:T.Group,night:boolean){
   for(let i=0;i<(upper?n:6);i++){
    const x=((i+.5)/n-.5)*14.6,w=14.6/n
    box(front,slate,x,y,.11,w-.033,h+.061,.12)
-   box(night?lit:g,night?[0xc58f4f,0xffdb9c,0xecba80][i%3]:[0x465d69,0x375363,0x496479][i%3],x,y,-65.82,w-.118,h-.082,.044)
+   pane(windows,slate,x,y,-65.82,w-.118,h-.082,.044)
    box(front,upper?chalk:steel,x,y-h/2,.199,w,.077,.37)
    if(upper){
     box(front,0x263743,x,y+h*.31,.21,w-.09,h*.23,.06)
@@ -60,6 +63,7 @@ function gallery(g:T.Group,lit:T.Group,night:boolean){
    }
   }
  }
+ glazing(sc,windows,night,false,'Timing room windows')
  // Projecting sunshade, cantilevered balcony and inclined supports.
  box(front,slate,0,8.97,-2.16,15.71,.222,8.85)
  box(front,chalk,0,9.13,-2.09,15.96,.204,9.13)
@@ -176,7 +180,7 @@ function relay(sc:T.Scene,c:Course,low:boolean){
 export function timingEnd(sc:T.Scene,c:Course,low:boolean){
  const g=group(sc),lit=group(sc)
  g.name='Markopoulo timing end'
- gallery(g,lit,c.night)
+ gallery(sc,g,lit,c.night)
  for(const x of stairways)stair(g,x)
  const gate=group(g,c.g[0].p[0],0,60)
  gate.rotation.y=Math.PI
@@ -213,17 +217,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
   for(let i=0;i<17;i++)box(g,0xbabebb,j*(i*3+.9),8.24,-80.2,.1,2.84,.19)
  }
  planting(g,low)
- const leaf=new T.IcosahedronGeometry(1,low?0:1)
- // Narrow terminal desks, chairs and seated officials inside the upper bays.
- for(let j=-2;j<=2;j++){
-  const x=j*2.53+.48,y=6.31
-  box(g,steel,x,y+.14,-65.16,1.87,.09,.75)
-  box(g,slate,x,y+.32,-64.98,.52,.36,.061).rotation.x=-.18
-  box(g,0x1b2d46,x-.33,y+.24,-65.52,.42,.37,.41)
-  mesh(g,leaf,j%2?0xb2c6d7:chalk,x-.33,y+.38,-65.46).scale.set(.23,.31,.18)
-  mesh(g,leaf,0xba8769,x-.33,y+.76,-65.41).scale.set(.129,.156,.129)
-  mesh(g,leaf,0x44392b,x-.33,y+.83,-65.44).scale.set(.142,.113,.14)
- }
+ jury(g,low)
  bake(g,true,28)
  fascia(sc,low)
  for(const m of g.children)if(m instanceof T.Mesh)m.castShadow=m.receiveShadow=false

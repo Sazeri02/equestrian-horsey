@@ -1,6 +1,10 @@
-# Development release · 0.10.168
+# Development release · 0.10.169
 
 ## Current build
+
+[Inside the timing room](jury.md) compares both sides of the gallery in daylight and under floodlights. Manifest 291d4aff5dc3db45 lists 49 payloads totalling 15,645,421 bytes. Estimated gzip size is 12,073,311 bytes.
+
+## Previous build · 0.10.168
 
 [Where the neck meets the shoulder](brachial.md) compares the first jump through takeoff, flight and recovery in isolation. Manifest d1b8ed9ad375599b lists 49 payloads totalling 15,644,069 bytes. Estimated gzip size is 12,072,644 bytes.
 

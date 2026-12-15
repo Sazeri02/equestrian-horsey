@@ -40,7 +40,7 @@ function interiors(night:boolean){
 export function pane(...args:Parameters<typeof box>){
  box(...args).userData.glazed=true
 }
-export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean){
+export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing'){
  const points:number[]=[],axis:number[]=[],uv:number[]=[],index:number[]=[],col:number[]=[]
  const r=rand(1753)
  root.updateWorldMatrix(true,true)
@@ -89,6 +89,6 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean){
   mat.customProgramCacheKey=()=>'gallery-sky-1'
  }
  const mesh=new T.Mesh(g,mat)
- mesh.name='Gallery glazing'
+ mesh.name=name
  sc.add(mesh)
 }
