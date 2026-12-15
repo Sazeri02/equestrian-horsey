@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.106** includes [daylight under cover](shelter.md). Check canopies at a gallop and in reflective glass venues.
+The current build **0.10.107** includes [individual markings on WebGPU](blaze.md). Check the forehead and shoulder from both sides during the turn.
+
+Build **0.10.106** includes [daylight under cover](shelter.md). Check canopies at a gallop and in reflective glass venues.
 
 Build **0.10.105** adds [WebGPU replay lenses](lens.md). Check movement around the mane and wings, transfer cost and memory at large resolutions.
 

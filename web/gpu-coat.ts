@@ -1,15 +1,17 @@
 import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import {vertexColor,cameraWorldMatrix,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
 import type {SkinnedMesh,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
 // The hair field and positions are bind-space attributes. Use the same
 // projections and sampling distances on the two backends so a stroke
 // remains on its original patch of skin as the joints rotate.
-export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean){
+export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number){
  const base=horse.material as MeshStandardMaterial
  const m=low?new MeshStandardNodeMaterial():new MeshPhysicalNodeMaterial()
- m.vertexColors=true
+ // Apply the dyed hair before the white markings. Multiplying
+ // a second time in setupDiffuseColor would darken the blaze.
+ m.vertexColors=false
  m.color.copy(base.color)
  if(m instanceof MeshPhysicalNodeMaterial){
   const rich=base as MeshPhysicalMaterial
@@ -32,13 +34,46 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean){
  const grain=mix(coarse.mul(.21).add(fine.mul(.84).mul(sweat.mul(.35).oneMinus())),pore.mul(.32),hide.w)
  const fleck=noise(h.xy.mul(.126).add(h.z.mul(.08))).sub(.5)
  const relief=hide.y.sub(.59).mul(.12)
- const tint=float(1).add(grain).add(fleck.mul(.13)).add(relief).sub(sweat.mul(.33)).clamp(.41,1.58)
+ const shoulder=h.xy.sub(vec2(.53,1.33)).mul(3.85),bowl=h.xy.sub(vec2(-.57,1.19))
+ const neck=smoothstep(.4,1,h.x).mul(smoothstep(1.26,1.8,h.y))
+ const bloom=shoulder.dot(shoulder).negate().exp().mul(.72)
+  .add(bowl.dot(bowl).mul(-36).exp().mul(.38)).add(neck.mul(.2)).mul(hide.w.oneMinus())
+ const tint=float(1).add(grain).add(fleck.mul(.13)).add(relief).add(bloom.mul(.088)).sub(sweat.mul(.33)).clamp(.41,1.58)
  const muzzle=smoothstep(1.355,1.49,h.x).mul(smoothstep(0,.15,float(1.73).sub(h.y)))
  const socket=h.xy.sub(vec2(1.254,1.902))
  const orbit=socket.dot(socket).mul(-222).exp().mul(.23).oneMinus()
- const hair=materialColor.rgb.mul(tint).mul(orbit).mul(mix(vec3(1),vec3(.67,.77,.87),muzzle))
- m.colorNode=hair
- m.roughnessNode=float(base.roughness).add(muzzle.mul(.065)).sub(sweat.mul(.105)).add(grain.mul(.08)).clamp(.3,.65)
+ const hair=materialColor.rgb.mul(vertexColor().rgb).mul(tint).mul(orbit).mul(mix(vec3(1),vec3(.67,.77,.87),muzzle))
+ // Individual markings follow the poll, using the same rest-space
+ // contours as the WebGL coat. The uniform keeps one graph per LOD.
+ const which=uniform(mount)
+ const marking=h.z.add(.008).add(h.y.mul(134).sin().mul(.003)).add(fine.mul(.003))
+ const star=marking.abs().add(h.y.sub(1.94).abs().mul(.294)).add(coarse.mul(.004))
+ const patch=smoothstep(.017,.021,star).oneMinus().mul(smoothstep(1.24,1.30,h.x))
+ const bridge=smoothstep(1.28,1.37,h.x).mul(smoothstep(1.56,1.6,h.y))
+ const blaze=h.z.add(h.y.mul(32).sin().mul(.008)).add(coarse.mul(.005)).add(fine.mul(.003)).abs()
+ const crown=h.y.sub(1.932)
+ const width=crown.mul(crown).mul(-120).exp().mul(.025).add(.013).add(muzzle.mul(.007))
+ const stripe=bridge.mul(smoothstep(width.sub(.003),width.add(.002),blaze).oneMinus()).mul(smoothstep(1.97,2.03,h.y).oneMinus())
+ const snip=vec2(h.z.sub(.014),h.y.sub(1.618).mul(.59)).length().add(coarse.mul(.004))
+ const spot=bridge.mul(smoothstep(.015,.019,snip).oneMinus())
+ const mask=which.equal(0).select(patch,which.equal(2).select(stripe,which.equal(5).select(spot,float(0))))
+ m.colorNode=mix(hair,vec3(.64,.61,.53).mul(grain.add(1)),mask)
+ m.roughnessNode=float(base.roughness).add(muzzle.mul(.065)).sub(sweat.mul(.105)).add(grain.mul(.08))
+  .sub(bloom.mul(.064)).sub(hide.w.oneMinus().mul(.024)).clamp(.3,.65)
+ if(!low){
+  // Pull the comb direction into the current view using the two
+  // surface differentials. No UV tangent or second skinning pass.
+  const u=dFdx(h),v=dFdy(h),axis=u.cross(v)
+  const du=v.cross(axis).dot(comb),dv=axis.cross(u).dot(comb)
+  const stroke=dFdx(positionView).mul(du).add(dFdy(positionView).mul(dv))
+  const n=normalViewGeometry
+  const t=stroke.sub(n.mul(n.dot(stroke)))
+  const along=t.div(t.length().max(1e-18))
+  const groomed=n.add(n.cross(along).mul(grain.mul(.265))).add(along.mul(pore.mul(.052))).normalize()
+  m.normalNode=groomed
+  const sky=cameraWorldMatrix.mul(vec4(groomed,0)).y
+  m.aoNode=mix(.23,1,hide.x).mul(mix(.69,1,smoothstep(-.6,.6,sky)))
+ }
  horse.material=m
  base.dispose()
 }

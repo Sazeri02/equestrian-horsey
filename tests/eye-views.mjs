@@ -12,7 +12,7 @@ try{
  const p=await browser.newPage({viewport:{width:512,height:352}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
- p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ p.on('console',m=>{if(m.type()==='error'||/Failed to compile|device lost|Vertex attribute|validation error/i.test(m.text())){errors.push(m.text());console.error(m.text())}})
  await p.route('**/attention.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5330/')+'attention.html?graphics='+(gpu?'gpu':'gl'))
  for (const mount of (process.env.MOUNTS||'0,3,1,2,4,5').split(',').map(Number)) {
@@ -39,7 +39,7 @@ try{
   // the silhouette of the helmet and neck or change across frames.
   for(const o of scene.children)if(o!==root&&!o.isLight)o.visible=false
   scene.background=new T.Color(0x93a7b3)
-  window.capture=(tick,side,angle)=>{
+  window.capture=(tick,side,angle,frontal=false)=>{
    run.seek(tick)
    const s=run.s,look=run.lookAt()
    view.land.update(s,3)
@@ -47,7 +47,11 @@ try{
    actor.pose(s,tick/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),look)
    root.updateMatrixWorld(true)
    const focus=new T.Vector3(1.252,1.9,.115*side).applyMatrix4(head.matrix)
-   camera.position.copy(focus.clone().add(new T.Vector3(angle,.034,side*.296)).applyMatrix4(root.matrixWorld))
+   if(frontal){
+    focus.set(1.345,1.747,0).applyMatrix4(head.matrix)
+    camera.position.copy(new T.Vector3(2.274,2.077,.365*side).applyMatrix4(head.matrix).applyMatrix4(root.matrixWorld))
+    camera.fov=39;camera.updateProjectionMatrix()
+   }else camera.position.copy(focus.clone().add(new T.Vector3(angle,.034,side*.296)).applyMatrix4(root.matrixWorld))
    camera.lookAt(focus.applyMatrix4(root.matrixWorld))
    r.render(scene,camera)
    return {tick,air:s[19],prep:run.prepared,angles:actor.ears.map(e=>e.rotation.y),frame:canvas.toDataURL('image/jpeg',.96).split(',')[1]}
@@ -55,6 +59,16 @@ try{
   return view.backend
  },mount)
  assert.equal(backend,gpu?'WebGPU':'WebGL 2')
+ if(process.env.BLAZE){
+  for(const tick of [35,745,800]){
+   const {frame}=await p.evaluate(t=>window.capture(t,1,0,true),tick)
+   assert.deepEqual(errors,[])
+   assert.ok(frame.length>12000,'Missing forehead')
+   writeFileSync(dir+'/'+mount+'-'+tick+'.jpg',Buffer.from(frame,'base64'))
+  }
+  console.log('checked markings',mount)
+  continue
+ }
  if(film){
   for(let i=0;i<=28;i++){
    const {frame}=await p.evaluate(args=>window.capture(...args),[119+i,1,.115])

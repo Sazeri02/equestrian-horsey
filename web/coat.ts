@@ -187,6 +187,12 @@ export function pigmentFor(source:T.BufferGeometry,mount:number){
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   const wave=Math.sin(102*x+47*y)*Math.cos(81*z-58*y)
+  // The base sculpt already carries Thalia’s star. Reconstruct a
+  // warm forehead beneath the individual markings of other mounts.
+  if(x>1.18&&y>1.79&&Math.abs(z)<.095&&c.getY(i)>.066){
+   const shade=1+.066*wave
+   c.setXYZ(i,.154*shade,.044*shade,.023*shade)
+  }
   // Replace the original white left hind pastern before tinting.
   // Cool black and copper tints otherwise also colour the white hair.
   const lower=1-ease((y-.31)/.17)

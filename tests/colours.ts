@@ -18,10 +18,14 @@ for(const [mount] of mounts.entries()){
  const geo=pigmentFor(source,mount)
  const tint=geo.attributes.color
  const mat=coat(mount,true).m.color
+ let forehead=0
  const socks=new Set()
  let red=0,green=0,blue=0
  for(let i=0;i<tint.count;i++){
   const pos=geo.attributes.position
+  if(pos.getX(i)>1.18&&pos.getY(i)>1.79&&Math.abs(pos.getZ(i))<.095){
+   forehead=Math.max(forehead,tint.getY(i))
+  }
   if(pos.getY(i)<.18){
    const rgb=[mat.r*tint.getX(i),mat.g*tint.getY(i),mat.b*tint.getZ(i)]
    if(Math.max(...rgb)>.2){
@@ -31,6 +35,8 @@ for(const [mount] of mounts.entries()){
   }
   red+=mat.r*tint.getX(i);green+=mat.g*tint.getY(i);blue+=mat.b*tint.getZ(i)
  }
+ if(mount===0)assert(forehead>.5)
+ if(mount===1||mount===2||mount===5)assert(forehead<.07)
  assert.ok([red,green,blue].every(x=>Number.isFinite(x)&&x>0))
  coats.add([red,green,blue].join(','))
  const hair=plume(new T.Group(),true,mount).mesh.geometry.attributes.color

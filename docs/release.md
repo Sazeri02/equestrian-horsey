@@ -1,6 +1,10 @@
-# Development release · 0.10.106
+# Development release · 0.10.107
 
 ## Current build
+
+[Horse markings](blaze.md) compares the star, blaze and snip on two renderers. Manifest a851c9796eccfc90 lists 48 payloads totalling 15,579,033 bytes. Estimated gzip size is 12,043,831 bytes.
+
+## Previous build · 0.10.106
 
 [Daylight under cover](shelter.md) compares a fixed pose on the approach to the shadow line. Manifest 835fef8b6625515a lists 48 payloads totalling 15,577,526 bytes. Estimated gzip size is 12,043,216 bytes.
 

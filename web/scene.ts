@@ -134,7 +134,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    const marks=land.turfLayer?.records??land.court?.grid.impressions
    const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
-   groom?.(actor.horse,actor.coatState,perf)
+   groom?.(actor.horse,actor.coatState,perf,c.circuit?.mount??h)
    if(face){
     const key=sc.children.find((light):light is T.DirectionalLight=>light instanceof T.DirectionalLight&&light.castShadow)
     if(key)face(actor.face,key)
