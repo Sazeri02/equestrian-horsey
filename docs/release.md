@@ -1,6 +1,10 @@
-# Development release · 0.10.19
+# Development release · 0.10.20
 
 ## Current build
+
+[Stadium reflections and coat highlights](stadium-light.md) compares the same jump in two lighting conditions. Manifest 60f346270bffcbef lists 42 payloads totalling 15,462,812 bytes. Estimated gzip size is 11,992,978 bytes.
+
+## Previous build · 0.10.19
 
 [Grass and sand in the jumping ring](surface-scans.md) compares the same approach and landing on both surfaces. Manifest 26dcf16231ce4fc1 lists 40 payloads totalling 12,379,357 bytes. Estimated gzip size is 9,529,527 bytes.
 

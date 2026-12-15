@@ -119,23 +119,6 @@
     "estimatedResident": 22444
   },
   {
-    "id": "assets/index-BBC2S5IO.js",
-    "author": "The Last Stride",
-    "source": "Vite / web and content",
-    "rights": "Original work with bundled dependencies credited in licenses",
-    "status": "runtime",
-    "bytes": 1166477,
-    "gzip": 375421,
-    "sha256": "7e964b664b266604d31ae6144d45efd8ff246468ea925d1bff2941f4e60aa8f9",
-    "modification": "See build recipe",
-    "orientation": null,
-    "scale": null,
-    "lods": [],
-    "clips": [],
-    "texture": "runtime",
-    "estimatedResident": 1166477
-  },
-  {
     "id": "assets/index-BSeBjgUm.css",
     "author": "The Last Stride",
     "source": "Vite / web and content",
@@ -151,6 +134,23 @@
     "clips": [],
     "texture": "runtime",
     "estimatedResident": 23813
+  },
+  {
+    "id": "assets/index-DbI8WOek.js",
+    "author": "The Last Stride",
+    "source": "Vite / web and content",
+    "rights": "Original work with bundled dependencies credited in licenses",
+    "status": "runtime",
+    "bytes": 1171680,
+    "gzip": 377599,
+    "sha256": "fbeb891b370dc5e033f26e1e79349aef6bcb1c4ade4893568b496e8f3ca899eb",
+    "modification": "See build recipe",
+    "orientation": null,
+    "scale": null,
+    "lods": [],
+    "clips": [],
+    "texture": "runtime",
+    "estimatedResident": 1171680
   },
   {
     "id": "assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-CoVprJu1.js",
+    "id": "assets/three.webgpu-BqV5IOrK.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
-    "gzip": 164427,
-    "sha256": "de8c4111149f4fd43913d47583284a41118cde50e438b91a0cfebaa18639b733",
+    "gzip": 164428,
+    "sha256": "ea07348f5c7ceb192bd27093610ca4549b6a4260e25feb8b7187518b991c3b45",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -327,7 +327,7 @@
     "status": "runtime",
     "bytes": 780,
     "gzip": 525,
-    "sha256": "b7684f1d6ba3ea1b806e6d1c68920c91a5b9802df0a09074644bb19efd84d35a",
+    "sha256": "a6e3b7c9aaf7ce8e65c92990bdecabdec147dce506efe376bae52a1d773bdb03",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -335,6 +335,30 @@
     "clips": [],
     "texture": "runtime",
     "estimatedResident": 780
+  },
+  {
+    "id": "light/orlando_stadium_1k.hdr",
+    "author": "Dimitrios Savva and Greg Zaal",
+    "source": "https://polyhaven.com/a/orlando_stadium",
+    "rights": "CC0 1.0",
+    "status": "runtime",
+    "bytes": 1550878,
+    "gzip": 1217019,
+    "sha256": "cd1cd774d28ab4a8942ed1626bfe3492a388dc3cd7e772cb77ce8bcccbca7623",
+    "modification": "Original Radiance HDR. Highlights compressed in memory before prefiltering.",
+    "estimatedResident": 4194304
+  },
+  {
+    "id": "light/stadium_01_1k.hdr",
+    "author": "Sergej Majboroda",
+    "source": "https://polyhaven.com/a/stadium_01",
+    "rights": "CC0 1.0",
+    "status": "runtime",
+    "bytes": 1527374,
+    "gzip": 1244253,
+    "sha256": "90b8f5e52e77a6e0f9216293e78c5f88d7e988ab10eddf16fd922304aba0e864",
+    "modification": "Original Radiance HDR. Highlights compressed in memory before prefiltering.",
+    "estimatedResident": 4194304
   },
   {
     "id": "orion.json",

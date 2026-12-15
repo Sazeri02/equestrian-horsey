@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.19** adds [scanned ground materials and three bands of grass](docs/surface-scans.md). Compare the same ride on [turf](evidence/circuit/grass-scans.jpg) and [sand](evidence/circuit/sand-scans.jpg).
+**Development build 0.10.20** adds [stadium lighting and directional coat highlights](docs/stadium-light.md). [See a Cinematic jump](evidence/circuit/athens-day.jpg) or compare [Athens](evidence/circuit/athens-light.jpg) and [Rome](evidence/circuit/rome-light.jpg).
+
+Build 0.10.19 adds [scanned ground materials and three bands of grass](docs/surface-scans.md). Compare the same ride on [turf](evidence/circuit/grass-scans.jpg) and [sand](evidence/circuit/sand-scans.jpg).
 
 Build 0.10.18 softens hoof impacts across four gaits and refits the rider’s stock and lapels. [Hear the same ride before and after](evidence/circuit/hoof-balance.mp3), [compare the rider](evidence/circuit/rider-front.jpg) or [review measurements and limitations](docs/stock.md).
 
@@ -425,6 +427,8 @@ After npm run build, run **node tools/quality.mjs** to compare the distribution 
 - [Test commands, measurements and limitations](docs/release.md)
 - [Reference ledger and historical decisions](docs/reference-ledger.md)
 - [Controls and riding guide](docs/controls.md)
+
+[Orlando Stadium](https://polyhaven.com/a/orlando_stadium) by Dimitrios Savva and Greg Zaal and [Stadium 01](https://polyhaven.com/a/stadium_01) by Sergej Majboroda are CC0 lighting panoramas from Poly Haven.
 
 [Grass Ground](https://polyhaven.com/a/grass_ground) by Charlotte Baglioni and [Dense Sand](https://polyhaven.com/a/dense_sand) by Dimitrios Savva are [CC0](https://polyhaven.com/license) textures from Poly Haven.
 

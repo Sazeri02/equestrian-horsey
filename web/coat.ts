@@ -57,6 +57,30 @@ export function coat(which:number,low:boolean){
    ${ribExpansion}
   `)
   shader.fragmentShader=shared+'uniform float hideMount; uniform sampler2D hideNoise;\n'+shader.fragmentShader
+  // The groom lives in bind space and the horse has no texture atlas.
+  // Supply the physical shader's tangent frame from the skinned groom.
+  // Enable anisotropy only for the lighting chunks, leaving the UV-based
+  // tangent reconstruction out of the vertex and normal passes.
+  shader.fragmentShader=shader.fragmentShader
+   .replace('#include <envmap_physical_pars_fragment>',`
+    #define USE_ANISOTROPY
+    #include <envmap_physical_pars_fragment>
+   `)
+   .replace('#include <normal_fragment_begin>',`
+    #undef USE_ANISOTROPY
+    #include <normal_fragment_begin>
+   `)
+   .replace('#include <lights_physical_fragment>',`
+    #define USE_ANISOTROPY
+    vec3 lateral=cross(normal,along);
+    float valid=smoothstep(.00001,.01,dot(lateral,lateral));
+    if(valid<.001)lateral=cross(normal,abs(normal.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.));
+    lateral=normalize(lateral);
+    mat3 tbn=mat3(cross(lateral,normal),lateral,normal);
+    float alignment=valid*(1.-skin)*(.34+.28*hideComb.w);
+    vec2 anisotropyVector=vec2(alignment,0.);
+    #include <lights_physical_fragment>
+   `)
   // Integrate a short tapered line in rest space. The second projection
   // keeps strands visible over the top of the crest and down the face.
   const fine=low?'0.0':`(
@@ -109,7 +133,7 @@ export function coat(which:number,low:boolean){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.61,.53)*(1.+grain),mask);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.065*muzzle-.12*sweat+.08*grain,.28,.65);
+   roughnessFactor=clamp(roughnessFactor+.065*muzzle-.105*sweat+.08*grain-.064*bloom-.024*(1.-skin),.30,.65);
   `).replace('#include <normal_fragment_maps>',`
    #include <normal_fragment_maps>
    vec3 along=brushed-normal*dot(brushed,normal);
@@ -125,12 +149,14 @@ export function coat(which:number,low:boolean){
    float directional=.24+.76*pow(max(0.,1.-abs(dot(along,normalize(vViewPosition)))),2.);
    float velvet=edge*directional*(1.-skin)*(.5+.5*hideComb.w);
    outgoingLight+=totalDiffuse*velvet*.41*hideData.x;
+   #ifndef USE_ENVMAP
    float skyY=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix).y;
    outgoingLight+=vec3(.74,.86,1.)*smoothstep(.08,.91,skyY)*(.012+.029*edge+.016*sweat)*hideData.x;
+   #endif
    #include <opaque_fragment>
   `)
  }
- m.customProgramCacheKey=()=>low?'field-coat-9':'portrait-coat-9'
+ m.customProgramCacheKey=()=>low?'field-coat-10':'portrait-coat-10'
  return {m,state}
 }
 

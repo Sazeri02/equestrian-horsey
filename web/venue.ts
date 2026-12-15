@@ -1,3 +1,4 @@
+import {fieldLight} from './stadium-light'
 import {park} from './park'
 import {atmosphere} from './weather'
 import {ringSoil} from './ring-soil'
@@ -627,6 +628,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  if(c.night)rim.position.copy(bankAxis(-1,1))
  else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
  sc.add(rim)
+ fieldLight(sc,c,light.sun)
  sc.fog=new T.FogExp2(light.fog,c.night?.0042:light.late?.00235:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)

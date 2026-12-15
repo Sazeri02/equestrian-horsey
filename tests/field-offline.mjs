@@ -40,6 +40,16 @@ try{
    })
    assert.deepEqual(scans,Array(4).fill([1024,1024]))
    console.log('Decoded four 1K footing maps offline')
+   const lights=await page.evaluate(async()=>{
+    const manifest=await (await fetch('./manifest.json')).json()
+    return Promise.all(manifest.filter(f=>f.id.startsWith('light/')).map(async f=>{
+     const bytes=await (await fetch('./'+f.id)).arrayBuffer()
+     const hash=await crypto.subtle.digest('SHA-256',bytes)
+     return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')===f.sha256
+    }))
+   })
+   assert.deepEqual(lights,[true,true])
+   console.log('Both offline HDR hashes match')
   }
   await click('ride');await click('help0');await click('start');await page.waitForSelector('#hud')
   for(let i=0;i<3;i++)await page.keyboard.press('w')

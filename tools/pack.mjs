@@ -6,6 +6,10 @@ for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@f
 let files=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(5)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
 let manifest=files.map(id=>{
  const buf=readFileSync('dist/'+id)
+ if(id.startsWith('light/')){
+  const day=id.includes('orlando_stadium')
+  return {id,author:day?'Dimitrios Savva and Greg Zaal':'Sergej Majboroda',source:'https://polyhaven.com/a/'+(day?'orlando_stadium':'stadium_01'),rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Original Radiance HDR. Highlights compressed in memory before prefiltering.',estimatedResident:1024*512*8}
+ }
  if(id.startsWith('footing/')){
   const grass=id.includes('grass_ground')
   return {id,author:grass?'Charlotte Baglioni':'Dimitrios Savva',source:'https://polyhaven.com/a/'+(grass?'grass_ground':'dense_sand'),rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Original 1K JPEG, sampled in the arena material',estimatedResident:Math.ceil(1024*1024*4*4/3)}
