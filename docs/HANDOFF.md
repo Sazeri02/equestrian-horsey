@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.157** changes [daylight reflections](reflection.md) when switching between grass and sand outdoors. Check shadow colour under strong sun and mixed cover.
+The current build **0.10.158** changes the [coat response](polish.md) on the detailed horses. Check moving highlights across all colours, especially under floodlights.
+
+Build **0.10.157** changes [daylight reflections](reflection.md) when switching between grass and sand outdoors. Check shadow colour under strong sun and mixed cover.
 
 Build **0.10.156** projects [fences and planters](cast.md) onto sand and grass in seven daylight arenas. Check low sun and performance after knocking a pole.
 

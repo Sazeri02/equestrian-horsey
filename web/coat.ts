@@ -41,8 +41,8 @@ export function coat(which:number,low:boolean){
   shader.uniforms.hideNoise={value:pigment}
   shader.uniforms.hideMount={value:which}
   shader.uniforms.hideMotion={value:state}
-  const shared='varying vec3 hideP, brushed; varying vec4 hideData, hideComb;\nuniform vec3 hideMotion;\n'
-  shader.vertexShader=shared+'attribute vec4 _groom, _hide;\n'+shader.vertexShader.replace('#include <skinnormal_vertex>',`
+  const shared='varying float sleek; varying vec3 hideP, brushed; varying vec4 hideData, hideComb;\nuniform vec3 hideMotion;\n'
+  shader.vertexShader=shared+(low?'':'attribute float polish;')+'attribute vec4 _groom, _hide;\n'+shader.vertexShader.replace('#include <skinnormal_vertex>',`
    #include <skinnormal_vertex>
    hideComb=vec4(_groom.xyz*2.-1.,_groom.w);
    hideData=_hide;
@@ -53,6 +53,7 @@ export function coat(which:number,low:boolean){
    brushed=mat3(modelViewMatrix)*stroke;
   `).replace('#include <begin_vertex>',`
    #include <begin_vertex>
+   sleek=${low?'0.':'polish'};
    hideP=position;
    ${ribExpansion}
   `)
@@ -80,6 +81,9 @@ export function coat(which:number,low:boolean){
     float alignment=valid*(1.-skin)*(.34+.28*hideComb.w);
     vec2 anisotropyVector=vec2(alignment,0.);
     #include <lights_physical_fragment>
+    #ifdef USE_SHEEN
+     material.sheenColor*=1.+.57*sheenBand;
+    #endif
    `)
   // Integrate a short tapered line in rest space. The second projection
   // keeps strands visible over the top of the crest and down the face.
@@ -112,8 +116,9 @@ export function coat(which:number,low:boolean){
    float grain=mix(.21*coarse+.84*fine*(1.-sweat*.35),.32*pore,skin);
    float fleck=texture2D(hideNoise,h.xy*.126+h.z*.08).r-.5;
    float bloom=(.72*shoulder+.38*bowl+.2*neck)*(1.-skin);
+   float sheenBand=sleek*(1.-skin)*(.93+.32*fleck);
    float relief=.12*(hideData.y-.59);
-   diffuseColor.rgb*=clamp(1.+grain+.13*fleck+.088*bloom-.33*sweat+relief,.41,1.58);
+   diffuseColor.rgb*=clamp(1.+grain+.13*fleck+.088*bloom+.117*sheenBand-.33*sweat+relief,.41,1.58);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.77,.87),muzzle);
    vec2 orbit=vec2(h.x-1.254,h.y-1.902);
    float socket=exp(-222.*dot(orbit,orbit));
@@ -133,7 +138,7 @@ export function coat(which:number,low:boolean){
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.61,.53)*(1.+grain),mask);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor=clamp(roughnessFactor+.065*muzzle-.105*sweat+.08*grain-.064*bloom-.024*(1.-skin),.30,.65);
+   roughnessFactor=clamp(roughnessFactor+.065*muzzle-.105*sweat+.08*grain-.064*bloom-.024*(1.-skin)-.094*sheenBand,.29,.65);
   `).replace('#include <normal_fragment_maps>',`
    #include <normal_fragment_maps>
    vec3 along=brushed-normal*dot(brushed,normal);
@@ -156,7 +161,7 @@ export function coat(which:number,low:boolean){
    #include <opaque_fragment>
   `)
  }
- m.customProgramCacheKey=()=>low?'field-coat-10':'portrait-coat-10'
+ m.customProgramCacheKey=()=>low?'field-coat-10':'portrait-coat-11'
  return {m,state}
 }
 

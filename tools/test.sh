@@ -118,6 +118,7 @@ npx --no-install tsx tests/seat-panel.ts
 npx --no-install tsx tests/hock.ts
 npx --no-install tsx tests/cover.ts
 npx --no-install tsx tests/colours.ts
+npx --no-install tsx tests/polish.ts
 npx --no-install tsx tests/carriage.ts
 npx --no-install tsx tests/tour.ts
 npx --no-install tsx tests/masters.ts

@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.157** brings [light from the footing](docs/reflection.md) into the horse, rider and tack in daylight.
+**Development build 0.10.158** varies [how the coat catches light](docs/polish.md) over the shoulder, neck and quarters.
+
+Build 0.10.157 brings [light from the footing](docs/reflection.md) into the horse, rider and tack in daylight.
 
 Build 0.10.156 extends [daylight shadows](docs/cast.md) beyond the horse to the rest of the ring.
 

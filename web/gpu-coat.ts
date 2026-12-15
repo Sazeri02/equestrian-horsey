@@ -1,5 +1,5 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import {anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
 import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
@@ -33,12 +33,13 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
  const sweat=uniform(motion).y.mul(hide.z).clamp(0,.82)
  const grain=mix(coarse.mul(.21).add(fine.mul(.84).mul(sweat.mul(.35).oneMinus())),pore.mul(.32),hide.w)
  const fleck=noise(h.xy.mul(.126).add(h.z.mul(.08))).sub(.5)
+ const band=low?float(0):attribute('polish','float').mul(hide.w.oneMinus()).mul(fleck.mul(.32).add(.93))
  const relief=hide.y.sub(.59).mul(.12)
  const shoulder=h.xy.sub(vec2(.53,1.33)).mul(3.85),bowl=h.xy.sub(vec2(-.57,1.19))
  const neck=smoothstep(.4,1,h.x).mul(smoothstep(1.26,1.8,h.y))
  const bloom=shoulder.dot(shoulder).negate().exp().mul(.72)
   .add(bowl.dot(bowl).mul(-36).exp().mul(.38)).add(neck.mul(.2)).mul(hide.w.oneMinus())
- const tint=float(1).add(grain).add(fleck.mul(.13)).add(relief).add(bloom.mul(.088)).sub(sweat.mul(.33)).clamp(.41,1.58)
+ const tint=float(1).add(grain).add(fleck.mul(.13)).add(relief).add(bloom.mul(.088)).add(band.mul(.117)).sub(sweat.mul(.33)).clamp(.41,1.58)
  const muzzle=smoothstep(1.355,1.49,h.x).mul(smoothstep(0,.15,float(1.73).sub(h.y)))
  const socket=h.xy.sub(vec2(1.254,1.902))
  const orbit=socket.dot(socket).mul(-222).exp().mul(.23).oneMinus()
@@ -59,7 +60,7 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
  const mask=which.equal(0).select(patch,which.equal(2).select(stripe,which.equal(5).select(spot,float(0))))
  m.colorNode=mix(hair,vec3(.64,.61,.53).mul(grain.add(1)),mask)
  m.roughnessNode=float(base.roughness).add(muzzle.mul(.065)).sub(sweat.mul(.105)).add(grain.mul(.08))
-  .sub(bloom.mul(.064)).sub(hide.w.oneMinus().mul(.024)).clamp(.3,.65)
+  .sub(bloom.mul(.064)).sub(hide.w.oneMinus().mul(.024)).sub(band.mul(.094)).clamp(.29,.65)
  if(!low){
   // Pull the comb direction into the current view using the two
   // surface differentials. No UV tangent or second skinning pass.
@@ -82,6 +83,7 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
    // The stock anisotropy node expects texture coordinates. Build the
    // direct GGX axes from the deformed comb instead. At whorls the
    // projection can vanish, so fade to isotropic with a valid basis.
+   m.sheenNode=materialSheen.mul(band.mul(.57).add(1))
    const lateral=groomed.cross(along)
    const axisLen=lateral.dot(lateral)
    const fallback=groomed.cross(groomed.y.abs().lessThan(.9).select(vec3(0,1,0),vec3(1,0,0)))

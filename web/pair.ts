@@ -1,3 +1,4 @@
+import {polish} from './polish'
 import {cervicalShape,extension} from './cervical'
 import {seatPanel} from './seat-panel'
 import {girth} from './girth'
@@ -140,6 +141,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  }
  if(!low){
   horse.geometry=definition(horse.geometry)
+  polish(horse.geometry)
   if(horse.skeleton.bones.length===205)articulate(guard(horse,coatMat.color,coatState).hair)
  }
  articulate(horse)

@@ -1,6 +1,10 @@
-# Development release · 0.10.157
+# Development release · 0.10.158
 
 ## Current build
+
+[Coat highlights in motion](polish.md) compares the bay in low light and daylight. Manifest 3443d65a43401537 lists 49 payloads totalling 15,631,024 bytes. Estimated gzip size is 12,066,822 bytes.
+
+## Previous build · 0.10.157
 
 [Outdoor reflected light](reflection.md) compares the bay at the same replay positions in Athens and Rome. Manifest a07dbfab5a1d8e69 lists 49 payloads totalling 15,629,599 bytes. Estimated gzip size is 12,066,211 bytes.
 
