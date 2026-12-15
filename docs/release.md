@@ -1,6 +1,10 @@
-# Development release · 0.10.104
+# Development release · 0.10.105
 
 ## Current build
+
+[Cinematic replay lenses](lens.md) follows the Athens effort from the rail and compares the close-up with the effects disabled. Manifest f6551593fef546df lists 47 payloads totalling 15,575,950 bytes. Estimated gzip size is 12,042,314 bytes.
+
+## Previous build · 0.10.104
 
 [Helmet in sunlight](helmet.md) compares the shape and highlight through the stride. Manifest db39f486f1a0ec3c lists 46 payloads totalling 15,573,989 bytes. Estimated gzip size is 12,041,334 bytes.
 

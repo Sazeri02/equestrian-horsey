@@ -28,6 +28,8 @@ export async function gameView(canvas:HTMLCanvasElement){
  const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
  const groom=backend==='WebGPU'?(await import('./gpu-coat')).groom:undefined
  const grain=backend==='WebGPU'?(await import('./gpu-soil')).grain:undefined
+ const lens=backend==='WebGPU'?(await import('./gpu-lens')).lens:undefined
+ let optics:ReturnType<NonNullable<typeof lens>>|undefined
  const smooth=software&&r instanceof T.WebGLRenderer?edgePass(r):undefined
  let occlusion:ReturnType<typeof edgePass>|undefined
  const surface=surfaceView()
@@ -90,6 +92,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   reset=true;offset=tilt=0;saved=false
   showGhost()
   if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
+  optics?.dispose();optics=undefined
   if(cinematic!==rich||light!==compactVenue){
    occlusion?.dispose()
    occlusion=undefined
@@ -255,7 +258,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   camera.updateMatrix()
-  const pan=occlusion&&exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target))
+  const pan=(occlusion||lens&&cinematic)?exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target)):undefined
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera)
   backdrop.hidden=!home
   if(home){
@@ -288,6 +291,10 @@ export async function gameView(canvas:HTMLCanvasElement){
     if(gl)surface.begin(sc,camera,compactVenue)
     if((cam===8||pan)&&occlusion&&!comfort)occlusion(sc,camera,cam===8?pos.distanceTo(target):0,pan)
     else if(occlusion)occlusion(sc,camera)
+    else if(lens&&!gl&&cinematic&&!comfort&&(cam===8||pan)){
+     optics??=lens(r,sc,camera)
+     optics.render(pos.distanceTo(target),pan)
+    }
     else if(compactVenue&&smooth)smooth(sc,camera)
     else r.render(sc,camera)
    }finally{if(gl)surface.end()}

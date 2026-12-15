@@ -48,21 +48,21 @@ try{
    if(sand&&view.scene.getObjectByName('Pressed sand').material!==ground)throw Error('Mismatched sand relief')
    return rec.events.find(e=>e.type===3&&e.index===index).tick
   }
-  window.frame=(tick,camera)=>{
+  window.frame=(tick,camera,comfort)=>{
    run.seek(tick)
    const s=run.s
    view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS','NEXT   '+s[24])
-   view.draw(s,1/24,tick/120,camera,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt())
+   view.draw(s,1/24,tick/120,camera,comfort,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt())
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
  },!!process.env.PERF)
  assert.equal(await p.evaluate(()=>!!document.querySelector('canvas:not(#behind)').getContext('webgpu')),gpu)
  const take=await p.evaluate(id=>window.prepare(0,id,false,2),Number(process.env.MOUNT||0))
- const times=process.env.STILLS?[0,35,70,105,140]:Array.from({length:32},(_,i)=>i*5-10)
- for(const t of times){
-  const jpg=await p.evaluate(args=>window.frame(...args),[take+t,8])
+ const times=process.env.COMPARE?[0,70,140]:process.env.STILLS?[0,35,70,105,140]:Array.from({length:32},(_,i)=>i*5-10)
+ for(const t of times)for(const camera of process.env.COMPARE?[8,3,0]:[Number(process.env.LENS||8)])for(const comfort of process.env.COMPARE?[true,false]:[false]){
+  const jpg=await p.evaluate(args=>window.frame(...args),[take+t,camera,comfort])
   assert.deepEqual(errors,[])
-  writeFileSync(root+'/'+(t+10)+'.jpg',Buffer.from(jpg,'base64'))
+  writeFileSync(root+'/'+(process.env.COMPARE?camera+'-'+Number(comfort)+'-':'')+(t+10)+'.jpg',Buffer.from(jpg,'base64'))
  }
 }finally{await b.close()}
