@@ -1,3 +1,4 @@
+import {competitionBell} from './bell'
 import {Recordings} from './recordings'
 import {Course} from '../content/courses'
 import {RideEvent} from './sim'
@@ -56,7 +57,7 @@ export class ArenaAudio{
     this.location=new Recordings(a,this.music,this.channels.space)
     this.amb.connect(this.channels.space)
     const send=this.send=a.createGain();send.gain.value=0
-    this.channels.horse.connect(send);this.channels.ground.connect(send)
+    this.channels.horse.connect(send);this.channels.ground.connect(send);this.channels.bell.connect(send)
     for(const [time,pan,level] of [[.028,-.42,.115],[.047,.37,.088],[.079,-.18,.045],[.123,.22,.023]]){
      const delay=a.createDelay(.15),eq=a.createBiquadFilter(),gain=a.createGain(),side=a.createStereoPanner()
      delay.delayTime.value=time;eq.frequency.value=3100/(1+time*9);gain.gain.value=level;side.pan.value=pan
@@ -127,7 +128,20 @@ export class ArenaAudio{
  play(e:RideEvent,c:Course,s:Float32Array){
   if(!this.a||this.a.state!=='running')return
   this.impacts.event(e,c,s)
-  if(e.type===2||e.type===9){this.note(1220,.095,.65,0,false,0,false,'bell');this.note(1830,.033,.75,0,false,0,false,'bell')}
+  if(e.type===2||e.type===9){
+   const a=this.a,key='bell'+e.type
+   let buffer=this.samples.get(key)
+   if(!buffer){
+    const pcm=competitionBell(a.sampleRate,e.type===9)
+    buffer=a.createBuffer(1,pcm.length,a.sampleRate)
+    buffer.copyToChannel(pcm,0)
+    this.samples.set(key,buffer)
+   }
+   const source=a.createBufferSource()
+   source.buffer=buffer
+   source.connect(this.channels.bell)
+   this.track(source);source.start()
+  }
   if(e.type===7)this.note(430,.165,.48,0,true,0,false,'horse')
   // An arrival event is not an extra hoof. Only the actual feet sound.
   if(e.type===9){

@@ -1,6 +1,10 @@
-# Development release · 0.10.80
+# Development release · 0.10.81
 
 ## Current build
+
+[A struck timing bell](bell.md) includes isolated signals and the live clear round mix. Manifest 0492d586ffd92194 lists 42 payloads totalling 15,540,517 bytes. Estimated gzip size is 12,026,996 bytes.
+
+## Previous build · 0.10.80
 
 [Following the neck](follow.md) compares two cameras across 31 poses and measures 40 landings. Manifest 8b9bb7d5180da3e9 lists 42 payloads totalling 15,539,607 bytes. Estimated gzip size is 12,026,566 bytes.
 

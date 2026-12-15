@@ -79,6 +79,7 @@ npx --no-install tsx tests/sward.ts
 npx --no-install tsx tests/track-wear.ts
 npx --no-install tsx tests/impacts.ts
 npx --no-install tsx tests/field-audio.ts
+npx --no-install tsx tests/bell.ts
 npx --no-install tsx tests/championships.ts
 npx --no-install tsx tests/roundtrip.ts
 npx --no-install tsx tests/follow-through.ts
