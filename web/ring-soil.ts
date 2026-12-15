@@ -1,4 +1,5 @@
 import {railShade} from './rail-shadow'
+import {arenaLight} from './arena-light'
 import {sward} from './sward'
 import {harrow} from './harrow'
 import {scannedSoil} from './footing-scans'
@@ -16,6 +17,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
  const grass=sand?undefined:sward(c)
+ const incidence=arenaLight(c.circuit?.site??0,c.night)
  const scan=scannedSoil(mat,sand,low)
  if(scan)soilScan.set(mat,scan.albedo)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
@@ -49,7 +51,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      const stress=wear(x,z)
      const thin=clip(stress+.41*patch+.53*clump+.26*grain)
      const bare=clip((thin-.68)*1.54+clump*.39+grain*.67)
-     const d=l+tone(x,z,rail,thin,patch)-.034*patch+.023*clump-.066*rail+.032*rut*rail+.075*(stress-.25)
+     // Bright leaf edges and roller tracks lose contrast in the
+     // diffuse light under the covered stand.
+     const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
+     const d=l+tone(x,z,rail,thin,patch)*(1-.54*shadow)-.034*patch+.023*clump-.066*rail+.032*rut*rail+.075*(stress-.25)
      data[n++]=(red+dry*8+thin*16+bare*10+worn*9)*d
      data[n++]=(green+dry*4+thin*3-bare*26-worn*6)*d
      data[n++]=(blue+dry*4+thin*4+bare*5-worn*3)*d

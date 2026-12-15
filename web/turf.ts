@@ -174,7 +174,9 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     const shade=a[n+4]*a[n+5]*(1-.39*load)
     clumps.setMatrixAt(clumps.count,mat)
     const wear=a[n+6]
-    clumps.setColorAt(clumps.count++,color.setRGB(shade*(red+.24*wear),shade*(green-.11*wear),shade*(blue+.24*wear)))
+    const canopy=clip((grass?.overcast??0)*(1-a[n+5]))
+    clumps.setColorAt(clumps.count++,color.setRGB(shade*(red+.24*wear)*(1-.28*canopy),
+     shade*(green-.11*wear)*(1-.032*canopy),shade*(blue+.24*wear)*(1+.64*canopy)))
    }
   }
   if(patches.size>cells*2)for(const k of patches.keys()){

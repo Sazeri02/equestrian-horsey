@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {sward} from '../web/sward'
+import {sward,canopyStrength,grassLight} from '../web/sward'
 import {coursesAt,visit} from '../content/circuit'
 const colours=new Set<string>()
 let total=0
@@ -35,3 +35,27 @@ for(let site=0;site<10;site++){
 }
 assert.equal(colours.size,10)
 console.log(total,'courses')
+
+import {arenaLight} from '../web/arena-light'
+import {stops} from '../content/circuit'
+let shaded=0,lit=0
+for(const [site,venue] of stops.entries()){
+ assert.equal(canopyStrength(site,true),0)
+ const factor=canopyStrength(site,false)
+ if(venue.scene==='hall'||venue.scene==='glass')assert.equal(factor,0)
+ const light=arenaLight(site,false)
+ for(let z=-60;z<=60;z++)for(let x=-45;x<=45;x++){
+  const l=light(x,z),weight=Math.min(1,Math.max(0,(1-l)*factor))
+  const [r,g,b]=grassLight(l,factor)
+  assert.ok(r>0&&b>0&&g>0)
+  if(weight>0){
+   assert.ok(r<g&&g<b)
+   shaded++
+  }else if(l===1){
+   assert.ok(r===1&&g===1&&b===1)
+   lit++
+  }
+ }
+}
+console.log({shaded,lit})
+assert.ok(shaded>1000&&lit>40000)

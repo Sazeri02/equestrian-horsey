@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.126** gives [each species a different shadow](tree-light.md). Inspect slopes and the edge of the visible grove.
+The current build **0.10.127** changes [grass response in open-air arenas](canopy-grass.md). Check the transition under the Athens press stand.
+
+Build **0.10.126** gives [each species a different shadow](tree-light.md). Inspect slopes and the edge of the visible grove.
 
 Build **0.10.125** lights [the court and the trail](sky-probe.md) from the visible sky. Review the renderer brightness difference and check frame time.
 

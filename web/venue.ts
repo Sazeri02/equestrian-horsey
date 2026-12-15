@@ -1,3 +1,4 @@
+import {canopyStrength,grassLight} from './sward'
 import {verge} from './verge'
 import {surface} from './open-water'
 import {banks as waterBanks} from './oasis'
@@ -139,14 +140,15 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress?undefined:irradiance)
   updateGround=s=>court!.update(s[1],s[2])
  }else{
+ const response=canopyStrength(c.circuit?.site??0,c.night)
  const geo=new T.PlaneGeometry(w,l,performanceMode?60:90,performanceMode?80:120);geo.rotateX(-pi/2)
  let p=geo.getAttribute('position'),colors=[]
  for(let i=0;i<p.count;i++){
   let x=p.getX(i),z=p.getZ(i);p.setY(i,field(c,x,z))
   let brightness=.896+.034*sin(x*.43)*cos(z*.37)+r()*.082
   brightness*=1-.08*clip((Math.max(Math.abs(z)-59,Math.abs(x)-44)+1.6)/2.6)
-  const light=irradiance(x,z),shade=Math.max(0,1-light)
-  colors.push(brightness*(light-.08*shade),brightness*light,brightness*(light+.37*shade))
+  const [red,green,blue]=grassLight(irradiance(x,z),response)
+  colors.push(brightness*red,brightness*green,brightness*blue)
  }
  geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  let tex=soil(dress,xc);if(performanceMode)tex.anisotropy=1;tex.repeat.set(w/3.83,l/3.41)

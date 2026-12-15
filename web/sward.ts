@@ -1,5 +1,6 @@
 import type {Course} from '../content/courses'
 import {clip} from './mesh'
+import {stops} from '../content/circuit'
 import {noise} from './weather'
 
 // Base sRGB and summer stress. Independent of sun colour and cut.
@@ -68,5 +69,19 @@ export function sward(c:Course){
   const i=Math.floor(u),j=Math.floor(v),k=i+j*w,a=u-i,b=v-j
   return (traffic[k]*(1-a)+traffic[k+1]*a)*(1-b)+(traffic[k+w]*(1-a)+traffic[k+w+1]*a)*b
  }
- return {red,green,blue,wear}
+ return {red,green,blue,wear,overcast:canopyStrength(site,c.night)}
+}
+
+// At grazing angles the lit tips catch a warm reflection. The canopy
+// removes that light, leaving bluer skylight between the blades.
+// Lamp spill and the diffuse indoor lighting keep their existing tints.
+export function canopyStrength(site:number,night:boolean){
+ const room=stops[site].scene
+ return night||room==='glass'||room==='hall'?0:1.94
+}
+
+// Multiply by local brightness after separating the sky and sunlight.
+export function grassLight(light:number,response:number){
+ const shade=Math.max(0,1-light),cover=clip(response*shade)
+ return [light-.08*shade-.118*cover,light-.016*cover,light+.37*shade+.217*cover]
 }

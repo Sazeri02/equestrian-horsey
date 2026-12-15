@@ -1,6 +1,10 @@
-# Development release · 0.10.126
+# Development release · 0.10.127
 
 ## Current build
+
+[The edge of the grandstand](canopy-grass.md) compares grass in direct light and shade on both renderers. Manifest ecb22f687b5537b6 lists 48 payloads totalling 15,601,819 bytes. Estimated gzip size is 12,053,403 bytes.
+
+## Previous build · 0.10.126
 
 [Shade in the olive groves](tree-light.md) compares projected shadows from the riding camera. Manifest cbd17925a4daa254 lists 48 payloads totalling 15,601,456 bytes. Estimated gzip size is 12,053,248 bytes.
 
