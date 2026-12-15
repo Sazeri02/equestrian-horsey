@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.65** reworks [hoof weight, breathing and tack](docs/ground-load.md). [Listen to the four gait comparisons](evidence/circuit/ground-load.mp3).
+**Development build 0.10.66** updates [hoof timing under display load](docs/cadence.md) and preserves the first-view hold.
+
+Build 0.10.65 reworks [hoof weight, breathing and tack](docs/ground-load.md). [Listen to the four gait comparisons](evidence/circuit/ground-load.mp3).
 
 Build 0.10.64 adds [breathing motion at the muzzle](docs/nostril.md). [Watch the close-up](evidence/circuit/nostril.mp4).
 

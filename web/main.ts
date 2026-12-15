@@ -151,6 +151,8 @@ function previewArena(){
 }
 let calibrating=0
 function page(name:string,back='home'){
+ discardDraw()
+ stopPulse()
  cancelPreview()
  if(name!=='brief')primed=undefined
  if(screen==='riding'&&['results','bow'].includes(name))audio.endRide()
@@ -306,7 +308,7 @@ function preferences(){
  option('quality','Graphics',qualities)+'<p>Cinematic uses 205 horse joints and a denser coat surface. WebGL 2 adds contact shadows and softens passing scenery in Cinematic side views. Reduced camera motion keeps the background sharp. Software rendering simplifies the scenery during Cinematic rides. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
  `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
  ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
- ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.65 · ${view.backend} · WebAssembly<br>Original horses, courses and fictional competitors. Grass, sand and stadium light by Charlotte Baglioni, Dimitrios Savva, Greg Zaal and Sergej Majboroda via Poly Haven (CC0). Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
+ ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.66 · ${view.backend} · WebAssembly<br>Original horses, courses and fictional competitors. Grass, sand and stadium light by Charlotte Baglioni, Dimitrios Savva, Greg Zaal and Sergej Majboroda via Poly Haven (CC0). Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
  option('horseMix','Breathing and tack')+option('groundMix','Footfalls and obstacles')+option('spaceMix','Air and crowd')+option('bellMix','Clock bell')+option('cueMix','Riding cues')+
  option('beeps','Audible timing cue')+option('quiet','Reduced dynamic range')+option('haptic','Controller vibration')+
  '<span class="tag">Freestyle timing</span><p>Compare four clicks with the beat indicator. If you hear a click late, increase the advance. This only changes music playback. The judge and clock stay fixed.</p>'+
@@ -1065,6 +1067,51 @@ function suspend(){
 document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else if(audio.a)unlock()});window.addEventListener('blur',suspend)
 window.addEventListener('resize',()=>{menuDirty=true;lastView=0;if(screen==='riding'||screen==='replay')quality();if(screen==='replay')bottomInset=clip(1-ui.querySelector('.ride-ui')!.getBoundingClientRect().top/innerHeight,0,.52)})
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();page('lost');panel('Display interrupted','Graphics recovery','<p>Reload to recover your last saved round.</p>',primary('gl','Restart in WebGL 2'),false,'')})
+// Advance the authoritative 120 Hz simulation between slow presents.
+// The display and the timer consume one elapsed-time accumulator on the
+// same thread. Neither predicts hoof events or advances a paused ride.
+function advanceRide(live:boolean){
+  const rep=!live
+  const s=run.s
+  const now=performance.now(),delta=(now-tickTime)*.001;tickTime=now
+  if(live&&!startWait&&(delta>3||now-lastDisplay>3000)){pause('Display interrupted. The competition clock is held.');return}
+  if(live||play)carry+=delta*120*(live?1:seekSpeed)
+  const audible=live||play&&seekSpeed===1
+  if(audible)audio.impacts.listen(view.listener())
+  while(carry>=1&&!run.finished&&(!rep||s[0]<run.rec.ticks)){
+   if(carry<2)motion.previous.set(s)
+   const prev=run.judge?.index
+   run.step(rep?empty():input.read(run.judge?.m?.special||0),record)
+   if(audible)audio.impacts.step(course,s)
+   if(live&&run.judge&&run.judge.index!==prev){let a=run.judge.marks.at(-1)!;notify(a.name+'  ·  '+a.mark.toFixed(1),1.54)}
+   carry--
+  }
+  if(audible)audio.flush(s[0],course)
+}
+// Avoid submitting a second software GL frame while the first is busy.
+// Leave the main thread free for the clock, audio and rider controls.
+let pendingDraw:ReturnType<typeof firstView>|undefined
+function discardDraw(){
+ pendingDraw?.dispose()
+ pendingDraw=undefined
+}
+function canDraw(){
+ return pendingDraw?.poll()!=='pending'
+}
+let lastDisplay=0
+let rideTimer:number|undefined
+function stopPulse(){
+ if(rideTimer!==undefined){clearInterval(rideTimer);rideTimer=undefined}
+}
+function startPulse(){
+ stopPulse()
+ rideTimer=window.setInterval(()=>{
+  if(document.hidden||presentation||startWait||run.finished)return
+  const live=screen==='riding'
+  if(!live&&!(screen==='replay'&&play))return
+  advanceRide(live)
+ },1000/120)
+}
 function loop(now:number){
  let dt=Math.max(.001,(now-prevClock)/1000);prevClock=now
  input.poll(screen==='riding',Math.min(dt,.09));let live=screen==='riding',rep=screen==='replay'
@@ -1080,26 +1127,17 @@ function loop(now:number){
     requestAnimationFrame(loop);return
    }
    // Preserve buffered aids, ignore all wall time spent preparing the view.
-   tickTime=performance.now();carry=0
+   lastDisplay=tickTime=performance.now();carry=0
+   startPulse()
   }
   if(startWait){budget.skip();motion.reset();tickTime=performance.now();carry=0}
-  const delta=(performance.now()-tickTime)*.001;tickTime=performance.now()
-  if(delta>3&&live&&!startWait){pause('Display interrupted. The competition clock is held.');requestAnimationFrame(loop);return}
-  if(live||play)carry+=delta*120*(live?1:seekSpeed)
   const audible=live||play&&seekSpeed===1
-  if(audible)audio.impacts.listen(view.listener())
-  while(carry>=1&&!run.finished&&(!rep||s[0]<run.rec.ticks)){
-   if(carry<2)motion.previous.set(s)
-   const prev=run.judge?.index
-   run.step(rep?empty():input.read(run.judge?.m?.special||0),record)
-   if(audible)audio.impacts.step(course,s)
-   if(live&&run.judge&&run.judge.index!==prev){let a=run.judge.marks.at(-1)!;notify(a.name+'  ·  '+a.mark.toFixed(1),1.54)}
-   carry--
-  }
-  if(audible)audio.flush(s[0],course)
+  advanceRide(live)
+  if(screen!=='riding'&&screen!=='replay'){requestAnimationFrame(loop);return}
   if(rep&&(s[0]>=run.rec.ticks||run.finished)&&play)actionStop()
   if(live&&run.finished){updateHud();view.draw(s,dt,s[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,0,0,run.landingAt(),false,false,run.prepared,run.leanAt(),run.lookAt());endRide();requestAnimationFrame(loop);return}
-  if(startWait||!lastView||((!rep||play)&&now-lastView>=(cfg.cap?32:0))){
+  if(startWait||!lastView||((!rep||play)&&now-lastView>=(cfg.cap?32:0)&&canDraw())){
+   discardDraw()
    if(live&&ghost){
     ghostPose=ghost.at(s[25]<0?-1:s[26])
     view.showGhost(ghostPose,s,ghost.run.leanAt())
@@ -1125,8 +1163,13 @@ function loop(now:number){
     if(badge&&badge.textContent!==msg)badge.textContent=msg
    }
    lastView=now
+   if(!startWait){
+    lastDisplay=performance.now()
+    if(view.software&&(live||play))pendingDraw=firstView(view.r)
+   }
    if(startWait){
     startWait=false;tickTime=performance.now()
+    if(rep)startPulse()
     if(live){
      presentation=firstView(view.r)
      const pending=document.createElement('div')

@@ -1,6 +1,10 @@
-# Development release · 0.10.65
+# Development release · 0.10.66
 
 ## Current build
+
+[Live timing](cadence.md) compares the scheduled audio intervals for 47 contacts. Both the manual pause and interrupted-display recovery passed. Manifest 4de3ae66694ec3e7 lists 42 payloads totalling 15,523,445 bytes. Estimated gzip size is 12,019,812 bytes.
+
+## Previous build · 0.10.65
 
 [Hoof weight and tack](ground-load.md) documents four matched gait pairs and a live recording with very slow frames. Manifest edd68991d18bdffb lists 42 payloads totalling 15,522,929 bytes. Estimated gzip size is 12,019,638 bytes.
 

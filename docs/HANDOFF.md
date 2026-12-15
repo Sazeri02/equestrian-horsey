@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.65** changes [footfall and tack audio](ground-load.md). The live software capture revealed late, grouped events. Separate the timing of simulation updates from rendering and retest.
+The current build **0.10.66** separates [the simulation clock from slow drawing](cadence.md). Recheck gamepad input, visual pacing and sound on hardware.
+
+Build **0.10.65** changes [footfall and tack audio](ground-load.md). The live software capture revealed late, grouped events. Separate the timing of simulation updates from rendering and retest.
 
 Build **0.10.64** adds a [moving nostril fold](nostril.md). Review the edge under stadium lights and the lip and bridle at close range.
 
