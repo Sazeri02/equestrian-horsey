@@ -690,14 +690,17 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
  const light=illumination(c)
  const grass=border?ringSoil(sc,c,performanceMode,light.sun):undefined
- const main=new T.DirectionalLight(light.key,c.night?2.42:light.soft?1.68:light.late?3.46:2.88)
- sc.add(main,main.target,new T.HemisphereLight(light.fill,court?0xffdfbe:0xd4c7a6,c.night?1.21:light.soft?2.05:1.47))
- const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.61:.7)
+ // Separate hard summer sun from cooler diffuse light. Limit the
+ // adjustment to the three open-air midday rings.
+ const noon=(c.mode===0||c.mode===3)&&!c.night&&['athens','cable','harbour'].includes(stops[c.circuit?.site??0].scene)
+ const main=new T.DirectionalLight(noon?0xfff0d8:light.key,c.night?2.42:light.soft?1.68:light.late?3.46:noon?4.04:2.88)
+ sc.add(main,main.target,new T.HemisphereLight(noon?0xb9d9ff:light.fill,court?0xffdfbe:0xd4c7a6,c.night?1.21:light.soft?2.05:noon?1.22:1.47))
+ const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.61:noon?.34:.7)
  if(c.night)rim.position.copy(bankAxis(-1,1))
  else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
  sc.add(rim)
  fieldLight(sc,c,light.sun)
- sc.fog=new T.FogExp2(light.fog,c.night?.0042:light.late?.00235:.00185)
+ sc.fog=new T.FogExp2(noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
  main.shadow.normalBias=.012;main.shadow.bias=-.00019

@@ -1,6 +1,10 @@
-# Development release · 0.10.173
+# Development release · 0.10.174
 
 ## Current build
+
+[Summer daylight](noon.md) compares Follow and Trackside views, then three full arenas in daylight. Manifest b57102bdb23eb001 lists 49 payloads totalling 15,648,722 bytes. Estimated gzip size is 12,074,888 bytes.
+
+## Previous build · 0.10.173
 
 [Leather at the bit](keeper.md) follows both rein ends over the first Athens fence. Manifest 31a5eaceb42ded55 lists 49 payloads totalling 15,648,558 bytes. Estimated gzip size is 12,074,865 bytes.
 

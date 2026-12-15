@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.173** adds [moving leather folds](keeper.md) to each rein. Inspect the connection in flight.
+The current build **0.10.174** changes [outdoor lighting](noon.md) in three venues. Check dark coats, rail whites and pale sand.
+
+Build **0.10.173** adds [moving leather folds](keeper.md) to each rein. Inspect the connection in flight.
 
 Build **0.10.172** fixes [the loop below the bit](lips.md). Check the new contact from both sides.
 
