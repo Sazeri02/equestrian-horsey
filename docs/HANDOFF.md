@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.116** updates [the open water](ripples.md). Check the moving highlights and board contacts during play and in replay.
+The current build **0.10.117** changes [tail motion](tail-flow.md). Check the taper in side light and the speed of individual ends over combinations. Historical landing limits remain unmet.
+
+Build **0.10.116** updates [the open water](ripples.md). Check the moving highlights and board contacts during play and in replay.
 
 Build **0.10.115** revises [the gallop and the flying change](gallop.md). Review the hands in early flight and the foreleg release on slopes.
 

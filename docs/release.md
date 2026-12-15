@@ -1,6 +1,10 @@
-# Development release · 0.10.116
+# Development release · 0.10.117
 
 ## Current build
+
+[Loose hair in the gallop](tail-flow.md) compares the tail silhouette at speed and records the historical test failures. Manifest ec6064cdc2e13212 lists 48 payloads totalling 15,590,862 bytes. Estimated gzip size is 12,049,085 bytes.
+
+## Previous build · 0.10.116
 
 [Open water in motion](ripples.md) shows a footfall and a board fault injected into the Athens game scene. Manifest 19a7ef5e8b51605f lists 48 payloads totalling 15,590,664 bytes. Estimated gzip size is 12,048,940 bytes.
 

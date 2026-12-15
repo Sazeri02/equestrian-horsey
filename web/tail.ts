@@ -22,7 +22,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)
   const width=(outer?.0027+.004*random():.013+.010*random())*(low?1.58:1.05)
   // Short cover hairs break up the edge. Keep the dense centre long.
-  const length=Math.min(1.036,.941+.105*random()-.188*dist**4*random()+.081*dist**4*Math.cos(phi*7))
+  const length=Math.min(1.041,.94+.118*random()-.224*dist**3*random()+.105*dist**3*Math.cos(phi*7))
   const group=i===0?0:1+Math.floor(6*((phi/(2*Math.PI)+.46*dist)%1))
   const tint=new T.Color(palette[i%6])
   // Rotate each section independently to break up parallel specular edges.
@@ -40,7 +40,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const tone=c*(low?(outer?1.26:1):1.33)
    colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
    uv.push(.93*dist+.016*side,.98*j/n)
-   const opacity=(low?.32+.26*(1-dist):.225+.19*(1-dist))*(1-.43*(j/n)**3)
+   const opacity=(low?.39+.195*(1-dist):.304+.22*(1-dist))*(1-.32*(j/n)**3)
    wash.push(tone*hair.r,tone*hair.g,tone*hair.b,opacity)
   }
   // The rest length and taper are fixed, including the small amount
@@ -48,7 +48,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const sections=Array.from({length:n+1},(_,j)=>{
    const f=j/n,h=f*length,s=h*n,index=Math.min(n-1,Math.floor(s))
    const core=low && dist<.48 ? 1+.25*Math.sin(Math.PI*f) : 1
-   const r=core*width*(.7+.3*clip(h*5))*Math.pow(1-f,.39+.34*dist**3)
+   const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*Math.pow(1-f,.39+.34*dist**3)
    // Keep the base tight. The longer undercoat carries the volume
    // through the lower bend while finer cover hairs escape at the edge.
    const volume=1+(.31+.32*Number(!outer))*Math.sin(f*2.66)*clip(6*f)
@@ -126,7 +126,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const lift=release*energy*pulse(age-.037,.238),settle=release*pulse(age-.399,.205)
     const crest=touch+.073-.244*f-.047*delay
     const stroke=flick*(.71+.44*f)*pulse(crest,.217+.035*f)
+    // The loose bundles see different drag. Let their tips separate
+    // as speed builds, then gather again for the landing flick.
+    const stream=drive*drive*(1-clip(1.6*lift+k))
+    const ripple=Math.sin(7.6*t-5.3*f+1.4*lag)
     const drape=f*f*(.37*drive+.29*lift+.128*lag)
+      +stream*f*lag*(.31+.14*ripple)
     // Cancel most of the rotation of the back towards the free ends.
     // Treat the air and the downward pull of gravity in the ground frame.
     const desired=-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
@@ -164,7 +169,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   let v=0
   for(const [i,lock] of locks.entries()){
    const {x,z,sections,dist,wave,group,offsets}=lock
-   const lag=.15+.58*dist**3,path=bundles[group].guide
+   const lag=.15+.68*dist**2,path=bundles[group].guide
    for(let j=0;j<=n;j++){
     // Shorter hairs finish earlier along the same bend. Scaling
     // a whole curve about the dock pulled its inside apart in a flick.
@@ -182,9 +187,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const joint=clip(1-h/.218)
     const crown=joint*joint*(3-2*joint)
     const spread=.41+.43*clip(h*5.3)+.17*f*f+.31*crown
-    const waveLift=fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
+    // Break the outline with small, phase-delayed strands, keeping
+    // the base and the first half of the lock packed at the dock.
+    const air=drive*drive*dist**3*f*f*clip((h-.26)*2.6)
+    const tuft=air*(.042*Math.sin(wave-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))
+    const waveLift=tuft+fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
     const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX
-    const w=z*(spread+fibre)+1.3*twist+drift*dist+curlZ+
+    const w=z*(spread+fibre)+.47*tuft+1.3*twist+drift*dist+curlZ+
      (.53*fan*dist+.041*fibre)*Math.cos(wave-2.6*h)
     // Anchor the first section to the sloping rump. A circular
     // section perpendicular to the swinging guide leaves some
