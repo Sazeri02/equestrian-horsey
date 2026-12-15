@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.115** revises [the gallop and the flying change](gallop.md). Review the hands in early flight and the foreleg release on slopes.
+The current build **0.10.116** updates [the open water](ripples.md). Check the moving highlights and board contacts during play and in replay.
+
+Build **0.10.115** revises [the gallop and the flying change](gallop.md). Review the hands in early flight and the foreleg release on slopes.
 
 Build **0.10.114** includes new [open water scenery](oasis.md). Review flag visibility at speed and the transition to Trackside.
 

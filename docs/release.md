@@ -1,6 +1,10 @@
-# Development release · 0.10.115
+# Development release · 0.10.116
 
 ## Current build
+
+[Open water in motion](ripples.md) shows a footfall and a board fault injected into the Athens game scene. Manifest 19a7ef5e8b51605f lists 48 payloads totalling 15,590,664 bytes. Estimated gzip size is 12,048,940 bytes.
+
+## Previous build · 0.10.115
 
 [From canter into gallop](gallop.md) compares both rides through acceleration and records hand displacement at takeoff. Manifest 5076895b060a7263 lists 48 payloads totalling 15,588,438 bytes. Estimated gzip size is 12,047,944 bytes.
 

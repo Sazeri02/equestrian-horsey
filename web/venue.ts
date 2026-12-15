@@ -1,3 +1,4 @@
+import {surface} from './open-water'
 import {banks as waterBanks} from './oasis'
 import {pole,cup} from './poles'
 import {pot} from './pelargonium'
@@ -528,9 +529,10 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   }
   if(!design&&(style===4||style===3))for(let j=0;j<16;j++)box(p,style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.13,g.w/16-.024,.32,.119).rotation.z=j%2?.27:-.27
  }
+ let pool:ReturnType<typeof surface>|undefined
  if(k===2||water(g,c)){
   let l=water(g,c)?14:g.l,width=g.w+(water(g,c)?6:0)
-   let pond=mesh(local,new T.PlaneGeometry(width,l,k===2?18:low?32:52,k===2?24:low?46:72),new T.MeshStandardMaterial({color:0x368d99,transparent:true,opacity:.83,roughness:.18,metalness:.18,side:T.DoubleSide}))
+   let pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),new T.MeshStandardMaterial({color:0x368d99,transparent:true,opacity:.83,roughness:.18,metalness:.18,side:T.DoubleSide}))
    pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5
    let pos=pond.geometry.getAttribute('position')
    const shades=[]
@@ -560,19 +562,27 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
      const luma=.84+.077*sin(a*1.5+b*2)+.042*cos(7*a-b)
      shades.push(luma+.32*damp,luma*.91-.25*damp,luma-.7*damp,.99-.79*damp)
     }
-    pos.setY(j,.068+field(c,x+a*g.d[1]-b*g.d[0],-v+a*g.d[0]+b*g.d[1])-local.position.y+.012*sin(a*4+b*4))
+    pos.setY(j,.068+field(c,x+a*g.d[1]-b*g.d[0],-v+a*g.d[0]+b*g.d[1])-local.position.y+(k===2?0:.012*sin(a*4+b*4)))
    }
    pond.geometry.setAttribute('color',new T.Float32BufferAttribute(shades,4))
    pond.geometry.computeVertexNormals()
    if(k!==2)shore(local,g,low)
+   else{
+    pond.name='Open water'
+    pond.castShadow=false
+    waterMat.roughness=.145
+    waterMat.bumpScale=.009
+    pool=surface(pond.geometry as T.PlaneGeometry,g)
+   }
   if(k===2)for(let z of [-g.l,0])box(p,white,0,.056,z,width,.053,.132)
  }
  const edge=k===2?waterBanks(local,c,g,low):undefined
  const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low)):undefined
  bake(p,true)
  const drops=parts.map((_,j)=>fall(g,j))
- return {local,parts,update:(s:Float32Array,cam=0)=>{
+ return {local,parts,pool,update:(s:Float32Array,cam=0)=>{
   edge?.(cam===3)
+  pool?.draw(s[0])
   cloth?.(s[0])
   const tick=s[64+i]
   parts.forEach((rail,j)=>{
@@ -685,13 +695,26 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   main.shadow.camera.updateProjectionMatrix()
   peopleFrame=treeFrame=-Infinity
  }
- return {load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];fragments.count=0;waves?.clear()},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ const pools=obs.flatMap(o=>o.pool?[o.pool]:[])
+ function crossed(s:Float32Array,index:number,limb:number,plane:number){
+  const pool=obs[index]?.pool
+  if(!pool||limb<0||limb>3)return
+  // The penalty refers to a board crossing. The hoof centre can be
+  // beyond the edge by the end of this tick. Project to that board.
+  const g=c.g[index],f=48+4*limb
+  const x=s[1]+sin(s[3])*s[f]+cos(s[3])*s[f+2]-g.p[0]
+  const v=s[2]+cos(s[3])*s[f]-sin(s[3])*s[f+2]-g.p[1]
+  const u=clip(x*g.d[1]-v*g.d[0],.1-g.w/2,g.w/2-.1)
+  const b=plane?g.l-.09:.09
+  pool.add(g.p[0]+u*g.d[1]+b*g.d[0],g.p[1]-u*g.d[0]+b*g.d[1],s[0])
+ }
+ return {crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   const splash=wet(c,x,v),r=rand(tick*13+limb)
   for(let i=0;i<(splash?(c.mode===2?34:22):spray||mow?0:court?6:4);i++){
    let amp=splash?2:.76
    impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r(),wet:splash})
   }
-  if(splash){waves?.add(x,-v,dir,tick);return}
+  if(splash){waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return}
   if(footing){footing.stepAt(mark||{x,v,dir,tick,limb,speed});return}
   tracks.setMatrixAt(trackn++%800,new T.Matrix4().makeRotationY(-dir).setPosition(x,field(c,x,-v)+(c.mode===2?.054:.006),-v))
   tracks.count=Math.min(trackn,800);tracks.instanceMatrix.needsUpdate=true

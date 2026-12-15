@@ -308,7 +308,7 @@ function preferences(){
  option('quality','Graphics',qualities)+'<p>Cinematic uses 205 horse joints and a denser coat surface. WebGL 2 adds contact shadows and softens passing scenery in Cinematic side views. Reduced camera motion keeps the background sharp. Software rendering simplifies the scenery during Cinematic rides. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
  `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
  ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
- ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.115 · ${view.backend} · WebAssembly<br>Original horses, courses and fictional competitors. Grass, sand and stadium light by Charlotte Baglioni, Dimitrios Savva, Greg Zaal and Sergej Majboroda via Poly Haven (CC0). Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
+ ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.116 · ${view.backend} · WebAssembly<br>Original horses, courses and fictional competitors. Grass, sand and stadium light by Charlotte Baglioni, Dimitrios Savva, Greg Zaal and Sergej Majboroda via Poly Haven (CC0). Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
  option('horseMix','Breathing and tack')+option('groundMix','Footfalls and obstacles')+option('spaceMix','Air and crowd')+option('bellMix','Clock bell')+option('cueMix','Riding cues')+
  option('beeps','Audible timing cue')+option('quiet','Reduced dynamic range')+option('haptic','Controller vibration')+
  '<span class="tag">Freestyle timing</span><p>Compare four clicks with the beat indicator. If you hear a click late, increase the advance. This only changes music playback. The judge and clock stay fixed.</p>'+
@@ -536,6 +536,11 @@ function replay(r:Ride,tick=0,comparison?:Ride[]){
  run=new Run(r.version===4?previousCore!:wasm,course,horse,r.help,r.fatigue,r.start,r)
  quality();prepareRide(course,horse);view.reset();hudView(true);seek(tick);startWait=true
 }
+function groundEvent(e:RideEvent){
+ const s=run.s
+ if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
+ else if(e.type===8)view.land.crossed(s,e.index,e.limb,e.plane)
+}
 function seek(t:number){
  audio.clear()
  motion.reset()
@@ -545,7 +550,7 @@ function seek(t:number){
  run.seek(Math.max(0,t-360))
  if(view.land.footing)run.restoreFooting(view.land.footing.stepAt)
  while(run.s[0]<t&&!run.finished&&run.s[0]<run.rec.ticks){
-  run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)})
+  run.step(empty(),groundEvent)
  }
  carry=0;tickTime=performance.now();updateHud();lastView=0
 }
@@ -566,7 +571,7 @@ function resume(){
 }
 function record(e:RideEvent){
  const s=run.s
- if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)
+ groundEvent(e)
  if(!run.replaying){
   if([6,7,8].includes(e.type)){rideFault=eventLabel(e);notify(rideFault+'  +'+e.value+(e.type===7?'  ·  Back up with '+key('back')+', then re-approach':''),3)}
   if(e.type===4&&course.mode===2&&course.id==='xc'&&segment(course.g[e.index].num).b===course.g[e.index].num){
