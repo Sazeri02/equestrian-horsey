@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.120** moves [the skin and guard hairs on each breath](inhale.md). Review the girth, the flank and the cost of the extra shape.
+The current build **0.10.121** updates [the cross-country gallop mix](earth-sound.md). Check the hoofbeats against wind and crowd on small speakers.
+
+Build **0.10.120** moves [the skin and guard hairs on each breath](inhale.md). Review the girth, the flank and the cost of the extra shape.
 
 Build **0.10.119** updates [the WebGPU guard hairs](nap.md). Check fine strands moving past bright highlights at riding speed.
 

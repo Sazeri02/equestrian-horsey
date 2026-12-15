@@ -107,7 +107,17 @@ export function fieldAudio(data:ArrayBuffer){
     const strike=1/(1+(i/pulse)**2)
     shaped=(.65*shaped+.35*roll)*(.37+.83*strike)+.31*strike*(mid-base)
    }
-   const gain=(light?2.595:2.37)*(sand?.971:turf?(light?.86:.91):1)
+   if(earth){
+    // On packed earth let the first loading of the hoof travel through
+    // the ground. Leave a little displaced grit after the impact, before
+    // the next foot reaches the path. Different shoes carry different loads.
+    const strike=1/(1+(i/(pulse*.87))**2)
+    mid+=(.046+.002*(sample%6))*(pressure-mid)
+    base+=.022*(mid-base)
+    roll+=.15*(shaped-roll)
+    shaped=(.67*shaped+.33*roll)*(.31+1.04*strike)+.39*strike*(mid-base)+.027*rounded*(1-strike)
+   }
+   const gain=(light?2.595:2.37)*(sand?.971:turf?(light?.86:.91):earth?.86:1)
    pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm

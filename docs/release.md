@@ -1,6 +1,10 @@
-# Development release · 0.10.120
+# Development release · 0.10.121
 
 ## Current build
+
+[The gallop on earth](earth-sound.md) compares six seconds of identical input on each mix. Manifest 2e279a4cb5bc8070 lists 48 payloads totalling 15,595,913 bytes. Estimated gzip size is 12,050,801 bytes.
+
+## Previous build · 0.10.120
 
 [Breathing on WebGPU](inhale.md) shows three paired views through a breath. Manifest 8e058e62b064742d lists 48 payloads totalling 15,595,755 bytes. Estimated gzip size is 12,050,750 bytes.
 
