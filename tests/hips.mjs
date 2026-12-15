@@ -37,7 +37,7 @@ try{
      const helmet=a.face.position
      const boots=a.limbs.map(l=>l.shoe.position.clone().applyMatrix4(local).toArray())
      const lengths=a.limbs.flatMap(l=>[l.thigh.scale.y,l.shin.scale.y,l.arm.scale.y,l.sleeve.scale.y])
-     rows.push({hip:hip.toArray(),axis:right.sub(left).toArray(),shoulder:shoulder.toArray(),helmet:helmet.toArray(),boots,lengths,t,lead:s[8],phase:s[7],load:s[15],speed:s[4],poll:poll.toArray(),bit:bit.toArray(),lean:a.torso.rotation.z,grip:a.limbs[0].hand.position.toArray()})
+     rows.push({hip:hip.toArray(),axis:right.sub(left).toArray(),shoulder:shoulder.toArray(),helmet:helmet.toArray(),boots,lengths,t,lead:s[8],phase:s[7],load:s[15],speed:s[4],poll:poll.toArray(),bit:bit.toArray(),lean:a.torso.rotation.z,grips:a.limbs.map(l=>l.hand.position.toArray())})
     }
     trials.push({low,change,changes,rows})
    }
@@ -80,7 +80,14 @@ try{
   if(a.t<320){assert.deepEqual(a,b);continue}
   for(const k of ['hip','helmet','shoulder'])for(let n=0;n<3;n++)near(a[k][n],b[k][n]*(n===2?-1:1))
   for(let n=0;n<3;n++)near(a.axis[n],b.axis[n]*(n===2?1:-1))
-  for(const k of ['poll','bit','lean','grip','phase'])assert.deepEqual(a[k],b[k])
+  // From the change onwards the poll and bit follow the moving
+  // barrel. Reflect their lateral coordinates and exchange hands.
+  for(const k of ['lean','phase'])assert.deepEqual(a[k],b[k])
+  for(let n=0;n<3;n++){
+   const mirror=n===2?-1:1
+   for(const k of ['poll','bit'])near(a[k][n],b[k][n]*mirror)
+   for(const side of [0,1])near(a.grips[side][n],b.grips[1-side][n]*mirror)
+  }
  }
  mkdirSync('../review',{recursive:true})
  writeFileSync('../review/hips-'+(baseline?'920':'921')+'.json',JSON.stringify(data))

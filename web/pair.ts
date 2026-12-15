@@ -580,7 +580,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const pressure=clip(.54+.31*col+.17*ready+.11*brace-.33*close+.055*active*sway)
   torso.position.copy(seat);torso.rotation.z=fold
   // Stabilize the shoulders above a turning saddle.
-  torso.rotation.x=shoulderRoll-1.59*across
+  // Counter the side travel of the saddle at seat height. Keep the
+  // turn inclination and the lead-dependent rotation of the hips.
+  // The upper back absorbs the roll before it reaches the helmet.
+  const swayAtHip=shift+barrel*(seat.y-s[16]+sink-1.22)
+  torso.rotation.x=shoulderRoll-1.59*across-1.59*swayAtHip
   torso.rotation.y=-.118*bend-.17*sweep
   const angles=backAngles(seat.x,incoming,xc,close,carriage,phase,
    trotWeight*(dress?.58*sin(2*phase-1.8):sin(phase)))

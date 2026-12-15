@@ -1,6 +1,10 @@
-# Development release · 0.10.123
+# Development release · 0.10.124
 
 ## Current build
+
+[Balancing the upper body](steady.md) shows a flying change in Follow. Manifest 1f3826b7b7c417f7 lists 48 payloads totalling 15,598,414 bytes. Estimated gzip size is 12,051,924 bytes.
+
+## Previous build · 0.10.123
 
 [Boot and stirrup](irons.md) compares the profile before and after the change. Manifest 232a60cd761d2a9b lists 48 payloads totalling 15,598,370 bytes. Estimated gzip size is 12,051,893 bytes.
 
