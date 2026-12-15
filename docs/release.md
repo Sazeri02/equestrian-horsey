@@ -1,6 +1,10 @@
-# Development release · 0.10.102
+# Development release · 0.10.103
 
 ## Current build
+
+[Rider close-up](complexion.md) compares the eye and cheek through a jump on two renderers. Manifest d770dc98273f87c2 lists 46 payloads totalling 15,572,057 bytes. Estimated gzip size is 12,040,556 bytes.
+
+## Previous build · 0.10.102
 
 [Printed panels](bunting.md) compares the edge of two rings under different light. Manifest 69d0245ff1b4e862 lists 45 payloads totalling 15,567,404 bytes. Estimated gzip size is 12,038,433 bytes.
 

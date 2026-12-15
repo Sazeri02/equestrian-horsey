@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.102** improves [the arena lettering and hems](bunting.md). Review distant shimmer and the cost of the larger full-quality map.
+The current build **0.10.103** includes [WebGPU rider close-ups](complexion.md). Check the sun angle and transitions into shade on physical devices.
+
+Build **0.10.102** improves [the arena lettering and hems](bunting.md). Review distant shimmer and the cost of the larger full-quality map.
 
 Build **0.10.101** includes [the press walkway and the open gate](walkway.md). Check daylight under the printed panels.
 

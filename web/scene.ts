@@ -25,6 +25,7 @@ export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portra
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
+ const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
  const groom=backend==='WebGPU'?(await import('./gpu-coat')).groom:undefined
  const grain=backend==='WebGPU'?(await import('./gpu-soil')).grain:undefined
  const smooth=software&&r instanceof T.WebGLRenderer?edgePass(r):undefined
@@ -130,6 +131,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    groom?.(actor.horse,actor.coatState,perf)
+   if(face){
+    const key=sc.children.find((light):light is T.DirectionalLight=>light instanceof T.DirectionalLight&&light.castShadow)
+    if(key)face(actor.face,key)
+   }
    grain?.(sc,c)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(backend==='WebGL 2'&&c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light)

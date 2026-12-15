@@ -1,0 +1,95 @@
+import {MeshStandardNodeMaterial} from 'three/webgpu'
+import {lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
+import type {DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
+
+// WebGPU does not execute the WebGL onBeforeCompile hook. Sample the
+// same bind-space fields so that pigment follows the expression morphs.
+export function complexion(face:Group,key:DirectionalLight){
+ const skin=face.getObjectByName('Complexion') as Mesh
+ const base=skin.material as MeshStandardMaterial
+ const m=new MeshStandardNodeMaterial()
+ m.vertexColors=true
+ m.map=base.map
+ const h=positionGeometry,az=h.z.abs()
+ const mask=smoothstep(.02,.066,h.x)
+ const visor=smoothstep(-.021,.018,h.y.sub(az.mul(.13))).mul(mask)
+ const cheek=vec2(az.sub(.044),h.y.add(.023)),nose=h.zy.add(vec2(0,.026))
+ const c=cheek.dot(cheek).mul(-1850).exp(),n=nose.dot(nose).mul(-3600).exp()
+ const lip=smoothstep(.65,1,vec2(h.z.div(.026),h.y.add(.058).div(.009)).length()).oneMinus()
+ const orbit=vec2(az.sub(.032),h.y.add(.002)).mul(vec2(40,71))
+ const socket=orbit.dot(orbit).negate().exp()
+ const lid=h.y.sub(.0065).add(az.sub(.033).abs().mul(61).pow(2).mul(.006))
+ const crease=lid.mul(lid).mul(-420000).exp().mul(socket)
+ const under=h.y.add(.008).abs().mul(175).pow(2).negate().exp().mul(socket)
+ const temple=smoothstep(.047,.076,az)
+ const shade=smoothstep(.051,.079,az).mul(smoothstep(-.05,.011,h.y))
+ const cell=h.mul(742),fade=smoothstep(.35,1.35,fwidth(cell).length()).oneMinus()
+ const p=cell.floor().mul(vec3(.1031,.103,.0973)).fract()
+ const q=p.add(p.dot(p.yzx.add(33.33)))
+ const pore=q.x.add(q.y).mul(q.z).fract().sub(.5)
+ const freckle=fade.mul(smoothstep(.37,.485,pore)).mul(c.add(n.mul(.45)))
+ const tissue=h.zy.add(vec2(.16,-.19).mul(h.x))
+ const stain=tissue.x.mul(361).add(tissue.y.mul(703).cos()).sin().mul(tissue.y.mul(433).add(tissue.x.mul(183).sin()).sin())
+ const warm=tissue.y.mul(244).add(tissue.x.mul(94)).sin().mul(tissue.x.mul(316).sub(tissue.y.mul(139)).cos())
+ const pigment=smoothstep(.0008,.0031,fwidth(tissue).length()).oneMinus().mul(mask).mul(stain.mul(.55).add(warm.mul(.45)))
+ const low=vec2(az.sub(.05).mul(52),h.y.add(.044).mul(66))
+ const hollow=low.dot(low).negate().exp()
+ const cleft=h.y.add(.067).abs().mul(218).pow(2).add(az.mul(57).pow(2)).negate().exp()
+ const corner=h.y.add(.053).abs().mul(255).pow(2).add(az.sub(.022).abs().mul(272).pow(2)).negate().exp()
+ const red=h.y.add(.055).abs().mul(152).pow(2).add(az.mul(46).pow(4)).negate().exp()
+ const line=h.z.mul(2880).add(h.y.mul(212).sin().mul(3)).sin().mul(fade).mul(red)
+ m.colorNode=materialColor.rgb.mul(vec3(.05,.084,.102).mul(pigment).add(1))
+  .mul(hollow.mul(.157).add(cleft.mul(.24)).add(corner.mul(.33)).add(line.mul(.063)).mul(mask).oneMinus())
+  .mul(mix(vec3(1),vec3(1.074,.884,.888),red.mul(mask)))
+  .mul(vec3(.12,.092,.05).mul(visor).oneMinus())
+  .mul(vec3(.074,.125,.083).mul(socket).mul(mask).oneMinus())
+  .mul(temple.mul(.135).add(visor.mul(.215)).add(shade.mul(.104)).sub(fade.mul(pore).mul(.102)).oneMinus())
+  .mul(vec3(.76,1,.91).mul(crease.mul(.24).add(under.mul(.12))).mul(mask).oneMinus())
+  .mul(mix(vec3(1),vec3(.83,.681,.56),freckle.mul(mask)))
+ m.roughnessNode=float(base.roughness).sub(mask.mul(n.mul(.17).add(c.mul(.115)).add(lip.mul(.209)).sub(fade.mul(pore).mul(.061))))
+ const dx=dFdx(positionView),dy=dFdy(positionView),normal=normalViewGeometry
+ const tx=dy.cross(normal),ty=normal.cross(dx),area=dx.dot(tx)
+ const sx=dFdx(pore).mul(fade).add(dFdx(pigment).mul(.33)),sy=dFdy(pore).mul(fade).add(dFdy(pigment).mul(.33))
+ const slope=tx.mul(sx).add(ty.mul(sy)).mul(.000026).mul(area.sign()).div(area.abs().max(1e-9))
+ const bent=normal.sub(slope).normalize()
+ m.normalNode=bent
+ const grazing=bent.dot(positionViewDirection).clamp().oneMinus()
+ const sky=cameraWorldMatrix.mul(vec4(positionViewDirection.negate().reflect(bent),0)).y
+ m.emissiveNode=vec3(.095,.037,.024).mul(grazing.mul(grazing)).mul(visor.oneMinus())
+  .add(vec3(.028,.012,.008).mul(mask).mul(c.add(lip.mul(.28))))
+  .add(vec3(.84,.91,1).mul(mask).mul(smoothstep(-.05,.9,sky)).mul(c.mul(.016).add(n.mul(.027)).add(lip.mul(.024))).mul(visor.oneMinus()))
+ // A 28 m shadow map cannot resolve the few centimetres between
+ // visor and brow. Intersect a head-local sun ray with the underside
+ // of the peak and the crown. Retain a little of the scene shadow.
+ const ray=modelWorldMatrixInverse.mul(vec4(lightPosition(key).sub(lightTargetPosition(key)),0)).xyz.normalize()
+ const height=positionLocal.y.negate().add(.032).max(0)
+ const hit=positionLocal.xz.add(ray.xz.mul(height.div(ray.y.max(.035))))
+ const brim=hit.sub(vec2(.077,0)).div(vec2(.112,.114)).length()
+ const crown=hit.add(vec2(.012,0)).div(vec2(.124,.106)).length()
+ const edge=height.mul(1.36).add(.047)
+ const shadow=smoothstep(edge.negate().add(1),edge.add(1),brim.min(crown)).oneMinus()
+  .mul(smoothstep(.008,.146,ray.y))
+ const filter=(incoming=vec3(1))=>incoming.mul(.16).add(shadow.mul(.80).oneMinus().mul(.84))
+ m.receivedShadowNode=filter
+ skin.material=m
+ base.dispose()
+ for(const side of ['Left','Right']){
+  const eye=face.getObjectByName(side+' eyelids') as Mesh
+  const old=eye.material as MeshStandardMaterial
+  const coat=new MeshStandardNodeMaterial()
+  coat.roughness=old.roughness;coat.transparent=true;coat.vertexColors=true;coat.depthWrite=false
+  const view=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz.sub(positionLocal).normalize()
+  const at=uv(),sphere=vec3(at.dot(at).oneMinus().max(.03).sqrt(),at).normalize()
+  const d=view.add(vec3(.92,.205,-.31).normalize()).normalize().sub(sphere).length()
+  const blur=fwidth(d).mul(.47).max(.021)
+  const gloss=smoothstep(float(.065).sub(blur),blur.add(.065),d).oneMinus().mul(float(.066).div(blur).min(1))
+  const light=view.negate().reflect(sphere).y.max(0)
+  const edge=at.sub(vec2(.109,view.z.mul(.109).sub(.108))).length()
+  const glint=smoothstep(.045,blur.mul(.3).add(.147),edge).oneMinus().mul(smoothstep(.44,.94,view.z.abs()))
+  const wet=smoothstep(-.11,.24,view.x).mul(attribute('wetness','float'))
+  coat.emissiveNode=vec3(.89,.95,1).mul(gloss.mul(.74).add(glint.mul(.32)).add(light.mul(light).mul(.117))).mul(wet)
+  coat.receivedShadowNode=filter
+  eye.material=coat
+  old.dispose()
+ }
+}
