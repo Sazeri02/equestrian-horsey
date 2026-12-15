@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.119** softens [the outer coat on WebGPU](docs/nap.md).
+**Development build 0.10.120** adds [breathing across the rib cage on WebGPU](docs/inhale.md).
+
+Build 0.10.119 softens [the outer coat on WebGPU](docs/nap.md).
 
 Build 0.10.118 adds [dry grass and seed heads along the Attica trail](docs/verge.md).
 

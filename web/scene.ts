@@ -130,7 +130,7 @@ export async function gameView(canvas:HTMLCanvasElement){
      sc.remove(o);sc.add(mesh);streams.push(write)
     }
    }
-   actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c,!!coat);sc.add(actor.root)
    const marks=land.turfLayer?.records??land.court?.grid.impressions
    const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined

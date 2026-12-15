@@ -1,3 +1,4 @@
+import {respiration} from './ribcage'
 import {orbitalHair} from './orbit'
 import {stifle,stifleReach} from './stifle'
 import {elbow,armReach} from './elbow'
@@ -109,7 +110,7 @@ function supportArc(tick:number,over:number){
  const release=sample(pollRelease)+over*carry(kneeFlex)
  return {chest,hip,release,seat:carry(kneeFlex)}
 }
-export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
+export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpuBreath=false){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
  if(horse.skeleton.bones.length===21)horse.geometry=fitted(horse.geometry)
@@ -124,11 +125,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const stifles:ReturnType<typeof stifle>[]=[]
  const elbows:ReturnType<typeof elbow>[]=[]
  const shoulders:ReturnType<typeof blades>[]=[]
+ const lungs:ReturnType<typeof respiration>[]=[]
  function articulate(mesh:T.SkinnedMesh){
   flexors.push(hinge(mesh))
   shoulders.push(blades(mesh))
   elbows.push(elbow(mesh))
   stifles.push(stifle(mesh))
+  if(gpuBreath)lungs.push(respiration(mesh))
  }
  if(!low){
   horse.geometry=definition(horse.geometry)
@@ -202,6 +205,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  })
  function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
+  for(const draw of lungs)draw(breath)
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
   let pitch=s[18]

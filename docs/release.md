@@ -1,6 +1,10 @@
-# Development release · 0.10.119
+# Development release · 0.10.120
 
 ## Current build
+
+[Breathing on WebGPU](inhale.md) shows three paired views through a breath. Manifest 8e058e62b064742d lists 48 payloads totalling 15,595,755 bytes. Estimated gzip size is 12,050,750 bytes.
+
+## Previous build · 0.10.119
 
 [Guard hairs in WebGPU](nap.md) compares the isolated contribution of the fine hairs at four viewing angles. Manifest d0922a4ac9cb40ef lists 48 payloads totalling 15,594,968 bytes. Estimated gzip size is 12,050,560 bytes.
 
