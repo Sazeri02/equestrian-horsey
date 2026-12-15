@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.16** adds [roof and gallery shadows in all ten arenas](docs/gallery-light.md). Compare [the first five venues](evidence/circuit/gallery-0.jpg) and [the next five](evidence/circuit/gallery-5.jpg).
+**Development build 0.10.17** changes how the tail follows each stride and adds arching fronds and cupped flowers around the fences. [Watch the same ride side by side](evidence/circuit/plume.mp4) or [inspect the measurements](docs/plume.md).
+
+Build 0.10.16 adds [roof and gallery shadows in all ten arenas](docs/gallery-light.md). Compare [the first five venues](evidence/circuit/gallery-0.jpg) and [the next five](evidence/circuit/gallery-5.jpg).
 
 Build 0.10.15 changes how the chest follows a reaching foreleg, softens the rider’s gaze and adds worn lines on grass and sand. [Watch two jumps](evidence/circuit/riding-lines.mp4), [compare the rider](evidence/circuit/portrait-pair.jpg) or [read the measurements and remaining issues](docs/riding-lines.md).
 

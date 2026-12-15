@@ -1,6 +1,10 @@
-# Development release · 0.10.16
+# Development release · 0.10.17
 
 ## Current build
+
+[Tail movement and fence planting](plume.md) compares the same rider view and measures five motion windows. Manifest 9faf156b18c3b65c lists 36 payloads totalling 8,511,879 bytes. Estimated gzip size is 5,678,658 bytes.
+
+## Previous build · 0.10.16
 
 [Gallery lighting](gallery-light.md) compares ten fixed arena views. Manifest a6e6cbe1ac8b2e3b lists 36 payloads totalling 8,510,542 bytes. Estimated gzip size is 5,677,969 bytes.
 

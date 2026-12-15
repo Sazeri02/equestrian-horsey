@@ -6,15 +6,15 @@ import {mesh,rand,clip,V} from './mesh'
 // single draw. The root follows the dock. Motion travels down the
 // length of the hair, reconstructed from phase and time on every seek.
 export function plume(parent:T.Object3D,low:boolean,which=0){
- const random=rand(20542),count=low?32:78,n=low?13:21
+ const random=rand(20542),count=low?48:116,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
  const {tail:palette,tip}=grooming[which]
  const sun=new T.Color(tip),hair=new T.Color()
  const locks=Array.from({length:count},(_,i)=>{
-  const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.72
-  const radius=(low?1.145:1)*dist*(outer?.084:.063)
-  const width=(outer?.004+.004*random():.014+.009*random())*(low?1.58:1.05)
+  const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.69
+  const radius=(low?1.145:1)*dist*(outer?.091:.067)
+  const width=(outer?.0027+.004*random():.013+.010*random())*(low?1.58:1.05)
   // Short cover hairs break up the edge. Keep the dense centre long.
   const length=Math.min(1.036,.941+.105*random()-.188*dist**4*random()+.081*dist**4*Math.cos(phi*7))
   const group=i===0?0:1+Math.floor(6*((phi/(2*Math.PI)+.46*dist)%1))
@@ -24,13 +24,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const a=2*Math.PI*j/3+.73*phi
    return [Math.cos(a),Math.sin(a)]
   })
-  const blend=.62+random()*.47
+  const blend=(.62+random()*.47)*(.62+.43*dist)
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
    const k=3*(i*(n+1)+j),a=k+side,b=k+(side+1)%3
    if(j)indices.push(a-3,a,b,b,b-3,a-3)
    const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.8:1)
    // Sun-bleached guard hairs are palest at the ends and outside the plume.
-   hair.copy(tint).lerp(sun,(which===3?.68:.19)*(.42+.58*dist)*(j/n)**1.6)
+   hair.copy(tint).lerp(sun,(which===3?.68:.19)*(.24+.76*dist)*(j/n)**1.9)
    colors.push(c*hair.r,c*hair.g,c*hair.b)
   }
   // The rest length and taper are fixed, including the small amount
@@ -39,7 +39,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const f=j/n,h=f*length,s=h*n,index=Math.min(n-1,Math.floor(s))
    const core=low && dist<.48 ? 1+.25*Math.sin(Math.PI*f) : 1
    const r=core*width*(.7+.3*clip(h*5))*Math.pow(1-f,.39+.34*dist**3)
-   return {f,h,index,a:s-index,r,frame:Math.min(n,Math.round(s))}
+   // Keep the base tight. The longer undercoat carries the volume
+   // through the lower bend while finer cover hairs escape at the edge.
+   const volume=1+(.31+.32*Number(!outer))*Math.sin(f*2.66)*clip(6*f)
+   const angle=phi+.38*Math.sin(phi*3)+.54*f
+   const crimp=.011*dist*Math.sin(12*h+phi)*clip(6*h)
+   return {f,h,index,a:s-index,r:r*volume,frame:Math.min(n,Math.round(s)),
+    curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })
   return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}
  })
@@ -83,7 +89,14 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
        +lead*(.56*lift-.34*settle)*f
     pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,.94)
     yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
-    path[j].set(-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch),Math.cos(pitch)*Math.sin(yaw))
+    // The tail swings even when pointing straight down. Rotate the
+    // hanging component around the spine after applying the turn.
+    // A delayed wave from the pelvis changes sign along the length.
+    const side=f*clip((f-.32)/.43)*(1-.96*clip(k+lift*1.8))*(.29*beat*waveAt(5.55*f+.51*delay)+
+      (.085+.15*drive)*Math.sin(2.84*t-2.8*f+which)+.38*swish-.48*bend)
+    const down=Math.sin(pitch),across=Math.cos(pitch)*Math.sin(yaw)
+    path[j].set(-Math.cos(pitch)*Math.cos(yaw),down*Math.cos(side)+across*Math.sin(side),
+      across*Math.cos(side)-down*Math.sin(side))
       .multiplyScalar(1.358/n).add(path[j-1])
    }
   }
@@ -107,20 +120,27 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    for(let j=0;j<=n;j++){
     // Shorter hairs finish earlier along the same bend. Scaling
     // a whole curve about the dock pulled its inside apart in a flick.
-    const {f,h,index:k,a,r,frame}=sections[j]
+    const {f,h,index:k,a,r,frame,curlX,curlZ}=sections[j]
     axis.lerpVectors(guide[k],guide[k+1],a)
     edge.lerpVectors(path[k],path[k+1],a)
     axis.lerp(edge,lag)
     const curl=Math.sin(wave+8.7*h-.7*t)
     const {normal:u,binormal:b,fan,drift}=frames[frame]
-    const twist=.014*dist*curl*f
+    const twist=.019*dist*curl*f
+    const loft=clip(4*h)*(.24+.26*drive+.52*fan)*Math.sin(2.65*f)
+    const fibre=loft*dist*(.55+.45*dist)
     const spread=.41+.43*clip(h*5.3)+.17*f*f
     const waveLift=fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
-    const q=x*spread*(.69+.16*f)+twist+waveLift
-    const w=z*spread+1.3*twist+drift*dist+.53*fan*dist*Math.cos(wave-2.6*h)
+    const q=x*spread*(.69+.16*f+.15*loft)+twist+waveLift+curlX
+    const w=z*(spread+fibre)+1.3*twist+drift*dist+curlZ+
+     (.53*fan*dist+.041*fibre)*Math.cos(wave-2.6*h)
     const ax=dock.x-.917+axis.x+q*u.x+w*b.x
     const by=dock.y+1.506+axis.y+q*u.y+w*b.y
-    const c=dock.z+axis.z+q*u.z+w*b.z
+    // Keep the upper locks between the hocks as they trail behind
+    // the saddle. Release the fan towards the tips and on landing.
+    const trail=clip((k-.03)*2.4)*clip((.79-h)*4.3)
+    const across=axis.z+q*u.z+w*b.z
+    const c=dock.z+across+trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z))
     for(const [ca,sa] of offsets){
      const du=r*ca,dv=r*sa
      pos.setXYZ(v++,ax+du*u.x+dv*b.x,by+du*u.y+dv*b.y,c+du*u.z+dv*b.z)

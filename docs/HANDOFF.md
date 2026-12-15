@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.16** adds [light and shade across the grandstands](gallery-light.md). Inspect the gallery glass, roof transmission and the transition into shadow on real hardware. Next review the tail silhouette in Follow, the front of the jacket, the repeated flower beds and the forearm in deep flexion. The visual target is still open.
+The current build **0.10.17** adds [tail motion, clearance and planting changes](plume.md). Check the hair in a tight turn on all six mounts and review leaf shimmer against pale sand. Next inspect the rider’s stock, lapels and head in profile. The visual goal is open.
+
+Build **0.10.16** adds [light and shade across the grandstands](gallery-light.md). Inspect the gallery glass, roof transmission and the transition into shadow on real hardware. Next review the tail silhouette in Follow, the front of the jacket, the repeated flower beds and the forearm in deep flexion. The visual target is still open.
 
 Build **0.10.15** adds [foreleg skin fitting, rider expression and arena wear](riding-lines.md). [Watch Athens and Monaco](../evidence/circuit/riding-lines.mp4). Review forearm extension, medium-distance turf, skin under the helmet, collar fit and the lighting where objects meet the ground. This is a development checkpoint. The goal remains PS5-level realism in sustained play across the whole game.
 

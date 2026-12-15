@@ -1,0 +1,212 @@
+{
+  "before": [
+    {
+      "id": "school",
+      "low": false,
+      "count": 78,
+      "steps": 21,
+      "poses": 277,
+      "minWidthMm": 93.8,
+      "tipStepMm": 51.07,
+      "maxOffsetMm": 260.7
+    },
+    {
+      "id": "contact",
+      "low": false,
+      "count": 78,
+      "steps": 21,
+      "poses": 136,
+      "minWidthMm": 99.7,
+      "tipStepMm": 50.22,
+      "maxOffsetMm": 212.0
+    },
+    {
+      "id": "c",
+      "low": false,
+      "count": 78,
+      "steps": 21,
+      "poses": 211,
+      "minWidthMm": 92.7,
+      "tipStepMm": 50.23,
+      "maxOffsetMm": 462.8
+    },
+    {
+      "id": "xc",
+      "low": false,
+      "count": 78,
+      "steps": 21,
+      "poses": 241,
+      "minWidthMm": 90.2,
+      "tipStepMm": 48.66,
+      "maxOffsetMm": 574.3
+    },
+    {
+      "id": "test",
+      "low": false,
+      "count": 78,
+      "steps": 21,
+      "poses": 141,
+      "minWidthMm": 94.8,
+      "tipStepMm": 8.62,
+      "maxOffsetMm": 43.3
+    },
+    {
+      "id": "school",
+      "low": true,
+      "count": 32,
+      "steps": 13,
+      "poses": 277,
+      "minWidthMm": 94.2,
+      "tipStepMm": 50.16,
+      "maxOffsetMm": 260.7
+    },
+    {
+      "id": "contact",
+      "low": true,
+      "count": 32,
+      "steps": 13,
+      "poses": 136,
+      "minWidthMm": 101.0,
+      "tipStepMm": 49.87,
+      "maxOffsetMm": 212.1
+    },
+    {
+      "id": "c",
+      "low": true,
+      "count": 32,
+      "steps": 13,
+      "poses": 211,
+      "minWidthMm": 93.7,
+      "tipStepMm": 49.21,
+      "maxOffsetMm": 463.1
+    },
+    {
+      "id": "xc",
+      "low": true,
+      "count": 32,
+      "steps": 13,
+      "poses": 241,
+      "minWidthMm": 92.9,
+      "tipStepMm": 47.65,
+      "maxOffsetMm": 574.7
+    },
+    {
+      "id": "test",
+      "low": true,
+      "count": 32,
+      "steps": 13,
+      "poses": 141,
+      "minWidthMm": 103.7,
+      "tipStepMm": 8.72,
+      "maxOffsetMm": 43.6
+    }
+  ],
+  "after": [
+    {
+      "id": "school",
+      "low": false,
+      "count": 116,
+      "steps": 21,
+      "poses": 277,
+      "minWidthMm": 113.3,
+      "tipStepMm": 51.26,
+      "maxOffsetMm": 261.2
+    },
+    {
+      "id": "contact",
+      "low": false,
+      "count": 116,
+      "steps": 21,
+      "poses": 136,
+      "minWidthMm": 118.3,
+      "tipStepMm": 50.44,
+      "maxOffsetMm": 211.9
+    },
+    {
+      "id": "c",
+      "low": false,
+      "count": 116,
+      "steps": 21,
+      "poses": 211,
+      "minWidthMm": 113.5,
+      "tipStepMm": 50.46,
+      "maxOffsetMm": 463.1
+    },
+    {
+      "id": "xc",
+      "low": false,
+      "count": 116,
+      "steps": 21,
+      "poses": 241,
+      "minWidthMm": 118.4,
+      "tipStepMm": 48.5,
+      "maxOffsetMm": 574.4
+    },
+    {
+      "id": "test",
+      "low": false,
+      "count": 116,
+      "steps": 21,
+      "poses": 141,
+      "minWidthMm": 116.2,
+      "tipStepMm": 12.86,
+      "maxOffsetMm": 190.9
+    },
+    {
+      "id": "school",
+      "low": true,
+      "count": 48,
+      "steps": 13,
+      "poses": 277,
+      "minWidthMm": 128.5,
+      "tipStepMm": 50.47,
+      "maxOffsetMm": 261.2
+    },
+    {
+      "id": "contact",
+      "low": true,
+      "count": 48,
+      "steps": 13,
+      "poses": 136,
+      "minWidthMm": 120.4,
+      "tipStepMm": 49.57,
+      "maxOffsetMm": 211.9
+    },
+    {
+      "id": "c",
+      "low": true,
+      "count": 48,
+      "steps": 13,
+      "poses": 211,
+      "minWidthMm": 128.7,
+      "tipStepMm": 49.62,
+      "maxOffsetMm": 463.4
+    },
+    {
+      "id": "xc",
+      "low": true,
+      "count": 48,
+      "steps": 13,
+      "poses": 241,
+      "minWidthMm": 116.0,
+      "tipStepMm": 47.56,
+      "maxOffsetMm": 574.7
+    },
+    {
+      "id": "test",
+      "low": true,
+      "count": 48,
+      "steps": 13,
+      "poses": 141,
+      "minWidthMm": 119.0,
+      "tipStepMm": 11.91,
+      "maxOffsetMm": 191.3
+    }
+  ],
+  "landings": 100,
+  "peakTickAfterContact": [
+    16,
+    22
+  ],
+  "highestTipRelativeToRoot": -0.16573782378541035
+}

@@ -1,5 +1,5 @@
 {
-  "version": "a6e6cbe1ac8b2e3b",
+  "version": "9faf156b18c3b65c",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -67,7 +67,9 @@
         "web/scapula.ts",
         "tests/scapula.ts",
         "evidence/circuit/forelimb.json",
-        "evidence/circuit/riding-lines.mp4"
+        "evidence/circuit/riding-lines.mp4",
+        "evidence/circuit/plume.mp4",
+        "evidence/circuit/plume.json"
       ],
       "delivery": [
         "thalia.glb",
@@ -207,7 +209,7 @@
         "elbow958/current-balanced-balanced-875-7.jpg",
         "elbow958/round.mp4"
       ],
-      "finding": "0.10.15 · Check the increase in forearm stretch during reach after adjusting the shoulder and elbow. 0.10.14 · Each shoulder follows its own foreleg. Review the remaining breast and elbow stretch on takeoff and the changing highlight along the blade. 0.10.11 · Hind hoof reach and lift now move the hips. The tail trails through landing. Check the width and shine of the hair, hind leg clearance on tight bends and shoulder stretch. See docs/dock.md. 0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
+      "finding": "0.10.17 · Check hair near the inside leg through turns and compare guard hairs on dark and light coats. 0.10.15 · Check the increase in forearm stretch during reach after adjusting the shoulder and elbow. 0.10.14 · Each shoulder follows its own foreleg. Review the remaining breast and elbow stretch on takeoff and the changing highlight along the blade. 0.10.11 · Hind hoof reach and lift now move the hips. The tail trails through landing. Check the width and shine of the hair, hind leg clearance on tight bends and shoulder stretch. See docs/dock.md. 0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
     },
     {
       "id": "feet",
@@ -750,7 +752,10 @@
         "tests/park.ts",
         "docs/park.md",
         "evidence/circuit/park.jpg",
-        "web/turf.ts"
+        "web/turf.ts",
+        "web/borders.ts",
+        "tests/planting.ts",
+        "evidence/circuit/planting.jpg"
       ],
       "delivery": [
         "application"
@@ -772,7 +777,7 @@
         "reports/check936.log",
         "motion/live-trackside936.mp4"
       ],
-      "finding": "0.10.10 · Check blade brightness, repetitive grain, sand response and the moving shadow on disturbed ground. 0.10.9 reduces medium-scale contrast on sand and adds fine grain. Compare rake spacing and hoof displacement under different lights. 0.10.8 gives the jumping arena a full-field map, with scuffs and contact shading around the current fences. Sand grain, wear contrast and WebGPU parity need review. 0.10.1 uses the venue lighting pattern for sand and raised prints. Recheck colour continuity, clipping and wetness, especially in oblique light. The ground visibility change preserved the 40 sampled frames in this setting. Raking and accumulated hollows are visible. Close tread contact can show a gap because the judge retains level support. The distant mark fades to a planar image. The apron and watering pattern need further work."
+      "finding": "0.10.17 · Palm leaflets and coloured drifts of flowers now frame the fences. Check fine leaf shimmer, density and repetition. 0.10.10 · Check blade brightness, repetitive grain, sand response and the moving shadow on disturbed ground. 0.10.9 reduces medium-scale contrast on sand and adds fine grain. Compare rake spacing and hoof displacement under different lights. 0.10.8 gives the jumping arena a full-field map, with scuffs and contact shading around the current fences. Sand grain, wear contrast and WebGPU parity need review. 0.10.1 uses the venue lighting pattern for sand and raised prints. Recheck colour continuity, clipping and wetness, especially in oblique light. The ground visibility change preserved the 40 sampled frames in this setting. Raking and accumulated hollows are visible. Close tread contact can show a gap because the judge retains level support. The distant mark fades to a planar image. The apron and watering pattern need further work."
     },
     {
       "id": "field",
