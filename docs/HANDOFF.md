@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.154** adds [standing and seated visitors](visitors.md) to the rear rows of one Athens section. Check wrist and elbow motion in close-ups.
+The current build **0.10.155** updates the [jumping coat](vent.md) through takeoff and landing. Review the angular edge under the vent in flight.
+
+Build **0.10.154** adds [standing and seated visitors](visitors.md) to the rear rows of one Athens section. Check wrist and elbow motion in close-ups.
 
 Build **0.10.153** adds [wider flags](tricolour.md). Check sparse seating, waving arms and face detail from the rail.
 

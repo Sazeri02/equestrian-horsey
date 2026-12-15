@@ -159,6 +159,8 @@ export function footwear(parent:T.Group,side:number,low:boolean){
 export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
  const geo=new T.BufferGeometry(),pos=[],indices=[],color=[]
  const n=30
+ const flutter=!dress&&!xc
+ const panel=[] as {free:number,seam:number,v:number,bend:number,s:number,c:number,r:number,q:number}[]
  for(const side of [-1,1]){
   const offset=pos.length/3
   for(let row=0;row<16;row++)for(let j=0;j<=n;j++){
@@ -172,6 +174,12 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
    const x=-(.098+.043*blend)*Math.cos(a)-.005-.009*blend-drop*(dress?.234:.033)
    const z=side*((.143+.112*blend+.036*drop)*Math.sin(a)+.004+.011*t)
    pos.push(x,y,z)
+   // Store the fixed wave offsets in material coordinates so changing
+   // speed or scrubbing a replay only changes the two travelling phases.
+   const f=.38*j-3.7*t,g=side-5*t-.36*j
+   panel.push({free:flutter?t*t*t*Math.exp(-((j/9)**2)):0,
+    seam:flutter?Math.exp(-((j/3.8)**2)):0,v:t,bend:clip((.11-y)*6.8),
+    s:Math.sin(f),c:Math.cos(f),r:Math.sin(g),q:Math.cos(g)})
    const shade=(row===15?.57:row===14?1.088:1)*(1-.115*Math.cos(7*a+.57*t)*t)
    color.push(shade,shade,shade)
    const k=offset+row*(n+1)+j
@@ -191,17 +199,34 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
  hem.frustumCulled=false
  const dynamic=live as T.BufferAttribute
  dynamic.setUsage(T.DynamicDrawUsage)
- return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group)=>{
+ return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group,flow=0,phase=0,seconds=0,flight=0,landing=0)=>{
   q.copy(torso.quaternion).invert()
   origin.subVectors(hip,torso.position).applyQuaternion(q)
   axis.subVectors(knee,hip).applyQuaternion(q).normalize()
   const angle=dress?0:Math.max(0,-fold-.19)*.62
   const length=live.count/2,start=side>0?length:0
   const plane=Math.max(.01,axis.x**2+axis.y**2)
+  // Keep the split under the jacket back. The left panel sits over
+  // the right along a narrow vent. Wind opens the free end of the vent.
+  const wave=phase-.63*side,lap=side<0?.024:.013
+  const open=clip((flow-.22)*1.4)
+  const u=Math.sin(wave),w0=Math.cos(wave)
+  const p=.41*Math.sin(seconds*19),h=.41*Math.cos(seconds*19)
+  const reach=.019+.029*clip(-fold)
+  const depth=side<0?.005:0
+  let ca=1,sa=0
   for(let i=start;i<start+length;i++){
    const x=original.getX(i),y=original.getY(i),z=original.getZ(i)
-   const a=angle*clip((.11-y)*6.8)
-   const X=x*Math.cos(a)-y*Math.sin(a),Y=x*Math.sin(a)+y*Math.cos(a)
+   const {free,seam,v,bend,s,c,r:sr,q}=panel[i]
+   if(i===start||bend!==panel[i-1].bend){
+    ca=Math.cos(angle*bend);sa=Math.sin(angle*bend)
+   }
+   const ripple=u*c+w0*s+p*q+h*sr
+   const wind=free*(flow*(.008+.005*ripple)+flight*.022-landing*.006)
+   const tuck=seam*(reach*(.18+.82*v)+depth)
+   const X=x*ca-y*sa-tuck-.72*wind
+   const Y=x*sa+y*ca+wind
+   const overlap=seam*(lap+.008*v-.011*free*open)
    const dx=X-origin.x,dy=Y-origin.y
    const dot=dx*axis.x+dy*axis.y,t=dot/plane
    const across=dx*dx+dy*dy-dot*t
@@ -216,9 +241,9 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
    const cylinder=t*axis.z*side+w
    const d=clip(.5+(t+axis.z*side*w)/.135)
    const pad=cap+(cylinder-cap)*d*d*(3-2*d)
-   const delta=origin.z*side+pad-side*z
+   const delta=origin.z*side+pad-side*z+overlap
    const offset=delta<-.014?0:delta>.014?delta:(delta+.014)**2/.056
-   live.setXYZ(i,X,Y,z+side*offset)
+   live.setXYZ(i,X,Y,z+side*(offset-overlap))
   }
   if(side>0){
    live.needsUpdate=true

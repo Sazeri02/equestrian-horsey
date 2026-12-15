@@ -1,6 +1,10 @@
-# Development release · 0.10.154
+# Development release · 0.10.155
 
 ## Current build
+
+[Jacket movement](vent.md) compares the split and overlapping panels on the same jump. Manifest 7ff0a65ac1581df4 lists 49 payloads totalling 15,625,319 bytes. Estimated gzip size is 12,064,618 bytes.
+
+## Previous build · 0.10.154
 
 [Athens supporters from the rail](visitors.md) compares both renderers with the previous seating. Manifest 1cd17cf602008c83 lists 49 payloads totalling 15,624,644 bytes. Estimated gzip size is 12,064,191 bytes.
 
