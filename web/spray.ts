@@ -27,23 +27,29 @@ export function sandSpray(site:number,low:boolean){
    const direction=kick?(m.releaseDir??m.dir):m.dir
    const a=Math.sin(direction),b=Math.cos(direction)
    const r=rand(748391+113*m.tick+237*m.limb+(kick?5903:0))
-   const count=Math.ceil((3+energy*(67+dry*29))*(low?.54:1))
+   const count=Math.ceil((4+energy*(103+dry*41))*(low?.61:1))
    for(let j=0;j<count&&n<mesh.instanceMatrix.count;j++){
     // Always advance a particle's random stream before checking its age.
     const angle=(r()-.5)*(kick?2.4:5.56)
     const reach=.061+r()*.031
     const vy=.22+(.16+.79*r()**1.5)*energy*(1.84+.51*dry)
     const speed=.14+(.28+1.54*r())*energy
-    const t=age-r()*.028,diameter=(.105+.52*r()**1.52)*(.54+.82*energy)
-    const shade=.145+1.58*r()**1.6,spin=(r()-.5)*22
+    // A few damp aggregates stay together. Keep most of the grains
+    // fine and close to the bed colour, including the darker underside.
+    const t=age-r()*.028,size=r()
+    const diameter=(.076+(.204+.109*damp)*size**2.27)*(.67+.54*energy)
+    const shade=.77+.72*r()-.13*size*damp,spin=(r()-.5)*22
     const h=vy*t-4.905*t*t
     if(t<0||h<0)continue
     const u=Math.sin(angle)*(reach+speed*t)
     const v=kick?-.062-speed*t*(.91+.44*Math.cos(angle)):
      Math.cos(angle)*(reach+speed*t)-.38*pace*t
-    const d=diameter*clip(.19+h*135)
-    scale.set(d*(1.14+.4*Math.sin(angle)),d*.77,d)
-    matrix.makeRotationZ(spin*t+angle).scale(scale)
+    const d=diameter*clip(.15+h*141)
+    // Stretch the fine fragments a little along their direction of
+    // travel. Bigger clusters remain compact.
+    const streak=1+.64*(1-size)*clip(Math.abs(vy-9.81*t)*.65)
+    scale.set(d*(1.14+.4*Math.sin(angle)),d*.85*streak,d)
+    matrix.makeRotationZ(size>.56?spin*t+angle:-Math.atan2(speed*Math.sin(angle),vy-9.81*t)).scale(scale)
     matrix.setPosition(m.x+b*u+a*v,.007+h,-m.v+a*u-b*v)
     mesh.setMatrixAt(n,matrix)
     mesh.setColorAt(n++,tint.copy(grain).multiplyScalar(shade))

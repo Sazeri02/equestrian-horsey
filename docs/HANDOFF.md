@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.89** includes [four footing comparisons](grain.md). Check banding, aliasing, hoof impact, night response and the cost of extra texture reads on hardware.
+The current build **0.10.90** includes a [sand spray comparison](sand-release.md). Review the contact shadow, hoof wall and airborne fragments from low angles.
+
+Build **0.10.89** includes [four footing comparisons](grain.md). Check banding, aliasing, hoof impact, night response and the cost of extra texture reads on hardware.
 
 Build **0.10.88** includes a [moving check on the reins](rein-wave.md). Verify contact with the neck during hard turns, the release at the glove and strap aliasing in the chase view.
 

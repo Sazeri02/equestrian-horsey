@@ -1,6 +1,10 @@
-# Development release · 0.10.89
+# Development release · 0.10.90
 
 ## Current build
+
+[Sand at release](sand-release.md) compares both forefeet landing, loading and lifting on the same patch of sand. Manifest d8e235e626614df1 lists 45 payloads totalling 15,557,230 bytes. Estimated gzip size is 12,033,811 bytes.
+
+## Previous build · 0.10.89
 
 [WebGPU ground detail](grain.md) compares the approach and hoof-level texture in Athens, Aachen and Geneva. Manifest 9338c9ca902cbfef lists 45 payloads totalling 15,557,130 bytes. Estimated gzip size is 12,033,755 bytes.
 

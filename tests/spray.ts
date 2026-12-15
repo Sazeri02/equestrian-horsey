@@ -42,3 +42,23 @@ for(const low of [true,false]){
  assert.equal(sand.draw(mesh,30,13),13)
  console.log({low,counts})
 }
+
+// Measure dimensions in metres for the shared 14 mm radius fragment mesh.
+for(const site of [0,1,2,3,4,5,6,7,8,9]){
+ const sand=sandSpray(site,false),widths=[]
+ for(let k=0;k<10;k++){
+  sand.clear();sand.strike({...sample(true,8),tick:k})
+  const n=sand.draw(mesh,k+8,0)
+  const m=new T.Matrix4(),scale=new T.Vector3(),color=new T.Color()
+  for(let j=0;j<n;j++){
+   mesh.getMatrixAt(j,m);mesh.getColorAt(j,color)
+   scale.setFromMatrixScale(m)
+   const width=.028*Math.max(scale.x,scale.y,scale.z)
+   assert.ok(width>0&&width<.02&&color.r>.1)
+   widths.push(width)
+  }
+ }
+ widths.sort((a,b)=>a-b)
+ assert.ok(widths.length>600&&widths[Math.floor(widths.length/2)]<.0065)
+ console.log('Sand',site,widths.length,widths[Math.floor(widths.length/2)],widths.at(-1))
+}
