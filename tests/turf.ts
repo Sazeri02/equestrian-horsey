@@ -56,6 +56,27 @@ const pixels={createImageData:(w:number,h:number)=>({data:new Uint8ClampedArray(
 Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>pixels})}})
 for(const low of [true,false]){
  const patch=turf(new T.Scene(),low,false,()=>false,()=>1)
+ const {position,normal,color}=patch.clumps.geometry.attributes
+ const a=new T.Vector3(),b=a.clone(),c=a.clone()
+ let folds=0
+ assert.equal(position.count,low?18:72)
+ for(let j=0;j<position.count;j++){
+  const y=position.getY(j)
+  if(!low&&j%15===8){
+   // One curved leaf followed by two short single triangles.
+   const knee=position.getY(j-2)
+   assert(knee>.004&&knee<y*.65)
+   assert(normal.getY(j)<normal.getY(j-2))
+   folds++
+  }
+  assert(Math.abs(a.fromBufferAttribute(normal,j).length()-1)<.02)
+  assert(color.getY(j)>color.getX(j)&&color.getX(j)>color.getZ(j))
+  if(j%3===2){
+   a.fromBufferAttribute(position,j-2);b.fromBufferAttribute(position,j-1);c.fromBufferAttribute(position,j)
+   assert(b.sub(a).cross(c.sub(a)).length()>1e-6)
+  }
+ }
+ assert.equal(folds,low?0:5)
  const s=new Float32Array(60),m=new T.Matrix4()
  const pose=(x:number,v:number,t:number)=>{
   s[0]=t;s[1]=x;s[2]=v;patch.update(s)

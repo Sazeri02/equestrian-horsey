@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.144** revises [lid shading and the moving neck](collar.md). Inspect the jaw in strong light.
+The current build **0.10.145** adds [grass that bends along the leaf](blades.md). Check the texture below the blades and frame cost on hardware.
+
+Build **0.10.144** revises [lid shading and the moving neck](collar.md). Inspect the jaw in strong light.
 
 Build **0.10.143** closes [the gap below the loose mane](roots.md). Review backlighting and the withers across builds.
 

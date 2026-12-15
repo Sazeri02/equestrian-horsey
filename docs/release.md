@@ -1,6 +1,10 @@
-# Development release · 0.10.144
+# Development release · 0.10.145
 
 ## Current build
+
+[Curved grass blades](blades.md) compares low views by the shoe and over the print. Manifest a99dfa339393fdc3 lists 49 payloads totalling 15,615,551 bytes. Estimated gzip size is 12,059,809 bytes.
+
+## Previous build · 0.10.144
 
 [Eyes under the visor](collar.md) compares the rider in both graphics backends. Manifest f85e041fc500bef4 lists 49 payloads totalling 15,615,060 bytes. Estimated gzip size is 12,059,528 bytes.
 

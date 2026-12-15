@@ -31,6 +31,28 @@ function fan(low:boolean){
   // Mix young, blue-green blades with straw-coloured ends. Keep each
   // crown stable when moving between detail bands or rewinding a ride.
   const straw=.5+.5*sin(j*2.724+1.43)
+  if(!low&&j%3===0){
+   // The broader leaves have a fold across the blade and a curved
+   // profile. Keep the remaining fine shoots thin at riding distance.
+   const wx=nx*1.13,wz=nz*1.13,bend=.22+.08*sin(j*2.41)
+   const sx=sin(a),sz=-cos(a),curl=.28*sin(1.63*j+.21)
+   const blade=(u:number,h:number,q:number,f:number,turn:number)=>{
+    const t=u+h*curl,across=.18*u+.27*turn
+    const xdir=.24+.54*turn-.087*u
+    v.push(x+wx*t+lean*q*sx,y*h-.002*(1-h),z+wz*t+lean*q*sz)
+    const dx=xdir*sx+across*sz,dz=xdir*sz-across*sx
+    const gain=1/Math.hypot(dx,1,dz)
+    norm.push(dx*gain,gain,dz*gain)
+    rgb.push(l*f*(.146+straw*.083),l*f*(.297+straw*.049),l*f*(.077-straw*.026))
+   }
+   const left=()=>blade(-.73,.59,bend,.85,.32)
+   const right=()=>blade(.73,.55,bend+.07,1.02,.48)
+   const foot=()=>blade(1,0,0,.69,0)
+   blade(-1,0,0,.54,0);foot();left()
+   left();foot();right()
+   left();right();blade(-.18,1,1,1.43,1)
+   continue
+  }
   v.push(x-nx,-.002,z-nz,x+nx,-.002,z+nz,x+lean*sin(a),y,z-lean*cos(a))
   for(const f of low?[.84,.93,1.1]:[.62,.75,1.31]){
    norm.push(.37*sin(a),.916,-.37*cos(a))
