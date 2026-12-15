@@ -1,6 +1,10 @@
-# Development release · 0.10.177
+# Development release · 0.10.178
 
 ## Current build
+
+[The venue light](sun-link.md) checks a moving shadow target through a seek and counts live draws in both renderers. Manifest 0184f09f7c01b47d lists 49 payloads totalling 15,650,035 bytes. Estimated gzip size is 12,075,458 bytes.
+
+## Previous build · 0.10.177
 
 [A continuous seam](stitching.md) compares the first jump and exit from behind and from the saddle quarter. Manifest bb611b72386610ce lists 49 payloads totalling 15,650,143 bytes. Estimated gzip size is 12,075,493 bytes.
 

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.177** fits the [waistband and coat](stitching.md) as the rider folds forward. Check the saddle silhouette in motion.
+The current build **0.10.178** checks [WebGPU sunlight and live drawing speed](sun-link.md). Software frame times remain very high.
+
+Build **0.10.177** fits the [waistband and coat](stitching.md) as the rider folds forward. Check the saddle silhouette in motion.
 
 Build **0.10.176** compresses [bright sunlight](white.md) after WebGPU Cinematic lens blur. Check the footing under direct sun.
 

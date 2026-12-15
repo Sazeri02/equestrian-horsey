@@ -1,14 +1,15 @@
 import {fenceLight} from './fence-light'
-import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type Scene,type Group} from 'three'
-import {NodeMaterial,type WebGPURenderer,DirectionalLight} from 'three/webgpu'
+import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type DirectionalLight,type Scene,type Group} from 'three'
+import {NodeMaterial,type WebGPURenderer} from 'three/webgpu'
 import {mix,output,smoothstep,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {coverMap} from './cover'
 
 // Use the footprint already present in the ground colours. Project
 // moving points along the light ray so the edge reaches the rider and
 // horse at different times, even in the middle of a jump.
-export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,site:number){
- const sun=scene.children.find((o):o is DirectionalLight=>o instanceof DirectionalLight&&o.castShadow)!
+// The venue owns this light. A development reload can give the WebGPU
+// entry point a different constructor from the one that made the scene.
+export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:DirectionalLight,site:number){
  const {pixels,width,height}=coverMap(site,false)
  const map=new DataTexture(pixels,width,height,RedFormat)
  map.minFilter=map.magFilter=LinearFilter;map.needsUpdate=true
