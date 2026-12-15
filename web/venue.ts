@@ -24,7 +24,7 @@ import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
 import {followSun,contactShade,grassShadow} from './sun'
-import {reservation,tierSeat} from './seating'
+import {reservation,tierSeat,visitors} from './seating'
 import {perimeter} from './perimeter'
 import {sections,seat} from './batches'
 import {drySoil,fieldPath} from './dryfield'
@@ -343,6 +343,16 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     }
    }
    const places=reservation(tierRows,cols,bay.people.length,side*31+b)
+   const visiting=!dress&&stop.scene==='athens'&&side===3&&b===7
+   if(visiting){
+    const guests=rand(1437)
+    for(const slot of visitors(places)){
+     places.push(slot)
+     bay.people.push({x:0,y:0,z:0,yaw:ang-.177*x/w+.34*(guests()-.5),
+      size:.86+.193*guests(),width:.823+.22*guests(),kind:Math.floor(guests()*8),
+      shirt:Math.floor(guests()*3),phase:guests()*2*pi,lean:.25*guests(),shade:.79+.31*guests(),row:slot.row})
+    }
+   }
    bay.people.forEach((p,i)=>{
     const {row,col}=places[i],seat=seats[audienceStart+row*cols+col]
     // The local +Z axis points out of the seat. Move to the new row
@@ -366,8 +376,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     }
     // A visiting party occupies a block opposite the TV stand.
     // Reserve separated poles to allow room for the wider cloth.
-    if(!dress&&stop.scene==='athens'&&side===3&&b===7&&row>=5&&col>0&&col<14){
+    if(visiting&&row>=5&&col>0&&col<14){
      p.team=(col+2*row)%5===1?3:undefined
+     const stand=row>=10&&sin(p.phase*4.25)>(p.team===3?-.82:.08)
+     if(stand){p.rise=.419+.047*sin(p.phase*2);p.lean=.046+.086*cos(p.phase)}
     }
     if(!dress&&side===3&&b===7&&row>8&&col>=4&&col<=10&&cos(p.phase)>.05){
      p.supporter=true

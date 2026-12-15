@@ -21,7 +21,7 @@ export function response(age:number,metres:number,phase:number){
  return strength*clip(t/.19)*clip((1.76-t)/1.3)**2
 }
 const skin=[0xcb8c60,0x985b39,0xd99873,0xb47750,0xe4ac81,0x8a5236,0xd49869,0xc28a64]
-export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,supporter?:boolean,team?:number,grip?:T.Vector3}
+export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,supporter?:boolean,team?:number,grip?:T.Vector3}
 export type Bay={x:number,z:number,people:Patron[]}
 
 // A warm or cool dye lot and a value variation shared by the two
@@ -51,12 +51,13 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   const head=.042*cos(phase*7.1),roll=.026*sin(phase*3)
   // The seat anchors the pelvis. A forward lean shortens the torso's
   // projection in Y, and brings the shoulders and temples forward.
+  const standing=a.rise??0
   const push=sin(a.lean),sink=1-cos(a.lean)
   function place(x:number,h:number,v:number,out?:T.Vector3){
    const shoulder=clip((h-.926)*1.68),neck=clip((h-1.51)*5)
    const rise=Math.max(h-.926,0)
    const X=(x+rock*shoulder+head*neck)*a.width,Z=(v+push*rise)*a.width
-   const y=h-.46-sink*rise+x*(slant*shoulder+roll*neck)
+   const y=h-.46+standing-sink*rise+x*(slant*shoulder+roll*neck)
    if(out)out.set(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
    else pos.push(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
   }
@@ -195,7 +196,26 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    }
   }
   const trousers=[0x343745,0x967c52,0x243952,0x423a31,0x303451,0x243955,0x685a4d,0x162734][k]
-  if(!low){
+  if(standing){
+   // Both feet stay on the tread. The pelvis, head pivot, hand and pole
+   // rise together. Keep the lower body in the upper-tier batches.
+   for(const j of [-1,1]){
+    const base=pos.length/3
+    for(const [height,radius,reach,shade] of [[.46-standing,.061,.19,.47],[.74-standing*.43,.079,.166,.78],[.959,.106,.068,.98]]){
+     for(const [dx,dz] of [[1,1],[-1,1],[-1,-1],[1,-1]]){
+      vertex(j*.109+dx*radius,height,reach+dz*radius,trousers,shade*(dz>0?1:.63))
+     }
+    }
+    for(let k=0;k<8;k++){
+     const i=base+k,l=base+(k%4===3?k-3:k+1)
+     tri.push(i,l,l+4,i,l+4,i+4)
+     if(low){
+      profile.push(...tri.slice(-6))
+      if(k%4===0){far.push(...tri.slice(-6));tiny.push(...tri.slice(-6))}
+     }
+    }
+   }
+  }else if(!low){
    form(trousers,
      [[.743,.187,.172,.224,.48],[.957,.238,.241,.22,.8],[1.015,.165,.165,.186]])
   }
@@ -221,10 +241,11 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   for(const j of [-1,1]){
    const f=pos.length/3
    const waving=a.team!==undefined&&j===1
-   const elbow=waving?1.262:camera?1.345:1.135+.05*sin(phase+2*j)
-   const hand=waving?1.506:camera?chin+.118:paper?1.206:k===7?1.091:1.036+j*.032
+   const high=standing&&waving?.31+.074*sin(phase):0
+   const elbow=waving?1.262+.79*high:camera?1.345:1.135+.05*sin(phase+2*j)
+   const hand=waving?1.506+high:camera?chin+.118:paper?1.206:k===7?1.091:1.036+j*.032
    const x=j*(waving?.221:camera?.103:paper?.159:k===7?.16:.06)
-   const reach=waving?.35:camera?.242:paper?.31:.337
+   const reach=waving?.35-.29*high:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
    if(!low){
     // Keep the forearm solid in oblique views. Build its sections

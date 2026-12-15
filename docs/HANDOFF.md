@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.153** adds [wider flags](tricolour.md). Check sparse seating, waving arms and face detail from the rail.
+The current build **0.10.154** adds [standing and seated visitors](visitors.md) to the rear rows of one Athens section. Check wrist and elbow motion in close-ups.
+
+Build **0.10.153** adds [wider flags](tricolour.md). Check sparse seating, waving arms and face detail from the rail.
 
 Build **0.10.152** shapes the [flank](hollow.md) on six builds. Review contour and thigh compression during gallop and landing.
 

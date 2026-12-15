@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {reservation,tierSeat} from '../web/seating'
+import {reservation,tierSeat,visitors} from '../web/seating'
 const R=14,C=15
 for(const n of [-1,211])assert.throws(()=>reservation(R,C,n,4),RangeError)
 let h=0,v=0,empty=0
@@ -37,4 +37,16 @@ for(const x of [-42,42]){
   assert.ok(u-.239>.965&&u+.239<5.25,'Chair extends into the central stairs or next bay')
  }
  for(let i=0;i<15;i++)assert.equal(tierSeat(x,i,false),x-4.6+i*.614)
+}
+
+// Fill only vacancies in the designated bay. Retain the outer places
+// and the first four rows exactly as reserved before the extra party.
+for(let n=0;n<=210;n++){
+ const seats=reservation(14,15,n,100)
+ const before=structuredClone(seats),add=visitors(seats)
+ assert.deepEqual(seats,before)
+ assert.deepEqual(visitors(before),add)
+ for(const {row,col} of add)assert.ok(row>=4&&row<14&&col>=1&&col<=13)
+ const unique=new Set(seats.concat(add).map(p=>p.row*15+p.col))
+ assert.equal(unique.size,n+add.length)
 }

@@ -1,6 +1,10 @@
-# Development release · 0.10.153
+# Development release · 0.10.154
 
 ## Current build
+
+[Athens supporters from the rail](visitors.md) compares both renderers with the previous seating. Manifest 1cd17cf602008c83 lists 49 payloads totalling 15,624,644 bytes. Estimated gzip size is 12,064,191 bytes.
+
+## Previous build · 0.10.153
 
 [Travelling supporters](tricolour.md) compares 18 frames of cloth motion with stills on both rendering paths. Manifest 6d73ab7f5747306e lists 49 payloads totalling 15,623,611 bytes. Estimated gzip size is 12,063,771 bytes.
 

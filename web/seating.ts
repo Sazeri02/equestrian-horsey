@@ -31,3 +31,15 @@ export function tierSeat(x:number,col:number,booth:boolean){
  if(booth)return x+(col<6?col-7.5:col-3.5)*.614
  return x-4.6+col*.614
 }
+
+// Add the visiting party to existing vacancies. Original seat assignments
+// retain their indices, clothes and poses, including those in other bays.
+export function visitors(places:{row:number,col:number}[]){
+ const busy=new Set(places.map(p=>p.row*15+p.col)),rng=rand(3319)
+ const extra=[]
+ for(let row=4;row<14;row++)for(let col=1;col<14;col++){
+  const gap=col===1||col===13||row===4?.39:.093
+  if(rng()>gap&&!busy.has(row*15+col))extra.push({row,col,score:0})
+ }
+ return extra
+}
