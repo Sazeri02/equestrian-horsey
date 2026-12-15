@@ -1,3 +1,5 @@
+import {armReach,elbow} from '../web/elbow'
+import {tendons} from '../web/tendons'
 import {blades,excursion} from '../web/scapula'
 import {definition,guard} from '../web/guard'
 import {hinge} from '../web/pelvis'
@@ -10,7 +12,7 @@ import {mountBody} from '../web/conformation'
 import {cinematicModel} from '../web/detail'
 import {fitted} from '../web/skin'
 
-const run=async(name:string)=>{
+const run=async(name:string,arm=false)=>{
  const bytes=readFileSync('public/'+name+'.glb')
  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  for(const rich of (name==='thalia'?[false,true]:[false])){
@@ -19,23 +21,26 @@ const run=async(name:string)=>{
   let minimum=1,maximum=1,cosine=1,tip=0,peak=0,moved=0
   for(const [mount] of mounts.entries()){
    const g=horse.geometry=mountBody(source.clone(),mount)
+   if(arm)tendons(g)
    if(name==='thalia')definition(g)
-   const swivel=hinge(horse),set=blades(horse)
+   const swivel=hinge(horse),slide=blades(horse),set=arm?elbow(horse):slide
+   const base=arm?5:3
    const angle=new T.Vector3(.017,-.02,.006)
    set(-1,1);set(1,-1);swivel(angle)
-   assert.deepEqual(horse.morphTargetInfluences,[...angle.toArray(),1,-1])
+   assert.deepEqual(horse.morphTargetInfluences,[...angle.toArray(),...(arm?[0,0]:[]),1,-1])
    const p=g.attributes.position,tri=g.index!.array
    const v=new T.Vector3(),d=v.clone(),q=v.clone(),n=v.clone()
-   const delta=(i:number)=>d.fromBufferAttribute(g.morphAttributes.position[p.getZ(i)<0?3:4],i)
+   const delta=(i:number)=>d.fromBufferAttribute(g.morphAttributes.position[p.getZ(i)<0?base:base+1],i)
    const mobile=new Set<number>()
    for(let i=0;i<p.count;i++){
     const side=p.getZ(i)<0
-    assert.equal(v.fromBufferAttribute(g.morphAttributes.position[side?4:3],i).length(),0)
+    assert.equal(v.fromBufferAttribute(g.morphAttributes.position[side?base+1:base],i).length(),0)
     const l=delta(i).length()
     if(!l)continue
     mobile.add(i)
-    assert.ok(p.getX(i)>.32&&p.getX(i)<.899&&p.getY(i)>.87&&p.getY(i)<1.62&&Math.abs(p.getZ(i))>.06)
-    const dn=v.fromBufferAttribute(g.morphAttributes.normal[side?3:4],i)
+    if(arm)assert.ok(p.getX(i)>.225&&p.getX(i)<.782&&p.getY(i)>.71&&p.getY(i)<1.19&&Math.abs(p.getZ(i))>.03)
+    else assert.ok(p.getX(i)>.32&&p.getX(i)<.899&&p.getY(i)>.87&&p.getY(i)<1.62&&Math.abs(p.getZ(i))>.06)
+    const dn=v.fromBufferAttribute(g.morphAttributes.normal[side?base:base+1],i)
     assert.ok(Math.abs(dn.dot(q.fromBufferAttribute(g.attributes.normal,i)))<1e-6)
     tip=Math.max(tip,dn.length());peak=Math.max(peak,l)
    }
@@ -57,21 +62,27 @@ const run=async(name:string)=>{
    }
    if(rich){
     const {hair,roots}=guard(horse,new T.Color(),new T.Vector3())
-    hinge(hair);blades(hair)
-    for(const [k,i] of roots.entries())for(const j of [3,4]){
+    hinge(hair);blades(hair);if(arm)elbow(hair)
+    for(const [k,i] of roots.entries())for(const j of [base,base+1]){
      v.fromBufferAttribute(g.morphAttributes.position[j],i)
      assert.ok(v.equals(d.fromBufferAttribute(hair.geometry.morphAttributes.position[j],3*k)))
     }
     hair.removeFromParent()
    }
   }
-  console.log({name,rich,minimum,maximum,cosine,tip,peak,moved})
-  assert.ok(peak>.025&&peak<.038&&tip<.5)
+  console.log({name,rich,arm,minimum,maximum,cosine,tip,peak,moved})
+  if(arm)assert.ok(peak>.02&&peak<.036&&tip<.6)
+  else assert.ok(peak>.025&&peak<.038&&tip<.5)
   assert.ok(minimum>.50&&maximum<1.55&&cosine>.7)
  }
 }
 const frame=new T.Matrix4().makeRotationZ(-.7).setPosition(12,-2,7)
 const bind=new T.Vector3(.569,1.238,.167),end=bind.clone().addScalar(.123)
 assert.ok(Math.abs(excursion(frame.clone().invert(),bind,end.clone().applyMatrix4(frame))-excursion(new T.Matrix4(),bind,end))<1e-12)
+assert.equal(armReach(frame,frame,frame),0)
+const u=new T.Matrix4().makeRotationZ(.47),f=new T.Matrix4().makeRotationZ(.18)
+assert.ok(Math.abs(armReach(frame,u.clone().premultiply(frame),f.clone().premultiply(frame))-armReach(new T.Matrix4(),u,f))<1e-12)
+await run('thalia-lite',true)
+await run('thalia',true)
 await run('thalia-lite')
 await run('thalia')

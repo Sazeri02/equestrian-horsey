@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.62** adds [lighting to the long stands](long-stands.md). Check the spectator poses and press pavilion.
+The current build **0.10.63** improves [elbow motion](elbow.md). Inspect the back edge of the correction under load.
+
+Build **0.10.62** adds [lighting to the long stands](long-stands.md). Check the spectator poses and press pavilion.
 
 Build **0.10.61** reduces [menu backdrop cost](menu-portrait.md). Cold frame time still needs attention.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.62
+# Development release · 0.10.63
 
 ## Current build
+
+[Elbow and forearm](elbow.md) compares 44 poses at each detail level. Manifest c3c761f1a07e5247 lists 42 payloads totalling 15,519,879 bytes. Estimated gzip size is 12,018,498 bytes.
+
+## Previous build · 0.10.62
 
 [Athens stands](long-stands.md) compares two fixed rail cameras and a side pass. Manifest ef624aba35f643ab lists 42 payloads totalling 15,517,764 bytes. Estimated gzip size is 12,017,533 bytes.
 

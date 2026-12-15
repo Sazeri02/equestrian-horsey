@@ -1,35 +1,31 @@
-# Foreleg loading · 0.9.58
+# Foreleg skin under load · 0.10.63
 
-The lower chest shares the pull of both upper forelegs in `web/skin.ts`. The blend tapers towards the shoulder and away from the breastbone. At tick 874 in the Deep replay, the crease across the near foreleg appears softer in the close inspection view. A narrow fold remains where the limb meets the chest. The change is subtle in Grandstand.
+[Watch both versions together](../evidence/circuit/arm.mp4). Look at the lower edge of the chest as the forearm reaches out, and the crease that forms at the back of the elbow when the knee comes up. The diagnostic camera follows the Cinematic horse from the schooling approach through recovery, ticks 623–747 at four-tick intervals. Playback at 12 fps slows the action to 40%. The controlled lighting makes small changes easier to inspect. This is an isolated WebGL 2 comparison.
 
-## Measurements against 0.9.57
+## What drives the shape
 
-An observation is one edge in one pose. The test counts lengths below 50% or above 150% of rest length. It measures deformation, without detecting all intersections or judging anatomical accuracy. Counts include repeated observations of the same edge across different ticks.
+The angle of the upper arm relative to the chest and the angle between the upper arm and forearm come from the existing inverse kinematics solve. A new shape on each side redistributes the skin. The guard hairs follow the same displacement and the normal correction changes how the coat catches light. The two channels add no bones. The 205-joint skeleton and contact solver are unchanged. The correction fades out below the upper forearm, at the midline and before the girth.
 
-| Graphics | All body outliers, 44 poses | Forequarter outliers, 308 poses | Compressed elbow edges during reach | Compressed elbow edges with a forefoot down |
+The displacement uses 32 smooth regions per side. I fitted their vectors to edge lengths in 60 right-side poses from three schooling recordings, with extra weight on the forearm. The shape is mirrored across the horse. The earliest fit reduced compression at the elbow but stretched the forearm. The second pulled too hard the other way. The shipped fit reduces both counts at all three geometry settings.
+
+## Matched motion checks
+
+Each cell counts edges outside the interval from 50% to 150% of their own rest length. The same edge can contribute in multiple frames. These are geometry diagnostics. They include poses from the fitting lessons, so the scores do not measure independent generalisation.
+
+| Detail | Elbow compressed | Elbow stretched | Forearm compressed | Forearm stretched |
 | --- | ---: | ---: | ---: | ---: |
-| Cinematic | 175,748 → 173,482 | 973,413 → 949,023 | 77,367 → 83,070 | 22,297 → 17,434 |
-| Balanced | 37,538 → 37,308 | 226,358 → 223,917 | 22,019 → 22,904 | 6,296 → 4,043 |
-| Performance | 7,201 → 7,166 | 38,282 → 37,513 | 5,298 → 4,831 | 1,513 → 784 |
+| Cinematic | 3,919 → 2,934 | 31,416 → 30,953 | 469 → 316 | 30,805 → 29,721 |
+| Balanced | 751 → 507 | 7,102 → 6,958 | 74 → 37 | 7,326 → 7,046 |
+| Performance | 137 → 110 | 1,065 → 1,048 | 12 → 7 | 1,295 → 1,243 |
 
-The full body test uses 20 poses each from Balanced and Deep and four from cross-country. The landing test covers the forearm, elbow and shoulder for 77 consecutive ticks per approach and lead, from 840 through 916 at 120 Hz. The elbow region has rest midpoint x above 0.26 m and height from 0.87 m up to 1.081 m. Lead changes are requested at tick 500. First forefoot contact is tick 868 for Balanced and 871 for Deep on both leads. Tick 874 is already under load. The reach ends immediately before first contact. Recovery ticks with neither forefoot down are included only in the overall count.
+The 44 poses per setting include schooling and cross-country. There is a trade-off near the back edge of the patch. The region classified as barrel gained 122 stretched edge samples on Cinematic, 44 on Balanced and 5 on Performance. The classifier uses the X coordinate 0.26 m to divide the regions. The correction ends at 0.225 m. Inspect that short overlap from below on a loaded stride. The number of edges contracted below 10% stayed at 36, 6 and 5 respectively.
 
-**Remaining tradeoff.** During reach, compression worsened in Cinematic and Balanced. Across the full landing window, Cinematic elbow compression rose slightly from 110,963 to 111,174 while stretch fell from 402,447 to 379,013. Assess both phases before accepting further changes. The 44 posed Cinematic meshes had a minimum triangle area of 0.0418 mm². The independent contact check found peak loaded shoe gaps of 0.028 mm in Balanced, 0.044 mm in Deep and 0.244 mm in cross-country. The sampled rein endpoint gap was zero. These checks cover selected traces.
+On six builds at three resolutions the greatest displacement at full influence was 29.9 mm. At both extremes, affected triangle area stayed between 0.605 and 1.501 times rest and minimum face normal alignment exceeded 0.79. Over 1,311 consecutive poses, the maximum one-tick change in the elbow weight was 0.0763. Reverse seeks restored the same weights and the hair matched the skin.
 
-## Reproduce from Git
+## Reproduce
 
-Serve this revision on port 5330 and a separate checkout of 881ff46 on 55358 using `npm ci` and `npm run dev -- --port PORT --strictPort` in each. From the current checkout run the following with Chromium installed. Both revisions use the current measurement script.
+- Run tests/scapula.ts with tsx for the mirror, normal, hair-root and triangle checks.
+- Serve the development build, set BASE to its URL and run tests/strain.mjs once with MUTE_ELBOW=1 and once without it.
+- Run tests/blade-film.mjs with ELBOW=1 and OUT set to an empty capture folder. Omit ELBOW to check the independent shoulder motion.
 
-    mkdir -p ../elbow958
-    BASE=http://localhost:55358/ node tests/strain.mjs > ../elbow958/prior.json
-    BASE=http://localhost:55358/ LANDING=1 node tests/strain.mjs > ../elbow958/prior-land.json
-    node tests/strain.mjs > ../elbow958/current.json
-    LANDING=1 node tests/strain.mjs > ../elbow958/current-land.json
-    python3 tests/elbow-report.py ../elbow958 > ../elbow958/summary.json
-    BASE=http://localhost:55358/ LABEL=prior node tests/elbow-views.mjs
-    node tests/elbow-views.mjs
-    npx --no-install tsx tests/rig-surface.ts
-    node tests/rig-motion.mjs
-    node evidence/checks/contact955.mjs
-
-There are 18 inspection frames per version across all three presets. The close cameras are test views. To inspect in play, open Replays → The last stride, slow the approach to the first fence and compare Balanced and Deep from Grandstand.
+The animated surface still creases in the tightest folds. Check both leads on uneven ground and collect hardware frame times. Two more relative position and normal targets increase memory use, particularly for the subdivided skin.
