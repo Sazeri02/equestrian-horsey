@@ -1,6 +1,10 @@
-# Development release · 0.10.83
+# Development release · 0.10.84
 
 ## Current build
+
+[Athens standards](standards.md) pairs 41 moving approach views with padded flag tiles at half the previous texture area. Manifest ec234f4a128a8414 lists 42 payloads totalling 15,541,096 bytes. Estimated gzip size is 12,027,267 bytes.
+
+## Previous build · 0.10.83
 
 [WebGPU presentation](gpu-surface.md) covers two packaged guided clears and missing normals on unlit scenery. Manifest ddbeb776d748b470 lists 42 payloads totalling 15,540,699 bytes. Estimated gzip size is 12,027,043 bytes.
 

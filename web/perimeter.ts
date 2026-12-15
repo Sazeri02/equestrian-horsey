@@ -78,36 +78,56 @@ function branding(course:Course){
 
 // Original mesh strips for national colours on the promenade. Stripes
 // are painted into a single atlas so hue stays constant with distance.
+// A square tile per flag prevents a long thin strip from sampling
+// its neighbours when distant fabric shrinks to a handful of pixels.
+export function flagUV(k:number,u:number,v:number){
+ return [(k%6+.125+.75*u)/6,1-(Math.floor(k/6)+.125+.75*(1-v))/3]
+}
 function colours(){
  const A='#f8f7ed',B='#1148a1',R='#d43237',Y='#ffc938',G='#14805a',D='#172637'
  const flags=[[B,A,R],[G,A,R],[R,A,G],[D,R,Y],[R,A,B],[B,Y,R],[R,Y,R],[B,A,B],[A,R],[G,A,'#e88027'],[B,A,R],[R,A,R],[Y,G,R],[D,Y,R]]
- const tex=canvasTexture(512,1152,ctx=>{
-  flags.forEach((stripes,k)=>{
-   const vertical=[0,1,5,9,13].includes(k)
-   stripes.forEach((color,i)=>{
-    const n=stripes.length
-    ctx.fillStyle=color
-    if(vertical)ctx.fillRect(512*i/n,k*64,512/n+1,64)
-    else ctx.fillRect(0,k*64+64*i/n,512,64/n+1)
-   })
-  })
-  // Greece, with a blue canton and white cross.
-  ctx.fillStyle=B;ctx.fillRect(0,896,512,64)
-  ctx.fillStyle=A
-  for(let j=1;j<9;j+=2)ctx.fillRect(0,896+j*64/9,512,64/9)
-  ctx.fillStyle=B;ctx.fillRect(0,896,164,64*5/9)
-  ctx.fillStyle=A;ctx.fillRect(0,896+128/9,164,64/9);ctx.fillRect(65.6,896,32.8,64*5/9)
-  // Sweden
-  ctx.fillStyle=B;ctx.fillRect(0,960,512,64)
-  ctx.fillStyle=Y;ctx.fillRect(0,985,512,13);ctx.fillRect(160,960,64,64)
-  for(const i of [0,1]){
-   ctx.save();ctx.translate(0,1024+64*i)
-   ctx.fillStyle=i?'#0a90d2':'#f4c322';ctx.fillRect(0,0,512,64)
-   ctx.fillStyle=i?'#3db5da':'#ffda51'
-   ctx.beginPath();ctx.moveTo(0,64);ctx.lineTo(512,12);ctx.lineTo(512,45);ctx.fill()
-   ctx.fillStyle='#045795';ctx.fillRect(0,0,512,16)
-   ctx.fillStyle=A;ctx.beginPath();ctx.ellipse(256,8,68,4,0,0,PI*2);ctx.fill()
+ const tex=canvasTexture(768,384,ctx=>{
+  for(let k=0;k<18;k++){
+   const x=k%6*128+16,y=Math.floor(k/6)*128+16
+   ctx.save();ctx.translate(x,y)
+   const rect=(col:string,l=0,t=0,w=96,h=96)=>{
+    ctx.fillStyle=col;ctx.fillRect(l,t,w,h)
+   }
+   if(k<14){
+    const stripes=flags[k],vertical=[0,1,5,9,13].includes(k),step=96/stripes.length
+    stripes.forEach((color,i)=>vertical?rect(color,i*step,0,step):rect(color,0,i*step,96,step))
+   }else if(k===14){
+    rect(B)
+    for(let j=1;j<9;j+=2)rect(A,0,j*96/9,96,96/9)
+    rect(B,0,0,31,96*5/9);rect(A,0,192/9,31,96/9);rect(A,12,0,7,96*5/9)
+   }else if(k===15){
+    rect(B);rect(Y,0,38,96,20);rect(Y,30,0,12)
+   }else{
+    // Long Athens standards with a contrasting woven header and olive sprig.
+    rect(k===17?'#0096d6':'#ffc229')
+    ctx.fillStyle=k===17?'#47c6e2':'#ffdf64'
+    ctx.beginPath();ctx.moveTo(0,96);ctx.lineTo(96,38);ctx.lineTo(96,71);ctx.fill()
+    rect('#014c91',0,0,96,19);rect(A,0,19,96,1)
+    ctx.save();ctx.scale(1,.33)
+    ctx.strokeStyle=A;ctx.lineWidth=2.6
+    ctx.beginPath();ctx.moveTo(14,42);ctx.quadraticCurveTo(53,35,78,13);ctx.stroke()
+    for(let i=0;i<5;i++)for(const sign of [-1,1]){
+     const u=26+11*i,v=40-2*i-.8*i*i
+     ctx.beginPath();ctx.ellipse(u,v+sign*5,8,3,-.4+sign*.78,0,PI*2);ctx.fill()
+    }
+    ctx.restore()
+    rect('#07599b',0,92,96,4)
+   }
    ctx.restore()
+   // Extend all four edges and corners into the guard area before mipmapping.
+   for(const side of [-1,1]){
+    const end=side===1?95:0,start=side===1?96:-16
+    ctx.drawImage(ctx.canvas,x+end,y,1,96,x+start,y,16,96)
+   }
+   for(const side of [-1,1]){
+    const end=side===1?95:0,start=side===1?96:-16
+    ctx.drawImage(ctx.canvas,x-16,y+end,128,1,x-16,y+start,128,16)
+   }
   }
  })
  return new T.MeshLambertMaterial({map:tex,side:T.DoubleSide})
@@ -115,13 +135,14 @@ function colours(){
 
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
 function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean){
- const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?2:low?6:12):low?2:4,bands=flags?18:6
+ const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?2:low?6:12):low?2:4
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
  const p=new T.BufferAttribute(new Float32Array(panels.length*per*3),3)
  g.setAttribute('position',p.setUsage(T.DynamicDrawUsage))
  for(const [k,a] of panels.entries())for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
-  uv.push(.003+.994*i/cols,1-(a.band+.03+.94*(1-j/rows))/bands)
+  if(flags)uv.push(...flagUV(a.band,i/cols,j/rows))
+  else uv.push(.003+.994*i/cols,1-(a.band+.03+.94*(1-j/rows))/6)
   const t=k*per+j*(cols+1)+i
   if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
  }

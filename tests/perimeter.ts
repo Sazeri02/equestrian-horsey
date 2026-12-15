@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {enclosure,cloth,pennant} from '../web/perimeter'
+import {enclosure,cloth,pennant,flagUV} from '../web/perimeter'
 import {response} from '../web/terrace'
 import {schooling,intro,ring} from '../content/courses'
 
@@ -45,3 +45,11 @@ assert.equal(response(-1,4,1),0)
 assert.equal(response(6,20,1),0)
 assert.equal(response(Infinity,Infinity,1),0)
 console.log('Perimeter 414.4 m plus 5.6 m open gate, fixed corners, wind, cloth depth, rail reaction onset at ticks',first(18),first(40),first(62),'max cloth depth (m)',deflection.toFixed(4))
+
+for(let k=0;k<18;k++){
+ for(const u of [0,.5,1])for(const v of [0,.5,1]){
+  const [x,y]=flagUV(k,u,v)
+  assert.ok(Math.abs(x*768-128*(k%6)-16-96*u)<1e-6)
+  assert.ok(Math.abs((1-y)*384-128*Math.floor(k/6)-16-96*(1-v))<1e-6)
+ }
+}

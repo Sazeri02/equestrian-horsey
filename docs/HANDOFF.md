@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.83** includes a [WebGPU and WebGL presentation test](gpu-surface.md). Check driver support, performance under load and lighting differences on hardware.
+The current build **0.10.84** separates the [national flags and Athens standards](standards.md). Check distant cloth in motion, screen interference and oblique views on hardware.
+
+Build **0.10.83** includes a [WebGPU and WebGL presentation test](gpu-surface.md). Check driver support, performance under load and lighting differences on hardware.
 
 Build **0.10.82** changes [the grass impact and landing mix](landing-sound.md). Check clarity on small speakers.
 
