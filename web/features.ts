@@ -339,19 +339,9 @@ function nasalMaterial(){
  return new T.MeshPhysicalMaterial({vertexColors:true,roughness:.61,side:T.DoubleSide,transparent:true,alphaTest:.01,forceSinglePass:true,specularIntensityMap:mask})
 }
 const nasalSkin=nasalMaterial()
-export function muzzle(parent:T.Group,details:T.Group,side:number,low:boolean,mount=0){
+export function muzzle(parent:T.Group,side:number,low:boolean,mount=0){
  const nose=group(parent,1.512,1.566,.092*side)
  const wing=mesh(nose,nasalWing(side,low,mount),nasalSkin)
  wing.name='Nasal wing';wing.castShadow=false
- const loc=(x:number,y:number,z:number)=>[x,y,z*side]
- curve(details,0x1b110f,[loc(1.382,1.515,.086),loc(1.417,1.485,.082),loc(1.466,1.47,.085),loc(1.507,1.453,.07),loc(1.537,1.443,.025),loc(1.539,1.443,0)],.004,18,5)
- if(!low){
-  const r=rand(side===1?18:48)
-  for(let i=0;i<21;i++){
-   const x=1.45+r()*.068,y=1.486+r()*.031,z=.09-.36*(x-1.475)-.32*Math.abs(y-1.493)
-   oval(details,0x241916,x,y,z*side,.0012,.0012,.0013)
-   if(i%4===0)curve(details,0x483327,[loc(x,y,z),loc(x+.011,y-.007,z+.019),loc(x+.017,y-.017,z+.029)],.00043,4,3)
-  }
- }
  return {nose,set:(value:number)=>{wing.morphTargetInfluences![0]=clip(value)}}
 }

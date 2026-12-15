@@ -35,6 +35,13 @@ export function fitSkin(g:T.BufferGeometry){
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),start=i*4
    const rear=pass===2&&x<-.226&&x>-1.025&&y>.81&&y<1.337&&Math.abs(z)>.107
+   // The source sculpt spills trunk weights onto the lower lip.
+   // Keep the jaw in poll space before binding the facial correctives.
+   if(pass===0&&x>1.25&&y>1.35){
+    ids[start]=2;w[start]=1
+    for(let k=start+1;k<start+4;k++){ids[k]=0;w[k]=0}
+    continue
+   }
    if(!rear&&(y<.56||x>1.15||x<.08))continue
    q.fill(0)
    for(let k=start;k<start+4;k++)q[ids[k]]+=w[k]

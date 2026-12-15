@@ -1,6 +1,10 @@
-# Development release · 0.10.171
+# Development release · 0.10.172
 
 ## Current build
+
+[The jaw over the fence](lips.md) follows the mouth and the whiskers through the first Athens effort. Manifest ef7848a3d0dbc858 lists 49 payloads totalling 15,647,175 bytes. Estimated gzip size is 12,074,249 bytes.
+
+## Previous build · 0.10.171
 
 [Over the ears](saddle-view.md) follows the first jump and a right bend in Athens. Manifest 8c7b604949f96cb9 lists 49 payloads totalling 15,646,254 bytes. Estimated gzip size is 12,073,878 bytes.
 

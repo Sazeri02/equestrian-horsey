@@ -1,3 +1,4 @@
+import {lips} from './lips'
 import {polish} from './polish'
 import {cervicalShape,extension} from './cervical'
 import {seatPanel} from './seat-panel'
@@ -174,12 +175,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  for(const side of sx){
   ears.push(earUnit(head,side,low,mount))
   eyes.push(eyeUnit(head,side,low,mount))
-  const wing=muzzle(head,details,side,low,mount)
+  const wing=muzzle(head,side,low,mount)
   nose.push(wing.nose);nostrils.push(wing.set)
   hoop(details,steel,1.377,1.507,.109*side,.042,.005)
   rod(details,steel,V(1.405,1.515,0),V(1.418,1.515,.112*side),.007)
   if(dress)hoop(details,steel,1.391,1.476,.111*side,.021,.004)
  }
+ lips(details,horse.geometry,low)
  headstall(details,low)
  const setForelock=forelock(head,low,dress,mount)
  bake(details)
