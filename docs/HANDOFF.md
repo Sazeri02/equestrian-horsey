@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.39** raises [the Portrait camera in the ring](portrait-lens.md). Check refusals, manually adjusted cameras and oblique approaches. Distant faces, lighting, tack, audio and hardware performance still need work.
+The current build **0.10.40** adds [focus to the rider study](visor-focus.md). Check fine edges and replay frame times on hardware. The hair bun, neck, skin and collar need another pass.
+
+Build **0.10.39** raises [the Portrait camera in the ring](portrait-lens.md). Check refusals, manually adjusted cameras and oblique approaches. Distant faces, lighting, tack, audio and hardware performance still need work.
 
 Build **0.10.38** changes the [highlight response](exposure.md). Check memory and performance on real hardware and the brightness of whites under indoor lamps. Rome’s portrait camera can pass behind a jump wing.
 

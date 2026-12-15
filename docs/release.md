@@ -1,6 +1,10 @@
-# Development release · 0.10.39
+# Development release · 0.10.40
 
 ## Current build
+
+[Under the visor](visor-focus.md) compares the rider replay in Cinematic WebGL 2. Manifest 22eb171e3f772362 lists 42 payloads totalling 15,483,770 bytes. Estimated gzip size is 12,002,448 bytes.
+
+## Previous build · 0.10.39
 
 [Portrait at the second fence](portrait-lens.md) covers the camera path and visibility in a combination. Manifest e350553b25680d7c lists 42 payloads totalling 15,482,341 bytes. Estimated gzip size is 12,001,851 bytes.
 

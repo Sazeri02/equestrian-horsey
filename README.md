@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.39** keeps the [Portrait camera above the wings](docs/portrait-lens.md). [Watch the approach in Rome](evidence/circuit/rome-camera.mp4).
+**Development build 0.10.40** adds [selective focus in the rider replay](docs/visor-focus.md). [Watch the jump](evidence/circuit/visor-focus.mp4).
+
+Build 0.10.39 keeps the [Portrait camera above the wings](docs/portrait-lens.md). [Watch the approach in Rome](evidence/circuit/rome-camera.mp4).
 
 Build 0.10.38 retains [detail in bright cloth and rails](docs/exposure.md) on supported Cinematic WebGL 2 devices. [Watch the landing](evidence/circuit/exposure-ride.mp4).
 

@@ -229,6 +229,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);r.render(sc,camera)
    scenery.forEach((o,j)=>o.visible=seen[j])
+  }else if(cam===8&&occlusion&&!comfort){
+   const focus=pos.distanceTo(target)
+   if(compactVenue)surface.begin(sc,camera)
+   try{occlusion(sc,camera,focus)}finally{if(compactVenue)surface.end()}
   }else if(compactVenue&&smooth){
    try{surface.begin(sc,camera);(occlusion??smooth)(sc,camera)}finally{surface.end()}
   }

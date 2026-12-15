@@ -1,0 +1,60 @@
+// Two depths of high-contrast detail. A foreground edge must not cast a
+// coloured halo over the background, even when changing camera or size.
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+try{
+ const page=await browser.newPage(),errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+ await page.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
+ const rows=await page.evaluate(async()=>{
+  const T=await import('/node_modules/three/build/three.module.js')
+  const {edgePass}=await import('/web/resolve.ts')
+  const r=new T.WebGLRenderer(),gl=r.getContext(),world=new T.Scene(),eye=new T.PerspectiveCamera(23,1,.04,1800)
+  const plane=new T.PlaneGeometry(1,1)
+  function panel(distance,side){
+   const mesh=new T.Mesh(plane,new T.ShaderMaterial({
+    vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'void main(){float c=mix(.042,.52,step(1.,mod(gl_FragCoord.y,2.)));gl_FragColor=vec4(c,'+(side<0?'0.,0.':'c,c')+',1.);}'
+   }))
+   mesh.position.set(side*distance/2,0,-distance);mesh.scale.setScalar(distance);world.add(mesh)
+  }
+  panel(1,-1);panel(24,1)
+  const rows=[]
+  for(const compact of [true,false]){
+   const pass=edgePass(r,true,compact)
+   for(const h of [256,448,256]){
+    const w=h*1.5
+    r.setSize(w,h)
+    eye.setViewOffset(w,h,0,.1*h,w,h)
+    function take(focus){
+     pass(world,eye,focus)
+     const pixels=new Uint8Array(w*h*4)
+     gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+     if(gl.getError())throw Error('Readback failed')
+     return pixels
+    }
+    const off=take(0),on=take(1.04),again=take(),repeat=take(1.04)
+    let foreground=0,difference=0,bleed=0,contrast=0,remaining=0
+    for(let y=8;y<h-8;y++)for(let x=5;x<w-5;x++){
+     const i=4*(y*w+x)
+     if(x<w/2)foreground=Math.max(foreground,Math.abs(on[i]-off[i]))
+     if(x>=w/2+1)bleed=Math.max(bleed,Math.abs(on[i]-on[i+1]))
+     if(x===w-12){
+      contrast+=Math.abs(off[i]-off[i+4*w])
+      remaining+=Math.abs(on[i]-on[i+4*w])
+     }
+     difference=Math.max(difference,Math.abs(again[i]-off[i]),Math.abs(repeat[i]-on[i]))
+    }
+    rows.push({compact,h,foreground,difference,bleed,ratio:remaining/contrast})
+   }
+   pass.dispose()
+  }
+  r.dispose()
+  return rows
+ })
+ console.table(rows)
+ assert.deepEqual(errors,[])
+ for(const a of rows)assert(a.foreground===0&&a.difference===0&&a.bleed<=1&&a.ratio<.5)
+}finally{await browser.close()}

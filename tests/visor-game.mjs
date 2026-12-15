@@ -3,10 +3,11 @@ import {mkdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const folder='../face955/'
+ const folder=(process.env.OUT||'../face955')+'/'
  mkdirSync(folder,{recursive:true})
  const p=await b.newPage({viewport:{width:1120,height:720}})
- p.setDefaultTimeout(55000)
+ p.setDefaultTimeout(105000)
+ if(process.env.CINEMATIC)await p.addInitScript(()=>localStorage.setItem('athens-04',JSON.stringify({quality:3,reduced:false})))
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',msg=>{if(msg.type()==='error'&&/shader/i.test(msg.text()))errors.push(msg.text())})

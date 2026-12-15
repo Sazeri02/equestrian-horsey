@@ -109,7 +109,7 @@ try{
    }
   }
  }else{
-  const shots=tail?[[0,0,false,3],[4,4,true,0]]:rider?[[0,0,false,8],[0,0,false,3]]:[[0,0,false,3],[4,4,true,0]]
+  const shots=rider&&process.env.CLOSE?[[0,0,false,8]]:tail?[[0,0,false,3],[4,4,true,0]]:rider?[[0,0,false,8],[0,0,false,3]]:[[0,0,false,3],[4,4,true,0]]
   for(const [site,mount,sand,cam] of shots){
    const take=await p.evaluate(args=>window.prepare(...args),[site,mount,sand,2])
    console.log(site,take)

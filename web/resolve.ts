@@ -19,13 +19,14 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
  const scene=new T.Scene(),cam=new T.Camera()
  const shader=new T.ShaderMaterial({
   depthTest:false,depthWrite:false,defines:{RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
-  uniforms:{src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
+  uniforms:{focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
    uniform sampler2D src;
    uniform vec2 pixel;
    float luma(vec3 v){ return dot(v,vec3(.22,.69,.09)); }
    #if CONTACTS
+   uniform float focus;
    uniform sampler2D depthMap;
    uniform mat4 projection;
    vec3 positionAt(vec2 uv){
@@ -87,6 +88,36 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     #endif
     return c;
    }
+   #if CONTACTS
+   // In the dedicated rider study, keep the helmet, face, jacket and
+   // hands in the focal region. Reject these depths when gathering light
+   // on the far side of the silhouette. No temporal noise or history.
+   vec3 riderLens(vec2 uv,vec3 centre){
+    float nearLimit=focus+.32;
+    float depth=-positionAt(uv).z;
+    if(depth<=nearLimit)return centre;
+    float blur=clamp(1.-nearLimit/depth,0.,1.);
+    float radius=min(5.6,.00365*projection[1][1]/pixel.y)*blur;
+    if(radius<.5)return centre;
+    vec3 sum=centre;
+    float weight=1.;
+    // Fixed texels. Fade each ring continuously as the radius changes,
+    // avoiding the jump of a whole pixel on the edge of a moving rail.
+    vec2 dir=vec2(.92388,.38268);
+    for(int i=0;i<36;i++){
+     float k=(float(i)+.5)/36.;
+     vec2 offset=floor(dir*5.6*k+.5);
+     vec2 at=uv+offset*pixel;
+     float z=-positionAt(at).z;
+     float r2=dot(offset,offset);
+     float w=(.24+k)*(1.-smoothstep(.02,1.22,r2/(radius*radius)))*smoothstep(nearLimit,nearLimit+.42,z);
+     sum+=w*sampleLight(at);
+     weight+=w;
+     dir=mat2(-.7373689,.6754903,-.6754903,-.7373689)*dir;
+    }
+    return mix(centre,sum/weight,smoothstep(.5,1.65,radius));
+   }
+   #endif
    void main(){
     vec2 uv=gl_FragCoord.xy*pixel;
     vec3 c=sampleLight(uv);
@@ -106,13 +137,15 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     #endif
     #if CONTACTS
     c*=contact(uv);
+    if(focus>0.)c=riderLens(uv,c);
     #endif
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
    }`
  })
  const tri=new T.Mesh(geo,shader);tri.frustumCulled=false;scene.add(tri)
- const render=(world:T.Scene,eye:T.Camera)=>{
+ const render=(world:T.Scene,eye:T.Camera,focus=0)=>{
+  shader.uniforms.focus.value=focus
   const {width,height}=renderer.domElement
   target.setSize(width,height);shader.uniforms.pixel.value.set(1/width,1/height)
   shader.uniforms.projection.value.copy(eye.projectionMatrix)
