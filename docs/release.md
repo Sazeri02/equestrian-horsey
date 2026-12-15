@@ -1,6 +1,10 @@
-# Development release · 0.10.170
+# Development release · 0.10.171
 
 ## Current build
+
+[Over the ears](saddle-view.md) follows the first jump and a right bend in Athens. Manifest 8c7b604949f96cb9 lists 49 payloads totalling 15,646,254 bytes. Estimated gzip size is 12,073,878 bytes.
+
+## Previous build · 0.10.170
 
 [The foot settling on the surface](pad.md) includes matched walk, trot, canter and gallop excerpts. Manifest 96fdf693a7958d1b lists 49 payloads totalling 15,645,855 bytes. Estimated gzip size is 12,073,660 bytes.
 

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.170** adjusts [hoof loading and ground texture](pad.md) in the recorded bank. Check the trot at low volume and long gallops.
+The current build **0.10.171** aims [into the turn](saddle-view.md) from the saddle. Compare the reduced motion setting over a fence.
+
+Build **0.10.170** adjusts [hoof loading and ground texture](pad.md) in the recorded bank. Check the trot at low volume and long gallops.
 
 Build **0.10.169** gives the [officials and windows](jury.md) more depth. Check the night silhouette against illuminated blinds.
 

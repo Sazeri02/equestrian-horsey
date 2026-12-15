@@ -70,6 +70,7 @@ npx --no-install tsx tests/back.ts
 npx --no-install tsx tests/opening.ts
 npx --no-install tsx tests/receive.ts
 npx --no-install tsx tests/sight.ts
+npx --no-install tsx tests/saddle-view.ts
 npx --no-install tsx tests/attention.ts
 npx --no-install tsx tests/inclination.ts
 npx --no-install tsx tests/orbit.ts

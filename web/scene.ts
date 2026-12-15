@@ -1,3 +1,4 @@
+import {saddleView} from './saddle-view'
 import {deposit} from './deposit'
 import {crosslight} from './crosslight'
 import {exposure} from './panning'
@@ -189,7 +190,12 @@ export async function gameView(canvas:HTMLCanvasElement){
   }else{
    camera.clearViewOffset()
    if(cam===1){pos=pt(-9,7.2+.22*h);target=pt(2.7,.6);fov=51}
-   if(cam===2){pos=pt(.26,2.29+.85*h);target=pt(12,1.7+.6*h);fov=68}
+   if(cam===2){
+    const seat=saddleView(actor.face.position,h,turn,look.head,comfort)
+    pos=pt(seat.forward,seat.up,seat.side)
+    target=pt(seat.forward+11.74,seat.up-.59-.25*h,seat.side+seat.look)
+    fov=68
+   }
    if(cam===3){pos=pt(1,1.25+.41*h,6.4);target=pt(.19,1.26+.74*h);fov=narrow?61:33}
    if(cam===3&&bottomInset>0){
     const half=Math.max(1.93/(1-bottomInset),2.04/aspect)
