@@ -15,7 +15,7 @@ import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {hangingRein,spans,walkingRein} from './rein'
-import {receivingTick,openingAt,backAngles,riderBack,landingPad,landingFlex} from './back'
+import {receivingTick,openingAt,landingInclination,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
@@ -447,6 +447,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // crest. Use flight progress so scrubbing needs no animation history.
   const give=air&&!earlierSeat?ease(clip(arc/.203))*ease(clip((.493-arc)/.29)):0
   const groundReady=earlierSeat||air?ready:Math.min(ready,prepared)
+  const inclination=landingInclination(incoming,s[43],s[42],xc)
   let fold=riding-.134*groundReady
   if(air||landing<.48){
    const effort=clip((s[43]-.79)/.206)
@@ -471,6 +472,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     const recover=ease(clip((landing-.233)/.247))
     fold=mix(receiver-.327*compress,fold,recover)
    }
+   fold-=inclination
   }
   // Carry the hands with the reaching neck. Allow a longer arm as
   // the leading hoof approaches the turf, then soften again as the
@@ -572,7 +574,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     }
    }
    // Leave enough bend for the elbows to receive the landing.
-   const limit=.582-offer*(.039-.021*extendArm)
+   const limit=.582-offer*(.039-.021*extendArm)-.242*inclination
    reach(shoulder,grip,limit,.024+.014*offer)
    const el=bendJoint(shoulder,grip,.304,.284,-1,seat.clone().addScaledVector(lateral,(.226+.031*liftArm+.012*openArm)*side),lateral)
    link(arm,shoulder,el);link(sleeve,el,grip);hand.position.copy(grip)

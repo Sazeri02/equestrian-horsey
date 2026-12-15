@@ -1,6 +1,10 @@
-# Development release · 0.10.54
+# Development release · 0.10.55
 
 ## Current build
+
+[Balance over the first forefoot](arrival-balance.md) compares 40 landings and the Athens replay. Manifest 4416f794cbb2f1f8 lists 42 payloads totalling 15,508,656 bytes. Estimated gzip size is 12,013,631 bytes.
+
+## Previous build · 0.10.54
 
 [Trackside camera motion](pan.md) compares the stands and rider in Athens. Manifest 1145d2655e290707 lists 42 payloads totalling 15,508,442 bytes. Estimated gzip size is 12,013,528 bytes.
 

@@ -143,3 +143,15 @@ export function openingAt(arc:number){
  const target=ease(u),rate=6*u*(1-u)/.445
  return mix(offset,target,ease(t))+span*t*(1-t)*(speed*(1-t)-rate*t)
 }
+
+// A rider arriving with more horizontal momentum lets the pelvis travel
+// under a quieter chest. Keep some of the forward inclination through
+// first support, then let the saddle return under the upper body. Use
+// launch speed rather than braking input part way through the landing.
+export function landingInclination(incoming:number,flight:number,launch:number,xc:boolean){
+ if(incoming>=.253||flight<=0||incoming<=-.44*flight)return 0
+ const forward=ramp(launch,5.45,8.46)
+ const effort=ramp(flight,.78,1.014)
+ const angle=(xc?.59:1)*(.092+.092*forward+.066*effort)
+ return angle*ramp(incoming,-.44*flight,-.026)*(1-ramp(incoming,.019,.253))
+}

@@ -58,6 +58,7 @@ npx --no-install tsx tests/portrait-lens.ts
 npx --no-install tsx tests/trackside.ts
 npx --no-install tsx tests/back.ts
 npx --no-install tsx tests/opening.ts
+npx --no-install tsx tests/receive.ts
 npx --no-install tsx tests/sight.ts
 npx --no-install tsx tests/attention.ts
 npx --no-install tsx tests/clavicle.ts
