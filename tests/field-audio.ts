@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict'
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+import {fieldAudio} from '../web/fieldAudio'
+import {Impacts,type Hit} from '../web/impacts'
+import {voice} from '../web/voices'
+import {breathing} from '../web/coat'
+import {visit} from '../content/circuit'
+import {schooling} from '../content/courses'
+import {empty,Sim} from '../web/sim'
+import {Run} from '../web/run'
+const wav=Uint8Array.from(readFileSync('public/sound/stride.wav'))
+assert.throws(()=>fieldAudio(wav.buffer.slice(0,-4)))
+const bank=fieldAudio(wav.buffer)
+const variants=new Set<string>()
+for(const kind of ['grass','earth','sand','scuff','breath'] as const){
+ for(const light of kind==='breath'?[false]:[false,true]){
+  for(let i=0;i<(kind==='breath'?8:kind==='scuff'?12:16);i++){
+   const h:Hit={kind,tick:1,sample:kind==='scuff'?i%6:i,light,turf:kind==='scuff'&&i>=6,level:1,rate:1,limb:0,pan:0}
+   const a=bank(h)
+   assert.notDeepEqual(a,voice(kind,h.sample))
+   assert.deepEqual(a,bank(h))
+   assert.ok(a[0]===0&&a.at(-1)===0&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<.951))
+   variants.add(createHash('sha256').update(a).digest('hex'))
+  }
+ }
+}
+assert.equal(variants.size,128)
+const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
+const runs=[],poles:Hit[]=[]
+for(const sand of [false,true]){
+ const c=visit(schooling,6,0,sand)
+ const sim=new Sim(wasm,{...c,g:c.g.map(g=>({...g,p:[g.p[0]+200,g.p[1]]})),spawn:[0,-28],yaw:0})
+ const s=sim.state,fx=new Impacts(),feet:number[][]=[],breaths:number[]=[]
+ let lastAir=0
+ for(let i=0;i<1500;i++){
+  const cmd=empty()
+  if([0,382,757].includes(i))cmd[5]=1
+  sim.step(cmd,e=>{
+   if(e.type===1)feet.push([e.tick,e.limb])
+   fx.event(e,c,s)
+  })
+  fx.step(c,s)
+  const air=breathing(s[0]/120,s[7],s[4])
+  if(air<.35&&lastAir>=.35&&i+1-(breaths.at(-1)??-Infinity)>=47)breaths.push(i+1)
+  lastAir=air
+ }
+ const hits=fx.hits
+ const foot=hits.filter(h=>h.kind===(sand?'sand':'grass'))
+ assert.deepEqual(foot.map(h=>[h.tick,h.limb]),feet)
+ assert.deepEqual(hits.filter(h=>h.kind==='breath').map(h=>h.tick),breaths)
+ assert.ok(breaths.length>6&&feet.length>50&&new Set(foot.map(h=>h.sample)).size>=14)
+ assert.ok(hits.filter(h=>h.kind==='scuff').every(h=>h.turf===!sand))
+ runs.push(feet)
+ if(process.env.MIX){
+  mkdirSync(process.env.MIX,{recursive:true})
+  writeFileSync(process.env.MIX+'/'+(sand?'sand':'grass')+'.json',JSON.stringify({hits,feet,breaths}))
+ }
+ console.log(sand?'Sand':'Turf',feet.length,'contacts',breaths.length,'breaths',new Set(foot.map(h=>h.sample)).size,'takes')
+ fx.clear()
+ const data=JSON.parse(readFileSync('tests/traces/contact.json','utf8'))
+ data.c=c
+ const r=new Run(wasm,c,0,data.help,0,0,data)
+ while(!r.finished&&r.s[0]<data.ticks){
+  r.step(empty(),e=>fx.event(e,c,r.s))
+  fx.step(c,r.s)
+ }
+ const pole=fx.hits.find(h=>h.kind==='pole')!
+ assert.ok(pole&&pole.tick===1321)
+ poles.push(pole)
+ console.log('Pole',pole.tick,pole.level)
+}
+assert.deepEqual(runs[0],runs[1])
+assert.ok(poles[1].level<poles[0].level&&poles[1].rate<poles[0].rate)

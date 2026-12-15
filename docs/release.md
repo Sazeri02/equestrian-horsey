@@ -1,6 +1,10 @@
-# Development release · 0.10.11
+# Development release · 0.10.12
 
 ## Current build
+
+[Footfalls and breathing](field-audio.md) adds a 514,604-byte offline bank of 40 edited CC0 cues. Sand now carries a quieter rail drop and rebound. Manifest fa9c8b513c930fdc lists 36 payloads totalling 8,489,441 bytes. Estimated gzip size is 5,669,181 bytes. Courses, horse geometry, simulation and save format are unchanged.
+
+## Previous build · 0.10.11
 
 [Hindquarters and landing](dock.md) covers hind leg IK, skin and hair motion across the three presets. The existing Masters courses, controls, audio, simulation and replay format remain in place. Manifest cd94835a36f1a265 lists 35 payloads totalling 7,973,036 bytes. Estimated gzip size is 5,311,039 bytes.
 

@@ -7,13 +7,18 @@ try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5173/')+'tests/traces/intro.json')
  const summaries=[]
- for(const [id,first] of (process.argv.includes('--gaits')?['walk','trot','canter','gallop'].map(id=>[id,140]):[['contact',912],['school',912],['test',415],['xc',21100]])){
+ const surfaces=process.argv.includes('--surfaces'),seconds=surfaces?11:6
+ const tracks=surfaces?[['grass',100],['sand',100]]:
+  process.argv.includes('--gaits')?['walk','trot','canter','gallop'].map(id=>[id,140]):
+  [['contact',912],['school',912],['test',415],['xc',21100]]
+ for(const [id,first] of tracks){
   const path=folder+'/'+id
   const {hits}=JSON.parse(readFileSync(path+'.json'))
-  const list=hits.filter(h=>h.tick>=first&&h.tick<first+720)
-  const out=await p.evaluate(async({first,list})=>{
+  const list=hits.filter(h=>h.tick>=first&&h.tick<first+seconds*120)
+  const out=await p.evaluate(async({first,list,seconds})=>{
    const {ArenaAudio}=await import('/web/audio.ts')
-   const model=new ArenaAudio(),a=new OfflineAudioContext(2,24000*6,24000)
+   const model=new ArenaAudio(),a=new OfflineAudioContext(2,24000*seconds,24000)
+   await model.loadField('/sound/stride.wav')
    for(const h of list)model.strike(a,h,model.buffer(a,h),(h.tick-first)/120,a.destination)
    const mix=await a.startRendering(),l=mix.getChannelData(0),r=mix.getChannelData(1)
    const pcm=new Int16Array(l.length*2),bins=[]
@@ -29,7 +34,7 @@ try{
    let chunk='',arr=new Uint8Array(pcm.buffer)
    for(let i=0;i<arr.length;i+=8192)chunk+=String.fromCharCode(...arr.subarray(i,i+8192))
    return {peak,rms:Math.sqrt(energy/l.length),mono:Math.sqrt(mono/l.length),bins:bins.map(x=>Math.round(100*x)),pcm:btoa(chunk)}
-  },{first,list})
+  },{first,list,seconds})
   assert.ok(out.peak<.95&&out.rms>.004&&out.mono>.92*out.rms)
   const data=Buffer.from(out.pcm,'base64'),header=Buffer.alloc(44)
   header.write('RIFF');header.writeUInt32LE(36+data.length,4);header.write('WAVEfmt ',8)

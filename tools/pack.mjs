@@ -7,6 +7,7 @@ let files=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.is
 let manifest=files.map(id=>{
  const buf=readFileSync('dist/'+id)
  if(id.startsWith('stable/'))return {id,author:'The Last Stride',source:'tools/stable.mjs',rights:'Original 3D horse render',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Cinematic horse rendered to transparent WebP',estimatedResident:512*368*4}
+ if(id==='sound/stride.wav')return {id,author:'craigsmith, gbnelso, Garuda1982 and mrrap4food',source:'Freesound CC0 recordings via tools/field_audio.py, see docs/field-audio.md',rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Forty trimmed, filtered and faded mono cues at 24 kHz',clips:[{duration:10.72}],estimatedResident:buf.length}
  if(id.startsWith('sound/')){
   const duration=({'tribune.mp3':6.15,'hillside.mp3':10.77,'finish.mp3':3.88,'before-the-bell.mp3':58.72})[id.slice(6)]
   if(!duration)throw Error('Missing credit '+id)

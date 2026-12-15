@@ -58,6 +58,7 @@ npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/entries.ts
 npx --no-install tsx tests/turf.ts
 npx --no-install tsx tests/impacts.ts
+npx --no-install tsx tests/field-audio.ts
 npx --no-install tsx tests/championships.ts
 npx --no-install tsx tests/roundtrip.ts
 npx --no-install tsx tests/follow-through.ts

@@ -136,21 +136,21 @@
     "estimatedResident": 22966
   },
   {
-    "id": "assets/index-DuMyp56B.js",
+    "id": "assets/index-CtNXI5rO.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1137247,
-    "gzip": 362584,
-    "sha256": "2a3ce01f513bf227954aad11f9408d16234864c675e04ac482ad5dffa2d43849",
+    "bytes": 1139048,
+    "gzip": 363514,
+    "sha256": "734446578057f89660797ab53804a05004cb1ebef19bfb475a749f4f2374f66b",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 1137247
+    "estimatedResident": 1139048
   },
   {
     "id": "assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-DqRPtltI.js",
+    "id": "assets/three.webgpu-B-lDfngE.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
     "gzip": 164427,
-    "sha256": "3f981c8150dfe2cd5619ccd13ba067f7560e71d32fb950982738744d59973424",
+    "sha256": "9cb20153868164a59afecd51ad6bd262e04259761710db11735c5023e5d4ddc2",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -278,8 +278,8 @@
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 780,
-    "gzip": 526,
-    "sha256": "d7fc4c3480e2300b81b90b740d002855964ffd66f66c0bb14de5e7e99cb4f3ec",
+    "gzip": 527,
+    "sha256": "71a2e84855bb869aab961d1cc73b156d9c2b1c337767a438d1fea29c063c5ab9",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -423,6 +423,23 @@
       }
     ],
     "estimatedResident": 2757120
+  },
+  {
+    "id": "sound/stride.wav",
+    "author": "craigsmith, gbnelso, Garuda1982 and mrrap4food",
+    "source": "Freesound CC0 recordings via tools/field_audio.py, see docs/field-audio.md",
+    "rights": "CC0 1.0",
+    "status": "runtime",
+    "bytes": 514604,
+    "gzip": 357211,
+    "sha256": "da0a86b0ec71ec7408606dabb8a605b6af16147598e04a861217ff6e0a52a09d",
+    "modification": "Forty trimmed, filtered and faded mono cues at 24 kHz",
+    "clips": [
+      {
+        "duration": 10.72
+      }
+    ],
+    "estimatedResident": 514604
   },
   {
     "id": "sound/tribune.mp3",

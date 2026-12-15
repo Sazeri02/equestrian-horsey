@@ -5,6 +5,7 @@ import type {Timbre} from './impacts'
 export const rate=24000
 // seconds, primary resonance, upper resonance, dry attack, friction, body
 const model:Record<Exclude<Timbre,Footing>,number[]>={
+ breath:[.38,112,223,.004,.9,.035],
  water:[.395,148,218,.72,.87,.54],
  wood:[.116,562,1413,.76,.14,.8],cup:[.285,2190,3711,.44,.08,.54],
  pole:[.36,147,392,.45,.22,.97],
@@ -18,7 +19,7 @@ export function voice(kind:Timbre,variant:number){
  const noise=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/2147483648-1}
  const {sin,exp,PI}=Math,metal=kind==='cup'||kind==='buckle'
  const shift=1+noise()*.082,k=2*PI*shift,high=upper*(1+.076*noise())
- const onset=metal?.009:kind==='leather'?.045:.002
+ const onset=kind==='breath'?.058:metal?.009:kind==='leather'?.045:.002
  let lp=0,lo=0,peak=.00001
  const cutoff=kind==='water'?.67:.52
  for(let i=0;i<out.length;i++){
@@ -35,7 +36,7 @@ export function voice(kind:Timbre,variant:number){
   out[i]=value
  }
  // A shorter second rim contact, a latch rattle, or individual droplets.
- const water=kind==='water',after=water?14:metal?2:kind==='leather'?0:1
+ const water=kind==='water',after=kind==='breath'?0:water?14:metal?2:kind==='leather'?0:1
  for(let j=0;j<after;j++){
   const start=Math.floor(rate*(water?.023+(.5+.5*noise())*.287:.008+.004*noise()+j*.018))
   const pitch=water?950+noise()*510:high

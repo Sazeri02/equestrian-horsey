@@ -9,7 +9,7 @@ import {dressage,schooling,xc,ring} from '../content/courses'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const hashes=new Set<string>()
 let bytes=0
-for(const k of timbres)for(let j=0;j<(['grass','earth','sand'].includes(k)?16:6);j++){
+for(const k of timbres)for(let j=0;j<(['grass','earth','sand'].includes(k)?16:k==='breath'?8:6);j++){
  const pcm=voice(k,j)
  assert.deepEqual(pcm,voice(k,j))
  assert.ok(pcm.every(x=>Number.isFinite(x)&&Math.abs(x)<.951))
@@ -17,7 +17,7 @@ for(const k of timbres)for(let j=0;j<(['grass','earth','sand'].includes(k)?16:6)
  hashes.add(createHash('sha256').update(pcm).digest('hex'))
  bytes+=pcm.byteLength
 }
-assert.equal(hashes.size,90)
+assert.equal(hashes.size,98)
 console.log('Distinct deterministic mono buffers',hashes.size,'bytes',bytes)
 const left=space({u:0,v:0,rightX:1,rightV:0},-2,4,false)
 const right=space({u:0,v:0,rightX:0,rightV:1},-2,4,false)

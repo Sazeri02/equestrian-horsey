@@ -4,10 +4,12 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {Impacts} from '../web/impacts'
-import {voice,rate} from '../web/voices'
+import {fieldAudio} from '../web/fieldAudio'
+import {rate} from '../web/voices'
 import {visit,coursesAt} from '../content/circuit'
 import assert from 'node:assert/strict'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
+const voice=fieldAudio(Uint8Array.from(readFileSync('public/sound/stride.wav')).buffer)
 const out=new Float32Array(rate*5*2)
 for(const [i,[site,mount,index]] of [[0,3,2],[6,0,3]].entries()){
  const c=visit(coursesAt(site)[0],site,mount,!!site)
@@ -26,7 +28,7 @@ for(const [i,[site,mount,index]] of [[0,3,2],[6,0,3]].entries()){
  console.log(c.name,take,impacts.hits.filter(h=>h.tick>=start&&h.tick<start+300&&['grass','sand'].includes(h.kind)).map(h=>h.tick))
  for(const h of impacts.hits){
   if(h.tick<start-60||h.tick>=start+300)continue
-  const mono=voice(h.kind,h.sample),offset=(h.tick-start)*rate/120
+  const mono=voice(h),offset=(h.tick-start)*rate/120
   const angle=(1+h.pan)*Math.PI*.25
   for(let j=Math.max(0,-offset);j<span-offset;j++){
    const t=j*h.rate,k=Math.floor(t)

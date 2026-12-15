@@ -1,6 +1,6 @@
 # Sound at the course · 0.9.19
 
-For the latest 205-joint horse and gait audio see [build 0.10.10](masters.md). The measurements below describe the earlier build.
+See [recorded hoof and breath sounds](field-audio.md) for 0.10.12 and [Masters rounds](masters.md) for the 205-joint horse. The measurements below describe the earlier build.
 
 Once you make a selection the programme opens with a flute over piano and strings. Leave the menu and the phrase fades away. Ride through a turn close to a grandstand, listen for the crowd to build, then try the field and the dressage court. The field opens into insects and leaves, with a distant spectator group at each question. The dressage audience is subdued. The night session drops the afternoon insects. A finished round has a short round of applause. The official bell, feet, breathing, tack, water and timber still follow the game. Freestyle retains the original 96 BPM score for judging.
 

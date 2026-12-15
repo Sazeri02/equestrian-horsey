@@ -1,3 +1,4 @@
+import {breathing} from './coat'
 import type {Gate,Course} from '../content/courses'
 import type {RideEvent} from './sim'
 
@@ -19,9 +20,9 @@ export function polePose(f:ReturnType<typeof fall>,t:number){
  const bounce=after<=0?0:Math.max(0,after*(f.rebound-4.905*after))
  return {y:f.rest-drop+bounce,tilt:Math.min(drop,f.height-drop)*.4,slide:.35*(1-Math.exp(-3*t))}
 }
-export const timbres=['grass','sand','earth','water','wood','cup','pole','scuff','leather','buckle'] as const
+export const timbres=['grass','sand','earth','water','wood','cup','pole','scuff','leather','buckle','breath'] as const
 export type Timbre=typeof timbres[number]
-export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number}
+export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean}
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -43,19 +44,26 @@ export class Impacts{
  hits:Hit[]=[]
  private feet:(RideEvent|undefined)[]=[]
  private last=new Map<Timbre,number>()
+ private air=0
+ private lastBreath=-Infinity
  private collection=false
  private listener?:Listener
  listen(l?:Listener){this.listener=l}
- clear(){this.feet=[];this.hits.length=0;this.last.clear();this.collection=false}
- private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1){
+ clear(){this.feet=[];this.hits.length=0;this.last.clear();this.collection=false;this.air=0;this.lastBreath=-Infinity}
+ private add(kind:Timbre,s:Float32Array,x:number,v:number,level:number,limb=-1,speed=1,turf=false){
   const tick=s[0],hash=(Math.imul(tick+limb*13+17,2654435761)>>>0)
-  const count=kind==='grass'||kind==='earth'||kind==='sand'?16:6
-  let sample=(hash>>>19)%count
-  if(sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%(count-1))%count
+  const light=s[4]<3.85
+  const count=kind==='breath'?4:kind==='grass'||kind==='earth'||kind==='sand'?16:6
+  // Mix high and low bits. A steady cadence previously selected the
+  // same few takes as the period and the variant count shared factors.
+  let sample=((hash^(hash>>>16)^(hash>>>9))>>>0)%count
+  const start=kind==='breath'&&!light&&hash%7===0?4:0
+  if(start+sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%(count-1))%count
+  sample+=start
   this.last.set(kind,sample)
   const point=this.listener||{u:s[1],v:s[2],rightX:Math.cos(s[3]),rightV:-Math.sin(s[3])}
   const {gain,pan}=space(point,x,v,limb>=0)
-  this.hits.push({kind,tick,limb,pan,sample,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255)})
+  this.hits.push({kind,tick,limb,pan,sample,light,turf,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255)})
  }
  event(e:RideEvent,c:Course,s:Float32Array){
   if(e.type===1){
@@ -81,6 +89,15 @@ export class Impacts{
   }
  }
  step(c:Course,s:Float32Array){
+  // Trigger on the same descending breath as the rib cage. A seek
+  // starts with an empty history, so it cannot emit a partial breath.
+  const air=breathing(s[0]/120,s[7],s[4])
+  if(this.air>=.35&&air<.35&&s[0]-this.lastBreath>=47){
+   const work=clamp((s[4]-1)/8)
+   this.add('breath',s,s[1]+1.3*Math.sin(s[3]),s[2]+1.3*Math.cos(s[3]),.016+.021*work,-1,.88+.37*work)
+   this.lastBreath=s[0]
+  }
+  this.air=air
   if(!this.collection&&s[13]>.27)this.add('leather',s,s[1],s[2],.083,0,.84)
   this.collection=s[13]>.19
   for(let i=0;i<4;i++){
@@ -91,9 +108,9 @@ export class Impacts{
    // are proxies for disturbed surface, not a measurement of hoof sliding.
    if(wet(c,e.u,e.v))continue
    const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076))
-   if(force>.09)this.add('scuff',s,e.u,e.v,force*((c.mode===1||c.circuit?.sand)?.059:.031),i,(c.mode===1||c.circuit?.sand)?.78:1.08)
+   if(force>.09)this.add('scuff',s,e.u,e.v,force*((c.mode===1||c.circuit?.sand)?.059:.031),i,(c.mode===1||c.circuit?.sand)?.78:1.08,c.mode===0&&!c.circuit?.sand)
   }
-  if(c.mode===1||c.mode===2||c.circuit?.sand)return
+  if(c.mode===1||c.mode===2)return
   for(let i=0;i<c.g.length;i++){
    const t=s[64+i],age=s[0]-Math.abs(t)
    if(!t||age<1||age>120)continue
@@ -101,7 +118,9 @@ export class Impacts{
    const first=age===Math.ceil(f.impact*120)
    if(!first&&!(age===Math.ceil(f.end*120)&&f.rebound>.79))continue
    const d=(p?g.l:0)+polePose(f,age/120).slide
-   this.add('pole',s,g.p[0]+g.d[0]*d,g.p[1]+g.d[1]*d,(first?.077*f.velocity:.092*f.rebound),-1,first?1:1.13)
+   const sand=c.circuit?.sand
+   const level=(first?.077*f.velocity:.092*f.rebound)*(sand?.74:1)
+   this.add('pole',s,g.p[0]+g.d[0]*d,g.p[1]+g.d[1]*d,level,-1,(first?1:1.13)*(sand?.89:1))
   }
  }
 }

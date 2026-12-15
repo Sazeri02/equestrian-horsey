@@ -1,15 +1,22 @@
 import {Recordings} from './recordings'
 import {Course} from '../content/courses'
 import {RideEvent} from './sim'
-import {breathing} from './coat'
+import {fieldAudio} from './fieldAudio'
 import {Impacts,BeatClock,Hit} from './impacts'
 import {voice,rate} from './voices'
 import type {Settings} from './controls'
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
 import {measure} from './score'
 export class ArenaAudio{
- a?:AudioContext;fx?:GainNode;music?:GainNode;amb?:GainNode;noise?:AudioBuffer;beat=-1;barBeat=-1;next=0;breath=0;lung=0;cue=-1
+ a?:AudioContext;fx?:GainNode;music?:GainNode;amb?:GainNode;noise?:AudioBuffer;beat=-1;barBeat=-1;next=0;cue=-1
  impacts=new Impacts()
+ private bank?:ReturnType<typeof fieldAudio>
+ async loadField(url='./sound/stride.wav'){
+  const response=await fetch(url)
+  if(!response.ok)throw Error('Missing stride audio')
+  this.bank=fieldAudio(await response.arrayBuffer())
+  this.samples.clear()
+ }
  private location?:Recordings
  private active=new Set<AudioScheduledSourceNode>()
  private samples=new Map<string,AudioBuffer>()
@@ -29,7 +36,7 @@ export class ArenaAudio{
  clear(){
   this.location?.clear()
   this.impacts.clear()
-  this.barBeat=this.beat=-1;this.clock.reset();this.lastMode=-1;this.lung=0
+  this.barBeat=this.beat=-1;this.clock.reset();this.lastMode=-1
   for(const node of this.active)try{node.stop()}catch{}
   this.active.clear()
   if(this.a){this.amb?.gain.setTargetAtTime(.002,this.a.currentTime,.017);this.send?.gain.setTargetAtTime(0,this.a.currentTime,.01)}
@@ -45,6 +52,7 @@ export class ArenaAudio{
     this.fx.connect(out);this.music.connect(out);for(const key of ['ground','horse','space','bell','cue'] as const){
      const bus=this.channels[key]=a.createGain();bus.connect(this.fx)
     }
+    void this.loadField().catch(()=>{/* Keep procedural audio available offline. */})
     this.location=new Recordings(a,this.music,this.channels.space)
     this.amb.connect(this.channels.space)
     const send=this.send=a.createGain();send.gain.value=0
@@ -73,10 +81,10 @@ export class ArenaAudio{
   this.correction=c.offsetMs/1000
  }
  buffer(a:BaseAudioContext,h:Hit){
-  const id=h.kind+h.sample
+  const id=h.kind+h.sample+(h.light&&['grass','earth','sand','scuff'].includes(h.kind)?'L':'')+(h.turf?'T':'')
   let b=this.samples.get(id)
   if(!b){
-   const pcm=voice(h.kind,h.sample)
+   const pcm=this.bank?this.bank(h):voice(h.kind,h.sample)
    b=a.createBuffer(1,pcm.length,rate);b.getChannelData(0).set(pcm);this.samples.set(id,b)
   }
   return b
@@ -96,7 +104,7 @@ export class ArenaAudio{
   if(!list.length)return
   const b=list.map(h=>this.buffer(a,h)),times=this.clock.times(list,tick,a.currentTime)
   for(let i=0;i<list.length;i++){
-   const h=list[i],dest=h.kind==='leather'||h.kind==='buckle'?'horse':'ground'
+   const h=list[i],dest=h.kind==='breath'||h.kind==='leather'||h.kind==='buckle'?'horse':'ground'
    this.strike(a,h,b[i],times[i],this.channels[dest])
   }
   list.length=0
@@ -160,13 +168,6 @@ export class ArenaAudio{
   }
   if(!home&&course&&s)this.location?.ride(s,course.mode,!!course.night,proximity)
   this.amb!.gain.setTargetAtTime(background,now,.28)
-  const air=breathing(s?s[0]/120:performance.now()/1000,s?.[7]||0,s?.[4]||0)
-  if(now>this.breath&&air<.35&&this.lung>=.35){
-   this.breath=now+.39
-   const exertion=Math.min(1,(s?.[4]||0)/8)
-   this.note(525+exertion*142,.048+.041*exertion,.69-.38*exertion,0,true,0,false,'horse')
-  }
-  this.lung=air
   if(freestyle&&s){
    const music=s[26]/.625
    const latency=this.advance()
