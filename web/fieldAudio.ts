@@ -85,6 +85,18 @@ export function fieldAudio(data:ArrayBuffer){
   // the weight of the low impact without a pitched, ringing decay.
   const scrape=(1.04+.106*(sample%6))*(sand?.57:earth?.68:1.08)
   const rateMid=.177+.011*(sample%5)
+  // The foot compresses a soft layer before the load reaches the
+  // firmer ground beneath. Separate that slow pulse from the brush
+  // of fibres, and leave some weight in the first part of the step.
+  const drive=.42+.35*((sample*11)%17)/16+(fore?.044:0)
+  const settleTime=rate*(.009+.0016*((sample*13)%8)+(sand?.006:0))
+  const floor=light?.45:sand?.65:.57
+  // Separately place the loose top layer along the heel-to-toe roll.
+  // Offset each scrape within its own take. The contact itself stays
+  // locked to the simulation and the original recording.
+  const slip=rate*(.027+.003*((sample*5)%11))
+  const brush=(light?.106:.099)*(sand?.38:earth?.52:1)*(.56+.073*((sample*7+3)%11))
+  let pad=0,under=0,grainBody=0,grainAir=0
   let fibre=0,silt=0,mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
   for(let i=0;i<pcm.length;i++){
@@ -125,7 +137,19 @@ export function fieldAudio(data:ArrayBuffer){
    silt+=.057*(fibre-silt)
    const settle=1/(1+(i/(rate*(sand?.081:earth?.046:.061)))**3)
    shaped=(sand?.818:earth?.841:.83)*shaped+(scrape*(fibre-silt)+(sand?.145:earth?.11:.215)*(shoe-sole))*settle
-   const gain=(light?2.595:2.37)*(sand?.971:turf?(light?.86:.91):earth?.86:1)
+   pad+=.082*(shaped-pad)
+   under+=.046*(pad-under)
+   const bearing=1/(1+(i/settleTime)**2)
+   const strength=floor+drive*bearing
+   // Keep the original transient tick and avoid the pitched thud
+   // that comes from extending the low-mid component through decay.
+   shaped+=((light?.82:.92)*strength-1)*pad+.108*(under-pad)
+   const grainSample=(grit[i]||0)/32768
+   grainAir+=.62*(grainSample-grainAir)
+   grainBody+=.18*(grainAir-grainBody)
+   const slide=i/slip
+   shaped+=brush*(grainAir-grainBody)*slide*Math.exp(1-slide)
+   const gain=(light?3.68:2.71)*(sand?.971:turf?(light?.86:.91):earth?.86:1)
    pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm

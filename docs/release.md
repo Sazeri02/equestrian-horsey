@@ -1,6 +1,10 @@
-# Development release · 0.10.169
+# Development release · 0.10.170
 
 ## Current build
+
+[The foot settling on the surface](pad.md) includes matched walk, trot, canter and gallop excerpts. Manifest 96fdf693a7958d1b lists 49 payloads totalling 15,645,855 bytes. Estimated gzip size is 12,073,660 bytes.
+
+## Previous build · 0.10.169
 
 [Inside the timing room](jury.md) compares both sides of the gallery in daylight and under floodlights. Manifest 291d4aff5dc3db45 lists 49 payloads totalling 15,645,421 bytes. Estimated gzip size is 12,073,311 bytes.
 

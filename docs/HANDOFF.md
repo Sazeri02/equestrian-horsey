@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.169** gives the [officials and windows](jury.md) more depth. Check the night silhouette against illuminated blinds.
+The current build **0.10.170** adjusts [hoof loading and ground texture](pad.md) in the recorded bank. Check the trot at low volume and long gallops.
+
+Build **0.10.169** gives the [officials and windows](jury.md) more depth. Check the night silhouette against illuminated blinds.
 
 Build **0.10.168** separates the [forearm and neck contours](brachial.md). Watch the shoulder as the knees fold.
 
