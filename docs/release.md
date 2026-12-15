@@ -1,6 +1,10 @@
-# Development release · 0.10.49
+# Development release · 0.10.50
 
 ## Current build
+
+[Riding gloves](glove.md) compares the hand on the reins, the white glove at salute and the transfer. Manifest 31f95af15d19fd7f lists 42 payloads totalling 15,502,457 bytes. Estimated gzip size is 12,010,912 bytes.
+
+## Previous build · 0.10.49
 
 [Walking contact](walk-contact.md) compares slack and the length of each strap. Manifest 0fa3b62e6669ddc4 lists 42 payloads totalling 15,500,609 bytes. Estimated gzip size is 12,010,119 bytes.
 

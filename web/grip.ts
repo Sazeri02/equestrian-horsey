@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,clip,mesh,material,group,loft,bake,curve} from './mesh'
+import {V,clip,mesh,group,bake,curve} from './mesh'
 
 export function ramp(t:number,a:number,b:number){
  const u=clip((t-a)/(b-a))
@@ -18,43 +18,81 @@ export function saluteAt(tick:number,accepted:number,finished=false){
 // fingers and the back of the glove faces outward along signed Z.
 export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
  const tint=dress?0xeee9df:0x302526
- const leather=material(tint,.53)
- const palm=group(hand)
- const base=loft(palm,leather,[
-  [-.067,.021,.012,0,0],[-.056,.033,.024,0,0],[-.05,.036,.026,0,0],
-  [-.044,.034,.025,0,0],[-.028,.036,.024,0,0],[-.009,.041,.023,0,.002*side],
-  [.011,.042,.021,0,.005*side],[.023,.038,.018,-.002,.008*side],[.032,.027,.01,-.004,.01*side],
-  [.036,.004,.003,0,.01*side]
- ],low?9:16)
- base.rotation.z=-Math.PI/2
- const piping=dress?0xc4bca9:0x4e3b35
- if(!low){
-  for(const y of [-.016,0,.016]){
-   curve(palm,piping,[[-.035,y*.61,.023*side],[-.012,y*.85,.024*side],[.012,y,.025*side],[.022,y*1.12,.022*side]],.00088,8,4)
+ const palm=group(hand),dorsal=new T.BufferGeometry()
+ // Broad metacarpals behind the four knuckles taper to the wrist.
+ // Round the edges more tightly than the cushioned back of the glove.
+ const bands=[
+  [-.032,.004,.003,0,0,.38],[-.029,.021,.015,0,0,.65],[-.027,.024,.018,0,0,.76],
+  [-.026,.029,.019,0,0,.83],[-.019,.031,.02,.001,0,.97],[-.015,.032,.021,.001,0,1.07],
+  [-.012,.032,.021,.001,0,.79],[-.01,.033,.021,.002,0,.89],[-.004,.035,.0215,.002,.001,1],
+  [.002,.038,.021,.002,.002,1],[.008,.039,.020,.002,.003,1],[.015,.04,.019,.002,.005,.96],
+  [.021,.039,.016,.002,.006,.84],[.026,.036,.011,.001,.006,.7],[.029,.032,.006,0,.005,.54],
+  [.031,.024,.001,0,.005,.48]
+ ]
+ const columns=low?16:40,points:number[]=[],tones:number[]=[],quads:number[]=[]
+ const hide=new T.Color(tint)
+ const power=(x:number)=>Math.sign(x)*Math.abs(x)**.69
+ for(const [row,[x,y,z,dy,dz,brightness]] of bands.entries()){
+  const swell=ramp(x,-.02,.018)
+  for(let j=0;j<columns;j++){
+   const angle=2*Math.PI*j/columns
+   const w=power(Math.cos(angle)),v=power(Math.sin(angle)),h=y*w+dy
+   const knuckle=.5-.5*Math.cos(100*Math.PI*h)
+   const ridge=.0032*swell*knuckle*Math.max(0,side*v)**.47
+   const edge=ramp(-h,.009,.034)
+   points.push(x-.008*edge*swell-.0014*swell*(1-knuckle),h,z*v+(dz+ridge)*side)
+   const shade=brightness*(1-swell*(1-knuckle)*.16)*(.87+.15*side*v)
+   tones.push(hide.r*shade,hide.g*shade,hide.b*shade)
+   const a=row*columns+j,b=row*columns+(j+1)%columns
+   if(row)quads.push(a-columns,b-columns,a,b-columns,b,a)
   }
-  curve(palm,piping,[[-.043,-.031,.011*side],[-.045,-.019,.022*side],[-.045,.004,.0255*side],[-.045,.018,.023*side],[-.043,.03,.013*side]],.0017,12,5)
  }
- bake(palm,true)
- const geo=new T.BufferGeometry(),sides=low?6:9
+ dorsal.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ dorsal.setAttribute('color',new T.Float32BufferAttribute(tones,3));dorsal.setIndex(quads)
+ dorsal.computeVertexNormals()
+ const leather=new T.MeshStandardMaterial({roughness:.61,vertexColors:true})
+ mesh(hand,dorsal,leather).name='Glove back'
+ const piping=dress?0xd8d2bd:0x57473d
+ if(!low){
+  // Follow the glove surface so the raised seams do not disappear
+  // through the leather when seen from above.
+  const point=(i:number,h:number)=>{
+   const [x,y,z,dy,dz]=bands[i]
+   const v=(1-Math.min(1,Math.abs((h-dy)/y)**(2/.69)))**(.69/2)
+   const lift=.0032*ramp(x,-.02,.018)*(.5-.5*Math.cos(100*Math.PI*h))*v**.47
+   return [x,h,(dz+z*v+lift+.00042)*side]
+  }
+  for(const y of [-.017,.002,.021]){
+   curve(palm,piping,[6,7,8,9,10,11].map(i=>point(i,y*(.69+.051*(i-6)))),.0005,14,4)
+  }
+  curve(palm,piping,Array.from({length:17},(_,i)=>point(6,-.029+.00375*i)),.00087,22,5)
+  bake(palm,true)
+ }
+ const geo=new T.BufferGeometry(),sides=low?8:14
  const tri:number[]=[],colors:number[]=[],dye=new T.Color(tint)
  // Store three bone lengths per digit and round the fingertips with a cap.
- const profile=[[0,1],[.58,.97],[.88,.949],[1,1.03],[1.19,.964],[1.86,.882],[2,.914],[2.24,.854],[2.76,.77],[2.94,.55],[3,.015]]
+ const profile=[
+  [-.27,.21],[-.06,.88],[.18,1.09],[.38,1.02],[.61,.99],[.74,.954],[.85,1.014],[1,1.035],[1.13,1.017],
+  [1.26,.945],[1.46,.92],[1.65,.902],[1.81,.881],[1.93,.922],[2,.932],[2.16,.911],[2.31,.871],
+  [2.5,.845],[2.63,.808],[2.74,.748],[2.86,.601],[2.94,.426],[2.986,.213],[3,.012]
+ ]
  const count=profile.length
  const pos=new T.BufferAttribute(new Float32Array(5*count*sides*3),3).setUsage(T.DynamicDrawUsage)
  for(let f=0;f<5;f++)for(let r=0;r<count;r++)for(let j=0;j<sides;j++){
   const a=(f*count+r)*sides+j,b=(f*count+r)*sides+(j+1)%sides
   if(r)tri.push(a-sides,b,a,b,a-sides,b-sides)
-  const k=(r===2||r===5?.79:r===3||r===6?1.07:1)*(j===0?.84:1)
+  const k=(r===5||r===12?.83:r===7||r===14?1.04:1)*(j===0?.78:1)*
+   (.9+.16*Math.sin(j*Math.PI*2/sides))*(r===0?.48:1)
   colors.push(dye.r*k,dye.g*k,dye.b*k)
  }
  geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(tri)
- const fingers=mesh(hand,geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.55}))
+ const fingers=mesh(hand,geo,leather)
  fingers.name=side===1?'Right glove':'Left glove'
  fingers.frustumCulled=false
  const chains=Array.from({length:5},()=>[V(),V(),V(),V()])
  const lengths=[[.034,.022,.019],[.036,.024,.02],[.033,.023,.018],[.027,.018,.016],[.028,.024,.019]]
- const radii=[.0106,.0107,.0103,.009,.0129]
- const tangents=[V(),V(),V()],axis=V(),dir=V(),u=V(),v=V(),p=V()
+ const radii=[.0104,.01055,.01025,.0091,.01235]
+ const tangents=[V(),V(),V()],axis=V(),dir=V(),turn=V(),u=V(),v=V(),p=V()
  const ring=Array.from({length:sides},(_,j)=>[Math.cos(j*Math.PI*2/sides),Math.sin(j*Math.PI*2/sides)])
  function pose(pressure:number,open:number){
   let slot=0
@@ -72,15 +110,35 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
    }
    axis.set(0,1,0)
    for(const [s,r] of profile){
-    const k=Math.min(2,Math.floor(s)),a=s-k
+    const k=Math.max(0,Math.min(2,Math.floor(s))),a=s-k
     p.lerpVectors(q[k],q[k+1],a)
     dir.copy(tangents[k])
-    if(k>0&&a<.36)dir.lerp(tangents[k-1],.5*(1-a/.36))
-    if(k<2&&a>.64)dir.lerp(tangents[k+1],.5*(a-.64)/.36)
+    // Roll the glove around a circular arc tangent to both bones.
+    // Bound the inside thickness by the local radius of curvature to
+    // keep the inner faces from turning inside out when the grip closes.
+    const bend=.495
+    const joint=k>0&&a<bend?k:k<2&&a>1-bend?k+1:0
+    let radius=Infinity
+    if(joint){
+     const prev=tangents[joint-1],next=tangents[joint]
+     const angle=Math.acos(clip(prev.dot(next),-1,1))
+     const d=bend*Math.min(lengths[f][joint-1],lengths[f][joint])
+     const x=(s-joint)*lengths[f][k]
+     if(Math.abs(x)<d&&angle>.00001){
+      const theta=angle*(.5+.5*x/d)
+      radius=d/Math.tan(.5*angle)
+      turn.copy(next).addScaledVector(prev,-Math.cos(angle)).normalize()
+      p.copy(q[joint]).addScaledVector(prev,radius*Math.sin(theta)-d)
+       .addScaledVector(turn,radius*(1-Math.cos(theta)))
+      dir.copy(prev).multiplyScalar(Math.cos(theta)).addScaledVector(turn,Math.sin(theta))
+      turn.multiplyScalar(Math.cos(theta)).addScaledVector(prev,-Math.sin(theta))
+     }
+    }
     dir.normalize()
     v.crossVectors(dir,axis).normalize();u.crossVectors(v,dir)
     for(const [x,y] of ring){
-     const R=r*radii[f],dx=R*x,dy=R*y
+     const facing=radius===Infinity?0:x*u.dot(turn)+y*v.dot(turn)
+     const R=Math.min(r*radii[f],facing>0?.84*radius/facing:Infinity),dx=R*x,dy=R*y
      pos.setXYZ(slot++,p.x+u.x*dx+v.x*dy,p.y+u.y*dx+v.y*dy,p.z+u.z*dx+v.z*dy)
     }
    }

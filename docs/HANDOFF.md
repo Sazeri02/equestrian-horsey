@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.49** changes [rein slack at a walk](walk-contact.md). Check transitions on the other five mounts, rearward steps, lateral clearance and the grip. Dressage keeps its previous contact.
+The current build **0.10.50** changes the [rider’s grip and wrist](glove.md). The fingers still look too uniform. Check seams and contact with the strap, and profile the dynamic meshes on a native device.
+
+Build **0.10.49** changes [rein slack at a walk](walk-contact.md). Check transitions on the other five mounts, rearward steps, lateral clearance and the grip. Dressage keeps its previous contact.
 
 Build **0.10.48** changes the [ears and forelock](ears.md). Review coarse locks on the grey, ear attachment, shimmer at the tips, reins at a walk and the shape of the gloves.
 

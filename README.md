@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.49** lets the [reins follow the walk](docs/walk-contact.md). [Compare the same strides](evidence/circuit/walk-contact.mp4).
+**Development build 0.10.50** refits the [rider’s gloves and cuffs](docs/glove.md). [Watch the handoff](evidence/circuit/glove.mp4).
+
+Build 0.10.49 lets the [reins follow the walk](docs/walk-contact.md). [Compare the same strides](evidence/circuit/walk-contact.mp4).
 
 Build 0.10.48 adds [rolled ear rims and a moving forelock](docs/ears.md). [Watch the saddle comparison](evidence/circuit/ears.mp4).
 
