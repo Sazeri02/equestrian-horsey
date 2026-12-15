@@ -1,3 +1,4 @@
+import {fascia} from './fascia'
 import {planting,stairways} from './bank'
 import * as T from 'three'
 import {bake,box,canvasTexture,group,mesh,rand,rod,V} from './mesh'
@@ -40,10 +41,12 @@ function gallery(g:T.Group,lit:T.Group,night:boolean){
  const front=group(g,0,0,-66)
  box(front,chalk,0,4.44,-3.2,15,8.88,6.4)
  box(front,gold,0,2.44,.038,14.99,4.88,.127)
+ box(front,cobalt,0,.145,.12,15,.29,.164)
+ box(front,steel,0,.32,.129,15,.065,.16)
  const r=rand(338)
  for(const y of [3.12,6.87,8.21]){
   const upper=y>5,h=upper?1.18:.86,n=upper?12:9
-  for(let i=0;i<n;i++){
+  for(let i=0;i<(upper?n:6);i++){
    const x=((i+.5)/n-.5)*14.6,w=14.6/n
    box(front,slate,x,y,.11,w-.033,h+.061,.12)
    box(night?lit:g,night?[0xc58f4f,0xffdb9c,0xecba80][i%3]:[0x465d69,0x375363,0x496479][i%3],x,y,-65.82,w-.118,h-.082,.044)
@@ -222,6 +225,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
   mesh(g,leaf,0x44392b,x-.33,y+.83,-65.44).scale.set(.142,.113,.14)
  }
  bake(g,true,28)
+ fascia(sc,low)
  for(const m of g.children)if(m instanceof T.Mesh)m.castShadow=m.receiveShadow=false
  if(c.night){
   bake(lit,true)

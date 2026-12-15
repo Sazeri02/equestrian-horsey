@@ -1,6 +1,10 @@
-# Development release · 0.10.165
+# Development release · 0.10.166
 
 ## Current build
+
+[The yellow gallery](fascia.md) compares the judges’ box from the rail and the course by day and at night. Manifest 76f9e39e364b3637 lists 49 payloads totalling 15,642,801 bytes. Estimated gzip size is 12,072,129 bytes.
+
+## Previous build · 0.10.165
 
 [Riding a right bend](aids.md) shows the boot, rein and elbow on the replay at six metres per second. Manifest 2b47f4bc540f9fd8 lists 49 payloads totalling 15,640,311 bytes. Estimated gzip size is 12,071,011 bytes.
 
