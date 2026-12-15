@@ -28,10 +28,13 @@ function fan(low:boolean){
   const y=.014+.018*r(),lean=.006+.013*r()
   const nx=cos(a)*width,nz=sin(a)*width
   const l=low?.94+.16*r():.92+.40*r()
+  // Mix young, blue-green blades with straw-coloured ends. Keep each
+  // crown stable when moving between detail bands or rewinding a ride.
+  const straw=.5+.5*sin(j*2.724+1.43)
   v.push(x-nx,-.002,z-nz,x+nx,-.002,z+nz,x+lean*sin(a),y,z-lean*cos(a))
   for(const f of low?[.84,.93,1.1]:[.62,.75,1.31]){
    norm.push(.37*sin(a),.916,-.37*cos(a))
-   rgb.push(l*f*.181,l*f*.318,l*f*.064)
+   rgb.push(l*f*(.146+straw*.083),l*f*(.297+straw*.049),l*f*(.077-straw*.026))
   }
  }
  const g=new T.BufferGeometry()
@@ -61,7 +64,7 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
  const patches=new Map<number,Float32Array>()
  // Longest-lived clumps form a sparse outer layer. The first N clumps
  // always have identical roots when moving between density bands.
- const bands=low?[[14,4.85],[34,3.35],[91,2.13]]:[[32,5.94],[87,3.99],[237,2.42],[634,1.61]]
+ const bands=low?[[14,4.85],[34,3.35],[91,2.13],[277,1.52]]:[[32,5.94],[87,3.99],[237,2.42],[634,1.61],[992,1.19]]
  const span=Math.ceil(bands[0][1]),per=bands.at(-1)![0],cells=(2*span+1)**2
  // In a given row a circle of radius r intersects at most ceil(2r)+1 cells.
  const capacity=bands.reduce((n,[count,r],i)=>n+(count-(bands[i-1]?.[0]??0))*(Math.ceil(2*r)+1)**2,0)
@@ -154,7 +157,8 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     if(!a[n+5])continue
     const x=a[n],v=a[n+1],dx=x-cx,dv=v-cv,d2=dx*dx+dv*dv
     if(d2>=radius*radius)continue
-    const fade=clip((radius*radius-d2)/(1.36*radius))
+    const weight=clip((radius*radius-d2)/(Math.min(1.36,radius*.72)*radius))
+    const fade=weight*weight*(3-2*weight)
     let load=0,dir=a[n+2]
     if(bin)for(const m of bin){
      const da=x-m.x,db=v-m.v

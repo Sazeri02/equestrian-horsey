@@ -1,5 +1,5 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
-import {cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
+import {normalViewGeometry,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
 import type * as T from 'three'
 import {harrow} from './harrow'
 import {rollPattern} from './mowing'
@@ -9,6 +9,19 @@ import type {Course} from '../content/courses'
 // Both the base field and the inserted sand patches use arena UVs.
 export function grain(scene:T.Scene,c:Course){
  if(c.mode!==0&&c.mode!==3)return
+ // Both sides of thin grass transmit light. Leave the interpolated
+ // normals pointing up even when a blade faces away from the lens.
+ const tips=scene.getObjectByName('Cut grass') as T.InstancedMesh|undefined
+ if(tips){
+  const blades=tips.material as T.MeshLambertMaterial
+  const leaf=new MeshLambertNodeMaterial()
+  leaf.side=blades.side;leaf.vertexColors=true;leaf.depthWrite=false
+  leaf.color.copy(blades.color);leaf.emissive.copy(blades.emissive)
+  leaf.normalNode=normalViewGeometry
+  Object.assign(leaf,{emissiveNode:materialEmissive.mul(diffuseColor.g.mul(3.1).min(1))})
+  tips.material=leaf
+  blades.dispose()
+ }
  const floor=scene.getObjectByName('Competition surface') as T.Mesh
  const source=floor.material as T.MeshStandardMaterial|T.MeshLambertMaterial
  const m=(source as T.MeshStandardMaterial).isMeshStandardMaterial?new MeshStandardNodeMaterial():new MeshLambertNodeMaterial()

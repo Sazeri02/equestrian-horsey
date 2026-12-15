@@ -1,22 +1,20 @@
-# Grass under the lamps
+# Light through grass blades
 
-[Compare turns](../evidence/circuit/tips.mp4) · [Per-frame measurements](../evidence/circuit/tips.json)
+[Inspect the paired grass views](../evidence/circuit/tips.jpg). Athens in compact detail is above Aachen in balanced detail. The left image in each pair shows 0.10.90. The right shows the new treatment on the same patch of grass. Both versions use the same recorded ride, lighting and WebGPU software adapter. The close camera omits the horse so you can see where the hoof disturbed the grass.
 
-Look alongside the hocks. The left column shows the previous lighting, the right column the revised lighting. Compact is above Balanced. The crops show the central 640 × 220 pixels of the lower part of each 800 × 450 frame. Twelve camera poses at 10 fps play back at 42% speed. The test uses a fixed sample score on the board. Replay sampling and encoding hide some fine motion.
+The front and reverse of each blade now share an upward-facing normal on WebGPU. This prevents subpixel leaves from flickering between a lit face and a dark reverse face. The existing WebGL material already used this convention. A small amount of transmitted light varies with the blade colour. Each clump contains both young green tips and straw-coloured ends.
 
-In the long competition upload around 54:00–54:04, grass beneath the turning horse reads as one surface with irregular wear. In the previous WebGL 2 render, the opposite faces of a blade received very different amounts of light. As subpixel triangles crossed samples they produced black or yellow flecks. A trial keeping the normals upright suppressed most of the dark flecks on Compact but still left 321 very bright ones in a single view at tick 1830.
+A new inner band fills gaps between clumps. The compact setting now approaches 277 clumps per square metre near the horse, up from 91. The denser setting reaches 992, up from 634. Each band grows in smoothly with distance. Existing roots stay in place when crossing cell boundaries. The irregularity and broad strokes of wear in the first upload at 54:21–54:23.6 inform the approach. The footage does not resolve individual blades.
 
-Night blades now use the daylight two-sided normal correction, with less diffuse gain and some light transmitted through the base. This retains the ground light sampled at the root. It keeps all of the blades, shadow reception and pressure deformation. Daylight parameters stay the same.
+## Checks and limitations
 
-## Measurement
+Use the following commands in the current source with development servers on the corresponding ports. WebGPU adds the Athens night sample. The WebGL 2 replay checks the actual streamed geometry, including press and recovery. The root test walks across 94 positions and returns to the original cell. The same 251 compact and 982 high-detail roots come back in the inner 55 cm circle. A loaded forefoot flattens the centre and a seek before the landing restores the undisturbed cover.
 
-Run tests/lamp-grass.mjs with BASE set to the Vite server URL including the trailing slash and OUT set to a scratch directory. The test renders the former response, revised response and field without clumps at ticks 0, 536, and 1820 through 1875 every five ticks. An initial experiment hid only the output mesh and the software renderer restored it. This test hides the source clumps and checks submission counts.
+```
+LEAVES=1 OLD=1 BASE=http://127.0.0.1:5407/ OUT=../old node tests/grain-views.mjs
+LEAVES=1 BASE=http://127.0.0.1:5408/ OUT=../new node tests/grain-views.mjs
+FEW=first,again,settled,fresh,hoof,compact,landing BASE=http://127.0.0.1:5408/ OUT=../new node tests/turf-view.mjs
+npx --no-install tsx tests/turf.ts
+```
 
-In the bottom 220 rows, subtract the no-clump image from each lit image. Weight the signed 8-bit RGB differences by 0.213, 0.715 and 0.072. Each array contains counts below −30 and above +30, the nonzero pixel count and mean absolute difference across all pixels. These are contrast outliers, an indirect measure of sparkle. They include legitimate blade contrast.
-
-| Setting | Dark before → after | Bright before → after | All affected before → after |
-|---|---:|---:|---:|
-| Compact | 1,354 → 22 | 5,382 → 23 | 36,165 → 30,133 |
-| Balanced | 434 → 413 | 1,176 → 115 | 513,310 → 513,308 |
-
-Balanced still has dark grain, particularly in the foreground. A close lens, indoor surfaces, hardware antialiasing and full-speed optical stability need review. WebGPU does not apply the WebGL shader hook and needs separate assessment.
+The blades are still individual triangles. The root density and colour are artistic choices. Inspect oblique views, camera motion, wear near water, repeat patterns and the additional instance cost on representative hardware. The full lighting and grass review remains open.

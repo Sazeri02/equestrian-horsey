@@ -47,3 +47,37 @@ for(const [id,c] of [['school',schooling],['contact',schooling],['c',ring[2]]] a
  }
  console.log(id,r.ticks,'ticks',contacts.length,'contacts',landings.length,'jumps',contacts.filter(m=>m.landing).length,'landing strokes',contacts.filter(m=>shearAt(m,r.ticks)>0).length,'hind scuffs')
 }
+
+// Stream through cell corners, reverse direction and revisit a landing.
+// Mock only the canvas used for generating the two print textures.
+import {turf} from '../web/turf'
+import * as T from 'three'
+const pixels={createImageData:(w:number,h:number)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData:()=>{}}
+Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>pixels})}})
+for(const low of [true,false]){
+ const patch=turf(new T.Scene(),low,false,()=>false,()=>1)
+ const s=new Float32Array(60),m=new T.Matrix4()
+ const pose=(x:number,v:number,t:number)=>{
+  s[0]=t;s[1]=x;s[2]=v;patch.update(s)
+  const g=patch.clumps
+  assert.ok(g.count<=g.instanceMatrix.count)
+  const close=new Map<string,number>()
+  for(let i=0;i<g.count;i++){
+   g.getMatrixAt(i,m)
+   const [x0,,z0]=m.elements.slice(12)
+   if(Math.hypot(x0-x,z0+v)<.55)close.set(x0+','+z0,m.elements[5])
+  }
+  return close
+ }
+ const first=pose(.02,.02,600)
+ assert.ok(first.size>(low?210:780))
+ const next=pose(-.02,-.02,606)
+ for(const [key,h] of first)if(next.has(key))assert.equal(next.get(key),h)
+ for(let i=0;i<94;i++)pose(i*.47,-i*.64,612+i*6)
+ assert.deepEqual(pose(.02,.02,600),first)
+ patch.stepAt({x:0,v:0,limb:1,landing:true,tick:595,speed:7,dir:0})
+ const under=pose(.02,.02,600)
+ assert.ok([...under].some(([k,h])=>h<first.get(k)!*.2))
+ assert.deepEqual(pose(.02,.02,575),first)
+ console.log('Root continuity, pressure and rewind',low,first.size)
+}

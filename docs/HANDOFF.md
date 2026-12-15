@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.90** includes a [sand spray comparison](sand-release.md). Review the contact shadow, hoof wall and airborne fragments from low angles.
+The current build **0.10.91** includes [close grass comparisons](tips.md). Check shimmer, blade density and colour in sunlight and under floodlights.
+
+Build **0.10.90** includes a [sand spray comparison](sand-release.md). Review the contact shadow, hoof wall and airborne fragments from low angles.
 
 Build **0.10.89** includes [four footing comparisons](grain.md). Check banding, aliasing, hoof impact, night response and the cost of extra texture reads on hardware.
 
