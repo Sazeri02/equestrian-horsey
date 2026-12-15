@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.29** updates the [Athens combinations](ionic.md). Check 4A and 4B from ground level and in shade. The latest camera sequence shows a flat ear, simplified skin on the rider and hard transitions between the cheek and helmet strap. Compare the reach and timing with the previous build notes.
+The current build **0.10.30** revises the [rider’s ear, hair and strap](auricle.md). Check the neck seam, brow hairs and eye corners at close range through a landing. The ear and the head share a material but still have separate topology. Review lighting across the join and the helmet lining.
+
+Build **0.10.29** updates the [Athens combinations](ionic.md). Check 4A and 4B from ground level and in shade. The latest camera sequence shows a flat ear, simplified skin on the rider and hard transitions between the cheek and helmet strap. Compare the reach and timing with the previous build notes.
 
 Build **0.10.28** revises [foreleg movement over fences](flight-fold.md). Check the shape at the elbow, the shoulder under the saddle flap and the speed of the final reach. Look for a pinch behind the knee and check the gap between the forearm and cannon from low angles. The hardware and visual reviews remain open.
 

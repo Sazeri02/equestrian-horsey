@@ -1,5 +1,5 @@
 {
-  "version": "f245a54fb41734fc",
+  "version": "dc968a1811946f62",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -369,7 +369,11 @@
         "tests/sight.ts",
         "tests/sight-views.mjs",
         "docs/sight.md",
-        "evidence/circuit/gaze.jpg"
+        "evidence/circuit/gaze.jpg",
+        "web/auricle.ts",
+        "tests/auricle.ts",
+        "docs/auricle.md",
+        "evidence/circuit/ear.jpg"
       ],
       "delivery": [
         "application"
@@ -515,7 +519,7 @@
         "look957/focus.mp4",
         "look957/round.mp4"
       ],
-      "finding": "0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
+      "finding": "0.10.30 reshapes the ear and sweeps the hair behind it. The neck seam, stylised eyes, brow hairs and flat helmet strap remain visible. 0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
     },
     {
       "id": "tack",

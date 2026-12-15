@@ -1,3 +1,4 @@
+import {auricles} from './auricle'
 import {shell} from './equipment'
 import {sculptExpression,expressionAt,cornea} from './expression'
 import * as T from 'three'
@@ -9,7 +10,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const hat=group(face)
  const base=[0xe4a889,0xae6c51,0xe0ab93][which]
  const hair=[0x331e17,0x211913,0x653525][which]
- const skin=material(new T.Color(base).multiplyScalar(.56).getHex(),.69),black=0x191717
+ const black=0x191717
  const helmet=field?silk:material(0x10192c,.66)
  const sections=[
   [-.100,.047,.004,.004],[-.098,.047,.019,.023],[-.092,.037,.032,.04],
@@ -93,6 +94,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    if(i)idx.push(a-nx,a,b,b,b-nx,a-nx)
   }
  }
+ auricles(pos,co,idx,color,which,low)
  const surface=new T.BufferGeometry()
  surface.setAttribute('position',new T.Float32BufferAttribute(pos,3));surface.setAttribute('color',new T.Float32BufferAttribute(co,3));surface.setIndex(idx);surface.computeVertexNormals()
  sculptExpression(surface)
@@ -174,15 +176,6 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const strand=rand(214+which)
  for(const side of [-1,1]){
   const z=(v:number)=>side*v
-  // The helix wraps a darker concha, separating the lobe from the ear rim.
-  oval(hat,skin,.0005,-.013,z(.075),.0155,.027,.012).rotation.z=-.21
-  oval(hat,new T.Color(base).multiplyScalar(.25).getHex(),.001,-.011,z(.085),.009,.016,.0026)
-  const ear=(points:number[][],width:number)=>curve(hat,skin,points.map(([x,y,a])=>[x,y,z(a)]),width,14,6)
-  ear([[.011,-.008,.084],[.009,.004,.085],[0,.009,.085],[-.011,.003,.086],[-.013,-.01,.087],[-.007,-.023,.086],[.001,-.031,.084]],.0033)
-  ear([[.002,-.022,.087],[-.005,-.01,.088],[.001,.001,.088]],.0023)
-  ear([[-.005,-.009,.087],[-.005,.001,.087]],.0017)
-  oval(hat,skin,.009,-.014,z(.086),.004,.006,.003)
-  oval(hat,skin,.002,-.031,z(.081),.007,.008,.005)
   const nostril=.0098+[0,.0012,-.0006][which]
   const hollow=oval(hat,0x41201a,xAt(-.0338,nostril)+.0013,-.0338,z(nostril),.00125,.00143,.0037)
   hollow.rotation.set(side*.16,side*.34,.35)
@@ -325,16 +318,38 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    mesh(hat,g,black)
   }
   strap([[.023,.044,.087],[.022,.01,.081],[.021,-.013,.078],[.018,-.037,.074],[.026,-.066,.058],[.04,-.087,.038],[.048,-.099,.021],[.049,-.101,-.001]],.0061)
-  strap([[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.036,.077],[.018,-.038,.074]],.0051)
+  strap([[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.039,.077],[.002,-.043,.074],[.018,-.039,.074]],.0051)
   oval(hat,0x302c2c,.018,-.039,z(.075),.009,.009,.004)
   oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)
-  if(!low)for(let i=0;i<14;i++)curve(hat,i%3?hair:0x513329,[[.018-i*.0016,.038,z(.081)],[.003-.002*i,.012,z(.082)],[-.025-.001*i,-.018+i*.002,z(.082)],[-.069,-.044+i*.003,z(.06)],[-.108,-.052,z(.032)]],.0012,10,4)
+  // A swept hairline from under the helmet to the nape. Embed both
+  // ends of each lock so the cut tips stay inside the hair mass.
+  const locks=low?12:34
+  const curl=rand(165+which)
+  for(let i=0;i<locks;i++){
+   const f=(i+curl()*.7)/locks
+   const x=.014-.04*f
+   const light=1.03+.76*curl()
+   const hue=new T.Color(hair).multiplyScalar(light).getHex()
+   const w=low?.00146:.00061+.00055*curl()
+   curve(hat,hue,[[x,.042,z(.074)],[x-.009,.022,z(.082)],
+    [-.008-.035*f,.003+.018*f,z(.082+.002*curl())],
+    [-.024-.028*f,-.016+.021*f,z(.081+.003*curl())],
+    [-.049-.019*f,-.032+.021*f,z(.074)],
+    [-.074,-.037+.015*f,z(.055)],[-.103,-.033,z(.016)]],w,12,4)
+  }
  }
  oval(hat,hair,-.048,.012,0,.073,.091,.084)
- oval(hat,hair,-.109,-.051,0,.05,.044,.051)
- if(!low)for(let i=0;i<9;i++){
-  const a=i*PI*2/9
-  curve(hat,i%3?hair:0x452f29,[[-.073,-.051+.031*cos(a),.038*sin(a)],[-.106,-.051+.045*cos(a+.39),.05*sin(a+.39)],[-.149,-.051+.019*cos(a+.55),.026*sin(a+.55)]],.004,9,4)
+ // Wind the locks around the bun above the collar. Parameterise
+ // them on the same ellipsoid, tucking both ends back below its skin.
+ oval(hat,hair,-.118,-.034,0,.047,.041,.049)
+ if(!low)for(let i=0;i<22;i++){
+  const path:number[][]=[]
+  for(let k=0;k<=9;k++){
+   const t=k/9,a=2*PI*i/22+1.27*t
+   const angle=.47+t*2.35,r=sin(angle)*(k&&k<9?1:.61)
+   path.push([-.118+.047*cos(angle),-.034+.041*r*cos(a),.049*r*sin(a)])
+  }
+  curve(hat,i%3?hair:0x452f29,path,.00166,15,4)
  }
  if(!low&&!field)shell(face)
  else{

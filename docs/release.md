@@ -1,6 +1,10 @@
-# Development release · 0.10.29
+# Development release · 0.10.30
 
 ## Current build
+
+[Under the helmet](auricle.md) compares the rider profiles. Manifest dc968a1811946f62 lists 42 payloads totalling 15,474,363 bytes. Estimated gzip size is 11,998,372 bytes.
+
+## Previous build · 0.10.29
 
 [The Athens double](ionic.md) shows the approach and trackside views. Manifest f245a54fb41734fc lists 42 payloads totalling 15,473,629 bytes. Estimated gzip size is 11,997,945 bytes.
 
