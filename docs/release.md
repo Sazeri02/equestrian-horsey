@@ -1,6 +1,10 @@
-# Development release · 0.10.175
+# Development release · 0.10.176
 
 ## Current build
+
+[Bright sand in Monaco](white.md) compares each WebGPU lens with a light chart and repeats three sunny rounds. Manifest 9708c1f68d1e71ca lists 49 payloads totalling 15,649,885 bytes. Estimated gzip size is 12,075,357 bytes.
+
+## Previous build · 0.10.175
 
 [Flowers at riding distance](beds.md) compares four views of Athens and reports full frame costs. Manifest e527110d90cca45a lists 49 payloads totalling 15,649,597 bytes. Estimated gzip size is 12,075,248 bytes.
 

@@ -51,8 +51,21 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
     const loss=sum.mul(.145).min(.59).mul(smoothstep(0,.78,sum))
     visibility.assign(loss.mul(smoothstep(21,46,range).oneMinus()).oneMinus())
    })
+   // Match the WebGL 2 floating-point display curve. Preserve linear
+   // light across the blur kernel and compress only once per pixel.
+   function display(linear:typeof centre){
+    const c=linear.clamp(0,65504).toVar()
+    const peak=c.r.max(c.g).max(c.b).toVar()
+    If(peak.greaterThan(.59),()=>{
+     const x=peak.sub(.59).div(.41).toVar()
+     const white=x.mul(.41).div(x.mul(x).add(1).sqrt()).add(.59).toVar()
+     const saturation=peak.sub(white).mul(.20).add(1).reciprocal()
+     c.assign(mix(vec3(white),c.mul(white.div(peak)),saturation))
+    })
+    return vec4(c,1)
+   }
    centre.mulAssign(visibility)
-   if(mode==='ride')return vec4(centre,1)
+   if(mode==='ride')return display(centre)
    const result=centre.mul(1).toVar()
    const radius=plane.div(range).oneMinus().mul(scale).clamp(0,portrait?5.6:5).toVar()
    If(radius.greaterThan(.5),()=>{
@@ -77,7 +90,7 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
     }
     result.assign(mix(centre,sum.div(weight),smoothstep(.5,1.65,radius)))
    })
-   return vec4(result,1)
+   return display(result)
   })
   return new PostProcessing(renderer,shade())
  }

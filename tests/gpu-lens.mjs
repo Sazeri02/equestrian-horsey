@@ -8,7 +8,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message))
  page.on('console',m=>{if(m.type()==='error'||/validation error|failed to compile|device lost/i.test(m.text())){errors.push(m.text());console.error(m.text())}})
  await page.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
- const rows=await page.evaluate(async()=>{
+ const {rows,samples}=await page.evaluate(async()=>{
   const {T,screenCoordinate,vec3,step}=await import('/tests/lens-chart.ts')
   const {lens}=await import('/web/gpu-lens.ts')
   const r=new T.WebGPURenderer({antialias:true}),world=new T.Scene(),eye=new T.PerspectiveCamera(23,1,.04,1800)
@@ -52,10 +52,40 @@ try{
     rows.push({portrait,h,foreground,difference,bleed,ratio:remaining/contrast})
    }
   }
+  // Point the same three live lenses at a uniform radiance chart.
+  // Read back sRGB after the final output conversion.
+  world.clear()
+  const mat=new T.MeshBasicNodeMaterial()
+  const patch=new T.Mesh(plane,mat)
+  patch.position.z=-1
+  world.add(patch)
+  const samples=[]
+  for(const peak of [0,.25,.59,.77,1,1.3,2,4,16]){
+   mat.color.setRGB(peak,peak*.71,peak*.36)
+   for(const mode of ['ride','pan','portrait']){
+    pass.render(mode==='portrait'?1:0,mode==='pan'?new T.Vector2(2.1,.091):undefined)
+    ctx.drawImage(r.domElement,0,0)
+    const pixel=ctx.getImageData(60,60,1,1).data
+    samples.push({peak,mode,rgb:[...pixel.slice(0,3)]})
+   }
+  }
+  patch.material.dispose()
+  plane.dispose()
   pass.dispose()
   r.dispose()
-  return rows
+  return {rows,samples}
  })
+ console.table(samples.filter(s=>s.mode==='ride'))
+ assert.equal(samples.length,27)
+ for(const {peak,mode,rgb} of samples){
+  const delta=Math.max(0,peak-.59)
+  const white=peak-delta+delta/Math.hypot(1,delta/.41)
+  const expected=[1,.71,.36].map(scale=>{
+   const c=white*(1+(scale-1)/(1+.20*(peak-white)))
+   return Math.round(255*(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055))
+  })
+  for(let i=0;i<3;i++)assert(Math.abs(rgb[i]-expected[i])<=1,JSON.stringify({peak,mode,rgb,expected}))
+ }
  console.table(rows)
  assert.deepEqual(errors,[])
  for(const a of rows)assert(a.foreground===0&&a.difference===0&&a.bleed<=1&&a.ratio<.5)
