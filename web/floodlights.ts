@@ -70,4 +70,5 @@ export function relief(local:T.Object3D,x:number,low:boolean){
   }
  }
  bake(plate)
+ return plate
 }

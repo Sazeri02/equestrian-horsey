@@ -1,3 +1,4 @@
+import {decorateWing,filler,wingStyle} from './wings'
 import {scoreOffset,timingEnd} from './timing'
 import {arenaLight} from './arena-light'
 import {architecture} from './architecture'
@@ -418,6 +419,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.rotation.y=-Math.atan2(...g.d)
  const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
+ const design=wingStyle(c,g)
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=k?Math.max(1.55,h+.44):2.08
@@ -452,42 +454,57 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   box(p,white,x,y/2,0,.161,y,.16);box(p,ink,x,.082,0,.266,.164,1.1)
   box(p,ink,x,y-.042,0,.201,.076,.202)
   for(let n=0;n<9;n++)box(p,navy,x,.45+n*.093,.083,.022,.028,.008)
-  box(p,white,X+.307*side,y*.432,0,.104,y*.86,.106)
-  box(p,ink,X+.307*side,.069,0,.193,.138,.77)
-  if(style===0){
-   relief(local,X,low)
-  }else if(style===2||style===6){
-   for(let j=-2;j<3;j++)rod(p,white,V(X+.104*j,.14,0),V(X+.104*j,y*.83,0),.056,.05,8)
-   for(let j of [.175,y*.8,y*.861])box(p,ink,X,j,0,.7,.095,.208)
-  }else if(style===4){
-   for(let j=0;j<6;j++){let a=V(X,.21+j*.18,0);rod(p,j%2?0x839b4c:0x345b31,a,V(X+(j%2?.32:-.32),a.y+.38,0),.102,.012,7)}
-   rod(p,ink,V(X,0,0),V(X,y*.87,0),.043)
-  }else{
-   for(let j=0;j<5;j++)box(p,j%2?white:ink,X+(j-2)*.114,.686,0,.105,1.17+.12*sin(j*.93),.16).rotation.z=side*.12
-   for(let y of [.29,.92])box(p,ink,X,y,.08,.665,.086,.086)
+  if(design)decorateWing(local,p,c,g,side,y,low)
+  else{
+   box(p,white,X+.307*side,y*.432,0,.104,y*.86,.106)
+   box(p,ink,X+.307*side,.069,0,.193,.138,.77)
+   if(style===0){
+    relief(local,X,low)
+   }else if(style===2||style===6){
+    for(let j=-2;j<3;j++)rod(p,white,V(X+.104*j,.14,0),V(X+.104*j,y*.83,0),.056,.05,8)
+    for(let j of [.175,y*.8,y*.861])box(p,ink,X,j,0,.7,.095,.208)
+   }else if(style===4){
+    for(let j=0;j<6;j++){let a=V(X,.21+j*.18,0);rod(p,j%2?0x839b4c:0x345b31,a,V(X+(j%2?.32:-.32),a.y+.38,0),.102,.012,7)}
+    rod(p,ink,V(X,0,0),V(X,y*.87,0),.043)
+   }else{
+    for(let j=0;j<5;j++)box(p,j%2?white:ink,X+(j-2)*.114,.686,0,.105,1.17+.12*sin(j*.93),.16).rotation.z=side*.12
+    for(let y of [.29,.92])box(p,ink,X,y,.08,.665,.086,.086)
+   }
   }
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    if(j===1)box(p,white,x,.5*y,z,.138,y,.16)
    box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
-  pot(p,X,.43,style)
-  if(side===1){plaque(local,label(g),X+.36,.28,.85,.52);box(p,navy,X+.36,.28,.815,.654,.559,.058)}
+  if(!design)pot(p,X,.43,style)
+  if(side===1){
+   const z=design?.968:.85
+   plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)
+   if(design){
+    box(p,navy,X+.36,.558,z-.119,.653,.082,.227)
+    box(p,blue,X+.36,.595,z-.119,.667,.025,.234)
+    box(p,navy,X+.36,.038,z-.119,.665,.074,.236)
+   }
+  }
  }
  if(k===1){
+  filler(p,g,design)
+  const cream=design==='lattice',wave=design==='athens'&&h-(g.l?.11:0)>.9
+  const paint=cream?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    for(let b=0;b<3;b++){
+    if(!j&&b===2&&(wave||cream))continue
     const rail=b===0?group(local,0,level,z):p
     let n=9,width=(g.w+.162)/n
     for(let a=0;a<n;a++){
      let start=V((a-n*.5)*width,b?level-b*.305:0,b?z+.045*b:0)
-     rod(rail,a%2||(!b&&style===0&&c.night)?white:ink,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
+     rod(rail,a%2||(!b&&style===0&&c.night)?white:paint,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
     }
     if(b===0){bake(rail,true);parts.push(rail)}
    }
   }
-  if(style===4||style===3)for(let j=0;j<16;j++)box(p,style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.13,g.w/16-.024,.32,.119).rotation.z=j%2?.27:-.27
+  if(!design&&(style===4||style===3))for(let j=0;j<16;j++)box(p,style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.13,g.w/16-.024,.32,.119).rotation.z=j%2?.27:-.27
  }
  if(k===2||water(g,c)){
   let l=water(g,c)?14:g.l,width=g.w+(water(g,c)?6:0)
