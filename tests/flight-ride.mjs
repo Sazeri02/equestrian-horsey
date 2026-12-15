@@ -92,6 +92,13 @@ try{
     console.log(site,cam,take+dt)
    }
   }
+ }else if(process.env.FLANK){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,2))
+  for(let i=0;i<28;i++){
+   const jpg=await p.evaluate(args=>window.frame(...args),[take+93+5*i,6,i===0])
+   assert.deepEqual(errors,[])
+   writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+  }
  }else if(process.env.GRASS){
   const take=await p.evaluate(()=>window.prepare(0,0,false,2))
   for(const [camera,start] of [[0,-185],[6,75]]){

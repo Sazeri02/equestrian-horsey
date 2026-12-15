@@ -102,6 +102,10 @@ for(const s of [-1,1]){
  add('HindSuspensory',h+'Cannon',-.829,.271,.167,.059,.118,.073,'hock',-4,3,3)
  add('HindSesamoid',h+'Cannon',-.818,.17,.142,.065,.057,.068,'hindLoad',-5,-4,3)
 }
+function ease(u:number){
+ const t=Math.min(1,Math.max(0,u))
+ return t*t*(3-2*t)
+}
 export function bindMuscles(mesh:T.SkinnedMesh){
  const g=mesh.geometry,bones=mesh.skeleton.bones.slice(),rig=bones[0].parent!
  const patches=bones.map(()=>[] as (Patch&{id:number})[])
@@ -112,6 +116,8 @@ export function bindMuscles(mesh:T.SkinnedMesh){
  }
  const {skinIndex,skinWeight,position}=g.attributes
  const ids=skinIndex.array,w=skinWeight.array
+ const scores=new Float64Array(4),joints=new Uint16Array(4),owners=new Uint8Array(4)
+ const original=new Float64Array(4),spent=new Float64Array(4)
  for(let i=0;i<position.count;i++){
   const x=position.getX(i),y=position.getY(i),z=position.getZ(i)
   if(y<.126)continue
@@ -121,6 +127,46 @@ export function bindMuscles(mesh:T.SkinnedMesh){
   let slots=4
   while(slots&&w[start+slots-1]<.009)slots--
   if(slots===4)continue
+  // Rank before subtracting from any driver. On the flank, adjacent
+  // vertices can trade a rib for a thigh influence at the four-weight
+  // limit. Ease the losing weights to zero before that boundary.
+  if(x>-.78&&x<.04&&y>.78&&Math.abs(z)>.09&&ids[start]===0){
+   const fade=ease((x+.78)/.16)*ease((.04-x)/.13)*ease((y-.78)/.16)*ease((Math.abs(z)-.09)/.1)
+   const free=4-slots
+   scores.fill(0);spent.fill(0)
+   for(let k=0;k<slots;k++){
+    original[k]=w[start+k]
+    for(const p of patches[ids[start+k]]){
+     const d=((x-p.x)/p.rx)**2+((y-p.y)/p.ry)**2+((z-p.z)/p.rz)**2
+     if(d>=1.9)continue
+     const q=original[k]*(1-d/1.9)**2
+     if(q<=scores[free])continue
+     let j=free
+     while(j>0&&scores[j-1]<q){
+      scores[j]=scores[j-1];joints[j]=joints[j-1];owners[j]=owners[j-1];j--
+     }
+     scores[j]=q;joints[j]=p.id;owners[j]=k
+    }
+   }
+   // As a minor leg weight crosses the threshold, do not acquire an
+   // entire extra muscle in a single vertex. Interpolate the cutoff
+   // and available amplitude between successive slot counts.
+   let budget=0
+   for(let k=slots;k<4;k++)budget+=ease(1-Math.sqrt(w[start+k]/.009))
+   const lo=Math.floor(budget)
+   const cutoff=scores[lo]+(scores[Math.min(3,lo+1)]-scores[lo])*(budget-lo)
+   for(let k=0;k<free;k++)spent[owners[k]]+=scores[k]*ease(budget-k)
+   for(let k=0;k<free;k++){
+    const j=start+slots+k,q=scores[k]
+    if(q<.0002)break
+    const owner=owners[k],source=start+owner,base=original[owner]
+    const mobility=.54+.46*ease((budget-.64)/1.84)
+    const soft=.74*mobility*q*ease((q-cutoff)/(.1+.29*base))/(.66+.7*spent[owner]/base)
+    const value=soft*fade+w[source]*q/base*.58*(1-fade)
+    w[source]+=w[j]-value;w[j]=value;ids[j]=joints[k]
+   }
+   continue
+  }
   // Keep the strongest bell from each available slot. Fade each
   // influence to zero at the edge of its compact support.
   for(let slot=slots;slot<4;slot++){

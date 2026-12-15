@@ -1,6 +1,10 @@
-# Development release · 0.10.35
+# Development release · 0.10.36
 
 ## Current build
+
+[Flank motion](flank.md) compares a replay and isolated rib movement. Manifest c61484102b04b114 lists 42 payloads totalling 15,480,268 bytes. Estimated gzip size is 12,000,852 bytes.
+
+## Previous build · 0.10.35
 
 [Guard hair lighting](coat-fibres.md) compares matched frames with the outer layer visible and hidden. Manifest e568cc3baec0fea4 lists 42 payloads totalling 15,479,280 bytes. Estimated gzip size is 12,000,368 bytes.
 

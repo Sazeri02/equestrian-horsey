@@ -80,6 +80,7 @@ node tools/validate.mjs
 npx --no-install tsx tests/mane.ts
 npx --no-install tsx tests/conformation.ts
 npx --no-install tsx tests/guard.ts
+npx --no-install tsx tests/flank.ts
 npx --no-install tsx tests/pelvis.ts
 npx --no-install tsx tests/scapula.ts
 npx --no-install tsx tests/cover.ts

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.35** improves [guard hair lighting](coat-fibres.md). A separate line behind the pad is present with the outer hairs hidden. Check that area through the landing stride and compare the contact pass with the raw frame.
+The current build **0.10.36** blends [muscle motion across the last ribs](flank.md). Check the remaining difference between sides through every gait, particularly while turning and receiving the rider. Hardware, lighting, audio and the broader visual review remain open.
+
+Build **0.10.35** improves [guard hair lighting](coat-fibres.md). A separate line behind the pad is present with the outer hairs hidden. Check that area through the landing stride and compare the contact pass with the raw frame.
 
 Build **0.10.34** revises [the turf at every Grand Prix venue](mowing.md). Check fine detail at hoof height and the dark flecks on the shoulder, barrel and legs. Review at actual speed on hardware. The roof shadow and course wear should be more prominent than the cut in Athens.
 
