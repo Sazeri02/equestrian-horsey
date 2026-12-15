@@ -1,3 +1,4 @@
+import {mastShade} from './mast'
 import * as T from 'three'
 import {canvasTexture,rand} from './mesh'
 import {stops} from '../content/circuit'
@@ -16,6 +17,7 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
  const step=low?16:28,width=step*122,height=step*20
  const positions:number[]=[],uv:number[]=[],indices:number[]=[]
  const seed=rand(231450+site),light=arenaLight(site,c.night)
+ const mast=mastShade(site,c.night)
  const map=canvasTexture(width,height,ctx=>{
   for(let i=0;i<4;i++){
    const a=i*Math.PI/2,d=i%2?45:60,s=Math.sin(a),b=Math.cos(a)
@@ -83,6 +85,24 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
       }
       ctx.closePath();ctx.fill()
      }
+    }
+    // Sample the same tapered pole where its shadow crosses the paved lane.
+    // No canvas readback or extra layer on the field.
+    if(daylight&&inside>0){
+     ctx.fillStyle='#151f28'
+     const pitch=1/step
+     for(let j=0;j<3.74*step;j++){
+      const t=(j+.5)*pitch
+      for(let k=0;k<span*step;k++){
+       const x=start+(k+.5)*pitch
+       const u=b*x-s*(d+t),v=-s*x-b*(d+t)
+       const shade=mast(u,v)
+       if(shade<=0)continue
+       ctx.globalAlpha=.72*Math.max(0,shade+light(u,v)-1)
+       ctx.fillRect(x-pitch/2,t-pitch/2,pitch,pitch)
+      }
+     }
+     ctx.globalAlpha=1
     }
     ctx.fillStyle='#282c2f'
     for(let x=start+.2;x<finish-.12;x+=.155)ctx.fillRect(x,2.59,.083,.074)

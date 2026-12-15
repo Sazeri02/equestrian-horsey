@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.138** tracks the [rider from the stands on both renderers](glance.md). Review head movement and coarse hair at mid-distance.
+The current build **0.10.139** projects the [mast and lamp banks](mast.md) onto the field and moving subjects. Review long shadows in Rome.
+
+Build **0.10.138** tracks the [rider from the stands on both renderers](glance.md). Review head movement and coarse hair at mid-distance.
 
 Build **0.10.137** updates [seated spectators](forearms.md) in Quality and Cinematic scenery. Check cost and head motion on each backend.
 

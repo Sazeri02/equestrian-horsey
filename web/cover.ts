@@ -1,3 +1,4 @@
+import {mastShade} from './mast'
 import * as T from 'three'
 import {arenaLight} from './arena-light'
 import {clip} from './mesh'
@@ -6,9 +7,10 @@ import {clip} from './mesh'
 // same ray, projected back to the ground parallel to the key light.
 export function coverMap(site:number,night:boolean,width=576){
  const height=width*4/3,pixels=new Uint8Array(width*height)
- const light=arenaLight(site,night)
+ const light=arenaLight(site,night),mast=mastShade(site,night)
  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
-  const l=light(90*((x+.5)/width-.5),120*((y+.5)/height-.5))
+  const u=90*((x+.5)/width-.5),v=120*((y+.5)/height-.5)
+  const l=Math.min(light(u,v),1-mast(u,v))
   pixels[y*width+x]=Math.round(255*clip((1-l)*1.94))
  }
  return {pixels,width,height}

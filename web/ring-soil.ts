@@ -1,3 +1,4 @@
+import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
 import {arenaLight} from './arena-light'
 import {sward} from './sward'
@@ -17,6 +18,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
  const grass=sand?undefined:sward(c)
+ const mast=mastShade(c.circuit?.site??0,c.night)
  const incidence=arenaLight(c.circuit?.site??0,c.night)
  const scan=scannedSoil(mat,sand,low)
  if(scan)soilScan.set(mat,scan.albedo)
@@ -58,6 +60,12 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      data[n++]=(red+dry*8+thin*16+bare*10+worn*9)*d
      data[n++]=(green+dry*4+thin*3-bare*26-worn*6)*d
      data[n++]=(blue+dry*4+thin*4+bare*5-worn*3)*d
+    }
+    const cast=mast(x,z)
+    if(cast>0){
+     // Preserve the stand shade already in the floor vertices.
+     const dim=Math.max(0,cast+incidence(x,z)-1)
+     data[n-3]*=1-.69*dim;data[n-2]*=1-.6*dim;data[n-1]*=1-.42*dim
     }
     data[n++]=255
    }

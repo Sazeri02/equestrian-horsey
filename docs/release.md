@@ -1,6 +1,10 @@
-# Development release · 0.10.138
+# Development release · 0.10.139
 
 ## Current build
+
+[Shadows in the corner](mast.md) compares the same Athens corner on grass and sand. Manifest 61caa3d7eaed7079 lists 49 payloads totalling 15,611,847 bytes. Estimated gzip size is 12,058,195 bytes.
+
+## Previous build · 0.10.138
 
 [Following the rider](glance.md) isolates the head turns on the WebGPU path. Manifest e91e91b2d1b0a8b0 lists 49 payloads totalling 15,610,128 bytes. Estimated gzip size is 12,057,406 bytes.
 

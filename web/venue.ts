@@ -1,3 +1,4 @@
+import {bankYaw,bankPitch,bankHeight,daylightAxis,mastShade} from './mast'
 import {canopyStrength,grassLight} from './sward'
 import {verge} from './verge'
 import {surface} from './open-water'
@@ -115,8 +116,7 @@ function soil(sand:boolean,xc:boolean){
 function illumination(c:Course){
  const site=c.circuit?.site??0,scene=stops[site].scene
  const late=['alpine','villa','royal'].includes(scene),soft=scene==='iron'||scene==='glass'
- const sun=c.night?bankAxis(1,-1):V([19,-14,26,-8,-27,12,21,0,0,-24][site],
-  c.mode===1?21:[31,39,16,24,11,32,28,0,0,14][site],[-16,12,9,19,-9,-14,19,0,0,14][site])
+ const sun=c.night?bankAxis(1,-1):daylightAxis(site,c.mode===1)
  return {sun,late,soft,
   sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
   mid:c.night?0x121e3b:late?0xf7c9b0:soft?0xc3d4dd:0x88bfe9,
@@ -410,11 +410,16 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   let x=side*(W+5),z=z0+end*(L-3)
   rod(tower,metal,V(x,0,z),V(x,22,z),.295,.154)
   if(c.night){lightBank(sc,tower,x,z);continue}
-  let lights=group(tower,x,21,z);lights.rotation.y=Math.atan2(-x,z0-z);lights.rotation.x=.41
-  box(lights,0x343941,0,0,0,5.7,2.8,.31)
+  const lights=group(tower,x,bankHeight,z)
+  lights.rotation.set(bankPitch,bankYaw(x,z-z0),0,'YXZ')
+  for(const y of [-.9,0,.9])box(lights,0x343941,0,y,0,5.64,.096,.14)
+  for(const u of [-1.54,1.54])box(lights,metal,u,0,-.13,.126,2.52,.16)
   for(let i=0;i<18;i++)box(lights,0xaeb5b4,(i%6-2.5)*.935,(Math.floor(i/6)-1)*.9,.22,.79,.66,.24)
  }
  bake(tower,true)
+ // The jumping surface and moving subjects share the precomputed
+ // daylight footprint, including beyond the rider's shadow camera.
+ if(!c.night&&!dress)for(const o of tower.children)o.castShadow=false
  const score=group(sc,relay?scoreOffset:0,0,z0-L-4)
  cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
  bake(score)
@@ -686,7 +691,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  let trackn=0
  const marks=[0,1,2,3,4].map(i=>{let o=plane(sc,new T.MeshBasicMaterial({map:shoe,transparent:true,depthWrite:false}),i===4?2.3:.321,i===4?3.3:.364,0,0,0);o.name=i===4?'Body shade':'Shoe shade '+i;o.rotation.order='YXZ';o.rotation.x=-pi/2;return o})
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
- const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),arenaLight(c.circuit?.site??0,c.night),grass):undefined
+ const base=arenaLight(c.circuit?.site??0,c.night),mast=mastShade(c.circuit?.site??0,c.night)
+ const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),(x,z)=>Math.min(base(x,z),1-mast(x,z)),grass):undefined
  const spray=c.circuit?.sand&&court?sandSpray(c.circuit.site,performanceMode):undefined
  const mow=turfLayer?clippings(grass):undefined
  if(mow)fragments.name='Loose grass'
