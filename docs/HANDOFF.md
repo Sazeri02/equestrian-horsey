@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.127** changes [grass response in open-air arenas](canopy-grass.md). Check the transition under the Athens press stand.
+The current build **0.10.128** adds [directional coat highlights](velvet.md) on WebGPU. Check the turn and shoulder in motion on hardware.
+
+Build **0.10.127** changes [grass response in open-air arenas](canopy-grass.md). Check the transition under the Athens press stand.
 
 Build **0.10.126** gives [each species a different shadow](tree-light.md). Inspect slopes and the edge of the visible grove.
 

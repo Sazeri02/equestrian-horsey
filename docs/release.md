@@ -1,6 +1,10 @@
-# Development release · 0.10.127
+# Development release · 0.10.128
 
 ## Current build
+
+[Light across the coat](velvet.md) shows a WebGPU canter and flying change in the front three-quarter camera. Manifest b493efcefab7f6aa lists 48 payloads totalling 15,602,584 bytes. Estimated gzip size is 12,053,695 bytes.
+
+## Previous build · 0.10.127
 
 [The edge of the grandstand](canopy-grass.md) compares grass in direct light and shade on both renderers. Manifest ecb22f687b5537b6 lists 48 payloads totalling 15,601,819 bytes. Estimated gzip size is 12,053,403 bytes.
 

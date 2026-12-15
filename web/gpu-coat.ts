@@ -1,5 +1,5 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import {anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
 import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
@@ -71,6 +71,35 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
   const along=t.div(t.length().max(1e-18))
   const groomed=n.add(n.cross(along).mul(grain.mul(.265))).add(along.mul(pore.mul(.052))).normalize()
   m.normalNode=groomed
+  // A clipped coat returns more light at grazing angles across the
+  // lay of the hair. Tint diffuse only, leaving the specular lobe alone.
+  const edge=groomed.dot(positionViewDirection).clamp(0,1).oneMinus().pow(2.15)
+  const across=along.dot(positionViewDirection).abs().clamp(0,1).oneMinus()
+  const velvet=edge.mul(across.mul(across).mul(.76).add(.24))
+   .mul(hide.w.oneMinus()).mul(g.w.mul(.5).add(.5)).mul(hide.x).mul(.41)
+  m.colorNode=vec3(m.colorNode).mul(velvet.add(1))
+  if(m instanceof MeshPhysicalNodeMaterial){
+   // The stock anisotropy node expects texture coordinates. Build the
+   // direct GGX axes from the deformed comb instead. At whorls the
+   // projection can vanish, so fade to isotropic with a valid basis.
+   const lateral=groomed.cross(along)
+   const axisLen=lateral.dot(lateral)
+   const fallback=groomed.cross(groomed.y.abs().lessThan(.9).select(vec3(0,1,0),vec3(1,0,0)))
+   const b=axisLen.lessThan(.00001).select(fallback,lateral).normalize()
+   const a=smoothstep(.00001,.01,axisLen).mul(hide.w.oneMinus()).mul(g.w.mul(.28).add(.34))
+   const variants=m.setupVariants.bind(m),lighting=m.setupLightingModel.bind(m)
+   m.setupVariants=builder=>{
+    variants(builder)
+    alphaT.assign(mix(roughness.mul(roughness),1,a.mul(a)))
+    anisotropyT.assign(b.cross(groomed))
+    anisotropyB.assign(b)
+   }
+   m.setupLightingModel=()=>{
+    const model=lighting()
+    model.anisotropy=true
+    return model
+   }
+  }
   const sky=cameraWorldMatrix.mul(vec4(groomed,0)).y
   m.aoNode=mix(.23,1,hide.x).mul(mix(.69,1,smoothstep(-.6,.6,sky)))
  }
