@@ -59,6 +59,54 @@ function palms(st:T.Group,w:number){
 }
 // Two occupied levels on top of the east bank. The first row of legs
 // starts behind the last row of seats at z=-15, then rakes over the crowd.
+// The open long side has two short tiers divided by a central stair.
+// The last riser meets the raised landing at the commentator's door.
+function commentary(st:T.Group,x:number,night:boolean){
+ const g=group(st,x,0,0),blue=0x1466a4,light=0x499ac9,steel=0xbecad4
+ const floor=1.59+10*.386
+ for(let j=0;j<20;j++){
+  const y=1.59+j*.193,z=-3.79-j*.42
+  if(j%2)box(g,0xb7b5ab,0,y-.102,z,1.93,.204,.42)
+  box(g,0xd7d3c4,0,y+.012,z,1.93,.024,.42)
+  box(g,0x35454f,0,y+.027,z+.164,1.94,.009,.076)
+ }
+ for(const side of [-1,1]){
+  const u=.92*side
+  for(let i=0;i<=10;i+=2){
+   const y=1.59+i*.386,z=-3.69-i*.84
+   rod(g,steel,V(u,y-.14,z),V(u,y+.98,z),.036,.036,6)
+  }
+  rod(g,pearl,V(u,2.57,-3.69),V(u,floor+.98,-12.09),.043,.043,8)
+ }
+ // Solid core behind the stairs. Set the glazing back in the fascia.
+ box(g,blue,0,floor/2,-13.64,10.46,floor,3.12)
+ box(g,0x1d3957,0,floor-.09,-13.69,10.48,.19,3.42)
+ box(g,ivory,0,floor,-12.032,10.46,.12,.126)
+ box(g,blue,0,floor+1.72,-14.14,9.92,3.44,2.41)
+ box(g,0x133253,0,floor+2.07,-12.93,9.7,1.99,.2)
+ for(const d of [-1,1]){
+  pane(g,windowBlue,2.798*d,floor+2.02,-12.79,3.9,1.71,.114)
+  box(g,light,2.84*d,floor+.68,-12.84,4.11,.9,.31)
+  for(let i=0;i<4;i++){
+   const u=d*(.832+i*1.305)
+   box(g,steel,u,floor+2.02,-12.669,.061,1.814,.099)
+   box(g,pearl,u,floor+.53,-12.131,.052,.91,.061)
+  }
+  box(g,ivory,d*2.8,floor+.996,-12.131,4.006,.053,.071)
+  box(g,blue,d*4.91,floor+1.755,-12.95,.31,3.46,.94)
+  box(g,steel,d*.639,floor+1.16,-12.68,.069,2.29,.057)
+ }
+ box(g,ink,0,floor+1.19,-12.766,1.32,2.29,.13)
+ pane(g,windowBlue,0,floor+1.62,-12.689,1.17,1.31,.076)
+ box(g,steel,.418,floor+1.076,-12.599,.23,.047,.084)
+ box(g,ink,0,floor+3.18,-13.65,10.09,.19,3.77)
+ box(g,pearl,0,floor+3.33,-13.58,10.36,.18,3.98)
+ box(g,blue,0,floor+3.431,-11.595,10.38,.35,.14)
+ box(g,0x8ec8e0,0,floor+3.635,-11.595,10.39,.058,.146)
+ for(const u of [-3.91,-1.86,1.86,3.91])
+  box(g,night?0xffce7b:0xaeb7b9,u,floor+3.066,-12.06,1.06,.053,.26)
+}
+
 function pavilion(st:T.Group){
  const g=group(st,3,0,0)
  const w=28
@@ -256,7 +304,10 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
   const g=group(root,-d*sin(a),0,-d*cos(a));g.rotation.y=a
   if(side===2)officials(g,trim,gold)
   if(scene==='athens'){
-   if(side===3)pavilion(g)
+   if(side===3){
+    pavilion(g)
+    for(const x of [-42,42])commentary(g,x,night)
+   }
    if(long)palms(g,w)
   }else if(scene==='cable'){
    gallery(g,w,13,ivory,trim,1)

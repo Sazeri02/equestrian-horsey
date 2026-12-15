@@ -25,3 +25,9 @@ export function reservation(rows:number,cols:number,count:number,seed:number){
  return places.sort((a,b)=>b.score-a.score).slice(0,count)
   .sort((a,b)=>a.row-b.row||a.col-b.col)
 }
+
+// Leave four places free at the centre for stairs up to the booth.
+export function tierSeat(x:number,col:number,booth:boolean){
+ if(booth)return x+(col<6?col-7.5:col-3.5)*.614
+ return x-4.6+col*.614
+}

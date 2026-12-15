@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {reservation} from '../web/seating'
+import {reservation,tierSeat} from '../web/seating'
 const R=14,C=15
 for(const n of [-1,211])assert.throws(()=>reservation(R,C,n,4),RangeError)
 let h=0,v=0,empty=0
@@ -28,3 +28,13 @@ h/=64*R*(C-1);v/=64*C*(R-1)
 console.log('384 bay layouts. Same status horizontally and vertically',h,v,'Empty 3 by 3 windows',empty)
 assert.ok(h>.64&&h<.91&&v>.57&&v<.86,'Seating clusters lost or too uniform')
 assert.ok(empty>80,'Lost groups of empty seats')
+
+for(const x of [-42,42]){
+ const seats=reservation(10,12,120,x+46)
+ assert.equal(seats.length,120)
+ for(const {col} of seats){
+  const u=Math.abs(tierSeat(x,col,true)-x)
+  assert.ok(u-.239>.965&&u+.239<5.25,'Chair extends into the central stairs or next bay')
+ }
+ for(let i=0;i<15;i++)assert.equal(tierSeat(x,i,false),x-4.6+i*.614)
+}

@@ -1,6 +1,10 @@
-# Development release · 0.10.135
+# Development release · 0.10.136
 
 ## Current build
+
+[Open Athens tribune](tribune.md) compares the eastern seating during a schooling replay. Manifest 2de07b35202d02ff lists 48 payloads totalling 15,607,819 bytes. Estimated gzip size is 12,056,269 bytes.
+
+## Previous build · 0.10.135
 
 [Wind above the stands](colours.md) compares two seconds at the long side in Athens. Manifest 768d76a491680842 lists 48 payloads totalling 15,606,188 bytes. Estimated gzip size is 12,055,382 bytes.
 

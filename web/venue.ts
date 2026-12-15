@@ -23,7 +23,7 @@ import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
 import {followSun,contactShade,grassShadow} from './sun'
-import {reservation} from './seating'
+import {reservation,tierSeat} from './seating'
 import {perimeter} from './perimeter'
 import {sections,seat} from './batches'
 import {drySoil,fieldPath} from './dryfield'
@@ -234,7 +234,7 @@ function instances(sc:T.Object3D,geo:T.BufferGeometry,items:number[][]){
  sc.add(m);return m
 }
 function stands(sc:T.Scene,c:Course,performanceMode:boolean){
- const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,r=rand(227),wardrobe=rand(24319)
+ const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
  const shadeAt=(side:number,x:number,j:number)=>dress?1:evening?terraceLight(side,x,j):seatLight(stop.scene,side,x,j,sun,c.night)
@@ -265,7 +265,12 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   for(let b=0;b<nBay;b++){
    let x=(b+.5-nBay/2)*10.5,roof=!c.circuit?.site&&side===1&&b>0&&b<nBay-1
    if(!long&&Math.abs(x)<11)continue
-   if((b===1||b===nBay-2)&&(dress||long)){
+   const portal=b===1||b===nBay-2
+   const booth=portal&&side===3&&!dress&&stop.scene==='athens'
+   // Preserve the occupants and wardrobe of every existing section.
+   const r=booth?rand(2361+b):publicRows,wardrobe=booth?rand(2186+b):clothes
+   const cols=booth?12:15,tierRows=booth?10:rows
+   if(portal&&!booth&&(dress||long)){
     box(st,stone,x,2,-8,10.3,4,6);box(st,0x314864,x,3,-4.96,9.8,1.39,.13)
     box(st,white,x,4.28,-7.6,11,.32,8)
     for(let k=-4;k<=4;k++)box(st,white,x+k,3,-4.84,.05,1.74,.09)
@@ -296,14 +301,14 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     box(st,0x25465e,x,top+.17,-4-rows*.84,10.48,1.46,.146)
     box(st,0x668da2,x,top+.94,-4-rows*.84,10.5,.085,.149)
    }
-   for(let j=0;j<rows;j++){
+   for(let j=0;j<tierRows;j++){
     let y=1.59+j*.386,z=-4-j*.84
     box(st,new T.Color(stone).multiplyScalar(shadeAt(side,x,j)).getHex(),x,y-.22,z,10.49,.416,.87)
     const sunlit=(side===3&&b>=5&&b<=7||side===0&&b<2)
-    const density=(c.night?.805:dress?.44:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
+    const density=booth?.67+r()*.14:(c.night?.805:dress?.44:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
     let occupied=false,span=0,kind=Math.floor(r()*8)
-    for(let k=0;k<15;k++){
-     const X=x-4.6+k*.614
+    for(let k=0;k<cols;k++){
+     const X=tierSeat(x,k,booth)
      const at=(depth:number)=>[X*cos(ang)+(depth-d)*sin(ang),z0-X*sin(ang)+(depth-d)*cos(ang)]
      const [u,v]=at(z-.089)
      const wear=.855+.125*sin(j*18.42+k*13.17+x*1.7)
@@ -337,16 +342,16 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      box(st,white,x+4.92,y-.097,z+.18,.6,.21,.43)
     }
    }
-   const places=reservation(rows,15,bay.people.length,side*31+b)
+   const places=reservation(tierRows,cols,bay.people.length,side*31+b)
    bay.people.forEach((p,i)=>{
-    const {row,col}=places[i],seat=seats[audienceStart+row*15+col]
+    const {row,col}=places[i],seat=seats[audienceStart+row*cols+col]
     // The local +Z axis points out of the seat. Move to the new row
     // before applying the shading so both character meshes agree.
     const shift=.025*sin(p.phase*7)
     p.x=seat[0]+.069*sin(ang)+shift*cos(ang)
     p.z=seat[2]+.069*cos(ang)-shift*sin(ang)
     p.y=seat[1]-.211;p.row=row
-    p.shade*=shadeAt(side,x-4.6+col*.614,row)
+    p.shade*=shadeAt(side,tierSeat(x,col,booth),row)
     if(!evening&&c.night)p.shade*= (.76+.22*cos((p.x+p.z)*.215)**2)*(1-.47*row/Math.max(1,rows-1))
     if(!evening&&roof){
      const margin=Math.min(b-1+col/15,nBay-2-b+1-col/15)
@@ -363,10 +368,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      p.supporter=true
     }
    })
-   let y=1.59+rows*.386
+   let y=1.59+tierRows*.386
    for(let X of [x-5.15,x+5.15]){
-    rod(st,metal,V(X,2.53,-3.65),V(X,y+.96,-3.65-rows*.84),.033)
-    for(let j=0;j<rows;j+=3)rod(st,metal,V(X,1.53+j*.386,-3.65-j*.84),V(X,2.53+j*.386,-3.65-j*.84),.032)
+    rod(st,metal,V(X,2.53,-3.65),V(X,y+.96,-3.65-tierRows*.84),.033)
+    for(let j=0;j<tierRows;j+=3)rod(st,metal,V(X,1.53+j*.386,-3.65-j*.84),V(X,2.53+j*.386,-3.65-j*.84),.032)
    }
    if(roof){
     box(st,0xeee9d9,x,y+3.68,-10,10.51,.28,13).rotation.x=-.066
