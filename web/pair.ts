@@ -10,7 +10,7 @@ import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {hangingRein,spans} from './rein'
-import {backAngles,riderBack,landingPad,landingFlex} from './back'
+import {openingAt,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
@@ -428,7 +428,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
     // Keep the pelvis on its existing path. A long, flat gallop
     // needs slightly less extra inclination than a stadium vertical.
     const rise=ease(clip(arc/.493))
-    const open=ease(clip((arc-.536)/.445))
+    // Start to open from the hip at the crest. A constant angular
+    // acceleration leads into a Hermite segment that meets the old
+    // receiving pose and its angular velocity before hoof contact.
+    const open=openingAt(arc)
     // If the aid arrived at takeoff there was no prepared inclination
     // to inherit. Let the rider catch up as the horse rises.
     const entry=mix(riding-.134*(earlierSeat?1:prepared),-.375+.16*grade,ease(clip(arc/.207)))

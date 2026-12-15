@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {clip,mix} from './mesh'
 import {ramp} from './grip'
 
 // Local rotations relative to the rider's hip inclination. A closing hip
@@ -128,4 +129,17 @@ export function landingFlex(tick:number,flight:number,incoming:number){
  const u=receivingTick(tick,incoming,over)
  const weight=(t:number)=>Math.max(0,1-Math.abs(t))
  return .0052*(over*weight(u+1)+(1-over)*weight(u))
+}
+
+// Fraction of the return from the two-point position. The first
+// portion is quadratic, easing into a near-constant rate of rotation.
+export function openingAt(arc:number){
+ const ease=(x:number)=>x*x*(3-2*x)
+ const crest=.448,join=.70,end=.848
+ const speed=2.94,offset=.5*speed*(join-crest)
+ if(arc<join)return .5*speed/(join-crest)*Math.max(0,arc-crest)**2
+ if(arc>=end)return ease(clip((arc-.536)/.445))
+ const span=end-join,t=(arc-join)/span,u=(end-.536)/.445
+ const target=ease(u),rate=6*u*(1-u)/.445
+ return mix(offset,target,ease(t))+span*t*(1-t)*(speed*(1-t)-rate*t)
 }

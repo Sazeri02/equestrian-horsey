@@ -1,6 +1,10 @@
-# Development release · 0.10.32
+# Development release · 0.10.33
 
 ## Current build
+
+[Opening the hip](opening.md) compares the rider’s rotation and grip through the flight. Manifest b4fd14f8bc13005e lists 42 payloads totalling 15,477,736 bytes. Estimated gzip size is 11,999,763 bytes.
+
+## Previous build · 0.10.32
 
 [The tail on landing](carriage-flight.md) compares the response on grass and sand. Manifest 029834f135adde68 lists 42 payloads totalling 15,477,482 bytes. Estimated gzip size is 11,999,585 bytes.
 

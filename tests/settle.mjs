@@ -9,7 +9,7 @@ try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5173/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
- data=await p.evaluate(async ({quick,line})=>{
+ data=await p.evaluate(async ({quick,line,opening})=>{
   const {pair}=await import('/web/pair.ts'),{schooling,xc,ring}=await import('/content/courses.ts'),{Run}=await import('/web/run.ts')
   const {GLTFLoader}=await import('/tests/hem-model.ts')
   const {V,withDetail}=await import('/web/mesh.ts')
@@ -54,10 +54,10 @@ try{
        const sag=half.y-mid.y,bow=mid.z-half.z
        return {sag,bow,angle,shift,length,error,leather,grip:grip.toArray(),elbow:elbow.toArray(),bit:line.first.toArray()}
       })
-      return {t,hash:hash>>>0,turn,yaw:s[32],hip:actor.torso.position.toArray(),head:actor.face.position.toArray(),shoulder:actor.limbs[0].arm.position.toArray(),grip:arms[0].grip,elbow:arms[0].elbow,mask:s[15],arc:s[19],k:s[35],speed:s[4],col:s[13],air:s[43],arms}
+      return {t,fold:actor.torso.rotation.z,hash:hash>>>0,turn,yaw:s[32],hip:actor.torso.position.toArray(),head:actor.face.position.toArray(),shoulder:actor.limbs[0].arm.position.toArray(),grip:arms[0].grip,elbow:arms[0].elbow,mask:s[15],arc:s[19],k:s[35],speed:s[4],col:s[13],air:s[43],arms}
      }
-     run.seek(end.tick-65)
-     const until=end.tick+54
+     run.seek(end.tick-(opening?78:65))
+     const until=end.tick+(opening?65:54)
      for(;run.s[0]<=until;run.step(new Float32Array(9))){
       if(run.finished)throw Error('Short trace')
       rows.push(frame())
@@ -71,7 +71,7 @@ try{
    }
   }
   return reports
- },{quick:process.argv.includes('--quick')||process.argv.includes('--line'),line:process.argv.includes('--line')})
+ },{opening:process.argv.includes('--opening'),quick:process.argv.includes('--opening')||process.argv.includes('--quick')||process.argv.includes('--line'),line:process.argv.includes('--line')})
 }finally{await b.close()}
 mkdirSync('../review',{recursive:true})
 writeFileSync('../review/receive-'+(process.env.VERSION||'flex942')+'.json',JSON.stringify(data))

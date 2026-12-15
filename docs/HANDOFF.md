@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.32** carries the [tail over the landing stride](carriage-flight.md). Check the silhouette of the outer locks, the abrupt opening of the rider’s chest, and the foreleg release through two successive efforts.
+The current build **0.10.33** changes [how the rider opens over a fence](opening.md). Check the arms on reception and the return from compression. The comparison covers four jumps and one camera. The crowd, arena finishes, surface transitions and equine anatomy remain open.
+
+Build **0.10.32** carries the [tail over the landing stride](carriage-flight.md). Check the silhouette of the outer locks, the abrupt opening of the rider’s chest, and the foreleg release through two successive efforts.
 
 Build **0.10.31** softens the [jaw, eyelids and brow](jaw.md). Check the under-chin shadow, helmet webbing, recovery of the upper body and tail carriage through the landing.
 

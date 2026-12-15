@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.32** adds [a travelling flick through the tail on landing](docs/carriage-flight.md). [Watch the two versions on grass and sand](evidence/circuit/tail-ride.mp4).
+**Development build 0.10.33** smooths [the rider’s return from the jumping position](docs/opening.md). [Watch the change in profile](evidence/circuit/opening.mp4).
+
+Build 0.10.32 adds [a travelling flick through the tail on landing](docs/carriage-flight.md). [Watch the two versions on grass and sand](evidence/circuit/tail-ride.mp4).
 
 Build 0.10.31 refines the [rider’s face and neck](docs/jaw.md). [Watch the same jump through two cameras](evidence/circuit/neck-ride.mp4).
 
