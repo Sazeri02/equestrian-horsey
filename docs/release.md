@@ -1,6 +1,10 @@
-# Development release · 0.10.166
+# Development release · 0.10.167
 
 ## Current build
+
+[Fabric at the knee](piping.md) compares the left leg through takeoff and flight with the opposite leg on WebGPU. Manifest af910f788a485d94 lists 49 payloads totalling 15,643,816 bytes. Estimated gzip size is 12,072,545 bytes.
+
+## Previous build · 0.10.166
 
 [The yellow gallery](fascia.md) compares the judges’ box from the rail and the course by day and at night. Manifest 76f9e39e364b3637 lists 49 payloads totalling 15,642,801 bytes. Estimated gzip size is 12,072,129 bytes.
 

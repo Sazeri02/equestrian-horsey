@@ -12,6 +12,7 @@ npx --no-install tsx tests/walk-length.ts
 npx --no-install tsx tests/salute.ts
 npx --no-install tsx tests/glove.ts
 npx --no-install tsx tests/vent.ts
+npx --no-install tsx tests/breeches.ts
 npx --no-install tsx tests/line.ts
 npx --no-install tsx tests/studies/stadium.ts
 npx --no-install tsx tests/studies/stadium.ts --extra

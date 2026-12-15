@@ -21,13 +21,49 @@ const shaft:Row[]=[
  [1.223,.074,.068,1.07],[1.243,.073,.067],[1.362,.074,.067],[1.47,.075,.066],[1.57,.068,.062],[1.714,.055,.054],
  [1.8,.049,.051,1,.001],[1.854,.05,.051,1,.003],[1.877,.048,.049,.91,-.001],[1.905,.051,.051,1,.002],
  [1.93,.051,.05,.91,-.001],[1.97,.054,.051],[2.043,.049,.046],[2.07,.036,.043]]
+// Interpolate extra courses of fabric only where the cloth compresses.
+// The leg profile still ends at the same hip and boot opening.
+function trouserRows(){
+ const result:Row[]=[]
+ for(const [i,row] of breeches.entries()){
+  const [s,f,w,value=1]=row,next=breeches[i+1]
+  result.push([s,f,w,value])
+  if(!next||s<0)continue
+  const n=Math.ceil((next[0]-s)/(s<.35?.021:s<.67?.063:.018))
+  for(let j=1;j<n;j++){
+   const k=j/n
+   result.push([s+(next[0]-s)*k,f+(next[1]-f)*k,w+(next[2]-w)*k,value+((next[3]??1)-value)*k])
+  }
+ }
+ return result
+}
+const fitted=trouserRows()
+function tuck(s:number,back:number,outer:number){
+ // Two lines pulled from the hip and a fan of shorter, deeper folds
+ // behind the knee. Taper them out over the patella and at the saddle.
+ const ridge=(centre:number,width:number)=>{
+  const d=(s-centre)/width
+  return Math.exp(-d*d)-.78*Math.exp(-((d-1.26)**2))
+ }
+ const top=.0025*ridge(.104-.093*back,.031)+.0018*ridge(.204-.12*back,.028)
+ const knee=.0036*ridge(.809+.121*back,.023)+.0031*ridge(.886+.092*back,.021)
+  +.0027*ridge(.972+.054*back,.024)+.0021*ridge(1.059-.017*back,.02)
+ return clip(.67+.61*outer)*(top*clip(.93-.75*back)+knee*clip(.82+.85*back))
+}
 export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'|'boot',color:T.Color){
- const arm=kind==='arm',boot=kind==='boot',rows=arm?coat:boot?shaft:breeches
- const n=low?10:20
+ const arm=kind==='arm',boot=kind==='boot',leg=kind==='leg',rows=arm?coat:boot?shaft:low?breeches:fitted
+ const n=leg?(low?12:32):low?10:20
+ const folds=new Float32Array(leg&&!low?n*rows.length:0)
  const positions=new T.BufferAttribute(new Float32Array(n*rows.length*3),3).setUsage(T.DynamicDrawUsage)
  const rgb=[],tri=[],circle:number[][]=[]
  for(let j=0;j<n;j++){
-  const a=Math.PI*2*j/n
+  let a=Math.PI*2*j/n
+  if(leg&&!low){
+   // Pull the neighbours of the outside seam close to the piping.
+   const offset=j-(side===1?1:3)*n/4
+   if(Math.abs(offset)===1)a-=Math.sign(offset)*.156
+   if(Math.abs(offset)===2)a-=Math.sign(offset)*.119
+  }
   circle.push([Math.cos(a),Math.sin(a)])
  }
  for(let i=0;i<rows.length;i++)for(let j=0;j<n;j++){
@@ -37,6 +73,15 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
   const tint=color.clone()
   if(arm&&s>1.91)tint.set(0xfff6e1)
   const fade=(seam?(boot?1.32:arm?.81:.89):1)*value
+  if(leg){
+   const [back,lateral]=circle[j],outer=lateral*side
+   if(!low)folds[a]=tuck(s,back,outer)
+   const contact=clip(.42-.64*outer+.33*back)
+   const shade=.09+.3*contact+.28*clip(1-s*3.6)+.29*clip((s-1.043)*9)
+   const crease=low?0:folds[a]*27
+   tint.multiplyScalar(1-shade+crease)
+   tint.b*=1+.21*shade
+  }
   rgb.push(tint.r*fade,tint.g*fade,tint.b*fade)
  }
  const g=new T.BufferGeometry()
@@ -63,7 +108,7 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    b.crossVectors(a,d)
    for(let j=0;j<n;j++){
     const [x,y]=circle[j],out=(arm?1:-1)*x
-    const ridge=wrinkle*(boot?.75:1.4*flex)*(.54-.42*out)*(.71+.29*y*side)
+    const ridge=leg&&!low?folds[i*n+j]*(.37+.79*flex)-(y*side>.9999?.0014:0):wrinkle*(boot?.75:1.4*flex)*(.54-.42*out)*(.71+.29*y*side)
     const raise=boot&&s<1.24?(1.24-s)*.153*y*side:0
     const round=boot?0:4*k*(1-k)*flex*.019*out
     const dx=(f+ridge+round)*x,dz=(w+ridge)*y

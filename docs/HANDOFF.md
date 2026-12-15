@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.166** uses [painted cladding and a blue balcony](fascia.md) on the judges’ gallery. Check legibility from both reins.
+The current build **0.10.167** adds a [recessed seam and knee folds](piping.md) to the rider. Check both legs during the release.
+
+Build **0.10.166** uses [painted cladding and a blue balcony](fascia.md) on the judges’ gallery. Check legibility from both reins.
 
 Build **0.10.165** moves the [rider’s hand and heel](aids.md) with the bend. Check the release through takeoff.
 
