@@ -22,7 +22,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)
   const width=(outer?.0027+.004*random():.013+.010*random())*(low?1.58:1.05)
   // Short cover hairs break up the edge. Keep the dense centre long.
-  const length=Math.min(1.041,.94+.118*random()-.224*dist**3*random()+.105*dist**3*Math.cos(phi*7))
+  const reach=Math.min(1.041,.94+.118*random()-.224*dist**3*random()+.105*dist**3*Math.cos(phi*7))
+  // Break up the blunt dark line where the central locks used to
+  // finish together. Shorten neighbouring bundles by different amounts
+  // only over the last third. Keep their anchor, middle and guide.
+  const cut=i===0?0:outer?.023*(1+Math.cos(13.1*i)):
+   .013+.048*(.5+.5*Math.sin(phi*5.1))+.089*(.5+.5*Math.sin(83.367*i))**2
   const group=i===0?0:1+Math.floor(6*((phi/(2*Math.PI)+.46*dist)%1))
   const tint=new T.Color(palette[i%6])
   // Rotate each section independently to break up parallel specular edges.
@@ -46,15 +51,17 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // The rest length and taper are fixed, including the small amount
   // of extrapolation at the tip of a long lock.
   const sections=Array.from({length:n+1},(_,j)=>{
-   const f=j/n,h=f*length,s=h*n,index=Math.min(n-1,Math.floor(s))
+   const f=j/n,end=clip((f-.642)/.358),split=end*end*(3-2*end)
+   const h=f*reach-cut*split,s=h*n,index=Math.min(n-1,Math.floor(s))
    const core=low && dist<.48 ? 1+.25*Math.sin(Math.PI*f) : 1
    const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*Math.pow(1-f,.39+.34*dist**3)
    // Keep the base tight. The longer undercoat carries the volume
    // through the lower bend while finer cover hairs escape at the edge.
    const volume=1+(.31+.32*Number(!outer))*Math.sin(f*2.66)*clip(6*f)
    const angle=phi+.38*Math.sin(phi*3)+.54*f
-   const crimp=.011*dist*Math.sin(12*h+phi)*clip(6*h)
-   return {f,h,index,a:s-index,r:r*volume*(i<solidCount?1:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
+   const crimp=.011*dist*Math.sin(12*h+phi)*clip(6*h)+
+    split*(i===0?0:outer?.046:.032)*Math.sin(phi*13.33+f*5.12)
+   return {f,h,index,a:s-index,r:r*volume*(1-.32*split)*(i<solidCount?1:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
     curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })
   return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}

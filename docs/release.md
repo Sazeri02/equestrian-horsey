@@ -1,6 +1,10 @@
-# Development release · 0.10.189
+# Development release · 0.10.190
 
 ## Current build
+
+[Tail silhouette over a fence](fringe.md) follows the ends of the tail at Athens fence seven and checks ten Challenge courses. Manifest 42e64e15262a4c6c lists 49 payloads totalling 15,661,773 bytes. Estimated gzip size is 12,080,668 bytes.
+
+## Previous build · 0.10.189
 
 [Fine grass under a moving camera](grass-edge.md) compares a patch of the field during the descent and landing at fence seven. Manifest fe3f9a36cbd91269 lists 49 payloads totalling 15,661,560 bytes. Estimated gzip size is 12,080,537 bytes.
 

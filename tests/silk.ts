@@ -45,6 +45,29 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
  }
  assert.ok(min>.12&&max<.6)
  const pose=(tick:number)=>hair.set(3+tick/120,7.6,2.3+.081*tick,.28,.13,0,0,tick/120,1,.11,V(),.938)
+ // Measure the arc of the last third along each solid lock. A few
+ // thin outliers cannot disguise a blunt edge on the opaque core.
+ const n=step/3-1
+ const endLengths=()=>{
+  const lengths=Array.from({length:low?34:81},(_,i)=>{
+   let last=V(),length=0
+   for(let j=Math.round(.64*n);j<=n;j++){
+    const a=V()
+    for(let k=0;k<3;k++)a.add(V().fromBufferAttribute(p,i*step+3*j+k))
+    a.divideScalar(3)
+    if(j>Math.round(.64*n))length+=a.distanceTo(last)
+    last=a
+   }
+   return length
+  })
+  const guide=lengths[0]
+  lengths.sort((a,b)=>a-b)
+  return [guide,lengths[Math.floor(lengths.length*.25)]/guide,lengths[Math.floor(lengths.length*.75)]/guide]
+ }
+ const [guide,q1,q3]=endLengths()
+ assert(guide>.50&&guide<.54)
+ assert(q1>.62&&q1<.78&&q3>.81&&q3<.95)
+ console.log({low,guide,q1,q3})
  const frames=new Map()
  for(let tick=-40;tick<=70;tick+=3){
   pose(tick)

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.189** records the [grass edge test](grass-edge.md). Repeat on hardware with different sample patterns.
+The current build **0.10.190** reviews [tail shape over the fence](fringe.md). The historical landing limits remain open.
+
+Build **0.10.189** records the [grass edge test](grass-edge.md). Repeat on hardware with different sample patterns.
 
 Build **0.10.188** shows [Thalia at the aqueduct](copper.md) in both renderers. Compare the shoulder under the western canopy.
 
