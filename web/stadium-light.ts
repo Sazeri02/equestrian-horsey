@@ -1,3 +1,4 @@
+import {terrainLight} from './sky-probe'
 import {athensLight} from './athens-light'
 import {hallLight} from './hall-light'
 import * as T from 'three'
@@ -36,7 +37,15 @@ export function loadLight(){
  })).then(()=>{})
 }
 export function fieldLight(scene:T.Scene,c:Course,pos:T.Vector3){
- if(c.mode===1||c.mode===2)return
+ if(c.mode===1||c.mode===2){
+  const sky=scene.children.find((o):o is T.Group=>o instanceof T.Group&&o.userData.horizon)
+  const fill=scene.children.find((o):o is T.HemisphereLight=>o instanceof T.HemisphereLight)
+  if(!sky||!fill||c.night)return
+  scene.environment=terrainLight(sky,c.mode===1,pos)
+  scene.environmentIntensity=.59
+  fill.intensity*=.74
+  return
+ }
  const which=stops[c.circuit?.site??0].scene
  if(which==='glass'||which==='hall'){
   const glass=which==='glass'

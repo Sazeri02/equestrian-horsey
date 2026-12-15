@@ -101,6 +101,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(rich&&!occlusion&&r instanceof T.WebGLRenderer)occlusion=edgePass(r,true,light)
   if(sc){
    land.relay?.dispose()
+   if(course?.mode===1||course?.mode===2)sc.environment?.dispose()
    restoreSun?.();restoreSun=undefined
    banks?.release();banks=undefined
    canopy?.release();canopy=undefined

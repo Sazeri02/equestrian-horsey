@@ -1,6 +1,10 @@
-# Development release · 0.10.124
+# Development release · 0.10.125
 
 ## Current build
+
+[Reflected outdoor light](sky-probe.md) compares two modes on both graphics paths. Manifest c99a09bfc3920cdb lists 48 payloads totalling 15,600,233 bytes. Estimated gzip size is 12,052,647 bytes.
+
+## Previous build · 0.10.124
 
 [Balancing the upper body](steady.md) shows a flying change in Follow. Manifest 1f3826b7b7c417f7 lists 48 payloads totalling 15,598,414 bytes. Estimated gzip size is 12,051,924 bytes.
 

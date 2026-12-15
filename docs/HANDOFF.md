@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.124** adds [a correction for side sway](steady.md). Inspect the helmet on both leads, turns and landing.
+The current build **0.10.125** lights [the court and the trail](sky-probe.md) from the visible sky. Review the renderer brightness difference and check frame time.
+
+Build **0.10.124** adds [a correction for side sway](steady.md). Inspect the helmet on both leads, turns and landing.
 
 Build **0.10.123** revises [the lower leg and stirrup](irons.md). Check the heel during steep descents and the stirrup leather under the shin.
 
