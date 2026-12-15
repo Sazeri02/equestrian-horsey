@@ -1,6 +1,10 @@
-# Development release · 0.10.60
+# Development release · 0.10.61
 
 ## Current build
+
+[Opening portrait](menu-portrait.md) checks full-size portraits and compact backgrounds at two screen sizes. Manifest be8a7f483d3575cd lists 42 payloads totalling 15,516,918 bytes. Estimated gzip size is 12,017,217 bytes.
+
+## Previous build · 0.10.60
 
 [Hoof wall](hoof-wall.md) compares the same landing before and after reshaping the heels. Manifest eeccf412935eb91e lists 42 payloads totalling 15,516,169 bytes. Estimated gzip size is 12,016,984 bytes.
 

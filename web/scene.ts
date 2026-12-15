@@ -228,8 +228,24 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(home){
    const scenery=sc.children.filter(o=>o!==actor.root&&!(o instanceof T.Light))
    if(!saved){
-    actor.root.visible=false;r.render(sc,camera);actor.root.visible=true
-    backdrop.width=canvas.width;backdrop.height=canvas.height;backdrop.getContext('2d')!.drawImage(canvas,0,0);saved=true
+    // The backdrop is blurred by six CSS pixels. Draw only that pass
+    // into a smaller viewport on software GL. Keep the full drawing
+    // buffer for the animated portrait and restore it before rendering.
+    const half=software&&r instanceof T.WebGLRenderer
+    const viewport=half?r.getViewport(new T.Vector4()):undefined
+    const w=half?Math.ceil(canvas.width/2):canvas.width
+    const h=half?Math.ceil(canvas.height/2):canvas.height
+    actor.root.visible=false
+    try{
+     if(half)r.setViewport(0,0,w,h)
+     r.render(sc,camera)
+     backdrop.width=w;backdrop.height=h
+     backdrop.getContext('2d')!.drawImage(canvas,0,canvas.height-h,w,h,0,0,w,h)
+     saved=true
+    }finally{
+     if(viewport)r.setViewport(viewport.x,viewport.y,viewport.z,viewport.w)
+     actor.root.visible=true
+    }
    }
    const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);r.render(sc,camera)
    scenery.forEach((o,j)=>o.visible=seen[j])

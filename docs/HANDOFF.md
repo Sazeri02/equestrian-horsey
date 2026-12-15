@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.60** changes [the hoof shell](hoof-wall.md). Review pastern load and the tucked forearm.
+The current build **0.10.61** reduces [menu backdrop cost](menu-portrait.md). Cold frame time still needs attention.
+
+Build **0.10.60** changes [the hoof shell](hoof-wall.md). Review pastern load and the tucked forearm.
 
 Build **0.10.59** adds [the Athens night session](attica-night.md). Check upper rows and load time.
 

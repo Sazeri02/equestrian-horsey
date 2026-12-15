@@ -276,3 +276,14 @@ a.kit:hover{color:white;background:#ffffff13}
  .touch:has([data-held=long]){gap:.22em}
  .touch:has([data-held=long]) button{padding:.55em .3em;min-width:40px}
 }
+/* Leave the portrait visible on a short laptop or landscape tablet. */
+@media (min-width:761px) and (min-height:480px) and (max-height:590px) and (min-aspect-ratio:11/10){
+ .homebody{flex-direction:column;align-items:flex-start;gap:2.8vh;width:auto}
+ .home h1{font-size:min(11vh,8.2vw)}
+ .home .loc{margin-bottom:1.6vh}
+ .mainnav{padding:0;background:none;width:clamp(252px,27vw,336px)}
+ .home .navitem{height:5.7vh;min-height:29px}
+ .home .navitem.primary{height:7.8vh;min-height:38px}
+ .homebody:has([data-act=resume]){gap:1.7vh}
+ .homebody:has([data-act=resume]) h1{font-size:min(9vh,7.6vw)}
+}
