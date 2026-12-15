@@ -12,11 +12,11 @@ try{
  const results=await page.evaluate(async()=>{
   const {obstacle}=await import('/web/venue.ts')
   const {wingStyle}=await import('/web/wings.ts')
-  const {stops,tracks,visit}=await import('/content/circuit.ts')
+  const {stops,coursesAt,visit}=await import('/content/circuit.ts')
   const {withDetail}=await import('/web/mesh.ts')
   const {Scene}=await import('/node_modules/three/build/three.module.js')
   const report={}
-  for(const low of [true,false])for(let site=0;site<stops.length;site++)for(const course of tracks){
+  for(const low of [true,false])for(let site=0;site<stops.length;site++)for(const course of coursesAt(site)){
    const c=visit(course,site,0,stops[site].sand)
    for(const [i,g] of c.g.entries()){
     const design=wingStyle(c,g)
@@ -52,7 +52,7 @@ try{
   return report
  })
  assert.deepEqual(errors,[])
- assert.equal(new Set(Object.keys(results).map(s=>s.split('/')[0])).size,12)
+ assert.equal(new Set(Object.keys(results).map(s=>s.split('/')[0])).size,14)
  assert.ok(Object.values(results).includes(2))
  console.log(Object.keys(results).length,'assemblies',Object.values(results).reduce((a,b)=>a+b,0),'independent pole drops and reverse seeks. All wings stationary.')
 }finally{await browser.close()}

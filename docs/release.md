@@ -1,6 +1,10 @@
-# Development release · 0.10.56
+# Development release · 0.10.57
 
 ## Current build
+
+[Fence nine in Athens](meander.md) shows the new wings and the independent pole test. Manifest 0cb3d9d15f5450e1 lists 42 payloads totalling 15,511,657 bytes. Estimated gzip size is 12,014,973 bytes.
+
+## Previous build · 0.10.56
 
 [Tail edges in motion](silk.md) compares the Athens replay and covers six mounts. Manifest 810449c73ce014b1 lists 42 payloads totalling 15,509,482 bytes. Estimated gzip size is 12,013,919 bytes.
 

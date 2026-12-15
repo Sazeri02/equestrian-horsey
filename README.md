@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.56** softens the outer strands of the tail. [Watch the comparison](evidence/circuit/silk.mp4) or [review the tests](docs/silk.md).
+**Development build 0.10.57** introduces a blue and lime openwork fence in Athens. [Watch fence nine](evidence/circuit/key.mp4) or [read the design notes](docs/meander.md).
+
+Build 0.10.56 softens the outer strands of the tail. [Watch the comparison](evidence/circuit/silk.mp4) or [review the tests](docs/silk.md).
 
 Build 0.10.55 changes how the rider receives a landing at different speeds. [Compare the Athens riders](evidence/circuit/receiving.mp4) or [review 40 landings](docs/arrival-balance.md).
 

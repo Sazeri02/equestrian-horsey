@@ -1,3 +1,4 @@
+import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
 import {fieldLight} from './stadium-light'
 import {park} from './park'
@@ -444,8 +445,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    continue
   }
   const X=x+.365*side
-  box(p,white,x,y/2,0,.161,y,.16);box(p,trim,x,.082,0,.266,.164,1.1)
-  box(p,trim,x,y-.042,0,.201,.076,.202)
+  const foot=design==='meander'?meanderColour(side):trim
+  box(p,design==='meander'?foot:white,x,y/2,0,.161,y,.16);box(p,foot,x,.082,0,.266,.164,1.1)
+  box(p,foot,x,y-.042,0,.201,.076,.202)
   for(let n=0;n<9;n++)box(p,navy,x,.45+n*.093,.083,.022,.028,.008)
   if(design)decorateWing(local,p,c,g,side,y,low)
   else{
@@ -486,12 +488,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    for(let b=0;b<3;b++){
-    if(!j&&b===2&&(wave||cream))continue
+    if(!j&&b===2&&(wave||cream||design==='meander'))continue
     const rail=b===0?group(local,0,level,z):p
     let n=9,width=(g.w+.162)/n
     for(let a=0;a<n;a++){
      let start=V((a-n*.5)*width,b?level-b*.305:0,b?z+.045*b:0)
-     rod(rail,a%2||(!b&&style===0&&c.night)?white:trim,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
+     const paint=design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim
+     rod(rail,paint,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
     }
     if(b===0){bake(rail,true);parts.push(rail)}
    }

@@ -28,7 +28,7 @@ const check=(root:T.Group,fn:(x:number,y:number,z:number)=>void)=>{
 }
 assert.equal(wingStyle(intro,gate([0,0],[0,1])),'')
 assert.equal(wingStyle({...intro,mode:2},intro.g[1]),'')
-for(const [site,stop] of stops.entries())for(const track of tracks)for(const sand of [false,true]){
+for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(const sand of [false,true]){
  const c=visit(track,site,0,sand),source=JSON.stringify(c)
  const first=c.g.find(g=>g.k===1)!
  if(site||track.id==='school')assert.equal(wingStyle(c,first),stop.scene)
@@ -61,13 +61,13 @@ for(const [site,stop] of stops.entries())for(const track of tracks)for(const san
    const n=check(bar,(x,y)=>{
     assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-.4,key+' rail clearance')
    })
-   assert.equal(n>0,style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
+   assert.equal(n>0,style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
    if(n)panels++
   })
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,13)
+assert.equal(kinds.size,14)
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 
 for(const low of [true,false])withDetail(low,()=>{

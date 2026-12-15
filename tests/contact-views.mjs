@@ -78,7 +78,25 @@ try{
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
  },[rich,!!process.env.COMPACT])
- if(process.env.PAN){
+ if(process.env.KEYPLAY){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,12))
+  const cam=Number(process.env.LENS||7)
+  for(let i=0;i<21;i++){
+   const tick=take+(cam===7?-36:-112)+i*6
+   const jpg=await p.evaluate(args=>window.frame(...args),[tick,cam])
+   assert.deepEqual(errors,[])
+   writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+   console.log(i,tick)
+  }
+ }else if(process.env.MEANDER){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,12))
+  for(const [angle,d,cam] of [['saddle',-145,2],['high',-98,4],['follow',-72,0],['rail',-16,7],['track',30,3],['rear',120,7]]){
+   const jpg=await p.evaluate(args=>window.frame(...args),[take+d,cam])
+   assert.deepEqual(errors,[])
+   writeFileSync(root+'/'+angle+'.jpg',Buffer.from(jpg,'base64'))
+   console.log(angle,take+d)
+  }
+ }else if(process.env.PAN){
   const take=await p.evaluate(()=>window.prepare(0,0,false,2))
   for(let i=0;i<14;i++){
    const jpg=await p.evaluate(t=>window.frame(t,3),take+61+6*i)
