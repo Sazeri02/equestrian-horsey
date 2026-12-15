@@ -1,6 +1,10 @@
-# Development release · 0.10.134
+# Development release · 0.10.135
 
 ## Current build
+
+[Wind above the stands](colours.md) compares two seconds at the long side in Athens. Manifest 768d76a491680842 lists 48 payloads totalling 15,606,188 bytes. Estimated gzip size is 12,055,382 bytes.
+
+## Previous build · 0.10.134
 
 [Seat in flight](seat-panel.md) compares the rider over the same vertical in three poses. Manifest 7ff67e7a06ce2ba9 lists 48 payloads totalling 15,605,353 bytes. Estimated gzip size is 12,054,954 bytes.
 

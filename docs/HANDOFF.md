@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.134** joins the [rider’s breeches](seat-panel.md) across the pelvis. Check the seam where it enters each thigh.
+The current build **0.10.135** follows the [national flags behind the open tiers](colours.md). The service bays still need work.
+
+Build **0.10.134** joins the [rider’s breeches](seat-panel.md) across the pelvis. Check the seam where it enters each thigh.
 
 Build **0.10.133** separates the [gluteal and hamstring contours](croup.md). Review the rear camera at takeoff and on the bend.
 

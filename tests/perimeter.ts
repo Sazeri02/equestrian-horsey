@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {enclosure,cloth,pennant,flagUV} from '../web/perimeter'
+import {enclosure,cloth,pennant,flagUV,hoist,flyLength} from '../web/perimeter'
 import {response} from '../web/terrace'
 import {schooling,intro,ring} from '../content/courses'
 
@@ -27,7 +27,7 @@ for(let t=0;t<1080;t++){
  for(const u of [0,1])for(const v of [0,1]){
   const pin=cloth(u,v,phase,sec)
   assert.equal(Math.abs(pin.sag)+Math.abs(pin.z),0)
-  assert.deepEqual(pennant(0,v,phase,sec),{x:0,y:1.04*v,z:0})
+  assert.deepEqual(pennant(0,v,phase,sec),{x:0,y:hoist*v,z:0})
  }
  for(let i=0;i<=10;i++)for(let j=0;j<=4;j++){
   const pos=cloth(i/10,j/4,phase,sec)
@@ -53,3 +53,22 @@ for(let k=0;k<18;k++){
   assert.ok(Math.abs((1-y)*384-128*Math.floor(k/6)-16-96*(1-v))<1e-6)
  }
 }
+
+// The breeze must not stretch the top seam as the gust passes.
+let minimum=Infinity,maximum=0
+for(let j=0;j<180;j++)for(const phase of [.23,2.3,4.4,6.1]){
+ const time=j/15
+ for(const v of [0,.5,1]){
+  let a=pennant(0,v,phase,time),length=0
+  for(let i=1;i<=10;i++){
+   const b=pennant(i/10,v,phase,time)
+   assert.ok(b.z>a.z)
+   length+=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z)
+   a=b
+  }
+  assert.ok(Math.abs(length-flyLength)<1e-6)
+  assert.ok(a.y<hoist*v&&a.y>hoist*v-.72)
+  minimum=Math.min(minimum,a.z);maximum=Math.max(maximum,a.z)
+ }
+}
+console.log('Projected flag width along the long stand (m)',minimum,maximum)

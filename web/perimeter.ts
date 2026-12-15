@@ -29,10 +29,30 @@ export function cloth(u:number,v:number,phase:number,time:number){
  return {sag:bow+weight*.013*sin(time*2.35+u*8+phase),
   z:weight*(.043+.024*sin(10*u-time*2.35+phase)+fold)+.015*across}
 }
+// One prevailing breeze across the open stands. A slower gust changes the
+// direction of the whole row. The trailing corners twist out of phase.
+// Integrate along the weave so the changing ripples take up length.
+export const flyLength=2.44,hoist=1.49
+function ripple(u:number,v:number,phase:number,time:number,emit?:(x:number,y:number,z:number)=>void){
+
+ const gust=.15*sin(1.51*time)+.067*cos(2.3*time+.4*sin(phase))
+ const strength=.5+.5*sin(1.92*time+.73*sin(phase))
+ let x=0,y=hoist*v,z=0
+ emit?.(x,y,z)
+ for(let i=0;i<10&&i<u*10;i++){
+  const h=Math.min(.1,u-i*.1),t=i*.1+.5*h
+  const roll=7.46*t-5.9*time+phase+.56*v+.26*sin(3.1*time+phase)
+  const yaw=1.01+gust+(.19+.36*t)*sin(roll)+.16*t*sin(roll*2.14+v)
+  const pitch=-.045-(.4-.25*strength)*t+.11*t*cos(roll-1.6*v)
+  const step=h*flyLength,run=step*cos(pitch)
+  x+=run*cos(yaw);y+=step*sin(pitch);z+=run*sin(yaw)
+  emit?.(x,y,z)
+ }
+ return {x,y,z}
+}
+
 export function pennant(u:number,v:number,phase:number,time:number){
- const theta=8*u-4.2*time+phase+.51*v
- return {x:1.79*u-.085*u*cos(theta*.66),y:1.04*v-u*(.23+.068*sin(theta-.5)),
-  z:.25*u+u*(.18*sin(theta)+.061*sin(2*theta+v))}
+ return ripple(u,v,phase,time)
 }
 
 function branding(course:Course,low:boolean){
@@ -143,6 +163,13 @@ function colours(){
     ctx.restore()
     rect('#07599b',0,92,96,4)
    }
+   if(k<16){
+    // Reinforced luff, double stitching along the fly.
+    rect('#fff7dcac',0,0,2.3,96)
+    rect('#25303542',2.3,0,.72,96)
+    rect('#110c1445',93.8,0,.75,96)
+    for(const v of [1,94])rect('#fff9ed67',0,v,96,.9)
+   }
    ctx.restore()
    // Extend all four edges and corners into the guard area before mipmapping.
    for(const side of [-1,1]){
@@ -179,6 +206,11 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   let t=0
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)
+   if(flags&&a.band<16&&cols===10){
+    const sample=(x:number,y:number,z:number)=>p.setXYZ(t++,a.x+x,a.y+y,a.z+z)
+    for(let j=0;j<=rows;j++)ripple(1,j/rows,a.phase,time,sample)
+    continue
+   }
    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
     const u=i/cols,v=j/rows
     if(flags&&a.band>=16){
@@ -401,13 +433,19 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3){
    }
    continue
   }
-  const poles=long?16:14
+  const poles=athens?28:long?16:14
   for(let i=0;i<poles;i++){
    const x=(i+.5-poles/2)*(2*w-1)/poles
-   if(!course.circuit?.site&&((side===1&&Math.abs(x)<38)||(side===3&&Math.abs(x-3)<30)))continue
-   const y=crest+4.82
-   box(root,white,x,y-2.41,-15.62,.085,4.86,.085)
-   flags.push({x:c*x-(d+15.62)*s,y:y-1.095,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:1.79,band:(i+side*3+8)%16})
+   if(!course.circuit?.site&&((side===1&&Math.abs(x)<39)||(side===3&&Math.abs(x-3)<30)))continue
+   const height=athens?5.94:4.82,y=crest+height,base=y-hoist-.16
+   rod(root,white,V(x,crest,-15.62),V(x,y,-15.62),.076,.044,8)
+   mesh(root,cap,0xd6b467,x,y+.014,-15.62).scale.setScalar(.73)
+   if(!low){
+    box(root,steel,x,crest+.16,-15.62,.192,.32,.192)
+    rod(root,0xebdfc4,V(x-.14,crest+1,-15.62),V(x-.058,y-.04,-15.62),.012,.012,4)
+    for(const h of [base,base+hoist])box(root,steel,x,h,-15.62,.126,.058,.126)
+   }
+   flags.push({x:c*x-(d+15.62)*s,y:base,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:flyLength,band:(i+side*3+8)%16})
   }
  }
  const cabinet=group(solid,athens?scoreOffset:0)
