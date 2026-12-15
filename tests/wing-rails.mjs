@@ -52,7 +52,11 @@ try{
   return report
  })
  assert.deepEqual(errors,[])
- assert.equal(new Set(Object.keys(results).map(s=>s.split('/')[0])).size,14)
+ const expected=['athens','cable','alpine','iron','villa','glass','harbour','crescent','hall','royal','aqueduct','ionic','lattice','meander','drachma']
+ for(const detail of ['compact','full']){
+  const keys=Object.keys(results).filter(s=>s.split('/')[1]===detail)
+  assert.deepEqual(new Set(keys.map(s=>s.split('/')[0])),new Set(expected))
+ }
  assert.ok(Object.values(results).includes(2))
  console.log(Object.keys(results).length,'assemblies',Object.values(results).reduce((a,b)=>a+b,0),'independent pole drops and reverse seeks. All wings stationary.')
 }finally{await browser.close()}

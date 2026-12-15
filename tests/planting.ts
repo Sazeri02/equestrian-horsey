@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,visit,stops} from '../content/circuit'
 import {borders} from '../web/borders'
+import {pot} from "../web/pelargonium"
+import {bake,box} from "../web/mesh"
 
 // Keep each bed inside its reserved space. The low camera may remove
 // tall leaves, but it must restore exactly the same head positions.
@@ -39,4 +41,35 @@ for(const low of [false,true]){
   for(const g of shared)assert.equal(g.drawRange.count,Infinity)
  }
  console.log(low?'Performance':'Full',total,'beds on ten Challenge tracks. Maximum triangles per bed',peak)
+}
+
+// A plant has to retain its colour and normals in a batch with a post.
+for(const low of [false,true]){
+ let peak=0
+ for(let k=0;k<8;k++){
+  const p=new T.Group()
+  pot(p,0,0,k,low)
+  const g=(p.children[0] as T.Mesh<T.BufferGeometry>).geometry
+  const {position:a,color,normal}=g.attributes
+  const triangles=g.index!.count/3
+  peak=Math.max(peak,triangles)
+  assert.ok(triangles<=(low?730:3100))
+  assert.ok(g.index!.array.every(i=>i<a.count))
+  assert.ok(color.array.every(Number.isFinite))
+  for(let i=0;i<a.count;i++){
+   assert.ok(Math.hypot(a.getX(i),a.getZ(i))<.28)
+   assert.ok(a.getY(i)>=0&&a.getY(i)<.655)
+   assert.ok(Math.abs(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))-1)<1e-5)
+  }
+  const duplicate=new T.Group()
+  pot(duplicate,0,0,k,low)
+  assert.deepEqual((duplicate.children[0] as T.Mesh).geometry.attributes.position.array,a.array)
+  box(p,0xcccccc,1,1,0,.2,2,.2)
+  bake(p,true)
+  assert.equal(p.children.length,1)
+  const combined=p.children[0] as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
+  assert.ok(combined.material.vertexColors)
+  assert.deepEqual(combined.geometry.attributes.color.array.slice(0,color.array.length),color.array)
+ }
+ console.log(low?'Performance':'Full','planter triangles',peak)
 }

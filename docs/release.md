@@ -1,6 +1,10 @@
-# Development release · 0.10.109
+# Development release · 0.10.110
 
 ## Current build
+
+[Arena planters](planters.md) compares the changes to two groups of flowers in Athens. Manifest 8761c39db8ce1788 lists 48 payloads totalling 15,583,239 bytes. Estimated gzip size is 12,045,710 bytes.
+
+## Previous build · 0.10.109
 
 [Cornea and upper lid](cornea.md) compares the blink and reflection from both sides. Manifest 83e4da60a27d2aab lists 48 payloads totalling 15,580,667 bytes. Estimated gzip size is 12,044,675 bytes.
 

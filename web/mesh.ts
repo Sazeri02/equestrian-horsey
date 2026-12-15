@@ -63,7 +63,7 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
   const g:T.BufferGeometry=object.geometry.clone()
   if(!g.index)g.setIndex(Array.from({length:g.attributes.position.count},(_,i)=>i))
   g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,object.matrixWorld))
-  if(vertex){let p=g.getAttribute('position'),arr=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)m.color.toArray(arr,i*3)
+  if(vertex&&!g.userData.preserveTint){let p=g.getAttribute('position'),arr=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)m.color.toArray(arr,i*3)
    g.setAttribute('color',new T.BufferAttribute(arr,3));g.deleteAttribute('uv')}
   const key=vertex?plain:m
   if(!sets.has(key))sets.set(key,[])

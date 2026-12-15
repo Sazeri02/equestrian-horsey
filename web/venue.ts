@@ -1,3 +1,4 @@
+import {pot} from './pelargonium'
 import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
 import {gateSteward} from './steward'
@@ -422,14 +423,6 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  return {seating,weather,board:drawBoard,relay}
 }
-function pot(p:T.Group,x:number,z:number,k:number){
- rod(p,0x91432f,V(x,0,z),V(x,.29,z),.19,.259,9);rod(p,0xbc714c,V(x,.255,z),V(x,.307,z),.269,.27,10)
- for(let i=0;i<8;i++){
-  let j=i*2.4,X=x+sin(j)*.19,Z=z+cos(j)*.19,H=.46+.14*sin(i*3)
-  rod(p,i%2?0x426231:0x789142,V(x,.29,z),V(X,H,Z),.073,.03,5)
-  rod(p,[0xf0dc76,0xbd4b62,white,0xe47441][k%4],V(X,H-.05,Z),V(X,H+.036,Z),.05,.059,6)
- }
-}
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.userData.fence=true
@@ -495,7 +488,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    if(j===1)box(p,white,x,.5*y,z,.138,y,.16)
    box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
-  if(!design)pot(p,X,.43,style)
+  if(!design)pot(p,X,.43,style,low)
   if(side===1){
    const z=design?.968:.85
    plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)
@@ -585,7 +578,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
 }
 export const letters:Array<[string,number,number]>=[['A',0,0],['C',0,60]]
 for(let j=0;j<5;j++){letters.push(['KVESH'[j],-10,6+12*j],['FPBRM'[j],10,6+12*j])}
-function rectangle(sc:T.Scene){
+function rectangle(sc:T.Scene,low:boolean){
  const p=group(sc)
  for(let side of [-1,1]){
   for(let j=0;j<30;j++){
@@ -599,7 +592,7 @@ function rectangle(sc:T.Scene){
   g.rotation.y=x>0?-pi/2:x<0?pi/2:y?0:pi
   box(g,white,0,.32,0,.53,.64,.39)
   plaque(g,letter,0,.37,.198,.42)
-  pot(p,x*1.06+.56,.5-y,1)
+  pot(p,x*1.06+.56,.5-y,1,low)
  }
  for(let x of [-8,0,8]){
   box(p,white,x,.6,-65,2.7,1.2,2.45)
@@ -609,7 +602,7 @@ function rectangle(sc:T.Scene){
  }
  bake(p,true)
 }
-function inGate(sc:T.Scene,c:Course){
+function inGate(sc:T.Scene,c:Course,low:boolean){
  const x=c.g[0].p[0],p=group(sc,x,0,60),building=group(p)
  const soilMat=soil(true,false);soilMat.repeat.set(1.4,4)
  const apron=plane(p,new T.MeshStandardMaterial({map:soilMat}),6,26,0,-.005,13)
@@ -622,7 +615,7 @@ function inGate(sc:T.Scene,c:Course){
   box(building,navy,sign*2.835,.84,0,.27,1.68,.27)
   box(building,gold,sign*2.835,1.6,0,.28,.095,.28)
   for(let y of [.35,1.13])rod(building,metal,V(sign*2.71,y-.075,.05),V(sign*2.71,y+.075,.05),.033)
-  for(let n=0;n<4;n++)pot(building,sign*(3.28+.49*n),-.52,2+n)
+  for(let n=0;n<4;n++)pot(building,sign*(3.28+.49*n),-.52,2+n,low)
  }
  const gate=group(p,-2.71,0,.05)
  for(let y of [.35,.74,1.13])box(gate,white,2.71,y,0,5.42,.095,.085)
@@ -637,9 +630,9 @@ function inGate(sc:T.Scene,c:Course){
  }
 }
 export function venue(sc:T.Scene,c:Course,performanceMode=false){
- const enter=c.mode===0||c.mode===3?inGate(sc,c):()=>{}
+ const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
  const {sky,updateGround,attend,grove,court}=landscape(sc,c,performanceMode),arena=c.mode===2?undefined:stands(sc,c,performanceMode),board=arena?.board??(()=>{})
- if(c.mode===1)rectangle(sc)
+ if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
  const wood=c.mode===2?cypress(performanceMode):undefined
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood))

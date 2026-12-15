@@ -70,6 +70,18 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore()
   }
   const dx=-sun.x/sun.y,dz=-sun.z/sun.y
+  // Baked contact at each actual base, including the collecting gate
+  // outside the live shadow camera. Leave the diffuse core at night.
+  const base=new T.Vector3()
+  scene.traverse(o=>{
+   if(!o.userData.planters)return
+   o.updateWorldMatrix(true,false)
+   for(const local of o.userData.planters){
+    const {x,z}=base.copy(local).applyMatrix4(o.matrixWorld)
+    shadow(x,z,.335,.335,.77)
+    if(!c.night)shadow(x+.27*dx,z+.27*dz,.41,.41,.29)
+   }
+  })
   function bed(x:number,z:number){
    shadow(x+.43*dx,z+.43*dz,1.72,1.6,.54)
    shadow(x,z,1.36,1.36,.62)
