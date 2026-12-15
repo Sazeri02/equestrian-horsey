@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.155** updates the [jumping coat](vent.md) through takeoff and landing. Review the angular edge under the vent in flight.
+The current build **0.10.156** projects [fences and planters](cast.md) onto sand and grass in seven daylight arenas. Check low sun and performance after knocking a pole.
+
+Build **0.10.155** updates the [jumping coat](vent.md) through takeoff and landing. Review the angular edge under the vent in flight.
 
 Build **0.10.154** adds [standing and seated visitors](visitors.md) to the rear rows of one Athens section. Check wrist and elbow motion in close-ups.
 

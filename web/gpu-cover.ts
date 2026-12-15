@@ -1,6 +1,7 @@
+import {fenceLight} from './fence-light'
 import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type Scene,type Group} from 'three'
 import {NodeMaterial,type WebGPURenderer,DirectionalLight} from 'three/webgpu'
-import {mix,output,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {mix,output,smoothstep,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {coverMap} from './cover'
 
 // Use the footprint already present in the ground colours. Project
@@ -16,10 +17,18 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,site:numb
  const amount=texture(map,ground.div(vec2(90,120)).add(.5)).r
  const tint=mix(vec3(1),vec3(.61,.744,.952),amount)
  const shadow=amount.mul(.97).oneMinus()
+ const shade=fenceLight(scene,sun,site)
  const floor=scene.getObjectByName('Competition surface') as Mesh
  if(floor.material instanceof NodeMaterial){
   // The floor already includes cover. Fade only the cast shadow.
-  floor.material.receivedShadowNode=(incoming=vec3(1))=>mix(incoming,vec3(1),amount.mul(.86))
+  if(shade){
+   const p=vec3(positionWorld.xz,1)
+   const a=uniform(shade.frame.right).xyz.dot(p).abs()
+   const b=uniform(shade.frame.up).xyz.dot(p).abs()
+   const transition=smoothstep(.76,.98,a.max(b))
+   const far=texture(shade.map,positionWorld.xz.div(vec2(90,120)).add(.5)).r.oneMinus()
+   floor.material.receivedShadowNode=(incoming=vec3(1))=>mix(mix(incoming,vec3(far),transition),vec3(1),amount.mul(.86))
+  }else floor.material.receivedShadowNode=(incoming=vec3(1))=>mix(incoming,vec3(1),amount.mul(.86))
  }
  const adapted=new Map<MeshStandardMaterial|MeshLambertMaterial|NodeMaterial,NodeMaterial>()
  for(const target of scene.children){
@@ -47,8 +56,9 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,site:numb
   })
  }
  const update=()=>{
+  shade?.update()
   const p=sun.position,q=sun.target.position
   slope.value.set(p.x-q.x,p.z-q.z).multiplyScalar(1/Math.max(.1,p.y-q.y))
  }
- return {update,release(){map.dispose()}}
+ return {update,release(){shade?.map.dispose();map.dispose()}}
 }

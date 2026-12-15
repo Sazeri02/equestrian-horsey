@@ -1,0 +1,100 @@
+import * as T from 'three'
+import {daylightAxis} from './mast'
+
+// Map the ground onto the stabilised shadow camera. Only X and Z vary
+// on the arena plane. Both axes follow the moving lamp target.
+export function sunWindow(sun:T.DirectionalLight){
+ const right=new T.Vector4(),up=new T.Vector4()
+ const d=new T.Vector3(),x=new T.Vector3(),y=new T.Vector3()
+ function update(){
+  const p=sun.target.position,c=sun.shadow.camera
+  d.subVectors(sun.position,p).normalize()
+  x.crossVectors(sun.up,d).normalize()
+  y.crossVectors(d,x)
+  right.set(x.x,x.z,-x.dot(p),0).multiplyScalar(c.zoom/c.right)
+  up.set(y.x,y.z,-y.dot(p),0).multiplyScalar(c.zoom/c.top)
+ }
+ return {right,up,update}
+}
+
+// Rasterise the union of the actual fence triangles along the sunlight
+// onto the level riding surface. Positive Z increases down the texture.
+// Scanline spans include the lower bound only, even on shared diagonals.
+export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object3D){
+ const density=width/90,height=data.length/width
+ const sx=sun.x/sun.y,sz=sun.z/sun.y
+ const p=new T.Vector3()
+ root.updateWorldMatrix(true,true)
+ root.traverseVisible(o=>{
+  if(!(o instanceof T.Mesh)||!o.castShadow||o instanceof T.InstancedMesh)return
+  const g=o.geometry as T.BufferGeometry,v=g.attributes.position,index=g.index
+  const X=new Float32Array(v.count),Y=new Float32Array(v.count)
+  for(let i=0;i<v.count;i++){
+   p.fromBufferAttribute(v,i).applyMatrix4(o.matrixWorld)
+   X[i]=(p.x-sx*p.y+45)*density-.5
+   Y[i]=(p.z-sz*p.y+60)*density-.5
+  }
+  const end=Math.min(index?index.count:v.count,g.drawRange.start+g.drawRange.count)
+  for(let i=g.drawRange.start;i<end;i+=3){
+   let a=index?index.getX(i):i,b=index?index.getX(i+1):i+1,c=index?index.getX(i+2):i+2
+   if(Y[a]>Y[b]){const t=a;a=b;b=t}
+   if(Y[b]>Y[c]){const t=c;c=b;b=t}
+   if(Y[a]>Y[b]){const t=a;a=b;b=t}
+   const first=Math.max(0,Math.ceil(Y[a])),last=Math.min(height,Math.ceil(Y[c]))
+   if(first>=last)continue
+   const slope=(X[c]-X[a])/(Y[c]-Y[a])
+   for(let j=first;j<last;j++){
+    const d=j<Y[b]?a:b,e=j<Y[b]?b:c
+    const u=X[a]+(j-Y[a])*slope,w=X[d]+(j-Y[d])*(X[e]-X[d])/(Y[e]-Y[d])
+    const left=Math.max(0,Math.ceil(Math.min(u,w))),right=Math.min(width,Math.ceil(Math.max(u,w)))
+    if(left<right)data.fill(255,j*width+left,j*width+right)
+   }
+  }
+ })
+}
+
+export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
+ const direction=daylightAxis(site)
+ if(site===5||direction.y<=0)return
+ const width=1440,height=1920
+ const fixed=new Uint8Array(width*height)
+ const rails:{rail:T.Object3D,raised:T.Object3D,down:boolean}[]=[]
+ for(const group of scene.children){
+  if(group.name==='Flower border')imprint(fixed,width,direction,group)
+  if(!group.userData.fence)continue
+  for(const part of group.children){
+   if(part.userData.jumpingPole){
+    // Keep the raised transform even when a seek lands partway
+    // through a bounce. The mesh clone shares its source buffers.
+    part.updateWorldMatrix(true,true)
+    const raised=part.clone()
+    raised.matrixAutoUpdate=false
+    raised.matrix.copy(part.matrixWorld)
+    rails.push({rail:part,raised,down:false})
+   }
+   else imprint(fixed,width,direction,part)
+  }
+ }
+ const pixels=fixed.slice()
+ const map=new T.DataTexture(pixels,width,height,T.RedFormat)
+ map.generateMipmaps=true
+ map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.anisotropy=4
+ const frame=sunWindow(sun)
+ function refresh(){
+  pixels.set(fixed)
+  for(const {rail,raised,down} of rails)imprint(pixels,width,direction,down?rail:raised)
+  map.needsUpdate=true
+ }
+ refresh()
+ return {map,frame,update(){
+  frame.update()
+  // Close to a fall the live shadow resolves the bounce. Rebuild the
+  // far imprint once at rest, and once again if a replay is rewound.
+  let changed=false
+  for(const r of rails){
+   const down=r.rail.position.y<.065&&r.rail.rotation.z===0
+   if(down!==r.down){r.down=down;changed=true}
+  }
+  if(changed)refresh()
+ }}
+}

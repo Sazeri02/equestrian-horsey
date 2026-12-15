@@ -1,6 +1,10 @@
-# Development release · 0.10.155
+# Development release · 0.10.156
 
 ## Current build
+
+[Daylight across the course](cast.md) compares the first approach in Athens with the view across the sand in Rome. Manifest 07a69676b2384c86 lists 49 payloads totalling 15,628,710 bytes. Estimated gzip size is 12,065,830 bytes.
+
+## Previous build · 0.10.155
 
 [Jacket movement](vent.md) compares the split and overlapping panels on the same jump. Manifest 7ff0a65ac1581df4 lists 49 payloads totalling 15,625,319 bytes. Estimated gzip size is 12,064,618 bytes.
 

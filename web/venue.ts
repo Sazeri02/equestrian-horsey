@@ -609,6 +609,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  const edge=k===2?waterBanks(local,c,g,low):undefined
  const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low)):undefined
  bake(p,true)
+ for(const rail of parts)rail.userData.jumpingPole=true
  const drops=parts.map((_,j)=>fall(g,j))
  return {local,parts,pool,update:(s:Float32Array,cam=0)=>{
   edge?.(cam===3)

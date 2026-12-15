@@ -1,3 +1,4 @@
+import {fenceLight} from './fence-light'
 import {mastShade} from './mast'
 import * as T from 'three'
 import {arenaLight} from './arena-light'
@@ -20,6 +21,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
  const {pixels,width,height}=coverMap(site,night)
  const map=new T.DataTexture(pixels,width,height,T.RedFormat)
  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+ const shade=night?undefined:fenceLight(sc,sun,site)
  const applied=new Map<T.Material,T.Material>()
  const targets=new Set<T.Object3D>([actor])
  for(const obj of sc.children)if(obj.userData.fence||obj.name==='Flower border')targets.add(obj)
@@ -73,22 +75,40 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
   o.material=mat
  })
  const mat=ground.material
- mat.customProgramCacheKey=()=>id+'-canopy-floor'
+ mat.customProgramCacheKey=()=>id+'-canopy-floor'+(shade?'-cast':'')
  mat.onBeforeCompile=(shader:T.WebGLProgramParametersWithUniforms,renderer:T.WebGLRenderer)=>{
   before.call(mat,shader,renderer)
   project(shader)
-  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',
-   sample.replace('directionalLightShadow.shadowIntensity,','directionalLightShadow.shadowIntensity*(1.-.86*coverAmount),'))
+  let lights=sample.replace('directionalLightShadow.shadowIntensity,','directionalLightShadow.shadowIntensity*(1.-.86*coverAmount),')
+  if(shade){
+   shader.uniforms.farFence={value:shade.map}
+   shader.uniforms.spanX={value:shade.frame.right}
+   shader.uniforms.spanY={value:shade.frame.up}
+   shader.fragmentShader='uniform sampler2D farFence; uniform vec4 spanX,spanY;\n'+shader.fragmentShader
+   // Crossfade direct light in the outer band of the moving shadow
+   // map. Neither diffuse sky nor a second directional light is lost.
+   lights=lights.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap',`
+    vec3 metres=vec3(canopyPoint.xz,1.);
+    float edge=max(abs(dot(spanX.xyz,metres)),abs(dot(spanY.xyz,metres)));
+    float fixedShade=texture2D(farFence,.5+canopyPoint.xz/vec2(90.,120.)).r;
+    float distant=1.-fixedShade*(1.-.86*coverAmount);
+    float nearLight=( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap`)
+    .replace('vDirectionalShadowCoord[ i ] ) : 1.0;',`vDirectionalShadowCoord[ i ] ) : 1.0;
+    directLight.color *= mix(nearLight,distant,smoothstep(.76,.98,edge));`)
+  }
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lights)
  }
  // Light and target translate together to stabilise the shadow map.
  // Read their separation once, after the venue has set the first pose.
  const delta=new T.Vector3()
  const update=()=>{
+  shade?.update()
   delta.subVectors(sun.position,sun.target.position)
   direction.set(delta.x,delta.z).multiplyScalar(1/Math.max(.1,delta.y))
  }
  const release=()=>{
   mat.onBeforeCompile=before;mat.customProgramCacheKey=key
+  shade?.map.dispose()
   map.dispose()
  }
  return {update,release}
