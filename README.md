@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.53** shapes the forearm, hock and lower leg on all six horses. [Watch the Paris jump](evidence/circuit/tendons.mp4) or [review the measurements](docs/tendons.md).
+**Development build 0.10.54** softens the moving stands behind the horse in Cinematic side views on WebGL 2. [Compare the Athens replay](evidence/circuit/pan.mp4) or [read about the camera](docs/pan.md).
+
+Build 0.10.53 shapes the forearm, hock and lower leg on all six horses. [Watch the Paris jump](evidence/circuit/tendons.mp4) or [review the measurements](docs/tendons.md).
 
 Build 0.10.52 changes how sand moves as each hoof lands and pushes off. [Watch the comparison](evidence/circuit/kick.mp4) or [read the test notes](docs/kick.md).
 

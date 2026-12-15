@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.53** changes [leg contours](tendons.md). Check volume loss during deep flexion before increasing relief.
+The current build **0.10.54** adds [motion to the passing scenery](pan.md). Check turning lines and GPU cost on real hardware.
+
+Build **0.10.53** changes [leg contours](tendons.md). Check volume loss during deep flexion before increasing relief.
 
 Build **0.10.52** adds [sand at impact and release](kick.md). Check grain scale in motion on hardware and compare against a sand competition.
 

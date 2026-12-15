@@ -1,3 +1,4 @@
+import {exposure} from './panning'
 import {boom,portraitFocus,lensHeight,portraitAngle} from './portrait-lens'
 import {loadLight} from './stadium-light'
 import {loadFootingScans} from './footing-scans'
@@ -219,6 +220,8 @@ export async function gameView(canvas:HTMLCanvasElement){
   // On a tall viewport retain enough foreground to show the ground down to the controls.
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
+  camera.updateMatrix()
+  const pan=occlusion&&exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target))
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera)
   backdrop.hidden=!home
   if(home){
@@ -229,10 +232,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);r.render(sc,camera)
    scenery.forEach((o,j)=>o.visible=seen[j])
-  }else if(cam===8&&occlusion&&!comfort){
-   const focus=pos.distanceTo(target)
+  }else if((cam===8||pan)&&occlusion&&!comfort){
+   const focus=cam===8?pos.distanceTo(target):0
    if(compactVenue)surface.begin(sc,camera)
-   try{occlusion(sc,camera,focus)}finally{if(compactVenue)surface.end()}
+   try{occlusion(sc,camera,focus,pan)}finally{if(compactVenue)surface.end()}
   }else if(compactVenue&&smooth){
    try{surface.begin(sc,camera);(occlusion??smooth)(sc,camera)}finally{surface.end()}
   }

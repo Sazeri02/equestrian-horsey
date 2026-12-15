@@ -78,7 +78,14 @@ try{
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
  },[rich,!!process.env.COMPACT])
- if(process.env.HARROW){
+ if(process.env.PAN){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,2))
+  for(let i=0;i<14;i++){
+   const jpg=await p.evaluate(t=>window.frame(t,3),take+61+6*i)
+   assert.deepEqual(errors,[])
+   writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+  }
+ }else if(process.env.HARROW){
   const take=await p.evaluate(()=>window.prepare(5,2,true,2))
   const history=[]
   for(let i=0;i<16;i++){

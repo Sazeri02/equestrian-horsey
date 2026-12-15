@@ -19,13 +19,14 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
  const scene=new T.Scene(),cam=new T.Camera()
  const shader=new T.ShaderMaterial({
   depthTest:false,depthWrite:false,defines:{RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
-  uniforms:{focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
+  uniforms:{pan:{value:new T.Vector2()},focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
    uniform sampler2D src;
    uniform vec2 pixel;
    float luma(vec3 v){ return dot(v,vec3(.22,.69,.09)); }
    #if CONTACTS
+   uniform vec2 pan;
    uniform float focus;
    uniform sampler2D depthMap;
    uniform mat4 projection;
@@ -89,6 +90,31 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     return c;
    }
    #if CONTACTS
+   // Integrate the horizontal motion of the far side of the ring.
+   // Outside the field in focus the apparent angular velocity falls
+   // with inverse distance. Reject foreground silhouettes at every tap.
+   vec3 panningLens(vec2 uv,vec3 centre){
+    float depth=-positionAt(uv).z;
+    if(depth<=pan.x)return centre;
+    float radius=min(5.,.25*projection[0][0]*pan.y/pixel.x*(1./pan.x-1./depth));
+    if(radius<.56)return centre;
+    vec3 sum=centre;
+    float weight=1.;
+    for(int i=1;i<=5;i++){
+     float r=float(i);
+     float k=clamp(radius+.5-r,0.,1.);
+     if(k<=0.)break;
+     vec2 stepUV=vec2(r*pixel.x,0.);
+     for(int j=0;j<2;j++){
+      vec2 at=uv+(j==0?stepUV:-stepUV);
+      float z=-positionAt(at).z;
+      float w=k*smoothstep(pan.x,pan.x+1.48,z);
+      sum+=sampleLight(at)*w;
+      weight+=w;
+     }
+    }
+    return mix(centre,sum/weight,smoothstep(.56,1.44,radius));
+   }
    // In the dedicated rider study, keep the helmet, face, jacket and
    // hands in the focal region. Reject these depths when gathering light
    // on the far side of the silhouette. No temporal noise or history.
@@ -138,13 +164,15 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     #if CONTACTS
     c*=contact(uv);
     if(focus>0.)c=riderLens(uv,c);
+    else if(pan.y>0.)c=panningLens(uv,c);
     #endif
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
    }`
  })
  const tri=new T.Mesh(geo,shader);tri.frustumCulled=false;scene.add(tri)
- const render=(world:T.Scene,eye:T.Camera,focus=0)=>{
+ const render=(world:T.Scene,eye:T.Camera,focus=0,pan?:T.Vector2)=>{
+  shader.uniforms.pan.value.set(pan?.x??0,pan?.y??0)
   shader.uniforms.focus.value=focus
   const {width,height}=renderer.domElement
   target.setSize(width,height);shader.uniforms.pixel.value.set(1/width,1/height)

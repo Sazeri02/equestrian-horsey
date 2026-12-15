@@ -1,6 +1,10 @@
-# Development release · 0.10.53
+# Development release · 0.10.54
 
 ## Current build
+
+[Trackside camera motion](pan.md) compares the stands and rider in Athens. Manifest 1145d2655e290707 lists 42 payloads totalling 15,508,442 bytes. Estimated gzip size is 12,013,528 bytes.
+
+## Previous build · 0.10.53
 
 [Leg contours in motion](tendons.md) compares the Paris jump and identifies remaining creases. Manifest 7ffcb755da67a3b6 lists 42 payloads totalling 15,507,019 bytes. Estimated gzip size is 12,013,038 bytes.
 
