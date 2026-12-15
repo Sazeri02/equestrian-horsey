@@ -1,6 +1,10 @@
-# Development release · 0.10.88
+# Development release · 0.10.89
 
 ## Current build
+
+[WebGPU ground detail](grain.md) compares the approach and hoof-level texture in Athens, Aachen and Geneva. Manifest 9338c9ca902cbfef lists 45 payloads totalling 15,557,130 bytes. Estimated gzip size is 12,033,755 bytes.
+
+## Previous build · 0.10.88
 
 [Landing reins](rein-wave.md) checks contact and length through 22 stadium landings, three mesh densities and reordered seeks. Manifest af41c46cb7e884c5 lists 43 payloads totalling 15,554,167 bytes. Estimated gzip size is 12,032,296 bytes.
 

@@ -1,0 +1,67 @@
+import {MeshLambertNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
+import {cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
+import type * as T from 'three'
+import {harrow} from './harrow'
+import {rollPattern} from './mowing'
+import {soilScan} from './ring-soil'
+import type {Course} from '../content/courses'
+
+// Both the base field and the inserted sand patches use arena UVs.
+export function grain(scene:T.Scene,c:Course){
+ if(c.mode!==0&&c.mode!==3)return
+ const floor=scene.getObjectByName('Competition surface') as T.Mesh
+ const source=floor.material as T.MeshStandardMaterial|T.MeshLambertMaterial
+ const m=(source as T.MeshStandardMaterial).isMeshStandardMaterial?new MeshStandardNodeMaterial():new MeshLambertNodeMaterial()
+ m.vertexColors=true
+ m.color.copy(source.color)
+ m.map=source.map
+ m.normalMap=source.normalMap
+ m.normalScale.copy(source.normalScale)
+ m.bumpMap=source.bumpMap
+ m.bumpScale=source.bumpScale
+ if(m instanceof MeshStandardNodeMaterial)m.roughness=(source as T.MeshStandardMaterial).roughness
+ const tex=source.bumpMap!,coord=uv(),st=coord.mul(vec2(tex.repeat.x,tex.repeat.y))
+ const sand=!!c.circuit?.sand,site=c.circuit?.site??0
+ const local=coord.sub(.5).mul(vec2(90,-120))
+ const wear=smoothstep(4,8,local.abs().sub(vec2(33,48)).max(0).length())
+ let shade=materialColor.rgb.mul(1)
+ if(sand){
+  const rake=harrow(site)
+  const x=local.dot(vec2(rake.x,rake.z)),y=local.dot(vec2(rake.z,-rake.x))
+  const drift=y.mul(.135).add(rake.phase).sin().mul(.24).add(y.mul(.38).add(x.mul(.15)).sin().mul(.079))
+  const a=x.add(drift)
+  const sample=texture(tex,vec2(a,y).mul(.108))
+  const depth=float(1.15).sub(wear.mul(.84)).add(sample.r.sub(.55).mul(.64)).clamp(.14,1)
+  const teeth=a.add(y.mul(3.7).add(x).sin().mul(.008)).mul(rake.frequency)
+  const relief=smoothstep(.9,3.8,teeth.fwidth()).oneMinus().mul(depth)
+  const ridge=teeth.sin().mul(.043).add(teeth.mul(2).cos().mul(.019))
+  shade=shade.mul(relief.mul(ridge).add(1)).mul(sample.g.mul(.76/.49).add(.24).clamp(.59,1.43))
+ }else{
+  const {cut,gain}=rollPattern(site,!!c.night)
+  const across=local.dot(vec2(-cut.z,cut.x))
+  const lay=across.mul(cut.rate).add(cut.phase).sin().mul(5).clamp(-1,1)
+  const eye=vec3(cameraPosition.xz.sub(local),cameraPosition.y.max(.2)).normalize()
+  const shine=lay.mul(eye.xy.dot(vec2(cut.x,cut.z))).mul(cut.strength*gain).mul(wear.mul(.87).oneMinus())
+  const cutUV=vec2(st.dot(vec2(.147,-.109)),st.dot(vec2(.109,.147)))
+  const tuft=texture(tex,cutUV).g.div(.258).sub(.97).clamp(-.42,.57)
+  shade=shade.mul(vec3(1.06,1,1.16).mul(shine).add(1)).mul(vec3(.49,.46,.36).mul(tuft).add(1))
+ }
+ const scan=soilScan.get(source)
+ if(scan){
+  const p=coord.mul(vec2(scan.repeat.x,scan.repeat.y)),q=vec2(p.dot(vec2(.284,-.217)),p.dot(vec2(.217,.284)))
+  const map=mix(texture(scan,p).rgb,texture(scan,q).rgb,sand?.32:.18)
+  if(sand){
+   const value=map.div(vec3(.298,.221,.127)).dot(vec3(.38,.49,.13))
+   shade=shade.mul(value.sub(1).mul(1.26).add(1).clamp(.54,1.61))
+  }else{
+   const turf=map.div(vec3(.158,.117,.048))
+   const cover=turf.dot(vec3(.4,.5,.1))
+   const dry=turf.r.sub(turf.g).mul(1.09).clamp(-.43,.49)
+   shade=shade.mul(cover.sub(1).mul(1.12).add(1).clamp(.36,1.85)).mul(vec3(.34,-.09,.06).mul(dry).add(1))
+  }
+ }
+ const fibre=texture(tex,st).rgb.dot(vec3(.25,.65,.1)).div(sand?.514:.221)
+ m.colorNode=shade.mul(fibre.mul(.83).add(.17).clamp(.41,1.65))
+ m.addEventListener('dispose',()=>{source.map?.dispose();source.dispose()})
+ scene.traverse(o=>{if((o as T.Mesh).material===source)(o as T.Mesh).material=m})
+}

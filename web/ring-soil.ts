@@ -10,11 +10,13 @@ import type {Course} from '../content/courses'
 
 // A single map covers the 90 by 120 m arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
+export const soilScan=new WeakMap<T.Material,T.Texture>()
 export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
  const grass=sand?undefined:sward(c)
  const scan=scannedSoil(mat,sand,low)
+ if(scan)soilScan.set(mat,scan.albedo)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const rake=harrow(c.circuit?.site??0)
  const {tone,cut,gain}=rollPattern(c.circuit?.site??0,!!c.night)
