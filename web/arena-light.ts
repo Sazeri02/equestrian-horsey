@@ -55,3 +55,21 @@ export function seatLight(style:string,side:number,x:number,row:number,sun:{x:nu
  const wall=press?clip((depth-back+1.2)/2.4)*edge:0
  return 1-(style==='iron'?.39:.62)*Math.min(1,cover+wall)
 }
+
+// Irradiance on the two Athens long stands. x runs along a stand, in
+// metres. The open corners pick up cross-light from the nearest banks.
+// On the west side the low canopy spans nine bays. On the other side
+// the deeper rows sit under the press pavilion, centred 3 m off axis.
+export function terraceLight(side:number,x:number,row:number){
+ const edge=(t:number)=>{const v=clip(t);return v*v*(3-2*v)}
+ const west=side===1
+ const depth=clip(row/13)
+ const overlap=west?edge((49.5-Math.abs(x))/5):edge((33-Math.abs(x-3))/6)
+ const roof=overlap*(west?.39*edge((row+2)/8):.24*edge((row-5)/8))
+ const corners=.16*edge((Math.abs(x)-12)/43)
+ // The top landing at each aisle receives a little light from behind.
+ const dx=x-5.25-10.5*Math.round((x-5.25)/10.5)
+ const passage=.19*Math.exp(-.13*dx*dx-.062*(row-12)**2)
+ const spill=.08*Math.cos(x*.12+.36*side+depth*.92)**2
+ return (.92+corners+spill)*(1-.47*depth)*(1-roof)+passage
+}

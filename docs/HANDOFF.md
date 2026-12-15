@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.61** reduces [menu backdrop cost](menu-portrait.md). Cold frame time still needs attention.
+The current build **0.10.62** adds [lighting to the long stands](long-stands.md). Check the spectator poses and press pavilion.
+
+Build **0.10.61** reduces [menu backdrop cost](menu-portrait.md). Cold frame time still needs attention.
 
 Build **0.10.60** changes [the hoof shell](hoof-wall.md). Review pastern load and the tucked forearm.
 

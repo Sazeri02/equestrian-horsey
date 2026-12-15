@@ -8,7 +8,7 @@ import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {scoreOffset,timingEnd} from './timing'
-import {arenaLight,seatLight} from './arena-light'
+import {arenaLight,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
@@ -225,7 +225,8 @@ function instances(sc:T.Object3D,geo:T.BufferGeometry,items:number[][]){
 function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,r=rand(227),wardrobe=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
- const shadeAt=(side:number,x:number,j:number)=>dress?1:seatLight(stop.scene,side,x,j,sun,c.night)
+ const evening=!dress&&stop.scene==='athens'&&c.night
+ const shadeAt=(side:number,x:number,j:number)=>dress?1:evening?terraceLight(side,x,j):seatLight(stop.scene,side,x,j,sun,c.night)
  const bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
@@ -277,6 +278,13 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      box(st,0xa7a89e,x-5.25+k/6,2.125,-3.224,w,.779,w)
     }
    }else box(st,white,x,2.084,-3.263,10.5,.052,.052)
+   // A continuous painted guard behind the top row separates the
+   // audience from the dark bank. Keep the service portals open.
+   if(evening){
+    const top=1.59+rows*.386
+    box(st,0x25465e,x,top+.17,-4-rows*.84,10.48,1.46,.146)
+    box(st,0x668da2,x,top+.94,-4-rows*.84,10.5,.085,.149)
+   }
    for(let j=0;j<rows;j++){
     let y=1.59+j*.386,z=-4-j*.84
     box(st,new T.Color(stone).multiplyScalar(shadeAt(side,x,j)).getHex(),x,y-.22,z,10.49,.416,.87)
@@ -288,8 +296,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      const at=(depth:number)=>[X*cos(ang)+(depth-d)*sin(ang),z0-X*sin(ang)+(depth-d)*cos(ang)]
      const [u,v]=at(z-.089)
      const wear=.855+.125*sin(j*18.42+k*13.17+x*1.7)
-     const bounce=roof?.77-.35*j/rows:.99*shadeAt(side,X,j)
-     const paint=new T.Color(roof?0x3587ad:dress?0x477394:stop.seat).multiplyScalar(wear*bounce).getHex()
+     const bounce=!evening&&roof?.77-.35*j/rows:.99*shadeAt(side,X,j)
+     const paint=new T.Color(roof&&!evening?0x3587ad:dress?0x477394:stop.seat).multiplyScalar(wear*bounce).getHex()
      seats.push([u,y+.211,v,.478,.422,.4,paint,ang])
      const [bx,bz]=at(z-.276)
      backs.push([bx,y+.637,bz,.445,.418,.071,paint,ang])
@@ -305,8 +313,18 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      bay.people.push({x:px,y,z:pz,yaw:ang-.177*x/w+(r()-.5)*.32,size:.846+.213*r(),width:.798+.259*r(),
       kind,shirt:wardrobe()<.294?0:wardrobe()<.625?1:2,phase:r()*Math.PI*2,lean:-.035+.323*r(),shade:shade*(.78+.32*r()),row:j})
     }
-    box(st,0x9b9688,x,y-.044,z+.41,10.12,.052,.056)
-    box(st,white,x+4.92,y-.097,z+.18,.6,.21,.43)
+    if(evening){
+     const gain=shadeAt(side,x+4.92,j)
+     const paint=(c:number)=>new T.Color(c).multiplyScalar(gain).getHex()
+     // Two treads per row with a dark strip at the leading edge.
+     box(st,paint(0xb8bfc0),x+4.94,y+.09,z-.216,.62,.20,.42)
+     for(const k of [0,1])
+      box(st,paint(0x29313c),x+4.94,y-.013+k*.193,z+.414-k*.42,.62,.052,.048)
+     box(st,paint(0x938e82),x-.31,y-.044,z+.41,9.5,.052,.056)
+    }else{
+     box(st,0x9b9688,x,y-.044,z+.41,10.12,.052,.056)
+     box(st,white,x+4.92,y-.097,z+.18,.6,.21,.43)
+    }
    }
    const places=reservation(rows,15,bay.people.length,side*31+b)
    bay.people.forEach((p,i)=>{
@@ -318,8 +336,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     p.z=seat[2]+.069*cos(ang)-shift*sin(ang)
     p.y=seat[1]-.211;p.row=row
     p.shade*=shadeAt(side,x-4.6+col*.614,row)
-    if(c.night)p.shade*= (.76+.22*cos((p.x+p.z)*.215)**2)*(1-.47*row/Math.max(1,rows-1))
-    if(roof){
+    if(!evening&&c.night)p.shade*= (.76+.22*cos((p.x+p.z)*.215)**2)*(1-.47*row/Math.max(1,rows-1))
+    if(!evening&&roof){
      const margin=Math.min(b-1+col/15,nBay-2-b+1-col/15)
      const coverage=clip((margin+.2)*1.2)*clip((row+2.9+.35*sin(col*.7))/6)
      p.shade*=1-coverage*(c.night?.29:.47)

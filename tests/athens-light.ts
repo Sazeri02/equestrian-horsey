@@ -48,3 +48,22 @@ assert.throws(()=>visit(coursesAt(1)[0],1,0,false,true))
 assert.throws(()=>visit(coursesAt(0)[0],0,0,true,'false' as any))
 assert.notEqual(athensLight(false),athensLight(true))
 console.log(count,'night entries restored. Four banks above both surfaces.')
+
+// Night seating. The shadow of each roof reaches different rows, and
+// cross-light from a corner mast reaches the ends of both stands.
+import {terraceLight} from '../web/arena-light'
+for(const side of [1,3]){
+ let darkest=2,brightest=0,jump=0
+ for(let row=0;row<14;row++)for(let i=-226;i<=226;i++){
+  const x=i/4,v=terraceLight(side,x,row)
+  darkest=Math.min(darkest,v);brightest=Math.max(brightest,v)
+  jump=Math.max(jump,Math.abs(v-terraceLight(side,x+.614,row)))
+  assert.ok(v>0&&v<1.2)
+  if(row>0)assert.ok(Math.abs(v-terraceLight(side,x,row-1))<.16)
+ }
+ assert.ok(darkest<.46&&brightest>1&&jump<.1)
+ assert.ok(terraceLight(side,5.25,12)>terraceLight(side,0,12)+.1)
+ assert.ok(terraceLight(side,52.5,11)>terraceLight(side,0,11))
+ console.log({side,darkest,brightest,jump})
+}
+assert.ok(terraceLight(1,0,6)<terraceLight(3,0,6))

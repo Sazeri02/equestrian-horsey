@@ -1,6 +1,10 @@
-# Development release · 0.10.61
+# Development release · 0.10.62
 
 ## Current build
+
+[Athens stands](long-stands.md) compares two fixed rail cameras and a side pass. Manifest ef624aba35f643ab lists 42 payloads totalling 15,517,764 bytes. Estimated gzip size is 12,017,533 bytes.
+
+## Previous build · 0.10.61
 
 [Opening portrait](menu-portrait.md) checks full-size portraits and compact backgrounds at two screen sizes. Manifest be8a7f483d3575cd lists 42 payloads totalling 15,516,918 bytes. Estimated gzip size is 12,017,217 bytes.
 
