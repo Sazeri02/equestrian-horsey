@@ -1,4 +1,4 @@
-import {pigmentFor} from './coat'
+import {mountBody} from './conformation'
 import {throat} from './throat'
 import {crest} from './mane'
 import {fitted} from './skin'
@@ -76,8 +76,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
  if(horse.skeleton.bones.length===21)horse.geometry=fitted(horse.geometry)
- if(field?.circuit)horse.geometry=pigmentFor(horse.geometry,field.circuit.mount)
  const mount=field?.circuit?.mount??which
+ horse.geometry=mountBody(horse.geometry,mount)
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']

@@ -245,3 +245,18 @@ a.kit:hover{color:white;background:#ffffff13}
 .tour select{display:block;margin:.35em 0 .85em;width:100%}
 .tour section{min-width:0}
 @media(max-width:730px){.tour{grid-template-columns:1fr;gap:1em}.cities button{padding:.45em}}
+
+.round-settings{display:grid;gap:1em;grid-template-columns:minmax(0,2fr) minmax(6em,1fr);margin-top:.68em}
+.round-settings label,.stable button{min-width:0}
+.stable{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.44em;margin:.44em 0 .63em}
+.stable button{background:radial-gradient(ellipse at 55% 25%,#50677b 0%,#263e54 46%,#15283d 78%);border:1px solid #ffffff36;text-align:center}
+.stable button:hover{border-color:var(--soft)}
+.stable button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:radial-gradient(ellipse at 55% 25%,#ae9770 0%,#5a5142 46%,#1d3046 78%)}
+.stable img{display:block;width:100%;height:auto}
+.stable span{display:block;padding:.35em .1em;font-size:.82em;font-weight:700}
+#build{font-size:.91em;color:var(--soft)}
+@media(max-width:990px) and (min-width:731px),(max-width:490px){
+ .stable{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .stable img{max-height:5em;object-fit:contain}
+}
+@media(max-width:490px){.round-settings{gap:.46em}}

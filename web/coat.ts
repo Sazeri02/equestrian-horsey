@@ -26,7 +26,7 @@ export function coat(which:number,low:boolean){
  const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.415,sheen:.31,sheenColor:0xa57a5e,sheenRoughness:.67})
  const state=new T.Vector3()
  m.color.setRGB(.59,.56,.54)
- if(which===1)m.color.setRGB(.29,.355,.45)
+ if(which===1)m.color.setRGB(.081,.305,.705)
  if(which===2)m.color.setRGB(1.79,1.22,.72)
  if(which>=3)m.color.setRGB(1,1,1)
  // WebGPU retains the authored vertex colours, physical material and skin.

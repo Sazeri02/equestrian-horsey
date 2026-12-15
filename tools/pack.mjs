@@ -6,6 +6,7 @@ for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@f
 let files=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(5)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
 let manifest=files.map(id=>{
  const buf=readFileSync('dist/'+id)
+ if(id.startsWith('stable/'))return {id,author:'The Last Stride',source:'tools/stable.mjs',rights:'Original 3D horse render',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Cinematic horse rendered to transparent WebP',estimatedResident:512*368*4}
  if(id.startsWith('sound/')){
   const duration=({'tribune.mp3':6.15,'hillside.mp3':10.77,'finish.mp3':3.88,'before-the-bell.mp3':58.72})[id.slice(6)]
   if(!duration)throw Error('Missing credit '+id)

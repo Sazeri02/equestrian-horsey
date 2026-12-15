@@ -1,0 +1,63 @@
+import * as T from 'three'
+import {pigmentFor} from './coat'
+import {clip} from './mesh'
+
+// Changes in metres per side, in the rest frame. A positive tuck
+// raises the belly, a positive reach lengthens the quarters behind the hip.
+// The rider's seat, bit, dock, girth band and the distal legs stay fixed.
+type Build={haunch:number,reach:number,rise:number,tuck:number,chest:number,throat:number}
+const shapes:Build[]=[
+ {haunch:0,reach:0,rise:0,tuck:0,chest:0,throat:0},
+ {haunch:.029,reach:.052,rise:.032,tuck:-.021,chest:.027,throat:.033},
+ {haunch:-.025,reach:-.039,rise:-.018,tuck:.048,chest:-.018,throat:-.022},
+ {haunch:.036,reach:.023,rise:.011,tuck:-.043,chest:.019,throat:.019},
+ {haunch:-.009,reach:.046,rise:.017,tuck:.024,chest:-.011,throat:-.032},
+ {haunch:.018,reach:-.024,rise:.035,tuck:.012,chest:.036,throat:.012}
+]
+function ramp(a:number,b:number,x:number){
+ const v=clip((x-a)/(b-a))
+ return v*v*(3-2*v)
+}
+
+export function mountBody(source:T.BufferGeometry,mount:number){
+ const shape=shapes[mount]
+ if(!shape)throw Error('Unknown horse')
+ if(!mount)return source
+ // Pigmentation is mapped in the unchanged sculpt coordinates. Reuse
+ // the private clone for the lighter coats, never write to the cached rig.
+ const painted=pigmentFor(source,mount)
+ const g=painted===source?source.clone():painted
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  if(y<.59||x>=.985)continue
+  let u=x,v=y,w=z
+  if(x<-.34){
+   // Round the gluteals and the point of the buttock. Keep the tail
+   // insertion seated, including a margin around the central channel.
+   const outer=ramp(.02,.24,Math.abs(z))
+   const hip=ramp(-.34,-.63,x)*ramp(.62,1.15,y)
+   const dock=ramp(-.678,-.90,x)*ramp(1.225,1.46,y)*(1-ramp(.06,.282,Math.abs(z)))
+   const muscle=hip*(1-dock)
+   u-=shape.reach*muscle*ramp(-.61,-1.055,x)
+   v+=shape.rise*muscle*ramp(1.27,1.59,y)*ramp(-1.02,-.76,x)
+   w+=Math.sign(z)*shape.haunch*muscle*outer*ramp(1.67,1.44,y)
+  }
+  // Flank and lower ribcage below the saddle, fading before the girth.
+  const belly=ramp(-.62,-.28,x)*ramp(.16,-.12,x)*ramp(.63,.81,y)*ramp(1.125,.90,y)
+  v+=shape.tuck*belly
+  if(x>.36){
+   const shoulder=ramp(.36,.58,x)*ramp(.895,.72,x)*ramp(.59,1.04,y)*ramp(1.54,1.29,y)
+   u+=shape.chest*shoulder*ramp(.55,.82,x)
+   w+=Math.sign(z)*shape.chest*shoulder*ramp(.02,.22,Math.abs(z))
+   // Fill the underside of the neck, leaving room below the mane.
+   const neck=ramp(.54,.78,x)*ramp(.985,.876,x)*ramp(1.26,1.46,y)*ramp(1.81,1.58,y)
+   u+=shape.throat*neck*ramp(.52,.89,x)
+   v-=shape.throat*neck*.49
+   w+=Math.sign(z)*shape.throat*neck*.55*ramp(.01,.14,Math.abs(z))
+  }
+  p.setXYZ(i,u,v,w)
+ }
+ g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
+ return g
+}

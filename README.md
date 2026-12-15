@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.5** adds [a swept mane that follows the stride and landing](docs/mane.md), with refinements to ears and forelocks. [Compare the old and new profiles](evidence/circuit/mane.jpg) or [watch a jump](evidence/circuit/mane.mp4).
+**Development build 0.10.6** gives the six Grand Prix horses individual builds. [Compare their proportions](evidence/circuit/builds.jpg) and [choose a horse by its portrait](evidence/circuit/stable.jpg). The [stable notes](docs/stable.md) cover measurements, fitting checks and shared riding profiles.
+
+Build 0.10.5 added [a swept mane that follows the stride and landing](docs/mane.md), with refinements to ears and forelocks. [Compare the old and new profiles](evidence/circuit/mane.jpg) or [watch a jump](evidence/circuit/mane.mp4).
 
 Build 0.10.4 added [photographers following the horse and waving supporters](docs/press.md) along both sides of the jumping ring. [Compare the grandstands before and after](evidence/circuit/press.jpg). Build 0.10.3 added [twelve fence designs](docs/wings.md) with [different opening jumps across the ten venues](evidence/circuit/opening-jumps.jpg). Compare the [Athens fences before and after](evidence/circuit/athens-fences.jpg). The previous build added a [live horse camera and rebuilt timing end](docs/timing-end.md) to Athens jumping. [View the in-game comparison](evidence/circuit/timing.jpg). The previous study covers the [Athens press stand, horse colours, surface lighting and landing motion](docs/markopoulo.md). Start with the [handoff and prioritized remaining work](docs/HANDOFF.md), [27-section checklist](docs/coverage.md#specification-checklist) and [fixtures A–H](docs/acceptance.md#fixture-checklist). Final visual acceptance and hardware performance verification remain open.
 

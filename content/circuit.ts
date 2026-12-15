@@ -17,6 +17,14 @@ export const mounts=[
  ['Thalia','Dark bay'],['Orion','Black'],['Sienna','Chestnut'],
  ['Selene','Dapple grey'],['Mistral','Buckskin'],['Vesper','Seal brown · white socks']
 ]
+export const builds=[
+ 'Even proportions through the shoulder and hindquarters.',
+ 'Long, powerful hindquarters and a full neck.',
+ 'Compact hindquarters, fine shoulders and a tucked flank.',
+ 'Wide, rounded hindquarters and a deep barrel.',
+ 'Long, lean hindquarters and a slender neck.',
+ 'Broad chest and a high, compact croup.'
+]
 export const tracks=[...ring,schooling]
 export function visit(c:Course,site:number,mount:number,sand:boolean):Course{
  if(!tracks.includes(c)||!Number.isInteger(site)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
