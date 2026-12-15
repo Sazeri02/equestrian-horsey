@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.114** frames [the open water with stone banks and Athens palms](docs/oasis.md).
+**Development build 0.10.115** changes [how the horse reaches into gallop](docs/gallop.md).
+
+Build 0.10.114 frames [the open water with stone banks and Athens palms](docs/oasis.md).
 
 Build 0.10.113 brings the [riding camera closer through bends](docs/pursuit.md).
 

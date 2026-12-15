@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.114** includes new [open water scenery](oasis.md). Review flag visibility at speed and the transition to Trackside.
+The current build **0.10.115** revises [the gallop and the flying change](gallop.md). Review the hands in early flight and the foreleg release on slopes.
+
+Build **0.10.114** includes new [open water scenery](oasis.md). Review flag visibility at speed and the transition to Trackside.
 
 Build **0.10.113** includes a revised [chase camera](pursuit.md). Check the next fence on a turn, headroom in combinations and comfort at full speed.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.114
+# Development release · 0.10.115
 
 ## Current build
+
+[From canter into gallop](gallop.md) compares both rides through acceleration and records hand displacement at takeoff. Manifest 5076895b060a7263 lists 48 payloads totalling 15,588,438 bytes. Estimated gzip size is 12,047,944 bytes.
+
+## Previous build · 0.10.114
 
 [Open water](oasis.md) compares the Athens approach and shows a second pool on sand. Manifest 3a99e2e07f45838d lists 48 payloads totalling 15,588,174 bytes. Estimated gzip size is 12,047,849 bytes.
 

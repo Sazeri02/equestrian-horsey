@@ -24,7 +24,7 @@ import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
 import * as T from 'three'
 import {earUnit,eyeUnit,muzzle} from './features'
-import {hoof,breakover} from './hoof'
+import {hoof,breakover,bearingToe,heelRoll} from './hoof'
 import {hinge,quarters} from './pelvis'
 import {plume} from './tail'
 import {balance,bendJoint,reach} from './equitation'
@@ -237,10 +237,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   }
   // Small additional allowance for the reach demanded by the slope.
   if(xc){
+   // Project from the bearing toe when the heels lift. Measuring from
+   // the centre after breakover overstates reach and jerks the whole
+   // chest down when the trailing foot leaves the ground.
+   const rolling=air?0:ease(clip((landing-.22)/.15))
    const reach=(l:number)=>{
     const flex=s[l+3]
-    const dx=s[l]-.079*cos(flex)+.178*sin(flex)-.569*cos(pitch)+.018*sin(pitch)
-    const dy=s[l+1]+.079*sin(flex)+.178*cos(flex)-1.22-s[16]+sink-.569*sin(pitch)-.018*cos(pitch)
+    const angle=flex+rolling*heelRoll(s[l],flex,speed)
+    const dx=s[l]+bearingToe*cos(flex)-(.079+bearingToe)*cos(angle)+.178*sin(angle)-.569*cos(pitch)+.018*sin(pitch)
+    const dy=s[l+1]-bearingToe*sin(flex)+(.079+bearingToe)*sin(angle)+.178*cos(angle)-1.22-s[16]+sink-.569*sin(pitch)-.018*cos(pitch)
     return Math.hypot(dx,dy)
    }
    const excess=Math.max(0,reach(52)-1.282,reach(60)-1.282)
@@ -342,7 +347,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const runWeight=ease(clip((speed-3.65)/1.86))
   const loadBlend=active*(air?1-ease(clip(arc/.155)):ease(clip(landing/.32)))
   const diagonal=Math.sin(phase-.66)
-  const leadWave=Math.sin(phase-1.36)*(s[8]||1)
+  // The lead changes at the stride boundary. Centre the rib cage
+  // through suspension and take up the new side over hind support.
+  // The envelope and its derivative vanish at the handover.
+  const crossing=ease(clip(Math.min(s[7],1-s[7])/.185))
+  const leadWave=Math.sin(phase-1.36)*(s[8]||1)*crossing
   const shift=loadBlend*mix((.008+.019*walk)*diagonal,.016*leadWave,runWeight)
   const {roll:incline,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,k,col)
   const barrel=-.79*shift,roll=incline+barrel
@@ -359,18 +368,22 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // under, then let the crest reach down through leading fore support.
   // Offset the trunk's rocking here so it does not invert this motion.
   const cantering=clip((speed-3.7)/1.45)
-  const cycle=ease(cantering)*(1-ease(clip((speed-6.55)/1.35)))*(dress?0:1)
+  // The split diagonal at gallop delays the leading fore contact by
+  // .095 of a stride. Carry the neck through that extra beat. Reach
+  // lower at speed and open the jaw as the rider rises over the irons.
+  const gallop=ease(clip((speed-6.55)/2.72))
+  const cycle=ease(cantering)*(dress?0:1)
   const carriage=cycle*(air?ease(clip(1-arc/.232)):ease(clip(landing/.42)))
-  const beat=cos(phase-1.15)
+  const beat=cos(phase-1.15-.19*gallop)
   const rocking=.044*sin(phase-1.2)
-  const lift=.19*beat-.016-.72*rocking
+  const lift=(.19+.024*gallop)*beat-.016-.091*gallop-(.72+.26*gallop)*rocking
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
-  const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle,bend,arc,landing)
+  const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle*(1-.41*gallop),bend,arc,landing)
   const baseAngle=mix(baseNod,lift,carriage)
   const nod=baseAngle+offset.nod+loadBlend*(.019*walk*sin(2*phase-.49)+.027*runWeight*sin(phase-.81))
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
-  const jaw=mix(baseAngle*.31,-.276-.79*(lift+rocking),carriage)+offset.jaw
+  const jaw=mix(baseAngle*.31,-.276+.193*gallop-.79*(lift+rocking),carriage)+offset.jaw
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
@@ -473,7 +486,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // stride. The transverse motion and its first derivative vanish at
   // phase wrap, where a flying change can reverse the lead.
   const load=.5*(1-cos(phase))
-  const inside=carriage*s[8]*load
+  const inside=carriage*(1-.48*gallop)*s[8]*load
   const advance=.022*carriage*cos(phase-3.04)
   const across=.009*inside
   const sweep=.061*inside
@@ -508,7 +521,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // down through the hands. Interpolate toward the receiving angle before
   // first support and come back over the foot on the following canter beat.
   const riding=mix(-.089-.133*cantering*(dress?0:1)+.06*sway*active+.24*pitch,
-   -.164-.026*cos(phase-.99)+.24*(pitch-rocking),carriage)-.19*salute
+   -.164-.195*gallop-.026*cos(phase-.99-.25*gallop)+.24*(pitch-rocking),carriage)-.19*salute
   // The rider follows the withers as the horse leaves the ground.
   // A quicker initial close is followed by a quieter approach to the
   // crest. Use flight progress so scrubbing needs no animation history.
