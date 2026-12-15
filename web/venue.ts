@@ -410,7 +410,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  local.rotation.y=-Math.atan2(...g.d)
  const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
  const design=wingStyle(c,g)
- const trim=design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
+ const trim=design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=k?Math.max(1.55,h+.44):2.08
@@ -481,7 +481,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  }
  if(k===1){
   filler(p,g,design)
-  const cream=design==='lattice',wave=design==='athens'&&h-(g.l?.11:0)>.9
+  const cream=design==='lattice',wave=(design==='athens'||design==='ionic')&&h-(g.l?.11:0)>.9
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    for(let b=0;b<3;b++){

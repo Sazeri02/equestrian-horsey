@@ -1,6 +1,10 @@
-# Development release · 0.10.28
+# Development release · 0.10.29
 
 ## Current build
+
+[The Athens double](ionic.md) shows the approach and trackside views. Manifest f245a54fb41734fc lists 42 payloads totalling 15,473,629 bytes. Estimated gzip size is 11,997,945 bytes.
+
+## Previous build · 0.10.28
 
 [Forelegs in flight](flight-fold.md) compares the shape of the jump and checks hoof positions across all ten Challenge courses. Manifest 2aa4cf02eb0364e7 lists 42 payloads totalling 15,472,287 bytes. Estimated gzip size is 11,997,281 bytes.
 

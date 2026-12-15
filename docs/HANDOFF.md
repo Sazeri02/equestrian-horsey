@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.28** revises [foreleg movement over fences](flight-fold.md). Check the shape at the elbow, the shoulder under the saddle flap and the speed of the final reach. Look for a pinch behind the knee and check the gap between the forearm and cannon from low angles. The hardware and visual reviews remain open.
+The current build **0.10.29** updates the [Athens combinations](ionic.md). Check 4A and 4B from ground level and in shade. The latest camera sequence shows a flat ear, simplified skin on the rider and hard transitions between the cheek and helmet strap. Compare the reach and timing with the previous build notes.
+
+Build **0.10.28** revises [foreleg movement over fences](flight-fold.md). Check the shape at the elbow, the shoulder under the saddle flap and the speed of the final reach. Look for a pinch behind the knee and check the gap between the forearm and cannon from low angles. The hardware and visual reviews remain open.
 
 Build **0.10.27** revises [hoof contact on grass, sand and earth](foot-brush.md). Listen to the gait comparisons at a comfortable volume. The arena ambience and field recordings have the same sources as before. Verify on hardware, with particular attention to the timing and weight of landing after a long approach. The realism goal remains open.
 

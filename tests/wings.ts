@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {stops,tracks,visit} from '../content/circuit'
+import {coursesAt,stops,tracks,visit} from '../content/circuit'
 import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
 import {borders} from '../web/borders'
@@ -61,13 +61,13 @@ for(const [site,stop] of stops.entries())for(const track of tracks)for(const san
    const n=check(bar,(x,y)=>{
     assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-.4,key+' rail clearance')
    })
-   assert.equal(n>0,style==='lattice'||(style==='athens'&&top>.9))
+   assert.equal(n>0,style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
    if(n)panels++
   })
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,12)
+assert.equal(kinds.size,13)
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 
 for(const low of [true,false])withDetail(low,()=>{
@@ -99,3 +99,21 @@ for(const low of [true,false])withDetail(low,()=>{
  }
 })
 console.log('Direction flags visible from both sides. Flower beds clear the riding line on all seven courses.')
+
+// A combination should read as a single question even where the rail
+// colours from the course generator would otherwise change at each part.
+for(const course of coursesAt(0)){
+ const first=course.g.find(g=>g.k===1&&g.part===1&&g.num>1)
+ const scrolls=course.g.filter(g=>wingStyle(course,g)==='ionic')
+ if(course.id==='school'||!first)assert.equal(scrolls.length,0)
+ else{
+  assert(scrolls.length>=2)
+  assert.deepEqual(scrolls,course.g.filter(g=>g.num===first.num&&g.k===1))
+ }
+}
+for(let site=1;site<10;site++){
+ for(const c of coursesAt(site)){
+  const event=visit(c,site,0,false)
+  assert(!event.g.some(g=>wingStyle(event,g)==='ionic'))
+ }
+}

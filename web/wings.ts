@@ -12,6 +12,7 @@ export function wingStyle(c:Course,g:Gate){
  if(g.k!==1||c.mode===2)return ''
  const site=c.circuit?.site??0
  if(site&&(g.num===1||g.style===1))return stops[site].scene
+ if(!site&&g.part&&g.num!==1&&c.id!=='school'&&g.num===c.g.find(a=>a.part===1&&a.num!==1&&a.k===1)?.num)return 'ionic'
  if(!site&&g.style===0)return 'drachma'
  if(g.style===2)return 'lattice'
  return g.style===1?'athens':''
@@ -66,6 +67,48 @@ function tower(p:T.Group,y:number){
   }
  }
 }
+// A cut-out Ionic scroll. Widen the stem towards the foot and let the
+// amber inlay taper on both faces as it winds into the eye.
+const cobalt=0x174497,amber=0xf59a32
+function volute(p:T.Group,y:number,n:number){
+ const s=(y-.135)/1.81
+ const post=group(p,0,.109,0)
+ post.scale.y=s
+ const outline=(scale:number,depth:number,z:number,col:number)=>{
+  const curve=new T.CurvePath<T.Vector2>()
+  const pt=(x:number,y:number)=>new T.Vector2(x,y)
+  // Join the stem to the outer turn at its leftmost tangent.
+  curve.add(new T.CubicBezierCurve(pt(.95,.01),pt(.96,.36),pt(.251,.693),pt(.251,1.23)))
+  const centre=pt(.677,1.23)
+  const count=n*3
+  const path=curve.getSpacedPoints(n)
+  for(let i=1;i<=count;i++){
+   const u=i/count,t=PI-2.82*PI*u
+   path.push(pt(centre.x+(.426-.349*u)*cos(t),centre.y+(.426-.349*u)*sin(t)))
+  }
+  const left:number[][]=[],right:number[][]=[]
+  for(const [i,v] of path.entries()){
+   const tangent=path[Math.min(i+1,path.length-1)].clone().sub(path[Math.max(0,i-1)]).normalize()
+   const radius=scale*(i<n?.114+.028*(1-i/n):.114-.062*(i-n)/count)
+   for(const side of [1,-1]){
+    const x=v.x-side*tangent.y*radius,h=v.y+side*tangent.x*radius
+    ;(side>0?left:right).push([x,h])
+   }
+  }
+  slab(post,col,[...left,...right.reverse()],z,depth)
+ }
+ outline(1,.214,0,cobalt)
+ box(p,cobalt,.609,.069,0,1.046,.138,.47)
+ box(p,amber,.609,.112,0,1.054,.022,.484)
+ // Smaller counter-scroll against the foot, with a pierced centre.
+ for(const side of [-1,1]){
+  outline(.68,.021,.114*side,amber)
+  outline(.46,.012,.129*side,0xffb64d)
+  vault(post,cobalt,.393,.016,.296,.432,.068*side,.127,.104,n)
+  vault(post,amber,.393,.016,.263,.399,.13*side,.062,.023,n)
+ }
+}
+
 function wave(p:T.Group,y:number,n:number){
  const axle=y*.33
  vault(p,blue,.56,axle,.503,y-axle,0,.205,.284,n)
@@ -230,7 +273,8 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  const w=g.w/2,wing=group(p,w*side)
  wing.rotation.y=side<0?PI:0
  const n=low?10:24,stop=stops[c.circuit?.site??0]
- if(style==='athens')wave(wing,y,n)
+ if(style==='ionic')volute(wing,y,n)
+ else if(style==='athens')wave(wing,y,n)
  else if(style==='drachma')coins(wing,local,w,y,g.l,side,low)
  else if(style==='lattice')tower(wing,y)
  else city(wing,style,y,stop.trim,stop.gold,n)
@@ -238,6 +282,15 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
 
 export function filler(p:T.Group,g:Gate,style:string){
  const level=g.h-(g.l?.11:0)
+ if(style==='ionic'&&level>.9){
+  const w=g.w-.05,count=Math.round(w/.435),dx=w/count
+  box(p,cobalt,0,level-.641,.088,w,.054,.114)
+  for(let i=0;i<count;i++){
+   const x=(i+.5-count*.5)*dx
+   vault(p,cobalt,x,level-.62,dx*.49,.189,.088,.084,.097,10)
+   for(const side of [-1,1])vault(p,amber,x,level-.62,dx*.424,.161,.088+.053*side,.03,.014,10)
+  }
+ }
  if(style==='lattice'||(style==='athens'&&level>.9)){
   for(const a of [-1,1])box(p,slate,a*(g.w*.5-.025),level-.554,.086,.18,.047,.107)
  }
