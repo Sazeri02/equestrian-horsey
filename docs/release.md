@@ -1,6 +1,10 @@
-# Development release · 0.10.131
+# Development release · 0.10.132
 
 ## Current build
+
+[Across four gaits](shoe-colour.md) pairs equal-gain samples of walk, trot, canter and gallop. Manifest 5e7eab261804adc4 lists 48 payloads totalling 15,603,743 bytes. Estimated gzip size is 12,054,255 bytes.
+
+## Previous build · 0.10.131
 
 [Leaving the trail](verge-audio.md) follows the sound of an acceleration across two types of footing. Manifest 2b92f58b201b18ac lists 48 payloads totalling 15,603,537 bytes. Estimated gzip size is 12,054,135 bytes.
 

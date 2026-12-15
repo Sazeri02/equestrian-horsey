@@ -71,9 +71,9 @@ export function fieldAudio(data:ArrayBuffer){
   const cushion=(earth?.345:sand?.185:.239)*(light?.88:1)
   // Broad, damped soil response. Excite it with the impact and the
   // weight of the step, with no fixed interval between peaks.
-  const pitch=(sand?124:144)*(fore?1.045:.979)*(light?1.064:1)
+  const pitch=(sand?119:138)*(fore?1.075:.944)*(light?1.064:1)
   const omega=2*Math.PI*pitch*(.927+.011*((sample*7)%15))/rate
-  const alpha=Math.sin(omega)/(sand?3.08:turf?2.94:3.18)
+  const alpha=Math.sin(omega)/(1.62+.069*(sample%6))
   const b=alpha/(1+alpha),c=2*Math.cos(omega)/(1+alpha),d=(alpha-1)/(1+alpha)
   const decay=rate*(sand?.088:light?.055:.065)
   // Emphasise the first loading of the hoof on grass and release
@@ -81,7 +81,11 @@ export function fieldAudio(data:ArrayBuffer){
   // the damp turf settle without another click from the fibres.
   const pulse=rate*(.019+.002*((sample*7)%5)+(fore?0:.004))
   const slope=.033+.003*((sample*3)%7)
-  let mid=0,base=0,roll=0
+  // Let the blades of grass or displaced grit colour the onset. Keep
+  // the weight of the low impact without a pitched, ringing decay.
+  const scrape=(1.04+.106*(sample%6))*(sand?.57:earth?.68:1.08)
+  const rateMid=.177+.011*(sample%5)
+  let fibre=0,silt=0,mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
   for(let i=0;i<pcm.length;i++){
    grainLow+=softness*((grit[i-lag]||0)/32768-grainLow)
@@ -117,6 +121,10 @@ export function fieldAudio(data:ArrayBuffer){
     roll+=.15*(shaped-roll)
     shaped=(.67*shaped+.33*roll)*(.31+1.04*strike)+.39*strike*(mid-base)+.027*rounded*(1-strike)
    }
+   fibre+=rateMid*(rounded-fibre)
+   silt+=.057*(fibre-silt)
+   const settle=1/(1+(i/(rate*(sand?.081:earth?.046:.061)))**3)
+   shaped=(sand?.818:earth?.841:.83)*shaped+(scrape*(fibre-silt)+(sand?.145:earth?.11:.215)*(shoe-sole))*settle
    const gain=(light?2.595:2.37)*(sand?.971:turf?(light?.86:.91):earth?.86:1)
    pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }

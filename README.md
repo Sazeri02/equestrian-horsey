@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.131** matches [cross-country footfalls](docs/verge-audio.md) to the grass at the edge of the trail.
+**Development build 0.10.132** brings out [the texture under the shoe](docs/shoe-colour.md) at all four gaits.
+
+Build 0.10.131 matches [cross-country footfalls](docs/verge-audio.md) to the grass at the edge of the trail.
 
 Build 0.10.130 leans the [horse and rider into a canter turn](docs/banking.md).
 
