@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.38** changes the [highlight response](exposure.md). Check memory and performance on real hardware and the brightness of whites under indoor lamps. Rome’s portrait camera can pass behind a jump wing.
+The current build **0.10.39** raises [the Portrait camera in the ring](portrait-lens.md). Check refusals, manually adjusted cameras and oblique approaches. Distant faces, lighting, tack, audio and hardware performance still need work.
+
+Build **0.10.38** changes the [highlight response](exposure.md). Check memory and performance on real hardware and the brightness of whites under indoor lamps. Rome’s portrait camera can pass behind a jump wing.
 
 Build **0.10.37** carries [the croup over the receiving forelegs](receiving.md). Review the rider’s head through touchdown, the quick return of the hind pair and the flatter arc over water. Hardware, lighting, crowd detail and audio remain open.
 

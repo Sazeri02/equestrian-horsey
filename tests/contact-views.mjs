@@ -7,7 +7,7 @@ mkdirSync(root,{recursive:true})
 const rich=true
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const p=await b.newPage({viewport:{width:960,height:540}})
+ const p=await b.newPage({viewport:process.env.PORTRAIT?{width:576,height:324}:{width:960,height:540}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.text().startsWith('Lighting '))console.log(m.text());if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
@@ -61,10 +61,18 @@ try{
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
  },[rich,!!process.env.COMPACT])
- for(const [site,mount,sand,name] of [[0,0,false,'athens'],[4,4,true,'rome'],[8,5,true,'geneva']]){
+ if(process.env.PORTRAIT){
+  const take=await p.evaluate(()=>window.prepare(4,4,true,2))
+  for(let i=0;i<32;i++){
+   const jpg=await p.evaluate(t=>window.frame(t,5),take+102+5*i)
+   assert.deepEqual(errors,[])
+   writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+  }
+ }else for(const [site,mount,sand,name] of [[0,0,false,'athens'],[4,4,true,'rome'],[8,5,true,'geneva']]){
   if(process.env.FEW&&!process.env.FEW.includes(name))continue
   const take=await p.evaluate(args=>window.prepare(...args),[site,mount,sand,2])
   for(const [angle,d,cam] of [['approach',-31,0],['track',26,3],['landing',96,6],['portrait',192,5],['rider',-31,8],['high',-31,4]]){
+   if(process.env.LENS&&angle!==process.env.LENS)continue
    const jpg=await p.evaluate(args=>window.frame(...args),[take+d,cam])
    assert.deepEqual(errors,[])
    const label=name+'-'+angle

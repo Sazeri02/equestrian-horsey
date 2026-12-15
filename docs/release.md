@@ -1,6 +1,10 @@
-# Development release · 0.10.38
+# Development release · 0.10.39
 
 ## Current build
+
+[Portrait at the second fence](portrait-lens.md) covers the camera path and visibility in a combination. Manifest e350553b25680d7c lists 42 payloads totalling 15,482,341 bytes. Estimated gzip size is 12,001,851 bytes.
+
+## Previous build · 0.10.38
 
 [Highlights on the uniform and course](exposure.md) includes a swatch test and camera comparison. Manifest 3b01bd3d84c15332 lists 42 payloads totalling 15,481,874 bytes. Estimated gzip size is 12,001,724 bytes.
 

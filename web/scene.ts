@@ -1,3 +1,4 @@
+import {boom,portraitFocus,lensHeight,portraitAngle} from './portrait-lens'
 import {loadLight} from './stadium-light'
 import {loadFootingScans} from './footing-scans'
 import {cover} from './cover'
@@ -180,7 +181,13 @@ export async function gameView(canvas:HTMLCanvasElement){
     const indoor=roof==='hall'||roof==='glass'
     pos=pt(-.1,indoor?20:32);target=pt(0,0);fov=indoor?82:59
    }
-   if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
+   if(cam===5&&arena){
+    pos=pt(boom.ahead,0,boom.side)
+    pos.y=y+lensHeight(pos.x,pos.z,h)
+    target=pt(boom.focus,portraitFocus(h))
+    fov=portraitAngle(aspect,bottomInset)
+    if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)
+   }else if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
    if(cam===5&&bottomInset>0&&course.id==='school'){
     // A side view of both hands and the shoulder line at the vertical.
     const half=Math.max(1.04/(1-bottomInset),1.31/aspect)
