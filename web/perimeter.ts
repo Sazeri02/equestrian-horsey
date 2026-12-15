@@ -1,3 +1,4 @@
+import {stairCut} from './bank'
 import {walkway} from './walkway'
 import {noise} from './weather'
 import {scoreOffset} from './timing'
@@ -234,7 +235,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
 
 // A low berm rises behind the open bleachers. Its return at each corner
 // hides the underside of the end bays. The northern mast sits on a plinth.
-function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:T.Texture){
+export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:T.Texture,steps=false){
  const r=rand(987+Math.round(b*10)),n=Math.ceil((b-a)/(low?1.55:.88))
  const cover=noise(7241+Math.round(b*10))
  const shape=[[2.9,-.025],[4,.43],[9,cap*.51],[15.7,cap],[20.5,cap],[27,-.05]]
@@ -248,7 +249,7 @@ function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:T.Textu
   const x=a+(b-a)*i/n
   const moss=cover(x*.17,z*.24),fine=cover(x*.74,z*.82)
   const variation=(.33*moss+.093*fine)*Math.sin(Math.PI*h/cap)
-  p.push(x,h+variation,-z);uv.push(x/6.2,z/6.2)
+  p.push(x,steps?stairCut(x,z,h+variation):h+variation,-z);uv.push(x/6.2,z/6.2)
   const color=new T.Color(z>19?0xaeb0a3:0x557438)
   const dry=Math.min(1,Math.max(0,.18+.77*moss+.51*fine))
   if(z<18)color.lerp(new T.Color(0xa38d4e),dry)
@@ -415,7 +416,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3){
   }
   if(athens&&side===0){
    earth(green,-w-15.7,-40.3,crest,low,grass)
-   earth(green,-33.7,w+15.7,crest,low,grass)
+   earth(green,-33.7,w+15.7,crest,low,grass,true)
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
   }else earth(green,-w-15.7,w+15.7,crest,low,grass)
   box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,2*w+29,1.23,.16)

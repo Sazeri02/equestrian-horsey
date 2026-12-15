@@ -1,3 +1,4 @@
+import {planting,stairways} from './bank'
 import * as T from 'three'
 import {bake,box,canvasTexture,group,mesh,rand,rod,V} from './mesh'
 import type {Renderer} from './render'
@@ -77,10 +78,15 @@ function stair(g:T.Group,x:number){
  const steps=32
  for(let i=0;i<steps;i++){
   const y=(i+1)*7.11/steps,z=-63.14-i*.401
-  box(g,0xc8c8bf,x,y-.168,z,3.52,.34,.407)
-  box(g,chalk,x,y-.026,z+.183,3.54,.064,.053)
+  box(g,0x989787,x,y-.46,z,3.52,.92,.407)
+  box(g,0xd3cfc1,x,y+.019,z,3.54,.042,.403)
+  box(g,chalk,x,y+.011,z+.181,3.54,.064,.059)
  }
  for(const a of [-1.74,0,1.74]){
+  if(a){
+   box(g,0x9c9581,x+a,3.36,-69.43,.204,1.24,14.96).rotation.x=.506
+   box(g,0xd8d2be,x+a,3.97,-69.09,.241,.089,14.96).rotation.x=.506
+  }
   for(let i=0;i<=steps;i+=4)box(g,steel,x+a,.55+(i+1)*7.11/steps,-63.14-i*.401,.056,1.18,.056)
   for(const y of [.78,1.32])rod(g,chalk,V(x+a,y,-63.14),V(x+a,y+7.11,-75.972),.047,.047,6)
  }
@@ -168,7 +174,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
  const g=group(sc),lit=group(sc)
  g.name='Markopoulo timing end'
  gallery(g,lit,c.night)
- for(const x of [-12,12,36.5])stair(g,x)
+ for(const x of stairways)stair(g,x)
  const gate=group(g,c.g[0].p[0],0,60)
  gate.rotation.y=Math.PI
  portal(gate,0,-3.9)
@@ -203,22 +209,8 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
   box(g,0xa3adb1,j*26,8.24,-80.5,51,2.79,.52)
   for(let i=0;i<17;i++)box(g,0xbabebb,j*(i*3+.9),8.24,-80.2,.1,2.84,.19)
  }
- // Lavender beds and retaining walls follow the embankment, broken by
- // the three stairways. Dense rear rows catch the light above the hedge.
- const leaf=new T.IcosahedronGeometry(1,low?0:1),r=rand(732)
- for(const [left,right] of [[-45,-41],[-32,-14.2],[-9.8,9.8],[14.2,34.3],[38.7,45]]){
-  for(const [z,y] of [[-72,5.3],[-68,3.04]]){
-   box(g,0x65645c,(left+right)*.5,y,z,right-left,.85,1.12)
-   box(g,0xc1bdb3,(left+right)*.5,y+.44,z,right-left,.09,1.21)
-   for(let i=left+.38;i<right;i+=.79){
-    for(let k=0;k<2;k++){
-     const flower=mesh(g,leaf,k?[0x77708f,0x8b81a1,0x877783][Math.floor(3*r())]:0x425333,i+.13*r(),y+.64+.54*k+.15*r(),z+.18-.19*k)
-     flower.scale.set(.68+r()*.21,.51+r()*.19,.63)
-     flower.rotation.y=r()*5
-    }
-   }
-  }
- }
+ planting(g,low)
+ const leaf=new T.IcosahedronGeometry(1,low?0:1)
  // Narrow terminal desks, chairs and seated officials inside the upper bays.
  for(let j=-2;j<=2;j++){
   const x=j*2.53+.48,y=6.31
@@ -228,13 +220,6 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
   mesh(g,leaf,j%2?0xb2c6d7:chalk,x-.33,y+.38,-65.46).scale.set(.23,.31,.18)
   mesh(g,leaf,0xba8769,x-.33,y+.76,-65.41).scale.set(.129,.156,.129)
   mesh(g,leaf,0x44392b,x-.33,y+.83,-65.44).scale.set(.142,.113,.14)
- }
- for(const [x,w] of [[-44,4],[-31,4],[-9,2],[9,2],[41.5,6]]){
-  box(g,0xafa899,x,1.12,-64.56,w,2.18,1.39)
-  for(let i=0;i<w*2;i++){
-   const bush=mesh(g,leaf,i%2?0x436725:0x355827, x-w*.5+.25+i*.5,2.31,-64.56)
-   bush.scale.set(.59,.41+r()*.49,.61);bush.rotation.y=i*3.8
-  }
  }
  bake(g,true,28)
  for(const m of g.children)if(m instanceof T.Mesh)m.castShadow=m.receiveShadow=false

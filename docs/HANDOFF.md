@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.149** rebalances [footfalls and breath](stride-load.md). Check the gallop on speakers and through headphones.
+The current build **0.10.150** adds [terraced hedges and stair foundations](terracing.md). Check shading under the coping and the trees behind the crest.
+
+Build **0.10.149** rebalances [footfalls and breath](stride-load.md). Check the gallop on speakers and through headphones.
 
 Build **0.10.148** adds [individual arena acoustics](reflections.md). Check the hall decay with the crowd and bell.
 

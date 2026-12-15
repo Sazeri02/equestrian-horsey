@@ -1,6 +1,10 @@
-# Development release · 0.10.149
+# Development release · 0.10.150
 
 ## Current build
+
+[Athens stair and bank inspection](terracing.md) compares the previous bank, both rendering paths and the active boards. Manifest fcf7982cdf11b475 lists 49 payloads totalling 15,621,138 bytes. Estimated gzip size is 12,062,468 bytes.
+
+## Previous build · 0.10.149
 
 [The sound of a turning stride](stride-load.md) includes four matched gait comparisons. Manifest 8c80b6f3c3d19694 lists 49 payloads totalling 15,619,322 bytes. Estimated gzip size is 12,061,502 bytes.
 
