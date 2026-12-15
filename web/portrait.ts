@@ -21,27 +21,36 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const bell=(v:number,w:number)=>exp(-v*v/(w*w))
  function details(y:number,z:number){
   const a=abs(z)
-  const ala=.0118+[0,.0012,-.0006][which]
+  const ala=.01225+[0,.0016,-.0009][which]
   const nasalWidth=.0097+[0,.0014,-.0003][which]
-  const nostril=bell(a-ala+.002,.0038)*bell(y+.034-.18*(a-.01),.0019)
+  const bore=ala-.0023
+  const nostril=bell(a-bore,.0042)*bell(y+.0345-.32*(a-bore)+.0006*bell(a-bore,.003),.0021)
   const wing=bell(a-ala,.0058)*bell(y+.029,.0063)
   const sulcus=bell(a-ala-.005,.0027)*bell(y+.029,.0063)
   const fold=bell(a-(.017-.44*(y+.032)),.0038)*bell(y+.043,.012)
-  const nose=.0136*bell(z,nasalWidth)*bell(y+.014,.027)+.0104*bell(z,.0101)*bell(y+.026,.009)
-   +.010*wing+.006*bell(z,.0041)*bell(y+.034,.005)-.0036*nostril-.0013*sulcus
+  const dorsum=[.0157,.0138,.0179][which],tip=[.0099,.0111,.0086][which]
+  const nose=dorsum*bell(z,nasalWidth)*bell(y+.013,.029)+tip*bell(z,.0107)*bell(y+.026,.0093)
+   +.0109*wing+.0066*bell(z,.0045)*bell(y+.034,.0059)-.0039*nostril-.0013*sulcus
   const eye=bell(a-.032,.022)*bell(y-.001,.014)
   const cheek=bell(a-.043,.021)*bell(y+.021,.018)
   const brow=bell(a-.033,.026)*bell(y-.015,.008)
   const trough=bell(a-.03,.015)*bell(y+.008-.002*bell(a-.016,.007),.0035)
   const jaw=bell(a-.043,.021)*bell(y+.047,.018)
   const philtrum=bell(a-.004,.0026)*bell(y+.042,.006)
-  const seam=y+.053+.0006*bell(a-.012,.006)-.00065*bell(a-.022,.004)+.00053*sin(z*174)
+  const seam=y+.053+.00076*bell(a-.011,.006)-.00029*bell(a-.023,.005)+.00034*sin(z*157)-.00041*bell(a,.0037)
+  const lipVolume=[1,1.17,.89][which]
   const width=clip((.025-a)/.011)
   const top=width*bell(seam-.0028,.003+.0021*bell(a-.005,.004))
   const bottom=width*bell(seam+.0036,.0042)
   const split=bell(seam,.00112)*clip((.024-a)/.005)
   const corner=bell(a-.022,.0039)*bell(y+.053,.0035)
-  const lips=.0043*top+.0042*bottom-.0015*split+.0016*width*bell(seam,.009)
+  const lips=lipVolume*(.0045*top+.004*bottom)-.0015*split+.0031*width*bell(seam,.01)
+  // Recede from the lower lip to the chin. Soften the plane below
+  // the mouth without moving the contact under the chin strap.
+  const muzzle=.0028*bell(y+.046,.016)*bell(z,.026)
+    -[.0058,.0047,.0067][which]*bell(y+.081,.0125)*bell(z,.031)
+    -.0012*bell(y+.065,.023)*bell(a-.026,.012)
+    +[.0012,.0028,.0006][which]*bell(y+.04,.022)*bell(a-.049,.018)
   const chin=.005*bell(y+.084,.013)*bell(z,.021)-.003*bell(y+.067,.006)*bell(z,.015)
   // The ridge beneath the eye blends into the broader zygoma. Keep
   // the hollows off the eyelid seam, where the cornea meets the skin.
@@ -51,8 +60,8 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     +.0012*bell(a-.017,.008)*bell(y+.06,.006)
     -.0012*bell(a-.014,.011)*bell(y+.07,.005)
     +.00073*bell(z-.002,.009)*bell(y+.081,.012)
-  const dx=midFace+nose-.0102*eye+.0073*cheek+.0046*brow-.0013*trough-.003*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
-  const shade=1-.38*eye-.126*brow-.105*trough-.32*bell(y+.035,.0043)*bell(a,.015)-.175*fold-.19*sulcus-.57*nostril
+  const dx=midFace+muzzle+nose-.0102*eye+[.006,.0054,.0069][which]*cheek+.0046*brow-.0013*trough-.003*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
+  const shade=1-.38*eye-.126*brow-.105*trough-.36*bell(y+.035,.0043)*bell(a,.015)-.175*fold-.19*sulcus-.81*nostril
    -.11*bell(a-.017,.003)*bell(y+.031,.005)-.24*bell(y+.065,.005)*bell(a,.017)-.42*corner
   return {dx,shade,cheek,top,bottom,split,wing,eye,trough}
  }
@@ -70,10 +79,10 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    const angle=j/nx*2*PI,t=angle-.66*sin(angle),z=w*sin(t),front=cos(t),q=details(y,z)
    const shade=(front>0?q.shade:1)*(.99-.56*clip((y+.016)/.051)-.32*clip((-y-.075)/.025)-.18*bell(z,.061)*bell(y+.095,.011))
    pos.push(x+d*front+(front>0?q.dx*clip(front*2):0),y,z)
-   const lip=front>0?q.top+.73*q.bottom:0
+   const lip=front>0?(.97*q.top+.71*q.bottom):0
    const mottling=sin(181*z+92*y)*sin(277*z-243*y)
    const fleck=Math.max(0,sin(990*z+450*y+1.4*mottling)*cos(669*z-811*y))**10
-   const blush=front>0?q.cheek+.47*q.wing+.28*q.trough:0
+   const blush=front>0?.74*q.cheek+.58*q.wing+.29*q.trough:0
    const hollow=bell(abs(z)-.054,.014)*bell(y+.047,.016)
    const socket=bell(abs(z)-.034,.024)*bell(y+.004,.014)
    const tone=shade*(1-(front>0?.79*q.split:0))*(1+.025*mottling-.15*fleck*blush-.083*hollow-.057*socket)
@@ -162,9 +171,6 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const blinkers:((amount:number,turn:number,effort:number,elevation:number)=>void)[]=[]
  for(const side of [-1,1]){
   const z=(v:number)=>side*v
-  const nostril=.0098+[0,.0012,-.0006][which]
-  const hollow=oval(hat,0x41201a,xAt(-.0338,nostril)+.0013,-.0338,z(nostril),.00125,.00143,.0037)
-  hollow.rotation.set(side*.16,side*.34,.35)
   const cols=low?22:48,rows=low?12:24,stride=rows+1
   const v=new Float32Array((cols+1)*stride*3),col=new Float32Array((cols+1)*stride*4),indices=[]
   const iris=new T.Color([0x754830,0x4e3022,0x4c6454][which])

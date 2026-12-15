@@ -1,6 +1,10 @@
-# Development release · 0.10.139
+# Development release · 0.10.140
 
 ## Current build
+
+[Three rider profiles](profile.md) compares front, three-quarter and side views. Manifest 4d388ab693de0279 lists 49 payloads totalling 15,612,045 bytes. Estimated gzip size is 12,058,283 bytes.
+
+## Previous build · 0.10.139
 
 [Shadows in the corner](mast.md) compares the same Athens corner on grass and sand. Manifest 61caa3d7eaed7079 lists 49 payloads totalling 15,611,847 bytes. Estimated gzip size is 12,058,195 bytes.
 

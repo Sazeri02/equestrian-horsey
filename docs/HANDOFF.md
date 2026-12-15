@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.139** projects the [mast and lamp banks](mast.md) onto the field and moving subjects. Review long shadows in Rome.
+The current build **0.10.140** revises [the nose, cheeks, lips and chin](profile.md) on both levels of facial detail. Review eyelids during a round.
+
+Build **0.10.139** projects the [mast and lamp banks](mast.md) onto the field and moving subjects. Review long shadows in Rome.
 
 Build **0.10.138** tracks the [rider from the stands on both renderers](glance.md). Review head movement and coarse hair at mid-distance.
 
