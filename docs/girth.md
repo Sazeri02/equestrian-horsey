@@ -1,0 +1,7 @@
+# A fitted girth · 0.10.122
+
+[Inspect three moments of the same ride](../evidence/circuit/girth.jpg). The earlier elliptical strap appears above the new one. Look just behind the elbow where the two halves used to hang below the belly, especially at full reach. The new girth follows three measured profiles of the barrel with a shallow taper toward the shoulder. Both edges turn in with a narrow raised welt. The strap widens with inhalation and stays anchored at the buckles.
+
+Run tests/girth.ts with tsx to sample the outside centreline at both extremes of respiration. Across 230 radial rays on the positive side and bottom of Thalia in Performance, regular and Cinematic, the outer surface sat 16.76 to 26.20 mm beyond the triangulated skin. The measurements include padding. They do not measure pressure or prove that every part of the lining touches the coat. The model assumes the same barrel section on all builds and uses a fixed profile beneath the flaps.
+
+Use BASE pointing to Vite and OUT for the frame folder with node tests/girth-ride.mjs. The WebGL inspection camera follows the Cinematic mount through eight points on the first approach, jump and recovery. The WebGPU inspection in tests/inhale.mjs checks that the flank and girth return to the starting frame after breathing. These are software checks. The strap still needs evaluation during sharp turns, under rider load and on real graphics hardware.

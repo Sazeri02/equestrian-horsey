@@ -99,6 +99,7 @@ npx --no-install tsx tests/forelock.ts
 npx --no-install tsx tests/conformation.ts
 npx --no-install tsx tests/guard.ts
 npx --no-install tsx tests/ribcage.ts
+npx --no-install tsx tests/girth.ts
 npx --no-install tsx tests/tendons.ts
 npx --no-install tsx tests/flank.ts
 npx --no-install tsx tests/pelvis.ts

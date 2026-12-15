@@ -161,33 +161,7 @@ export function frontPanel(tack:T.Group,side:number,low:boolean,hide:T.Material,
   // The front panel connects the pommel to the knee roll. A broad
   // girth follows the barrel and tucks under the flap at the top.
   loft(tack,hide,[[1.313,.049,.021,.228,.364*side],[1.392,.078,.032,.203,.350*side],[1.49,.082,.043,.184,.309*side],[1.562,.11,.057,.161,.231*side],[1.604,.139,.062,.155,.151*side],[1.641,.114,.045,.178,.087*side]])
-  const path=(dx:number,dz:number)=>[[.209+dx,1.447,(.342+dz)*side],[.247+dx,1.303,(.377+dz)*side],[.257+dx,1.181,(.363+dz)*side],[.251+dx,1.01,(.310+dz)*side],[.25+dx,.887,(.217+dz)*side],[.25+dx,.823,(.113+dz)*side],[.25+dx,.807,0]]
-  // Flatten the leather across its thickness, preserving its width
-  // around the underside of the belly.
-  const band=curve(tack,hide,path(0,0),.049,30,12)
-  const tube=band.geometry as T.TubeGeometry
-  const attr=tube.attributes.position
-  const line=tube.parameters.path
-  const rings=tube.parameters.tubularSegments
-  const cols=tube.parameters.radialSegments+1
-  for(let k=0;k<=rings;k++){
-   const v=line.getPointAt(k/rings)
-   for(let j=k*cols;j<(k+1)*cols;j++){
-    attr.setY(j,v.y+(attr.getY(j)-v.y)*.39)
-    attr.setZ(j,v.z+(attr.getZ(j)-v.z)*.39)
-   }
-  }
-  band.geometry.computeVertexNormals()
   if(!low){
-   for(const dx of [-.032,.032]){
-    const seam=path(dx,.015)
-    for(let j=3;j<seam.length;j++){
-     const theta=(j-2)*Math.PI/8
-     seam[j][1]-=.014*Math.sin(theta)
-     seam[j][2]-=.015*side*(1-Math.cos(theta))
-    }
-    curve(tack,dark,seam,.0018,30,5)
-   }
    curve(tack,edge,[[.269,1.372,.377*side],[.247,1.459,.349*side],[.231,1.531,.292*side],[.23,1.595,.206*side],[.257,1.628,.114*side]],.0015,20,5)
   }
   box(tack,dark,.248,1.308,.392*side,.081,.095,.008)

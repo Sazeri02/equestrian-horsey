@@ -1,6 +1,10 @@
-# Development release · 0.10.121
+# Development release · 0.10.122
 
 ## Current build
+
+[A fitted girth](girth.md) compares the lower edge in three poses. Manifest dc4fdcf9f679c1bb lists 48 payloads totalling 15,596,860 bytes. Estimated gzip size is 12,051,274 bytes.
+
+## Previous build · 0.10.121
 
 [The gallop on earth](earth-sound.md) compares six seconds of identical input on each mix. Manifest 2e279a4cb5bc8070 lists 48 payloads totalling 15,595,913 bytes. Estimated gzip size is 12,050,801 bytes.
 

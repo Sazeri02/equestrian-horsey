@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.121** updates [the cross-country gallop mix](earth-sound.md). Check the hoofbeats against wind and crowd on small speakers.
+The current build **0.10.122** includes [a contoured girth](girth.md). Inspect the lining during turns and at full reach.
+
+Build **0.10.121** updates [the cross-country gallop mix](earth-sound.md). Check the hoofbeats against wind and crowd on small speakers.
 
 Build **0.10.120** moves [the skin and guard hairs on each breath](inhale.md). Review the girth, the flank and the cost of the extra shape.
 

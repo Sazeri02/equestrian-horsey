@@ -43,6 +43,7 @@ try{
    }
    for(const breath of [-1,1,-1]){
     for(const mesh of probes)mesh.morphTargetInfluences[9]=breath
+    root.getObjectByName("Padded girth").morphTargetInfluences[0]=breath
     r.render(scene,cam)
     const output=document.createElement('canvas')
     output.width=c.width;output.height=c.height
