@@ -61,7 +61,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const guide=bundles[0].guide
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0}))
  const tangent=V(),axis=V(),edge=V()
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V()){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0){
   const drive=clip(speed/8),wind=.53*drive+.41*k,beat=drive*(1-k)
   const waveAt=(delay:number)=>Math.sin(phase-delay)*(1-seek)+Math.sin(receive-delay)*seek
   const swish=Math.pow(Math.max(0,Math.cos(t*1.26+.43*Math.sin(.91*t))),12)*Math.cos(2.02*t)
@@ -70,6 +70,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // feels the landing a little later, even on a backwards replay seek.
   // Bound the bend between neighbours and keep the hair behind the rump.
   const pulse=(time:number,width:number)=>Math.exp(-((time/width)**2))
+  // During the bascule the dock rises before the flowing ends. Carry
+  // the impulse over first support. Use the same launch duration on both
+  // sides of contact so a replay can start on any frame of the flick.
+  // In a one-stride double the old recovery clock disappears at
+  // the next launch. Ease the remaining motion out as the new aid
+  // gathers the horse, including the sideways sweep and settling arc.
+  const quiet=touch>0?clip(prepare)*clip((touch-.16)/.19):0
+  const release=1-quiet*quiet*(3-2*quiet)
+  const effort=clip((flight-.803)/.151)
+  const carriage=[1,.84,.94,.76,1.08,.89][which]
+  const kick=carriage*effort*(.82+.18*drive)
+  const envelope=clip((touch+.59)/.21)*clip((.46-touch)/.16)
+  const flick=kick*release*envelope*envelope*(3-2*envelope)
   for(const {guide:path,lag} of bundles){
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
@@ -77,17 +90,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // The heavier base turns over first. A shallower, slower lift
     // reaches the ends after the forefeet have taken the load.
     const age=touch-.236*f-.045*delay
-    const lift=energy*pulse(age-.037,.238),settle=pulse(age-.399,.205)
+    const lift=release*energy*pulse(age-.037,.238),settle=release*pulse(age-.399,.205)
+    const crest=touch+.058-.287*f-.052*delay
+    const stroke=flick*(.71+.44*f)*pulse(crest,.254+.038*f)
     const drape=f*f*(.37*drive+.29*lift+.128*lag)
     // Cancel most of the rotation of the back towards the free ends.
     // Treat the air and the downward pull of gravity in the ground frame.
     const desired=-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
-       +beat*(.116+.184*f)*(1-pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
-       +(.68+.73*f)*lift-.105*settle+backPitch*(1-Math.exp(-5*f))
+       +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
+       +(.68+.73*f)*lift+stroke-.105*settle+backPitch*(1-Math.exp(-5*f))
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +lead*(.56*lift-.34*settle)*f
-    pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,.94)
+    pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,1.29)
     yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
     // The tail swings even when pointing straight down. Rotate the
     // hanging component around the spine after applying the turn.
@@ -110,7 +125,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    a.binormal.crossVectors(tangent,a.normal)
    // Successive groups of locks ride the pressure wave at slightly
    // different times. Use the same impulse on every seek and on both LODs.
-   a.fan=f*(.022*drive*f+.049*pulse(age+.042,.153))
+   a.fan=f*(.022*drive*f+.049*release*pulse(age+.042,.153))
    a.drift=.010*drive*f*f*waveAt(4.2*f)
   }
   let v=0

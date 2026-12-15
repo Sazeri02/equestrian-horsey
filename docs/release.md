@@ -1,6 +1,10 @@
-# Development release · 0.10.31
+# Development release · 0.10.32
 
 ## Current build
+
+[The tail on landing](carriage-flight.md) compares the response on grass and sand. Manifest 029834f135adde68 lists 42 payloads totalling 15,477,482 bytes. Estimated gzip size is 11,999,585 bytes.
+
+## Previous build · 0.10.31
 
 [Rider in flight](jaw.md) compares the face and neck through a jump. Manifest 3e537355c0ce5ae0 lists 42 payloads totalling 15,477,175 bytes. Estimated gzip size is 11,999,384 bytes.
 

@@ -369,7 +369,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   }
   deform?.(breath,k,bend,active,t,phase,air?1-ease(clip(arc/.17)):ease(clip(landing/.26)),focus.close)
   setMane(t,speed,sway,air?(arc-1)*s[43]:landing)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock)
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36])
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
   const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)
   const rise=(!dress?.065*trotWeight*(1+sin(phase)):0)+.079*clip((speed-7.3)/1.1)
