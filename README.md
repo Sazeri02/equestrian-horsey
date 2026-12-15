@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.63** adjusts [foreleg skin under load](docs/elbow.md) using the joint angles. [Watch the comparison](evidence/circuit/arm.mp4).
+**Development build 0.10.64** adds [breathing motion at the muzzle](docs/nostril.md). [Watch the close-up](evidence/circuit/nostril.mp4).
+
+Build 0.10.63 adjusts [foreleg skin under load](docs/elbow.md) using the joint angles. [Watch the comparison](evidence/circuit/arm.mp4).
 
 Build 0.10.62 lights the [Athens stands and stairways](docs/long-stands.md) by row and roof depth. [Watch the approach](evidence/circuit/tiers.mp4).
 

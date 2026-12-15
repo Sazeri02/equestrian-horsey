@@ -1,6 +1,10 @@
-# Development release · 0.10.63
+# Development release · 0.10.64
 
 ## Current build
+
+[Breathing at the muzzle](nostril.md) compares the fold on both sides of the face. All six horses share the breath timing with the rib cage. Manifest 25b167760324b722 lists 42 payloads totalling 15,522,184 bytes. Estimated gzip size is 12,019,373 bytes.
+
+## Previous build · 0.10.63
 
 [Elbow and forearm](elbow.md) compares 44 poses at each detail level. Manifest c3c761f1a07e5247 lists 42 payloads totalling 15,519,879 bytes. Estimated gzip size is 12,018,498 bytes.
 

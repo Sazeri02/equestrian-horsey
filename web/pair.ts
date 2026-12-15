@@ -130,12 +130,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  oval(tack,dark,-.251,1.635,0,.095,.049,.169).rotation.z=-.37
  oval(tack,hide,.232,1.658,0,.092,.044,.144).rotation.z=.28
  bake(tack)
+ const nostrils:((value:number)=>void)[]=[]
  const ears:T.Group[]=[],eyes:((blink:number)=>void)[]=[],nose:T.Group[]=[],feet:T.Group[]=[]
  // Head, noseband, cheekpieces, browband, two bit rings and a separate mouth line
  for(const side of sx){
   ears.push(earUnit(head,side,low,mount))
   eyes.push(eyeUnit(head,side,low,mount))
-  nose.push(muzzle(head,details,side,low))
+  const wing=muzzle(head,details,side,low,mount)
+  nose.push(wing.nose);nostrils.push(wing.set)
   hoop(details,steel,1.377,1.507,.109*side,.042,.005)
   rod(details,steel,V(1.405,1.515,0),V(1.418,1.515,.112*side),.007)
   if(dress)hoop(details,steel,1.391,1.476,.111*side,.021,.004)
@@ -358,8 +360,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    const {pitch,outward,swivel}=pinna(focus,sx[j])
    ears[j].rotation.set(outward,swivel,pitch)
    eyes[j](focus.close)
-   const flare=.082*breath*(1+.17*j)+.096*active+.035*k
-   nose[j].scale.set(1+flare,1+.72*flare,1+.54*flare)
+   const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k)
+   nostrils[j](flare)
   }
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]),flex=s[l+3]

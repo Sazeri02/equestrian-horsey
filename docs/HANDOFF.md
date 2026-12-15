@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.63** improves [elbow motion](elbow.md). Inspect the back edge of the correction under load.
+The current build **0.10.64** adds a [moving nostril fold](nostril.md). Review the edge under stadium lights and the lip and bridle at close range.
+
+Build **0.10.63** improves [elbow motion](elbow.md). Inspect the back edge of the correction under load.
 
 Build **0.10.62** adds [lighting to the long stands](long-stands.md). Check the spectator poses and press pavilion.
 

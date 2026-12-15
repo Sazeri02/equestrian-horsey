@@ -228,19 +228,97 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  }
  return ear
 }
-export function muzzle(parent:T.Group,details:T.Group,side:number,low:boolean){
+// The nasal wing opens across the face. The upper tip and the edge
+// where it meets the hide move much less than the lower outer fold.
+export function nasalWing(side:number,low:boolean,mount=0){
+ const skinTone=new T.Color([0x4a3530,0x2b2729,0x633e2b,0x655954,0x4b362d,0x392826][mount])
+ const nx=low?24:72,ny=low?14:38
+ const rings=[0,.31,.58,.73,.81,.89,.98,1.10,1.22,1.38,1.54,1.71,1.82]
+ // Height above the muzzle in metres. The base follows the asymmetric
+ // depression in the sculpt, including the steeper curve towards the mouth.
+ const levels=[.002,.0025,.004,.008,.012,.016,.018,.016,.010,.004,.001,-.0025,-.009]
+ // Quadratic coefficients for the mean and five angular harmonics.
+ // Fitted in millimetres from the rest mesh between .87 and 1.83 radii.
+ const curvature=[
+  [-16.66,11.88,-6.32,-4.62,2.71,10.19,-1.77,-1.32,1.46,-1.41,-1.05],
+  [-5.54,-11.08,-5.97,-6.8,-1.61,6.35,-2.39,-.01,1.94,-.09,-.13],
+  [-5.48,-11.38,-2.75,-1.38,-2.53,-.06,-.89,.46,.32,.52,.02]
+ ]
+ function bridge(radius:number,l:number){
+  const x=radius-1.35
+  const h=(j:number)=>(curvature[0][j]*x+curvature[1][j])*x+curvature[2][j]
+  let d=h(0)
+  for(let k=1;k<=5;k++)d+=h(2*k-1)*cos(k*l)+h(2*k)*sin(k*l)
+  return d*.001
+ }
+ const tones=[0x060407,0x070406,0x0e090a,0x170e10,0x29181b,0x3c2a29,0x463434,0x483735,0x41302d,0x362626,0x322524,0x30241f,0x251f1e]
+ const ramp=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
+ function surface(open:number){
+  return sheet(nx,ny,(a,b)=>{
+   const phase=b*(rings.length-1),i=Math.min(rings.length-2,Math.floor(phase)),t=phase-i
+   const sample=(row:number[])=>row[i]*(1-t)+row[i+1]*t
+   const radius=sample(rings),l=(a===1?0:a)*2*pi,c=cos(l),s=sin(l)
+   const lip=Math.exp(-(((radius-.99)/.22)**2))
+   const root=1-ramp((radius-.89)/.74)
+   const flare=open*root
+   const valley=Math.exp(-(((c+.25)/.43)**2))*ramp(-s*2)
+   const roll=lip*radius*(.0023*s-.0014*c+.0019*valley)
+   const u=.036*radius*c*(1+.055*flare)+.0016*lip*s*radius
+   const v=.0202*radius*(1+.315*c)*s*(1+flare*(.266+.129*s))+.004*radius*c*c-.0042*valley*root*radius
+   const d=bridge(radius,l)*ramp((radius-.65)/.58)+sample(levels)+roll+.002*flare*lip*(1+s)*radius+.001*cos(2*l)*sin(pi*b)
+   const p=V(.48*u+.747*v+.48*d,-.87*u+.445*v+.16*d,side*(.037*u-.48*v+.854*d))
+   const tone=new T.Color(tones[i]).lerp(new T.Color(tones[i+1]),t)
+   tone.lerp(skinTone,.78*ramp((radius-1.05)/.46))
+   const fleck=.046*sin(39*l+9*b)*cos(17*l-21*b)+.035*cos(29*l+31*b)
+   return [p,tone.multiplyScalar((1+(.14*s-.12*valley+fleck)*ramp(radius*2))*(.51+.49*ramp((radius-.56)/.31)))]
+  })
+ }
+ const g=surface(0),expanded=surface(1)
+ const a=V(),b=V()
+ for(const shape of [g,expanded]){
+  // The first quad strip is a fan with one face per sector.
+  shape.setIndex(Array.from(shape.index!.array).filter((_,i)=>i>=6*nx||i%6>=3))
+  // Average both sides of the UV seam and close the pole.
+  const n=shape.attributes.normal
+  for(let j=1;j<=ny;j++){
+   const first=j*(nx+1),last=first+nx
+   a.fromBufferAttribute(n,first).add(b.fromBufferAttribute(n,last)).normalize()
+   n.setXYZ(first,a.x,a.y,a.z);n.setXYZ(last,a.x,a.y,a.z)
+  }
+  a.set(0,0,0)
+  for(let i=0;i<nx;i++)a.add(b.fromBufferAttribute(n,nx+1+i))
+  a.normalize()
+  for(let i=0;i<=nx;i++)n.setXYZ(i,a.x,a.y,a.z)
+ }
+ // Let the underlying coat show through the outer edge of the fold.
+ const color=g.attributes.color,rgba=new Float32Array(4*color.count)
+ for(let i=0;i<color.count;i++){
+  const b=g.attributes.uv.getY(i)
+  rgba.set([color.getX(i),color.getY(i),color.getZ(i),1-ramp((b-.625)/.227)],4*i)
+ }
+ g.setAttribute('color',new T.BufferAttribute(rgba,4))
+ g.morphAttributes.position=[expanded.attributes.position]
+ g.morphAttributes.normal=[expanded.attributes.normal]
+ return g
+}
+function nasalMaterial(){
+ // Suppress specular highlights in the occluded inner cartilage.
+ // Three multiplies specular intensity by the alpha of this strip.
+ const specular=new Uint8Array(4*64)
+ for(let j=0;j<64;j++){
+  const t=clip((j/63-.26)*3.8)
+  specular.set([255,255,255,Math.round(255*(.02+.98*t*t*(3-2*t)))],4*j)
+ }
+ const mask=new T.DataTexture(specular,1,64)
+ mask.magFilter=mask.minFilter=T.LinearFilter
+ mask.needsUpdate=true
+ return new T.MeshPhysicalMaterial({vertexColors:true,roughness:.61,side:T.DoubleSide,transparent:true,alphaTest:.01,forceSinglePass:true,specularIntensityMap:mask})
+}
+const nasalSkin=nasalMaterial()
+export function muzzle(parent:T.Group,details:T.Group,side:number,low:boolean,mount=0){
  const nose=group(parent,1.512,1.566,.092*side)
- const bands=[.01,.46,.72,.87,1,1.17,1.37,1.61,1.76,1.8]
- const height=[.003,.006,.01,.017,.022,.02,.011,-.004,-.026,-.057]
- const shades=[0x0a0809,0x0c090b,0x120d0d,0x1c1414,0x382b28,0x483634,0x44332e,0x352829,0x312320,0x251e1d]
- const contour=sheet(low?16:36,bands.length-1,(a,b)=>{
-  const j=Math.round(b*(bands.length-1)),l=a*2*pi
-  const u=.037*bands[j]*cos(l),v=.0224*bands[j]*(1+.31*cos(l))*sin(l)
-  const d=height[j]+.0028*cos(l*2)*sin(pi*b)
-  const p=V(.48*u+.747*v+.48*d,-.87*u+.445*v+.16*d,side*(.037*u-.48*v+.854*d))
-  return [p,new T.Color(shades[j]).multiplyScalar(1+.19*sin(l))]
- })
- mesh(nose,contour,soft(.52))
+ const wing=mesh(nose,nasalWing(side,low,mount),nasalSkin)
+ wing.name='Nasal wing';wing.castShadow=false
  const loc=(x:number,y:number,z:number)=>[x,y,z*side]
  curve(details,0x1b110f,[loc(1.382,1.515,.086),loc(1.417,1.485,.082),loc(1.466,1.47,.085),loc(1.507,1.453,.07),loc(1.537,1.443,.025),loc(1.539,1.443,0)],.004,18,5)
  if(!low){
@@ -251,5 +329,5 @@ export function muzzle(parent:T.Group,details:T.Group,side:number,low:boolean){
    if(i%4===0)curve(details,0x483327,[loc(x,y,z),loc(x+.011,y-.007,z+.019),loc(x+.017,y-.017,z+.029)],.00043,4,3)
   }
  }
- return nose
+ return {nose,set:(value:number)=>{wing.morphTargetInfluences![0]=clip(value)}}
 }
