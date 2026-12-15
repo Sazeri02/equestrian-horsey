@@ -1,6 +1,10 @@
-# Development release · 0.10.117
+# Development release · 0.10.118
 
 ## Current build
+
+[The Attica trail](verge.md) shows the approach, a route choice and the second water crossing on both renderers. Manifest c97f492e000dc407 lists 48 payloads totalling 15,594,553 bytes. Estimated gzip size is 12,050,382 bytes.
+
+## Previous build · 0.10.117
 
 [Loose hair in the gallop](tail-flow.md) compares the tail silhouette at speed and records the historical test failures. Manifest ec6064cdc2e13212 lists 48 payloads totalling 15,590,862 bytes. Estimated gzip size is 12,049,085 bytes.
 

@@ -1,5 +1,5 @@
 {
-  "version": "ec6064cdc2e13212",
+  "version": "c97f492e000dc407",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -1425,7 +1425,12 @@
         "evidence/circuit/ridges.json",
         "evidence/circuit/ridge-times.json",
         "evidence/circuit/ridge-pairs.json",
-        "docs/ridges.md"
+        "docs/ridges.md",
+        "web/verge.ts",
+        "tests/verge.ts",
+        "tests/verge-view.mjs",
+        "evidence/circuit/verge.jpg",
+        "docs/verge.md"
       ],
       "delivery": [
         "application"
@@ -1465,7 +1470,7 @@
         "reports/check936.log",
         "motion/live-trackside936.mp4"
       ],
-      "finding": "0.10.67 keeps ten tested images identical while reducing submitted ridge geometry. Check continuous camera sweeps and hardware costs. The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape."
+      "finding": "0.10.118 adds seeded grass patches on the trail margins. Check repetition, draw distance and performance. 0.10.67 keeps ten tested images identical while reducing submitted ridge geometry. Check continuous camera sweeps and hardware costs. The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape."
     }
   ]
 }

@@ -1,3 +1,4 @@
+import {verge} from './verge'
 import {surface} from './open-water'
 import {banks as waterBanks} from './oasis'
 import {pole,cup} from './poles'
@@ -173,9 +174,9 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
    lane.name='Worn trail';lane.castShadow=false
    return {lane,box:piece.boundingBox!}
   })
-  const terrainStep=updateGround
+  const terrainStep=updateGround,grassEdge=verge(sc,c,performanceMode)
   updateGround=s=>{
-   terrainStep(s)
+   terrainStep(s);grassEdge(s)
    // Never submit trail sections beyond the resident ground window.
    const left=(Math.floor(s[1]/cellWidth)-3)*cellWidth
    const front=(-Math.floor(s[2]/cellWidth)-4)*cellWidth

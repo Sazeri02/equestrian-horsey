@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.117** changes [tail motion](tail-flow.md). Check the taper in side light and the speed of individual ends over combinations. Historical landing limits remain unmet.
+The current build **0.10.118** adds [grass beside the cross-country course](verge.md). Check hillside views and visibility at the forks.
+
+Build **0.10.117** changes [tail motion](tail-flow.md). Check the taper in side light and the speed of individual ends over combinations. Historical landing limits remain unmet.
 
 Build **0.10.116** updates [the open water](ripples.md). Check the moving highlights and board contacts during play and in replay.
 
