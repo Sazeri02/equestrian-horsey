@@ -1,6 +1,10 @@
-# Development release · 0.10.40
+# Development release · 0.10.41
 
 ## Current build
+
+[Competition hair and neck flexion](chignon.md) includes a jump comparison. Manifest 5c92cdd2fe7c9d6f lists 42 payloads totalling 15,485,682 bytes. Estimated gzip size is 12,003,295 bytes.
+
+## Previous build · 0.10.40
 
 [Under the visor](visor-focus.md) compares the rider replay in Cinematic WebGL 2. Manifest 22eb171e3f772362 lists 42 payloads totalling 15,483,770 bytes. Estimated gzip size is 12,002,448 bytes.
 

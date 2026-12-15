@@ -1,12 +1,12 @@
 import {jawTransition} from './mandible'
 import * as T from 'three'
-import {V,mesh,clip} from './mesh'
+import {V,mesh} from './mesh'
 
 // The lower neck sits inside the stock. The nape follows the skull
 // behind the ear, with a shallow throat below the jaw. Use a constant
 // ring index so changing the rider's gaze never twists the surface.
 export function throat(rider:T.Group,which:number,low:boolean){
- const sides=low?22:38,rings=low?10:17
+ const sides=low?22:38,rings=low?10:24
  const g=new T.BufferGeometry(),indices:number[]=[]
  const positions=new T.BufferAttribute(new Float32Array((rings+1)*sides*3),3)
  const colors=new T.BufferAttribute(new Float32Array(positions.array.length),3)
@@ -28,7 +28,12 @@ export function throat(rider:T.Group,which:number,low:boolean){
    angles.push(c)
    const k=j*sides+i,l=j*sides+(i+1)%sides
    if(j)indices.push(k-sides,k,l,l,l-sides,k-sides)
-   const tone=(.84-.43*clip((v-.22)/.48)-.23*clip((.41-v)/.22))*(1+.06*tendon-.122*hollow-.21*Math.max(0,c))
+   // Separate the soft shade of the jaw from occlusion by the collar.
+   // A bright latitude around the whole neck read as a ridge in profile.
+   const throat=.5+.5*c
+   const jaw=Math.exp(-(((v-.7)/.335)**2))
+   const shade=.19*Math.exp(-(((v-.18)/.129)**2))
+   const tone=(.917-(.142+.171*throat)*jaw-shade)*(1+.037*tendon-.079*hollow-.083*throat)
    colors.setXYZ(k,complexion.r*tone,complexion.g*tone*.96,complexion.b*tone*.93)
   }
  }

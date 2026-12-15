@@ -56,7 +56,7 @@ export function jawTransition(which:number,g:T.BufferGeometry){
    const mag=Math.sqrt(nx*nx+ny*ny+nz*nz)
    if(mag<.01)continue
    const gap=(u*u+v*v-1)/(2*mag)+(y-sampleY)*ny/mag
-   const weight=(1-ramp(gap,.0015,.021))*ramp(y,-.116,-.097)*(1-ramp(x,.031,.06))
+   const weight=(1-ramp(gap,.0015,.032))*ramp(y,-.116,-.097)*(1-ramp(x,.031,.06))
    if(!weight)continue
    target.set(nx,ny,nz).multiplyScalar(1/mag).applyQuaternion(face.quaternion)
    axis.fromBufferAttribute(n,k).lerp(target,weight).normalize()

@@ -1,3 +1,4 @@
+import {chignon} from './chignon'
 import {ramp} from './grip'
 import {shape as head} from './mandible'
 import {browMap} from './brows'
@@ -325,18 +326,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   }
  }
  oval(hat,hair,-.048,.012,0,.073,.091,.084)
- // Wind the locks around the bun above the collar. Parameterise
- // them on the same ellipsoid, tucking both ends back below its skin.
- oval(hat,hair,-.118,-.034,0,.047,.041,.049)
- if(!low)for(let i=0;i<22;i++){
-  const path:number[][]=[]
-  for(let k=0;k<=9;k++){
-   const t=k/9,a=2*PI*i/22+1.27*t
-   const angle=.47+t*2.35,r=sin(angle)*(k&&k<9?1:.61)
-   path.push([-.118+.047*cos(angle),-.034+.041*r*cos(a),.049*r*sin(a)])
-  }
-  curve(hat,i%3?hair:0x452f29,path,.00166,15,4)
- }
+ chignon(face,hair,which,low)
  if(!low&&!field)shell(face)
  else{
   loft(hat,helmet,[[.026,.123,.104,-.012],[.04,.13,.108,-.012],[.076,.13,.109,-.013],[.111,.12,.102,-.017],[.136,.102,.084,-.019],[.155,.073,.062,-.018],[.168,.04,.037,-.018],[.173,.002,.002,-.016]],36)

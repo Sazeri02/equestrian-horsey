@@ -52,13 +52,20 @@ try{
        edge=j
       }
       if(edge<0)continue
-      a.copy(local(edge));b.copy(local(edge+sides)).sub(a)
-      const length=b.length()
-      ray.set(a,b.normalize())
-      const exact=ray.intersectObject(skin,false)[0]
-      if(!exact||exact.distance>length)continue
-      na.fromBufferAttribute(n,edge).lerp(nb.fromBufferAttribute(n,edge+sides),exact.distance/length).normalize().applyQuaternion(inv)
-      angles.push(na.angleTo(exact.normal)*180/Math.PI)
+      // A straight ray across the entire neck only estimates the
+      // crossing. A flexed neck can meet the jaw on an adjacent edge.
+      for(const offset of [0,1,-1,2,-2]){
+       const j=edge+offset*sides
+       if(j<0||j+sides>=p.count)continue
+       a.copy(local(j));b.copy(local(j+sides)).sub(a)
+       const length=b.length()
+       ray.set(a,b.normalize())
+       const exact=ray.intersectObject(skin,false)[0]
+       if(!exact||exact.distance>length)continue
+       na.fromBufferAttribute(n,j).lerp(nb.fromBufferAttribute(n,j+sides),exact.distance/length).normalize().applyQuaternion(inv)
+       angles.push(na.angleTo(exact.normal)*180/Math.PI)
+       break
+      }
      }
     }
     angles.sort((a,b)=>a-b)

@@ -1,3 +1,4 @@
+import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
 import {blanket,frontPanel} from './equipment'
@@ -545,6 +546,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   face.rotation.z=.081*fold-.006-.28*salute+.103*give
   face.rotation.y=-.396*bend-scan
   face.rotation.x=shoulderRoll*.24-.063*scan
+  extendNeck(face,torso,back.thoracic)
   connect(face,torso,back.thoracic)
   const lateral=V(0,0,1).transformDirection(spine)
   const hipAxis=V(0,0,1).applyAxisAngle(V(1,0,0),roll)
