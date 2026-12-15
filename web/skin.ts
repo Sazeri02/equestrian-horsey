@@ -79,6 +79,7 @@ export function fitSkin(g:T.BufferGeometry){
     q[1]+=blend*(sum*(1-poll)*reach-q[1])
     q[0]=Math.max(0,sum-q[1]-q[2])
    }
+   if(pass===2)forelimb(q,x,y,z,p.count<15000?compactFit:elbowFit)
    q[0]=Math.max(0,q[0])
    let sum=0
    for(let k=start;k<start+4;k++){
@@ -100,4 +101,42 @@ export function fitted(src:T.BufferGeometry){
   cache.set(src,g)
  }
  return g
+}
+
+// Forelimb correction fitted to the moving surface. Each pair of
+// coefficients scales the upper arm and forearm in log space. The
+// grid runs along X, then up Y, then out from the chest on either side.
+const elbowFit=[
+ -0.2069,0.3953,-0.4797,0.125,-0.1973,-0.4167,-0.1659,0.2119,0.9776,0.8489,0.0098,-0.2034,0.0949,0.2844,-0.2924,0.2145,0.0244,0.0093,0.2811,0.0958,
+ 0.0408,-0.0685,0.265,-0.2258,-0.7305,-0.2214,0.1299,0.064,-0.3205,0.2883,-0.2266,-0.4153,0.0029,0.2175,0.1002,0.213,-0.0767,-0.0051,-1.0,0.0279,
+ 0.0778,-0.445,-0.0451,0.3212,-0.1967,0.3099,0.167,-0.2565,0.2642,-0.2154,-0.3702,0.5549,0.0785,-0.0363,0.0326,-0.2702,-0.0434,-0.2296,-0.0158,-0.3553,
+ -0.1606,-0.213,-0.0742,-1.0,-0.4159,0.0317,0.7747,-0.7737,-0.5312,0.3798,0.5732,-1.0,0.3892,0.5046,-0.2937,-1.0,-0.1506,-0.4598,0.4268,-0.6632,
+]
+const compactFit=[
+ -0.3279,0.8094,-0.1337,-0.094,-0.1678,-0.5172,-0.2645,0.333,0.443,1.0,0.1314,-0.2106,0.0515,0.149,-0.1827,0.1009,0.0004,0.0057,0.0676,0.0627,
+ 0.1603,-0.2023,0.6894,-0.0048,-0.4864,-0.2337,0.3911,-0.0789,-0.5655,0.8044,-0.275,-0.5896,0.0326,0.1277,0.1564,0.2099,-0.065,-0.0003,-0.8912,0.0428,
+ 0.0369,-0.0696,0.1205,0.0803,-0.2024,0.1406,0.2088,-0.1761,0.348,-0.0693,-0.0792,0.3148,0.1502,-0.0167,0.0319,-0.2009,0.0162,-0.097,0.061,-0.2097,
+ -0.0887,-0.112,0.0206,-0.9054,-0.4856,0.2506,0.5955,-0.8861,-0.028,0.095,0.1894,-0.7779,0.2958,0.2821,-0.2381,-0.6665,-0.1911,-0.17,0.5663,-0.3692,
+]
+function forelimb(q:Float64Array,x:number,y:number,z:number,fit:number[]){
+ const mask=fade(.18,.345,x)*(1-fade(.8,.975,x))*fade(.63,.78,y)*(1-fade(1.285,1.51,y))
+ if(!mask||!(q[7]+q[8]+q[15]+q[16]))return
+ const inner=Math.exp(-(((Math.abs(z)-.075)/.142)**2))
+ const outer=Math.exp(-(((Math.abs(z)-.225)/.142)**2))
+ let arm=0,leg=0,k=0
+ for(let i=0;i<4;i++){
+  const u=mask*Math.exp(-(((x-.36-.15*i)/.138)**2))
+  for(let j=0;j<5;j++){
+   const r=u*Math.exp(-(((y-.75-.145*j)/.136)**2))
+   arm+=r*(inner*fit[k]+outer*fit[k+2])
+   leg+=r*(inner*fit[k+1]+outer*fit[k+3])
+   k+=4
+  }
+ }
+ // Multiplying existing weights preserves the boundaries of each
+ // limb. Keep the sum on the chest fixed, protecting the neck and knee.
+ const total=q[0]+q[7]+q[8]+q[15]+q[16]
+ const a=Math.exp(arm),b=Math.exp(leg)
+ const f=total/(q[0]+(q[7]+q[15])*a+(q[8]+q[16])*b)
+ q[0]*=f;q[7]*=a*f;q[15]*=a*f;q[8]*=b*f;q[16]*=b*f
 }

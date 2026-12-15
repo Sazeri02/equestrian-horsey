@@ -1,6 +1,10 @@
-# Development release · 0.10.14
+# Development release · 0.10.15
 
 ## Current build
+
+[Riding lines](riding-lines.md) compares two Challenge jumps, fitted shoulder and elbow motion, the rider's face and arena footing. Some distortion moved down the forearm. Manifest 87d0a957fcba8865 lists 36 payloads totalling 8,507,018 bytes. Estimated gzip size is 5,676,579 bytes.
+
+## Previous build · 0.10.14
 
 [Thalia over the first fence](blade.md) shows the foreleg-driven shoulder, coat movement and new saddle panels. [Compare the same jump](../evidence/circuit/blade.mp4). Manifest 057683a00c979acd lists 36 payloads totalling 8,501,078 bytes. Estimated gzip size is 5,673,990 bytes. No course, scoring, audio or replay format changes.
 

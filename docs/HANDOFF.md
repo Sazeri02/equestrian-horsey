@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.14** adds [independent shoulder movement and fitted saddle panels](blade.md). [Watch the jump](../evidence/circuit/blade.mp4). The shoulder still stretches during the deepest fold. Use the edge comparison in the motion notes to retest any changes to the breast or elbow.
+The current build **0.10.15** adds [foreleg skin fitting, rider expression and arena wear](riding-lines.md). [Watch Athens and Monaco](../evidence/circuit/riding-lines.mp4). Review forearm extension, medium-distance turf, skin under the helmet, collar fit and the lighting where objects meet the ground. This is a development checkpoint. The goal remains PS5-level realism in sustained play across the whole game.
+
+Build **0.10.14** adds [independent shoulder movement and fitted saddle panels](blade.md). [Watch the jump](../evidence/circuit/blade.mp4). The shoulder still stretches during the deepest fold. Use the edge comparison in the motion notes to retest any changes to the breast or elbow.
 
 Build **0.10.13** opens Grand Prix with [ten longer Challenge rounds](challenge.md), pace prompts and per-horse gold targets. [See the briefing](../evidence/circuit/challenge.jpg) and [watch the approaches](../evidence/circuit/challenge.mp4).
 

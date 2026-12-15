@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
+import {trackWear} from './track-wear'
 import {noise} from './weather'
 import type {Course} from '../content/courses'
 
@@ -22,21 +23,30 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     const dry=clip(.19+patch*.79+.45*clump+.34*grain)
     const boundary=clip((Math.max(Math.abs(x)-42,Math.abs(z)-57))/3)
     const l=1+.077*patch+.109*clump+.151*grain+.14*(r()-.5)-.135*boundary
+    const u=Math.max(Math.abs(x)-33,0),v=Math.max(Math.abs(z)-48,0)
+    const edge=Math.sqrt(u*u+v*v)
+    const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
+    const rut=Math.sin(edge*4.97+.41*patch+clump)
     if(sand){
-     const pass=x+.072*Math.sin(z*.16)+.025*clump
-     const rake=.042*Math.sin(pass*9.8)+.051*Math.cos(2.6*pass)
-     const d=1+.46*(l-1)+.48*rake+.082*(r()-.5)-.057*boundary
-     data[n++]=d*(197+dry*5);data[n++]=d*(167+dry*5);data[n++]=d*(130+dry*4)
+     const pass=x+.105*Math.sin(z*.16)+.024*clump+.016*grain
+     const moisture=clip(.42+patch*.84+.43*clump+.25*grain)
+     const curl=clip((Math.abs(z)-47)/8)
+     const sweep=pass+curl*(.25*patch+.98*Math.sin(x*.51+z*.24))
+     const rake=(.043*Math.sin(sweep*9.8)+.053*Math.cos(2.6*sweep)+.059*Math.sin(sweep*33.8))*(1-.8*rail)
+     const d=1.038+.8*(l-1)+.72*rake+.13*(r()-.5)-.055*boundary-.093*moisture+rail*(.056*rut-.097)
+     data[n++]=d*(195+dry*8);data[n++]=d*(163+dry*11);data[n++]=d*(120+dry*17)
     }else{
      const cut=Math.tanh(5*Math.sin(.65*z+.053*x+.067*clump))
-     const d=l+.075*cut+.047*patch+.042*clump
-     data[n++]=(85+dry*31)*d;data[n++]=(121+dry*10)*d;data[n++]=(55+dry*9)*d
+     const d=l+.119*cut+.036*patch+.042*clump-.073*rail+.043*rut*rail
+     const worn=rail*(.52-.31*rut+.24*grain)
+     data[n++]=(78+dry*30+worn*31)*d;data[n++]=(119+dry*10-worn*5)*d;data[n++]=(49+dry*10-worn*8)*d
     }
     data[n++]=255
    }
   }
   ctx.putImageData(buffer,0,0)
   ctx.scale(density,density);ctx.translate(45,60)
+  trackWear(ctx,c,seed,sand)
   function shadow(x:number,z:number,u:number,v:number,opacity:number,angle=0){
    ctx.save();ctx.translate(x,z);ctx.rotate(angle);ctx.scale(u,v)
    const grad=ctx.createRadialGradient(0,0,0,0,0,1)
@@ -80,14 +90,21 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  // Two different scales and a rotated sample keep a single coarse
  // texture from reading as a grid in a shallow tracking shot.
  const medium=sand?`
-   vec2 rake=vec2(vBumpMapUv.x+.013*sin(vBumpMapUv.y*.72),vBumpMapUv.y);
+   vec2 rake=vec2(vBumpMapUv.x+.018*sin(vBumpMapUv.y*.72),vBumpMapUv.y);
+   vec2 local=(vMapUv-.5)*vec2(90.,120.);
+   float rail=smoothstep(4.,7.,length(max(abs(local)-vec2(33.,48.),vec2(0.))));
+   float seam=local.x+.08*sin(.55*local.y)+.025*sin(.93*local.x+.61*local.y);
+   float tines=seam*62.84+.38*sin(3.7*local.y+seam);
+   float relief=(1.-smoothstep(.9,3.8,fwidth(tines)))*(1.-rail);
+   float ridge=.074*sin(tines)+.03*cos(2.*tines);
+   diffuseColor.rgb*=1.+relief*ridge;
    vec3 grains=texture2D(bumpMap,rake*.196).rgb;
-   diffuseColor.rgb*=clamp(.55+.45*grains.g/.49,.72,1.29);
+   diffuseColor.rgb*=clamp(.27+.73*grains.g/.49,.59,1.43);
   `:`
    vec2 crossCut=mat2(.079,.053,-.053,.079)*vBumpMapUv;
    vec3 blades=texture2D(bumpMap,crossCut).rgb;
    float tuft=clamp(blades.g/.258-.97,-.42,.57);
-   diffuseColor.rgb*=1.+tuft*vec3(.53,.415,.29);
+   diffuseColor.rgb*=1.+tuft*vec3(.69,.57,.35);
   `
  const old=mat.onBeforeCompile
  mat.onBeforeCompile=(shader,renderer)=>{
@@ -100,6 +117,6 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>sand?'granular-sand-1':'mown-grass-1'
+ mat.customProgramCacheKey=()=>sand?'granular-sand-2':'mown-grass-2'
  mat.addEventListener('dispose',()=>detail.dispose())
 }

@@ -1,5 +1,5 @@
 {
-  "version": "057683a00c979acd",
+  "version": "87d0a957fcba8865",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -65,7 +65,9 @@
         "evidence/circuit/blade.mp4",
         "evidence/circuit/blade.jpg",
         "web/scapula.ts",
-        "tests/scapula.ts"
+        "tests/scapula.ts",
+        "evidence/circuit/forelimb.json",
+        "evidence/circuit/riding-lines.mp4"
       ],
       "delivery": [
         "thalia.glb",
@@ -205,7 +207,7 @@
         "elbow958/current-balanced-balanced-875-7.jpg",
         "elbow958/round.mp4"
       ],
-      "finding": "0.10.14 · Each shoulder follows its own foreleg. Review the remaining breast and elbow stretch on takeoff and the changing highlight along the blade. 0.10.11 · Hind hoof reach and lift now move the hips. The tail trails through landing. Check the width and shine of the hair, hind leg clearance on tight bends and shoulder stretch. See docs/dock.md. 0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
+      "finding": "0.10.15 · Check the increase in forearm stretch during reach after adjusting the shoulder and elbow. 0.10.14 · Each shoulder follows its own foreleg. Review the remaining breast and elbow stretch on takeoff and the changing highlight along the blade. 0.10.11 · Hind hoof reach and lift now move the hips. The tail trails through landing. Check the width and shine of the hair, hind leg clearance on tight bends and shoulder stretch. See docs/dock.md. 0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
     },
     {
       "id": "feet",
@@ -329,7 +331,8 @@
         "tests/expression-views.mjs",
         "tests/expression-game.mjs",
         "tests/expression-film.mjs",
-        "web/equipment.ts"
+        "web/equipment.ts",
+        "evidence/circuit/portrait-pair.jpg"
       ],
       "delivery": [
         "application"
@@ -475,7 +478,7 @@
         "look957/focus.mp4",
         "look957/round.mp4"
       ],
-      "finding": "0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
+      "finding": "0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
     },
     {
       "id": "tack",
@@ -624,7 +627,11 @@
         "docs/challenge.md",
         "evidence/circuit/challenge.jpg",
         "evidence/circuit/sector.jpg",
-        "evidence/circuit/challenge.mp4"
+        "evidence/circuit/challenge.mp4",
+        "web/track-wear.ts",
+        "tests/track-wear.ts",
+        "evidence/circuit/ground-pair.jpg",
+        "evidence/circuit/riding-lines.mp4"
       ],
       "delivery": [
         "application"
@@ -708,7 +715,7 @@
         "motion/lantern943.mp4",
         "reports/lighting943.json"
       ],
-      "finding": "0.10.13 · The new route plans separate crossing lines. Check approach visibility, rail occlusion in the side camera and roof shade on moving subjects. 0.10.10 · Check projected stadium shade, crowded approaches, programme variety and the legibility of crossing lines. WebGPU parity is open. 0.10.9 adds tree belts, exterior sky reflections in WebGL, projected canopy shade on seating, Rome arch details and balconies in Monaco. Repeated window interiors, uniform banks and lack of reflections from adjacent geometry remain visible. 0.10.8 adds layered ridges and site-specific cloud lighting. Repeated stand bays and sparse surroundings are still visible. 0.10.4 adds pivoting photographers, hand flags and railings along both long stands. See docs/press.md. Faces and arms remain angular and repeated, and distant spectator motion needs hardware checks. 0.10.3 adds twelve jump wing designs, curled flower petals and double-sided course flags. See docs/wings.md for the render comparisons. The wing colours, materials and clearance around the foliage need further evaluation on hardware, particularly under floodlights. 0.10.2 separates the live screen, two-storey control building and LED results board, with pennants, a planted bank and a portal at the opposite entry. See docs/timing-end.md for the film comparison. Verify portal placement, nighttime glare, bank textures and occupied seats. The relay uses a simplified background. 0.10.1 moves the two-tier press building over the seating and opens the end view toward the officials. Ten settings share the footprint, distant crowd forms and lower terraces. Compare proportions, occupied rows, light direction and cutovers with further film passages. Roof and window shadows on the ground are approximate."
+      "finding": "0.10.15 · Check the warm-up track, distant grass, rake lines and approach wear on hardware. 0.10.13 · The new route plans separate crossing lines. Check approach visibility, rail occlusion in the side camera and roof shade on moving subjects. 0.10.10 · Check projected stadium shade, crowded approaches, programme variety and the legibility of crossing lines. WebGPU parity is open. 0.10.9 adds tree belts, exterior sky reflections in WebGL, projected canopy shade on seating, Rome arch details and balconies in Monaco. Repeated window interiors, uniform banks and lack of reflections from adjacent geometry remain visible. 0.10.8 adds layered ridges and site-specific cloud lighting. Repeated stand bays and sparse surroundings are still visible. 0.10.4 adds pivoting photographers, hand flags and railings along both long stands. See docs/press.md. Faces and arms remain angular and repeated, and distant spectator motion needs hardware checks. 0.10.3 adds twelve jump wing designs, curled flower petals and double-sided course flags. See docs/wings.md for the render comparisons. The wing colours, materials and clearance around the foliage need further evaluation on hardware, particularly under floodlights. 0.10.2 separates the live screen, two-storey control building and LED results board, with pennants, a planted bank and a portal at the opposite entry. See docs/timing-end.md for the film comparison. Verify portal placement, nighttime glare, bank textures and occupied seats. The relay uses a simplified background. 0.10.1 moves the two-tier press building over the seating and opens the end view toward the officials. Ten settings share the footprint, distant crowd forms and lower terraces. Compare proportions, occupied rows, light direction and cutovers with further film passages. Roof and window shadows on the ground are approximate."
     },
     {
       "id": "court",

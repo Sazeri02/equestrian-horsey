@@ -44,14 +44,14 @@ try{
    view.draw(s,1/24,tick/120,camera,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s))
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
- },[rich,!!process.env.MASTERS,!!process.env.CHALLENGE])
+ },[rich,!!process.env.MASTERS,!!process.env.CHALLENGE||!!process.env.FOOTING])
  let n=0
- const shots=process.env.MASTERS||process.env.CHALLENGE?[[0,3,false,2,0],[6,0,true,3,3]]:process.env.SHADE?[[0,3,false,9,3],[0,3,true,10,0]]:[[0,0,false,1,0],[6,3,true,2,3]]
+ const shots=process.env.FOOTING?[[0,3,false,2,0],[6,0,true,3,6]]:process.env.MASTERS||process.env.CHALLENGE?[[0,3,false,2,0],[6,0,true,3,3]]:process.env.SHADE?[[0,3,false,9,3],[0,3,true,10,0]]:[[0,0,false,1,0],[6,3,true,2,3]]
  for(const [site,mount,sand,index,cam] of shots){
   const take=await p.evaluate(args=>window.prepare(...args),[site,mount,sand,index])
   console.log(site,index,take)
-  for(let j=0;j<60;j++){
-   const jpg=await p.evaluate(args=>window.frame(...args),[take-108+5*j,cam])
+  for(let j=0;j<(process.env.FOOTING?42:60);j++){
+   const jpg=await p.evaluate(args=>window.frame(...args),[take-(process.env.FOOTING?56:108)+5*j,cam])
    assert.deepEqual(errors,[])
    writeFileSync(root+'/'+String(n++).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
   }

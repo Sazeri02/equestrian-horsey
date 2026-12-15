@@ -54,8 +54,8 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const corner=bell(a-.022,.0039)*bell(y+.053,.0035)
   const lips=.0043*top+.0042*bottom-.0015*split+.0016*width*bell(seam,.009)
   const chin=.005*bell(y+.084,.013)*bell(z,.021)-.003*bell(y+.067,.006)*bell(z,.015)
-  const dx=nose-.0091*eye+.0081*cheek+.0046*brow-.0017*trough-.002*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
-  const shade=1-.34*eye-.12*brow-.15*trough-.32*bell(y+.035,.0043)*bell(a,.015)-.13*fold-.19*sulcus-.57*nostril
+  const dx=nose-.0102*eye+.0073*cheek+.0046*brow-.0013*trough-.003*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
+  const shade=1-.38*eye-.126*brow-.105*trough-.32*bell(y+.035,.0043)*bell(a,.015)-.13*fold-.19*sulcus-.57*nostril
    -.11*bell(a-.017,.003)*bell(y+.031,.005)-.24*bell(y+.065,.005)*bell(a,.017)-.42*corner
   return {dx,shade,cheek,top,bottom,split,wing,eye,trough}
  }
@@ -75,10 +75,12 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    pos.push(x+d*front+(front>0?q.dx*clip(front*2):0),y,z)
    const lip=front>0?q.top+.73*q.bottom:0
    const mottling=sin(181*z+92*y)*sin(277*z-243*y)
-   const fleck=Math.max(0,sin(990*z+450*y)*cos(669*z-811*y))**9
+   const fleck=Math.max(0,sin(990*z+450*y+1.4*mottling)*cos(669*z-811*y))**10
    const blush=front>0?q.cheek+.47*q.wing+.28*q.trough:0
-   const tone=shade*(1-(front>0?.8*q.split:0))*(1+.028*mottling-.245*fleck*blush)
-   co.push(color.r*tone*(1+.047*blush-.2*lip),color.g*tone*(1-.105*blush-.63*lip),color.b*tone*(1-.07*blush-.4*lip))
+   const hollow=bell(abs(z)-.054,.014)*bell(y+.047,.016)
+   const socket=bell(abs(z)-.034,.024)*bell(y+.004,.014)
+   const tone=shade*(1-(front>0?.79*q.split:0))*(1+.025*mottling-.15*fleck*blush-.083*hollow-.057*socket)
+   co.push(color.r*tone*(1+.066*blush-.24*lip),color.g*tone*(1-.129*blush-.66*lip),color.b*tone*(1-.066*blush-.46*lip))
    const a=i*nx+j,b=i*nx+(j+1)%nx
    if(i)idx.push(a-nx,a,b,b,b-nx,a-nx)
   }
@@ -105,17 +107,32 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    float face=smoothstep(.02,.066,facePoint.x);
    float temple=smoothstep(.047,.076,abs(facePoint.z));
    float lip=1.-smoothstep(.65,1.,length(vec2(facePoint.z/.026,(facePoint.y+.058)/.009)));
-   float freckle=smoothstep(.33,.47,pore)*(cheekbone+.45*nose);
+   float freckle=fade*smoothstep(.37,.485,pore)*(cheekbone+.45*nose);
+   float az=abs(facePoint.z);
+   vec2 orbit=vec2(az-.032,facePoint.y+.002);
+   float socket=exp(-dot(orbit*vec2(40.,71.),orbit*vec2(40.,71.)));
+   float lidFold=facePoint.y-.0065+.006*pow(abs(az-.033)*61.,2.);
+   float crease=exp(-lidFold*lidFold*420000.)*socket;
+   float templeShadow=smoothstep(.051,.079,az)*smoothstep(-.05,.011,facePoint.y);
+   float under=exp(-pow(abs(facePoint.y+.008)*175.,2.))*socket;
    float visor=smoothstep(-.016,.024,facePoint.y)*face;
-   diffuseColor.rgb*=1.-.18*temple-.31*visor+.115*fade*pore;
+   diffuseColor.rgb*=1.-.135*temple-.215*visor-.104*templeShadow+.102*fade*pore;
+   diffuseColor.rgb*=1.-face*(.24*crease+.12*under)*vec3(.76,1.,.91);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.83,.681,.56),freckle*face);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
-   roughnessFactor-=face*(.14*nose+.095*cheekbone+.183*lip);
+   roughnessFactor-=face*(.17*nose+.115*cheekbone+.209*lip-.061*fade*pore);
+  `).replace('#include <normal_fragment_maps>',`
+   #include <normal_fragment_maps>
+   vec3 skinSlope=vec3(dFdx(pore),dFdy(pore),0.);
+   normal=normalize(normal-.039*fade*skinSlope);
   `).replace('#include <opaque_fragment>',`
    float grazing=1.-max(0.,dot(normal,normalize(vViewPosition)));
    outgoingLight+=vec3(.095,.037,.024)*grazing*grazing*(1.-visor);
-   outgoingLight+=vec3(.029,.016,.012)*face*(cheekbone+.58*lip);
+   outgoingLight+=vec3(.024,.013,.011)*face*(cheekbone+.58*lip);
+   vec3 skyReflection=reflect(-normalize(vViewPosition),normal);
+   float skyFalloff=smoothstep(-.05,.9,inverseTransformDirection(skyReflection,viewMatrix).y);
+   outgoingLight+=face*vec3(.84,.91,1.)*skyFalloff*(.013*cheekbone+.014*nose+.021*lip)*(1.-visor);
    #include <opaque_fragment>
   `)
  }
@@ -186,29 +203,29 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    last=amount;gaze=direction;lift=focus
    for(let i=0;i<=cols;i++){
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
-    const y0=.00034+.00124*u-.00325*arch+.00051*u*arch
-    const aperture=.00827*(1-.21*u)*(1-.127*focus)
+    const y0=.00014+.00094*u-.00279*arch+.00062*u*arch
+    const aperture=.00785*(1-.12*u)*(1-.163*focus)
     const bottom=y0+arch*(.0014*amount+.00052*focus)
     const top=bottom+arch*(aperture*(1-amount)+.00038)
-    const irisCentre=.0317+side*.00253*gaze
+    const irisCentre=.03145+side*.00253*gaze
     for(let j=0;j<=rows;j++){
      // Continuous skin strips track both sides of a curved eye opening.
      // The iris stays still in the socket as the upper lid passes over it.
      const b=j/rows,edge=b<1/6?6*b-1:b>2/3?3*b-2:0
      const fraction=clip((b-1/6)*2)
      const y=bottom+(top-bottom)*fraction+arch*edge*(edge<0?.0046:.0056)
-     const k=i*stride+j,dy=y-.00116+.00041*focus,dx=a-irisCentre,r=Math.hypot(dx,dy)
-     const irisFade=clip((.0061-r)/.00075)
-     shade.copy(white).multiplyScalar(.62-.26*u*u-.27*fraction*fraction)
+     const k=i*stride+j,dy=y-.00162+.00041*focus,dx=a-irisCentre,r=Math.hypot(dx,dy)
+     const irisFade=clip((.00633-r)/.00075)
+     shade.copy(white).multiplyScalar(.51-.215*u*u-.236*fraction*fraction)
      shade.lerp(iris,irisFade).multiplyScalar(1-.58*bell(r-.00569,.0006)+irisFade*.095*sin(19*Math.atan2(dy,dx)))
-     shade.lerp(pupil,clip((.00307-r)/.00061))
+     shade.lerp(pupil,clip((.00323-r)/.00071))
      uv.setXY(k,dy/.0119,side*dx/.0119)
      wet.setX(k,edge===0?(1-amount)*clip(fraction*8)*clip((1-fraction)*7):0)
      shade.lerp(pink,clip((-u-.74)*5))
      if(edge<0)shade.copy(color).multiplyScalar(.51+.24*-edge).lerp(pink,.29*(1+edge))
      else if(edge>0)shade.copy(lower).multiplyScalar(1+.32*edge-.22*bell(edge-.78,.19))
      else shade.lerp(lower,clip(1-fraction*8)).lerp(rim,clip((fraction-.85)*9+amount))
-     if(b>=2/3&&b<.75)shade.lerp(rim,.88)
+     if(b>=2/3&&b<.75)shade.lerp(rim,.94)
      if(edge>0)shade.multiplyScalar(1-.32*bell(edge-.63,.12))
      if(edge!==0){
       const local=detailsAtLid[i]
@@ -226,6 +243,34 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    geometry.computeVertexNormals()
   }
   lid(0,0,0);blinkers.push(lid)
+  // Upper lashes grow from the mobile margin. The tips fan outward,
+  // curl up and follow the blink. Keep the roots inside the wet line.
+  if(!low){
+   const count=42,verts=new T.BufferAttribute(new Float32Array(count*9),3)
+   const fan=new T.BufferGeometry()
+   fan.setAttribute('position',verts.setUsage(T.DynamicDrawUsage))
+   const lashes=mesh(face,fan,new T.MeshBasicMaterial({color:0x281a17,side:T.DoubleSide}))
+   lashes.name=side>0?'Right lashes':'Left lashes'
+   lashes.frustumCulled=false;lashes.castShadow=false
+   const curveSeed=rand(871+which)
+   const lengths=Array.from({length:count},()=>.0031+.0028*curveSeed())
+   let stamp=-1
+   function comb(amount:number){
+    if(stamp===positions.version)return
+    stamp=positions.version
+    for(let j=0;j<count;j++){
+     const u=(j+.5)/count,f=.08+.86*u,i=Math.round(f*cols)
+     const index=i*stride+2*rows/3
+     const x=positions.getX(index),y=positions.getY(index),h=positions.getZ(index)
+     const reach=lengths[j]*(.42+.58*sin(PI*u))
+     verts.setXYZ(3*j,x,y,h-side*.00039)
+     verts.setXYZ(3*j+1,x,y+.0004,h+side*.00039)
+     verts.setXYZ(3*j+2,x+reach*(.85-.42*u),y+reach*(.41-.91*amount),h+side*reach*(u-.22))
+    }
+    verts.needsUpdate=true
+   }
+   comb(0);blinkers.push(comb)
+  }
   // Flat webbing runs down from the brim and joins behind the jaw.
   // Carry the chin piece continuously through the midline.
   const strap=(path:number[][],w:number)=>{

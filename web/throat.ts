@@ -15,14 +15,19 @@ export function throat(rider:T.Group,which:number,low:boolean){
   const v=j/rings
   for(let i=0;i<sides;i++){
    const a=i*2*Math.PI/sides,c=Math.cos(a),s=Math.sin(a)
-   const tendon=Math.exp(-(((Math.abs(s)-(.73+.25*v))/.12)**2))
-   const h=1-.048*Math.sin(v*Math.PI)+.036*tendon
+   // Paired sternocleidomastoid muscles run from behind the jaw to
+   // the front of the collar. The hollow beside them catches shade.
+   const axis=1.04+v*.94
+   const angle=Math.acos(c)
+   const tendon=Math.exp(-(((angle-axis)/.218)**2))
+   const hollow=Math.exp(-(((angle-axis+.29)/.21)**2))
+   const h=1+Math.sin(v*Math.PI)*(-.12+.069*tendon-.031*hollow)
    lower.push(V(.013+.068*c*h,.47,.067*s*h))
-   upper.push(V(-.032+.055*c*h,-.025-.013*c,.054*s*h))
+   upper.push(V(-.026+.054*c*h,-.024-.014*c,.051*s*h))
    angles.push(c)
    const k=j*sides+i,l=j*sides+(i+1)%sides
    if(j)indices.push(k-sides,k,l,l,l-sides,k-sides)
-   const tone=(.84-.39*clip((v-.26)/.64)-.14*clip((.36-v)/.23))*(1-.1*tendon-.17*Math.max(0,c))
+   const tone=(.84-.43*clip((v-.22)/.48)-.23*clip((.41-v)/.22))*(1+.06*tendon-.122*hollow-.21*Math.max(0,c))
    colors.setXYZ(k,complexion.r*tone,complexion.g*tone*.96,complexion.b*tone*.93)
   }
  }

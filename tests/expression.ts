@@ -11,6 +11,9 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const skin=face.getObjectByName('Complexion') as Mesh,g=skin.geometry
  const idx=g.index!.array,p=g.attributes.position
  const eye=face.getObjectByName('Left eyelids') as Mesh
+ const lashes=face.getObjectByName('Left lashes') as Mesh|undefined
+ assert.equal(!!lashes,!low)
+ const hair=()=>lashes?.geometry.attributes.position.array.slice()
  const a=new Vector3(),b=a.clone(),c=a.clone(),v=a.clone(),w=a.clone(),point=a.clone()
  const positions=new Float32Array(p.count*3)
  const record=()=>[...skin.morphTargetInfluences!,...face.getObjectByName('Brows')!.position.toArray(),
@@ -19,7 +22,7 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const shapes=[]
  for(const contact of [Infinity,-.02,.2,.35]){
   express(7.5+Math.min(1,contact),.45,0,contact,6)
-  const data=record()
+  const data=record(),tips=hair()
   const delta=[0,0,0,0]
   for(let i=0;i<p.count;i++){
    skin.getVertexPosition(i,v).toArray(positions,i*3)
@@ -42,11 +45,14 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   express(3,-1,1,0,8)
   express(7.5+Math.min(1,contact),.45,0,contact,6)
   assert.deepEqual(record(),data)
+  assert.deepEqual(hair(),tips)
  }
  const close=(2*Math.PI-1.41-rider)/1.327
  express(close)
+ const closed=hair()
  assert.equal(Math.max(...eye.geometry.attributes.wetness.array),0)
  express(0)
+ if(!low)assert.notDeepEqual(closed,hair())
  assert.equal(Math.max(...eye.geometry.attributes.wetness.array),1)
  console.log(JSON.stringify({rider,low,faces:idx.length/3,minCos,peak,shapes}))
  assert(shapes[1].peakMM[0]>1&&shapes[1].peakMM[1]>.85)
