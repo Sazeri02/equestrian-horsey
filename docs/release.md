@@ -1,6 +1,10 @@
-# Development release · 0.10.137
+# Development release · 0.10.138
 
 ## Current build
+
+[Following the rider](glance.md) isolates the head turns on the WebGPU path. Manifest e91e91b2d1b0a8b0 lists 49 payloads totalling 15,610,128 bytes. Estimated gzip size is 12,057,406 bytes.
+
+## Previous build · 0.10.137
 
 [Reading the crowd](forearms.md) compares the same seated group with cameras and programmes. Manifest d75bf3d76817cdfb lists 48 payloads totalling 15,608,751 bytes. Estimated gzip size is 12,056,701 bytes.
 

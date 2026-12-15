@@ -321,12 +321,14 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  return g
 }
 
+export const viewerTarget=new WeakMap<T.Scene,T.Vector3>()
 export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  // A shared clock taken from the replay drives the two static tiers.
  // Four signed bytes per vertex avoid streaming every spectator each
  // frame. The plain material remains usable on the WebGPU renderer.
  const watch=mat.clone(),target={value:new T.Vector3()}
+ viewerTarget.set(sc,target.value)
  watch.customProgramCacheKey=()=>'terrace-attention'
  watch.onBeforeCompile=shader=>{
   shader.uniforms.competitor=target

@@ -27,6 +27,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
  const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
  const coat=backend==='WebGPU'?await import('./gpu-coat'):undefined
+ const audience=backend==='WebGPU'?(await import('./gpu-terrace')).followPair:undefined
  const grain=backend==='WebGPU'?(await import('./gpu-soil')).grain:undefined
  const shelter=backend==='WebGPU'?(await import('./gpu-cover')).shelter:undefined
  const lens=backend==='WebGPU'?(await import('./gpu-lens')).lens:undefined
@@ -120,6 +121,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light))
+   audience?.(sc)
    streams=[]
    if(smooth&&c.mode!==2){
     for(const o of sc.children.slice())if(o instanceof T.InstancedMesh&&o.userData.cell){
