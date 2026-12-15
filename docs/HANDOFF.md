@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.156** projects [fences and planters](cast.md) onto sand and grass in seven daylight arenas. Check low sun and performance after knocking a pole.
+The current build **0.10.157** changes [daylight reflections](reflection.md) when switching between grass and sand outdoors. Check shadow colour under strong sun and mixed cover.
+
+Build **0.10.156** projects [fences and planters](cast.md) onto sand and grass in seven daylight arenas. Check low sun and performance after knocking a pole.
 
 Build **0.10.155** updates the [jumping coat](vent.md) through takeoff and landing. Review the angular edge under the vent in flight.
 

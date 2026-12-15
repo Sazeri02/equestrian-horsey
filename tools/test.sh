@@ -129,6 +129,7 @@ npx --no-install tsx tests/park.ts
 npx --no-install tsx tests/bank.ts
 npx --no-install tsx tests/hall-light.ts
 npx --no-install tsx tests/athens-light.ts
+npx --no-install tsx tests/ground-light.ts
 npx --no-install tsx tests/sky-probe.ts
 npx --no-install tsx tests/harrow.ts
 npx --no-install tsx tests/spray.ts

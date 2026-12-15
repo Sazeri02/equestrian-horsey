@@ -1,6 +1,10 @@
-# Development release · 0.10.156
+# Development release · 0.10.157
 
 ## Current build
+
+[Outdoor reflected light](reflection.md) compares the bay at the same replay positions in Athens and Rome. Manifest a07dbfab5a1d8e69 lists 49 payloads totalling 15,629,599 bytes. Estimated gzip size is 12,066,211 bytes.
+
+## Previous build · 0.10.156
 
 [Daylight across the course](cast.md) compares the first approach in Athens with the view across the sand in Rome. Manifest 07a69676b2384c86 lists 49 payloads totalling 15,628,710 bytes. Estimated gzip size is 12,065,830 bytes.
 

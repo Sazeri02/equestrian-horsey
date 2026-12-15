@@ -1,3 +1,4 @@
+import {sandPlate,floorFill} from './ground-light'
 import {terrainLight} from './sky-probe'
 import {athensLight} from './athens-light'
 import {hallLight} from './hall-light'
@@ -10,7 +11,7 @@ import type {Course} from '../content/courses'
 // only. The horizon seen by the camera is the local arena geometry.
 const plates=['orlando_stadium','stadium_01']
 const lamps=[614.5,360.5]
-const probes:T.DataTexture[]=[]
+const probes:T.DataTexture[]=[],sandProbes:T.DataTexture[]=[]
 let pending:Promise<void>|undefined
 export function loadLight(){
  return pending??=Promise.all(plates.map(async (name,i)=>{
@@ -66,11 +67,12 @@ export function fieldLight(scene:T.Scene,c:Course,pos:T.Vector3){
  }
  if(c.night)return
  const late=['alpine','villa','royal'].includes(which)
- const i=late?1:0,tex=probes[i]
- if(!tex)return
+ const i=late?1:0,base=probes[i],sand=!!c.circuit?.sand
  const sky=scene.children.find((o):o is T.HemisphereLight=>o instanceof T.HemisphereLight)
  if(!sky)return
- scene.environment=tex
+ sky.groundColor.copy(floorFill(c.circuit?.site??0,sand,late))
+ if(!base)return
+ scene.environment=sand?(sandProbes[i]??=sandPlate(base,late)):base
  scene.environmentIntensity=late?.179:which==='iron'?.43:.64
  scene.environmentRotation.y=(lamps[i]/1024-.5)*2*Math.PI-Math.atan2(pos.z,pos.x)
  // Reduce the artist fill to allow the stadium and turf to contribute.
