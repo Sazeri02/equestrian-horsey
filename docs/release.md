@@ -1,6 +1,10 @@
-# Development release · 0.10.160
+# Development release · 0.10.161
 
 ## Current build
+
+[Results at the timing end](matrix.md) shows the approach to the new Athens screen in daylight and under floodlights. Manifest eba3e80c80ec6fa1 lists 49 payloads totalling 15,634,852 bytes. Estimated gzip size is 12,068,644 bytes.
+
+## Previous build · 0.10.160
 
 [Complexion in motion](complexion.md) covers texture placement and the remaining facial work. Manifest 54eb52a2b02827a1 lists 49 payloads totalling 15,632,757 bytes. Estimated gzip size is 12,067,690 bytes.
 

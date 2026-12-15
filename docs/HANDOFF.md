@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.160** changes [rider skin](complexion.md) in both renderers. Review expression and lighting at the rail.
+The current build **0.10.161** adds [course and scoring information](matrix.md) to the jumping arena. Review legibility and shimmer at distance.
+
+Build **0.10.160** changes [rider skin](complexion.md) in both renderers. Review expression and lighting at the rail.
 
 Build **0.10.159** updates the [upper hind leg](hamstrings.md) on all three graphics settings. The crease is still visible in steep efforts.
 

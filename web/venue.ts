@@ -1,3 +1,4 @@
+import {housing,results} from './lamps'
 import {bankYaw,bankPitch,bankHeight,daylightAxis,mastShade} from './mast'
 import {canopyStrength,grassLight} from './sward'
 import {verge} from './verge'
@@ -438,10 +439,12 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  // daylight footprint, including beyond the rider's shadow camera.
  if(!c.night&&!dress)for(const o of tower.children)o.castShadow=false
  const score=group(sc,relay?scoreOffset:0,0,z0-L-4)
- cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
+ if(relay)housing(score)
+ else cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
  bake(score)
- box(score,navy,0,9,0,17,.28,1.78)
+ if(!relay)box(score,navy,0,9,0,17,.28,1.78)
  for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
+ if(relay)return {seating,weather,board:results(score,c),relay}
  const board=sign(640,218,()=>{},false)
  plane(score,board,16.45,5.61,0,6,.325)
  let last=''

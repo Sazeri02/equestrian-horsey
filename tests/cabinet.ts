@@ -1,8 +1,10 @@
+import {matrix} from '../web/lamps'
 import * as T from 'three'
 import assert from 'node:assert/strict'
 import {cabinet} from '../web/timing'
 
 for(const [w,h,depth,border,gap,panelW,panelH] of [
+ matrix,
  [11.15,7.57,.882,.35,.023,10.5,7],
  [16.9,6.1,.63,.257,.01,16.45,5.61]
 ]){

@@ -458,7 +458,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3){
   box(cabinet,shadow,x,1.56,-64.33,1.04,3.09,.66)
   box(cabinet,steel,x,.461,-64.33,1.57,.96,1.29)
   rod(cabinet,steel,V(x,1.22,-64.11),V(x+1.42*j,3.12,-64.11),.115,.115,5)
-  box(cabinet,0x253244,8.398*j,6.1,-63.73,.186,5.93,1.06)
+  if(!athens)box(cabinet,0x253244,8.398*j,6.1,-63.73,.186,5.93,1.06)
   for(const a of [-1,1])box(cabinet,steel,x+a*.3,2.28,-64.788,.076,3.4,.082)
   if(!low)for(let i=0;i<11;i++)box(cabinet,steel,x,.689+i*.274,-64.839,.64,.061,.079)
  }
