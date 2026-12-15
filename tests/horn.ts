@@ -27,3 +27,38 @@ for(const [parent,low] of [[true,true],[false,false],[true,false],[false,true]])
  assert.ok(box.max.y>.101)
  console.log(parent,low,fore,sock,q.count,box.min.y,box.max.y)
 }
+
+import {deposit} from '../web/deposit'
+for(const low of [false,true]){
+ const feet=Array.from({length:4},(_,i)=>withDetail(low,()=>hoof(new T.Group(),!!(i%2),false,low)))
+ const walls=feet.map(f=>f.getObjectByName('Hoof wall') as T.Mesh)
+ const colours=()=>walls.map(w=>w.geometry.attributes.color.array.slice())
+ const initial=colours(),m={limb:1,speed:6,x:0,v:0,tick:101,dir:0,landing:true}
+ const exercise=(sand:boolean)=>{
+  const apply=deposit(feet,sand,0)
+  apply([m],98)
+  assert.deepEqual(colours(),initial)
+  apply([m],108)
+  const loaded=colours()
+  let count=0
+  for(let i=0;i<4;i++)for(let j=0;j<initial[i].length;j+=3){
+   if(initial[i][j]===loaded[i][j])continue
+   assert.equal(i,1)
+   assert.ok(walls[i].geometry.attributes.position.getY(j/3)<.06)
+   assert.ok(j/3<walls[i].userData.shellVertices)
+   count++
+  }
+  assert.ok(count>55)
+  apply([m],350)
+  assert.notDeepEqual(colours(),loaded)
+  apply([m],108)
+  assert.deepEqual(colours(),loaded)
+  apply([m],530)
+  assert.deepEqual(colours(),initial)
+  apply([m],108);apply([],0)
+  assert.deepEqual(colours(),initial)
+  console.log({low,sand,count})
+  return loaded
+ }
+ assert.notDeepEqual(exercise(false),exercise(true))
+}

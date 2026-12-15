@@ -1,6 +1,10 @@
-# Development release · 0.10.92
+# Development release · 0.10.93
 
 ## Current build
+
+[Sand on the hoof](horn-dust.md) compares the toe, wall and shoe through a forefoot landing on sand. Manifest 56e00b0f526daab4 lists 45 payloads totalling 15,560,335 bytes. Estimated gzip size is 12,035,306 bytes.
+
+## Previous build · 0.10.92
 
 [Grass at push-off](clippings.md) compares the same planted hoof in Athens and tests particle recovery across ten venues. Manifest 8670246218bfc52b lists 45 payloads totalling 15,559,009 bytes. Estimated gzip size is 12,034,679 bytes.
 

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bake,clip,group,loft,mesh,oval,V} from './mesh'
+import {bake,clip,group,loft,mesh,oval,V,withDetail} from './mesh'
 
 // All dimensions are in the local shoe frame. The centre of the bearing
 // surface is the contact point in the WebAssembly state.
@@ -25,7 +25,7 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  // One sloping capsule up to the coronary band. Lower rings are
  // almost level. The top slopes down towards the two bulbs of the heel.
  const layers=[[.009,a,b,0],[.012,a+.0007,b+.0005,0]]
- const count=low?5:27
+ const count=low?11:27
  for(let i=1;i<=count;i++){
   const t=i/count
   const top=clip((t-.7)/.3)
@@ -34,9 +34,9 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
    b+.0005-.012*t-.006*top*top+lip,-.028*t])
  }
  layers.push([.106,0,0,-.028])
- const shell=loft(wall,horn,layers,low?12:96)
+ const shell=withDetail(false,()=>loft(wall,horn,layers,low?36:96))
  const vertices=shell.geometry.getAttribute('position')
- // loft may cap the ring resolution inside a compact parent.
+ // Keep the toe smooth even when compact scenery is active.
  const detail=vertices.count/layers.length
  const pad=(x:number)=>Math.exp(-x*x)
  for(let i=0;i<vertices.count;i++){
@@ -48,7 +48,7 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
   const bulb=back*back*Math.sin(Math.PI*t)*pad((Math.abs(side)-.41)/.35)
   const heel=.009*bulb
   const rim=pad((t-.84)/.088)
-  const ripple=low?0:.00016*striae(t,angle)*Math.sin(Math.PI*t)
+  const ripple=(low?.00009:.00016)*striae(t,angle)*Math.sin(Math.PI*t)
   const slope=(1-front)*(.013*t+.002*rim)
   const line=.00089*t*(Math.sin(angle*8)+.5*Math.cos(angle*14))
   vertices.setXYZ(i,x+front*ripple-heel,h-slope+line,
@@ -75,6 +75,7 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  bake(wall,true)
  const capsule=wall.children[0] as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
  capsule.name='Hoof wall'
+ capsule.userData.shellVertices=vertices.count-detail
  capsule.material=hornFinish
  const geometryWall=capsule.geometry
  const pigment=geometryWall.getAttribute('color'),xyz=geometryWall.getAttribute('position')
@@ -84,7 +85,7 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
   if(i<vertices.count){
    const t=clip((Math.floor(i/detail)-1)/count)
    const a=i%detail/detail*2*Math.PI
-   const grain=.12*Math.sin(33*a+2*t)+.084*Math.cos(45*a-1.7*t)
+   const grain=low?.095*Math.sin(13*a+2*t)+.067*Math.cos(9*a-1.7*t):.12*Math.sin(33*a+2*t)+.084*Math.cos(45*a-1.7*t)
    const ring=.038*striae(t,a)
    const band=.31*pad((t-.89)/.078)
    const dust=.35*clip((.032-h)*45)*(.6+.4*Math.cos(9*a))

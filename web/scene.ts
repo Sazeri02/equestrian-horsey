@@ -1,3 +1,4 @@
+import {deposit} from './deposit'
 import {crosslight} from './crosslight'
 import {exposure} from './panning'
 import {boom,portraitFocus,lensHeight,portraitAngle} from './portrait-lens'
@@ -69,6 +70,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
  let restoreSun:(()=>void)|undefined
+ let trackHorn:((tick:number)=>void)|undefined
  let streams:(()=>void)[]=[]
  let yaw=0,reset=true,scale=1,offset=0,tilt=0
  const resize=(s=scale)=>{
@@ -124,6 +126,9 @@ export async function gameView(canvas:HTMLCanvasElement){
     }
    }
    actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   const marks=land.turfLayer?.records??land.court?.grid.impressions
+   const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
+   trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    groom?.(actor.horse,actor.coatState,perf)
    grain?.(sc,c)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
@@ -139,10 +144,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    })
   })
  }
- function syncInstances(){for(const write of streams)write()}
+ function syncInstances(tick?:number){if(tick!==undefined)trackHorn?.(tick);for(const write of streams)write()}
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
   actor.pose(s,time,salute,landing,earlierSeat,prepared,turn,look,revision);land.update(s,cam);canopy?.update();banks?.update()
-  syncInstances()
+  syncInstances(s[0])
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
   const follow=chase(s,reset,comfort,aspect)

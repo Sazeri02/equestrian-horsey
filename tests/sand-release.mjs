@@ -3,6 +3,7 @@
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+const riding=!!process.env.RIDING
 const grass=!!process.env.GRASS,gpu=!process.env.GL
 const out=process.env.OUT||'../release'
 mkdirSync(out,{recursive:true})
@@ -46,7 +47,7 @@ try{
      const lens=new PerspectiveCamera(39,720/406,.035,1600)
      lens.position.set(mark.u+.98,.32,-mark.v+.41)
      lens.lookAt(mark.u,.11,-mark.v)
-     view.syncInstances()
+     view.syncInstances(s[0])
      view.r.render(view.scene,lens)
     }
     return canvas.toDataURL('image/jpeg',.97).split(',')[1]
@@ -55,9 +56,9 @@ try{
   }
  },{grass,gpu})
  await p.evaluate(grass=>window.course(!grass,false,0,true),grass)
- for(let i=0;i<=(grass?16:30);i++){
-  const t=grass?762+i*3:725+i*2
-  const frame=await p.evaluate(t=>window.draw(t,true),t)
+ for(let i=0;i<=(riding?3:process.env.SMALL?12:grass?16:30);i++){
+  const t=riding?[717,734,747,771][i]:process.env.SMALL?718+i*3:grass?762+i*3:725+i*2
+  const frame=await p.evaluate(([t,riding])=>window.draw(t,!riding),[t,riding])
   assert.deepEqual(errors,[])
   assert.ok(frame.length>16000)
   writeFileSync(out+'/'+String(i).padStart(2,'0')+'.jpg',Buffer.from(frame,'base64'))
