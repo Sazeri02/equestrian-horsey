@@ -1,6 +1,10 @@
-# Development release · 0.10.68
+# Development release · 0.10.69
 
 ## Current build
+
+[A signal from the gate](steward.md) shows a new opening gesture at two levels of detail and reports Follow camera timings. Manifest beffbd96c8aa2c55 lists 42 payloads totalling 15,527,596 bytes. Estimated gzip size is 12,021,780 bytes.
+
+## Previous build · 0.10.68
 
 [Looking through a fence](eyeline.md) shows 33 consecutive Close-up poses and verifies a backward seek to the blink. Manifest 7af0f27b2c0a90c2 lists 42 payloads totalling 15,524,492 bytes. Estimated gzip size is 12,020,272 bytes.
 

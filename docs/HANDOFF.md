@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.68** adds [rider eye motion](eyeline.md). Check the gaze at full speed and refine skin and lip detail.
+The current build **0.10.69** adds [the gate signal](steward.md). Compare repeated starts and profile the distant stands.
+
+Build **0.10.68** adds [rider eye motion](eyeline.md). Check the gaze at full speed and refine skin and lip detail.
 
 Build **0.10.67** adds [mountain culling](ridges.md). Profile it on physical hardware before expanding coverage.
 

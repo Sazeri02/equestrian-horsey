@@ -1,0 +1,2031 @@
+{
+  "info": {
+    "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "renderer": "WebGL 2",
+    "msaa": true,
+    "options": 4,
+    "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36"
+  },
+  "runs": [
+    {
+      "id": "school",
+      "start": {
+        "cold": 16426.70000000298,
+        "groups": {
+          "Venue / Mesh / MeshStandardMaterial": {
+            "calls": 61,
+            "tri": 82379,
+            "casts": 37
+          },
+          "Venue / Mesh / Competition surface": {
+            "calls": 1,
+            "tri": 5120,
+            "casts": 0
+          },
+          "Venue / Instanced / Park · olive": {
+            "calls": 3,
+            "tri": 6480,
+            "casts": 0
+          },
+          "Venue / Instanced / Park · pine": {
+            "calls": 3,
+            "tri": 12272,
+            "casts": 0
+          },
+          "Venue / Instanced / Park · cypress": {
+            "calls": 1,
+            "tri": 312,
+            "casts": 0
+          },
+          "Venue / Instanced / Park · scrub": {
+            "calls": 1,
+            "tri": 1496,
+            "casts": 0
+          },
+          "Venue / Mesh / Athens live relay": {
+            "calls": 1,
+            "tri": 2,
+            "casts": 0
+          },
+          "Venue / Mesh / Grass bank": {
+            "calls": 4,
+            "tri": 12466,
+            "casts": 0
+          },
+          "Venue / Mesh / Crest flags": {
+            "calls": 1,
+            "tri": 3168,
+            "casts": 0
+          },
+          "Venue / Mesh / Tied perimeter panels": {
+            "calls": 1,
+            "tri": 1764,
+            "casts": 0
+          },
+          "Venue / Mesh / Gallery glazing": {
+            "calls": 1,
+            "tri": 74,
+            "casts": 0
+          },
+          "Venue / Mesh / Tier rear": {
+            "calls": 6,
+            "tri": 98257,
+            "casts": 0
+          },
+          "Venue / Mesh / Tier front": {
+            "calls": 6,
+            "tri": 38779,
+            "casts": 0
+          },
+          "Venue / Mesh / Hand flags": {
+            "calls": 1,
+            "tri": 4400,
+            "casts": 0
+          },
+          "Venue / Mesh / MeshBasicMaterial": {
+            "calls": 2,
+            "tri": 962,
+            "casts": 0
+          },
+          "Venue / Instanced / MeshLambertMaterial": {
+            "calls": 1,
+            "tri": 0,
+            "casts": 0
+          },
+          "Venue / Mesh / MeshLambertMaterial": {
+            "calls": 16,
+            "tri": 14700,
+            "casts": 0
+          },
+          "Athlete / Mesh / Thalia": {
+            "calls": 1,
+            "tri": 18000,
+            "casts": 1
+          },
+          "Athlete / Mesh / Nearside saddlecloth": {
+            "calls": 1,
+            "tri": 312,
+            "casts": 1
+          },
+          "Athlete / Mesh / Offside saddlecloth": {
+            "calls": 1,
+            "tri": 312,
+            "casts": 1
+          },
+          "Athlete / Mesh / MeshStandardMaterial": {
+            "calls": 37,
+            "tri": 19844,
+            "casts": 37
+          },
+          "Athlete / Mesh / Ear shell": {
+            "calls": 2,
+            "tri": 864,
+            "casts": 2
+          },
+          "Athlete / Mesh / MeshPhysicalMaterial": {
+            "calls": 2,
+            "tri": 576,
+            "casts": 0
+          },
+          "Athlete / Mesh / Forelock": {
+            "calls": 1,
+            "tri": 1104,
+            "casts": 1
+          },
+          "Athlete / Mesh / Swept mane": {
+            "calls": 1,
+            "tri": 3240,
+            "casts": 1
+          },
+          "Athlete / Mesh / Hoof wall": {
+            "calls": 4,
+            "tri": 3072,
+            "casts": 4
+          },
+          "Athlete / Mesh / Competition coat": {
+            "calls": 1,
+            "tri": 960,
+            "casts": 1
+          },
+          "Athlete / Mesh / Coat panels": {
+            "calls": 1,
+            "tri": 1800,
+            "casts": 1
+          },
+          "Athlete / Mesh / Rider neck": {
+            "calls": 1,
+            "tri": 440,
+            "casts": 1
+          },
+          "Athlete / Mesh / Complexion": {
+            "calls": 1,
+            "tri": 12024,
+            "casts": 1
+          },
+          "Athlete / Mesh / Coiled hair": {
+            "calls": 1,
+            "tri": 768,
+            "casts": 1
+          },
+          "Athlete / Mesh / leg garment -1": {
+            "calls": 1,
+            "tri": 400,
+            "casts": 1
+          },
+          "Athlete / Mesh / boot garment -1": {
+            "calls": 1,
+            "tri": 360,
+            "casts": 1
+          },
+          "Athlete / Mesh / arm garment -1": {
+            "calls": 1,
+            "tri": 680,
+            "casts": 1
+          },
+          "Athlete / Mesh / Glove back": {
+            "calls": 2,
+            "tri": 960,
+            "casts": 2
+          },
+          "Athlete / Mesh / Left glove": {
+            "calls": 1,
+            "tri": 1840,
+            "casts": 1
+          },
+          "Athlete / Mesh / leg garment 1": {
+            "calls": 1,
+            "tri": 400,
+            "casts": 1
+          },
+          "Athlete / Mesh / boot garment 1": {
+            "calls": 1,
+            "tri": 360,
+            "casts": 1
+          },
+          "Athlete / Mesh / arm garment 1": {
+            "calls": 1,
+            "tri": 680,
+            "casts": 1
+          },
+          "Athlete / Mesh / Right glove": {
+            "calls": 1,
+            "tri": 1840,
+            "casts": 1
+          },
+          "Venue / Mesh / Flower border": {
+            "calls": 7,
+            "tri": 33789,
+            "casts": 7
+          },
+          "Venue / Mesh / Cut grass": {
+            "calls": 1,
+            "tri": 15444,
+            "casts": 0
+          },
+          "Venue / Mesh / Distant ridge 0": {
+            "calls": 1,
+            "tri": 7200,
+            "casts": 0
+          },
+          "Venue / Mesh / Distant ridge 1": {
+            "calls": 1,
+            "tri": 7200,
+            "casts": 0
+          },
+          "Venue / Mesh / Distant ridge 2": {
+            "calls": 1,
+            "tri": 7200,
+            "casts": 0
+          },
+          "Venue / Mesh / Cloud layer": {
+            "calls": 1,
+            "tri": 7520,
+            "casts": 0
+          },
+          "Venue / Instanced / MeshBasicMaterial": {
+            "calls": 1,
+            "tri": 0,
+            "casts": 0
+          },
+          "Athlete / Mesh / Nasal wing": {
+            "calls": 2,
+            "tri": 1296,
+            "casts": 0
+          },
+          "Athlete / Mesh / Crest filaments": {
+            "calls": 1,
+            "tri": 1344,
+            "casts": 0
+          },
+          "Venue / Mesh / Body shade": {
+            "calls": 1,
+            "tri": 2,
+            "casts": 0
+          },
+          "Venue / Mesh / Shoe shade 0": {
+            "calls": 1,
+            "tri": 2,
+            "casts": 0
+          },
+          "Athlete / Mesh / Left eyelids": {
+            "calls": 1,
+            "tri": 528,
+            "casts": 0
+          },
+          "Athlete / Mesh / Right eyelids": {
+            "calls": 1,
+            "tri": 528,
+            "casts": 0
+          }
+        }
+      },
+      "runs": [
+        {
+          "test": "whole",
+          "clock": 540,
+          "times": [
+            546.3000000044703,
+            408.70000000298023,
+            403,
+            431.3999999985099,
+            373.3999999985099,
+            480.6000000014901,
+            425.3999999985099,
+            500.29999999701977
+          ],
+          "cpu": [
+            30.5,
+            10.900000005960464,
+            10.399999998509884,
+            15.100000001490116,
+            9.5,
+            9.300000004470348,
+            15.299999997019768,
+            17
+          ],
+          "submits": [
+            3.899999998509884,
+            11,
+            6.200000002980232,
+            5.699999995529652,
+            4.899999998509884,
+            5.299999997019768,
+            6.800000004470348,
+            9.100000001490116
+          ],
+          "draws": [
+            [
+              195,
+              435359
+            ],
+            [
+              195,
+              435317
+            ],
+            [
+              195,
+              435347
+            ],
+            [
+              195,
+              435455
+            ],
+            [
+              195,
+              435399
+            ],
+            [
+              194,
+              435365
+            ],
+            [
+              194,
+              435461
+            ],
+            [
+              194,
+              435521
+            ]
+          ],
+          "groups": {
+            "Venue / Mesh / MeshStandardMaterial": {
+              "calls": 61,
+              "tri": 82379,
+              "casts": 37
+            },
+            "Venue / Mesh / Competition surface": {
+              "calls": 1,
+              "tri": 5120,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · olive": {
+              "calls": 3,
+              "tri": 6480,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · pine": {
+              "calls": 3,
+              "tri": 12272,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · cypress": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · scrub": {
+              "calls": 1,
+              "tri": 1496,
+              "casts": 0
+            },
+            "Venue / Mesh / Athens live relay": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Grass bank": {
+              "calls": 4,
+              "tri": 12466,
+              "casts": 0
+            },
+            "Venue / Mesh / Crest flags": {
+              "calls": 1,
+              "tri": 3168,
+              "casts": 0
+            },
+            "Venue / Mesh / Tied perimeter panels": {
+              "calls": 1,
+              "tri": 1764,
+              "casts": 0
+            },
+            "Venue / Mesh / Gallery glazing": {
+              "calls": 1,
+              "tri": 74,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier rear": {
+              "calls": 6,
+              "tri": 98257,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier front": {
+              "calls": 6,
+              "tri": 38779,
+              "casts": 0
+            },
+            "Venue / Mesh / Hand flags": {
+              "calls": 1,
+              "tri": 4400,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshBasicMaterial": {
+              "calls": 2,
+              "tri": 962,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshLambertMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshLambertMaterial": {
+              "calls": 16,
+              "tri": 14700,
+              "casts": 0
+            },
+            "Athlete / Mesh / Thalia": {
+              "calls": 1,
+              "tri": 18000,
+              "casts": 1
+            },
+            "Athlete / Mesh / Nearside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / Offside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / MeshStandardMaterial": {
+              "calls": 37,
+              "tri": 19844,
+              "casts": 37
+            },
+            "Athlete / Mesh / Ear shell": {
+              "calls": 2,
+              "tri": 864,
+              "casts": 2
+            },
+            "Athlete / Mesh / MeshPhysicalMaterial": {
+              "calls": 2,
+              "tri": 576,
+              "casts": 0
+            },
+            "Athlete / Mesh / Forelock": {
+              "calls": 1,
+              "tri": 1104,
+              "casts": 1
+            },
+            "Athlete / Mesh / Swept mane": {
+              "calls": 1,
+              "tri": 3240,
+              "casts": 1
+            },
+            "Athlete / Mesh / Hoof wall": {
+              "calls": 4,
+              "tri": 3072,
+              "casts": 4
+            },
+            "Athlete / Mesh / Competition coat": {
+              "calls": 1,
+              "tri": 960,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coat panels": {
+              "calls": 1,
+              "tri": 1800,
+              "casts": 1
+            },
+            "Athlete / Mesh / Rider neck": {
+              "calls": 1,
+              "tri": 440,
+              "casts": 1
+            },
+            "Athlete / Mesh / Complexion": {
+              "calls": 1,
+              "tri": 12024,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coiled hair": {
+              "calls": 1,
+              "tri": 768,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment -1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment -1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment -1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Glove back": {
+              "calls": 2,
+              "tri": 960,
+              "casts": 2
+            },
+            "Athlete / Mesh / Left glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment 1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment 1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment 1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Right glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Venue / Mesh / Flower border": {
+              "calls": 7,
+              "tri": 33789,
+              "casts": 7
+            },
+            "Venue / Mesh / Cut grass": {
+              "calls": 1,
+              "tri": 15444,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 0": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 1": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 2": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Cloud layer": {
+              "calls": 1,
+              "tri": 7520,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshBasicMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Athlete / Mesh / Nasal wing": {
+              "calls": 2,
+              "tri": 1296,
+              "casts": 0
+            },
+            "Athlete / Mesh / Crest filaments": {
+              "calls": 1,
+              "tri": 1344,
+              "casts": 0
+            },
+            "Venue / Mesh / Body shade": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Shoe shade 0": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Athlete / Mesh / Left eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            },
+            "Athlete / Mesh / Right eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            }
+          }
+        },
+        {
+          "test": "frozen",
+          "clock": 540,
+          "times": [
+            413,
+            377.70000000298023,
+            342.09999999403954,
+            403.5,
+            364.6000000014901,
+            366.8999999985099,
+            361,
+            320.8999999985099
+          ],
+          "cpu": [
+            12.899999998509884,
+            14.100000001490116,
+            7.0999999940395355,
+            9,
+            10.100000001490116,
+            27.69999999552965,
+            7.600000001490116,
+            7.5
+          ],
+          "submits": [
+            14.5,
+            5.399999998509884,
+            3.8000000044703484,
+            6.200000002980232,
+            3.5,
+            8.700000002980232,
+            3.1999999955296516,
+            6.700000002980232
+          ],
+          "draws": [
+            [
+              195,
+              435359
+            ],
+            [
+              195,
+              435317
+            ],
+            [
+              195,
+              435347
+            ],
+            [
+              195,
+              435455
+            ],
+            [
+              195,
+              435399
+            ],
+            [
+              194,
+              435365
+            ],
+            [
+              194,
+              435461
+            ],
+            [
+              194,
+              435521
+            ]
+          ],
+          "groups": {
+            "Venue / Mesh / MeshStandardMaterial": {
+              "calls": 61,
+              "tri": 82379,
+              "casts": 37
+            },
+            "Venue / Mesh / Competition surface": {
+              "calls": 1,
+              "tri": 5120,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · olive": {
+              "calls": 3,
+              "tri": 6480,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · pine": {
+              "calls": 3,
+              "tri": 12272,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · cypress": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · scrub": {
+              "calls": 1,
+              "tri": 1496,
+              "casts": 0
+            },
+            "Venue / Mesh / Athens live relay": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Grass bank": {
+              "calls": 4,
+              "tri": 12466,
+              "casts": 0
+            },
+            "Venue / Mesh / Crest flags": {
+              "calls": 1,
+              "tri": 3168,
+              "casts": 0
+            },
+            "Venue / Mesh / Tied perimeter panels": {
+              "calls": 1,
+              "tri": 1764,
+              "casts": 0
+            },
+            "Venue / Mesh / Gallery glazing": {
+              "calls": 1,
+              "tri": 74,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier rear": {
+              "calls": 6,
+              "tri": 98257,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier front": {
+              "calls": 6,
+              "tri": 38779,
+              "casts": 0
+            },
+            "Venue / Mesh / Hand flags": {
+              "calls": 1,
+              "tri": 4400,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshBasicMaterial": {
+              "calls": 2,
+              "tri": 962,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshLambertMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshLambertMaterial": {
+              "calls": 16,
+              "tri": 14700,
+              "casts": 0
+            },
+            "Athlete / Mesh / Thalia": {
+              "calls": 1,
+              "tri": 18000,
+              "casts": 1
+            },
+            "Athlete / Mesh / Nearside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / Offside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / MeshStandardMaterial": {
+              "calls": 37,
+              "tri": 19844,
+              "casts": 37
+            },
+            "Athlete / Mesh / Ear shell": {
+              "calls": 2,
+              "tri": 864,
+              "casts": 2
+            },
+            "Athlete / Mesh / MeshPhysicalMaterial": {
+              "calls": 2,
+              "tri": 576,
+              "casts": 0
+            },
+            "Athlete / Mesh / Forelock": {
+              "calls": 1,
+              "tri": 1104,
+              "casts": 1
+            },
+            "Athlete / Mesh / Swept mane": {
+              "calls": 1,
+              "tri": 3240,
+              "casts": 1
+            },
+            "Athlete / Mesh / Hoof wall": {
+              "calls": 4,
+              "tri": 3072,
+              "casts": 4
+            },
+            "Athlete / Mesh / Competition coat": {
+              "calls": 1,
+              "tri": 960,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coat panels": {
+              "calls": 1,
+              "tri": 1800,
+              "casts": 1
+            },
+            "Athlete / Mesh / Rider neck": {
+              "calls": 1,
+              "tri": 440,
+              "casts": 1
+            },
+            "Athlete / Mesh / Complexion": {
+              "calls": 1,
+              "tri": 12024,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coiled hair": {
+              "calls": 1,
+              "tri": 768,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment -1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment -1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment -1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Glove back": {
+              "calls": 2,
+              "tri": 960,
+              "casts": 2
+            },
+            "Athlete / Mesh / Left glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment 1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment 1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment 1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Right glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Venue / Mesh / Flower border": {
+              "calls": 7,
+              "tri": 33789,
+              "casts": 7
+            },
+            "Venue / Mesh / Cut grass": {
+              "calls": 1,
+              "tri": 15444,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 0": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 1": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 2": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Cloud layer": {
+              "calls": 1,
+              "tri": 7520,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshBasicMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Athlete / Mesh / Nasal wing": {
+              "calls": 2,
+              "tri": 1296,
+              "casts": 0
+            },
+            "Athlete / Mesh / Crest filaments": {
+              "calls": 1,
+              "tri": 1344,
+              "casts": 0
+            },
+            "Venue / Mesh / Body shade": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Shoe shade 0": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Athlete / Mesh / Left eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            },
+            "Athlete / Mesh / Right eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            }
+          }
+        },
+        {
+          "test": "actors-frozen",
+          "clock": 540,
+          "times": [
+            64.69999999552965,
+            72.60000000149012,
+            72.10000000149012,
+            110.39999999850988,
+            73.60000000149012,
+            68.90000000596046,
+            68.79999999701977,
+            70
+          ],
+          "cpu": [
+            6.699999995529652,
+            6.700000002980232,
+            6.100000001490116,
+            9.699999995529652,
+            8.700000002980232,
+            7.300000004470348,
+            6,
+            7.699999995529652
+          ],
+          "submits": [
+            2.399999998509884,
+            8.600000001490116,
+            1.3999999985098839,
+            2.7000000029802322,
+            2,
+            2.7999999970197678,
+            10.599999994039536,
+            1.1000000014901161
+          ],
+          "draws": [
+            [
+              71,
+              74533
+            ],
+            [
+              71,
+              74533
+            ],
+            [
+              71,
+              74533
+            ],
+            [
+              71,
+              74533
+            ],
+            [
+              71,
+              74533
+            ],
+            [
+              71,
+              74533
+            ],
+            [
+              71,
+              74533
+            ],
+            [
+              71,
+              74533
+            ]
+          ],
+          "groups": {
+            "Athlete / Mesh / Thalia": {
+              "calls": 1,
+              "tri": 18000,
+              "casts": 1
+            },
+            "Athlete / Mesh / Nearside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / Offside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / MeshStandardMaterial": {
+              "calls": 37,
+              "tri": 19844,
+              "casts": 37
+            },
+            "Athlete / Mesh / Ear shell": {
+              "calls": 2,
+              "tri": 864,
+              "casts": 2
+            },
+            "Athlete / Mesh / MeshPhysicalMaterial": {
+              "calls": 2,
+              "tri": 576,
+              "casts": 0
+            },
+            "Athlete / Mesh / Forelock": {
+              "calls": 1,
+              "tri": 1104,
+              "casts": 1
+            },
+            "Athlete / Mesh / Swept mane": {
+              "calls": 1,
+              "tri": 3240,
+              "casts": 1
+            },
+            "Athlete / Mesh / Hoof wall": {
+              "calls": 4,
+              "tri": 3072,
+              "casts": 4
+            },
+            "Athlete / Mesh / Competition coat": {
+              "calls": 1,
+              "tri": 960,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coat panels": {
+              "calls": 1,
+              "tri": 1800,
+              "casts": 1
+            },
+            "Athlete / Mesh / Rider neck": {
+              "calls": 1,
+              "tri": 440,
+              "casts": 1
+            },
+            "Athlete / Mesh / Complexion": {
+              "calls": 1,
+              "tri": 12024,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coiled hair": {
+              "calls": 1,
+              "tri": 768,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment -1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment -1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment -1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Glove back": {
+              "calls": 2,
+              "tri": 960,
+              "casts": 2
+            },
+            "Athlete / Mesh / Left glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment 1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment 1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment 1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Right glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Athlete / Mesh / Nasal wing": {
+              "calls": 2,
+              "tri": 1296,
+              "casts": 0
+            },
+            "Athlete / Mesh / Crest filaments": {
+              "calls": 1,
+              "tri": 1344,
+              "casts": 0
+            },
+            "Athlete / Mesh / Left eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            },
+            "Athlete / Mesh / Right eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            }
+          }
+        },
+        {
+          "test": "land-frozen",
+          "clock": 540,
+          "times": [
+            250.80000000447035,
+            260.5,
+            249.60000000149012,
+            312.3999999985099,
+            302,
+            438.6000000014901,
+            402.19999999552965,
+            289.59999999403954
+          ],
+          "cpu": [
+            11.100000001490116,
+            10.299999997019768,
+            7.399999998509884,
+            13,
+            10.5,
+            9.100000001490116,
+            82.69999999552965,
+            7
+          ],
+          "submits": [
+            2.600000001490116,
+            2.600000001490116,
+            2.5,
+            3.5,
+            4.200000002980232,
+            2.100000001490116,
+            7.700000002980232,
+            2.2999999970197678
+          ],
+          "draws": [
+            [
+              125,
+              360827
+            ],
+            [
+              125,
+              360785
+            ],
+            [
+              125,
+              360815
+            ],
+            [
+              125,
+              360923
+            ],
+            [
+              125,
+              360867
+            ],
+            [
+              124,
+              360833
+            ],
+            [
+              124,
+              360929
+            ],
+            [
+              124,
+              360989
+            ]
+          ],
+          "groups": {
+            "Venue / Mesh / MeshStandardMaterial": {
+              "calls": 61,
+              "tri": 82379,
+              "casts": 37
+            },
+            "Venue / Mesh / Competition surface": {
+              "calls": 1,
+              "tri": 5120,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · olive": {
+              "calls": 3,
+              "tri": 6480,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · pine": {
+              "calls": 3,
+              "tri": 12272,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · cypress": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · scrub": {
+              "calls": 1,
+              "tri": 1496,
+              "casts": 0
+            },
+            "Venue / Mesh / Athens live relay": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Grass bank": {
+              "calls": 4,
+              "tri": 12466,
+              "casts": 0
+            },
+            "Venue / Mesh / Crest flags": {
+              "calls": 1,
+              "tri": 3168,
+              "casts": 0
+            },
+            "Venue / Mesh / Tied perimeter panels": {
+              "calls": 1,
+              "tri": 1764,
+              "casts": 0
+            },
+            "Venue / Mesh / Gallery glazing": {
+              "calls": 1,
+              "tri": 74,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier rear": {
+              "calls": 6,
+              "tri": 98257,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier front": {
+              "calls": 6,
+              "tri": 38779,
+              "casts": 0
+            },
+            "Venue / Mesh / Hand flags": {
+              "calls": 1,
+              "tri": 4400,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshBasicMaterial": {
+              "calls": 2,
+              "tri": 962,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshLambertMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshLambertMaterial": {
+              "calls": 16,
+              "tri": 14700,
+              "casts": 0
+            },
+            "Venue / Mesh / Flower border": {
+              "calls": 7,
+              "tri": 33789,
+              "casts": 7
+            },
+            "Venue / Mesh / Cut grass": {
+              "calls": 1,
+              "tri": 15444,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 0": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 1": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 2": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Cloud layer": {
+              "calls": 1,
+              "tri": 7520,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshBasicMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Venue / Mesh / Body shade": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Shoe shade 0": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            }
+          }
+        },
+        {
+          "test": "small",
+          "clock": 540,
+          "times": [
+            221,
+            269.6000000014901,
+            223.09999999403954,
+            390.30000000447035,
+            224,
+            239.60000000149012,
+            247.39999999850988,
+            208.10000000149012
+          ],
+          "cpu": [
+            5.800000004470348,
+            5.9000000059604645,
+            6.199999995529652,
+            9.5,
+            6.399999998509884,
+            6.5,
+            5.899999998509884,
+            6.399999998509884
+          ],
+          "submits": [
+            3,
+            3.2999999970197678,
+            3.899999998509884,
+            4.200000002980232,
+            4.399999998509884,
+            6.899999998509884,
+            5.700000002980232,
+            5.300000004470348
+          ],
+          "draws": [
+            [
+              195,
+              435359
+            ],
+            [
+              195,
+              435317
+            ],
+            [
+              195,
+              435347
+            ],
+            [
+              195,
+              435455
+            ],
+            [
+              195,
+              435399
+            ],
+            [
+              194,
+              435365
+            ],
+            [
+              194,
+              435461
+            ],
+            [
+              194,
+              435521
+            ]
+          ],
+          "groups": {
+            "Venue / Mesh / MeshStandardMaterial": {
+              "calls": 61,
+              "tri": 82379,
+              "casts": 37
+            },
+            "Venue / Mesh / Competition surface": {
+              "calls": 1,
+              "tri": 5120,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · olive": {
+              "calls": 3,
+              "tri": 6480,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · pine": {
+              "calls": 3,
+              "tri": 12272,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · cypress": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · scrub": {
+              "calls": 1,
+              "tri": 1496,
+              "casts": 0
+            },
+            "Venue / Mesh / Athens live relay": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Grass bank": {
+              "calls": 4,
+              "tri": 12466,
+              "casts": 0
+            },
+            "Venue / Mesh / Crest flags": {
+              "calls": 1,
+              "tri": 3168,
+              "casts": 0
+            },
+            "Venue / Mesh / Tied perimeter panels": {
+              "calls": 1,
+              "tri": 1764,
+              "casts": 0
+            },
+            "Venue / Mesh / Gallery glazing": {
+              "calls": 1,
+              "tri": 74,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier rear": {
+              "calls": 6,
+              "tri": 98257,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier front": {
+              "calls": 6,
+              "tri": 38779,
+              "casts": 0
+            },
+            "Venue / Mesh / Hand flags": {
+              "calls": 1,
+              "tri": 4400,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshBasicMaterial": {
+              "calls": 2,
+              "tri": 962,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshLambertMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshLambertMaterial": {
+              "calls": 16,
+              "tri": 14700,
+              "casts": 0
+            },
+            "Athlete / Mesh / Thalia": {
+              "calls": 1,
+              "tri": 18000,
+              "casts": 1
+            },
+            "Athlete / Mesh / Nearside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / Offside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / MeshStandardMaterial": {
+              "calls": 37,
+              "tri": 19844,
+              "casts": 37
+            },
+            "Athlete / Mesh / Ear shell": {
+              "calls": 2,
+              "tri": 864,
+              "casts": 2
+            },
+            "Athlete / Mesh / MeshPhysicalMaterial": {
+              "calls": 2,
+              "tri": 576,
+              "casts": 0
+            },
+            "Athlete / Mesh / Forelock": {
+              "calls": 1,
+              "tri": 1104,
+              "casts": 1
+            },
+            "Athlete / Mesh / Swept mane": {
+              "calls": 1,
+              "tri": 3240,
+              "casts": 1
+            },
+            "Athlete / Mesh / Hoof wall": {
+              "calls": 4,
+              "tri": 3072,
+              "casts": 4
+            },
+            "Athlete / Mesh / Competition coat": {
+              "calls": 1,
+              "tri": 960,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coat panels": {
+              "calls": 1,
+              "tri": 1800,
+              "casts": 1
+            },
+            "Athlete / Mesh / Rider neck": {
+              "calls": 1,
+              "tri": 440,
+              "casts": 1
+            },
+            "Athlete / Mesh / Complexion": {
+              "calls": 1,
+              "tri": 12024,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coiled hair": {
+              "calls": 1,
+              "tri": 768,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment -1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment -1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment -1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Glove back": {
+              "calls": 2,
+              "tri": 960,
+              "casts": 2
+            },
+            "Athlete / Mesh / Left glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment 1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment 1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment 1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Right glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Venue / Mesh / Flower border": {
+              "calls": 7,
+              "tri": 33789,
+              "casts": 7
+            },
+            "Venue / Mesh / Cut grass": {
+              "calls": 1,
+              "tri": 15444,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 0": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 1": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 2": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Cloud layer": {
+              "calls": 1,
+              "tri": 7520,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshBasicMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Athlete / Mesh / Nasal wing": {
+              "calls": 2,
+              "tri": 1296,
+              "casts": 0
+            },
+            "Athlete / Mesh / Crest filaments": {
+              "calls": 1,
+              "tri": 1344,
+              "casts": 0
+            },
+            "Venue / Mesh / Body shade": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Shoe shade 0": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Athlete / Mesh / Left eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            },
+            "Athlete / Mesh / Right eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            }
+          }
+        },
+        {
+          "test": "whole",
+          "clock": 540,
+          "times": [
+            448.19999999552965,
+            357.90000000596046,
+            348,
+            475,
+            377.30000000447035,
+            407.59999999403954,
+            337.6000000014901,
+            461.6000000014901
+          ],
+          "cpu": [
+            6.199999995529652,
+            9.800000004470348,
+            6.399999998509884,
+            9,
+            6.899999998509884,
+            12,
+            8.100000001490116,
+            9.399999998509884
+          ],
+          "submits": [
+            3.9000000059604645,
+            7.5,
+            3.899999998509884,
+            4.699999995529652,
+            6.700000002980232,
+            7.199999995529652,
+            5.299999997019768,
+            7.5
+          ],
+          "draws": [
+            [
+              195,
+              435359
+            ],
+            [
+              195,
+              435317
+            ],
+            [
+              195,
+              435347
+            ],
+            [
+              195,
+              435455
+            ],
+            [
+              195,
+              435399
+            ],
+            [
+              194,
+              435365
+            ],
+            [
+              194,
+              435461
+            ],
+            [
+              194,
+              435521
+            ]
+          ],
+          "groups": {
+            "Venue / Mesh / MeshStandardMaterial": {
+              "calls": 61,
+              "tri": 82379,
+              "casts": 37
+            },
+            "Venue / Mesh / Competition surface": {
+              "calls": 1,
+              "tri": 5120,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · olive": {
+              "calls": 3,
+              "tri": 6480,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · pine": {
+              "calls": 3,
+              "tri": 12272,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · cypress": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 0
+            },
+            "Venue / Instanced / Park · scrub": {
+              "calls": 1,
+              "tri": 1496,
+              "casts": 0
+            },
+            "Venue / Mesh / Athens live relay": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Grass bank": {
+              "calls": 4,
+              "tri": 12466,
+              "casts": 0
+            },
+            "Venue / Mesh / Crest flags": {
+              "calls": 1,
+              "tri": 3168,
+              "casts": 0
+            },
+            "Venue / Mesh / Tied perimeter panels": {
+              "calls": 1,
+              "tri": 1764,
+              "casts": 0
+            },
+            "Venue / Mesh / Gallery glazing": {
+              "calls": 1,
+              "tri": 74,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier rear": {
+              "calls": 6,
+              "tri": 98257,
+              "casts": 0
+            },
+            "Venue / Mesh / Tier front": {
+              "calls": 6,
+              "tri": 38779,
+              "casts": 0
+            },
+            "Venue / Mesh / Hand flags": {
+              "calls": 1,
+              "tri": 4400,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshBasicMaterial": {
+              "calls": 2,
+              "tri": 962,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshLambertMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Venue / Mesh / MeshLambertMaterial": {
+              "calls": 16,
+              "tri": 14700,
+              "casts": 0
+            },
+            "Athlete / Mesh / Thalia": {
+              "calls": 1,
+              "tri": 18000,
+              "casts": 1
+            },
+            "Athlete / Mesh / Nearside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / Offside saddlecloth": {
+              "calls": 1,
+              "tri": 312,
+              "casts": 1
+            },
+            "Athlete / Mesh / MeshStandardMaterial": {
+              "calls": 37,
+              "tri": 19844,
+              "casts": 37
+            },
+            "Athlete / Mesh / Ear shell": {
+              "calls": 2,
+              "tri": 864,
+              "casts": 2
+            },
+            "Athlete / Mesh / MeshPhysicalMaterial": {
+              "calls": 2,
+              "tri": 576,
+              "casts": 0
+            },
+            "Athlete / Mesh / Forelock": {
+              "calls": 1,
+              "tri": 1104,
+              "casts": 1
+            },
+            "Athlete / Mesh / Swept mane": {
+              "calls": 1,
+              "tri": 3240,
+              "casts": 1
+            },
+            "Athlete / Mesh / Hoof wall": {
+              "calls": 4,
+              "tri": 3072,
+              "casts": 4
+            },
+            "Athlete / Mesh / Competition coat": {
+              "calls": 1,
+              "tri": 960,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coat panels": {
+              "calls": 1,
+              "tri": 1800,
+              "casts": 1
+            },
+            "Athlete / Mesh / Rider neck": {
+              "calls": 1,
+              "tri": 440,
+              "casts": 1
+            },
+            "Athlete / Mesh / Complexion": {
+              "calls": 1,
+              "tri": 12024,
+              "casts": 1
+            },
+            "Athlete / Mesh / Coiled hair": {
+              "calls": 1,
+              "tri": 768,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment -1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment -1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment -1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Glove back": {
+              "calls": 2,
+              "tri": 960,
+              "casts": 2
+            },
+            "Athlete / Mesh / Left glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Athlete / Mesh / leg garment 1": {
+              "calls": 1,
+              "tri": 400,
+              "casts": 1
+            },
+            "Athlete / Mesh / boot garment 1": {
+              "calls": 1,
+              "tri": 360,
+              "casts": 1
+            },
+            "Athlete / Mesh / arm garment 1": {
+              "calls": 1,
+              "tri": 680,
+              "casts": 1
+            },
+            "Athlete / Mesh / Right glove": {
+              "calls": 1,
+              "tri": 1840,
+              "casts": 1
+            },
+            "Venue / Mesh / Flower border": {
+              "calls": 7,
+              "tri": 33789,
+              "casts": 7
+            },
+            "Venue / Mesh / Cut grass": {
+              "calls": 1,
+              "tri": 15444,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 0": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 1": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Distant ridge 2": {
+              "calls": 1,
+              "tri": 7200,
+              "casts": 0
+            },
+            "Venue / Mesh / Cloud layer": {
+              "calls": 1,
+              "tri": 7520,
+              "casts": 0
+            },
+            "Venue / Instanced / MeshBasicMaterial": {
+              "calls": 1,
+              "tri": 0,
+              "casts": 0
+            },
+            "Athlete / Mesh / Nasal wing": {
+              "calls": 2,
+              "tri": 1296,
+              "casts": 0
+            },
+            "Athlete / Mesh / Crest filaments": {
+              "calls": 1,
+              "tri": 1344,
+              "casts": 0
+            },
+            "Venue / Mesh / Body shade": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Venue / Mesh / Shoe shade 0": {
+              "calls": 1,
+              "tri": 2,
+              "casts": 0
+            },
+            "Athlete / Mesh / Left eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            },
+            "Athlete / Mesh / Right eyelids": {
+              "calls": 1,
+              "tri": 528,
+              "casts": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

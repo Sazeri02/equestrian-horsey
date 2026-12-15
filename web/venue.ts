@@ -1,3 +1,4 @@
+import {gateSteward} from './steward'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
 import {fieldLight} from './stadium-light'
@@ -613,25 +614,12 @@ function inGate(sc:T.Scene,c:Course){
  for(let y of [.35,.74,1.13])box(gate,white,2.71,y,0,5.42,.095,.085)
  for(let x of [.095,2.71,5.3])box(gate,navy,x,.74,0,.118,1.1,.13)
  box(gate,metal,5.3,1.08,.084,.21,.047,.06)
- const steward=group(p,2.37,0,1.42),arm=group(steward,-.193,1.429,0)
- const sk=0xb9764e
- loft(steward,blue,[[.846,.17,.124],[1.21,.177,.13],[1.412,.226,.149],[1.51,.164,.12],[1.56,.057,.08]],14)
- for(let s of [-1,1]){
-  rod(steward,navy,V(s*.103,.073,0),V(s*.092,.93,0),.068,.099)
-  oval(steward,0x262222,.106*s,.072,.031,.086,.073,.149)
- }
- rod(steward,blue,V(.18,1.438,0),V(.25,1.209,.023),.089,.078)
- rod(steward,sk,V(.25,1.209,.023),V(.266,.894,.146),.057,.044)
- oval(steward,sk,0,1.645,0,.102,.145,.108)
- oval(steward,white,0,1.734,0,.118,.086,.128);oval(steward,white,0,1.72,.114,.095,.014,.097)
- for(let s of [-1,1])oval(steward,navy,s*.05,1.651,.091,.051,.025,.019)
- rod(arm,blue,V(),V(-.204,0,0),.097,.078);rod(arm,sk,V(-.19,0,0),V(-.49,0,0),.061,.044)
- oval(arm,sk,-.52,.019,0,.074,.044,.044)
- bake(building,true);bake(gate,true);bake(arm,true)
+ const signal=gateSteward(p)
+ bake(building,true);bake(gate,true)
  return (s:Float32Array)=>{
   const t=clip((s[2]+71)/7),open=t*t*(3-2*t)
   gate.rotation.y=open*Math.PI/2
-  arm.rotation.z=1.24-open*1.65+Math.sin(s[0]/29)*.12
+  signal(s,x)
  }
 }
 export function venue(sc:T.Scene,c:Course,performanceMode=false){
