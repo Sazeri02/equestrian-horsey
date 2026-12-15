@@ -236,3 +236,12 @@ a.kit:hover{color:white;background:#ffffff13}
 @media(prefers-reduced-motion:reduce){#preparing{animation:none}}
 
 .bow{position:absolute;bottom:5%;right:5%;pointer-events:auto}
+.tour,.cities{display:grid;grid-template-columns:1fr 1fr;gap:.65em}
+.tour{gap:2em;align-items:start}
+.cities button{background:#ffffff0a;border:1px solid #ffffff26;border-left:.38em solid var(--trim);text-align:left;padding:.74em .78em}
+.cities button[aria-pressed=true]{background:linear-gradient(115deg,var(--trim),#132841);border-color:var(--accent)}
+.cities small,.cities b{display:block}
+.cities small{margin-top:.22em;color:#dae5ed;font-size:.79em}
+.tour select{display:block;margin:.35em 0 .85em;width:100%}
+.tour section{min-width:0}
+@media(max-width:730px){.tour{grid-template-columns:1fr;gap:1em}.cities button{padding:.45em}}

@@ -61,7 +61,7 @@ export class Impacts{
   if(e.type===1){
    if(!(s[15]&(1<<e.limb)))return
    this.feet[e.limb]=e
-   const kind=wet(c,e.u,e.v)?'water':c.mode===1?'sand':c.mode===2?'earth':'grass'
+   const kind=wet(c,e.u,e.v)?'water':(c.mode===1||c.circuit?.sand)?'sand':c.mode===2?'earth':'grass'
    const landing=e.impression?.landing||s[19]>.7
    const speed=clamp(Math.abs(e.value)/9)
    const load=(.118+.136*speed)*(landing?1.56:1)*(e.limb%2?1:.91)
@@ -87,9 +87,9 @@ export class Impacts{
    // are proxies for disturbed surface, not a measurement of hoof sliding.
    if(wet(c,e.u,e.v))continue
    const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076))
-   if(force>.09)this.add('scuff',s,e.u,e.v,force*(c.mode===1?.081:.046),i,c.mode===1?.78:1.08)
+   if(force>.09)this.add('scuff',s,e.u,e.v,force*((c.mode===1||c.circuit?.sand)?.081:.046),i,(c.mode===1||c.circuit?.sand)?.78:1.08)
   }
-  if(c.mode===1||c.mode===2)return
+  if(c.mode===1||c.mode===2||c.circuit?.sand)return
   for(let i=0;i<c.g.length;i++){
    const t=s[64+i],age=s[0]-Math.abs(t)
    if(!t||age<1||age>120)continue

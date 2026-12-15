@@ -1,3 +1,4 @@
+import {pigmentFor} from './coat'
 import {throat} from './throat'
 import {crest} from './mane'
 import {fitted} from './skin'
@@ -75,7 +76,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const root=new T.Group(),rig=clone(model),horse=rig.getObjectByName('Thalia') as T.SkinnedMesh
  root.add(rig)
  if(horse.skeleton.bones.length===21)horse.geometry=fitted(horse.geometry)
- const {m:coatMat,state:coatState}=coat(which,low)
+ if(field?.circuit)horse.geometry=pigmentFor(horse.geometry,field.circuit.mount)
+ const {m:coatMat,state:coatState}=coat(field?.circuit?.mount??which,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
  const bones=slots.map(name=>{
@@ -141,7 +143,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  loft(jacket,ivory,[[.315,.013,.014,.138],[.384,.015,.045,.13],[.443,.015,.051,.098],[.5,.016,.041,.071]])
  oval(jacket,brass,.14,.385,0,.006,.005,.024)
  for(let side of sx)curve(jacket,cloth,[[.145,.295,0],[.129,.395,.084*side],[.068,.463,.093*side]],.018)
- const bib=canvasTexture(256,256,c=>{c.fillStyle='#fffdf0';c.fillRect(0,0,256,256);c.fillStyle='#123d7a';c.fillRect(0,0,256,65);c.fillStyle='white';c.font='bold 33px sans-serif';c.textAlign='center';c.fillText('ATHENS 04',128,46);c.fillStyle='#102039';c.font='bold 124px sans-serif';c.fillText(String([124,209,316][which]),128,208)})
+ const bib=canvasTexture(256,256,c=>{c.fillStyle='#fffdf0';c.fillRect(0,0,256,256);c.fillStyle='#123d7a';c.fillRect(0,0,256,65);c.fillStyle='white';c.font='bold 33px sans-serif';c.textAlign='center';c.fillText(field?.circuit?'GRAND PRIX':'ATHENS 04',128,46);c.fillStyle='#102039';c.font='bold 124px sans-serif';c.fillText(String([124,209,316][which]),128,208)})
  let number=mesh(jacket,new T.PlaneGeometry(.222,.209,1,8),new T.MeshStandardMaterial({map:bib}),xc?-.147:-.122,.313,0);number.rotation.y=-pi/2
  bake(jacket)
  const back=riderBack(jacket)

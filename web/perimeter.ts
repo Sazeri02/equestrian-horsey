@@ -1,3 +1,4 @@
+import {stops} from '../content/circuit'
 import * as T from 'three'
 import type {Course} from '../content/courses'
 import {bake,box,canvasTexture,group,mesh,rand,rod,V} from './mesh'
@@ -31,11 +32,16 @@ export function pennant(u:number,v:number,phase:number,time:number){
   z:.25*u+u*(.18*sin(theta)+.061*sin(2*theta+v))}
 }
 
-function branding(){
+function branding(course:Course){
+ const stop=course.circuit?.site?stops[course.circuit.site]:undefined
  const atlas=canvasTexture(1536,768,ctx=>{
   const light=['#0964b5','#1278cf','#ffcb53','#abb635','#498fc5','#157dc4']
   const dark=['#063977','#094ca2','#e49714','#8c9a23','#2475a9','#095494']
   for(let row=0;row<6;row++){
+   if(stop){
+    const col=new T.Color([2,3].includes(row)?stop.gold:stop.trim)
+    light[row]='#'+col.getHexString();dark[row]='#'+col.multiplyScalar(.52).getHexString()
+   }
    ctx.save();ctx.translate(0,row*128)
    ctx.beginPath();ctx.rect(0,0,1536,128);ctx.clip()
    const fill=ctx.createLinearGradient(0,128,390,-210)
@@ -50,7 +56,7 @@ function branding(){
    }
    if(row===0||row===5){
     ctx.font='bold 61px sans-serif';ctx.textAlign='center'
-    ctx.fillStyle='#fffaea';ctx.fillText('A T H E N S    2 0 0 4',882,91)
+    ctx.fillStyle='#fffaea';ctx.fillText(stop?stop.city.toUpperCase()+'   /   GRAND PRIX':'A T H E N S    2 0 0 4',882,91)
    }
    for(let i=0;i<88;i++){
     const x=1536*i/88
@@ -97,7 +103,7 @@ function colours(){
 }
 
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
-function fabric(sc:T.Scene,panels:Piece[],flags:boolean,low:boolean){
+function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean){
  const cols=flags?low?6:10:low?9:21,rows=flags?2:low?2:4,bands=flags?16:6
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
@@ -109,7 +115,7 @@ function fabric(sc:T.Scene,panels:Piece[],flags:boolean,low:boolean){
   if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
  }
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
- const m=mesh(sc,g,flags?colours():branding())
+ const m=mesh(sc,g,flags?colours():branding(course))
  m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
  function pose(time:number){
@@ -210,14 +216,14 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
   if(side===2)continue
   const crest=6.96
   earth(green,-w-15.7,w+15.7,crest,low)
-  box(root,0x6db0d8,0,crest+.601,-16.11,2*w+29,1.23,.16)
+  box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,2*w+29,1.23,.16)
   box(root,0xa7c9dc,0,crest+1.227,-16.11,2*w+29,.08,.166)
   for(let j=-w-13;j<w+15;j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
   if(side===0)for(const j of [-1,1]){
    box(root,0x619abf,j*60.23,crest+.623,-15.69,2.18,1.29,.124).rotation.y=-j*PI/4
   }
-  if(side===3)pavilion(root,3,crest,-18,48,low)
-  if(side===0)for(const j of [-1,1])pavilion(root,22*j,crest,-18,20,low)
+  if(!course.circuit?.site&&side===3)pavilion(root,3,crest,-18,48,low)
+  if(!course.circuit?.site&&side===0)for(const j of [-1,1])pavilion(root,22*j,crest,-18,20,low)
   const poles=long?16:14
   for(let i=0;i<poles;i++){
    const x=(i+.5-poles/2)*(2*w-1)/poles
@@ -244,7 +250,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
- const fly=fabric(sc,flags,true,low),drape=fabric(sc,cloths,false,low)
+ const fly=fabric(sc,course,flags,true,low),drape=fabric(sc,course,cloths,false,low)
  // The straps move just a few centimetres. Sample them at 24 Hz even
  // on faster machines, using the absolute tick so a seek restores the pose.
  let frame=-1

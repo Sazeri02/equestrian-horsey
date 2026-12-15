@@ -1,6 +1,6 @@
 export type P=[number,number]
 export type Gate={p:P,d:P,w:number,h:number,l:number,k:number,num:number,part:number,alt:number,style:number}
-export type Course={id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
+export type Course={circuit?:{site:number,mount:number,sand:boolean},id:string,name:string,mode:number,night:boolean,route:P[],g:Gate[],spawn:P,yaw:number,limit:number,len:number,question:string}
 export const len=(a:P,b:P)=>Math.hypot(a[0]-b[0],a[1]-b[1])
 export const terrain=(u:number,v:number)=>2.7*Math.sin(u*.016)*Math.cos(v*.011)+1.9*Math.sin(v*.022)+.43*Math.sin((u+v)*.045)
 export const label=(g:Gate)=>!g.k?g.num?'Finish':'Start':g.num+(['','A','B','C'][g.part]||'')+(g.alt?' • wide':'')

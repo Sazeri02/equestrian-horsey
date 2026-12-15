@@ -1,6 +1,10 @@
-# Development release · 0.9.58
+# Development release · 0.10.0
 
 ## Current build
+
+[Grand Prix](grand-prix.md) adds ten venue settings, six playable horses and grass or sand at every stop. See the [visual checks](../evidence/circuit/venues.jpg) and the reproduction instructions in the guide.
+
+## Previous build · 0.9.58
 
 [Foreleg loading](elbow.md) compares the chest and elbows on both canter leads. Compression fell when a forefoot was on the ground. During the reach it increased on Cinematic and Balanced. Simulation revision 15 and the four Suno edits remain unchanged. Manifest f65ad1a895bdfca7 lists 29 payloads totalling 7,722,789 bytes. The gzip estimates sum to 5,110,456 bytes before the manifest and service worker. See the [handoff](HANDOFF.md) for outstanding work.
 

@@ -1,3 +1,4 @@
+import {stops} from '../content/circuit'
 import {cinematicModel} from './detail'
 import {stand,standLens} from './grandstand'
 import {daylight} from './daylight'
@@ -161,7 +162,11 @@ export async function gameView(canvas:HTMLCanvasElement){
     fov=2*Math.atan(Math.max(.215/(1-bottomInset),.203/aspect)/1.042)*180/PI
     camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*bottomInset*.5,innerWidth,innerHeight)
    }
-   if(cam===4){pos=pt(-.1,32);target=pt(0,0);fov=59}
+   if(cam===4){
+    const roof=stops[course.circuit?.site??0].scene
+    const indoor=roof==='hall'||roof==='glass'
+    pos=pt(-.1,indoor?20:32);target=pt(0,0);fov=indoor?82:59
+   }
    if(cam===5){pos=pt(3.82,1.56+.4*h,-3.9);target=pt(.53,1.38+.65*h);fov=32}
    if(cam===5&&bottomInset>0&&course.id==='school'){
     // A side view of both hands and the shoulder line at the vertical.

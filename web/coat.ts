@@ -23,11 +23,12 @@ function grain(){
 }
 const pigment=grain()
 export function coat(which:number,low:boolean){
- const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.486,sheen:.31,sheenColor:0xa57a5e,sheenRoughness:.67})
+ const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.415,sheen:.31,sheenColor:0xa57a5e,sheenRoughness:.67})
  const state=new T.Vector3()
  m.color.setRGB(.59,.56,.54)
  if(which===1)m.color.setRGB(.29,.355,.45)
  if(which===2)m.color.setRGB(1.79,1.22,.72)
+ if(which>=3)m.color.setRGB(1,1,1)
  // WebGPU retains the authored vertex colours, physical material and skin.
  // The detailed hair layer is currently specific to WebGL 2.
  m.onBeforeCompile=shader=>{
@@ -104,16 +105,49 @@ export function coat(which:number,low:boolean){
    normal=normalize(normal+across*(grain*.265)+along*(pore*.052));
   `).replace('#include <aomap_fragment>',`
    #include <aomap_fragment>
-   reflectedLight.indirectDiffuse*=mix(.23,1.,hideData.x);
+   reflectedLight.indirectDiffuse*=mix(.23,1.,hideData.x)*(.69+.31*smoothstep(-.6,.6,inverseTransformDirection(normal,viewMatrix).y));
    reflectedLight.indirectSpecular*=mix(.58,1.,hideData.x);
   `).replace('#include <opaque_fragment>',`
    float edge=pow(clamp(1.-max(0.,dot(normal,normalize(vViewPosition))),0.,1.),2.15);
    float directional=.24+.76*pow(max(0.,1.-abs(dot(along,normalize(vViewPosition)))),2.);
    float velvet=edge*directional*(1.-skin)*(.5+.5*hideComb.w);
    outgoingLight+=totalDiffuse*velvet*.41*hideData.x;
+   float skyY=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix).y;
+   outgoingLight+=vec3(.74,.86,1.)*smoothstep(.08,.91,skyY)*(.012+.029*edge+.016*sweat)*hideData.x;
    #include <opaque_fragment>
   `)
  }
  m.customProgramCacheKey=()=>low?'field-coat-8':'portrait-coat-8'
  return {m,state}
+}
+
+// Tint in rest space so markings follow the skin on both rendering backends.
+// Each mount owns its pigment attribute. Never edit a shared source model.
+export function pigmentFor(source:T.BufferGeometry,mount:number){
+ if(mount<3)return source
+ const g=source.clone(),p=g.attributes.position,c=g.attributes.color
+ const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  const wave=Math.sin(102*x+47*y)*Math.cos(81*z-58*y)
+  const toe=ease((y-.14)/.04),point=ease((y-.46+.05*wave)/.29)
+  const muzzle=ease((x-1.35)/.15)*ease((1.75-y)/.13)
+  const sourceRed=c.getX(i)
+  const body=ease((sourceRed-.019)/.082)*(1-muzzle)
+  let r=sourceRed,b=c.getZ(i),a=c.getY(i)
+  if(mount===3){
+   const dapples=.5+.5*Math.sin(x*48+z*29+Math.sin(25*y))*Math.cos(y*42-z*32+Math.cos(22*x))
+   const silver=(.38+.54*r+.19*ease((dapples-.43)*2))*(.52+.48*point)
+   r+=(silver-r)*body;a+=(silver*1.04-a)*body;b+=(silver*1.08-b)*body
+  }else if(mount===4){
+   const gold=body*point
+   r*=.34+2.12*gold;a=a*.35+.55*r*gold;b=b*.38+.19*r*gold
+  }else{
+   const cuff=(x>0?.32:.46)+.08*Math.sign(z)+.022*wave
+   const white=toe*(1-ease((y-cuff)/.025))
+   r=.32*r+white*.66;a=.39*a+white*.63;b=.5*b+white*.57
+  }
+  c.setXYZ(i,r,a,b)
+ }
+ return g
 }

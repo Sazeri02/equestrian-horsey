@@ -5,9 +5,14 @@ import {clip,canvasTexture,mesh} from './mesh'
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
 export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number}
-const size=.4,nx=100,nv=200,extent=.187
-const ix=(x:number)=>Math.floor((x+20)/size),iv=(v:number)=>Math.floor((v+10)/size)
-const id=(i:number,j:number)=>j*nx+i
+const size=.4,extent=.187
+function dimensions(jumping:boolean){
+ const [w,l,offset]=jumping?[90,120,0]:[40,80,30]
+ const nx=w/size,nv=l/size,x0=w/2,v0=l/2-offset
+ const ix=(x:number)=>Math.floor((x+x0)/size),iv=(v:number)=>Math.floor((v+v0)/size)
+ const id=(i:number,j:number)=>j*nx+i
+ return {nx,nv,ix,iv,id,x0,v0,w,l,offset}
+}
 const {sin,cos,exp,sqrt,min,max,abs}=Math
 const smooth=(a:number)=>{a=clip(a);return a*a*(3-2*a)}
 type Stamp=Impression & {c:number,s:number,load:number}
@@ -23,11 +28,12 @@ export function relief(dx:number,dv:number,fore:boolean,load:number){
  const lip=exp(-((r-1.105-.092*toe)**2)*43)*(.51+.71*toe)*ends
  return load*(.0081*lip-.0064*hollow-.0073*groove)*smooth((1.58-r)*5)
 }
-export function sandGrid(){
+export function sandGrid(jumping=false){
+ const {w,l,offset,ix,iv,id,nx,nv}=dimensions(jumping)
  const tiles=new Map<number,Stamp[]>()
  const impressions:Stamp[]=[]
  function add(m:Impression){
-  if(abs(m.x)>20+extent||abs(m.v-30)>40+extent||m.limb<0||m.limb>3)return
+  if(abs(m.x)>w/2+extent||abs(m.v-offset)>l/2+extent||m.limb<0||m.limb>3)return
   const dir=m.dir+(m.limb<2?-.026:.026)
   const stamp={...m,s:sin(dir),c:cos(dir),load:.69+.23*clip(m.speed/3.3)+.08*Number(m.limb%2===1)}
   impressions.push(stamp)
@@ -56,26 +62,27 @@ export function sandGrid(){
 }
 // Passes parallel to the long side, overlapping on the return. The
 // compacted perimeter follows the dressage track inside the boards.
-function tone(x:number,v:number){
- const edge=min(10-abs(x),30-abs(v-30))
+function tone(x:number,v:number,jumping:boolean){
+ const edge=jumping?min(45-abs(x),60-abs(v)):min(10-abs(x),30-abs(v-30))
  const wear=exp(-((edge-.84)**2)*2.95)
  const strip=x+.061*sin(.24*v+x*.078)+.01*sin(1.11*v)
  return .948+.043*Math.tanh(sin(strip*1.42)*5)+.018*sin(x*.68)*cos(v*.5)
-     -.164*wear-.04*exp(-x*x*.93)*smooth((v+7)/4)
+     -.164*wear-(jumping?0:.04*exp(-x*x*.93)*smooth((v+7)/4))
 }
-export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean){
- const grid=sandGrid(),segments=low?14:24,capacity=low?52:112
+export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false){
+ const {w:span,l,offset,nx,nv,id,x0,v0}=dimensions(jumping)
+ const grid=sandGrid(jumping),segments=low?14:24,capacity=low?52:112
  const width=segments+1,step=size/segments,samples=width*width
- const geo=new T.PlaneGeometry(40,80,nx,nv)
- geo.rotateX(-Math.PI/2);geo.translate(0,0,-30)
+ const geo=new T.PlaneGeometry(span,l,nx,nv)
+ geo.rotateX(-Math.PI/2);geo.translate(0,0,-offset)
  const index=geo.index!,original=index.array.slice(),positions=geo.attributes.position
  const colour=new T.BufferAttribute(new Float32Array(positions.count*3),3)
  for(let i=0;i<positions.count;i++){
-  const l=tone(positions.getX(i),-positions.getZ(i))
+  const l=tone(positions.getX(i),-positions.getZ(i),jumping)
   colour.setXYZ(i,l,l,l)
  }
  geo.setAttribute('color',colour)
- tex.repeat.set(40/1.75,80/1.75)
+ tex.repeat.set(span/1.75,l/1.75)
  const mat=low?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({vertexColors:true,map:tex,bumpMap:tex,bumpScale:.0021,roughness:.94})
  const floor=mesh(sc,geo,mat);floor.name='Competition surface';floor.castShadow=false
  floor.userData.groundGrid='court';geo.userData.floorIndex=original
@@ -130,7 +137,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean){
   const radius=low?3.45:5.8
   const near:{key:number,d:number}[]=[]
   for(const key of grid.tiles.keys()){
-   const d=Math.hypot((key%nx+.5)*size-20-x,(Math.floor(key/nx)+.5)*size-10-v)
+   const d=Math.hypot((key%nx+.5)*size-x0-x,(Math.floor(key/nx)+.5)*size-v0-v)
    if(d<radius+.33)near.push({key,d})
   }
   if(near.length>capacity)near.sort((a,b)=>a.d-b.d||a.key-b.key)
@@ -168,12 +175,12 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean){
     const row=(nv-b-1)*(nx+1)+a
     const l00=colour.getX(row+nx+1),l10=colour.getX(row+nx+2),l01=colour.getX(row),l11=colour.getX(row+1)
     for(let j=-1;j<=width;j++)for(let i=-1;i<=width;i++){
-     const u=(left+i)*step-20,w=(top+j)*step-10
+     const u=(left+i)*step-x0,w=(top+j)*step-v0
      source[(j+1)*stride+i+1]=grid.depth(u,w,i<0||j<0||i>=width||j>=width?undefined:bin)
      if(i>=0&&j>=0&&i<width&&j<width){
       const du=i/segments,dv=j/segments
       tint[j*width+i]=l00+(l10-l00)*du+(l01-l00)*dv+(l00+l11-l10-l01)*min(du,dv)
-      uv.setXY(slot*samples+j*width+i,(u+20)/40,(w+10)/80)
+      uv.setXY(slot*samples+j*width+i,(u+x0)/span,(w+v0)/l)
      }
     }
     info.key=key;info.stampCount=bin.length
@@ -181,11 +188,11 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean){
    if(full)h.set(source)
    else for(let j=-1;j<=width;j++)for(let i=-1;i<=width;i++){
     const q=(j+1)*stride+i+1
-    h[q]=source[q]?source[q]*fade((left+i)*step-20,(top+j)*step-10):0
+    h[q]=source[q]?source[q]*fade((left+i)*step-x0,(top+j)*step-v0):0
    }
    info.complete=full
    for(let j=0;j<width;j++)for(let i=0;i<width;i++){
-    const u=(left+i)*step-20,w=(top+j)*step-10,n=slot*samples+j*width+i,q=(j+1)*stride+i+1
+    const u=(left+i)*step-x0,w=(top+j)*step-v0,n=slot*samples+j*width+i,q=(j+1)*stride+i+1
     const y=h[q],dx=h[q-1]-h[q+1],dz=h[q+stride]-h[q-stride]
     const inv=1/sqrt(dx*dx+dz*dz+4*step*step)
     const l=tint[j*width+i]*(1+25*y)

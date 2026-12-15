@@ -1,6 +1,6 @@
 # The Last Stride · development handoff
 
-Development stopped at **0.9.58** at the owner's request. The game is playable. Final acceptance against the 27-section brief remains open. Start with the [section checklist](coverage.md#specification-checklist), [fixtures A–H](acceptance.md#fixture-checklist) and [build instructions](release.md). Older study results describe the revisions named in their headings.
+Development resumed with **0.10.0**. Start with the [Grand Prix guide and open work](grand-prix.md) for the expanded scope. The material below covers the original Athens game. Final acceptance against the 27-section brief remains open. Start with the [section checklist](coverage.md#specification-checklist), [fixtures A–H](acceptance.md#fixture-checklist) and [build instructions](release.md). Older study results describe the revisions named in their headings.
 
 ## Run it
 

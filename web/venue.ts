@@ -1,3 +1,5 @@
+import {architecture} from './architecture'
+import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief,spill} from './floodlights'
 import {followSun,contactShade,grassShadow} from './sun'
 import {reservation} from './seating'
@@ -89,6 +91,19 @@ function soil(sand:boolean,xc:boolean){
  tex.colorSpace=T.SRGBColorSpace
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;return tex
 }
+function illumination(c:Course){
+ const site=c.circuit?.site??0,scene=stops[site].scene
+ const late=['alpine','villa','royal'].includes(scene),soft=scene==='iron'||scene==='glass'
+ const sun=c.night?bankAxis(1,-1):V([19,-14,26,-8,-27,12,21,0,0,-24][site],
+  c.mode===1?21:[31,39,16,24,11,32,28,0,0,14][site],[-16,12,9,19,-9,-14,19,0,0,14][site])
+ return {sun,late,soft,
+  sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
+  mid:c.night?0x121e3b:late?0xf7c9b0:soft?0xc3d4dd:0x88bfe9,
+  zenith:c.night?0x050a1b:late?0x4973a0:soft?0x748ba6:0x245a9a,
+  key:c.night?0xe6f1ff:late?0xffce88:soft?0xfffaf1:0xffefd6,
+  fill:c.night?0xb4d0fc:late?0xd6deff:0xe0eeff,
+  fog:c.night?0x1b2538:late?0xf4ceaf:0xdde4e5}
+}
 function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  const xc=c.mode===2,dress=c.mode===1,r=rand(111)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
@@ -97,10 +112,10 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  if(xc){
   const tex=drySoil(false,performanceMode)
   updateGround=rollingField(sc,c,tex,performanceMode)
- }else if(dress){
+ }else if(dress||c.circuit?.sand){
   const tex=soil(true,false)
   if(performanceMode)tex.anisotropy=1
-  court=courtSurface(sc,tex,performanceMode)
+  court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand)
   updateGround=s=>court!.update(s[1],s[2])
  }else{
  const geo=new T.PlaneGeometry(w,l,performanceMode?60:90,performanceMode?80:120);geo.rotateX(-pi/2)
@@ -111,7 +126,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   brightness*=1-.08*clip((Math.max(Math.abs(z)-59,Math.abs(x)-44)+1.6)/2.6)
   if(c.night)brightness*=spill(x,z)
   // The west stand projects a long diagonal across the perimeter.
-  const shade=dress||c.night?0:clip((x+z*.115-32.4)*1.42)*clip((50-Math.abs(z))*.55)
+  const shade=dress||c.night||c.circuit?.site?0:clip((x+z*.115-32.4)*1.42)*clip((50-Math.abs(z))*.55)
   colors.push(brightness*(1-.56*shade),brightness*(1-.51*shade),brightness*(1-.22*shade))
  }
  geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
@@ -151,16 +166,33 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  // Atmosphere is fixed to the camera horizontally. Ridges are independently shaded strips.
  const sky=group(sc)
- const night=c.night
+ const night=c.night,light=illumination(c),axis=light.sun.normalize()
  let dome=new T.SphereGeometry(1400,performanceMode?32:56,performanceMode?32:50)
  let pos=dome.getAttribute('position'),rgb=[]
  for(let i=0;i<pos.count;i++){
   let y=pos.getY(i)/1400
-  let col=new T.Color(night?0x303960:0xfff4d9).lerp(new T.Color(night?0x121e3b:0x82bfee),clip(y*4)**.63).lerp(new T.Color(night?0x050a1b:0x27639e),clip(y*1.6))
+  const ray=V().fromBufferAttribute(pos,i).normalize()
+  const dot=Math.max(0,ray.dot(axis))
+  const col=new T.Color(light.sky).lerp(new T.Color(light.mid),clip(y*4)**.63).lerp(new T.Color(light.zenith),clip(y*1.48))
+  if(!night){
+   const sunWash=dot**8*(light.late?.44:.19)+dot**72*.44
+   col.lerp(new T.Color(light.key),sunWash)
+   const veil=clip(.36+.26*sin(ray.x*23+7*sin(ray.z*4)+y*65)+.3*sin(ray.x*9-ray.z*7+y*52))
+   col.lerp(new T.Color(0xfffaf1),veil*clip(y*7)*clip(1-y*1.65)*(light.soft?.51:.16))
+  }
   rgb.push(...col.toArray())
  }
  dome.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  const o=mesh(sky,dome,new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true,fog:false}));o.castShadow=o.receiveShadow=false;o.renderOrder=100
+ if(!night&&!light.soft){
+  const haze=canvasTexture(256,256,ctx=>{
+   const glow=ctx.createRadialGradient(128,128,0,128,128,128)
+   for(const [q,col] of [[0,'#ffffff'],[.048,'#fffce3'],[.061,'#ffeed497'],[.22,'#ffe6bf54'],[1,'#ffbb8200']] as const)glow.addColorStop(q,col)
+   ctx.fillStyle=glow;ctx.fillRect(0,0,256,256)
+  })
+  const flare=new T.Sprite(new T.SpriteMaterial({map:haze,fog:false,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+  flare.position.copy(axis).multiplyScalar(1080);flare.scale.setScalar(470);sky.add(flare)
+ }
  sky.renderOrder=20
  for(let k=0;k<3;k++){
   const pts=[],idx=[],co=[]
@@ -218,6 +250,7 @@ function instances(sc:T.Object3D,geo:T.BufferGeometry,items:number[][]){
 }
 function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,r=rand(227),wardrobe=rand(24319)
+ const stop=stops[c.circuit?.site??0]
  const bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const weather=dress?undefined:perimeter(sc,c,performanceMode)
@@ -242,7 +275,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   if(!long&&side===2)continue
   const rows=long?dress?8:14:dress?6:12,nBay=Math.floor(w/5.25)
   for(let b=0;b<nBay;b++){
-   let x=(b+.5-nBay/2)*10.5,roof=side===1&&b>0&&b<nBay-1
+   let x=(b+.5-nBay/2)*10.5,roof=!c.circuit?.site&&side===1&&b>0&&b<nBay-1
    if(!long&&Math.abs(x)<11)continue
    if((b===1||b===nBay-2)&&(dress||long)){
     box(st,stone,x,2,-8,10.3,4,6);box(st,0x314864,x,3,-4.96,9.8,1.39,.13)
@@ -273,7 +306,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      const [u,v]=at(z-.089)
      const wear=.855+.125*sin(j*18.42+k*13.17+x*1.7)
      const bounce=roof?.77-.35*j/rows:.99
-     const paint=new T.Color(roof?0x3587ad:dress?0x477394:0x62b4ce).multiplyScalar(wear*bounce).getHex()
+     const paint=new T.Color(roof?0x3587ad:dress?0x477394:stop.seat).multiplyScalar(wear*bounce).getHex()
      seats.push([u,y+.211,v,.478,.422,.4,paint,ang])
      const [bx,bz]=at(z-.276)
      backs.push([bx,y+.637,bz,.445,.418,.071,paint,ang])
@@ -337,6 +370,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   }
  }
  bake(structure,true,32)
+ if(!dress)architecture(sc,c.circuit?.site??0)
  const seating=terraces(sc,c,performanceMode,bays)
  if(performanceMode){
   cells(sc,seat(false),seats,26)
@@ -344,6 +378,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }else cells(sc,seat(true,true),[...seats,...backs],34)
  const tower=group(sc)
  for(let side of [-1,1])for(let end of [-1,1]){
+  if(['hall','glass'].includes(stop.scene))continue
   let x=side*(W+5),z=z0+end*(L-3)
   rod(tower,metal,V(x,0,z),V(x,22,z),.295,.154)
   if(c.night){lightBank(sc,tower,x,z);continue}
@@ -364,7 +399,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   ctx.fillStyle='#10191f';ctx.fillRect(0,0,640,218)
   ctx.fillStyle='#ffcf52';ctx.font='bold 34px monospace';ctx.fillText(name.toUpperCase(),22,52)
   ctx.fillStyle='#f4f4ea';ctx.font='bold 58px monospace';ctx.fillText(time,22,132);ctx.fillText(fault,430,132)
-  ctx.font='bold 24px monospace';ctx.fillStyle='#89acd6';ctx.fillText('ATHENS  2004    •    '+number,22,193)
+  ctx.font='bold 24px monospace';ctx.fillStyle='#89acd6';ctx.fillText((c.circuit?stop.city.toUpperCase()+' GP':'ATHENS  2004')+'    •    '+number,22,193)
   board.map!.needsUpdate=true;last=time+fault+name+number
  }
  return {seating,weather,board:drawBoard}
@@ -380,7 +415,7 @@ function pot(p:T.Group,x:number,z:number,k:number){
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.rotation.y=-Math.atan2(...g.d)
- const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
+ const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=k?Math.max(1.55,h+.44):2.08
@@ -575,15 +610,16 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const wood=c.mode===2?cypress(performanceMode):undefined
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
- const main=new T.DirectionalLight(c.night?0xf6f9ff:0xffefd6,c.night?2.42:2.74)
- sc.add(main,main.target,new T.HemisphereLight(c.night?0xb4d0fc:0xe0eeff,c.mode===1?0xffe8d2:0xe3d3b3,c.night?1.21:1.57))
+ const light=illumination(c)
+ const main=new T.DirectionalLight(light.key,c.night?2.42:light.soft?1.68:light.late?3.46:2.88)
+ sc.add(main,main.target,new T.HemisphereLight(light.fill,court?0xffdfbe:0xd4c7a6,c.night?1.21:light.soft?2.05:1.47))
  const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.61:.7)
  if(c.night)rim.position.copy(bankAxis(-1,1))
- else rim.position.set(-9,5,-4)
+ else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
  sc.add(rim)
- sc.fog=new T.FogExp2(c.night?0x1b2538:0xdde4e5,c.night?.0064:.00221)
+ sc.fog=new T.FogExp2(light.fog,c.night?.0051:light.late?.00325:.00221)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
- const sun=followSun(main,c.mode===1?21:31,c.night?bankAxis(1,-1):undefined)
+ const sun=followSun(main,c.mode===1?21:31,light.sun)
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
  const shoe=canvasTexture(64,64,ctx=>{let gradient=ctx.createRadialGradient(32,32,1,32,32,32);gradient.addColorStop(0,'#18100adc');gradient.addColorStop(.47,'#2e190d88');gradient.addColorStop(1,'#44291500');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)})
  const waves=c.mode===2?wakes(sc):undefined
@@ -596,7 +632,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  let trackn=0
  const marks=[0,1,2,3,4].map(i=>{let o=plane(sc,new T.MeshBasicMaterial({map:shoe,transparent:true,depthWrite:false}),i===4?2.3:.321,i===4?3.3:.364,0,0,0);o.name=i===4?'Body shade':'Shoe shade '+i;o.rotation.order='YXZ';o.rotation.x=-pi/2;return o})
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
- const turfLayer=guide?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v)):undefined
+ const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v)):undefined
  const footing=court||turfLayer
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
@@ -608,7 +644,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  }
  return {load,board,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];waves?.clear()},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   const splash=wet(c,x,v),r=rand(tick*13+limb)
-  for(let i=0;i<(splash?(c.mode===2?34:22):c.mode===1?6:4);i++){
+  for(let i=0;i<(splash?(c.mode===2?34:22):court?6:4);i++){
    let amp=splash?2:.76
    impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r(),wet:splash})
   }
@@ -630,8 +666,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   impacts=impacts.filter(o=>{
    let t=(s[0]-o.t)/120,h=o.vy*t-4.905*t*t
    if(h<0||n>=360||t<0)return false
-   fragments.setMatrixAt(n,new T.Matrix4().makeRotationZ(11*t).scale(o.wet?V(1.04,2.19,1.04):c.mode===1?V(.37,.48,.35):V(.33,1.03,.61)).setPosition(o.x+o.vx*t,o.y+h,o.z+o.vz*t))
-   fragments.setColorAt(n++,new T.Color(o.wet?(n%2?0x90bcc5:0xccecfc):c.mode===1?0xe8cca6:0x829052));return true
+   fragments.setMatrixAt(n,new T.Matrix4().makeRotationZ(11*t).scale(o.wet?V(1.04,2.19,1.04):court?V(.37,.48,.35):V(.33,1.03,.61)).setPosition(o.x+o.vx*t,o.y+h,o.z+o.vz*t))
+   fragments.setColorAt(n++,new T.Color(o.wet?(n%2?0x90bcc5:0xccecfc):court?0xe8cca6:0x829052));return true
   })
   fragments.count=n;if(n){fragments.instanceMatrix.needsUpdate=true;fragments.instanceColor!.needsUpdate=true}
   if(c.mode===2){

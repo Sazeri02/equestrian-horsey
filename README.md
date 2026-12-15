@@ -1,8 +1,12 @@
 # The Last Stride
 
-An independent single-player equestrian game set at Markopoulo in August 2004. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
+An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development stopped at 0.9.58.** Start with the [handoff and prioritized remaining work](docs/HANDOFF.md), [27-section checklist](docs/coverage.md#specification-checklist) and [fixtures A–H](docs/acceptance.md#fixture-checklist). Final visual acceptance and hardware performance verification remain open.
+**Development resumed with 0.10.0.** Start with the [handoff and prioritized remaining work](docs/HANDOFF.md), [27-section checklist](docs/coverage.md#specification-checklist) and [fixtures A–H](docs/acceptance.md#fixture-checklist). Final visual acceptance and hardware performance verification remain open.
+
+## Grand Prix
+
+Choose **Grand Prix → venue → course, horse and footing → Review round → Enter arena**. The [Grand Prix guide](docs/grand-prix.md) covers ten venues, grass and sand, six horses and the competition film review. [Compare all venues](evidence/circuit/venues.jpg) or [view the stable](evidence/circuit/horses.jpg).
 
 ## Play
 
