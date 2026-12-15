@@ -21,6 +21,27 @@ for(const [which,[name]] of mounts.entries()){
  assert.equal(body.index!.count/3+q.count/3,358333)
  assert.equal(roots.length,8333)
  assert.equal(new Set(roots).size,roots.length)
+ // Compare the new sternal channel with both sides on the same
+ // build. Positions come from the final mesh used by the guard hairs.
+ const before=rest.attributes.position
+ const rise=[0,0],samples=[0,0]
+ let crease=0,hits=0
+ for(let i=0;i<p.count;i++){
+  const dx=p.getX(i)-before.getX(i)
+  const x=before.getX(i),y=before.getY(i),z=before.getZ(i)
+  assert.ok(Math.abs(dx)<.017)
+  if(x<=.49||y<=.83||y>=1.43||Math.abs(z)>=.29)assert.equal(dx,0)
+  if(x<.745||Math.abs(y-1.11)>.052)continue
+  if(Math.abs(z)<.023){crease+=dx;hits++}
+  if(Math.abs(Math.abs(z)-.11)<.015){
+   const side=Number(z>0)
+   rise[side]+=dx;samples[side]++
+  }
+ }
+ const profile=[rise[0]/samples[0],crease/hits,rise[1]/samples[1]]
+ assert.ok(profile[0]>.009&&profile[1]<-.008&&profile[2]>.009)
+ assert.ok(Math.abs(profile[0]-profile[2])<.001)
+ console.log('Pectoral displacement (mm)',profile.map(v=>+(1000*v).toFixed(2)))
  let minDot=1,area=Infinity,peak=0
  const idx=body.index!.array
  for(let i=0;i<idx.length;i+=3){

@@ -1,6 +1,10 @@
-# Development release · 0.10.128
+# Development release · 0.10.129
 
 ## Current build
+
+[Between the forelegs](pectoral.md) follows the horse from below the bit through the first vertical. Manifest 101ef51106481c32 lists 48 payloads totalling 15,602,950 bytes. Estimated gzip size is 12,053,875 bytes.
+
+## Previous build · 0.10.128
 
 [Light across the coat](velvet.md) shows a WebGPU canter and flying change in the front three-quarter camera. Manifest b493efcefab7f6aa lists 48 payloads totalling 15,602,584 bytes. Estimated gzip size is 12,053,695 bytes.
 

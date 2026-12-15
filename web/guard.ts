@@ -10,6 +10,21 @@ export function definition(g:T.BufferGeometry){
  const edge=(t:number)=>{const u=clip(t);return u*u*(3-2*u)}
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=Math.abs(z)
+  // Superficial pectorals fan out from the sternum towards the
+  // forearms. Sink the midline between the bellies and roll off the
+  // outside into the deltopectoral groove. Use signed paired lobes to
+  // keep the derivative continuous across the narrow sternal channel.
+  if(x>.49&&y>.83&&y<1.43&&side<.29){
+   const taper=edge((x-.49)/.215)*edge((y-.83)/.132)*edge((1.43-y)/.15)*edge((.29-side)/.075)
+   const span=.113+.126*(1.13-y)
+   const belly=band(y-1.106,.152)*(band(z-span,.079)+band(z+span,.079))
+   const groove=band(y-1.185,.157)*band(side-.189-.48*(y-1.16),.039)
+   const cleft=band(y-1.078,.19)*band(z,.046)
+   const rise=taper*(.016*belly-.008*groove-.016*cleft)
+   p.setX(i,x+rise)
+   const tint=1+taper*(.052*belly-.122*groove-.242*cleft)
+   c.setXYZ(i,c.getX(i)*tint,c.getY(i)*tint,c.getZ(i)*tint)
+  }
   if(y<.69||y>1.96||x>1.14||Math.abs(x)<.36||side<.058)continue
   let d=0
   if(x>0){
