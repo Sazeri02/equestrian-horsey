@@ -1,6 +1,10 @@
-# Development release · 0.10.151
+# Development release · 0.10.152
 
 ## Current build
+
+[The flank in motion](hollow.md) follows one takeoff in matching views of the old and new mesh. Manifest c781036bc46666a1 lists 49 payloads totalling 15,622,839 bytes. Estimated gzip size is 12,063,262 bytes.
+
+## Previous build · 0.10.151
 
 [Outdoor trees from the rail and saddle](boughs.md) compares the two software renderers and follows a schooling jump. Manifest 856db1610774c601 lists 49 payloads totalling 15,622,348 bytes. Estimated gzip size is 12,063,069 bytes.
 

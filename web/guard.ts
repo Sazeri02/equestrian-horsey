@@ -10,6 +10,23 @@ export function definition(g:T.BufferGeometry){
  const edge=(t:number)=>{const u=clip(t);return u*u*(3-2*u)}
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=Math.abs(z)
+  // The caudal ribs run down and forward from behind the saddle.
+  // Hollow the paralumbar fossa, then turn the oblique muscle back
+  // into the soft fold in front of the stifle. Keep the girth clear.
+  if(x<-.074&&x>-.635&&y>.806&&y<1.46&&side>.115){
+   const limit=edge((-.074-x)/.126)*edge((x+.635)/.15)
+    *edge((y-.806)/.111)*edge((1.46-y)/.116)*edge((side-.115)/.126)
+   const rib=x+.293-.39*(1.21-y)
+   const flank=band(x+.416-.22*(1.24-y),.105)*band(y-1.271,.105)
+   const arch=band(rib,.103)*band(y-1.138,.219)
+   const line=y-1.008+.596*(x+.297)
+   const oblique=band(x+.319,.174)*band(line,.065)
+   const fold=band(x+.418+.18*(y-1.049),.044)*band(y-1.065,.126)
+   const width=limit*(.008*arch-.018*flank+.008*oblique-.009*fold)
+   p.setZ(i,z+Math.sign(z)*width)
+   const tone=1+limit*(.024*arch-.136*flank+.034*oblique-.113*fold)
+   c.setXYZ(i,c.getX(i)*tone,c.getY(i)*tone,c.getZ(i)*tone)
+  }
   // Superficial pectorals fan out from the sternum towards the
   // forearms. Sink the midline between the bellies and roll off the
   // outside into the deltopectoral groove. Use signed paired lobes to
@@ -61,7 +78,7 @@ export function definition(g:T.BufferGeometry){
    d*=edge((-x-.36)/.175)*edge((1.61-y)/.146)
   }
   d*=edge((y-.69)/.234)*edge((side-.058)/.116)
-  p.setZ(i,z+Math.sign(z)*d)
+  p.setZ(i,p.getZ(i)+Math.sign(z)*d)
   const tint=1+Math.min(0,11*d)
   c.setXYZ(i,c.getX(i)*tint,c.getY(i)*tint,c.getZ(i)*tint)
  }

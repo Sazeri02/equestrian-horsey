@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.151** revises the [outdoor trees](boughs.md). Check distant flicker and the cost of overlapping foliage.
+The current build **0.10.152** shapes the [flank](hollow.md) on six builds. Review contour and thigh compression during gallop and landing.
+
+Build **0.10.151** revises the [outdoor trees](boughs.md). Check distant flicker and the cost of overlapping foliage.
 
 Build **0.10.150** adds [terraced hedges and stair foundations](terracing.md). Check shading under the coping and the trees behind the crest.
 

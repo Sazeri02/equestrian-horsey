@@ -25,10 +25,19 @@ for(const [which,[name]] of mounts.entries()){
  // build. Positions come from the final mesh used by the guard hairs.
  const before=rest.attributes.position
  const rise=[0,0],samples=[0,0]
+ const hollow=[0,0],flankSamples=[0,0],ribs=[0,0],ribSamples=[0,0]
  let crease=0,hits=0,back=0,count=0
  for(let i=0;i<p.count;i++){
   const dx=p.getX(i)-before.getX(i)
   const x=before.getX(i),y=before.getY(i),z=before.getZ(i)
+  const side=Number(z>0),width=Math.abs(p.getZ(i))-Math.abs(z)
+  if(Math.abs(z)>.24&&Math.abs(y-1.27)<.032&&Math.abs(x+.416)<.027){
+   hollow[side]+=width;flankSamples[side]++
+  }
+  if(Math.abs(z)>.24&&Math.abs(y-1.14)<.032&&Math.abs(x+.266)<.023){
+   ribs[side]+=width;ribSamples[side]++
+  }
+  if(x>-.074&&x<.36)assert.equal(width,0)
   if(x<0){
    assert.ok(Math.abs(dx)<.023)
    if(x>=-.68||y<=.79||y>=1.625||Math.abs(z)<=.057)assert.equal(dx,0)
@@ -46,6 +55,15 @@ for(const [which,[name]] of mounts.entries()){
    rise[side]+=dx;samples[side]++
   }
  }
+ for(let s=0;s<2;s++){
+  hollow[s]*=1000/flankSamples[s]
+  ribs[s]*=1000/ribSamples[s]
+  assert.ok(hollow[s]<-9&&hollow[s]>-23)
+  assert.ok(ribs[s]>3&&ribs[s]<11)
+ }
+ assert.ok(Math.abs(hollow[0]-hollow[1])<1)
+ assert.ok(Math.abs(ribs[0]-ribs[1])<1)
+ console.log('Last rib and flank (mm)',...ribs,...hollow)
  console.log('Hamstring rise (mm)',back*1000/count)
  assert.ok(back/count>.013&&back/count<.023)
  const profile=[rise[0]/samples[0],crease/hits,rise[1]/samples[1]]
