@@ -1,6 +1,10 @@
-# Development release · 0.10.110
+# Development release · 0.10.111
 
 ## Current build
+
+[Jump pole hardware](poles.md) compares the pole ends, paint and supports in the Athens arena. Manifest 97ccb5215e86f5bd lists 48 payloads totalling 15,584,952 bytes. Estimated gzip size is 12,046,390 bytes.
+
+## Previous build · 0.10.110
 
 [Arena planters](planters.md) compares the changes to two groups of flowers in Athens. Manifest 8761c39db8ce1788 lists 48 payloads totalling 15,583,239 bytes. Estimated gzip size is 12,045,710 bytes.
 

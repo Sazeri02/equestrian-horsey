@@ -1,0 +1,11 @@
+# Pole paint and cups · 0.10.111
+
+[Inspect the support and watch the top pole come off](../evidence/circuit/poles.jpg)
+
+The first rows show Athens on software WebGL with full scenery, previously on the left and revised on the right. The last pair follows the top pole behind the two fixed ones. The inspection camera uses the live fence update with a supplied release signal. It omits the horse. The gallery tests geometry, not the timing of a simulated fault.
+
+In the first upload at 1:20:30–1:20:33 the camera pans across a large disc wing. At 1:20:45–1:20:48 the horse disappears behind the blue arches. The large shapes are the main cue through the pan. The older game used the same nine equal paint fields on the round poles throughout the circuit. Six new arrangements use wider blocks and finer rings. The meander and night style zero retain their previous fields, the aqueduct keeps its falling coping and course data is unchanged.
+
+Only the ends of the pole need caps. Each length now shares its profile with the next, with smooth normals across the paint edge and a darker finish by the standards. Small curved brackets, a shelf and a pivot support the ends of the rails, including the lower ones. Compact detail uses a squared lip. The back is open to clear the top pole as it falls. The hardware stays on the upright. Scoring, contact sounds and release timing are unchanged.
+
+Run `npx tsx tests/wings.ts` for winding, radius, triangle budgets and release clearance on both details. With the broadest span at 4.3 m and a 1.58 m fixture the minimum projected gaps over the first tenth of a second at 480 Hz were 0.82 mm in full detail and 1.09 mm in Performance. A first compact bracket overlapped by almost 12 mm. The measurement covers the cup geometry and the pole shaft. It does not model a deforming cup or collisions with other fixtures. With BASE set to Vite run `node tests/wing-rails.mjs` to check 82 individual releases across 56 assemblies. Use `RICH=1 OUT=../poles node tests/pole-views.mjs` or `GPU=1 OUT=../compact node tests/pole-views.mjs` for the close camera. Review the visibility of the narrow bands in a fast pan on hardware. The timber standards still need edge detail, grain and weathering.

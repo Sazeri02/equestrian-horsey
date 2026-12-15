@@ -1,3 +1,4 @@
+import {pole,cup} from './poles'
 import {pot} from './pelargonium'
 import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
@@ -486,7 +487,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    if(j===1)box(p,white,x,.5*y,z,.138,y,.16)
-   box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
+   if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style,low)
   if(side===1){
@@ -515,12 +516,11 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
     for(let b=0;b<3;b++){
      if(!j&&b===2&&(wave||cream||design==='meander'))continue
      const rail=b===0?group(local,0,level,z):p
-     let n=9,width=(g.w+.162)/n
-     for(let a=0;a<n;a++){
-      let start=V((a-n*.5)*width,b?level-b*.305:0,b?z+.045*b:0)
-      const paint=design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim
-      rod(rail,paint,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
-     }
+     const height=level-b*.305,depth=z+.045*b
+     for(const side of [-1,1])cup(p,side,w,height,depth,low)
+     const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
+     pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>
+      design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
      if(b===0){bake(rail,true);parts.push(rail)}
     }
    }

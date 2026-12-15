@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.110** includes the new [arena planters](planters.md). Inspect ground contact at the gate and at low fence cameras.
+The current build **0.10.111** includes [jump pole hardware](poles.md). Check the paint at speed and inspect the standard edges in close views.
+
+Build **0.10.110** includes the new [arena planters](planters.md). Inspect ground contact at the gate and at low fence cameras.
 
 Build **0.10.109** includes [WebGPU eye shading](cornea.md). Inspect both eyes at night, with the head turned and in the shade.
 

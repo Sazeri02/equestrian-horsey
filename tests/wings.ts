@@ -1,3 +1,4 @@
+import {cup,pole} from "../web/poles"
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,stops,tracks,visit} from '../content/circuit'
@@ -160,3 +161,57 @@ for(const [site] of stops.entries())for(const track of coursesAt(site)){
 }
 assert.equal(bridges,3)
 console.log(bridges,'Athens aqueducts clear the falling coping on both details')
+
+// Check the paint fields and the whole cup surface as the end of the
+// longest pole tilts away. The segment test is conservative at the cap.
+for(const low of [true,false])withDetail(low,()=>{
+ const w=2.15,r=.051
+ for(let style=-1;style<=6;style++){
+  const p=new T.Group()
+  pole(p,2*w+.162,0,0,style,low,i=>i%2?0xffffff:0x3388aa)
+  bake(p,true)
+  const g=(p.children[0] as T.Mesh).geometry
+  assert.ok(g.index.count/3<=(low?330:650))
+  const {position:a,normal:n}=g.attributes
+  const bounds=new T.Box3().setFromBufferAttribute(a)
+  assert.ok(Math.abs(bounds.max.x-w-.081)<1e-6&&Math.abs(bounds.min.x+w+.081)<1e-6)
+  for(let i=0;i<a.count;i++)assert.ok(Math.abs(Math.hypot(a.getY(i),a.getZ(i))-r)<1e-6)
+  const v=new T.Vector3(),u=new T.Vector3(),l=new T.Vector3()
+  for(let j=0;j<g.index.count;j+=3){
+   const i=g.index.getX(j)
+   v.fromBufferAttribute(a,i)
+   u.fromBufferAttribute(a,g.index.getX(j+1)).sub(v)
+   l.fromBufferAttribute(a,g.index.getX(j+2)).sub(v)
+   assert.ok(u.cross(l).dot(v.fromBufferAttribute(n,i))>0)
+  }
+ }
+ const p=new T.Group()
+ for(const side of [-1,1])cup(p,side,w,0,0,low)
+ bake(p,true)
+ const g=(p.children[0] as T.Mesh).geometry
+ const v=new T.Vector3(),nearest=new T.Vector3(),tri=new T.Triangle()
+ let min=Infinity
+ const f=fall({...gate([0,0],[0,1]),h:1.58},0)
+ // Rotate each triangle about the rail centre into the pole's frame.
+ // Distance to the infinite axis is distance to the YZ projection.
+ for(let tick=0;tick<=48;tick++){
+  const {y,slide,tilt}=polePose(f,tick/480)
+  const a=Math.cos(tilt),b=Math.sin(tilt)
+  for(let i=0;i<g.index.count;i+=3){
+   let j=i
+   for(const t of [tri.a,tri.b,tri.c]){
+    t.fromBufferAttribute(g.attributes.position,g.index.getX(j++))
+    t.set(0,(t.y+f.rest-y)*a-t.x*b,t.z+slide)
+   }
+   // The cup is outside the axis. The nearest point is on an edge,
+   // including when the projected triangle degenerates into a line.
+   for(const [from,to] of [[tri.a,tri.b],[tri.b,tri.c],[tri.c,tri.a]]){
+    v.subVectors(to,from)
+    const u=Math.max(0,Math.min(1,-v.dot(from)/(v.lengthSq()||1)))
+    min=Math.min(min,nearest.copy(from).addScaledVector(v,u).length())
+   }
+  }
+ }
+ console.log(low?'Performance':'Full','minimum release clearance in mm',(min-r)*1000)
+ assert.ok(min>r)
+})
