@@ -1,6 +1,6 @@
 import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {vertexColor,cameraWorldMatrix,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
-import type {SkinnedMesh,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
+import {output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import type {Group,Mesh,SkinnedMesh,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
 // The hair field and positions are bind-space attributes. Use the same
@@ -76,4 +76,29 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
  }
  horse.material=m
  base.dispose()
+}
+
+// Keep the iris on the physical corneal shell. A reflection of the
+// bright sky moves independently of the pigment in head coordinates.
+// The upper lid hoods both the direct and reflected light.
+export function corneas(head:Group){
+ for(const name of ['Left cornea','Right cornea']){
+  const lens=head.getObjectByName(name) as Mesh
+  const base=lens.material as MeshPhysicalMaterial
+  const eye=new MeshPhysicalNodeMaterial()
+  eye.map=base.map;eye.side=base.side;eye.color.copy(base.color)
+  eye.roughness=base.roughness;eye.clearcoat=base.clearcoat;eye.clearcoatRoughness=base.clearcoatRoughness
+  const u=uv().x.mul(2).sub(1)
+  const arc=u.mul(u).oneMinus().max(0).pow(.68)
+  const rim=arc.mul(u.mul(-.18).add(.627)).sub(u.mul(.118)).sub(uv().y.sub(.5).mul(2.25926))
+  const hood=mix(.16,.84,smoothstep(0,.39,rim)).mul(mix(.36,1,smoothstep(0,.48,arc)))
+  const ray=positionViewDirection.negate().reflect(normalViewGeometry)
+  const world=cameraWorldMatrix.mul(vec4(ray,0)).xyz
+  const sky=smoothstep(.08,.41,world.y).mul(smoothstep(.78,.92,world.y).oneMinus())
+  const shine=world.dot(vec3(.45,.52,.72).normalize()).clamp().pow(180)
+  const light=vec3(.43,.54,.67).mul(shine.add(sky.mul(.105)))
+  eye.outputNode=vec4(output.rgb.add(light).mul(hood),output.a)
+  lens.material=eye
+  base.dispose()
+ }
 }

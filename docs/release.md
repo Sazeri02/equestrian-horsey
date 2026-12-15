@@ -1,6 +1,10 @@
-# Development release · 0.10.108
+# Development release · 0.10.109
 
 ## Current build
+
+[Cornea and upper lid](cornea.md) compares the blink and reflection from both sides. Manifest 83e4da60a27d2aab lists 48 payloads totalling 15,580,667 bytes. Estimated gzip size is 12,044,675 bytes.
+
+## Previous build · 0.10.108
 
 [Landing balance](receiving-beat.md) compares descent through the first supporting beat on ten Challenge courses. Manifest 827f7ab5fb35ed92 lists 48 payloads totalling 15,579,869 bytes. Estimated gzip size is 12,044,300 bytes.
 

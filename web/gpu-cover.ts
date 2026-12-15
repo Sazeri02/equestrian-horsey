@@ -37,7 +37,9 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,site:numb
     const direct=vec3(1)
     const previous=node.receivedShadowNode as ((n:typeof direct)=>typeof direct)|null
     node.receivedShadowNode=(incoming=direct)=>(previous?previous(incoming):incoming).mul(shadow)
-    node.outputNode=vec4(output.rgb.mul(tint),output.a)
+    // The eye has its own directional reflections and lid occlusion.
+    const shaded=node.outputNode?vec4(node.outputNode):output
+    node.outputNode=vec4(shaded.rgb.mul(tint),shaded.a)
     adapted.set(source,node)
     mat=node
    }

@@ -77,6 +77,7 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
   `)
  }
  const globe=mesh(socket,lens,cornea);globe.castShadow=false
+ globe.name=side<0?'Left cornea':'Right cornea'
  const lids=[] as T.Mesh[]
  const tone=new T.Color(grooming[mount].rim).lerp(new T.Color(0x342825),mount===3?.86:.61)
  for(const upper of [true,false]){

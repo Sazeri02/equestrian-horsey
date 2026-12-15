@@ -26,7 +26,7 @@ const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
  const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
- const groom=backend==='WebGPU'?(await import('./gpu-coat')).groom:undefined
+ const coat=backend==='WebGPU'?await import('./gpu-coat'):undefined
  const grain=backend==='WebGPU'?(await import('./gpu-soil')).grain:undefined
  const shelter=backend==='WebGPU'?(await import('./gpu-cover')).shelter:undefined
  const lens=backend==='WebGPU'?(await import('./gpu-lens')).lens:undefined
@@ -134,7 +134,8 @@ export async function gameView(canvas:HTMLCanvasElement){
    const marks=land.turfLayer?.records??land.court?.grid.impressions
    const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
-   groom?.(actor.horse,actor.coatState,perf,c.circuit?.mount??h)
+   coat?.corneas(actor.head)
+   coat?.groom(actor.horse,actor.coatState,perf,c.circuit?.mount??h)
    if(face){
     const key=sc.children.find((light):light is T.DirectionalLight=>light instanceof T.DirectionalLight&&light.castShadow)
     if(key)face(actor.face,key)
