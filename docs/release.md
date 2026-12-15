@@ -1,6 +1,10 @@
-# Development release · 0.10.193
+# Development release · 0.10.194
 
 ## Current build
+
+[Brush of grass under each hoof](grass-roll.md) compares impact levels and decay at identical timestamps. Manifest 7a3db6b0b98211f6 lists 49 payloads totalling 15,663,463 bytes. Estimated gzip size is 12,081,378 bytes.
+
+## Previous build · 0.10.193
 
 [Leather at the ankle](ankle.md) compares the fit of the boot above the stirrup through the jump. Manifest 2c22d55e0a30bab4 lists 49 payloads totalling 15,663,277 bytes. Estimated gzip size is 12,081,293 bytes.
 

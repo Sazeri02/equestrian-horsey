@@ -98,6 +98,7 @@ export function fieldAudio(data:ArrayBuffer){
   const brush=(light?.106:.099)*(sand?.24:earth?.52:1)*(.56+.073*((sample*7+3)%11))
   const dragAt=.005+.002*((grain*3+sample)%11)
   const slump=rate*(.031+.004*((sample*5)%8)+(fore?.008:0))
+  let turfLow=0,turfBody=0
   let pad=0,under=0,grainBody=0,grainAir=0
   let fibre=0,silt=0,mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
@@ -151,6 +152,17 @@ export function fieldAudio(data:ArrayBuffer){
    grainBody+=.18*(grainAir-grainBody)
    const slide=i/slip
    shaped+=brush*(grainAir-grainBody)*slide*Math.exp(1-slide)
+   if(turf){
+    // Load the turf in one short push. Let bent grass brush the shoe
+    // without a delayed burst of sharp fibres between the footfalls.
+    const heel=1/(1+(i/(pulse*1.49))**2)
+    const brushTime=i/(rate*(.019+.0027*grain))
+    turfLow+=.115*(shaped-turfLow)
+    turfBody+=.085*(turfLow-turfBody)
+    shaped=(.62*shaped+.27*turfLow+.13*turfBody)*(.46+.63*heel)
+     +(.083+.008*grain)*heel*(mid-base)
+     +.037*brushTime*Math.exp(1-brushTime)*(grainAir-grainBody)
+   }
    if(sand){
     // Sand under a loaded diagonal gives gradually, followed by a
     // quieter scatter as the toe presses through the loose surface.

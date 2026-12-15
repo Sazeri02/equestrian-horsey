@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.193** checks [boot and stirrup contact](ankle.md). Look for remaining seams under flexion.
+The current build **0.10.194** compares [grass contacts at three speeds](grass-roll.md). Check the quieter decay against crowd noise.
+
+Build **0.10.193** checks [boot and stirrup contact](ankle.md). Look for remaining seams under flexion.
 
 Build **0.10.192** reviews [the moving saddlecloth](pad.md). Check the binding and boot counter at close range.
 
