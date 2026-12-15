@@ -1,6 +1,10 @@
-# Development release · 0.10.164
+# Development release · 0.10.165
 
 ## Current build
+
+[Riding a right bend](aids.md) shows the boot, rein and elbow on the replay at six metres per second. Manifest 2b47f4bc540f9fd8 lists 49 payloads totalling 15,640,311 bytes. Estimated gzip size is 12,071,011 bytes.
+
+## Previous build · 0.10.164
 
 [Ground at riding distance](weave.md) compares the fixed overhead patch and Follow view on sand and grass. Manifest 57fb26078ba30f4f lists 49 payloads totalling 15,640,016 bytes. Estimated gzip size is 12,070,852 bytes.
 

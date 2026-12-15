@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.164** bends [colour and relief](weave.md) together. Check grazing views of a sand print and the approach at speed.
+The current build **0.10.165** moves the [rider’s hand and heel](aids.md) with the bend. Check the release through takeoff.
+
+Build **0.10.164** bends [colour and relief](weave.md) together. Check grazing views of a sand print and the approach at speed.
 
 Build **0.10.163** moves [fronds in the stadium breeze](cycad.md). Check the flower stems and outdoor foliage at the low rail.
 

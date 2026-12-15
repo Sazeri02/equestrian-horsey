@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {balance} from '../web/equitation'
+import {balance,turnAids} from '../web/equitation'
 import {V} from '../web/mesh'
 
 const degrees=(r:number)=>180*r/Math.PI
@@ -26,3 +26,18 @@ for(const speed of [0,1.7,3.5,4.5,5.5,6,7.7,10.5]){
 const roll=degrees(balance(6,.724,0,0,0).roll)
 assert.ok(roll>10&&roll<11)
 console.log({poses,roll})
+
+for(const side of [-1,1]){
+ const neutral=turnAids(side,0,1)
+ for(let i=1;i<=1000;i++){
+  const bend=side*i/1000
+  const lead=turnAids(side,bend,1),guard=turnAids(-side,bend,1)
+  assert.deepEqual(lead,turnAids(-side,-bend,1))
+  assert.deepEqual(turnAids(side,bend,0),neutral)
+  assert(lead.handOut>0&&lead.handOut<.052&&guard.handOut===0)
+  assert(guard.heelForward<0&&guard.heelForward>-.071)
+  assert(lead.handForward>guard.handForward)
+  assert(lead.handOut>turnAids(side,bend-side*.001,1).handOut)
+  assert(Math.abs(guard.heelForward-2*turnAids(-side,bend,.5).heelForward)<1e-10)
+ }
+}

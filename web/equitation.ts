@@ -47,3 +47,18 @@ export function reach(origin:Vector3,target:Vector3,maximum:number,transition:nu
  if(length>start)target.copy(origin).addScaledVector(ray,(maximum-transition*Math.exp((start-length)/transition))/length)
  return target
 }
+
+// Ride the bend with the inside calf at the girth and the outside
+// boot a little behind. Let the inside hand open away from the neck.
+// A soft onset gives both sides the same zero slope at straight ahead.
+export function turnAids(side:number,bend:number,contact:number){
+ const cue=side*bend
+ const weight=clip(contact)*cue*cue/Math.sqrt(cue*cue+.056)
+ const open=cue>0?weight:0,support=cue<0?weight:0
+ return {
+  handOut:.052*open,
+  handUp:.013*open,
+  handForward:.012*open-.009*support,
+  heelForward:.009*open-.071*support
+ }
+}

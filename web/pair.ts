@@ -32,7 +32,7 @@ import {earUnit,eyeUnit,muzzle} from './features'
 import {hoof,breakover,bearingToe,heelRoll} from './hoof'
 import {hinge,quarters} from './pelvis'
 import {plume} from './tail'
-import {balance,bendJoint,reach} from './equitation'
+import {balance,bendJoint,reach,turnAids} from './equitation'
 import {blades,excursion} from './scapula'
 import {placeLeg} from './limb'
 import {headstall,forelock} from './headstall'
@@ -617,8 +617,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const shrug=air?mix(1.07*anticipate,committed*clip(1-(since-1/120)/.032)**2,liftProgress):1.07*anticipate
   const liftArm=air?ramp(arc,0,.14)*(1-ramp(arc,.22,.54)):0
   const openArm=air?ramp(arc,0,.27):1-ramp(landing,.029,.304)
-  const targets=sx.map(side=>{
-   const grip=apply(V(.405+.235*close-.035*col,1.818-.049*k+nod*.076,(.209+.016*k)*side),neckM)
+  // Release the steering aids through takeoff and restore them after
+  // the first landing beat. Both hand and boot targets stay in the
+  // horse frame so the elbows and knees solve to the new contact.
+  const contact=dress?0:loadBlend*(1-.68*ready)
+  const aids=sx.map(side=>turnAids(side,bend,contact))
+  const targets=sx.map((side,i)=>{
+   const cue=aids[i]
+   const grip=apply(V(.405+.235*close-.035*col+cue.handForward,1.818-.049*k+nod*.076+cue.handUp,
+    (.209+.016*k+cue.handOut)*side),neckM)
    grip.x+=wristReach+.082*give+slide+.0011*catchUp
    grip.y+=wristLift+pad+.028*k+.38*clearance-.071*give
    return grip
@@ -655,7 +662,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // Let the lower leg come forward under load as the horse pitches
    // down. The longer dressage leathers already open the knee.
    const down=dress?0:k*Math.tanh(Math.max(0,-pitch)*2.6)**2
-   const heel=apply(V(dress?-.01:.059+.011*close+.104*down,
+   const heel=apply(V(dress?-.01:.059+.011*close+.104*down+aids[j].heelForward,
     dress?.914:(xc?1.096:1.043)-.025*down,(dress?.39:.41)*side),spine)
    reach(hip,heel,.938,.034)
    const knee=bendJoint(hip,heel,.489,.457,1,apply(V(.21,1.365,.394*side),spine),lateral)
