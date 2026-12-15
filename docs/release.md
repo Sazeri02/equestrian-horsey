@@ -1,6 +1,10 @@
-# Development release · 0.10.94
+# Development release · 0.10.95
 
 ## Current build
+
+[Tail tips against the rail](guard.md) compares guard hair coverage during hind-foot release in Athens. Manifest de00ca1741f251b1 lists 45 payloads totalling 15,560,410 bytes. Estimated gzip size is 12,035,360 bytes.
+
+## Previous build · 0.10.94
 
 [Hooves on sand](sand-sound.md) compares the same eleven seconds on sand before and after the audio change. Manifest 28b7b34251fd96fd lists 45 payloads totalling 15,560,400 bytes. Estimated gzip size is 12,035,336 bytes.
 

@@ -15,7 +15,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const sun=new T.Color(tip),hair=new T.Color()
  // Keep a dense, shadow-casting core. Wider translucent flyaways
  // remain visible when their physical diameter falls below a pixel.
- const solidCount=low?count:Math.floor(.69*count)+1
+ const solidCount=low?34:Math.floor(.69*count)+1
  const uv:number[]=[],wash:number[]=[],shell:number[]=[]
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.69
@@ -37,11 +37,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.8:1)
    // Sun-bleached guard hairs are palest at the ends and outside the plume.
    hair.copy(tint).lerp(sun,(which===3?.68:.19)*(.24+.76*dist)*(j/n)**1.9)
-   const tone=c*(low?1:1.33)
+   const tone=c*(low?(outer?1.26:1):1.33)
    colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
-   if(low)continue
    uv.push(.93*dist+.016*side,.98*j/n)
-   const opacity=(.225+.19*(1-dist))*(1-.43*(j/n)**3)
+   const opacity=(low?.32+.26*(1-dist):.225+.19*(1-dist))*(1-.43*(j/n)**3)
    wash.push(tone*hair.r,tone*hair.g,tone*hair.b,opacity)
   }
   // The rest length and taper are fixed, including the small amount
@@ -55,19 +54,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const volume=1+(.31+.32*Number(!outer))*Math.sin(f*2.66)*clip(6*f)
    const angle=phi+.38*Math.sin(phi*3)+.54*f
    const crimp=.011*dist*Math.sin(12*h+phi)*clip(6*h)
-   return {f,h,index,a:s-index,r:r*volume*(i<solidCount?1:1.71+.44*f),frame:Math.min(n,Math.round(s)),
+   return {f,h,index,a:s-index,r:r*volume*(i<solidCount?1:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
     curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })
   return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}
  })
- geo.setIndex(low?indices:indices.concat(shell));geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- if(!low)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setIndex(indices.concat(shell));geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  const o=mesh(parent,geo,new T.MeshStandardMaterial({vertexColors:true,map:low?null:fibres,roughness:low?.62:.73,side:T.DoubleSide}));o.frustumCulled=false
  // Both draws read the same position and normal buffers. Keep a full
  // triangle index for normal accumulation, drawing only the inner range
  // in the opaque pass. Sorting the veil at the origin of the whole horse
  // would put nearer flowers and the arena glass on the wrong side of it.
- if(!low){
+ {
   geo.setDrawRange(0,indices.length)
   const g=new T.BufferGeometry()
   g.setIndex(shell)

@@ -31,12 +31,11 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
   const radius=point(0).distanceTo(point(1))/Math.sqrt(3)
   assert.ok(radius>.011&&radius<(low?.068:.039),String(radius))
  }
- if(low){assert.equal(shell,undefined);continue}
  assert(shell&&!shell.castShadow&&!shell.material.depthWrite&&shell.material.transparent&&shell.material.forceSinglePass)
  assert.equal(shell.material.map,fibres)
  const outer=shell.geometry
- assert.equal(core.drawRange.count,81*21*6*3)
- assert.equal(outer.index!.count,35*21*6*3)
+ assert.equal(core.drawRange.count,(low?34*13:81*21)*6*3)
+ assert.equal(outer.index!.count,(low?14*13:35*21)*6*3)
  assert.deepEqual(outer.index!.array,core.index!.array.slice(core.drawRange.count))
  for(const field of ['position','normal','uv'])assert.equal(outer.attributes[field],core.attributes[field])
  const {color,position,normal}=outer.attributes

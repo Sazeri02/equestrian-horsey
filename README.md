@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.94** softens [the delayed tick of hooves on sand](docs/sand-sound.md).
+**Development build 0.10.95** softens [the outer tail hairs in compact detail](docs/guard.md).
+
+Build 0.10.94 softens [the delayed tick of hooves on sand](docs/sand-sound.md).
 
 Build 0.10.93 improves [the hoof outline and dirt on the lower wall](docs/horn-dust.md).
 
