@@ -52,7 +52,7 @@ function validateRide(r:Ride){
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")
-  c=visit(c,site,mount,sand)
+  c=visit(c,site,mount,sand,r.c.circuit.floodlights)
  }
  // Restore authoritative dimensions, title, spawn and centreline from local content.
  assert(text(r.id,50)&&int(r.horse,0,2)&&int(r.help,0,2)&&int(r.start,0,4)&&finite(r.fatigue,0,1)&&

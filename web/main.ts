@@ -200,7 +200,7 @@ function pick(c:Course,from:string,training=false,session?:Session){
  round=session;course=c;briefFrom=from;rehearsal=training;if(round)horse=round.horse
  rideStart=0;wide=false;planned=undefined;withGhost=false;brief()
 }
-let site=0,mount=0,track=3,sand=false
+let site=0,mount=0,track=3,sand=false,athensNight=false
 // The vault already stores a best per assist and line setting. Keep
 // each mount separate and show its quickest clear on either surface.
 function challengeBest(c:Course,mount:number){
@@ -214,7 +214,7 @@ function circuit(){
  const options=(a:string[],value:number)=>a.map((s,i)=>`<option value="${i}" ${i===value?'selected':''}>${s}</option>`).join('')
  panel('Grand Prix','International jumping · 10 venues',`<div class="tour">
  <div class="cities">${stops.map((q,i)=>`<button data-act="city${i}" aria-pressed="${i===site}" style="--trim:#${q.trim.toString(16).padStart(6,'0')};--accent:#${q.gold.toString(16)}"><b>${q.city}<em></em></b><small>${q.name}</small></button>`).join('')}</div>
- <section><span class="tiny">${stop.light}</span><h3>${stop.name}</h3><p>${stop.description}</p>
+ <section>${site===0?`<label class="session-light">Lighting<select id="athensLight">${options(['Attica sun','Floodlights'],+athensNight)}</select></label>`:`<span class="tiny">${stop.light}</span>`}<h3>${stop.name}</h3><p>${stop.description}</p>
  <div class="round-settings"><label>Course<select id="track">${options(tracks.map((t,i)=>i===0?'Masters · '+t.name:i===1?'Jump-off · '+t.name:i===2?'Classic · '+t.name:i===3?'Challenge · '+t.name:t.name),track)}</select></label>
  <label>Footing<select id="surface">${options(['Grass','Sand'],+sand)}</select></label></div>
  <div class="tiny" id="courseInfo" aria-live="polite">${detail(tracks[track])}</div>
@@ -246,12 +246,13 @@ function circuit(){
  }
  select.onchange=()=>choose(+select.value)
  portraits.forEach((button,i)=>button.onclick=()=>choose(i))
+ if(site===0)el('athensLight').onchange=e=>athensNight=!!+(e.target as HTMLSelectElement).value
  el('surface').onchange=e=>sand=!!+(e.target as HTMLSelectElement).value
 }
 function brief(){
  page('brief',briefFrom)
  const p=pairs[horse],d=course.mode===1,xc=course.mode===2
- let stage=course.circuit?stops[course.circuit.site].name+' · '+(course.circuit.sand?'Sand':'Grass'):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)+' · '+(rehearsal?'Training':course.night?'Night session':'Day session')
+ let stage=course.circuit?stops[course.circuit.site].name+' · '+(course.circuit.sand?'Sand':'Grass')+(course.circuit.floodlights?' · Floodlights':''):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)+' · '+(rehearsal?'Training':course.night?'Night session':'Day session')
  let help=d?`Trot in with two taps of ${hint('up')}. Follow the test sheet. Use ${hint('halt')} just before X, wait three seconds and salute with ${hint('jump')}. ${hint('line')} assists your line.`:`Tap ${hint('up')} ${xc?'four times for gallop':'three times for canter'}. Steer with ${hint('left')} ${hint('right')}. ${cfg.help===0?(xc?'Follow the gold route. ':'Follow the paired white marks on the ground or the gold line on the map. ')+'Your horse takes off automatically on a balanced approach.':'Tap '+hint('jump')+' from '+(xc?'6–10':challenge(course)?'4–5.5':'3–7')+' metres before the fence.'} ${hint('pause')} pauses.`
  if(course.circuit&&course.mode===3)help+=' Lengthen with '+hint('long')+' on the straights. Release before each bend. Every started second over time costs one fault.'
  const timed=challenge(course)
@@ -305,7 +306,7 @@ function preferences(){
  option('quality','Graphics',qualities)+'<p>Cinematic uses 205 horse joints and a denser coat surface. WebGL 2 adds contact shadows and softens passing scenery in Cinematic side views. Reduced camera motion keeps the background sharp. Software rendering simplifies the scenery during Cinematic rides. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
  `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
  ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
- ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.58 · ${view.backend} · WebAssembly<br>Original horses, courses and fictional competitors. Grass, sand and stadium light by Charlotte Baglioni, Dimitrios Savva, Greg Zaal and Sergej Majboroda via Poly Haven (CC0). Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
+ ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.59 · ${view.backend} · WebAssembly<br>Original horses, courses and fictional competitors. Grass, sand and stadium light by Charlotte Baglioni, Dimitrios Savva, Greg Zaal and Sergej Majboroda via Poly Haven (CC0). Menu music and location sounds made with Suno. Hooves and breaths combine simulation with CC0 recordings by craigsmith, gbnelso, Garuda1982 and mrrap4food on Freesound. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
  option('horseMix','Breathing and tack')+option('groundMix','Footfalls and obstacles')+option('spaceMix','Air and crowd')+option('bellMix','Clock bell')+option('cueMix','Riding cues')+
  option('beeps','Audible timing cue')+option('quiet','Reduced dynamic range')+option('haptic','Controller vibration')+
  '<span class="tag">Freestyle timing</span><p>Compare four clicks with the beat indicator. If you hear a click late, increase the advance. This only changes music playback. The judge and clock stay fixed.</p>'+
@@ -760,10 +761,11 @@ function action(a:string){
  }
  else if(a==='jumpOff'&&course.circuit){
   ;({site,mount,sand}=course.circuit)
+  if(!site)athensNight=!!course.circuit.floodlights
   track=1;horse=mount%3
-  pick(visit(coursesAt(site)[track],site,mount,sand),'circuit')
+  pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')
  }
- else if(a==='enterGP'){horse=mount%3;pick(visit(coursesAt(site)[track],site,mount,sand),'circuit')}
+ else if(a==='enterGP'){horse=mount%3;pick(visit(coursesAt(site)[track],site,mount,sand,!site&&athensNight),'circuit')}
  else if(a==='ride')pick(intro,'home',true)
  else if(a==='home')goHome()
  else if(a==='draw')drawList()

@@ -104,5 +104,6 @@ npx --no-install tsx tests/rig-surface.ts > "$outdir/skin.json"
 npx --no-install tsx tests/weather.ts
 npx --no-install tsx tests/park.ts
 npx --no-install tsx tests/hall-light.ts
+npx --no-install tsx tests/athens-light.ts
 npx --no-install tsx tests/harrow.ts
 npx --no-install tsx tests/spray.ts

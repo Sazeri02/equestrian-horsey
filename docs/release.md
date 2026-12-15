@@ -1,6 +1,10 @@
-# Development release · 0.10.58
+# Development release · 0.10.59
 
 ## Current build
+
+[Athens under floodlights](attica-night.md) compares night entries on both surfaces. Manifest 4debebcbd0fee769 lists 42 payloads totalling 15,515,392 bytes. Estimated gzip size is 12,016,618 bytes.
+
+## Previous build · 0.10.58
 
 [Reading the turf through a turn](sward.md) compares the replay and the close-up camera. Manifest 6091bb969f8b6426 lists 42 payloads totalling 15,513,714 bytes. Estimated gzip size is 12,016,000 bytes.
 

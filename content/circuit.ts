@@ -33,8 +33,10 @@ export function coursesAt(site:number){
  if(!Number.isInteger(site)||!tour[site])throw Error('Invalid Grand Prix venue')
  return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
-export function visit(c:Course,site:number,mount:number,sand:boolean):Course{
+export function visit(c:Course,site:number,mount:number,sand:boolean,floodlights=false):Course{
  if(!coursesAt(site).includes(c)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
+ if(typeof floodlights!=='boolean'||(floodlights&&site!==0))throw Error('Invalid Athens lighting option')
  const place=stops[site]
- return {...c,question:c.question.replace(" under floodlights",""),circuit:{site,mount,sand},night:['hall','crescent'].includes(place.scene),name:place.city+' · '+c.name}
+ const circuit={site,mount,sand,...(floodlights?{floodlights:true as const}:{})}
+ return {...c,question:floodlights?c.question:c.question.replace(" under floodlights",""),circuit,night:floodlights||['hall','crescent'].includes(place.scene),name:place.city+' · '+c.name}
 }

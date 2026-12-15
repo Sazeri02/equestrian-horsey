@@ -1,3 +1,4 @@
+import {athensLight} from './athens-light'
 import {hallLight} from './hall-light'
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
@@ -44,6 +45,14 @@ export function fieldLight(scene:T.Scene,c:Course,pos:T.Vector3){
   scene.environment=hallLight(glass)
   scene.environmentIntensity=glass?.31:.394
   sky.intensity*=glass?.50:.48
+  return
+ }
+ if(c.night&&which==='athens'){
+  const sky=scene.children.find((o):o is T.HemisphereLight=>o instanceof T.HemisphereLight)
+  if(!sky)return
+  scene.environment=athensLight(!!c.circuit?.sand)
+  scene.environmentIntensity=.64
+  sky.intensity*=.52
   return
  }
  if(c.night)return

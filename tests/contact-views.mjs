@@ -13,7 +13,7 @@ try{
  p.on('console',m=>{if(m.text().startsWith('Lighting ')||m.text().startsWith('Loose sand '))console.log(m.text());if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
  await p.route('**/circuit.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5330/')+'circuit.html?graphics=gl')
- await p.evaluate(async ([rich,compact])=>{
+ await p.evaluate(async ([rich,compact,night])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts')
   const canvas=document.querySelector('canvas'),view=await gameView(canvas)
@@ -21,7 +21,7 @@ try{
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
   let run
   window.prepare=(site,mount,sand,index)=>{
-   const c=visit(coursesAt(site)[3],site,mount,sand)
+   const c=visit(coursesAt(site)[3],site,mount,sand,night&&site===0)
    const ride=new Run(wasm,c,mount%3,0)
    const zones=paceSections(c)
    while(!ride.finished&&ride.s[0]<120*c.limit){
@@ -35,7 +35,7 @@ try{
    run=new Run(wasm,c,mount%3,0,0,0,rec)
    view.prepare(c,mount%3,!rich,rich,!!compact)
    view.reset();view.land.clear()
-   const expected=site===0?'orlando_stadium':site===4?'stadium_01':site===5?'glass_vault':site===8?'light_bridges':undefined
+   const expected=site===0?(night?(sand?'attica_sand':'attica_grass'):'orlando_stadium'):site===4?'stadium_01':site===5?'glass_vault':site===8?'light_bridges':undefined
    if(view.scene.environment?.name!==expected)throw Error('Wrong arena light')
    const vault=view.scene.getObjectByName('Vault glazing')
    if(site===5){
@@ -77,7 +77,7 @@ try{
    console.log('Lighting',view.r.info.render.calls,view.scene.environment?.name||'direct',view.scene.environmentIntensity,view.scene.environmentRotation.y)
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
- },[rich,!!process.env.COMPACT])
+ },[rich,!!process.env.COMPACT,!!process.env.NIGHT])
  if(process.env.KEYPLAY){
   const take=await p.evaluate(()=>window.prepare(0,0,false,12))
   const cam=Number(process.env.LENS||7)
