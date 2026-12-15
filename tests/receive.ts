@@ -18,9 +18,16 @@ for(const xc of [true,false])for(const flight of [.78,.84,.906,.987,1.05])for(co
   else assert(d<=0)
   peak=Math.max(peak,a)
   rate=Math.max(rate,1000*Math.abs(d))
-  assert(a>=0&&a<=.25)
+  assert(a>=0&&a<=(xc?.1475:flight<=.815?.25:.353))
+  // The added travel follows the flight duration and launch speed.
+  // Check the full curve independently of the tick samples.
+  const ease=(u:number)=>{const q=Math.min(1,Math.max(0,u));return q*q*(3-2*q)}
+  const speed=ease((launch-5.45)/3.01)
+  const old=(xc?.59:1)*(.092+.092*speed+.066*ease((flight-.78)/.234))
+  const extra=xc?0:ease((flight-.815)/.148)*(.079+.024*speed)
+  assert(Math.abs(f(0)-old-extra)<1e-10)
   assert(a<=landingInclination(u,flight,launch+1,xc))
  }
 }
-assert(peak===.25&&rate<1.61)
+assert(Math.abs(peak-.353)<1e-10&&rate<2.27)
 console.log('Landing angle offset and peak speed in radians',peak,rate)

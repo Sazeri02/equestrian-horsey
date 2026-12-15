@@ -1,6 +1,10 @@
-# Development release · 0.10.79
+# Development release · 0.10.80
 
 ## Current build
+
+[Following the neck](follow.md) compares two cameras across 31 poses and measures 40 landings. Manifest 8b9bb7d5180da3e9 lists 42 payloads totalling 15,539,607 bytes. Estimated gzip size is 12,026,566 bytes.
+
+## Previous build · 0.10.79
 
 [Hoof spacing under load](pulse.md) compares both schedulers on two browser traces and includes a live ride. Manifest e4c98282b56b0665 lists 42 payloads totalling 15,539,567 bytes. Estimated gzip size is 12,026,541 bytes.
 

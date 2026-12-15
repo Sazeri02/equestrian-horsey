@@ -152,6 +152,9 @@ export function landingInclination(incoming:number,flight:number,launch:number,x
  if(incoming>=.253||flight<=0||incoming<=-.44*flight)return 0
  const forward=ramp(launch,5.45,8.46)
  const effort=ramp(flight,.78,1.014)
- const angle=(xc?.59:1)*(.092+.092*forward+.066*effort)
+ // Over a substantial rail, keep the chest nearer the neck as
+ // the forefeet take weight. Let the pelvis move underneath.
+ const follow=xc?0:ramp(flight,.815,.963)
+ const angle=(xc?.59:1)*(.092+.092*forward+.066*effort)+follow*(.079+.024*forward)
  return angle*ramp(incoming,-.44*flight,-.026)*(1-ramp(incoming,.019,.253))
 }
