@@ -1,6 +1,10 @@
-# Development release · 0.10.8
+# Development release · 0.10.9
 
 ## Current build
+
+[Outdoor planting, glazing and stadium shade](park.md) follow the sky and ground pass. Manifest 73edc2ed5428f583 lists 35 payloads totalling 7,953,091 bytes. Estimated gzip size is 5,303,250 bytes. Course geometry, scoring, simulation and save format are unchanged.
+
+## Previous build · 0.10.8
 
 The [Grand Prix tour](tour.md) adds 20 routes, clear-round progression, venue skies, terrain and course-specific surface wear. Manifest d303c22749caba09 lists 35 payloads totalling 7,947,296 bytes. Gzip estimates total 5,300,851 bytes. The ride simulation is unchanged. The save reader now validates local courses against the selected venue.
 

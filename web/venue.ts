@@ -1,10 +1,11 @@
+import {park} from './park'
 import {atmosphere} from './weather'
 import {ringSoil} from './ring-soil'
 import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {scoreOffset,timingEnd} from './timing'
-import {arenaLight} from './arena-light'
+import {arenaLight,seatLight} from './arena-light'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
@@ -186,15 +187,15 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  // Low irregular olive crowns with individual trunks and dark cypress spires.
  const crowns=[],trunks=[]
  const attend=xc?fieldAudience(sc,c,performanceMode,audience(c)):undefined
- const grove=xc?groves(sc,performanceMode):undefined
- if(!xc)for(let i=0;i<(performanceMode?72:285);i++){
+ const grove=xc?groves(sc,performanceMode):dress?undefined:park(sc,c.circuit?.site??0,performanceMode,night)
+ if(dress)for(let i=0;i<(performanceMode?72:285);i++){
   let a=r()*pi*2,rad=87+r()*175,x=Math.cos(a)*rad,z=Math.sin(a)*rad
   let y=field(c,x,z),h=1.85+r()*3.7
   trunks.push([x,y+h*.26,z,.2,h*.6,.2,0x63503a])
   if(r()<.25)crowns.push([x,y+h*.9,z,.74,h*1.04,.74,0x384c30])
   else for(let j=0;j<5;j++)crowns.push([x+r()*2-1,y+h*.66+r()*1.2,z+r()*2-1,1.1+r(),.8+r(),1.1+r(),[0x617145,0x899055,0x707e52,0x475d32][j%4]])
  }
- if(!xc){
+ if(dress){
   cells(sc,new T.DodecahedronGeometry(1,0),crowns,215)
   cells(sc,new T.BoxGeometry(),trunks,215)
  }
@@ -219,7 +220,8 @@ function instances(sc:T.Object3D,geo:T.BufferGeometry,items:number[][]){
 }
 function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,r=rand(227),wardrobe=rand(24319)
- const stop=stops[c.circuit?.site??0]
+ const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
+ const shadeAt=(side:number,x:number,j:number)=>dress?1:seatLight(stop.scene,side,x,j,sun,c.night)
  const bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
@@ -273,7 +275,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    }else box(st,white,x,2.084,-3.263,10.5,.052,.052)
    for(let j=0;j<rows;j++){
     let y=1.59+j*.386,z=-4-j*.84
-    box(st,stone,x,y-.22,z,10.49,.416,.87)
+    box(st,new T.Color(stone).multiplyScalar(shadeAt(side,x,j)).getHex(),x,y-.22,z,10.49,.416,.87)
     const sunlit=(side===3&&b>=5&&b<=7||side===0&&b<2)
     const density=(c.night?.805:dress?.44:sunlit?.375:.582)+(roof?.07:0)+r()*.147
     let occupied=false,span=0,kind=Math.floor(r()*8)
@@ -282,7 +284,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      const at=(depth:number)=>[X*cos(ang)+(depth-d)*sin(ang),z0-X*sin(ang)+(depth-d)*cos(ang)]
      const [u,v]=at(z-.089)
      const wear=.855+.125*sin(j*18.42+k*13.17+x*1.7)
-     const bounce=roof?.77-.35*j/rows:.99
+     const bounce=roof?.77-.35*j/rows:.99*shadeAt(side,X,j)
      const paint=new T.Color(roof?0x3587ad:dress?0x477394:stop.seat).multiplyScalar(wear*bounce).getHex()
      seats.push([u,y+.211,v,.478,.422,.4,paint,ang])
      const [bx,bz]=at(z-.276)
@@ -311,6 +313,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     p.x=seat[0]+.069*sin(ang)+shift*cos(ang)
     p.z=seat[2]+.069*cos(ang)-shift*sin(ang)
     p.y=seat[1]-.211;p.row=row
+    p.shade*=shadeAt(side,x-4.6+col*.614,row)
     if(c.night)p.shade*= (.76+.22*cos((p.x+p.z)*.215)**2)*(1-.47*row/Math.max(1,rows-1))
     if(roof){
      const margin=Math.min(b-1+col/15,nBay-2-b+1-col/15)
@@ -352,7 +355,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   }
  }
  bake(structure,true,32)
- if(!dress)architecture(sc,c.circuit?.site??0)
+ if(!dress)architecture(sc,c.circuit?.site??0,c.night)
  const crowd=terraces(sc,c,performanceMode,bays)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays)
  const seating=(s:Float32Array)=>{crowd(s);press?.(s);flags?.(s)}

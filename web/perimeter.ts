@@ -155,13 +155,13 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
 
 // A low berm rises behind the open bleachers. Its return at each corner
 // hides the underside of the end bays. The northern mast sits on a plinth.
-function earth(st:T.Group,a:number,b:number,cap:number,low:boolean){
+function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:T.Texture){
  const r=rand(987+Math.round(b*10)),n=low?18:30
  const shape=[[2.9,-.025],[4,.43],[9,cap*.51],[15.7,cap],[20.5,cap],[27,-.05]]
- const geo=new T.BufferGeometry(),p=[],rgb=[],indices=[]
+ const geo=new T.BufferGeometry(),p=[],rgb=[],uv=[],indices=[]
  for(const [row,[z,h]] of shape.entries())for(let i=0;i<=n;i++){
   const x=a+(b-a)*i/n
-  p.push(x,h,-z)
+  p.push(x,h,-z);uv.push(x/8,z/8)
   const color=new T.Color(row===4?0xaeb0a3:0x486d2e)
   color.multiplyScalar((.81+.18*r()+.086*sin(x*.82))*(row===0?.67:1))
   rgb.push(...color.toArray())
@@ -169,8 +169,9 @@ function earth(st:T.Group,a:number,b:number,cap:number,low:boolean){
   if(i&&row)indices.push(t-n-2,t-n-1,t,t,t-1,t-n-2)
  }
  geo.setAttribute('position',new T.Float32BufferAttribute(p,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(indices);geo.computeVertexNormals()
- const m=mesh(st,geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
+ const m=mesh(st,geo,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,map:grass}))
  m.castShadow=false;m.receiveShadow=false;m.name='Grass bank'
 }
 
@@ -192,6 +193,15 @@ function pavilion(st:T.Group,x:number,h:number,z:number,width:number,low:boolean
 export function perimeter(sc:T.Scene,course:Course,low:boolean){
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
+ const grass=canvasTexture(256,256,ctx=>{
+  const seed=rand(356)
+  ctx.fillStyle='#e9ecd9';ctx.fillRect(0,0,256,256)
+  for(let i=0;i<19000;i++){
+   ctx.fillStyle=i%3?'#fffdc968':'#343b3466'
+   ctx.fillRect(seed()*256,seed()*256,1+seed(),1+seed()*4)
+  }
+ })
+ grass.wrapS=grass.wrapT=T.RepeatWrapping
  const entry=course.g[0].p[0],athens=!course.circuit?.site
  const cap=new T.SphereGeometry(.124,8,6)
  for(let side=0;side<4;side++){
@@ -232,10 +242,10 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
   if(side===2)continue
   const crest=6.96
   if(athens&&side===0){
-   earth(green,-w-15.7,-40.3,crest,low)
-   earth(green,-33.7,w+15.7,crest,low)
+   earth(green,-w-15.7,-40.3,crest,low,grass)
+   earth(green,-33.7,w+15.7,crest,low,grass)
    box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
-  }else earth(green,-w-15.7,w+15.7,crest,low)
+  }else earth(green,-w-15.7,w+15.7,crest,low,grass)
   box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,2*w+29,1.23,.16)
   box(root,0xa7c9dc,0,crest+1.227,-16.11,2*w+29,.08,.166)
   for(let j=-w-13;j<w+15;j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)

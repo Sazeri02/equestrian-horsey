@@ -73,7 +73,7 @@ export function planting(){
 
 // Four original foliage sprays, including the fine silver glints at the
 // edge of an olive branch. Dark twig cores keep the mip chain continuous.
-function foliage(low:boolean){
+export function foliage(low:boolean){
  const n=low?128:256
  const tex=canvasTexture(2*n,2*n,ctx=>{
   const r=rand(714)

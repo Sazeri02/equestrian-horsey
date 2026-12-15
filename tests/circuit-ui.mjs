@@ -69,7 +69,12 @@ try{
  await act('start')
  await p.waitForSelector('#hud',{timeout:90000})
  for(let i=0;i<3;i++)await p.keyboard.press('w')
- await p.waitForTimeout(5000)
+ // A timer can expire before a software-rendered ride has started.
+ // Check actual forward travel and fail if the game pauses itself.
+ await p.waitForFunction(()=>document.querySelector('[data-act=continue]')||
+  parseFloat(document.getElementById('pace')?.textContent||'0')>=2)
+ assert.equal(await p.locator('[data-act=continue]').count(),0,'Ride was interrupted')
+ assert.match(await p.locator('#hud').innerText(),/canter/i)
  await shot('ride')
  console.log((await p.locator('body').innerText()).slice(-220))
  await p.keyboard.press('Escape')

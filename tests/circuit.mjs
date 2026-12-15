@@ -26,6 +26,10 @@ try{
    const c=visit(schooling,site,mount,sand)
    view.prepare(c,mount%3,!rich,rich)
    view.reset();view.land.clear()
+   const panes=view.scene.getObjectByName('Gallery glazing')
+   const trees=view.scene.children.filter(o=>o.name.startsWith('Park · '))
+   if(!panes?.material.map||!panes.geometry.index.count)throw Error('Missing glazing')
+   if(Boolean(trees.length)===[5,8].includes(site))throw Error('Wrong tree layout')
    if(!view.scene.getObjectByName(stops[site].name)||!!view.land.court!==sand)throw Error('Missing arena or wrong surface')
   }
   window.shoot=(tick,cam)=>{

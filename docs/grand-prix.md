@@ -1,4 +1,4 @@
-# Grand Prix · 0.10.8
+# Grand Prix · 0.10.9
 
 Open **Grand Prix**, pick a venue, then choose the course, horse and footing. Selecting a new venue restores its suggested footing. Choose **Review round → Enter arena**. On Guided, tap W three times for canter. The line aid uses the same course plan on both surfaces. Use the camera control to switch views. Esc opens the pause menu. Retire after starting to keep an attempt for playback.
 
@@ -43,6 +43,10 @@ For horse1.mp4 the overview sampled 00:00–29:59 at one frame per minute, 30:00
 The [0.10.1 study](markopoulo.md) continues the film review with a daylight pan, the grey horse crossing into shade and two passages under lights. It includes [both surfaces at all ten venues](../evidence/circuit/footing.jpg).
 
 [Timing end](timing-end.md) follows the pan at 1:28:04 into the rail view at 1:28:11. In Athens, look past the first jump from Follow to see the live video board to the left of the yellow control building. The elapsed time and faults appear separately to its right.
+
+## Scenery
+
+[See the outdoor planting and galleries](park.md) and [compare five angles with the earlier build](../evidence/circuit/park.jpg). The [course guide](tour.md) lists all main rounds, sprints and time allowances.
 
 ## Verification and next work
 

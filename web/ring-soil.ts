@@ -25,8 +25,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     if(sand){
      const pass=x+.072*Math.sin(z*.16)+.025*clump
      const rake=.042*Math.sin(pass*9.8)+.051*Math.cos(2.6*pass)
-     const d=l+.52*rake
-     data[n++]=d*(196+dry*11);data[n++]=d*(166+dry*10);data[n++]=d*(129+dry*9)
+     const d=1+.46*(l-1)+.48*rake+.082*(r()-.5)-.057*boundary
+     data[n++]=d*(197+dry*5);data[n++]=d*(167+dry*5);data[n++]=d*(130+dry*4)
     }else{
      const cut=Math.tanh(5*Math.sin(.65*z+.053*x+.067*clump))
      const d=l+.056*cut

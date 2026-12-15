@@ -1,6 +1,7 @@
+import {glazing,pane} from './glazing'
 import * as T from 'three'
 import {stops} from '../content/circuit'
-import {V,group,box,bake,rod,oval,rand,mesh,hoop} from './mesh'
+import {V,group,box,bake,rod,oval,rand,hoop} from './mesh'
 const {sin,cos,PI,abs}=Math
 const ivory=0xede9d9,stone=0xc5bba3,ink=0x222e36,windowBlue=0x365161,pearl=0xf8f7ed
 
@@ -23,7 +24,7 @@ function gallery(g:T.Object3D,w:number,height:number,col:number,trim:number,leve
   box(g,trim,0,sill-.47,-21.62,2*w,.94,.58)
   for(let i=0;i<n;i++){
    const x=(i+.5)*pitch-w
-   box(g,i%2?0x27333c:0x374854,x,sill*.5,-21.77,pitch-.21,sill-1.94,.17)
+   pane(g,i%2?0x27333c:0x374854,x,sill*.5,-21.77,pitch-.21,sill-1.94,.17)
    box(g,col,x-pitch*.5,.5*sill,-21.4,.55,sill,.98)
    box(g,stone,x,sill*.59,-21.6,pitch-.29,.15,.26)
    for(const j of [-1,1])box(g,stone,x+j*pitch*.21,sill*.5,-21.58,.092,sill-1.91,.17)
@@ -35,7 +36,7 @@ function gallery(g:T.Object3D,w:number,height:number,col:number,trim:number,leve
   for(let i=0;i<n;i++){
    const x=(i+.5)*pitch-w
    box(g,ink,x,y,-21.94,3.72,2.95,.19)
-   box(g,i%3?windowBlue:0x557180,x,y+.33,-21.81,3.52,2.04,.11)
+   pane(g,i%3?windowBlue:0x557180,x,y+.33,-21.81,3.52,2.04,.11)
    for(const j of [-1,0,1])box(g,ivory,x+j*1.78,y,-21.69,.091,2.85,.12)
    box(g,ivory,x,y+.42,-21.67,3.68,.103,.13)
   }
@@ -70,7 +71,7 @@ function pavilion(st:T.Group){
   for(let i=-w;i<=w;i+=2)box(g,ivory,i,floor+.5,-15.91,.069,.96,.12)
   for(let i=0;i<14;i++){
    const x=-w+2+i*4
-   box(g,i%3?0x557385:0x3d5261,x,floor+1.7,-21.69,3.85,3.12,.19)
+   pane(g,i%3?0x557385:0x3d5261,x,floor+1.7,-21.69,3.85,3.12,.19)
    box(g,ivory,x,floor+2.48,-21.52,3.85,.073,.11)
    box(g,pearl,x,floor+1.69,-21.51,.082,3.14,.13)
    box(g,ivory,x-1.95,floor+1.99,-17.97,.28,4,.39)
@@ -102,7 +103,7 @@ function officials(st:T.Group,trim:number,gold:number){
  box(g,ink,0,3.52,-3,34,7.04,6)
  for(let i=-4;i<=4;i++){
   const x=i*3.71
-  box(g,i%3?windowBlue:0x496775,x,5.53,.04,3.6,2.71,.16)
+  pane(g,i%3?windowBlue:0x496775,x,5.53,.04,3.6,2.71,.16)
   box(g,ivory,x,5.43,.17,.082,2.81,.1)
   box(g,ivory,x,6.32,.18,3.66,.064,.11)
   box(g,trim,x,3.54,.18,3.7,1.21,.29)
@@ -162,16 +163,32 @@ function winterGarden(root:T.Group,glass:boolean){
 
  }
 }
-function marina(st:T.Group,w:number){
- const r=rand(78)
+function marina(st:T.Group,w:number,side:number){
+ const r=rand(78+113*side)
  for(let x=-w;x<=w;x+=16){
   const levels=4+Math.floor(r()*8),h=levels*3.24
   const block=group(st,x,0,-44-r()*17)
-  box(block,0xe9c7a1,0,h/2,0,15,h,11)
+  const stucco=[0xe9c7a1,0xc79875,0xe2d6c5,0xc8bca7][Math.floor(r()*4)]
+  box(block,stucco,0,h/2,0,15,h,11)
+  box(block,ivory,0,h+.18,0,15.62,.4,11.61)
+  box(block,stone,-2,h+1,1,5,2,4)
+  box(block,pearl,-2,h+2,1,5.4,.28,4.41)
+  for(let i=0;i<3;i++)box(block,ink,1.6+i*1.25,h+.7,2,.96,1.21,1)
   for(let j=0;j<levels;j++){
-   box(block,windowBlue,0,1.51+3.24*j,5.53,13.8,2.34,.24)
+   pane(block,windowBlue,0,1.51+3.24*j,5.53,13.8,2.34,.24)
    box(block,pearl,0,.4+3.24*j,6,15.75,.55,2.18)
-   for(const u of [-5,0,5])box(block,ivory,u,1.64+3.24*j,6,.35,3.2,.33)
+   const floor=j*3.24
+   box(block,0x63564d,0,floor+.743,7,15.65,.18,.11)
+   box(block,ivory,0,floor+1.59,7.04,15.82,.1,.12)
+   for(const u of [-7.5,-5,-2.5,0,2.5,5,7.5])box(block,ivory,u,floor+1.06,7,.071,.98,.08)
+   for(const u of [-5,0,5]){
+    box(block,ivory,u,1.64+floor,6,.32,3.2,.33)
+    if(r()<.28)box(block,r()<.4?0x8d5041:0xd4c6aa,u,2.96+floor,6.47,4.31,.14,1.87).rotation.x=.27
+    if(r()<.42){
+     box(block,0xa6664b,u,1+floor,6.75,2.3,.47,.44)
+     box(block,0x465b32,u,1.32+floor,6.75,2.35,.32,.5)
+    }
+   }
   }
  }
  for(let x=-w+12;x<w;x+=26){
@@ -179,7 +196,7 @@ function marina(st:T.Group,w:number){
   boat.rotation.y=.23
   for(let k=0;k<3;k++){
    box(boat,pearl,-k,1.8*k,0,22-k*4,1.83,6)
-   box(boat,windowBlue,-k,1.8*k+.24,3,19-k*4,.94,.17)
+   pane(boat,windowBlue,-k,1.8*k+.24,3,19-k*4,.94,.17)
   }
   rod(boat,ivory,V(0,5),V(0,23),.16,.06)
   for(const j of [-1,1])rod(boat,stone,V(0,23),V(j*9,1),.049)
@@ -189,7 +206,7 @@ function marina(st:T.Group,w:number){
   box(boat,ivory,0,6,2.7,13,.085,.09)
  }
 }
-export function architecture(sc:T.Scene,site:number){
+export function architecture(sc:T.Scene,site:number,night:boolean){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
@@ -264,13 +281,15 @@ export function architecture(sc:T.Scene,site:number){
    if(!long)gallery(g,w,16,0xcf9259,stone)
    for(let x=-w;x+7<=w;x+=7.5){
     box(g,stone,x,5.53,-18,.91,11.06,1.45)
-    arch(g,ivory,x+3.75,11,-18,3.75,3.36,.85,1.55)
-    box(g,stone,x+3.75,14.83,-18,7.52,1.03,2)
-    if(long){
-     const tree=group(g,x,0,-24),y=18+2.65*sin(x)
-     rod(tree,0x735240,V(),V(.5,y),.45,.19,6)
-     for(let i=-2;i<=2;i++)mesh(tree,new T.DodecahedronGeometry(1,1),i%2?0x465833:0x32492d,i*2,y+cos(i),sin(i)*2).scale.set(4,2,4)
+    for(const [y,t,width] of [[10.5,.28,1.26],[10.84,.42,1.55],[11.09,.14,1.78]]){
+     box(g,y===10.84?stone:ivory,x,y,-18,width,t,1.98)
     }
+    arch(g,stone,x+3.75,11,-18.19,3.75,3.36,1.24,1.64,18)
+    arch(g,ivory,x+3.75,11,-17.93,3.75,3.36,.77,1.6,18)
+    box(g,stone,x+3.75,14.33,-17.86,.62,.99,1.86)
+    box(g,ivory,x+3.75,15.43,-18,7.52,.23,2.43)
+    box(g,0x8d7c68,x+3.75,15.23,-17.88,7.52,.12,2.21)
+    box(g,stone,x+3.75,14.83,-18,7.52,1.03,2)
    }
   }else if(glass||hall){
    gallery(g,long?82:67,glass?17.6:19.5,glass?stone:0x28364e,glass?ivory:trim)
@@ -284,7 +303,7 @@ export function architecture(sc:T.Scene,site:number){
     }
    }
   }else if(scene==='harbour'){
-   marina(g,w)
+   marina(g,w,side)
   }else if(scene==='crescent'){
    gallery(g,w,14,0xc1a07a,trim,1)
    const h=(x:number)=>15+7*(x/w)**2
@@ -308,6 +327,7 @@ export function architecture(sc:T.Scene,site:number){
    }
   }
  }
+ glazing(sc,root,night,glass||hall)
  bake(root,true,44)
  for(const o of root.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=false
 }

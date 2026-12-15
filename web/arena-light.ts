@@ -35,3 +35,23 @@ export function arenaLight(site:number,night:boolean){
   default:return ()=>1
  }
 }
+
+// Project each seated spectator toward the sun in stand coordinates.
+// Use a soft edge so seat backs and heads straddling the lip stay coherent.
+export function seatLight(style:string,side:number,x:number,row:number,sun:{x:number,y:number,z:number},night:boolean){
+ if(night)return 1
+ const long=side%2===1,press=style==='athens'&&side===3
+ const roof=press?16.63:long&&style==='cable'?13.4+.00172*x*x:long&&style==='iron'?14.1:0
+ if(!roof)return 1
+ const height=2.52+.386*row
+ const t=(roof-height)/sun.y,sign=side===3?1:-1
+ const u=x+t*sign*sun.z,depth=4+.84*row+t*sign*sun.x
+ const half=press?30.5:60,centre=press?3:0
+ const edge=clip((half-Math.abs(u-centre)+.95)/1.9)
+ const front=press?9.1:style==='iron'?1.5:1
+ const back=press?26.7:style==='iron'?20.5:23
+ const cover=edge*clip((depth-front+1.2)/2.4)*clip((back-depth+1.2)/2.4)
+ // The glazing and solid wall also shelter rows behind the roof lip.
+ const wall=press?clip((depth-back+1.2)/2.4)*edge:0
+ return 1-(style==='iron'?.39:.62)*Math.min(1,cover+wall)
+}
