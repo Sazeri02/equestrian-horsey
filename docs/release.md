@@ -1,6 +1,10 @@
-# Development release · 0.10.87
+# Development release · 0.10.88
 
 ## Current build
+
+[Landing reins](rein-wave.md) checks contact and length through 22 stadium landings, three mesh densities and reordered seeks. Manifest af41c46cb7e884c5 lists 43 payloads totalling 15,554,167 bytes. Estimated gzip size is 12,032,296 bytes.
+
+## Previous build · 0.10.87
 
 [WebGPU horse coat](gpu-coat.md) tests dry and damp coats at three mesh densities and compares a moving WebGPU close-up. Manifest c5e976aedde7710b lists 43 payloads totalling 15,553,732 bytes. Estimated gzip size is 12,032,041 bytes.
 

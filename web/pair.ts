@@ -17,7 +17,7 @@ import {crest} from './mane'
 import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
-import {hangingRein,spans,walkingRein} from './rein'
+import {hangingRein,spans,walkingRein,reinWave} from './rein'
 import {receivingTick,openingAt,landingInclination,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
@@ -70,17 +70,19 @@ function rein(parent:T.Object3D,low:boolean){
  const leather=mesh(parent,geom,hide)
  leather.frustumCulled=false
  const first=V(),last=V(),tangent=V(),broad=V(),thin=V(),offset=V()
- function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number){
+ function set(start:T.Vector3,grip:T.Vector3,sag:number,bow:number,time=Infinity,speed=0){
   first.copy(start);last.copy(grip)
   for(let i=0;i<=n;i++){
    const t=i/n,arc=sin(t*pi),rate=pi*cos(t*pi)
-   tangent.subVectors(grip,start);tangent.y-=sag*rate;tangent.z+=bow*rate;tangent.normalize()
+   const wave=reinWave(t,time,sag,speed)
+   const slope=wave?(reinWave(t+.001,time,sag,speed)-reinWave(t-.001,time,sag,speed))*500:0
+   tangent.subVectors(grip,start);tangent.y-=sag*rate+slope;tangent.z+=bow*rate;tangent.normalize()
    broad.set(-tangent.y,tangent.x,0).normalize()
    thin.crossVectors(tangent,broad)
    for(let j=0;j<sides;j++){
     const a=j*2*pi/sides
     offset.lerpVectors(start,grip,t).addScaledVector(broad,.009*cos(a)).addScaledVector(thin,thickness*sin(a))
-    pos.setXYZ(i*sides+j,offset.x,offset.y-arc*sag,offset.z+arc*bow)
+    pos.setXYZ(i*sides+j,offset.x,offset.y-arc*sag-wave,offset.z+arc*bow)
    }
   }
   pos.needsUpdate=true;geom.computeVertexNormals()
@@ -619,7 +621,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
      const paid=1.026+.060*extendArm-.036*col+.031*effort
      sag=mix(sag,hangingRein(start,target,bow,paid,maxDrop),feed)
     }
-    set(start,target,sag,bow)
+    set(start,target,sag,bow,dress||xc||salute?Infinity:incoming,speed)
    })
   })
  }

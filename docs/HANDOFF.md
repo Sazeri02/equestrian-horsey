@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.87** adds a [WebGPU coat study](gpu-coat.md). Compare the remaining lighting and markings differences and measure performance on physical GPUs.
+The current build **0.10.88** includes a [moving check on the reins](rein-wave.md). Verify contact with the neck during hard turns, the release at the glove and strap aliasing in the chase view.
+
+Build **0.10.87** adds a [WebGPU coat study](gpu-coat.md). Compare the remaining lighting and markings differences and measure performance on physical GPUs.
 
 Build **0.10.86** recesses both display cabinets and [corrects the WebGPU video orientation](relay.md). Check off-axis flicker, clock readability at a distance and frame cost on hardware.
 

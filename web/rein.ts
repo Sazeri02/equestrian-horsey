@@ -40,3 +40,18 @@ export function hangingRein(a:Vector3,b:Vector3,bow:number,paid:number,maxDrop=.
 export function walkingRein(a:Vector3,b:Vector3,bow:number,collection:number){
  return hangingRein(a,b,bow,1.084-.068*collection,.197-.047*collection,.008-.005*collection)
 }
+
+// A soft loop can continue moving after the bit and glove change
+// direction. Send the impulse from the mouth towards the hand. Taper
+// it at both ends and suppress travel as the leather straightens.
+export function reinWave(t:number,seconds:number,sag:number,speed:number){
+ if(sag<=.029||seconds<=-.05||seconds>=.52||t<=0||t>=1)return 0
+ const fade=(x:number)=>{const u=Math.min(1,Math.max(0,x));return u*u*(3-2*u)}
+ const time=seconds+.05-.043*t
+ if(time<=0)return 0
+ const slack=fade((sag-.029)/.081)
+ const load=.45+.55*fade((speed-4.5)/4)
+ const strength=slack*load*Math.sin(Math.PI*t)**2*Math.cos(Math.PI*t)*2.6
+ const decay=fade(time/.066)*fade((.52-seconds)/.154)*Math.exp(-5*time)
+ return .018*strength*decay*Math.sin(time*24)
+}
