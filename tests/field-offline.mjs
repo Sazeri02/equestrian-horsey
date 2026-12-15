@@ -29,6 +29,17 @@ try{
    await page.reload()
    const bytes=await page.evaluate(async()=>(await (await fetch('./sound/stride.wav')).arrayBuffer()).byteLength)
    assert.equal(bytes,514604)
+   const scans=await page.evaluate(async()=>{
+    const manifest=await (await fetch('./manifest.json')).json()
+    return Promise.all(manifest.filter(f=>f.id.startsWith('footing/')).map(async f=>{
+     const img=new Image()
+     img.src='./'+f.id
+     await img.decode()
+     return [img.width,img.height]
+    }))
+   })
+   assert.deepEqual(scans,Array(4).fill([1024,1024]))
+   console.log('Decoded four 1K footing maps offline')
   }
   await click('ride');await click('help0');await click('start');await page.waitForSelector('#hud')
   for(let i=0;i<3;i++)await page.keyboard.press('w')

@@ -1,0 +1,61 @@
+import * as T from 'three'
+
+// Keep only the decoded image sources between venues. GPU textures belong
+// to the floor material, including in the shared pressed-sand draw call.
+const images=new Map<string,HTMLImageElement>()
+let pending:Promise<void>|undefined
+export function loadFootingScans(){
+ return pending??=Promise.all(['grass_ground','dense_sand'].flatMap(name=>
+  ['diff','nor_gl'].map(async kind=>{
+   const key=name+'_'+kind
+   try{
+    const img=new Image()
+    img.src='./footing/'+key+'_1k.jpg'
+    await img.decode()
+    images.set(key,img)
+   }catch{/* A partial offline pack can always use the generated material. */}
+  })
+ )).then(()=>{})
+}
+
+export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,sand:boolean,low:boolean){
+ const name=sand?'dense_sand':'grass_ground'
+ const colour=images.get(name+'_diff'),relief=images.get(name+'_nor_gl')
+ if(!colour||!relief)return
+ const metres=sand?2.6:3.35
+ function tile(img:HTMLImageElement){
+  const t=new T.Texture(img)
+  t.wrapS=t.wrapT=T.RepeatWrapping
+  t.repeat.set(90/metres,120/metres)
+  t.anisotropy=low?4:8
+  t.needsUpdate=true
+  return t
+ }
+ const normal=tile(relief),albedo=tile(colour)
+ albedo.colorSpace=T.SRGBColorSpace
+ mat.normalMap=normal
+ mat.normalScale.setScalar(sand?.68:.79)
+ mat.userData.scan=name
+ mat.addEventListener('dispose',()=>{normal.dispose();albedo.dispose()})
+ // Keep the normal map aligned with the principal sample. A larger,
+ // oblique second pass breaks up the repeated clumps at riding distance.
+ const blend= sand?`
+   vec3 sandValue=sampled/vec3(.298,.221,.127);
+   float sandGrain=dot(sandValue,vec3(.38,.49,.13));
+   diffuseColor.rgb*=clamp(1.+1.26*(sandGrain-1.),.54,1.61);
+ `:`
+   vec3 turf=sampled/vec3(.158,.117,.048);
+   float cover=dot(turf,vec3(.40,.50,.10));
+   float drySpot=clamp(1.5*(turf.r-turf.g),-.43,.49);
+   diffuseColor.rgb*=clamp(1.+1.18*(cover-1.),.36,1.85)
+     *(1.+drySpot*vec3(.48,-.12,.08));
+ `
+ return {albedo,fragment:`
+   vec2 st=vNormalMapUv;
+   vec2 turn=mat2(.284,.217,-.217,.284)*st;
+   vec3 principal=texture2D(surfaceColour,st).rgb;
+   vec3 mottling=texture2D(surfaceColour,turn).rgb;
+   vec3 sampled=mix(principal,mottling,.32);
+   ${blend}
+ `}
+}

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.18** adds [facial details, fitted stock and lapels and a softer impact mix](stock.md). Repeat the audio check in the full arena on speakers. Compare low light and check shoulder caps and the stock underside. Remaining priorities include muscle deformation at the elbow, gait transitions and foot loading, material variation across grass and sand, spectators, architecture, outdoor lighting and sustained performance on real hardware. Keep the visual goal open through these checkpoints.
+The current build **0.10.19** combines [scanned turf and sand](surface-scans.md) with the arena wear maps. Check blade shimmer and the cost of the larger grass radius on physical GPUs. Compare WebGPU with WebGL at the same canter speed, particularly on worn turf and the edge of a hoofprint.
+
+Build **0.10.18** adds [facial details, fitted stock and lapels and a softer impact mix](stock.md). Repeat the audio check in the full arena on speakers. Compare low light and check shoulder caps and the stock underside. Remaining priorities include muscle deformation at the elbow, gait transitions and foot loading, material variation across grass and sand, spectators, architecture, outdoor lighting and sustained performance on real hardware. Keep the visual goal open through these checkpoints.
 
 Build **0.10.17** adds [tail motion, clearance and planting changes](plume.md). Check the hair in a tight turn on all six mounts and review leaf shimmer against pale sand. Next inspect the rider’s stock, lapels and head in profile. The visual goal is open.
 

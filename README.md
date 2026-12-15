@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.18** softens hoof impacts across four gaits and refits the rider’s stock and lapels. [Hear the same ride before and after](evidence/circuit/hoof-balance.mp3), [compare the rider](evidence/circuit/rider-front.jpg) or [review measurements and limitations](docs/stock.md).
+**Development build 0.10.19** adds [scanned ground materials and three bands of grass](docs/surface-scans.md). Compare the same ride on [turf](evidence/circuit/grass-scans.jpg) and [sand](evidence/circuit/sand-scans.jpg).
+
+Build 0.10.18 softens hoof impacts across four gaits and refits the rider’s stock and lapels. [Hear the same ride before and after](evidence/circuit/hoof-balance.mp3), [compare the rider](evidence/circuit/rider-front.jpg) or [review measurements and limitations](docs/stock.md).
 
 Build 0.10.17 changes how the tail follows each stride and adds arching fronds and cupped flowers around the fences. [Watch the same ride side by side](evidence/circuit/plume.mp4) or [inspect the measurements](docs/plume.md).
 
@@ -423,5 +425,7 @@ After npm run build, run **node tools/quality.mjs** to compare the distribution 
 - [Test commands, measurements and limitations](docs/release.md)
 - [Reference ledger and historical decisions](docs/reference-ledger.md)
 - [Controls and riding guide](docs/controls.md)
+
+[Grass Ground](https://polyhaven.com/a/grass_ground) by Charlotte Baglioni and [Dense Sand](https://polyhaven.com/a/dense_sand) by Dimitrios Savva are [CC0](https://polyhaven.com/license) textures from Poly Haven.
 
 Three.js r180 and loaders use the MIT license. Barlow Condensed by the Barlow Project Authors and Manrope by the Manrope Project Authors use the SIL Open Font License 1.1. Fonts are delivered locally via Fontsource. The three license files are included with the static distribution and in the source archive. No third-party photography, motion footage, commercial game assets or recordings are embedded. The arena branding and decorative patterns are original.

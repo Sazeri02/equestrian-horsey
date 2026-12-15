@@ -6,6 +6,10 @@ for(let [source,name] of [['@fontsource/barlow-condensed/LICENSE','Barlow'],['@f
 let files=readdirSync('dist',{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>(f.parentPath+'/'+f.name).slice(5)).filter(name=>name!=='sw.js'&&name!=='manifest.json').sort()
 let manifest=files.map(id=>{
  const buf=readFileSync('dist/'+id)
+ if(id.startsWith('footing/')){
+  const grass=id.includes('grass_ground')
+  return {id,author:grass?'Charlotte Baglioni':'Dimitrios Savva',source:'https://polyhaven.com/a/'+(grass?'grass_ground':'dense_sand'),rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Original 1K JPEG, sampled in the arena material',estimatedResident:Math.ceil(1024*1024*4*4/3)}
+ }
  if(id.startsWith('stable/'))return {id,author:'The Last Stride',source:'tools/stable.mjs',rights:'Original 3D horse render',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Cinematic horse rendered to transparent WebP',estimatedResident:512*368*4}
  if(id==='sound/stride.wav')return {id,author:'craigsmith, gbnelso, Garuda1982 and mrrap4food',source:'Freesound CC0 recordings via tools/field_audio.py, see docs/field-audio.md',rights:'CC0 1.0',status:'runtime',bytes:buf.length,gzip:gzipSync(buf).length,sha256:hash(buf),modification:'Forty trimmed, filtered and faded mono cues at 24 kHz',clips:[{duration:10.72}],estimatedResident:buf.length}
  if(id.startsWith('sound/')){

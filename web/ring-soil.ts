@@ -1,3 +1,4 @@
+import {scannedSoil} from './footing-scans'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
@@ -9,6 +10,7 @@ import type {Course} from '../content/courses'
 export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
+ const scan=scannedSoil(mat,sand,low)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const field=noise(seed),density=low?12:20
  const w=90*density,h=120*density
@@ -22,7 +24,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     const grain=field(x*6.5,z*6.5)
     const dry=clip(.19+patch*.79+.45*clump+.34*grain)
     const boundary=clip((Math.max(Math.abs(x)-42,Math.abs(z)-57))/3)
-    const l=1+.077*patch+.109*clump+.151*grain+.14*(r()-.5)-.135*boundary
+    const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
     const u=Math.max(Math.abs(x)-33,0),v=Math.max(Math.abs(z)-48,0)
     const edge=Math.sqrt(u*u+v*v)
     const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
@@ -33,11 +35,11 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      const curl=clip((Math.abs(z)-47)/8)
      const sweep=pass+curl*(.25*patch+.98*Math.sin(x*.51+z*.24))
      const rake=(.043*Math.sin(sweep*9.8)+.053*Math.cos(2.6*sweep)+.059*Math.sin(sweep*33.8))*(1-.8*rail)
-     const d=1.038+.8*(l-1)+.72*rake+.13*(r()-.5)-.055*boundary-.093*moisture+rail*(.056*rut-.097)
+     const d=1.038+.8*(l-1)+.48*rake+.13*(r()-.5)-.055*boundary-.093*moisture+rail*(.056*rut-.097)
      data[n++]=d*(195+dry*8);data[n++]=d*(163+dry*11);data[n++]=d*(120+dry*17)
     }else{
      const cut=Math.tanh(5*Math.sin(.65*z+.053*x+.067*clump))
-     const d=l+.119*cut+.036*patch+.042*clump-.073*rail+.043*rut*rail
+     const d=l+.064*cut+.036*patch+.042*clump-.073*rail+.043*rut*rail
      const worn=rail*(.52-.31*rut+.24*grain)
      data[n++]=(78+dry*30+worn*31)*d;data[n++]=(119+dry*10-worn*5)*d;data[n++]=(49+dry*10-worn*8)*d
     }
@@ -109,14 +111,19 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const old=mat.onBeforeCompile
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
+  if(scan){
+   shader.uniforms.surfaceColour={value:scan.albedo}
+   shader.fragmentShader='uniform sampler2D surfaceColour;\n'+shader.fragmentShader
+  }
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    ${medium}
+   ${scan?.fragment??''}
    vec3 fineGround=texture2D(bumpMap,vBumpMapUv).rgb;
    float fibre=dot(fineGround,vec3(.25,.65,.10)) / ${sand?'0.514':'0.221'};
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>sand?'granular-sand-2':'mown-grass-2'
+ mat.customProgramCacheKey=()=>(sand?'granular-sand-3':'mown-grass-3')+(scan?'-scan':'')
  mat.addEventListener('dispose',()=>detail.dispose())
 }

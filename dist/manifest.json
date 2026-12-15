@@ -119,6 +119,23 @@
     "estimatedResident": 22444
   },
   {
+    "id": "assets/index-BBC2S5IO.js",
+    "author": "The Last Stride",
+    "source": "Vite / web and content",
+    "rights": "Original work with bundled dependencies credited in licenses",
+    "status": "runtime",
+    "bytes": 1166477,
+    "gzip": 375421,
+    "sha256": "7e964b664b266604d31ae6144d45efd8ff246468ea925d1bff2941f4e60aa8f9",
+    "modification": "See build recipe",
+    "orientation": null,
+    "scale": null,
+    "lods": [],
+    "clips": [],
+    "texture": "runtime",
+    "estimatedResident": 1166477
+  },
+  {
     "id": "assets/index-BSeBjgUm.css",
     "author": "The Last Stride",
     "source": "Vite / web and content",
@@ -134,23 +151,6 @@
     "clips": [],
     "texture": "runtime",
     "estimatedResident": 23813
-  },
-  {
-    "id": "assets/index-CLspIeUO.js",
-    "author": "The Last Stride",
-    "source": "Vite / web and content",
-    "rights": "Original work with bundled dependencies credited in licenses",
-    "status": "runtime",
-    "bytes": 1164398,
-    "gzip": 374472,
-    "sha256": "bce51638146042b9d5b026b62716f536db2e1360d7c256f3fe944e580f03938a",
-    "modification": "See build recipe",
-    "orientation": null,
-    "scale": null,
-    "lods": [],
-    "clips": [],
-    "texture": "runtime",
-    "estimatedResident": 1164398
   },
   {
     "id": "assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2",
@@ -238,14 +238,14 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-DWqXe4Pf.js",
+    "id": "assets/three.webgpu-CoVprJu1.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 585291,
     "gzip": 164427,
-    "sha256": "c639a738f5e7b10484e951c45d86c634982fabf80acac53f51437606cecfe30d",
+    "sha256": "de8c4111149f4fd43913d47583284a41118cde50e438b91a0cfebaa18639b733",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
@@ -272,6 +272,54 @@
     "estimatedResident": 784
   },
   {
+    "id": "footing/dense_sand_diff_1k.jpg",
+    "author": "Dimitrios Savva",
+    "source": "https://polyhaven.com/a/dense_sand",
+    "rights": "CC0 1.0",
+    "status": "runtime",
+    "bytes": 681515,
+    "gzip": 681369,
+    "sha256": "0d2430c115167a2da3f60d60eb9ea2aa51e71472e2672f94c7f5df78342081ff",
+    "modification": "Original 1K JPEG, sampled in the arena material",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "footing/dense_sand_nor_gl_1k.jpg",
+    "author": "Dimitrios Savva",
+    "source": "https://polyhaven.com/a/dense_sand",
+    "rights": "CC0 1.0",
+    "status": "runtime",
+    "bytes": 993025,
+    "gzip": 992234,
+    "sha256": "776fe4f5008ee5043a709b0b63a9a7ec758f18ac5e62db65a0e99c04cc782617",
+    "modification": "Original 1K JPEG, sampled in the arena material",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "footing/grass_ground_diff_1k.jpg",
+    "author": "Charlotte Baglioni",
+    "source": "https://polyhaven.com/a/grass_ground",
+    "rights": "CC0 1.0",
+    "status": "runtime",
+    "bytes": 876584,
+    "gzip": 873064,
+    "sha256": "a79cc5ed65af0f80261b39a383b64a8c5272c5144d724deb43dbc29f0e4cd19b",
+    "modification": "Original 1K JPEG, sampled in the arena material",
+    "estimatedResident": 5592406
+  },
+  {
+    "id": "footing/grass_ground_nor_gl_1k.jpg",
+    "author": "Charlotte Baglioni",
+    "source": "https://polyhaven.com/a/grass_ground",
+    "rights": "CC0 1.0",
+    "status": "runtime",
+    "bytes": 1310516,
+    "gzip": 1301554,
+    "sha256": "7000e2ccd479bb7b66dcdf4faef7b47554324566886314ca620cbf03e274e826",
+    "modification": "Original 1K JPEG, sampled in the arena material",
+    "estimatedResident": 5592406
+  },
+  {
     "id": "index.html",
     "author": "The Last Stride",
     "source": "Vite / web and content",
@@ -279,7 +327,7 @@
     "status": "runtime",
     "bytes": 780,
     "gzip": 525,
-    "sha256": "8bf6eb8e110ccb2569428941b1af256e88b33b639a7270d508ea0ed0ee162ce2",
+    "sha256": "b7684f1d6ba3ea1b806e6d1c68920c91a5b9802df0a09074644bb19efd84d35a",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,

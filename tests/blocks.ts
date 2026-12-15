@@ -10,6 +10,10 @@ for(const shape of [seat(true),seat(false),seat(true,true),new T.BoxGeometry(),n
  const maps=shape instanceof T.PlaneGeometry
  const mat=new T.MeshLambertMaterial({vertexColors:!!shape.attributes.color})
  if(maps)mat.map=new T.Texture()
+ if(live){
+  mat.onBeforeCompile=shader=>{shader.fragmentShader+='\n// stream shading'}
+  mat.customProgramCacheKey=()=>'stream shading'
+ }
  if(!shape.index){
   const colors=new Float32Array(shape.attributes.position.count*3).map((_,i)=>.4+.48*Math.sin(i*.19)**2)
   shape.setAttribute('color',new T.BufferAttribute(colors,3))
@@ -32,6 +36,8 @@ for(const shape of [seat(true),seat(false),seat(true,true),new T.BoxGeometry(),n
  const {mesh,write}=joinedInstances(m,live)
  const g=mesh.geometry,unit=shape.index?.count??shape.attributes.position.count
  assert.equal(mesh.receiveShadow,live)
+ assert.equal(mesh.material.onBeforeCompile,mat.onBeforeCompile)
+ assert.equal(mesh.material.customProgramCacheKey(),mat.customProgramCacheKey())
  assert.equal(mesh.frustumCulled,!live)
  assert.equal(mesh.name,m.name)
  if(!live)assert.deepEqual(g.boundingSphere,m.boundingSphere)

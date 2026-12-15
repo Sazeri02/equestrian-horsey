@@ -1,6 +1,10 @@
-# Development release · 0.10.18
+# Development release · 0.10.19
 
 ## Current build
+
+[Grass and sand in the jumping ring](surface-scans.md) compares the same approach and landing on both surfaces. Manifest 26dcf16231ce4fc1 lists 40 payloads totalling 12,379,357 bytes. Estimated gzip size is 9,529,527 bytes.
+
+## Previous build · 0.10.18
 
 [Rider portraits and hoof balance](stock.md) compares six views and four gait mixes. Manifest 063a6a7bb8f652e1 lists 36 payloads totalling 8,515,638 bytes. Estimated gzip size is 5,680,357 bytes.
 

@@ -3,7 +3,7 @@ import {canvasTexture,clip,rand,V} from './mesh'
 import type {Impression} from './footing'
 
 const {sin,cos,abs,exp,floor}=Math
-const square=(x:number,v:number)=>(floor(x)+64)*256+floor(v)+64
+const square=(x:number,v:number)=>(floor(x)+128)*512+floor(v)+128
 export function pressAt(m:Impression,tick:number){
  if(tick<m.tick)return 0
  // Keep the fibres pressed until the limb really leaves support.
@@ -57,8 +57,13 @@ function trace(torn:boolean){
 export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean,light:(x:number,z:number)=>number){
  const records:Impression[]=[],grid=new Map<number,Impression[]>()
  const patches=new Map<number,Float32Array>()
- const span=2,per=low?91:314,cells=(2*span+1)**2
- const clumps=new T.InstancedMesh(fan(low),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),per*cells)
+ // Longest-lived clumps form a sparse outer layer. The first N clumps
+ // always have identical roots when moving between density bands.
+ const bands=low?[[14,4.85],[34,3.35],[91,2.13]]:[[37,5.94],[113,3.99],[314,2.29]]
+ const span=Math.ceil(bands[0][1]),per=bands[2][0],cells=(2*span+1)**2
+ // In a given row a circle of radius r intersects at most ceil(2r)+1 cells.
+ const capacity=bands.reduce((n,[count,r],i)=>n+(count-(bands[i-1]?.[0]??0))*(Math.ceil(2*r)+1)**2,0)
+ const clumps=new T.InstancedMesh(fan(low),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),capacity)
  const flat=new T.InstancedMesh(new T.PlaneGeometry(.216,.264).rotateX(-Math.PI/2),trace(false),2048)
  const soil=new T.InstancedMesh(new T.PlaneGeometry(.119,.228).rotateX(-Math.PI/2),trace(true),2048)
  clumps.name='Cut grass';flat.name='Laid turf';soil.name='Divots'
@@ -120,15 +125,21 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
   const tick=s[0],cx=s[1],cv=s[2],i=floor(cx),j=floor(cv)
   if(!dirty&&Math.abs(tick-last)<5&&Math.abs(cx-oldX)+Math.abs(cv-oldV)<.095)return
   dirty=false;last=tick;oldX=cx;oldV=cv
-  const radius=span-.02
   clumps.count=0
   for(let u=i-span;u<=i+span;u++)for(let w=j-span;w<=j+span;w++){
+   const du=Math.max(0,abs(cx-u-.5)-.5),dw=Math.max(0,abs(cv-w-.5)-.5)
+   const near=du*du+dw*dw
+   if(near>=bands[0][1]**2)continue
    const bin=grid.get(square(u,w)),a=seed(u,w)
+   let band=0
    for(let n=0;n<a.length;n+=6){
+    if(n===bands[band][0]*6)band++
+    const radius=bands[band][1]
+    if(near>=radius*radius)break
     if(!a[n+5])continue
     const x=a[n],v=a[n+1],dx=x-cx,dv=v-cv,d2=dx*dx+dv*dv
     if(d2>=radius*radius)continue
-    const fade=clip((radius*radius-d2)/2.72)
+    const fade=clip((radius*radius-d2)/(1.36*radius))
     let load=0,dir=a[n+2]
     if(bin)for(const m of bin){
      const da=x-m.x,db=v-m.v
@@ -137,14 +148,17 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
      if(pressure>load){load=pressure;dir=m.dir}
     }
     const height=a[n+3]*fade*(1-.94*load)
-    mat.makeRotationY(-dir).scale(scale.set(1,height,1)).setPosition(x,0,-v)
+    // Make sparse fans readable beyond the dense band. Flatten their
+    // tips into the soil as they approach their own outer boundary.
+    const spread=1+.47*clip((d2-2.4)*.14)
+    mat.makeRotationY(-dir).scale(scale.set(spread,height*1.19,spread)).setPosition(x,0,-v)
     const shade=a[n+4]*a[n+5]*(1-.39*load)
     clumps.setMatrixAt(clumps.count,mat)
     clumps.setColorAt(clumps.count++,color.setScalar(shade))
    }
   }
   if(patches.size>cells*2)for(const k of patches.keys()){
-   if(abs(floor(k/256)-64-i)>span||abs(k%256-64-j)>span)patches.delete(k)
+   if(abs(floor(k/512)-128-i)>span||abs(k%512-128-j)>span)patches.delete(k)
   }
   flat.count=soil.count=0
   for(const m of records){

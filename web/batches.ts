@@ -70,6 +70,11 @@ export function joinedInstances(source:T.InstancedMesh,stream=false){
  const point=attribute('position',3),axis=attribute('normal',3)
  const tint=color||source.instanceColor?attribute('color',3):null
  const surface=(source.material as T.Material).clone()
+ // Material.clone() drops shader callbacks. Preserve the two-sided
+ // blade lighting when the software path bakes the fan transforms.
+ const original=source.material as T.Material
+ surface.onBeforeCompile=original.onBeforeCompile
+ surface.customProgramCacheKey=original.customProgramCacheKey
  surface.vertexColors=!!tint
  if(order){
   const index=total>65535?new Uint32Array(cap*ids.length):new Uint16Array(cap*ids.length)
