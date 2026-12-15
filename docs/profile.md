@@ -1,13 +1,9 @@
-# Three rider profiles · 0.10.140
+# Lower face through a turn
 
-![The same rider from three angles before and after sculpting](../evidence/circuit/profile.jpg)
+[Compare the profiles](../evidence/circuit/profile.jpg) at schooling ticks 635, 675 and 1815. Top row shows the earlier WebGL 2 face. The middle and bottom rows show the revision on WebGL 2 and WebGPU. [Follow the turn](../evidence/circuit/profile.mp4) in the Cinematic replay on WebGL 2. The 43 frames span ticks 1780–2032 at six ticks per sample. Rendering used SwiftShader with reduced scenery. Playback at 20 fps gives simulation timing only.
 
-The upper row is 0.10.139. The new lower row follows the bridge down to the nose tip, then the curve of the lips back to the jaw. The nostrils are now recesses with shaded inner rims in the moving face mesh. The old separate dark inserts made them look painted on. The three riders have different nasal bridges, cheek volumes, lips and chin depths.
+The rider in the uploaded competition turns from a three-quarter view into profile against the sky around 1h24m30.5s–1h24m33s. Under the peak, much of the expression reads from the contour between nose and chin. In the earlier model the top lip came to a point and the chin receded directly below it. The new face has a rounder lower lip, a shallow groove above the chin, a small recess below the tip of the nose and less dark paint under the mouth. The changes fade before the webbing crosses the jaw.
 
-These are diagnostic crops of the same starting pose on WebGL 2, with a fixed inspection camera. I also checked all three riders from the side at an angle, the first rider folding forward and the in-game Close-up camera on WebGPU at ticks 0 and 748. Both renderers used software adapters. These are original synthetic faces. Neither supplied video resolves enough facial detail to establish individual proportions.
+Run `npx tsx tests/expression.ts` to check all three riders at both resolutions. In the resting model the lower lip projects about 10–11 mm ahead of the chin. The centre of the chin projects about 1.2–1.4 mm ahead of the groove. These are design checks on the mesh. The broadcast lacks the detail to measure facial anatomy. Running `node tests/jaw-motion.mjs` with BASE pointing at the development server measured a maximum difference of 1.77 degrees at 453 full detail jaw crossings and 6.01 degrees or less at 137 compact crossings. Existing tests exercise the focus and breathing shapes, eyelids, lashes and triangle orientation.
 
-## Checks and next work
-
-The six combinations of rider and mesh detail passed the expression, visor, ear and gaze tests. Across the sampled expressions peak displacement stayed below 3.23 mm. Normal agreement with the resting face stayed above 0.945. In the moving jaw test the largest angle between the intersecting skin normals was 3.36° or less at full detail and 5.37° or less in compact mode. This measures the join with the neck. It does not establish that the face moves naturally.
-
-The eyes still look too wide and uniform under the visor. Look for a hard line at the lower eyelid, a very smooth patch beside the mouth and visible steps under the chin strap in side views. Review in changing light during a continuous round.
+The eyes still look fixed in some frames. The upper neck shows facets, the skin is waxy in shade and the ear and hairline need finer transitions. Review expressions from both sides on a moving camera at native resolution.

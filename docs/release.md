@@ -1,6 +1,10 @@
-# Development release · 0.10.190
+# Development release · 0.10.191
 
 ## Current build
+
+[Rider profile in motion](profile.md) follows the mouth and chin through a turn with paired WebGL 2 and WebGPU views. Manifest 07bb232dfded53d8 lists 49 payloads totalling 15,661,915 bytes. Estimated gzip size is 12,080,709 bytes.
+
+## Previous build · 0.10.190
 
 [Tail silhouette over a fence](fringe.md) follows the ends of the tail at Athens fence seven and checks ten Challenge courses. Manifest 42e64e15262a4c6c lists 49 payloads totalling 15,661,773 bytes. Estimated gzip size is 12,080,668 bytes.
 

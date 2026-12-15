@@ -28,9 +28,10 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const wing=bell(a-ala,.0058)*bell(y+.029,.0063)
   const sulcus=bell(a-ala-.005,.0027)*bell(y+.029,.0063)
   const fold=bell(a-(.017-.44*(y+.032)),.0038)*bell(y+.043,.012)
-  const dorsum=[.0157,.0138,.0179][which],tip=[.0099,.0111,.0086][which]
-  const nose=dorsum*bell(z,nasalWidth)*bell(y+.013,.029)+tip*bell(z,.0107)*bell(y+.026,.0093)
-   +.0109*wing+.0066*bell(z,.0045)*bell(y+.034,.0059)-.0039*nostril-.0013*sulcus
+  const dorsum=[.0157,.0138,.0179][which],tip=[.0109,.0121,.0096][which]
+  const nose=dorsum*bell(z,nasalWidth)*bell(y+.013,.029)+tip*bell(z,.0107)*bell(y+.025,.009)
+   +.0117*wing+.004*bell(z,.0045)*bell(y+.031,.0058)
+   -.0026*bell(z,.008)*bell(y+.039,.005)-.0039*nostril-.0013*sulcus
   const eye=bell(a-.032,.022)*bell(y-.001,.014)
   const cheek=bell(a-.043,.021)*bell(y+.021,.018)
   const brow=bell(a-.033,.026)*bell(y-.015,.008)
@@ -39,19 +40,24 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const philtrum=bell(a-.004,.0026)*bell(y+.042,.006)
   const seam=y+.053+.00076*bell(a-.011,.006)-.00029*bell(a-.023,.005)+.00034*sin(z*157)-.00041*bell(a,.0037)
   const lipVolume=[1,1.17,.89][which]
-  const width=clip((.025-a)/.011)
-  const top=width*bell(seam-.0028,.003+.0021*bell(a-.005,.004))
-  const bottom=width*bell(seam+.0036,.0042)
+  const width=1-ramp(a,.013,.026)
+  const top=width*bell(seam-.003,.0029+.0015*bell(a-.005,.004))
+  const bottom=width*bell(seam+.0041,.0043)
   const split=bell(seam,.00112)*clip((.024-a)/.005)
   const corner=bell(a-.022,.0039)*bell(y+.053,.0035)
-  const lips=lipVolume*(.0045*top+.004*bottom)-.0015*split+.0031*width*bell(seam,.01)
+  const lips=lipVolume*(.0032*top+.0049*bottom)-.0012*split+.0027*width*bell(seam,.01)
   // Recede from the lower lip to the chin. Soften the plane below
   // the mouth without moving the contact under the chin strap.
   const muzzle=.0028*bell(y+.046,.016)*bell(z,.026)
     -[.0058,.0047,.0067][which]*bell(y+.081,.0125)*bell(z,.031)
     -.0012*bell(y+.065,.023)*bell(a-.026,.012)
     +[.0012,.0028,.0006][which]*bell(y+.04,.022)*bell(a-.049,.018)
-  const chin=.005*bell(y+.084,.013)*bell(z,.021)-.003*bell(y+.067,.006)*bell(z,.015)
+  // Support the lower lip on a rounded chin pad. Bring the central
+  // profile forward, leaving a shallow groove at the labiomental fold.
+  // Fade out well before the webbing passes under the jaw.
+  const pad=[.0092,.0076,.0102][which]*bell(y+.079,.0145)*bell(z,.024)
+  const chin=.005*bell(y+.084,.013)*bell(z,.021)+ramp(y,-.097,-.084)*(
+    pad+.0028*bell(y+.061,.008)*bell(z,.021)-.0025*bell(y+.067,.0048)*bell(z,.016))
   // The ridge beneath the eye blends into the broader zygoma. Keep
   // the hollows off the eyelid seam, where the cornea meets the skin.
   const midFace=.0019*bell(a-.042,.017)*bell(y+.015-.21*(a-.044),.008)
@@ -60,9 +66,9 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     +.0012*bell(a-.017,.008)*bell(y+.06,.006)
     -.0012*bell(a-.014,.011)*bell(y+.07,.005)
     +.00073*bell(z-.002,.009)*bell(y+.081,.012)
-  const dx=midFace+muzzle+nose-.0102*eye+[.006,.0054,.0069][which]*cheek+.0046*brow-.0013*trough-.003*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
+  const dx=midFace+muzzle+nose-.0102*eye+[.006,.0054,.0069][which]*cheek+.0046*brow-.0013*trough-.003*jaw+.0011*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
   const shade=1-.38*eye-.126*brow-.105*trough-.36*bell(y+.035,.0043)*bell(a,.015)-.175*fold-.19*sulcus-.81*nostril
-   -.11*bell(a-.017,.003)*bell(y+.031,.005)-.24*bell(y+.065,.005)*bell(a,.017)-.42*corner
+   -.11*bell(a-.017,.003)*bell(y+.031,.005)-.16*bell(y+.065,.0048)*bell(a,.017)-.42*corner
   return {dx,shade,cheek,top,bottom,split,wing,eye,trough}
  }
  function xAt(y:number,z:number){

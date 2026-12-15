@@ -10,6 +10,15 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const express=withDetail(low,()=>portrait(face,rider,low,new MeshStandardMaterial(),false))
  const skin=face.getObjectByName('Complexion') as Mesh,g=skin.geometry
  const idx=g.index!.array,p=g.attributes.position
+ // Sample the sagittal profile on the centre vertex of each ring.
+ const centre=Array.from({length:low?67:121},(_,i)=>i*(low?78:154))
+ const profile=(y0:number,y1:number)=>centre.filter(j=>p.getY(j)>=y0&&p.getY(j)<y1).map(j=>p.getX(j))
+ const chin=Math.max(...profile(-.086,-.073)),groove=Math.min(...profile(-.072,-.064))
+ const lower=Math.max(...profile(-.059,-.054)),upper=Math.max(...profile(-.052,-.046))
+ const nose=Math.max(...profile(-.03,-.02))
+ assert(chin>.085&&chin<.093&&chin>groove&&chin-groove<.004)
+ assert(lower-chin>.006&&lower-chin<.014&&Math.abs(lower-upper)<.002)
+ assert(nose-upper>.012&&nose-upper<.021)
  const eye=face.getObjectByName('Left eyelids') as Mesh
  const lashes=face.getObjectByName('Left lashes') as Mesh|undefined
  assert.equal(!!lashes,!low)
