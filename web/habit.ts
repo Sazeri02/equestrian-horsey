@@ -1,0 +1,90 @@
+import * as T from 'three'
+import {canvasTexture,mesh,mix,rand} from './mesh'
+
+// The back faces -X. A spectator behind the rider sees +Z on the right.
+// Sample the waist more densely where the skirt takes over from the coat.
+const sections=[
+ [-.091,.107,.137,0],[.041,.128,.165,0],[.092,.113,.155,0],
+ [.128,.103,.147,0],[.16,.098,.143,0],[.195,.1,.146,.001],
+ [.233,.108,.155,.004],[.285,.12,.169,.011],[.32,.125,.177,.014],
+ [.375,.122,.184,.01],[.414,.115,.189,.006],[.43,.112,.189,.005],
+ [.451,.103,.181,.003],[.465,.092,.163,.001],[.474,.082,.142,0],[.485,.054,.075,0]]
+const vest=[
+ [-.091,.107,.137,0],[.041,.128,.165,0],[.045,.135,.175,0],
+ [.28,.145,.195,0],[.445,.132,.184,0],[.463,.117,.158,0],[.476,.089,.109,0],[.485,.054,.075,0]]
+export function habitShape(xc:boolean,low:boolean){
+ const p=[],uv=[],idx=[],n=low?24:56,rows=xc?vest:sections
+ let row=0
+ for(let i=1;i<rows.length;i++){
+  const start=rows[i-1],end=rows[i]
+  const steps=Math.ceil((end[0]-start[0])/(low?.049:.019))
+  for(let l=i===1?0:1;l<=steps;l++,row++){
+   const [h,rx,rz,cx]=start.map((a,j)=>mix(a,end[j],l/steps))
+   for(let j=0;j<=n;j++){
+    const a=j/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a)
+    const gauss=(x:number)=>Math.exp(-x*x)
+    // Broad diagonal tension lines meet the waist darts. Suppress
+    // relief at the shirt front, lapels, collar and hem attachment.
+    const rear=Math.max(0,-c)
+    const t=h-.228-.032*Math.abs(s)+.01*s
+    const fold=.0031*Math.sin(113*t)*gauss(t/.052)*rear+
+     .0029*gauss((h-.366)/.061)*Math.sin(19*s+14*h)*rear*s*s
+    const d=xc?0:fold
+    p.push(cx+(rx+d)*c,h,(rz+d)*s)
+    uv.push(1-j/n,(h+.091)/.576)
+    const k=row*(n+1)+j
+    if(row&&j)idx.push(k-n-2,k-1,k,k,k-n-1,k-n-2)
+   }
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(idx);g.computeVertexNormals()
+ const norm=g.getAttribute('normal'),v=new T.Vector3(),w=v.clone()
+ for(let i=0;i<row;i++){
+  const k=i*(n+1)
+  v.fromBufferAttribute(norm,k).add(w.fromBufferAttribute(norm,k+n)).normalize()
+  for(const j of [k,k+n])norm.setXYZ(j,v.x,v.y,v.z)
+ }
+ return g
+}
+
+export function habit(root:T.Group,silk:T.Material,xc:boolean,low:boolean,number:number,circuit:boolean){
+ const base=(silk as T.MeshStandardMaterial).color
+ const map=canvasTexture(low?512:1024,low?288:576,c=>{
+  if(low)c.scale(.5,.5)
+  c.fillStyle=xc?'#102141':'#'+base.getHexString()
+  c.fillRect(0,0,1024,576)
+  const rng=rand(39)
+  c.fillStyle='rgba(255,250,226,.037)'
+  for(let i=0;i<21000;i++)c.fillRect(rng()*1024,rng()*576,2,1)
+  function seam(path:Path2D,width=3){
+   c.save()
+   c.lineWidth=width;c.strokeStyle='rgba(0,0,6,.52)';c.stroke(path)
+   c.translate(1.6,1.7);c.lineWidth=1.45;c.strokeStyle='rgba(211,226,245,.22)';c.stroke(path)
+   c.translate(2.3,1);c.setLineDash([2,3]);c.lineWidth=1;c.stroke(path)
+   c.restore()
+  }
+  if(xc){
+   for(let y=116;y<403;y+=58)seam(new Path2D('M0 '+y+' h1024'),7)
+   c.fillStyle='#f4f1dd';c.fillRect(411,67,202,207)
+   c.fillStyle='#163667';c.fillRect(411,67,202,51)
+   c.fillStyle='#fff';c.font='bold 25px sans-serif';c.textAlign='center'
+   c.fillText(circuit?'GRAND PRIX':'ATHENS 04',512,102)
+   c.fillStyle='#142333';c.font='bold 100px sans-serif';c.fillText(String(number),512,228)
+  }else{
+   seam(new Path2D('M512 0 L512 365'))
+   seam(new Path2D('M314 48 Q512 95 710 48'),4)
+   for(const side of [-1,1]){
+    c.save();c.translate(512,0);c.scale(side,1)
+    seam(new Path2D('M179 0 C177 127 90 156 77 328 L124 456'),4)
+    seam(new Path2D('M213 15 Q178 133 249 207 L247 395'))
+    c.restore()
+   }
+  }
+ })
+ const mat=new T.MeshStandardMaterial({map,roughness:xc?.78:.86})
+ mat.name=xc?'Numbered vest':'Competition coat'
+ return mesh(root,habitShape(xc,low),mat)
+}

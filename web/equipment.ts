@@ -3,8 +3,9 @@ import {V,mesh,loft,curve,group,oval,bake,box} from './mesh'
 
 // Diamond stitching in blanket space. Fade the recessed seam and its
 // relief together before the weave drops below a pixel.
-export function blanket(){
- const mat=new T.MeshStandardMaterial({color:0xf1edda,roughness:.88,side:T.DoubleSide})
+export function blanket(map:T.Texture,low:boolean){
+ const mat=new T.MeshStandardMaterial({map,color:0xf1edda,roughness:.88,side:T.DoubleSide})
+ if(low)return mat
  mat.onBeforeCompile=s=>{
   s.vertexShader='varying vec3 quilt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nquilt=position;')
   s.fragmentShader='varying vec3 quilt;\n'+s.fragmentShader.replace('#include <color_fragment>',`

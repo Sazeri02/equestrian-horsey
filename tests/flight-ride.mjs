@@ -99,6 +99,13 @@ try{
    assert.deepEqual(errors,[])
    writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
   }
+ }else if(process.env.COATBACK){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,2))
+  for(let i=0;i<36;i++){
+   const jpg=await p.evaluate(args=>window.frame(...args),[take-30+5*i,0,i===0])
+   assert.deepEqual(errors,[])
+   writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+  }
  }else if(process.env.GRASS){
   const take=await p.evaluate(()=>window.prepare(0,0,false,2))
   for(const [camera,start] of [[0,-185],[6,75]]){

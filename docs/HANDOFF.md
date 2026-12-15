@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.41** improves [hair and neck clearance](chignon.md). Recheck low detail shading at the jaw. Inspect the number, shoulder seams and saddlecloth in Follow.
+The current build **0.10.42** changes the [show coat, vest and saddlecloth](habit.md). Inspect saddle fit under the boot, the seat at full extension and the hind recovery over a rail.
+
+Build **0.10.41** improves [hair and neck clearance](chignon.md). Recheck low detail shading at the jaw. Inspect the number, shoulder seams and saddlecloth in Follow.
 
 Build **0.10.40** adds [focus to the rider study](visor-focus.md). Check fine edges and replay frame times on hardware. The hair bun, neck, skin and collar need another pass.
 

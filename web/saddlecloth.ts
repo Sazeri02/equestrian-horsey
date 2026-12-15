@@ -1,0 +1,107 @@
+import * as T from 'three'
+import {canvasTexture,mesh,mix,curve,oval} from './mesh'
+import {blanket} from './equipment'
+
+// The binding, inset thread and badge use the same surface as the
+// quilt. Mirror the cutting pattern, never the printed competition ID.
+const rows=[
+ [1.215,.363,-.25,.163],[1.22,.37,-.286,.192],
+ [1.233,.375,-.315,.22],[1.254,.377,-.336,.234],
+ [1.289,.375,-.348,.247],[1.35,.363,-.353,.26],
+ [1.418,.344,-.36,.279],[1.47,.324,-.365,.292],
+ [1.511,.294,-.367,.308],[1.549,.249,-.367,.319],
+ [1.577,.198,-.362,.324],[1.6,.14,-.355,.321],
+ [1.614,.079,-.344,.311],[1.62,0,-.331,.303]]
+export function clothShape(side:number,low:boolean){
+ const p=[],uv=[],idx=[],n=low?12:32
+ for(let i=0;i<rows.length;i++){
+  const [y,z,left,right]=rows[i]
+  for(let j=0;j<=n;j++){
+   const u=j/n,x=mix(left,right,u)
+   const bend=Math.min(1,z/.18)
+   const arch=bend*(.01*Math.cos(4*(u-.5))-.014*(u-.48)**2)
+   p.push(x,y,side*(z+arch))
+   uv.push(.5+side*x/.8,(y-1.2)/.45)
+   const k=i*(n+1)+j
+   if(i&&j){
+    if(side>0)idx.push(k-n-2,k-n-1,k,k,k-1,k-n-2)
+    else idx.push(k-n-2,k-1,k,k,k-n-1,k-n-2)
+   }
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(idx);g.computeVertexNormals()
+ return g
+}
+
+export function saddlecloth(root:T.Group,silk:T.Material,number:number|undefined,low:boolean){
+ for(const side of [-1,1]){
+  const map=canvasTexture(low?512:1024,low?288:576,c=>{
+   c.scale(low?.64:1.28,low?.64:1.28);c.translate(400,0)
+   c.fillStyle='#fffef8';c.fillRect(-400,0,800,450)
+   c.beginPath()
+   for(const [y,,x] of rows)c.lineTo(side*1000*x,1650-1000*y)
+   for(const [y,,,x] of rows.slice().reverse())c.lineTo(side*1000*x,1650-1000*y)
+   c.closePath();c.lineJoin='round'
+   for(const [width,color] of [[46,'#b49a66'],[39,'#fffaf0'],[31,'#'+(silk as T.MeshStandardMaterial).color.getHexString()]] as const){
+    c.lineWidth=width;c.strokeStyle=color;c.stroke()
+   }
+   if(number!==undefined){
+    c.translate(-side*214,315)
+    c.beginPath();c.ellipse(0,0,81,49,0,0,2*Math.PI)
+    c.fillStyle='#fcfbf6';c.fill()
+    c.lineWidth=5;c.strokeStyle='#202a3f';c.stroke()
+    c.fillStyle='#101728';c.font='bold 67px sans-serif';c.textAlign='center';c.fillText(String(number),0,24)
+   }
+  })
+  const mat=blanket(map,low)
+  mat.name=side>0?'Offside saddlecloth':'Nearside saddlecloth'
+  mesh(root,clothShape(side,low),mat)
+ }
+}
+
+// Draw the flap over the same cross sections as the pad. The flap
+// widens towards the seat and wraps the last few cm over the spine.
+export function flap(tack:T.Group,side:number,hide:T.Material,low:boolean){
+ const p=[],uv=[],idx=[],n=low?10:22
+ const widths=[
+  [.035,.162],[-.011,.221],[-.033,.236],[-.059,.251],
+  [-.089,.263],[-.133,.279],[-.181,.27],[-.233,.252],
+  [-.266,.237],[-.277,.226],[-.266,.213]]
+ const points:number[][]=[]
+ for(let i=0;i<widths.length;i++){
+  const [y,z,left,right]=rows[i+3],[a,b]=widths[i]
+  function surface(x:number){
+   const u=(x-left)/(right-left)
+   const arch=Math.min(1,z/.18)*(.01*Math.cos(4*(u-.5))-.014*(u-.48)**2)
+   const rise=Math.max(0,1-z/.173)
+   return [x,y+.014*rise,side*(z+arch+.012*(1-rise))] as const
+  }
+  points.push([...surface(a+.008)])
+  for(let j=0;j<=n;j++){
+   const t=j/n
+   const [x,Y,Z]=surface(mix(a,b,t))
+   p.push(x,Y,Z+side*.006*Math.sin(Math.PI*t)*Math.min(1,z/.14))
+   uv.push(t,i/(widths.length-1))
+   const k=i*(n+1)+j
+   if(i&&j){
+    if(side>0)idx.push(k-n-2,k-n-1,k,k,k-1,k-n-2)
+    else idx.push(k-n-2,k-1,k,k,k-n-1,k-n-2)
+   }
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(idx);g.computeVertexNormals()
+ mesh(tack,g,hide)
+ const rim=points.map(([x,y,z])=>[x-.008,y-.003,z-side*.005])
+ curve(tack,hide,rim,.008,24,7)
+ if(!low){
+  curve(tack,0x674737,points.map(([x,y,z])=>[x,y,z+side*.0007]),.0014,28,4)
+  const [x,y,z]=points[7]
+  oval(tack,0xb68b51,x+.012,y,z+.004*side,.008,.007,.005)
+ }
+}

@@ -1,6 +1,10 @@
-# Development release · 0.10.41
+# Development release · 0.10.42
 
 ## Current build
+
+[Riding coats and saddlecloths](habit.md) shows the number placement in motion and describes the geometry checks. Manifest 0774e804f69ffce0 lists 42 payloads totalling 15,489,513 bytes. Estimated gzip size is 12,005,025 bytes.
+
+## Previous build · 0.10.41
 
 [Competition hair and neck flexion](chignon.md) includes a jump comparison. Manifest 5c92cdd2fe7c9d6f lists 42 payloads totalling 15,485,682 bytes. Estimated gzip size is 12,003,295 bytes.
 

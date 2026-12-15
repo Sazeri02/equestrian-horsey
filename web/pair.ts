@@ -1,7 +1,10 @@
 import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
-import {blanket,frontPanel} from './equipment'
+import {pairs} from './competition'
+import {habit} from './habit'
+import {saddlecloth,flap} from './saddlecloth'
+import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
 import {carriageOffset} from './carriage'
 import {mountBody} from './conformation'
@@ -27,7 +30,7 @@ import {headstall,forelock} from './headstall'
 import {coat,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
-import {V,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,bake,canvasTexture} from './mesh'
+import {V,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,bake} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
 const hide=material(0x25150f,.36),dark=material(0x150f11,.46),steel=material(0xb5bfd0,.21,.8),brass=material(0xe3b878,.25,.72),edge=0xb09066
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
@@ -110,20 +113,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const body=group(root),head=group(root),saddle=group(body),details=group(head)
  const dress=mode===1,xc=mode===2
  const silk=material([0x12284d,0x822733,0x164744][which],.86)
- const cloth=material(0x102141,.77)
+ const number=pairs[which].bib
  const tack=group(saddle)
- const quilt=low?ivory:blanket()
- // Saddle blanket draped across the back
- for(let side of sx){
-  const P=(a:number,b:number,c:number)=>V(a,b,c*side)
-  let pad=loft(tack,quilt,[[1.219,.227,.021,-.04,.35*side],[1.241,.29,.025,-.05,.35*side],[1.47,.322,.043,-.044,.276*side],[1.568,.349,.076,0,.162*side],[1.62,.274,.044,.014,.041*side]])
-  pad.material.side=T.DoubleSide
-  curve(tack,silk,[[-.32,1.49,.297*side],[-.316,1.262,.367*side],[-.264,1.24,.37*side],[.186,1.24,.377*side],[.25,1.326,.346*side]],.009)
-  if(!low)curve(tack,0xc5a371,[[-.31,1.49,.3*side],[-.305,1.272,.37*side],[-.264,1.253,.373*side],[.186,1.253,.379*side],[.24,1.326,.349*side]],.0029,32,6)
-  loft(tack,hide,[[1.274,.059,.01,.104,.367*side],[1.31,.159,.022,.118,.366*side],[1.47,.18,.036,.091,.316*side],[1.601,.21,.042,.012,.13*side],[1.64,.14,.047,.02,.065*side]])
+ saddlecloth(tack,silk,xc?undefined:number,low)
+ for(const side of sx){
+  flap(tack,side,hide,low)
   oval(tack,hide,.219,1.43,.334*side,.061,.16,.048).rotation.z=-.35
   frontPanel(tack,side,low,hide,dark,brass,edge)
-  for(let k=0;k<3;k++)oval(tack,brass,-.235,1.544-k*.023,.275*side,.006,.006,.004)
  }
  oval(tack,hide,-.023,1.614,0,.32,.059,.208)
  oval(tack,dark,-.251,1.635,0,.095,.049,.169).rotation.z=-.37
@@ -148,20 +144,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const rider=group(root),torso=group(rider),jacket=group(torso)
- loft(jacket,silk,[[-.091,.107,.137],[.041,.128,.165],[.16,.098,.143],[.32,.125,.177,.014],[.43,.112,.189,.005],[.474,.082,.142],[.485,.054,.075]])
- if(xc)loft(jacket,cloth,[[.045,.135,.175],[.28,.145,.195],[.445,.132,.184],[.476,.089,.109]])
- for(const side of sx){
-  curve(jacket,cloth,[[-.106,.145,.031*side],[-.092,.245,.082*side],[-.083,.349,.121*side],[-.072,.446,.114*side]],.0021)
-  if(dress)oval(jacket,brass,-.113,.163,.048*side,.008,.008,.008)
-  if(xc)for(const h of [.137,.195,.253,.311,.369]){
-   curve(jacket,0x1d3351,[[.131,h,.082*side],[.061,h,.182*side],[-.035,h,.192*side],[-.108,h,.129*side]],.0037)
-  }
- }
+ habit(jacket,silk,xc,low,number,!!field?.circuit)
+ if(dress)for(const side of sx)oval(jacket,brass,-.113,.163,.048*side,.008,.008,.008)
  for(let i=0;i<4;i++)oval(jacket,brass,[.111,.114,.129,.14][i],.115+.068*i,0,.008,.008,.008)
  const connect=throat(rider,which,low)
  tailoring(jacket,silk,ivory,brass,xc,low)
- const bib=canvasTexture(256,256,c=>{c.fillStyle='#fffdf0';c.fillRect(0,0,256,256);c.fillStyle='#123d7a';c.fillRect(0,0,256,65);c.fillStyle='white';c.font='bold 33px sans-serif';c.textAlign='center';c.fillText(field?.circuit?'GRAND PRIX':'ATHENS 04',128,46);c.fillStyle='#102039';c.font='bold 124px sans-serif';c.fillText(String([124,209,316][which]),128,208)})
- let number=mesh(jacket,new T.PlaneGeometry(.222,.209,1,8),new T.MeshStandardMaterial({map:bib}),xc?-.147:-.122,.313,0);number.rotation.y=-pi/2
  bake(jacket)
  const back=riderBack(jacket)
  const hem=skirt(jacket,silk,dress,xc)
