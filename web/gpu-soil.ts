@@ -1,5 +1,5 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
-import {normalMap,materialNormal,cameraViewMatrix,vec4,normalViewGeometry,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
+import {normalMap,materialNormal,cameraViewMatrix,vec4,normalLocal,transformNormalToView,varying,vertexColor,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
 import type * as T from 'three'
 import {bends} from './footing-scans'
 import {harrow} from './harrow'
@@ -16,9 +16,14 @@ export function grain(scene:T.Scene,c:Course){
  if(tips){
   const blades=tips.material as T.MeshLambertMaterial
   const leaf=new MeshLambertNodeMaterial()
-  leaf.side=blades.side;leaf.vertexColors=true;leaf.depthWrite=false
+  leaf.side=blades.side;leaf.vertexColors=false;leaf.depthWrite=false
   leaf.color.copy(blades.color);leaf.emissive.copy(blades.emissive)
-  leaf.normalNode=normalViewGeometry
+  // Match the covered samples on thin folded blades. The per-instance
+  // root tint is constant across the triangle and applied by Three.
+  const bladeTint=varying(vertexColor().rgb,'bladeTint').setInterpolation('perspective','centroid')
+  const bladeNormal=varying(transformNormalToView(normalLocal),'bladeNormal').setInterpolation('perspective','centroid')
+  leaf.colorNode=materialColor.rgb.mul(bladeTint)
+  leaf.normalNode=bladeNormal.normalize()
   Object.assign(leaf,{emissiveNode:materialEmissive.mul(diffuseColor.g.mul(3.1).min(1))})
   tips.material=leaf
   blades.dispose()

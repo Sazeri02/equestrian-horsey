@@ -102,3 +102,20 @@ for(const low of [true,false]){
  assert.deepEqual(pose(.02,.02,575),first)
  console.log('Root continuity, pressure and rewind',low,first.size)
 }
+
+// Both halves of each varying need the same qualifier. Exercise the
+// instance shader and the joined mesh used by software WebGL.
+import {joinedInstances} from '../web/batches'
+const layer=turf(new T.Scene(),false,false,()=>false,()=>1)
+for(const object of [layer.clumps,joinedInstances(layer.clumps,true).mesh]){
+ const shader={...T.ShaderLib.lambert}
+ const material=object.material as T.MeshLambertMaterial
+ material.onBeforeCompile(shader,{} as T.WebGLRenderer)
+ for(const stage of [shader.vertexShader,shader.fragmentShader]){
+  for(const name of ['vNormal','vColor']){
+   assert.ok(stage.includes('centroid varying vec3 '+name+';'))
+  }
+ }
+ assert.ok(shader.fragmentShader.includes('normal*=faceDirection'))
+ assert.equal(material.depthWrite,false)
+}

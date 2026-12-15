@@ -81,6 +81,18 @@ function trace(torn:boolean){
  })
  return new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
 }
+// A thin triangle may cover an MSAA sample without covering the
+// pixel centre. Evaluate its tint and normal within the covered area
+// to avoid extrapolating a folded blade past black or white.
+function bladeSamples(source:string,stage:'vertex'|'fragment'){
+ for(const attr of ['color','normal'] as const){
+  const key=`${attr}_pars_${stage}` as const
+  const chunk=T.ShaderChunk[key].replace(/varying vec3 (vColor|vNormal);/g,'centroid varying vec3 $1;')
+  source=source.replace(`#include <${key}>`,chunk)
+ }
+ return source
+}
+
 export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean,light:(x:number,z:number)=>number,grass?:Sward){
  const records:Impression[]=[],grid=new Map<number,Impression[]>()
  const patches=new Map<number,Float32Array>()
@@ -117,7 +129,8 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
  // The short blade receives the same indirect light as its root.
  // A two-sided triangle must not switch from gold to black as we orbit.
  grassMat.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+  shader.vertexShader=bladeSamples(shader.vertexShader,'vertex')
+  shader.fragmentShader=bladeSamples(shader.fragmentShader,'fragment').replace('#include <emissivemap_fragment>',`
    #include <emissivemap_fragment>
    totalEmissiveRadiance*=min(1.,diffuseColor.g*3.1);
   `).replace('#include <normal_fragment_begin>',`
