@@ -1,3 +1,4 @@
+import {peakShade} from './peak'
 import {saddleView} from './saddle-view'
 import {deposit} from './deposit'
 import {crosslight} from './crosslight'
@@ -147,6 +148,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(shelter&&!(r instanceof T.WebGLRenderer)&&(c.mode===0||c.mode===3)&&!c.night)canopy=shelter(r,sc,actor.root,land.key,c.circuit?.site??0)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(backend==='WebGL 2'&&c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light)
+   if(backend==='WebGL 2')peakShade(actor.face)
    if(smooth&&light)restoreSun=daylight(sc)
    // The WebGPU material graph requests normals even for the
    // unlit ridge strips, park canopies and distant colour meshes.

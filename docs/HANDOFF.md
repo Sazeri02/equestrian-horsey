@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.180** checks [neck shading](nape.md) through the jump and a turn. Compare the helmet shade between renderers.
+The current build **0.10.181** compares [face lighting](peak.md) on the two renderers. Check the eye highlights and the remaining brightness difference.
+
+Build **0.10.180** checks [neck shading](nape.md) through the jump and a turn. Compare the helmet shade between renderers.
 
 Build **0.10.179** checks [braids through the first vertical](plaits.md). Review the fine strands and the rider’s neck in hard light.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.180
+# Development release · 0.10.181
 
 ## Current build
+
+[Helmet shade through a turn](peak.md) compares matched portraits in daylight and follows the rider through a turn. Manifest 89adf8e762d01a51 lists 49 payloads totalling 15,653,536 bytes. Estimated gzip size is 12,077,028 bytes.
+
+## Previous build · 0.10.180
 
 [Neck and jaw in motion](nape.md) shows the corrected jaw blend and checks normal changes across 442 poses per rider and detail setting. Manifest 987a6c66f6f10bf3 lists 49 payloads totalling 15,652,166 bytes. Estimated gzip size is 12,076,498 bytes.
 
