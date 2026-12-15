@@ -65,6 +65,7 @@ export function sandGrid(jumping=false){
 function tone(x:number,v:number,jumping:boolean){
  const edge=jumping?min(45-abs(x),60-abs(v)):min(10-abs(x),30-abs(v-30))
  const wear=exp(-((edge-.84)**2)*2.95)
+ if(jumping)return .966+.021*sin(x*.49+.17*v)*cos(v*.37)-.105*wear
  const strip=x+.061*sin(.24*v+x*.078)+.01*sin(1.11*v)
  return .948+.043*Math.tanh(sin(strip*1.42)*5)+.018*sin(x*.68)*cos(v*.5)
      -.164*wear-(jumping?0:.04*exp(-x*x*.93)*smooth((v+7)/4))

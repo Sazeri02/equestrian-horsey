@@ -1,3 +1,4 @@
+import {harrow} from './harrow'
 import {scannedSoil} from './footing-scans'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
@@ -13,6 +14,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
  const scan=scannedSoil(mat,sand,low)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
+ const rake=harrow(c.circuit?.site??0)
  const cut=mowing(c.circuit?.site??0)
  const field=noise(seed),density=low?12:20
  const w=90*density,h=120*density
@@ -32,13 +34,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
     const rut=Math.sin(edge*4.97+.41*patch+clump)
     if(sand){
-     const pass=x+.105*Math.sin(z*.16)+.024*clump+.016*grain
-     const moisture=clip(.42+patch*.84+.43*clump+.25*grain)
-     const curl=clip((Math.abs(z)-47)/8)
-     const sweep=pass+curl*(.25*patch+.98*Math.sin(x*.51+z*.24))
-     const rake=(.043*Math.sin(sweep*9.8)+.053*Math.cos(2.6*sweep)+.059*Math.sin(sweep*33.8))*(1-.8*rail)
-     const d=1.038+.8*(l-1)+.48*rake+.13*(r()-.5)-.055*boundary-.093*moisture+rail*(.056*rut-.097)
-     data[n++]=d*(195+dry*8);data[n++]=d*(163+dry*11);data[n++]=d*(120+dry*17)
+     const moisture=clip(rake.damp+patch*.81+.46*clump+.26*grain)
+     const ridges=rake.tracks(x,z,patch,clump,grain,rail)
+     const d=1.057+.87*(l-1)+ridges+.17*(r()-.5)-.062*boundary-.126*moisture+rail*(.054*rut-.091)
+     data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14)
     }else{
      const lay=cut.nap(x,z)*cut.strength*(1-.86*rail)
      const d=l+.21*lay-.024*patch-.014*clump-.056*rail+.032*rut*rail
@@ -94,16 +93,19 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  // Two different scales and a rotated sample keep a single coarse
  // texture from reading as a grid in a shallow tracking shot.
  const medium=sand?`
-   vec2 rake=vec2(vBumpMapUv.x+.018*sin(vBumpMapUv.y*.72),vBumpMapUv.y);
-   vec2 local=(vMapUv-.5)*vec2(90.,120.);
-   float rail=smoothstep(4.,7.,length(max(abs(local)-vec2(33.,48.),vec2(0.))));
-   float seam=local.x+.08*sin(.55*local.y)+.025*sin(.93*local.x+.61*local.y);
-   float tines=seam*62.84+.38*sin(3.7*local.y+seam);
-   float relief=(1.-smoothstep(.9,3.8,fwidth(tines)))*(1.-rail);
-   float ridge=.074*sin(tines)+.03*cos(2.*tines);
+   vec2 local=(vMapUv-.5)*vec2(90.,-120.);
+   float radius=length(max(abs(local)-vec2(33.,48.),vec2(0.)));
+   float rail=smoothstep(4.,8.,radius);
+   vec2 track=mat2(harrow.x,harrow.y,harrow.y,-harrow.x)*local;
+   float drift=.24*sin(.135*track.y+harrow.w)+.079*sin(.38*track.y+.15*track.x);
+   vec2 rake=vec2(track.x+drift,track.y);
+   vec3 grains=texture2D(bumpMap,rake*.108).rgb;
+   float wear=clamp(1.15-.84*rail+.64*(grains.r-.55),.14,1.);
+   float tines=(rake.x+.008*sin(3.7*rake.y+track.x))*harrow.z;
+   float relief=(1.-smoothstep(.9,3.8,fwidth(tines)))*wear;
+   float ridge=.043*sin(tines)+.019*cos(2.*tines);
    diffuseColor.rgb*=1.+relief*ridge;
-   vec3 grains=texture2D(bumpMap,rake*.196).rgb;
-   diffuseColor.rgb*=clamp(.27+.73*grains.g/.49,.59,1.43);
+   diffuseColor.rgb*=clamp(.24+.76*grains.g/.49,.59,1.43);
   `:`
    // Map UV increases towards -z. Looking along the nap reveals more
    // of the pale sides of the leaves than looking back into their tips.
@@ -123,7 +125,16 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const old=mat.onBeforeCompile
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
-  if(!sand){
+  if(sand){
+   shader.uniforms.harrow={value:new T.Vector4(rake.x,rake.z,rake.frequency,rake.phase)}
+   shader.fragmentShader='uniform vec4 harrow;\n'+shader.fragmentShader
+   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    // Incline the surface across the teeth. Filter out subpixel slopes.
+    float slope=relief*(.084*cos(tines)-.043*sin(2.*tines));
+    normal=normalize(normal-mat3(viewMatrix)*vec3(harrow.x,0.,harrow.y)*slope);
+   `)
+  }else{
    shader.uniforms.mower={value:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase)}
    shader.uniforms.napStrength={value:cut.strength}
    shader.fragmentShader='uniform vec4 mower; uniform float napStrength;\n'+shader.fragmentShader
@@ -141,6 +152,6 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'granular-sand-3':'mown-grass-4')+(scan?'-scan':'')
+ mat.customProgramCacheKey=()=>(sand?'harrowed-sand-4':'mown-grass-4')+(scan?'-scan':'')
  mat.addEventListener('dispose',()=>detail.dispose())
 }

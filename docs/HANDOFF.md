@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.50** changes the [rider’s grip and wrist](glove.md). The fingers still look too uniform. Check seams and contact with the strap, and profile the dynamic meshes on a native device.
+The current build **0.10.51** changes [harrowing and sand colour](harrow.md). Check all ten venues on native hardware and the ground response during takeoff and landing.
+
+Build **0.10.50** changes the [rider’s grip and wrist](glove.md). The fingers still look too uniform. Check seams and contact with the strap, and profile the dynamic meshes on a native device.
 
 Build **0.10.49** changes [rein slack at a walk](walk-contact.md). Check transitions on the other five mounts, rearward steps, lateral clearance and the grip. Dressage keeps its previous contact.
 
