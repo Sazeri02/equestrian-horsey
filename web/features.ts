@@ -1,3 +1,4 @@
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {grooming} from './groom'
 import * as T from 'three'
 import {group,oval,mesh,curve,material,rand,V,canvasTexture,clip,bake} from './mesh'
@@ -40,53 +41,100 @@ function irisMap(){
  })
 }
 const iris=irisMap()
-export function eyeUnit(parent:T.Group,side:number,low:boolean){
+export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const socket=group(parent,1.252,1.9,.115*side)
  socket.rotation.y=.28*side
  socket.scale.set(.86,.87,1)
- const n=low?14:32
- const point=(x:number,y:number,d=0)=>V(x*.042,y*.027,side*(.026-.017*x*x-.012*y*y+d))
- const lens=sheet(n,low?6:16,(a,b)=>{
-  const x=a*2-1,y=(b*2-1)*Math.sqrt(Math.max(.0001,1-x*x))*.88
-  return [point(x,y),new T.Color(.9,.9,.9)]
+ const n=low?18:40
+ // x increases towards the muzzle on both sides. A high temporal corner,
+ // a more pointed tear duct and a shallow crease follow the same meridian.
+ function meridian(u:number){
+  const arc=Math.pow(Math.max(0,1-u*u),.68)
+  const tilt=-.118*u
+  return {arc,top:tilt+arc*(.627-.18*u),bottom:tilt-arc*(.505+.04*u),fold:tilt-.175*arc}
+ }
+ const point=(x:number,y:number,d=0)=>V(x*.042,y*.027,side*(.019-.013*x*x-.009*y*y+d))
+ const lens=sheet(n,low?8:18,(a,b)=>{
+  const u=2*a-1,{top,bottom}=meridian(u)
+  const y=bottom+(top-bottom)*b
+  return [point(u,y),new T.Color()]
  })
  const uv=lens.getAttribute('uv'),pos=lens.getAttribute('position')
  for(let k=0;k<uv.count;k++)uv.setXY(k,.5+pos.getX(k)/.084,.5+pos.getY(k)/.061)
- const cornea=new T.MeshPhysicalMaterial({map:iris,roughness:.127,clearcoat:1,clearcoatRoughness:.086,side:T.DoubleSide})
- // Corneal sky and horizon reflection move with the view direction. The
- // upper lid darkens the top of the iris, including as it closes.
+ const cornea=new T.MeshPhysicalMaterial({map:iris,color:[0xa88b7e,0x85746c,0xb79576,0x8b7a70,0xb29476,0x85695f][mount],roughness:.158,clearcoat:.54,clearcoatRoughness:.095,side:T.DoubleSide})
+ // Limit the reflected sky beneath the hood of the upper lid. The
+ // environment and arena lights supply the moving highlights.
  cornea.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-   vec3 direction=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-   float upwards=smoothstep(.03,.24,direction.y)*(1.-smoothstep(.33,.83,direction.y));
-   float glint=pow(max(0.,dot(direction,normalize(vec3(.43,.63,.67)))),80.);
-   outgoingLight+=vec3(.035,.057,.078)*upwards*upwards+vec3(.8,.87,.82)*glint*glint;
+   float u=vMapUv.x*2.-1.;
+   float arc=pow(max(0.,1.-u*u),.68);
+   vec3 reflection=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+   float shine=pow(max(0.,dot(reflection,normalize(vec3(.45,.52,.72)))),180.);
+   outgoingLight+=vec3(.42,.51,.59)*shine;
+   float rim=arc*(.627-.18*u)-.118*u-(vMapUv.y-.5)*2.25926;
+   outgoingLight*=mix(.16,.84,smoothstep(0.,.39,rim))*mix(.36,1.,smoothstep(.0,.48,arc));
    #include <opaque_fragment>
   `)
  }
  const globe=mesh(socket,lens,cornea);globe.castShadow=false
  const lids=[] as T.Mesh[]
- for(const top of [1,-1]){
-  function lid(down:number){
-   return sheet(n,8,(a,b)=>{
-    const x=(2*a-1)*(1.01+.19*b),arc=sqrt(Math.max(0,1-(2*a-1)**2))
-    const radius=arc*(top===1?.73:-.60)
-    const closed=-.17*arc
-    const moving=radius*(1-down)+closed*down
-    const y=(moving*(1-b)+top*1.49*b*arc)+.052*x
-    const wet=b<.125
-    const edge=top>0?0x2c1c17:0x271919
-    const color=new T.Color(wet?top>0?0x130e0d:0x866353:edge).lerp(new T.Color(0x492818),b*.48)
-    const v=point(x,y,.0015+.0052*sin(pi*b)*arc-.029*b**4)
-    return [v,color]
-   })
+ const tone=new T.Color(grooming[mount].rim).lerp(new T.Color(0x342825),mount===3?.86:.61)
+ for(const upper of [true,false]){
+  const sign=upper?1:-1
+  function margin(u:number,down:number){
+   const {arc,top,bottom,fold}=meridian(u)
+   return {arc,y:T.MathUtils.lerp(upper?top:bottom,fold,down)}
   }
-  const open=lid(0),closed=lid(1)
-  open.morphAttributes.position=[closed.getAttribute('position') as T.BufferAttribute]
-  open.morphAttributes.normal=[closed.getAttribute('normal') as T.BufferAttribute]
-  const skin=mesh(socket,open,soft(.44));lids.push(skin)
+  function lid(down:number){
+   const skin=sheet(n,low?8:16,(a,b)=>{
+    const u=2*a-1,{y,arc}=margin(u,down)
+    const x=u*(1+.18*b)
+    const depth=upper?1.55:1.34
+    const v=T.MathUtils.lerp(y,sign*depth*sqrt(arc)-.1*u,b)
+    const lip=.0017*sin(pi*Math.min(1,b*4))
+    const hollow=.00175*Math.exp(-((b-.39)**2)/.012)
+    const p=point(x,v,.0013+(lip-hollow+.0045*sin(pi*b))*arc-.024*b**3-.012*b*(1-arc))
+    const edge=upper?0x171110:0x553a30
+    const color=new T.Color(edge).lerp(new T.Color(0x231c1b),clip(b*9)).lerp(tone,clip(b*1.65))
+    color.multiplyScalar(.92+.065*sin(87*u+2*sin(9*b))+.048*cos(147*u-7*b)-.23*hollow/.00175)
+    if(u>.78&&b<.13)color.lerp(new T.Color(0x633e37),.43)
+    return [p,color]
+   })
+   if(!upper)return skin
+   // Each tapered ribbon shares the lid's morph weights. Merge them into
+   // the same draw so blinking doesn't need per-frame buffer updates.
+   const r=rand(871+mount*29+side)
+   const count=low?19:48
+   const patches=[skin]
+   for(let i=0;i<count;i++){
+    const u=-.91+1.63*(i+.75*r())/count
+    const {arc,y}=margin(u,down)
+    const length=(.005+.008*r())*arc
+    const sweep=(u*.5-.26+.24*r())*length
+    const pitch=.24+.29*r()
+    const tint=new T.Color(mount===3?0x3a302a:0x1b1310).multiplyScalar(.55+r()*.75)
+    patches.push(sheet(1,low?2:4,(a,b)=>{
+     const p=point(u,y+.026,.0017)
+     p.x+=sweep*b+(a-.5)*.00062*(1-.96*b)
+     p.z+=side*length*b
+     p.y+=length*(.21*b*b-(pitch+down*.43)*b)
+     return [p,tint]
+    }))
+   }
+   return mergeGeometries(patches)!
+  }
+  // Two short chords follow the curved globe more closely through a blink.
+  const open=lid(0),poses=[lid(.5),lid(1)]
+  for(const k of ['position','normal'] as const)open.morphAttributes[k]=poses.map(p=>p.getAttribute(k) as T.BufferAttribute)
+  const skin=mesh(socket,open,soft(.81));lids.push(skin)
  }
- return (amount:number)=>{for(const lid of lids)lid.morphTargetInfluences![0]=amount}
+ return (amount:number)=>{
+  for(const lid of lids){
+   const weights=lid.morphTargetInfluences!
+   weights[0]=1-Math.abs(2*amount-1)
+   weights[1]=Math.max(0,amount*2-1)
+  }
+ }
 }
 export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const pigment=grooming[mount]

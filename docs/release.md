@@ -1,6 +1,10 @@
-# Development release · 0.10.23
+# Development release · 0.10.24
 
 ## Current build
+
+[Horse eyes in profile](eye.md) compares the new eyelids and blink with the previous build. Manifest 4cdbf19b8c1ef52d lists 42 payloads totalling 15,467,520 bytes. Estimated gzip size is 11,995,313 bytes.
+
+## Previous build · 0.10.23
 
 [The horse’s ears and eyes](attention.md) covers the new gesture timing and pose checks. Manifest 2deaf6040d0c66c8 lists 42 payloads totalling 15,466,481 bytes. Estimated gzip size is 11,994,702 bytes.
 

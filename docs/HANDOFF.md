@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.23** adds [independent ear movement and coordinated blinking](attention.md). Check the brow and eyelids in profile, especially on the grey. The ears respond to approach and landing but do not follow individual sounds. The neck, shoulder and folded front legs still need higher resolution comparisons against the competition video.
+The current build **0.10.24** changes the [horse’s eyelids and corneal reflections](eye.md). The lower lid still needs closer integration with the coat. Compare the shading where the rider, tack, legs and footing meet in the riding cameras.
+
+Build **0.10.23** adds [independent ear movement and coordinated blinking](attention.md). Check the brow and eyelids in profile, especially on the grey. The ears respond to approach and landing but do not follow individual sounds. The neck, shoulder and folded front legs still need higher resolution comparisons against the competition video.
 
 Build **0.10.22** adds [independent eye and head movement toward the next fence](sight.md). Review early head turns and sight lines on rollbacks, especially when a jump wing blocks the next fence. More work is needed on skin shading, the spacing of the shoulders and the way the horse's ears respond to the next obstacle.
 

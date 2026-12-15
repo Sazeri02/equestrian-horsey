@@ -132,7 +132,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  // Head, noseband, cheekpieces, browband, two bit rings and a separate mouth line
  for(const side of sx){
   ears.push(earUnit(head,side,low,mount))
-  eyes.push(eyeUnit(head,side,low))
+  eyes.push(eyeUnit(head,side,low,mount))
   nose.push(muzzle(head,details,side,low))
   hoop(details,steel,1.377,1.507,.109*side,.042,.005)
   rod(details,steel,V(1.405,1.515,0),V(1.418,1.515,.112*side),.007)
