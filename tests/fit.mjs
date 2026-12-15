@@ -16,6 +16,7 @@ try{
   if(!process.argv.includes('--before')){
    assert.ok(row.contacts.every(g=>Math.abs(g)<.01))
    assert.ok(s.leatherEnd.max<.01)
+   assert.ok(s.shank.max<.69&&s.shank.min>-.18)
    assert.ok(row.scalars>3000)
    assert.ok(row.rewinds>=3)
    if(apex)assert.ok(apex.knee>82&&apex.knee<128)

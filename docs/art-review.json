@@ -1,5 +1,5 @@
 {
-  "version": "dc4fdcf9f679c1bb",
+  "version": "232a60cd761d2a9b",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -676,7 +676,14 @@
         "tests/gallop-jump.mjs",
         "tests/fast-ride.mjs",
         "evidence/circuit/gallop.mp4",
-        "docs/gallop.md"
+        "docs/gallop.md",
+        "tests/hips.mjs",
+        "tests/fit.ts",
+        "tests/fit.mjs",
+        "tests/tread.ts",
+        "tests/irons.mjs",
+        "evidence/circuit/irons.jpg",
+        "docs/irons.md"
       ],
       "delivery": [
         "application"
@@ -822,7 +829,7 @@
         "look957/focus.mp4",
         "look957/round.mp4"
       ],
-      "finding": "0.10.115 carries the head movement through gallop and centres sway at lead changes. Review the hands at takeoff. 0.10.108 smooths the withers and carries the croup past first fore support. Check tight turns, short takeoffs and weight transfer. 0.10.106 adds daylight projection under the canopy on WebGPU. Check actual crossings on grass and sand. 0.10.105 adds WebGPU portrait focus and lateral exposure. Check edge artifacts and high-resolution render target cost. 0.10.104 adds a curved helmet, filtered twill and bevelled vents. Recheck shimmer in motion. 0.10.103 adds a WebGPU complexion, visor penumbra and eye reflection. Check canopy occlusion and expression in motion. 0.10.80 changes the receiving angle on long flights. Peak head and hand accelerations rose slightly. 0.10.68 varies blink times and holds the gaze through takeoff and landing. Check skin detail and the eyes during full-speed turns. 0.10.55 varies rider inclination and elbow flexion by jump. Check peak acceleration. 0.10.54 integrates passing scenery on WebGL 2. Check tight turns and hardware cost. 0.10.50 rounds the joints of the glove and lines the cuffs. Check finger spacing, leather contact and shading at the wrist. 0.10.42 fits cloth to both sides of the saddle and moves the bib onto the vest in cross-country. Review leather, thigh contact and vent shadows. 0.10.41 clears the stock plane in the sampled rides. Check neck shadow, skin tone and the jacket from behind. 0.10.40 separates the helmet from background rails in Close-up. Review hair, collar clearance and skin. 0.10.38 retains more colour in sunlit cloth and rails on supported Cinematic WebGL 2 devices. Review whites indoors, near-camera fences in Rome and full-resolution cost. 0.10.37 holds the quarters up longer while the forelegs take weight over a rail. Check the rider’s head and the hind feet returning to gait, including open water. 0.10.33 opens the hip earlier and leaves the contact pose unchanged. Check arm motion through compression and the fast return to canter. 0.10.31 softens the jaw and maps brows to the face. Shadow transitions, skin, helmet and the fast opening of the upper body still need review. 0.10.30 reshapes the ear and sweeps the hair behind it. The neck seam, stylised eyes, brow hairs and flat helmet strap remain visible. 0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
+      "finding": "0.10.123 moves the jumping foot forward and reshapes the boot, tread and iron. 0.10.115 carries the head movement through gallop and centres sway at lead changes. Review the hands at takeoff. 0.10.108 smooths the withers and carries the croup past first fore support. Check tight turns, short takeoffs and weight transfer. 0.10.106 adds daylight projection under the canopy on WebGPU. Check actual crossings on grass and sand. 0.10.105 adds WebGPU portrait focus and lateral exposure. Check edge artifacts and high-resolution render target cost. 0.10.104 adds a curved helmet, filtered twill and bevelled vents. Recheck shimmer in motion. 0.10.103 adds a WebGPU complexion, visor penumbra and eye reflection. Check canopy occlusion and expression in motion. 0.10.80 changes the receiving angle on long flights. Peak head and hand accelerations rose slightly. 0.10.68 varies blink times and holds the gaze through takeoff and landing. Check skin detail and the eyes during full-speed turns. 0.10.55 varies rider inclination and elbow flexion by jump. Check peak acceleration. 0.10.54 integrates passing scenery on WebGL 2. Check tight turns and hardware cost. 0.10.50 rounds the joints of the glove and lines the cuffs. Check finger spacing, leather contact and shading at the wrist. 0.10.42 fits cloth to both sides of the saddle and moves the bib onto the vest in cross-country. Review leather, thigh contact and vent shadows. 0.10.41 clears the stock plane in the sampled rides. Check neck shadow, skin tone and the jacket from behind. 0.10.40 separates the helmet from background rails in Close-up. Review hair, collar clearance and skin. 0.10.38 retains more colour in sunlit cloth and rails on supported Cinematic WebGL 2 devices. Review whites indoors, near-camera fences in Rome and full-resolution cost. 0.10.37 holds the quarters up longer while the forelegs take weight over a rail. Check the rider’s head and the hind feet returning to gait, including open water. 0.10.33 opens the hip earlier and leaves the contact pose unchanged. Check arm motion through compression and the fast return to canter. 0.10.31 softens the jaw and maps brows to the face. Shadow transitions, skin, helmet and the fast opening of the upper body still need review. 0.10.30 reshapes the ear and sweeps the hair behind it. The neck seam, stylised eyes, brow hairs and flat helmet strap remain visible. 0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
     },
     {
       "id": "tack",
@@ -879,7 +886,14 @@
         "tests/girth-ride.mjs",
         "tests/inhale.mjs",
         "evidence/circuit/girth.jpg",
-        "docs/girth.md"
+        "docs/girth.md",
+        "tests/hips.mjs",
+        "tests/fit.ts",
+        "tests/fit.mjs",
+        "tests/tread.ts",
+        "tests/irons.mjs",
+        "evidence/circuit/irons.jpg",
+        "docs/irons.md"
       ],
       "delivery": [
         "application"
@@ -943,7 +957,7 @@
         "screens/touch952/now-balanced1.jpg",
         "screens/touch952/now-deep1.jpg"
       ],
-      "finding": "0.10.122 fits the girth to three measured profiles and follows the breath. 0.10.104 adds a curved helmet, filtered twill and bevelled vents. Recheck shimmer in motion. 0.10.65 softens the recorded impacts and tack. Heavy rendering can still bunch late contacts. Recheck live cadence and speaker translation. 0.10.55 varies rider inclination and elbow flexion by jump. Check peak acceleration. 0.10.50 rounds the joints of the glove and lines the cuffs. Check finger spacing, leather contact and shading at the wrist. 0.10.49 lets both reins hang loose during a free walk. Review contact at transitions, strap clearance on turns and the gloves. 0.10.25 adds short contact shadows at the leg, saddle and bridle in WebGL 2 Cinematic. They can vanish when the occluder leaves the screen. 0.10.14 · Check the front leather panel, buckle and girth against each mount at extension, under the belly and on landing. 0.10.10 · Review the quilt and piping at grazing angles, rider boot intersections and girth contact. 0.9.52 matches the bit and gloves across the last flight boundary. The change in visible length and the edges of both straps still need inspection."
+      "finding": "0.10.123 moves the jumping foot forward and reshapes the boot, tread and iron. 0.10.122 fits the girth to three measured profiles and follows the breath. 0.10.104 adds a curved helmet, filtered twill and bevelled vents. Recheck shimmer in motion. 0.10.65 softens the recorded impacts and tack. Heavy rendering can still bunch late contacts. Recheck live cadence and speaker translation. 0.10.55 varies rider inclination and elbow flexion by jump. Check peak acceleration. 0.10.50 rounds the joints of the glove and lines the cuffs. Check finger spacing, leather contact and shading at the wrist. 0.10.49 lets both reins hang loose during a free walk. Review contact at transitions, strap clearance on turns and the gloves. 0.10.25 adds short contact shadows at the leg, saddle and bridle in WebGL 2 Cinematic. They can vanish when the occluder leaves the screen. 0.10.14 · Check the front leather panel, buckle and girth against each mount at extension, under the belly and on landing. 0.10.10 · Review the quilt and piping at grazing angles, rider boot intersections and girth contact. 0.9.52 matches the bit and gloves across the last flight boundary. The change in visible length and the edges of both straps still need inspection."
     },
     {
       "id": "stadium",

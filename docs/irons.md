@@ -1,0 +1,9 @@
+# Boot and stirrup · 0.10.123
+
+[Inspect the iron and heel](../evidence/circuit/irons.jpg). The upper row shows the previous build. The stirrup arch went behind the shin, even though its leather reached the right point on the iron. In the lower row the leather reaches a lower, more forward eye over the toe. The leather remains partially hidden by the inside of the calf. Review the rider coming out of the saddle around 1:21:30 in the long competition recording for the silhouette and steadiness of the leg. The broadcast lacks enough resolution to reconstruct the stitching, which is original.
+
+The jumping leg now reaches forward and down to open the knee. A soft limit on ankle flexion follows the shin in shoe coordinates. The last folds of the shaft turn into the heel counter with the foot. The toe rolls up beyond a flat contact area, with a raised welt and a rounded rubber heel. The shorter iron uses curved branches and a separate eye. Dressage keeps the longer leg.
+
+Run tests/tread.ts with tsx for 84 paired sole and iron rays on both sides at both geometry settings. The signed gap read zero throughout. Run tests/fit.mjs with BASE pointing at Vite for the dynamic checks. Across six runs and 19,340 simulated ticks, the leather end remained within 0.01 mm of the eye. Peak forward shin angle in shoe coordinates was 39.51°. The schooling knee opened to 122.89° at tick 675. The foot could still tip down 10.61° relative to level on descent. The leather is a straight connection and may cross the shin or barrel. The rider needs further work on ankle creasing, weight and contact with the flaps. The independent tests/hips.mjs still flags excess upper body sway, reproduced on 0.10.122.
+
+The WebGL inspection used tests/irons.mjs with TICKS=570,640,675,723 and the WebGPU inspection used GPU=1 and TICKS=640,675,723,3554. Both used the Cinematic model and a close inspection lens on software rendering. The game camera is much farther away.

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.122** includes [a contoured girth](girth.md). Inspect the lining during turns and at full reach.
+The current build **0.10.123** revises [the lower leg and stirrup](irons.md). Check the heel during steep descents and the stirrup leather under the shin.
+
+Build **0.10.122** includes [a contoured girth](girth.md). Inspect the lining during turns and at full reach.
 
 Build **0.10.121** updates [the cross-country gallop mix](earth-sound.md). Check the hoofbeats against wind and crowd on small speakers.
 

@@ -44,8 +44,9 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
  const cloth=mesh(parent,g,new T.MeshStandardMaterial({roughness:boot?.32:.82,vertexColors:true}))
  cloth.name=kind+' garment '+side;cloth.frustumCulled=false
  const u=V(),v=V(),d=V(),a=V(),b=V(),p=V(),delta=V()
+ const cuff=V()
  const bend=arm?.375:.27
- function pose(start:T.Vector3,joint:T.Vector3,end:T.Vector3,lateral:T.Vector3){
+ function pose(start:T.Vector3,joint:T.Vector3,end:T.Vector3,lateral:T.Vector3,shoe?:T.Group){
   u.subVectors(joint,start);v.subVectors(end,joint)
   const flex=clip((1-u.dot(v)/(u.length()*v.length()))*.85)
   delta.subVectors(v,u)
@@ -66,7 +67,13 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
     const raise=boot&&s<1.24?(1.24-s)*.153*y*side:0
     const round=boot?0:4*k*(1-k)*flex*.019*out
     const dx=(f+ridge+round)*x,dz=(w+ridge)*y
-    positions.setXYZ(i*n+j,p.x+a.x*dx+b.x*dz-d.x*raise,p.y+a.y*dx+b.y*dz-d.y*raise,p.z+a.z*dx+b.z*dz-d.z*raise)
+    const px=p.x+a.x*dx+b.x*dz-d.x*raise,py=p.y+a.y*dx+b.y*dz-d.y*raise,pz=p.z+a.z*dx+b.z*dz-d.z*raise
+    if(shoe&&s>1.77){
+     // Roll the last folds into the heel counter as the foot rotates.
+     const t=clip((s-1.77)/.205),weight=t*t*(3-2*t),h=2-s
+     cuff.set(.019+.18*h-x*(f+.005),.45*h+.009,y*(w+.001)).applyQuaternion(shoe.quaternion).add(end)
+     positions.setXYZ(i*n+j,px+(cuff.x-px)*weight,py+(cuff.y-py)*weight,pz+(cuff.z-pz)*weight)
+    }else positions.setXYZ(i*n+j,px,py,pz)
    }
   }
   positions.needsUpdate=true
@@ -78,32 +85,71 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
 export function footwear(parent:T.Group,side:number,low:boolean){
  const shoe=group(parent),body=group(shoe)
  const boot=material(0x191619,.34),sole=material(0x100e10,.52),metal=material(0xb8c2cb,.21,.8)
- // Cross-sections along heel to toe. The underside at the ball of
- // the foot lies in the same local plane as the top of the stirrup tread.
- const section=(x:number,width:number,depth:number,z:number)=>[x,depth,width,z]
- const upper=loft(body,boot,[section(-.078,.005,.01,.008),section(-.067,.042,.048,.003),section(-.037,.05,.067,-.012),
-  section(.001,.052,.069,-.014),section(.046,.053,.057,-.002),section(.082,.056,.044,.011),section(.115,.059,.038,.017),section(.152,.055,.035,.02),section(.182,.046,.031,.025),section(.198,.022,.019,.03),section(.2,.001,.002,.03)],20)
- upper.rotation.z=-Math.PI/2
- const tread=loft(body,sole,[[-.063,.0001,.0001,.064],[-.063,.145,.058,.064],[-.06,.147,.059,.064],[-.052,.146,.06,.064],[-.049,.14,.057,.064],[-.049,.0001,.0001,.064]],28)
- // Broaden the outline below the toe and heel, preserving the underside.
- const v=tread.geometry.getAttribute('position')
- for(let i=0;i<v.count;i++){
-  const z=v.getZ(i)
-  v.setZ(i,Math.sign(z)*Math.min(.058,Math.abs(z)*1.28))
+ // Horizontal sections tighten through the waist and turn up at the toe.
+ // The first three dimensions are height, length radius and half-width.
+ const shaped=(mat:T.Material,rows:number[][],n=36)=>{
+  const part=loft(body,mat,rows,n),v=part.geometry.attributes.position
+  for(let i=0;i<v.count;i++){
+   const x=v.getX(i),y=v.getY(i),z=v.getZ(i)
+   const toe=clip((x-.14)/.065)
+   const waist=Math.exp(-(((x-.031)/.05)**2))
+   const heel=clip((.005-x)/.05)
+   v.setXYZ(i,x,y+(mat===sole?0:.013*toe*toe+.004*waist*clip((.068-x)/.041)),
+     z*(1+.16*heel-.19*waist+.034*side*Math.sign(z)*toe))
+  }
+  part.geometry.computeVertexNormals()
+  return part
  }
+ shaped(boot,[[-.053,.131,.051,.063],[-.047,.138,.056,.064],[-.038,.138,.057,.064],
+  [-.025,.135,.057,.063],[-.015,.13,.055,.059],[-.008,.122,.053,.052],
+  [-.004,.117,.052,.047],[.001,.105,.052,.036],[.006,.085,.051,.017],
+  [.012,.076,.051,.01],[.024,.068,.053,.015],[.036,.061,.052,.019],
+  [.045,.055,.048,.02],[.05,.049,.044,.022],[.053,.045,.041,.023],
+  [.057,.027,.029,.023],[.06,.001,.001,.023]])
+ const tread=shaped(sole,[[-.063,.0001,.0001,.064],[-.063,.138,.059,.064],[-.061,.142,.06,.064],
+  [-.054,.142,.06,.064],[-.053,.14,.059,.064],[-.052,.142,.06,.064],
+  [-.048,.141,.059,.064],[-.047,.137,.056,.064],[-.047,.0001,.0001,.064]])
+ // Keep even the coarse sole triangulation flat over the entire tread.
+ const edge=tread.geometry.attributes.position
+ for(let i=0;i<edge.count;i++){
+  const x=edge.getX(i)
+  if(x>.14){
+   const h=clip((x-.14)/.065)
+   edge.setY(i,edge.getY(i)+.013*h*h)
+  }
+ }
+ // The sole is a fan. Move its two centres toward the ball so the
+ // diagonals that lead up to the toe start beyond the stirrup.
+ for(let i=0;i<edge.count;i++)if(Math.abs(edge.getZ(i))<.0002&&Math.abs(edge.getX(i)-.064)<.0002)edge.setX(i,.136)
  tread.geometry.computeVertexNormals()
- box(body,sole,-.027,-.073,0,.083,.023,.082)
+ // Stacked heel with a square front, rolled rear and rubber cap.
+ const heel=loft(body,sole,[[-.089,.001,.001,-.026],[-.089,.044,.042,-.026],
+  [-.087,.046,.044,-.026],[-.082,.046,.044,-.026],[-.081,.045,.043,-.026],
+  [-.08,.046,.044,-.026],[-.058,.048,.045,-.026],[-.057,.001,.001,-.026]],28)
+ const v=heel.geometry.attributes.position
+ for(let i=0;i<v.count;i++){
+  const x=v.getX(i)+.026,z=v.getZ(i)
+  v.setXYZ(i,Math.min(.012,x-.026),v.getY(i),z*(1+clip(x/.034)*.21))
+ }
+ heel.geometry.computeVertexNormals()
+ const seam=material(0x443835,.55)
  for(const s of [-1,1]){
-  curve(body,0x342c2a,[[-.067,-.039,.032*s],[-.041,-.04,.049*s],[.042,-.043,.046*s],[.115,-.041,.055*s],[.169,-.042,.043*s],[.192,-.041,0]],.0016,12,4)
-  if(!low)curve(body,0x352e2c,[[.113,-.039,.047*s],[.122,-.006,.049*s],[.124,.014,.021*s],[.125,.018,0]],.0014,9,4)
+  curve(body,seam,[[-.059,-.019,.031*s],[-.035,-.01,.04*s],[.024,.003,.043*s],[.063,.012,.036*s],[.078,.021,0]],.0012,16,4)
+  if(!low){
+   curve(body,seam,[[.133,-.044,.051*s],[.137,-.021,.045*s],[.138,-.009,.031*s],[.139,-.002,0]],.0012,12,4)
+  }
  }
  bake(body)
  const iron=group(shoe)
- curve(iron,metal,[[.106,-.063,-.067],[.106,.014,-.067],[.093,.077,-.049],[.089,.095,0],[.093,.077,.049],[.106,.014,.067],[.106,-.063,.067]],.006,28,8)
+ // Sweep the branches forward above the instep. A low eye leaves
+ // space for the front of the boot as the ankle closes on descent.
+ const branch=[[.106,-.063,.067],[.111,-.007,.068],[.129,.045,.068],[.144,.067,.052],[.149,.077,.024]]
+ curve(iron,metal,[...branch.map(([x,y,z])=>[x,y,-z]),[.15,.078,0],...branch.reverse()],.0058,32,8)
  const bar=box(iron,metal,.106,-.07,0,.054,.014,.144)
- const loop=V(.089,.1,0)
- box(iron,metal,loop.x,loop.y,0,.021,.018,.036)
- if(!low)for(let j=-3;j<=3;j++)box(iron,0x3b4145,.134,-.067,.016*j,.002,.006,.006)
+ const loop=V(.15,.086,0)
+ for(const sign of [-1,1])box(iron,metal,.15,.086,.019*sign,.014,.019,.005)
+ box(iron,metal,.15,.094,0,.014,.005,.041)
+ if(!low)for(let j=-4;j<=4;j++)box(iron,sole,.106,-.075,.014*j,.055,.006,.008)
  bake(iron)
  return {shoe,loop,soleGeometry:tread.geometry,treadGeometry:bar.geometry,treadOrigin:bar.position.clone(),treadScale:bar.scale.clone()}
 }

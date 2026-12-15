@@ -68,7 +68,7 @@ try{
   for(const [index,r] of run.rows.entries()){
    assert.equal(r.lead,run.change&&r.t>=320?-1:1)
    r.lengths.forEach((v,i)=>near(v,[.489,.457,.304,.284][i%4]))
-   for(const [side,p] of r.boots.entries())[-.029,1.083,side?.39:-.39].forEach((v,i)=>near(p[i],v))
+   for(const [side,p] of r.boots.entries())[.059,1.043,side?.41:-.41].forEach((v,i)=>near(p[i],v))
    if(index>0)for(const key of ['hip','axis','helmet','shoulder']){
     const prev=run.rows[index-1][key]
     assert.ok(Math.hypot(...prev.map((x,i)=>x-r[key][i]))<.012,key+' step at '+r.t)

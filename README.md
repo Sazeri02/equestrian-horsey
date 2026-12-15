@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.122** fits [the girth to the moving barrel](docs/girth.md).
+**Development build 0.10.123** reshapes [the boot and stirrup and adjusts the rider’s lower leg](docs/irons.md).
+
+Build 0.10.122 fits [the girth to the moving barrel](docs/girth.md).
 
 Build 0.10.121 separates [hoof contacts at gallop on packed earth](docs/earth-sound.md).
 

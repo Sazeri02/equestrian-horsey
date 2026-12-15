@@ -638,16 +638,26 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   if(inside)hipAxis.set(sin(sweep)*cos(cant),-sin(cant),cos(sweep)*cos(cant)).transformDirection(spine)
   limbs.forEach(({thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet},j)=>{
    const side=sx[j],hip=seat.clone().addScaledVector(hipAxis,.119*side)
-   const heel=apply(V(-.029+(dress?.019:.011*close),dress?.914:xc?1.135:1.083,.39*side),spine)
+   // Let the lower leg come forward under load as the horse pitches
+   // down. The longer dressage leathers already open the knee.
+   const down=dress?0:k*Math.tanh(Math.max(0,-pitch)*2.6)**2
+   const heel=apply(V(dress?-.01:.059+.011*close+.104*down,
+    dress?.914:(xc?1.096:1.043)-.025*down,(dress?.39:.41)*side),spine)
    reach(hip,heel,.938,.034)
    const knee=bendJoint(hip,heel,.489,.457,1,apply(V(.21,1.365,.394*side),spine),lateral)
    const anklePitch=.085+.079*cantering-.015*k+.052*brace+clip(-bob,-.035,.039)
-   shoe.rotation.set(roll*.72,-side*.118,anklePitch)
+   // Soften dorsiflexion as the saddle tips down. In boot space the
+   // shin rotates towards the toe by exactly the boot pitch (XYZ).
+   shoe.rotation.set(roll*.72,-side*.118,0)
+   const shank=knee.clone().sub(heel).applyQuaternion(shoe.quaternion.clone().invert())
+   const flex=Math.atan2(shank.x,shank.y)+anklePitch
+   const excess=Math.max(0,flex-.52)
+   shoe.rotation.z=anklePitch-excess+.17*Math.tanh(excess/.17)
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
    link(leather,apply(V(.036,1.531,.269*side),spine),heel.clone().add(footwearSet.loop.clone().applyQuaternion(shoe.quaternion)))
    legFabric.pose(hip,knee,heel,lateral)
    hem(fold,side,hip,knee,torso)
-   bootShaft.pose(hip,knee,heel,lateral)
+   bootShaft.pose(hip,knee,heel,lateral,shoe)
    // Follow the motion of the crest with the knuckles outside the neck.
    const joint=sockets[j]
    const shoulder=at(joint.x,.419+joint.y,.179*side+joint.z)

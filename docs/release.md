@@ -1,6 +1,10 @@
-# Development release · 0.10.122
+# Development release · 0.10.123
 
 ## Current build
+
+[Boot and stirrup](irons.md) compares the profile before and after the change. Manifest 232a60cd761d2a9b lists 48 payloads totalling 15,598,370 bytes. Estimated gzip size is 12,051,893 bytes.
+
+## Previous build · 0.10.122
 
 [A fitted girth](girth.md) compares the lower edge in three poses. Manifest dc4fdcf9f679c1bb lists 48 payloads totalling 15,596,860 bytes. Estimated gzip size is 12,051,274 bytes.
 

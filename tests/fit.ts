@@ -65,13 +65,16 @@ async function measure(id:string,low:boolean){
    const knee=angles(l.shin.position,l.thigh.position,l.shoe.position)
    const elbow=angles(l.sleeve.position,l.arm.position,l.hand.position)
    const ankle=l.shoe.position.clone().applyMatrix4(back)
-   const eye=l.shoe.children.length>2?V(.098,.062,.069*(i?1:-1)):V(.089,.1,0)
+   const eye=l.shoe.children.length>2?V(.098,.062,.069*(i?1:-1)):V(.15,.086,0)
    const target=eye.applyQuaternion(l.shoe.quaternion).add(l.shoe.position)
    const tip=V(0,l.leather.scale.y,0).applyQuaternion(l.leather.quaternion).add(l.leather.position)
    const error=1000*target.distanceTo(tip)
    const extension=1000*l.hand.position.distanceTo(actor.reins[i][0].first)
    take('leatherEnd',error);take('handToBit',extension);take('knee',knee);take('elbow',elbow)
    take('ankleHeight',ankle.y)
+   // Pitch towards the toe measured in shoe coordinates.
+   const localShin=l.shin.position.clone().sub(l.shoe.position).applyQuaternion(l.shoe.quaternion.clone().invert())
+   take('shank',Math.atan2(localShin.x,localShin.y))
    take('heelAngle',l.shoe.rotation.z*180/Math.PI)
    if(marked.includes(tick))poses.push({tick,i,hipAbove,knee,elbow,ankle:ankle.toArray(),head:head.toArray(),extension})
   }
