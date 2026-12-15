@@ -29,8 +29,8 @@ try{
     const first=V(),last=V(),sides=low?22:38
     function pose(){
      const s=run.s
-     actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s))
-     return [...skin.morphTargetInfluences,...actor.face.position.toArray(),...first.fromBufferAttribute(p,0).toArray(),...last.fromBufferAttribute(p,p.count-1).toArray()]
+     actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),run.lookAt(s))
+     return [...skin.morphTargetInfluences,...actor.face.position.toArray(),...actor.face.quaternion.toArray(),...first.fromBufferAttribute(p,0).toArray(),...last.fromBufferAttribute(p,p.count-1).toArray()]
     }
     run.seek(start)
     for(let tick=start;tick<=end;tick++){
@@ -44,7 +44,7 @@ try{
       minMM2=Math.min(minMM2,b.sub(a).cross(c.sub(a)).length()*5e5)
      }
      const ring=(j)=>{point.set(0,0,0);for(let i=0;i<sides;i++)point.add(a.fromBufferAttribute(p,j+i));return point.divideScalar(sides)}
-     upper=Math.max(upper,ring(p.count-sides).distanceTo(a.set(-.032,-.025,0).applyQuaternion(actor.face.quaternion).add(actor.face.position))*1000)
+     upper=Math.max(upper,ring(p.count-sides).distanceTo(a.set(-.026,-.024,0).applyQuaternion(actor.face.quaternion).add(actor.face.position))*1000)
      lower=Math.max(lower,ring(0).distanceTo(a.set(.013,.47,0).applyMatrix4(actor.back.thoracic).applyQuaternion(actor.torso.quaternion).add(actor.torso.position))*1000)
      if(tick<end)run.step(new Float32Array(9))
     }

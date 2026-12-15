@@ -1,6 +1,10 @@
-# Development release · 0.10.21
+# Development release · 0.10.22
 
 ## Current build
+
+[Looking toward the next fence](sight.md) covers gaze tracking, the moving neck and replay checks. Manifest f4b306ab4edc9369 lists 42 payloads totalling 15,465,805 bytes. Estimated gzip size is 11,994,312 bytes.
+
+## Previous build · 0.10.21
 
 [Terrain and trees beyond the stands](skyline.md) compares four arena views. Manifest 6766796ee69fd9ad lists 42 payloads totalling 15,464,841 bytes. Estimated gzip size is 11,993,913 bytes.
 

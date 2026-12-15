@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.21** adds [terrain, planting and grass bank detail](skyline.md). Compare the horizon during a moving turn, look for shimmering leaves and measure the additional geometry on real hardware. The rider still needs more natural movement, especially in profile, and the crowd needs more varied silhouettes.
+The current build **0.10.22** adds [independent eye and head movement toward the next fence](sight.md). Review early head turns and sight lines on rollbacks, especially when a jump wing blocks the next fence. More work is needed on skin shading, the spacing of the shoulders and the way the horse's ears respond to the next obstacle.
+
+Build **0.10.21** adds [terrain, planting and grass bank detail](skyline.md). Compare the horizon during a moving turn, look for shimmering leaves and measure the additional geometry on real hardware. The rider still needs more natural movement, especially in profile, and the crowd needs more varied silhouettes.
 
 Build **0.10.20** adds [stadium light and moving coat highlights](stadium-light.md). Check reflections on sand, the blue cast of shaded leather and highlights at grazing angles on real hardware. The arenas still need convincing contact shadows, depth in the distant landscape and more individual crowd movement.
 

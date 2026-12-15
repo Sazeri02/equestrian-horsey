@@ -176,7 +176,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1,turn=s[32]){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0}){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
@@ -492,7 +492,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
   const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm,liftArm,catchUp,shrug))
   back.dress(sockets[0],sockets[1])
-  expression(t,bend,k,incoming,speed)
+  // Let the eyes arrive before the helmet. Both offsets decay when
+  // the target comes onto the centre line, even when still banking.
+  const scan=look.head*(1-.28*Math.abs(bend))
+  expression(t,clip(bend+2.35*(look.eye-.68*scan),-1,1),k,incoming,speed)
   face.position.copy(at(.029,.631,0))
   face.position.y-=.23*bob*(1-k)
   // Keep the rider looking past the ears. Retract the chin over the
@@ -500,8 +503,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   face.position.x-=.028*give
   face.position.y+=.059*give
   face.rotation.z=.081*fold-.006-.28*salute+.103*give
-  face.rotation.y=-.396*bend
-  face.rotation.x=shoulderRoll*.24
+  face.rotation.y=-.396*bend-scan
+  face.rotation.x=shoulderRoll*.24-.063*scan
   connect(face,torso,back.thoracic)
   const lateral=V(0,0,1).transformDirection(spine)
   const hipAxis=V(0,0,1).applyAxisAngle(V(1,0,0),roll)

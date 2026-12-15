@@ -1,3 +1,4 @@
+import {aim,newSight,trackSight,type Sight} from './sight'
 import type {Impression} from './footing'
 import {Course,suggested} from '../content/courses'
 import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
@@ -5,7 +6,7 @@ import {Judge} from './dressage'
 import {Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
-export type Snapshot={state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number]}
+export type Snapshot={state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
 export class Run{
  line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride){
@@ -30,6 +31,11 @@ export class Run{
  leanAt(s=this.s){
   const lag=clip(this.s[0]-s[0])
   return this.tilt+(this.previousTilt-this.tilt)*lag
+ }
+ private sight=newSight()
+ lookAt(s=this.s){
+  const lag=clip(this.s[0]-s[0]),a=this.sight
+  return {eye:a[0]+lag*(a[3]-a[0]),head:a[2]+lag*(a[4]-a[2])}
  }
  private collected=0
  private contacts:Impression[]=[]
@@ -60,7 +66,7 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt]}
+  this.snaps[this.s[0]/240]={state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight]}
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
@@ -68,6 +74,7 @@ export class Run{
   const item=this.snaps[k]
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
   ;[this.demand,this.tilt,this.previousTilt]=item.lean
+  this.sight=[...item.sight]
   if(this.judge)Object.assign(this.judge,structuredClone(item.judge))
   this.active=this.rec.steps[this.cursor-1]?.input||empty()
   while(this.s[0]<tick&&!this.finished)this.step(empty())
@@ -121,6 +128,7 @@ export class Run{
    }
    onEvent?.(e)
   })
+  trackSight(this.sight,aim(this.course,s))
   this.previousTilt=this.tilt
   this.demand+=.38*(s[32]-this.demand)
   this.tilt+=.38*(this.demand-this.tilt)
