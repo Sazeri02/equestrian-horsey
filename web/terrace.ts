@@ -8,9 +8,9 @@ const {sin,cos}=Math
 // Each cut is available in three shirt colours. The choice is independent
 // of the occupant's face, skin, hair, props, seat and attention phase.
 const palette=[
- [0xe8dfbc,0x2c6898,0xa84032,0xedd694,0x467b77,0xe5edf4,0x464e81,0xfcf2db],
- [0xe3ebf2,0xe7e2ce,0xf7f5ef,0xedf2f5,0xd3e4e9,0xf3c879,0xffebcd,0xb3d4f3],
- [0x2f5983,0xda8844,0x75a8c2,0x315282,0xc56d5a,0x283e6b,0x8ec1c0,0xc58982]
+ [0xe8dfbc,0x2c6898,0xcc3729,0xedd694,0x467b77,0xe5edf4,0x324c98,0xfcf2db],
+ [0xe3ebf2,0xfff4d9,0xf7f5ef,0xfffcf1,0xd3e4e9,0xf3c879,0xffebcd,0xb3d4f3],
+ [0x2f5983,0xda8844,0x75a8c2,0x315282,0xe85640,0x283e6b,0x8ec1c0,0xc34554]
 ]
 export function response(age:number,metres:number,phase:number){
  // A short delay for perception and a longer one toward distant blocks.
@@ -24,6 +24,15 @@ const skin=[0xcb8c60,0x985b39,0xd99873,0xb47750,0xe4ac81,0x8a5236,0xd49869,0xc28
 export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,supporter?:boolean,team?:number,grip?:T.Vector3}
 export type Bay={x:number,z:number,people:Patron[]}
 
+// A warm or cool dye lot and a value variation shared by the two
+// representations. Keep the skin and printed programmes neutral.
+function fabric(phase:number,out:T.Color){
+ const t=sin(phase*11.47),light=1.12+.275*cos(phase*8.21)
+ return out.setRGB(light*(1+.22*t),light*(1-.074*t),light*(1-.23*t))
+}
+// A cheek plane flanked by two temples, and three facets around the
+// back. The centre of the front edge sits at z = 0.766 * depth.
+const outline=[50,130,185,240,300,355].map(deg=>[cos(deg*Math.PI/180),sin(deg*Math.PI/180)])
 // The same seats are occupied at every detail level. The upper rows
 // use one indexed mesh per section. Each person still has solid depth.
 function distant(rows:Patron[],low:boolean,upper:boolean){
@@ -31,11 +40,12 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  // On the compact tier, reuse the same vertices, shading and seat
  // assignments in the distance. The second range contains the front
  // and flanks of the figure. Keep the original range for close views.
- const far:number[]=[]
- const dye=new T.Color(),compact=low&&upper
+ const far:number[]=[],gaze:number[]=[]
+ const dye=new T.Color(),wash=new T.Color(),compact=low&&upper
  for(const a of rows){
   ends.push(pos.length/3)
-  const k=a.kind,phase=a.phase,n=low?4:upper?5:6
+  const k=a.kind,phase=a.phase,n=outline.length
+  fabric(phase,wash)
   const turn=a.yaw+.105*sin(phase*3)
   const c=cos(turn),s=sin(turn),rock=.041*sin(phase*1.85),slant=.091*cos(phase*5)
   const head=.042*cos(phase*7.1),roll=.026*sin(phase*3)
@@ -49,14 +59,15 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    const y=h-.46-sink*rise+x*(slant*shoulder+roll*neck)
    pos.push(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
    dye.set(color).multiplyScalar(a.shade*light)
+   if(color===cloth&&!a.supporter)dye.multiply(wash)
    rgb.push(dye.r,dye.g,dye.b)
   }
   function form(color:number,rings:number[][],torso=false){
    for(let i=0;i<rings.length;i++){
     const [h,w,d,z,light=1]=rings[i],first=pos.length/3
     for(let j=0;j<n;j++){
-     const theta=(j+.5)*Math.PI*2/n
-     vertex(w*cos(theta),h,z+d*sin(theta),color,light)
+     const [u,v]=outline[j]
+     vertex(w*u,h,z+d*v,color,light*(v<0?.78:1))
      if(i){
       const p=first+j,q=first+(j+1)%n
       tri.push(p-n,p,q,q,q-n,p-n)
@@ -64,7 +75,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
        // Extend the front edge towards the seat on either side. The
        // side triangles keep the torso readable from an oblique angle.
        far.push(p-n,p,q,q,q-n,p-n)
-       if(i===1&&torso)far.push(q-n,q,q+1,p-n,p+3,p)
+       if(i===1||torso&&i===2)far.push(q-n,q,q+1,p-n,p+n-1,p)
       }
      }
     }
@@ -84,40 +95,69 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   const crown=cap?style.hat:style.hair
   const cloth=a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
   const camera=a.team===undefined&&(k===0||k===6),paper=a.team===undefined&&(k===2||k===5)
-  const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]*(low?1.1:1)
-  const chest=.26*width,chin=1.515+.018*cos(3.6*phase)
-  const light=.98+.145*sin(phase*3.46)
-  form(cloth,[[.87,.222*width,.182,.042,.32],[1.375,chest,.173,.028,light],[1.454,chest*.857,.141,.024,1.09*light],[chin-.033,.095,.094,.026,.88*light]],true)
-  form(skin[k],[[chin-.047,.072,.077,.039,.49],[chin+.005,.084,.105,.053,.59],[chin+.068,.112,.128,.064,.81],[chin+.217,.127,.137,.046,.98]])
-  if(!upper&&(k===3||k===7))for(const y of [1.305,1.362])patch(0,y+.013,.19*width,.013,.207,k===3?0xc65a3c:0x416b89)
+  const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]
+  const chest=.248*width,chin=1.554+.018*cos(3.6*phase)
+  const light=1.05+.14*sin(phase*3.46)
+  // Flare at the sleeve, narrow at the waist and darken the neck
+  // opening. Match the jaw to the articulated head at 1.56 m.
+  form(cloth,[[.87,.205*width,.182,.042,.29],[1.193,.192*width,.189,.038,.81*light],
+    [1.407,chest,.201,.028,1.14*light],[1.475,chest*.83,.148,.024,1.31*light],
+    [chin-.035,.081,.097,.031,.52*light]],true)
+  if(!upper&&(k===3||k===7))for(const y of [1.305,1.362])patch(0,y+.013,.16*width,.013,.188,k===3?0xc65a3c:0x416b89)
   if(upper&&phase>5.51){
    const seam=a.shirt===1?0x23496a:0xf0e9db
-   for(const h of [1.19,1.267,1.344])patch(0,h,.186*width,.015,.214,seam)
+   for(const h of [1.19,1.267,1.344])patch(0,h,.146*width,.015,.188,seam)
+  }else if(!camera&&k%3!==1){
+   patch(0,1.413,.013,.051,.177,a.shirt===1?0x38425a:0xfffaf3,0,-.016)
   }
-  const rim=cap?brim?.202:.15:.117
-  const hat=[[chin+.184,rim,cap?.178:.143,cap?.076:.035,.7],[chin+.26,.127,.142,.038,1.06],[chin+.304,.078,.094,.039,1.11]]
-  hat.push([chin+.324,.002,.002,.033])
-  form(crown,hat)
-  if(cap)patch(0,chin+.19,brim?.175:.114,.013,.206,crown,roll*.42,-.028)
-  if(style.long)for(const j of [-1,1])patch(j*.102,chin+.067,.025,.139,.051,style.hair,j*.019,-.04)
-  if(style.beard)patch(0,chin+.028,.064,.027,.155,style.hair,0,.02)
+  const neckStart=pos.length/3
+  form(skin[k],[[chin-.072,.065,.082,.035,.46],[chin+.003,.06,.107,.051,.51],
+    [chin+.077,.101,.151,.05,1.08],[chin+.203,.112,.153,.043,cap?.63:1.08]])
+  const rim=cap?brim?.195:.125:.117
+  form(crown,[[chin+.172,rim,cap?.162:.151,cap?.074:.037,.66],
+   [chin+.228,.123,.154,.035,1.05],[chin+.279,.077,.1,.034,1.28],[chin+.301,.002,.002,.028,1.24]])
+  if(cap)patch(0,chin+.179,brim?.167:.113,.013,.211,crown,roll*.42,-.038)
+  // Hair behind ears and beneath cap. Avoid a straight horizontal
+  // hairline from temple to temple in profile.
+  for(const j of [-1,1]){
+   const f=pos.length/3
+   vertex(j*.081,chin+.19,.146,style.hair,.86)
+   vertex(j*.116,chin+.205,.021,style.hair,1.07)
+   vertex(j*.099,chin+.117,.085,style.hair,.74)
+   vertex(j*.099,chin+(style.long?-.067:.059),-.048,style.hair,.63)
+   vertex(j*.053,chin+.151,-.096,style.hair,.89)
+   if(j>0)tri.push(f,f+1,f+2,f+2,f+1,f+3,f+1,f+4,f+3)
+   else tri.push(f,f+2,f+1,f+2,f+3,f+1,f+1,f+3,f+4)
+   patch(j*.103,chin+.105,.014,.036,.064,skin[k],.006*j,.012)
+  }
+  if(style.beard)patch(0,chin+.031,.057,.029,.152,style.hair,0,.013)
   if(glasses){
-   if(low)patch(0,chin+.155,.103,.023,.183,0x172436)
-   else{
-    for(const j of [-1,1])patch(j*.05,chin+.154,.044,.021,.19,0x172436,.003*j,-.005)
-    patch(0,chin+.16,.015,.006,.193,0x302b23)
-   }
+   for(const j of [-1,1])patch(j*.043,chin+.128,.038,.021,.17,0x172436,.003*j,-.005)
+   patch(0,chin+.135,.013,.005,.171,0x302b23)
+  }else if(!camera)for(const j of [-1,1]){
+   patch(.041*j,chin+.128,.012,.006,.166,0x291e1a)
+   patch(.042*j,chin+.15,.024,.005,.165,style.hair,-.004*j)
   }
-  else if(!camera)for(const j of [-1,1])patch(.041*j,chin+.154,.015,.009,.176,0x291e1a)
   if(!camera){
-   patch(0,chin+.068,.033,.007,.186,0x703c36)
-   if(!low){
-    const f=pos.length/3
-    vertex(-.019,chin+.094,.18,skin[k],.74)
-    vertex(.019,chin+.094,.18,skin[k],.88)
-    vertex(0,chin+.103,.216,skin[k],1.13)
-    vertex(0,chin+.156,.183,skin[k],.8)
-    tri.push(f,f+2,f+3,f+2,f+1,f+3,f,f+1,f+2)
+   patch(0,chin+.052,.026,.005,.16,0x703c36)
+   const f=pos.length/3
+   vertex(-.018,chin+.079,.164,skin[k],.68)
+   vertex(.018,chin+.079,.164,skin[k],.78)
+   vertex(0,chin+.087,.197,skin[k],1.29)
+   vertex(0,chin+.135,.164,skin[k],.88)
+   tri.push(f,f+2,f+3,f+2,f+1,f+3,f,f+1,f+2)
+  }
+  // Store the offsets from the base of the skull at bind time.
+  // Only head vertices move. Cameras stay against their operators'
+  // faces, and waving hands stay at the independent flag anchors.
+  if(!camera){
+   const h=chin+.016
+   const X=(rock+head*clip((h-1.51)*5))*a.width,Z=(.039+push*(h-.926))*a.width
+   const x=a.x+c*X+s*Z,z=a.z+c*Z-s*X
+   const yaw=Math.round(Math.atan2(s,c)*127/Math.PI),timing=1+Math.round(126*(phase/(2*Math.PI)%1))
+   while(gaze.length<4*(neckStart+n))gaze.push(0)
+   for(let i=neckStart+n;i<pos.length/3;i++){
+    gaze.push(Math.round(317*(pos[3*i]-x)),Math.round(317*(pos[3*i+2]-z)),yaw,timing)
    }
   }
   const trousers=[0x343745,0x967c52,0x243952,0x423a31,0x303451,0x243955,0x685a4d,0x162734][k]
@@ -157,10 +197,20 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    if(waving)a.grip=V().fromArray(pos,pos.length-3)
    vertex(x-j*.047,hand+.034,reach-.026,skin[k],.77)
    const t=(i:number,b:number,d:number)=>j<0?tri.push(f+i,f+d,f+b):tri.push(f+i,f+b,f+d)
+   // Wrap the sleeve from the shoulder to the upper arm. Keep
+   // this separate from the hand so flag grips stay on the wrist.
+   const sleeve=pos.length/3
+   vertex(j*(chest-.081),1.448,.12,cloth,1.19)
+   vertex(j*(chest+.021),1.403,.039,cloth,1.16)
+   vertex(j*(chest+.037),.4*1.403+.6*elbow,z*.65+.04,cloth,.73)
+   vertex(j*(chest-.058),.4*1.403+.6*elbow+.027,z*.65+.105,cloth,.96)
+   if(j>0)tri.push(sleeve,sleeve+3,sleeve+2,sleeve,sleeve+2,sleeve+1)
+   else tri.push(sleeve,sleeve+2,sleeve+3,sleeve,sleeve+1,sleeve+2)
+   if(low)far.push(...tri.slice(-6))
    t(0,2,1);t(2,3,1);t(2,4,3)
    if(compact){
     vertex(e,elbow-.032,z-.031,skin[k],.54)
-    t(1,3,5);t(0,1,5)
+    t(1,3,9);t(0,1,9)
    }
    if(low){
     far.push(...tri.slice(compact?-15:-9,compact?-9:-3))
@@ -168,7 +218,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    if(!compact){
     vertex(e-j*.058,elbow+.107,z-.031,cloth,.66)
     vertex(e,elbow-.034,z-.051,skin[k],.52)
-    t(0,5,2);t(2,5,4);t(1,3,6);t(0,1,6)
+    t(0,9,2);t(2,9,4);t(1,3,10);t(0,1,10)
    }
   }
   if(paper)patch(0,1.207,.136,.088,.36,0xeee7d8,.025*sin(phase),-.043)
@@ -176,6 +226,8 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ while(gaze.length<4*pos.length/3)gaze.push(0)
+ g.setAttribute('attention',new T.Int8BufferAttribute(gaze,4,true))
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  g.setIndex(tri);g.computeVertexNormals()
  if(low){
@@ -189,8 +241,39 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
 
 export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
+ // A shared clock taken from the replay drives the two static tiers.
+ // Four signed bytes per vertex avoid streaming every spectator each
+ // frame. The plain material remains usable on the WebGPU renderer.
+ const watch=mat.clone(),target={value:new T.Vector3()}
+ watch.customProgramCacheKey=()=>'terrace-attention'
+ watch.onBeforeCompile=shader=>{
+  shader.uniforms.competitor=target
+  shader.vertexShader='attribute vec4 attention; uniform vec3 competitor;\n'+shader.vertexShader
+   .replace('#include <beginnormal_vertex>',`
+    #include <beginnormal_vertex>
+    vec2 offsetXZ=attention.xy*.4;
+    mat2 turnHead=mat2(1.);
+    float nod=0.;
+    if(attention.w>0.){
+     float facing=attention.z*3.14159265;
+     vec2 delta=competitor.xz-position.xz+offsetXZ;
+     float side=dot(delta,vec2(cos(facing),-sin(facing)))*inversesqrt(1.+dot(delta,delta));
+     float phase=attention.w*6.2831853;
+     float glance=competitor.y*(.74+.39*attention.w)+phase;
+     float yaw=(.55+.22*sin(phase*3.))*side+.092*sin(glance);
+     turnHead=mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw));
+     objectNormal.xz=turnHead*objectNormal.xz;
+     nod=.008*sin(1.63*glance+phase);
+    }
+   `)
+   .replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    transformed.xz+=turnHead*offsetXZ-offsetXZ;
+    transformed.y+=nod;
+   `)
+ }
  const group=(p:Patron[],name:string)=>{
-  const m=new T.Mesh(distant(p,low,name==='rear'),mat)
+  const m=new T.Mesh(distant(p,low,name==='rear'),watch)
   m.name='Tier '+name;m.userData.patrons=p.length
   if(low){
    const g=m.geometry
@@ -255,6 +338,7 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
  const scale=V(),tint=new T.Color(),rotation=new T.Euler(0,0,0,'YXZ')
  return (s:Float32Array)=>{
   const time=s[0]/120,x=s[1],z=-s[2]
+  target.value.set(x,time,z)
   let rail=-1,age=Infinity
   if(c.mode!==1)for(let i=0;i<c.g.length;i++){
    const tick=Math.abs(s[64+i]),delta=(s[0]-tick)/120
@@ -312,8 +396,9 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
     body.multiply(pivot.makeTranslation(0,-.926,0)).premultiply(anchor)
     head.makeRotationFromEuler(rotation.set(.063+.034*cos(a.phase+time)*quiet,attend+shift,-shift))
     head.setPosition(0,1.56,.04).premultiply(body)
-    tint.setScalar(a.shade)
     for(const [m,transform] of [[g.legs,anchor],[g.tops[a.shirt],body],[g.heads[appearance(a.phase)],head]] as const){
+     if(m===g.tops[a.shirt])fabric(a.phase,tint).multiplyScalar(a.shade)
+     else tint.setScalar(a.shade)
      m.setColorAt(m.count,tint);m.setMatrixAt(m.count,transform);m.count++
     }
    }

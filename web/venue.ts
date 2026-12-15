@@ -279,7 +279,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     let y=1.59+j*.386,z=-4-j*.84
     box(st,new T.Color(stone).multiplyScalar(shadeAt(side,x,j)).getHex(),x,y-.22,z,10.49,.416,.87)
     const sunlit=(side===3&&b>=5&&b<=7||side===0&&b<2)
-    const density=(c.night?.805:dress?.44:sunlit?.375:.582)+(roof?.07:0)+r()*.147
+    const density=(c.night?.805:dress?.44:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
     let occupied=false,span=0,kind=Math.floor(r()*8)
     for(let k=0;k<15;k++){
      const X=x-4.6+k*.614
@@ -320,7 +320,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     if(roof){
      const margin=Math.min(b-1+col/15,nBay-2-b+1-col/15)
      const coverage=clip((margin+.2)*1.2)*clip((row+2.9+.35*sin(col*.7))/6)
-     p.shade*=1-coverage*(c.night?.29:.59)
+     p.shade*=1-coverage*(c.night?.29:.47)
     }
     // Reserve one waving hand in every few occupied seats. Restrict
     // these to the upper tier, which has a fixed pose across all LODs.

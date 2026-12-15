@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.43** introduces [physics revision 16](hock.md). Keep revision 15 playback. Review tail clearance, stifle creases, shorter efforts and the four additional light rail touches in the Challenge checks.
+The current build **0.10.44** changes [spectators and head tracking](grandstands.md). Check dense stand cost and the transition to articulated models in hardware gameplay. Distant tracking is specific to WebGL 2.
+
+Build **0.10.43** introduces [physics revision 16](hock.md). Keep revision 15 playback. Review tail clearance, stifle creases, shorter efforts and the four additional light rail touches in the Challenge checks.
 
 Build **0.10.42** changes the [show coat, vest and saddlecloth](habit.md). Inspect saddle fit under the boot, the seat at full extension and the hind recovery over a rail.
 

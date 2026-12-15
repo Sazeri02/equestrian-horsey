@@ -1,6 +1,10 @@
-# Development release · 0.10.43
+# Development release · 0.10.44
 
 ## Current build
+
+[Grandstands in motion](grandstands.md) includes the Athens and Rome comparisons. Manifest 4d653006988af901 lists 42 payloads totalling 15,492,307 bytes. Estimated gzip size is 12,006,090 bytes.
+
+## Previous build · 0.10.43
 
 [Hind clearance over the rails](hock.md) covers the changed scoring path, replay compatibility and timing tests. Manifest 2ee7c99977333d8c lists 42 payloads totalling 15,489,753 bytes. Estimated gzip size is 12,005,087 bytes.
 

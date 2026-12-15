@@ -8,7 +8,7 @@ mkdirSync(root,{recursive:true})
 const outer=process.env.COAT==='1',field=outer||process.env.FIELD==='1',rich=process.env.PERF!=='1',rider=process.env.RIDER==='1',tail=process.env.TAIL==='1'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const p=await b.newPage({viewport:field?{width:960,height:540}:rider||tail||process.env.HIPS?{width:576,height:324}:{width:640,height:360}})
+ const p=await b.newPage({viewport:process.env.STAND||field?{width:960,height:540}:rider||tail||process.env.HIPS?{width:576,height:324}:{width:640,height:360}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
@@ -69,7 +69,14 @@ try{
    return canvas.toDataURL(hairVisible===undefined?'image/jpeg':'image/png',.95).split(',')[1]
   }
  },[rich,process.env.FULL!=='1'])
- if(outer){
+ if(process.env.STAND){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,2))
+  for(let i=0;i<19;i++){
+   const jpg=await p.evaluate(args=>window.frame(...args),[take+8*i,3,i===0])
+   assert.deepEqual(errors,[])
+   writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+  }
+ }else if(outer){
   // Paired controls isolate the contribution of the outer layer.
   for(const id of process.env.MOUNTS?.split(',').map(Number)??[0,3]){
    const take=await p.evaluate(id=>window.prepare(0,id,false,2),id)
