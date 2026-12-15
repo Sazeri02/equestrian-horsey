@@ -1,6 +1,10 @@
-# Development release · 0.10.140
+# Development release · 0.10.141
 
 ## Current build
+
+[WebGPU contact shadows](depth.md) includes a Follow jump and matched crops of the tack, legs and rider. Manifest db8ac384ee8fcda9 lists 49 payloads totalling 15,613,291 bytes. Estimated gzip size is 12,058,839 bytes.
+
+## Previous build · 0.10.140
 
 [Three rider profiles](profile.md) compares front, three-quarter and side views. Manifest 4d388ab693de0279 lists 49 payloads totalling 15,612,045 bytes. Estimated gzip size is 12,058,283 bytes.
 

@@ -299,9 +299,9 @@ export async function gameView(canvas:HTMLCanvasElement){
     if(gl)surface.begin(sc,camera,compactVenue)
     if((cam===8||pan)&&occlusion&&!comfort)occlusion(sc,camera,cam===8?pos.distanceTo(target):0,pan)
     else if(occlusion)occlusion(sc,camera)
-    else if(lens&&!gl&&cinematic&&!comfort&&(cam===8||pan)){
+    else if(lens&&!gl&&cinematic){
      optics??=lens(r,sc,camera)
-     optics.render(pos.distanceTo(target),pan)
+     optics.render(cam===8&&!comfort?pos.distanceTo(target):0,comfort?undefined:pan)
     }
     else if(compactVenue&&smooth)smooth(sc,camera)
     else r.render(sc,camera)

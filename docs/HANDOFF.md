@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.140** revises [the nose, cheeks, lips and chin](profile.md) on both levels of facial detail. Review eyelids during a round.
+The current build **0.10.141** adds [WebGPU shading at close surfaces](depth.md). Check frame times and edge stability across all cameras on hardware.
+
+Build **0.10.140** revises [the nose, cheeks, lips and chin](profile.md) on both levels of facial detail. Review eyelids during a round.
 
 Build **0.10.139** projects the [mast and lamp banks](mast.md) onto the field and moving subjects. Review long shadows in Rome.
 
