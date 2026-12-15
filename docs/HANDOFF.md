@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.25** adds [screen-space contact shading](contact-light.md) to Cinematic rides on WebGL 2. Check for flicker at the silhouette, the lower hem of the saddle cloth and the near edge of the grass. Compare frame times at 1080p on hardware and check the distinct WebGPU presentation.
+The current build **0.10.26** adds [spectator variants](spectators.md). Front rows still share a limited set of seated poses. Check close passes at the rail for changes of detail. Prioritise the folded foreleg, shoulder, poll and landing rhythm against the live event. Final visual review remains open.
+
+Build **0.10.25** adds [screen-space contact shading](contact-light.md) to Cinematic rides on WebGL 2. Check for flicker at the silhouette, the lower hem of the saddle cloth and the near edge of the grass. Compare frame times at 1080p on hardware and check the distinct WebGPU presentation.
 
 Build **0.10.24** changes the [horse’s eyelids and corneal reflections](eye.md). The lower lid still needs closer integration with the coat. Compare the shading where the rider, tack, legs and footing meet in the riding cameras.
 

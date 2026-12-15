@@ -1,6 +1,10 @@
-# Development release · 0.10.25
+# Development release · 0.10.26
 
 ## Current build
+
+[Around the stands](spectators.md) compares the same section before and after the crowd change. Manifest 32cf483b00fd9ff0 lists 42 payloads totalling 15,471,845 bytes. Estimated gzip size is 11,997,114 bytes.
+
+## Previous build · 0.10.25
 
 [Light at the point of contact](contact-light.md) compares six cameras and measures the effect on a neutral surface. Manifest d6dfaa9036c0ddf0 lists 42 payloads totalling 15,469,839 bytes. Estimated gzip size is 11,996,249 bytes.
 
