@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.69** adds [the gate signal](steward.md). Compare repeated starts and profile the distant stands.
+The current build **0.10.70** adds [Athens cross-lighting](crosslight.md). Review the silhouette on longer turns and measure texture upload time.
+
+Build **0.10.69** adds [the gate signal](steward.md). Compare repeated starts and profile the distant stands.
 
 Build **0.10.68** adds [rider eye motion](eyeline.md). Check the gaze at full speed and refine skin and lip detail.
 

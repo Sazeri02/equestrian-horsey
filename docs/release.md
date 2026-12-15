@@ -1,6 +1,10 @@
-# Development release · 0.10.69
+# Development release · 0.10.70
 
 ## Current build
+
+[Shadows under the Athens lights](crosslight.md) compares additional ground shadows from three banks through the second effort. Manifest 263d7479f1500bd6 lists 42 payloads totalling 15,530,992 bytes. Estimated gzip size is 12,023,186 bytes.
+
+## Previous build · 0.10.69
 
 [A signal from the gate](steward.md) shows a new opening gesture at two levels of detail and reports Follow camera timings. Manifest beffbd96c8aa2c55 lists 42 payloads totalling 15,527,596 bytes. Estimated gzip size is 12,021,780 bytes.
 

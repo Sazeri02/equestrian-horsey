@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.69** adds an [articulated entrance steward](docs/steward.md) and a breakdown of rendering costs.
+**Development build 0.10.70** adds [secondary Athens floodlight shadows](docs/crosslight.md) with comparisons on grass and sand.
+
+Build 0.10.69 adds an [articulated entrance steward](docs/steward.md) and a breakdown of rendering costs.
 
 Build 0.10.68 adds [rider gaze and blink timing](docs/eyeline.md) with a [quarter-speed close-up](evidence/circuit/eyeline.mp4).
 

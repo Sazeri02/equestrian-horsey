@@ -1,3 +1,4 @@
+import {crosslight} from './crosslight'
 import {exposure} from './panning'
 import {boom,portraitFocus,lensHeight,portraitAngle} from './portrait-lens'
 import {loadLight} from './stadium-light'
@@ -63,6 +64,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   sc.add(comparison.root)
  }
  const chase=pursuit()
+ let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
  let restoreSun:(()=>void)|undefined
  let streams:(()=>void)[]=[]
@@ -91,6 +93,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(sc){
    land.relay?.dispose()
    restoreSun?.();restoreSun=undefined
+   banks?.release();banks=undefined
    canopy?.release();canopy=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
    sc.traverse(o=>{
@@ -120,12 +123,13 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
+   if(backend==='WebGL 2'&&c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light)
    if(smooth&&light)restoreSun=daylight(sc)
   })
  }
  function syncInstances(){for(const write of streams)write()}
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
-  actor.pose(s,time,salute,landing,earlierSeat,prepared,turn,look,revision);land.update(s,cam);canopy?.update()
+  actor.pose(s,time,salute,landing,earlierSeat,prepared,turn,look,revision);land.update(s,cam);canopy?.update();banks?.update()
   syncInstances()
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3
