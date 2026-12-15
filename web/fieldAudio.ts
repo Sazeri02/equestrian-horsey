@@ -62,7 +62,7 @@ export function fieldAudio(data:ArrayBuffer){
   // fine rustle. In the sand the displaced grit should slide under the
   // shoe as it bears weight. Keep a longer tail than on grass.
   const lag=Math.round(rate*(sand?.002+.00068*(sample%7):turf?.001+.00085*(sample%6):(fore?.004:.014)+.0027*(sample%6)))
-  const mix=(sand?.191:turf?.286:.218)*(light?1.13:1)*(fore?.87:1.07)
+  const mix=(sand?.191:turf?.28:.218)*(light?1.13:1)*(fore?.87:1.07)
   const weight=(sand?.235:earth?.367:.289)*(light?.8:1)
   const depth=light?.10:.136
   const pcm=new Float32Array(Math.max(out.length,grit.length+lag))
@@ -71,11 +71,17 @@ export function fieldAudio(data:ArrayBuffer){
   const cushion=(earth?.345:sand?.185:.239)*(light?.88:1)
   // Broad, damped soil response. Excite it with the impact and the
   // weight of the step, with no fixed interval between peaks.
-  const pitch=(sand?124:turf?135:144)*(fore?1.045:.979)*(light?1.064:1)
+  const pitch=(sand?124:144)*(fore?1.045:.979)*(light?1.064:1)
   const omega=2*Math.PI*pitch*(.927+.011*((sample*7)%15))/rate
-  const alpha=Math.sin(omega)/(sand?3.08:turf?3.51:3.18)
+  const alpha=Math.sin(omega)/(sand?3.08:turf?2.94:3.18)
   const b=alpha/(1+alpha),c=2*Math.cos(omega)/(1+alpha),d=(alpha-1)/(1+alpha)
   const decay=rate*(sand?.088:light?.055:.065)
+  // Emphasise the first loading of the hoof on grass and release
+  // the lower midrange early. Let
+  // the damp turf settle without another click from the fibres.
+  const pulse=rate*(.019+.002*((sample*7)%5)+(fore?0:.004))
+  const slope=.033+.003*((sample*3)%7)
+  let mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
   for(let i=0;i<pcm.length;i++){
    grainLow+=softness*((grit[i-lag]||0)/32768-grainLow)
@@ -93,8 +99,15 @@ export function fieldAudio(data:ArrayBuffer){
    // midrange in the close recordings.
    soil+=.042*(x-soil)
    high+=.277*(x-high)
-   const shaped=1.44*x-1.342*high+.58*soil+(light?.522:.692)*ground
-   const gain=(light?2.595:2.37)*(sand?.971:1)
+   let shaped=1.44*x-1.342*high+.58*soil+(light?.522:.692)*ground
+   if(turf){
+    mid+=slope*(pressure-mid)
+    base+=.034*(mid-base)
+    roll+=.19*(shaped-roll)
+    const strike=1/(1+(i/pulse)**2)
+    shaped=(.65*shaped+.35*roll)*(.37+.83*strike)+.31*strike*(mid-base)
+   }
+   const gain=(light?2.595:2.37)*(sand?.971:turf?(light?.86:.91):1)
    pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm

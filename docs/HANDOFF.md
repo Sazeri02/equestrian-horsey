@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.111** includes [jump pole hardware](poles.md). Check the paint at speed and inspect the standard edges in close views.
+The current build **0.10.112** includes [turf contact audio](turf-sound.md). Check the walk and fast canter with the ambient sound on speakers.
+
+Build **0.10.111** includes [jump pole hardware](poles.md). Check the paint at speed and inspect the standard edges in close views.
 
 Build **0.10.110** includes the new [arena planters](planters.md). Inspect ground contact at the gate and at low fence cameras.
 

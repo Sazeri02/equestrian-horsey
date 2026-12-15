@@ -1,6 +1,10 @@
-# Development release · 0.10.111
+# Development release · 0.10.112
 
 ## Current build
+
+[Grass under load](turf-sound.md) compares matched sounds over three passages. Manifest 36efef138e233218 lists 48 payloads totalling 15,585,182 bytes. Estimated gzip size is 12,046,516 bytes.
+
+## Previous build · 0.10.111
 
 [Jump pole hardware](poles.md) compares the pole ends, paint and supports in the Athens arena. Manifest 97ccb5215e86f5bd lists 48 payloads totalling 15,584,952 bytes. Estimated gzip size is 12,046,390 bytes.
 
