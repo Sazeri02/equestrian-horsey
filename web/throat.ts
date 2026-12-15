@@ -1,3 +1,4 @@
+import {jawTransition} from './mandible'
 import * as T from 'three'
 import {V,mesh,clip} from './mesh'
 
@@ -34,8 +35,9 @@ export function throat(rider:T.Group,which:number,low:boolean){
  g.setIndex(indices)
  g.setAttribute('position',positions.setUsage(T.DynamicDrawUsage))
  g.setAttribute('color',colors)
- const neck=mesh(rider,g,new T.MeshStandardMaterial({vertexColors:true,roughness:.72}))
+ const neck=mesh(rider,g,new T.MeshStandardMaterial({vertexColors:true,roughness:.61}))
  neck.frustumCulled=false;neck.name='Rider neck'
+ const shade=jawTransition(which,g)
  const a=V(),b=V(),lean=V(),axis=V(0,1,0)
  return (face:T.Group,torso:T.Group,thoracic:T.Matrix4)=>{
   lean.copy(axis).applyQuaternion(torso.quaternion).sub(axis)
@@ -49,5 +51,6 @@ export function throat(rider:T.Group,which:number,low:boolean){
   }
   positions.needsUpdate=true
   g.computeVertexNormals()
+  shade(face)
  }
 }

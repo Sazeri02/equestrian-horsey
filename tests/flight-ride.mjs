@@ -4,10 +4,11 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const root=process.env.OUT||'../flight-ride'
 mkdirSync(root,{recursive:true})
-const rich=true
+// RIDER=1 records the same jump twice, through two gameplay lenses.
+const rich=true,rider=process.env.RIDER==='1'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
- const p=await b.newPage({viewport:{width:640,height:360}})
+ const p=await b.newPage({viewport:rider?{width:576,height:324}:{width:640,height:360}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
@@ -61,13 +62,14 @@ try{
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
  },[rich,true])
- for(const [site,mount,sand,cam] of [[0,0,false,3],[4,4,true,0]]){
+ const shots=rider?[[0,0,false,8],[0,0,false,3]]:[[0,0,false,3],[4,4,true,0]]
+ for(const [site,mount,sand,cam] of shots){
   const take=await p.evaluate(args=>window.prepare(...args),[site,mount,sand,2])
   console.log(site,take)
   for(let i=0;i<36;i++){
    const jpg=await p.evaluate(args=>window.frame(...args),[take-30+5*i,cam])
    assert.deepEqual(errors,[])
-   writeFileSync(root+'/'+site+'-'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+   writeFileSync(root+'/'+(rider?cam:site)+'-'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
   }
  }
 }finally{await b.close()}

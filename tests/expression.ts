@@ -13,10 +13,27 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const eye=face.getObjectByName('Left eyelids') as Mesh
  const lashes=face.getObjectByName('Left lashes') as Mesh|undefined
  assert.equal(!!lashes,!low)
+ const map=(skin.material as MeshStandardMaterial).map!,{width,height,data}=map.image
+ assert.equal(g.attributes.uv.count,p.count)
+ assert(map.generateMipmaps&&data.length===width*height*4)
+ for(const start of [0,width/2]){
+  let count=0
+  for(let y=0;y<height;y++)for(let x=start;x<start+width/2;x++){
+   const value=data[4*(y*width+x)]
+   if(value<175)count++
+   if(y===0||y===height-1||!x||x===width-1)assert.equal(value,255)
+  }
+  assert(count>width*height*.02)
+ }
+ const margin=eye.geometry.attributes.color
+ assert.equal(margin.itemSize,4)
+ const mid=Math.floor(margin.count/2)
+ assert.equal(margin.getW(mid),1)
+ assert.equal(margin.getW(mid-(low?6:12)),0)
  const hair=()=>lashes?.geometry.attributes.position.array.slice()
  const a=new Vector3(),b=a.clone(),c=a.clone(),v=a.clone(),w=a.clone(),point=a.clone()
  const positions=new Float32Array(p.count*3)
- const record=()=>[...skin.morphTargetInfluences!,...face.getObjectByName('Brows')!.position.toArray(),
+ const record=()=>[...skin.morphTargetInfluences!,
   ...Object.values(eye.geometry.attributes).flatMap(t=>Array.from(t.array))]
  let minCos=1,peak=0
  const shapes=[]

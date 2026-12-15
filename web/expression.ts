@@ -59,7 +59,7 @@ export function expressionAt(t:number,which:number,effort:number,contact:number,
 // the stadium. Use the view ray in head space, independent of the iris
 // pigment, and mask the reflection at the lid margins.
 export function cornea(){
- const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.43})
+ const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.43,transparent:true,depthWrite:false})
  material.onBeforeCompile=shader=>{
   const common='varying vec3 eyeRay; varying vec2 eyeUV; varying float eyeWet;\n'
   shader.vertexShader='attribute float wetness;\n'+common+shader.vertexShader.replace('#include <project_vertex>',`

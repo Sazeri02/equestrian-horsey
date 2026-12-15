@@ -1,6 +1,10 @@
-# Development release · 0.10.30
+# Development release · 0.10.31
 
 ## Current build
+
+[Rider in flight](jaw.md) compares the face and neck through a jump. Manifest 3e537355c0ce5ae0 lists 42 payloads totalling 15,477,175 bytes. Estimated gzip size is 11,999,384 bytes.
+
+## Previous build · 0.10.30
 
 [Under the helmet](auricle.md) compares the rider profiles. Manifest dc968a1811946f62 lists 42 payloads totalling 15,474,363 bytes. Estimated gzip size is 11,998,372 bytes.
 
