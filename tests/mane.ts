@@ -95,10 +95,51 @@ for(const low of [true,false]){
   }
  }
  assert.equal(palettes.size,6)
- const braids=withDetail(low,()=>crest(new T.Group(),horse,true,low))
- assert.equal(braids.mane.children.length,2)
- for(const part of braids.mane.children as T.SkinnedMesh[]){
-  assert.equal(part.skeleton,horse.skeleton)
-  assert.equal(part.morphTargetInfluences,undefined)
+ // The close rolled bundles use one solid draw at both settings.
+ for(const [mount] of grooming.entries()){
+  for(const dress of [false,true]){
+   const braids=withDetail(low,()=>crest(new T.Group(),horse,dress,low,mount,true))
+   if(!dress&&mount!==1&&mount!==3){
+    assert(braids.mane.getObjectByName('Swept mane'))
+    continue
+   }
+   assert.equal(braids.mane.children.length,1)
+   const part=braids.mane.getObjectByName('Button plaits') as T.SkinnedMesh
+   assert.equal(part.skeleton,horse.skeleton)
+   assert.equal(part.morphTargetInfluences,undefined)
+   const {position:p,normal,skinWeight:w}=part.geometry.attributes
+   const count=mount===3?12:13,sides=low?5:7,step=(sides+1)*(4+3*(low?11:19))
+   assert.equal(p.count,count*step)
+   assert(part.geometry.index!.count/3<(low?4584:11304))
+   const a=V(),b=V(),c=V()
+   let min=Infinity,max=-Infinity
+   for(let j=0;j<p.count;j++){
+    assert(Math.abs(w.getX(j)+w.getY(j)+w.getZ(j)-1)<1e-6)
+    assert(Math.abs(a.fromBufferAttribute(normal,j).length()-1)<1e-5)
+    if(j%(sides+1)===0){
+     for(const attr of [p,normal])assert(a.fromBufferAttribute(attr,j).distanceTo(b.fromBufferAttribute(attr,j+sides))<1e-6)
+    }
+   }
+   for(let i=0;i<count;i++){
+    const j=i*step
+    a.set(0,0,0)
+    for(let l=0;l<sides;l++)a.add(b.fromBufferAttribute(p,j+l))
+    a.divideScalar(sides)
+    ray.ray.origin.set(a.x,2.4,a.z)
+    const hit=ray.intersectObject(skin,false)[0]
+    assert(hit)
+    const depth=hit.point.y-a.y
+    min=Math.min(min,depth);max=Math.max(max,depth)
+    assert(depth>.006&&depth<.021)
+   }
+   // The first ring starts on the +x side of each root.
+   assert(a.fromBufferAttribute(normal,0).x>0)
+   const ids=part.geometry.index!.array
+   for(let i=0;i<ids.length;i+=3){
+    a.fromBufferAttribute(p,ids[i]);b.fromBufferAttribute(p,ids[i+1]);c.fromBufferAttribute(p,ids[i+2])
+    assert(b.sub(a).cross(c.sub(a)).length()>1e-10)
+   }
+   if(dress)console.log({low,mount,count,triangles:ids.length/3,min,max})
+  }
  }
 }

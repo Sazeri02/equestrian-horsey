@@ -1,6 +1,10 @@
-# Development release · 0.10.178
+# Development release · 0.10.179
 
 ## Current build
+
+[Plaits in the jumping ring](plaits.md) compares the two grooms and measures the roots on both moving meshes. Manifest c72f77318d358093 lists 49 payloads totalling 15,652,053 bytes. Estimated gzip size is 12,076,432 bytes.
+
+## Previous build · 0.10.178
 
 [The venue light](sun-link.md) checks a moving shadow target through a seek and counts live draws in both renderers. Manifest 0184f09f7c01b47d lists 49 payloads totalling 15,650,035 bytes. Estimated gzip size is 12,075,458 bytes.
 

@@ -1,13 +1,14 @@
 import * as T from 'three'
 import {grooming} from './groom'
-import {bake,clip,group,material,mix,oval,rand,V} from './mesh'
+import {plaits} from './plaits'
+import {clip,group,mix,rand,V} from './mesh'
 import {cervical,jaw} from './skin'
 const {sin,cos,PI}=Math
 
 // Height samples at 44 mm intervals along the upper midline of Thalia.
 // Interpolate through each measurement so the silhouette rounds into the poll.
 const ridge=[1.642,1.669,1.712,1.760,1.806,1.847,1.885,1.920,1.951,1.978,2.004,2.024,2.042,2.059,2.084,2.103]
-function height(x:number){
+export function height(x:number){
  const u=clip((x-.390)/.044,1,ridge.length-2.001),i=Math.floor(u),a=u-i
  const p=ridge[i],q=ridge[i+1],m=.5*(q-ridge[i-1]),n=.5*(ridge[i+2]-p)
  return mix(p,q,a*a*(3-2*a))+a*(1-a)*(m*(1-a)-n*a)
@@ -52,20 +53,14 @@ function bind(parent:T.Group,horse:T.SkinnedMesh,g:T.BufferGeometry,mat:T.Materi
  return hair
 }
 
-export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean,mount=0){
+export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean,mount=0,show=false){
  const {mane:base,streak,tip}=grooming[mount],mane=group(root)
- if(dress){
-  const braids=new T.Group()
-  for(let i=0;i<15;i++){
-   const t=(i+.45)/15,x=.43+.591*t,y=1.672+.406*t+.074*sin(t*PI)
-   oval(braids,material(base,.72),x,y,.003,.032,.036,.035)
-   oval(braids,material(streak,.69),x-.013,y+.012,.019,.022,.019,.023)
-  }
-  bake(braids)
-  for(const part of braids.children as T.Mesh<T.BufferGeometry,T.Material>[])bind(mane,horse,part.geometry,part.material)
+ if(dress||show&&(mount===1||mount===3)){
+  const mat=new T.MeshStandardMaterial({map:fibres,vertexColors:true,roughness:.6})
+  const knots=bind(mane,horse,plaits(low,mount,height),mat)
+  knots.name='Button plaits'
   return {mane,set:()=>{}}
  }
-
  const rng=rand(413)
  function layer(){
   const pos:number[]=[],color:number[]=[],uv:number[]=[],idx:number[]=[],stream:number[]=[],lift:number[]=[]

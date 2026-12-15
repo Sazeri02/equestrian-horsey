@@ -20,7 +20,8 @@ import {definition,guard} from './guard'
 import {carriageOffset} from './carriage'
 import {mountBody} from './conformation'
 import {throat} from './throat'
-import {crest} from './mane'
+import {crest,height as crestHeight} from './mane'
+import {shadeCrest} from './plaits'
 import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
@@ -192,7 +193,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  headstall(details,low)
  const setForelock=forelock(head,low,dress,mount)
  bake(details)
- const {mane,set:setMane}=crest(root,horse,dress,low,mount)
+ const {mane,set:setMane}=crest(root,horse,dress,low,mount,mode===0)
+ if(mane.getObjectByName('Button plaits'))shadeCrest(horse.geometry,crestHeight)
  for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),(i===0&&(mount===0||mount===2))||mount===5,low))
  const tail=plume(body,low,mount)
  const rear=[V(),V(),V(),V()]

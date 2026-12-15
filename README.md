@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.178** uses the venue’s [moving sun](docs/sun-link.md) for rider lighting and WebGPU canopy shadows.
+**Development build 0.10.179** adds [rolled plaits](docs/plaits.md) for Orion and Selene in the jumping ring and all dressage riders.
+
+Build 0.10.178 uses the venue’s [moving sun](docs/sun-link.md) for rider lighting and WebGPU canopy shadows.
 
 Build 0.10.177 joins the [rider’s breeches](docs/stitching.md) across both moving thighs.
 

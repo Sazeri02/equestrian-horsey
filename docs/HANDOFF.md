@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.178** checks [WebGPU sunlight and live drawing speed](sun-link.md). Software frame times remain very high.
+The current build **0.10.179** checks [braids through the first vertical](plaits.md). Review the fine strands and the rider’s neck in hard light.
+
+Build **0.10.178** checks [WebGPU sunlight and live drawing speed](sun-link.md). Software frame times remain very high.
 
 Build **0.10.177** fits the [waistband and coat](stitching.md) as the rider folds forward. Check the saddle silhouette in motion.
 
