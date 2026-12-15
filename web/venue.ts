@@ -1,4 +1,4 @@
-import {decorateWing,filler,wingStyle} from './wings'
+import {decorateWing,filler,marker,wingStyle} from './wings'
 import {scoreOffset,timingEnd} from './timing'
 import {arenaLight} from './arena-light'
 import {architecture} from './architecture'
@@ -420,11 +420,13 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  local.rotation.y=-Math.atan2(...g.d)
  const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
  const design=wingStyle(c,g)
+ const trim=design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=k?Math.max(1.55,h+.44):2.08
   rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
-  if(k<3){
+  if(c.mode!==2&&k===1)marker(p,x,y,side)
+  else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
    const pts=[0,0,0,side*f,0,0,side*f,-.224,0,0,-.224,0]
    if(side>0)pts[4]=-.112
@@ -450,9 +452,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    }
    continue
   }
-  let X=x+.365*side
-  box(p,white,x,y/2,0,.161,y,.16);box(p,ink,x,.082,0,.266,.164,1.1)
-  box(p,ink,x,y-.042,0,.201,.076,.202)
+  const X=x+.365*side
+  box(p,white,x,y/2,0,.161,y,.16);box(p,trim,x,.082,0,.266,.164,1.1)
+  box(p,trim,x,y-.042,0,.201,.076,.202)
   for(let n=0;n<9;n++)box(p,navy,x,.45+n*.093,.083,.022,.028,.008)
   if(design)decorateWing(local,p,c,g,side,y,low)
   else{
@@ -490,7 +492,6 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  if(k===1){
   filler(p,g,design)
   const cream=design==='lattice',wave=design==='athens'&&h-(g.l?.11:0)>.9
-  const paint=cream?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    for(let b=0;b<3;b++){
@@ -499,7 +500,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
     let n=9,width=(g.w+.162)/n
     for(let a=0;a<n;a++){
      let start=V((a-n*.5)*width,b?level-b*.305:0,b?z+.045*b:0)
-     rod(rail,a%2||(!b&&style===0&&c.night)?white:paint,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
+     rod(rail,a%2||(!b&&style===0&&c.night)?white:trim,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
     }
     if(b===0){bake(rail,true);parts.push(rail)}
    }

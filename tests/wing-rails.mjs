@@ -1,0 +1,58 @@
+// Exercise the actual animated meshes and both signs of the rail release
+// signal. The contact fixture separately checks how the simulation emits it.
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage()
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.route('**/wing-rails.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><body></body></html>'}))
+ await page.goto((process.env.BASE||'http://localhost:5173/')+'wing-rails.html')
+ const results=await page.evaluate(async()=>{
+  const {obstacle}=await import('/web/venue.ts')
+  const {wingStyle}=await import('/web/wings.ts')
+  const {stops,tracks,visit}=await import('/content/circuit.ts')
+  const {withDetail}=await import('/web/mesh.ts')
+  const {Scene}=await import('/node_modules/three/build/three.module.js')
+  const report={}
+  for(const low of [true,false])for(let site=0;site<stops.length;site++)for(const course of tracks){
+   const c=visit(course,site,0,stops[site].sand)
+   for(const [i,g] of c.g.entries()){
+    const design=wingStyle(c,g)
+    if(!design)continue
+    const key=[design,low?'compact':'full',g.l?'spread':'vertical'].join('/')
+    if(report[key])continue
+    const o=withDetail(low,()=>obstacle(new Scene(),c,g,i,low))
+    if(o.parts.length!==(g.l?2:1))throw Error(key+' pole count')
+    const state=new Float32Array(64+c.g.length)
+    const stable=()=>o.local.children.filter(p=>!o.parts.includes(p)).map(p=>p.matrixWorld.elements.join(',')).join('|')
+    o.local.updateMatrixWorld(true)
+    const fixed=stable()
+    for(let plane=0;plane<o.parts.length;plane++){
+     const sample=t=>{
+      state[0]=t;state[64+i]=t>=121?(plane?121:-121):0
+      o.update(state);o.local.updateMatrixWorld(true)
+      if(stable()!==fixed)throw Error(key+' wing moved with rail')
+      return o.parts.map(r=>[r.position.y,r.position.z,r.rotation.z])
+     }
+     const initial=sample(120),moving=sample(141),rest=sample(258),again=sample(120)
+     if(JSON.stringify(initial)!==JSON.stringify(again))throw Error(key+' seek failed')
+     for(const [j,[y,z]] of initial.entries()){
+      const expected=g.h-(!j&&g.l?.11:0)
+      if(Math.abs(y-expected)>1e-5||Math.abs(z+j*g.l)>1e-5)throw Error(key+' wrong original height')
+      if(j===plane){
+       if(!(moving[j][0]<y&&moving[j][0]>.055&&moving[j][1]<z&&Math.abs(rest[j][0]-.055)<1e-5))throw Error(key+' drop')
+      }else if(moving[j][0]!==y||rest[j][0]!==y)throw Error(key+' other rail moved')
+     }
+    }
+    report[key]=o.parts.length
+   }
+  }
+  return report
+ })
+ assert.deepEqual(errors,[])
+ assert.equal(new Set(Object.keys(results).map(s=>s.split('/')[0])).size,12)
+ assert.ok(Object.values(results).includes(2))
+ console.log(Object.keys(results).length,'assemblies',Object.values(results).reduce((a,b)=>a+b,0),'independent pole drops and reverse seeks. All wings stationary.')
+}finally{await browser.close()}

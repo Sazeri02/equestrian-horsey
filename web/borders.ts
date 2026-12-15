@@ -34,28 +34,46 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    }
   }
   const fronds=ix.splice(7*32*6)
-  const flowers=low?210:428
+  // Domed beds of grouped annuals. Build a skirt of trailing foliage
+  // below the blooms, then cup the petal edges around the pollen centre.
+  for(let i=0;i<(low?85:160);i++){
+   const a=i*2.39996,dx=Math.cos(a),dz=Math.sin(a),rad=1.055+.036*r()
+   const h=.11+.13*r(),x=rad*dx,z=rad*dz
+   const n=vertex(x-.065*dx,h,z-.065*dz,0x384b24,.74)
+   vertex(x-.068*dz,h+.014,z+.068*dx,0x627a37,.87)
+   vertex(x+.108*dx,h-.09,z+.108*dz,0x4f682c,.45)
+   vertex(x+.068*dz,h-.017,z-.068*dx,0x405626,.92)
+   ix.push(n,n+1,n+2,n+2,n+3,n)
+  }
+  const flowers=low?284:517
   for(let i=0;i<flowers;i++){
-   const a=i*2.39996+.044*r(),rad=Math.sqrt(.09+.91*i/flowers)
-   const x=rad*1.13*Math.cos(a),z=rad*1.13*Math.sin(a),y=.085+.349*Math.sqrt(1-rad*rad)+.071*r()
-   const col=rad>.91?[0xfff2b0,0xf9ce4b,0xfff9ed][k]:[0x9752ae,0xa51845,0xe18b13][k]
-   const b=.61+.65*r(),sz=(low?.095:.065)*(.68+.59*r())
-   const n=vertex(x,y,z,0xe8a02d,b)
-   const petals=low?5:9
+   const a=i*2.39996+.087*r(),rad=Math.sqrt(.062+.938*i/flowers)
+   const x=rad*1.109*Math.cos(a),z=rad*1.109*Math.sin(a)
+   const y=.082+.382*Math.sqrt(1-rad*rad)+.079*r()
+   const col=rad>.84?[0x9c65ba,0xc72854,0xffeed4][k]:[0xf7ee96,0xf2c451,0xe57715][k]
+   const b=.6+.56*r(),sz=(low?.081:.063)*(.69+.54*r())
+   const petals=low?4:6
+   const n=vertex(x,y,z,0xf6af25,b)
    for(let j=0;j<petals;j++){
-    const q=a+tau*j/petals,R=sz*(j%2?.7:1)
-    vertex(x+R*Math.cos(q),y+.022-R*.41*Math.cos(q-a),z+R*Math.sin(q),col,b*(j%2?.75:1.24))
-    ix.push(n,n+1+(j+1)%petals,n+1+j)
+    const q=a+tau*j/petals,R=sz*(.82+.25*r())
+    for(const offset of [-.5,0,.5]){
+     const phi=q+offset*tau/petals,radius=R*(offset?.54:1)
+     const lift=radius*(.31-.78*rad*Math.cos(phi-a))
+     vertex(x+radius*Math.cos(phi),y+lift,z+radius*Math.sin(phi),col,b*(offset?.81:1.23))
+    }
+    const p=n+1+j*3
+    ix.push(n,p+1,p,n,p+2,p+1)
    }
   }
   const geo=new T.BufferGeometry()
+  geo.userData.flowerCount=ix.length
   geo.setIndex(ix.concat(fronds));geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   geo.computeVertexNormals();sets.set(k,geo);return geo
  }
  const beds:T.Mesh[]=[]
  const placed:number[][]=[]
  for(const g of c.g)if(g.k)for(const side of [-1,1]){
-  const d=side*(g.w/2+2.26)
+  const d=side*(g.w/2+2.43)
   const x=g.p[0]+d*g.d[1],v=g.p[1]-d*g.d[0]
   if(Math.abs(x)>43.7||Math.abs(v)>58.7||c.route.some(p=>Math.hypot(x-p[0],v-p[1])<2.8))continue
   if(c.g.some(other=>other!==g&&Math.hypot(x-other.p[0],v-other.p[1])<other.w/2+2.32))continue
@@ -68,11 +86,10 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
  }
  // Keep the low rail camera's sightline to the hooves clear of
  // foreground fronds. Flowers retain their height in both views.
- const range=7*32*6
  return (side:boolean)=>{
   for(const plant of beds){
    const g=plant.geometry
-   g.setDrawRange(0,side?range+(low?210*5:428*9)*3:Infinity)
+   g.setDrawRange(0,side?g.userData.flowerCount:Infinity)
   }
  }
 }

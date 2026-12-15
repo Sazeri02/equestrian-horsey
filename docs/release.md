@@ -1,6 +1,10 @@
-# Development release · 0.10.2
+# Development release · 0.10.3
 
 ## Current build
+
+[Grand Prix fence wings](wings.md) adds twelve designs, two-sided direction flags, changes to the planting and checks for independent pole drops. Manifest 19b1f82a1d84be66 lists 29 payloads totalling 7,759,448 bytes. Gzip estimates total 5,126,601 bytes. Simulation, save format, sound files and official scoring remain unchanged.
+
+## Previous build · 0.10.2
 
 [The Athens timing end](timing-end.md) adds an in-world live horse camera, a new control building and entrance details to jumping. Manifest e6b3d10963485680 lists 29 payloads totalling 7,750,821 bytes. Gzip estimates total 5,123,414 bytes. Simulation, saves, audio and scoring are unchanged.
 

@@ -1,0 +1,401 @@
+{
+  "build": "19b1f82a1d84be66",
+  "baseline": "ddffd57",
+  "browser": "Chromium SwiftShader WebGL 2",
+  "performance": [
+    {
+      "name": "city-0",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "wave",
+      "num": 1,
+      "tick": 685,
+      "side": 1,
+      "style": 1,
+      "hash": 1444132733,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "tower",
+      "num": 3,
+      "tick": 1374,
+      "side": 0,
+      "style": 2,
+      "hash": 424954142,
+      "pose": 8,
+      "bones": 21
+    },
+    {
+      "name": "lattice",
+      "num": 3,
+      "tick": 1640,
+      "side": 1,
+      "style": 2,
+      "hash": 3131062794,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "turn",
+      "num": 1,
+      "tick": 512,
+      "side": 3,
+      "style": 1,
+      "hash": 3364679366,
+      "pose": 8,
+      "bones": 21
+    },
+    {
+      "name": "silver",
+      "num": 4,
+      "tick": 2600,
+      "side": 0,
+      "style": 0,
+      "hash": 986752744,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "reverse",
+      "num": 4,
+      "tick": 2600,
+      "side": 2,
+      "style": 0,
+      "hash": 986752744,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "jump-2814",
+      "num": 4,
+      "tick": 2814,
+      "side": 1,
+      "style": 0,
+      "hash": 2634997968,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "jump-2842",
+      "num": 4,
+      "tick": 2842,
+      "side": 1,
+      "style": 0,
+      "hash": 3766431713,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "jump-2870",
+      "num": 4,
+      "tick": 2870,
+      "side": 1,
+      "style": 0,
+      "hash": 1184804176,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "city-1",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-2",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-3",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-4",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-5",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-6",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-7",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-8",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "city-9",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    }
+  ],
+  "cinematic": [
+    {
+      "name": "city-0",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 100
+    },
+    {
+      "name": "wave",
+      "num": 1,
+      "tick": 685,
+      "side": 1,
+      "style": 1,
+      "hash": 1444132733,
+      "pose": 0,
+      "bones": 100
+    },
+    {
+      "name": "tower",
+      "num": 3,
+      "tick": 1374,
+      "side": 0,
+      "style": 2,
+      "hash": 424954142,
+      "pose": 8,
+      "bones": 100
+    },
+    {
+      "name": "lattice",
+      "num": 3,
+      "tick": 1640,
+      "side": 1,
+      "style": 2,
+      "hash": 3131062794,
+      "pose": 0,
+      "bones": 100
+    },
+    {
+      "name": "turn",
+      "num": 1,
+      "tick": 512,
+      "side": 3,
+      "style": 1,
+      "hash": 3364679366,
+      "pose": 8,
+      "bones": 100
+    },
+    {
+      "name": "silver",
+      "num": 4,
+      "tick": 2600,
+      "side": 0,
+      "style": 0,
+      "hash": 986752744,
+      "pose": 0,
+      "bones": 100
+    },
+    {
+      "name": "reverse",
+      "num": 4,
+      "tick": 2600,
+      "side": 2,
+      "style": 0,
+      "hash": 986752744,
+      "pose": 0,
+      "bones": 100
+    },
+    {
+      "name": "jump-2814",
+      "num": 4,
+      "tick": 2814,
+      "side": 1,
+      "style": 0,
+      "hash": 2634997968,
+      "pose": 0,
+      "bones": 100
+    },
+    {
+      "name": "jump-2842",
+      "num": 4,
+      "tick": 2842,
+      "side": 1,
+      "style": 0,
+      "hash": 3766431713,
+      "pose": 0,
+      "bones": 100
+    },
+    {
+      "name": "jump-2870",
+      "num": 4,
+      "tick": 2870,
+      "side": 1,
+      "style": 0,
+      "hash": 1184804176,
+      "pose": 0,
+      "bones": 100
+    }
+  ],
+  "performanceBaseline": [
+    {
+      "name": "city-0",
+      "num": 1,
+      "tick": 399,
+      "side": 0,
+      "style": 1,
+      "hash": 828794063,
+      "pose": 1,
+      "bones": 21
+    },
+    {
+      "name": "wave",
+      "num": 1,
+      "tick": 685,
+      "side": 1,
+      "style": 1,
+      "hash": 1444132733,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "tower",
+      "num": 3,
+      "tick": 1374,
+      "side": 0,
+      "style": 2,
+      "hash": 424954142,
+      "pose": 8,
+      "bones": 21
+    },
+    {
+      "name": "lattice",
+      "num": 3,
+      "tick": 1640,
+      "side": 1,
+      "style": 2,
+      "hash": 3131062794,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "turn",
+      "num": 1,
+      "tick": 512,
+      "side": 3,
+      "style": 1,
+      "hash": 3364679366,
+      "pose": 8,
+      "bones": 21
+    },
+    {
+      "name": "silver",
+      "num": 4,
+      "tick": 2600,
+      "side": 0,
+      "style": 0,
+      "hash": 986752744,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "reverse",
+      "num": 4,
+      "tick": 2600,
+      "side": 2,
+      "style": 0,
+      "hash": 986752744,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "jump-2814",
+      "num": 4,
+      "tick": 2814,
+      "side": 1,
+      "style": 0,
+      "hash": 2634997968,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "jump-2842",
+      "num": 4,
+      "tick": 2842,
+      "side": 1,
+      "style": 0,
+      "hash": 3766431713,
+      "pose": 0,
+      "bones": 21
+    },
+    {
+      "name": "jump-2870",
+      "num": 4,
+      "tick": 2870,
+      "side": 1,
+      "style": 0,
+      "hash": 1184804176,
+      "pose": 0,
+      "bones": 21
+    }
+  ]
+}

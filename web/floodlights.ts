@@ -45,11 +45,11 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
 
 // A turned silver face, gilt lip and a pressed olive sprig. The curved
 // surfaces of the leaves catch glints separately from the satin field. Duplicate the face on the landing side for reverse views.
-export function relief(local:T.Object3D,x:number,low:boolean){
+export function relief(local:T.Object3D,x:number,low:boolean,bronze=false){
  const plate=group(local,x,.9,.1)
  plate.name='Olive relief'
- const gilt=new T.MeshStandardMaterial({color:0xf7bf58,roughness:.31,metalness:.51})
- const silver=new T.MeshStandardMaterial({color:0xdde4eb,roughness:.36,metalness:.53})
+ const gilt=new T.MeshStandardMaterial({color:bronze?0xffe294:0xf7bf58,roughness:.31,metalness:.51})
+ const silver=new T.MeshStandardMaterial({color:bronze?0xd7a248:0xdde4eb,roughness:.36,metalness:.53})
  const n=low?24:56
  const turn=(profile:number[][],mat:T.Material)=>{
   const geo=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),n)

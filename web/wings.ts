@@ -89,7 +89,7 @@ function wave(p:T.Group,y:number,n:number){
 
 function coins(p:T.Group,local:T.Group,w:number,y:number,l:number,side:number,low:boolean){
  const scale=Math.min(1.275,(y-.32)/.842),radius=scale*.421
- const plate=relief(local,(w+.625)*side,low)
+ const plate=relief(local,(w+.625)*side,low,side>0)
  plate.position.set((w+.625)*side,radius+.16,.059)
  plate.scale.setScalar(scale)
  plate.rotation.y=-side*.138
@@ -117,8 +117,8 @@ function coins(p:T.Group,local:T.Group,w:number,y:number,l:number,side:number,lo
   }
  }
  struck(.358,.256,.368,.244,side>0?silver:gold)
- struck(.835,.356,-.366,.337,side>0?gold:silver)
- if(l>.9){
+ struck(.788,.356,-.335,.337,side>0?gold:silver)
+ if(l>.78){
   struck(.598,.613,-l,.487,gold)
   box(p,slate,.555,.086,-l*side,.944,.17,.499)
  }
@@ -251,4 +251,29 @@ export function filler(p:T.Group,g:Gate,style:string){
    beam(p,sea,x,wave(i),x+dx,wave(i+1),.088+.065*s,.032,.034)
   }
  }
+}
+
+// Keep both sides visible through the single-sided static geometry bake.
+// A narrow hem and a shallow fold stay legible from the landing camera.
+export function marker(p:T.Group,x:number,y:number,side:number){
+ const red=side>0,n=8,w=red?.408:.344
+ const pos:number[]=[],idx:number[]=[]
+ for(const face of [-1,1]){
+  for(let i=0;i<=n;i++){
+   const t=i/n,z=.042*t*sin(t*7+.32*side)+.023*t
+   const v=.112*(red?1-t:1),mid=y+.17-.019*t*t
+   const k=pos.length/3
+   pos.push(x+t*w*side,mid+v,z,x+t*w*side,mid-v,z-.014*t*v/.112)
+   if(!i)continue
+   const tri=[k-2,k-1,k]
+   if(!red||i<n)tri.push(k,k-1,k+1)
+   idx.push(...(face*side===1?tri:tri.reverse()))
+  }
+ }
+ const geometry=new T.BufferGeometry()
+ geometry.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ geometry.setIndex(idx);geometry.computeVertexNormals()
+ mesh(p,geometry,red?0xe62721:0xfffdf1)
+ for(const v of [.065,.277])rod(p,slate,V(x,y+v-.01,0),V(x,y+v+.01,0),.039,.039,8)
+ rod(p,ivory,V(x,y+.291,0),V(x,y+.335,0),.041,.019,8)
 }

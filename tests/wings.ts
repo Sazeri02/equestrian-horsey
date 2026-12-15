@@ -3,7 +3,8 @@ import * as T from 'three'
 import {stops,tracks,visit} from '../content/circuit'
 import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
-import {decorateWing,filler,wingStyle} from '../web/wings'
+import {borders} from '../web/borders'
+import {decorateWing,filler,marker,wingStyle} from '../web/wings'
 
 const seen=new Set<string>(),kinds=new Set<string>()
 let wings=0,panels=0
@@ -68,3 +69,33 @@ for(const [site,stop] of stops.entries())for(const track of tracks)for(const san
 }
 assert.equal(kinds.size,12)
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
+
+for(const low of [true,false])withDetail(low,()=>{
+ for(const side of [-1,1]){
+  const p=new T.Group()
+  marker(p,0,0,side)
+  bake(p,true)
+  const flag=p.children[0] as T.Mesh
+  for(const z of [-1,1]){
+   const eye=new T.Vector3(side*.1,.17,z)
+   assert.ok(new T.Raycaster(eye,new T.Vector3(0,0,-z)).intersectObject(flag).length>0,'Invisible flag')
+  }
+ }
+ for(const c of tracks){
+  const sc=new T.Scene(),pose=borders(sc,c,low)
+  pose(true)
+  const plants=sc.children.filter((m):m is T.Mesh=>m instanceof T.Mesh)
+  assert.ok(plants.length)
+  for(const bed of plants){
+   const g=bed.geometry
+   assert.ok(g.drawRange.count>0&&g.drawRange.count<g.index!.count)
+   assert.equal(g.drawRange.count%3,0)
+   assert.ok(c.route.every(([x,v])=>Math.hypot(x-bed.position.x,v+bed.position.z)>2.79))
+   const p=g.attributes.position
+   for(let j=0;j<p.count;j++)assert.ok(Math.hypot(p.getX(j),p.getZ(j))<1.31)
+  }
+  pose(false)
+  for(const m of plants)assert.equal(m.geometry.drawRange.count,Infinity)
+ }
+})
+console.log('Direction flags visible from both sides. Flower beds clear the riding line on all seven courses.')
