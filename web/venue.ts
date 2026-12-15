@@ -6,6 +6,7 @@ import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {scoreOffset,timingEnd} from './timing'
 import {arenaLight,seatLight} from './arena-light'
+import {galleryShade} from './gallery-shade'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
@@ -355,7 +356,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   }
  }
  bake(structure,true,32)
- if(!dress)architecture(sc,c.circuit?.site??0,c.night)
+ if(!dress){
+  const shell=architecture(sc,c.circuit?.site??0,c.night)
+  galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
+ }
  const crowd=terraces(sc,c,performanceMode,bays)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays)
  const seating=(s:Float32Array)=>{crowd(s);press?.(s);flags?.(s)}

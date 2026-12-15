@@ -330,4 +330,5 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
  glazing(sc,root,night,glass||hall)
  bake(root,true,44)
  for(const o of root.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=false
+ return root
 }

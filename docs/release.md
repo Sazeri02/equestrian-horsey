@@ -1,6 +1,10 @@
-# Development release · 0.10.15
+# Development release · 0.10.16
 
 ## Current build
+
+[Gallery lighting](gallery-light.md) compares ten fixed arena views. Manifest a6e6cbe1ac8b2e3b lists 36 payloads totalling 8,510,542 bytes. Estimated gzip size is 5,677,969 bytes.
+
+## Previous build · 0.10.15
 
 [Riding lines](riding-lines.md) compares two Challenge jumps, fitted shoulder and elbow motion, the rider's face and arena footing. Some distortion moved down the forearm. Manifest 87d0a957fcba8865 lists 36 payloads totalling 8,507,018 bytes. Estimated gzip size is 5,676,579 bytes.
 

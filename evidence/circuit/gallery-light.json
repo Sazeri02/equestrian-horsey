@@ -1,0 +1,111 @@
+{
+  "profile": "Performance WebGL 2",
+  "resolution": [
+    1104,
+    624
+  ],
+  "absoluteLumaThreshold": 8,
+  "drawCallsAndTrianglesMatch": true,
+  "venues": [
+    {
+      "city": "Athens",
+      "changedPercent": 30.24,
+      "size": 1024,
+      "vertices": 94856,
+      "triangles": 24660,
+      "sheltered": 44046,
+      "drawCalls": 79,
+      "renderedTriangles": 255422
+    },
+    {
+      "city": "Aachen",
+      "changedPercent": 24.16,
+      "size": 1024,
+      "vertices": 99352,
+      "triangles": 27708,
+      "sheltered": 62125,
+      "drawCalls": 80,
+      "renderedTriangles": 248788
+    },
+    {
+      "city": "Calgary",
+      "changedPercent": 13.21,
+      "size": 1024,
+      "vertices": 101060,
+      "triangles": 34584,
+      "sheltered": 58446,
+      "drawCalls": 77,
+      "renderedTriangles": 246272
+    },
+    {
+      "city": "Dublin",
+      "changedPercent": 15.56,
+      "size": 1024,
+      "vertices": 118752,
+      "triangles": 37860,
+      "sheltered": 83333,
+      "drawCalls": 80,
+      "renderedTriangles": 256364
+    },
+    {
+      "city": "Rome",
+      "changedPercent": 2.23,
+      "size": 1024,
+      "vertices": 144672,
+      "triangles": 56260,
+      "sheltered": 74131,
+      "drawCalls": 83,
+      "renderedTriangles": 248750
+    },
+    {
+      "city": "Paris",
+      "changedPercent": 61.8,
+      "size": 1024,
+      "vertices": 169104,
+      "triangles": 60174,
+      "sheltered": 157677,
+      "drawCalls": 84,
+      "renderedTriangles": 399306
+    },
+    {
+      "city": "Monaco",
+      "changedPercent": 10.82,
+      "size": 1024,
+      "vertices": 170520,
+      "triangles": 59260,
+      "sheltered": 64955,
+      "drawCalls": 85,
+      "renderedTriangles": 381330
+    },
+    {
+      "city": "Doha",
+      "changedPercent": 25.53,
+      "size": 1024,
+      "vertices": 111008,
+      "triangles": 42860,
+      "sheltered": 72982,
+      "drawCalls": 86,
+      "renderedTriangles": 408788
+    },
+    {
+      "city": "Geneva",
+      "changedPercent": 6.77,
+      "size": 1024,
+      "vertices": 159600,
+      "triangles": 65444,
+      "sheltered": 154122,
+      "drawCalls": 86,
+      "renderedTriangles": 432998
+    },
+    {
+      "city": "London",
+      "changedPercent": 16.93,
+      "size": 1024,
+      "vertices": 114576,
+      "triangles": 39813,
+      "sheltered": 61424,
+      "drawCalls": 82,
+      "renderedTriangles": 376062
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "version": "87d0a957fcba8865",
+  "version": "a6e6cbe1ac8b2e3b",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -631,7 +631,14 @@
         "web/track-wear.ts",
         "tests/track-wear.ts",
         "evidence/circuit/ground-pair.jpg",
-        "evidence/circuit/riding-lines.mp4"
+        "evidence/circuit/riding-lines.mp4",
+        "web/gallery-shade.ts",
+        "tests/gallery-light.mjs",
+        "tests/gallery-report.py",
+        "tests/gallery-shade.ts",
+        "evidence/circuit/gallery-0.jpg",
+        "evidence/circuit/gallery-5.jpg",
+        "evidence/circuit/gallery-light.json"
       ],
       "delivery": [
         "application"
@@ -715,7 +722,7 @@
         "motion/lantern943.mp4",
         "reports/lighting943.json"
       ],
-      "finding": "0.10.15 · Check the warm-up track, distant grass, rake lines and approach wear on hardware. 0.10.13 · The new route plans separate crossing lines. Check approach visibility, rail occlusion in the side camera and roof shade on moving subjects. 0.10.10 · Check projected stadium shade, crowded approaches, programme variety and the legibility of crossing lines. WebGPU parity is open. 0.10.9 adds tree belts, exterior sky reflections in WebGL, projected canopy shade on seating, Rome arch details and balconies in Monaco. Repeated window interiors, uniform banks and lack of reflections from adjacent geometry remain visible. 0.10.8 adds layered ridges and site-specific cloud lighting. Repeated stand bays and sparse surroundings are still visible. 0.10.4 adds pivoting photographers, hand flags and railings along both long stands. See docs/press.md. Faces and arms remain angular and repeated, and distant spectator motion needs hardware checks. 0.10.3 adds twelve jump wing designs, curled flower petals and double-sided course flags. See docs/wings.md for the render comparisons. The wing colours, materials and clearance around the foliage need further evaluation on hardware, particularly under floodlights. 0.10.2 separates the live screen, two-storey control building and LED results board, with pennants, a planted bank and a portal at the opposite entry. See docs/timing-end.md for the film comparison. Verify portal placement, nighttime glare, bank textures and occupied seats. The relay uses a simplified background. 0.10.1 moves the two-tier press building over the seating and opens the end view toward the officials. Ten settings share the footprint, distant crowd forms and lower terraces. Compare proportions, occupied rows, light direction and cutovers with further film passages. Roof and window shadows on the ground are approximate."
+      "finding": "0.10.16 · The grandstand casts static shadows across its own roof supports and facades. Glass transmission and hardware checks remain open. 0.10.15 · Check the warm-up track, distant grass, rake lines and approach wear on hardware. 0.10.13 · The new route plans separate crossing lines. Check approach visibility, rail occlusion in the side camera and roof shade on moving subjects. 0.10.10 · Check projected stadium shade, crowded approaches, programme variety and the legibility of crossing lines. WebGPU parity is open. 0.10.9 adds tree belts, exterior sky reflections in WebGL, projected canopy shade on seating, Rome arch details and balconies in Monaco. Repeated window interiors, uniform banks and lack of reflections from adjacent geometry remain visible. 0.10.8 adds layered ridges and site-specific cloud lighting. Repeated stand bays and sparse surroundings are still visible. 0.10.4 adds pivoting photographers, hand flags and railings along both long stands. See docs/press.md. Faces and arms remain angular and repeated, and distant spectator motion needs hardware checks. 0.10.3 adds twelve jump wing designs, curled flower petals and double-sided course flags. See docs/wings.md for the render comparisons. The wing colours, materials and clearance around the foliage need further evaluation on hardware, particularly under floodlights. 0.10.2 separates the live screen, two-storey control building and LED results board, with pennants, a planted bank and a portal at the opposite entry. See docs/timing-end.md for the film comparison. Verify portal placement, nighttime glare, bank textures and occupied seats. The relay uses a simplified background. 0.10.1 moves the two-tier press building over the seating and opens the end view toward the officials. Ten settings share the footprint, distant crowd forms and lower terraces. Compare proportions, occupied rows, light direction and cutovers with further film passages. Roof and window shadows on the ground are approximate."
     },
     {
       "id": "court",
