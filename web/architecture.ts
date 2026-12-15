@@ -1,7 +1,7 @@
 import {glazing,pane} from './glazing'
 import * as T from 'three'
 import {stops} from '../content/circuit'
-import {V,group,box,bake,rod,oval,rand,hoop} from './mesh'
+import {V,group,box,bake,rod,oval,rand,hoop,mesh} from './mesh'
 const {sin,cos,PI,abs}=Math
 const ivory=0xede9d9,stone=0xc5bba3,ink=0x222e36,windowBlue=0x365161,pearl=0xf8f7ed
 
@@ -107,15 +107,51 @@ function commentary(st:T.Group,x:number,night:boolean){
   box(g,night?0xffce7b:0xaeb7b9,u,floor+3.066,-12.06,1.06,.053,.26)
 }
 
+// Draped over the upper rail. A few deep vertical folds interrupt
+// the straight balcony edge. The colours share the architecture batch.
+function drape(g:T.Group,x:number,y:number,stripes:number[],vertical=false){
+ const points:number[]=[],indices:number[]=[],colors:number[]=[]
+ const bands=stripes.length
+ for(let b=0;b<bands;b++){
+  const cols=vertical?5:15,rows=vertical?5:2
+  const dye=new T.Color(stripes[b])
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+   const u=vertical?(i/cols+b)/bands:i/cols
+   const v=vertical?j/rows:(j/rows+b)/bands
+   const fold=sin(31*u+.7*v+x)+.6*cos(18*u-2*v)
+   const depth=.076*fold*(.21+v)
+   const k=points.length/3
+   points.push(x+2.84*(u-.5),y-1.72*v-.12*sin(PI*u)+.045*v*fold,-15.52+depth-.17*v)
+   dye.clone().multiplyScalar(.86+.089*fold).toArray(colors,colors.length)
+   if(j&&i)indices.push(k-cols-2,k-1,k,k,k-cols-1,k-cols-2)
+  }
+ }
+ const cloth=new T.BufferGeometry()
+ cloth.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ cloth.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ cloth.setIndex(indices);cloth.computeVertexNormals()
+ cloth.userData.preserveTint=true
+ mesh(g,cloth,pearl)
+ for(const end of [-1,1])box(g,ink,x+end*1.35,y,-15.805,.065,.084,.63)
+}
+
 function pavilion(st:T.Group){
  const g=group(st,3,0,0)
  const w=28
+ const guests=rand(97771)
+ const blue=0x2662b1,red=0xd82f33
+ drape(g,-26,12.25,[red,pearl,blue])
+ drape(g,-18,12.25,[0x19975c,pearl,red],true)
+ drape(g,14,12.25,[blue,pearl,red],true)
+ drape(g,22,12.25,[ink,red,0xffc540])
  box(g,0x2b3a48,0,10.8,-24.8,2*w,8.6,6)
  for(const floor of [7.1,11.18]){
   box(g,0x455768,0,floor-.17,-19.12,56.6,.36,6.29)
   box(g,pearl,0,floor-.1,-15.96,56.68,.37,.19)
   box(g,0x819aa9,0,floor+.43,-16.03,56.6,.93,.12)
   box(g,pearl,0,floor+.96,-15.97,56.6,.081,.11)
+  box(g,ink,0,floor-.325,-15.92,56.63,.103,.27)
+  box(g,pearl,0,floor+.86,-15.85,56.6,.059,.15)
   for(let i=-w;i<=w;i+=2)box(g,ivory,i,floor+.5,-15.91,.069,.96,.12)
   for(let i=0;i<14;i++){
    const x=-w+2+i*4
@@ -123,17 +159,45 @@ function pavilion(st:T.Group){
    box(g,ivory,x,floor+2.48,-21.52,3.85,.073,.11)
    box(g,pearl,x,floor+1.69,-21.51,.082,3.14,.13)
    box(g,ivory,x-1.95,floor+1.99,-17.97,.28,4,.39)
-   if(floor>9&&i>2&&i<11)box(g,0xe4e0cf,x,floor+.45,-15.87,3.98,1.27,.15)
+   const panel=floor>9?i>2&&i<10:i%4===2
+   if(panel){
+    box(g,pearl,x,floor+.43,-15.87,3.96,1.34,.15)
+    box(g,0xb3ada2,x,floor-.137,-15.77,3.96,.055,.1)
+    for(const j of [-1,1])box(g,ivory,x+j*1.51,floor+.44,-15.76,.075,1.29,.16)
+   }
+   // The canopy shades the deeper end of the commentary booths.
+   box(g,0x707881,x,floor+3.47,-19.15,3.95,.22,5.12)
+   box(g,pearl,x,floor+3.46,-16.52,3.95,.22,.23)
+   if(i%3!==1)box(g,0xaca993,x,floor+2.86,-21.25,3.82,.43+guests()*.62,.15)
    // Press desks with dark monitor backs and individual support feet.
    box(g,0x786655,x,floor+.86,-17.16,3.56,.14,.83)
    for(const j of [-1,1]){
+    if(guests()<.78){
+     const u=x+j*.84+.32*guests()-.16
+     const h=floor+1.05+guests()*.18
+     const jacket=[0x2c495a,0xd1d9d9,0x8e463c,0x506f9a,pearl][Math.floor(5*guests())]
+     const skin=[0xb57658,0xbd947a,0x84503d][Math.floor(3*guests())]
+     rod(g,jacket,V(u,floor+.56,-17.94),V(u,h,-17.75),.214,.261,6)
+     rod(g,skin,V(u,h+.022,-17.74),V(u,h+.319,-17.7),.098,.145,6)
+     rod(g,guests()<.67?ink:0x825d39,V(u,h+.247,-17.72),V(u,h+.356,-17.72),.153,.109,6)
+    }
     box(g,ink,x+j*1.42,floor+.41,-17.15,.09,.82,.62)
     box(g,0x283139,x+j*.87,floor+1.21,-17.13,.68,.5,.12).rotation.x=.16
    }
   }
  }
  box(g,pearl,0,16.63,-17.9,61,.26,17.6).rotation.x=-.078
+ box(g,pearl,0,17.24,-9.14,61.09,.255,.26)
+ box(g,0x606771,0,17.064,-9.21,61,.072,.31)
+ for(let i=0;i<6;i++)box(g,ivory,0,16.95-.194*i,-9.83-i*2.48,61,.116,.126)
  for(let x=-28;x<=28;x+=4){
+  // Wide raking piers, tapering to the roof trusses.
+  if(x%8===4||x%8===-4){
+   const pier=box(g,pearl,x,11.93,-14.07,.59,11.46,.49)
+   pier.rotation.x=.436
+   box(g,0xb3b3a9,x,11.48,-14.32,.71,.42,.61).rotation.x=.436
+   box(g,ivory,x,16.701,-11.82,.86,.34,1.09)
+  }
   rod(g,ivory,V(x,6.62,-16.5),V(x,17.05,-11.64),.186,.136,7)
   rod(g,ivory,V(x,14.82,-22),V(x,17.15,-9.22),.116,.092,6)
   box(g,ivory,x,16.36,-17.91,.18,.28,17.6).rotation.x=-.078

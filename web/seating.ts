@@ -43,3 +43,20 @@ export function visitors(places:{row:number,col:number}[]){
  }
  return extra
 }
+
+// Around the press pavilion the lower rows fill up for the jumping
+// competition. Keep the original parties together and leave irregular
+// gaps at aisle ends. Draw from a separate stream for each block.
+export function lowerTier(places:{row:number,col:number}[],bay:number){
+ const busy=new Set(places.map(p=>p.row*15+p.col))
+ const rng=rand(3721+401*bay),extra=[]
+ for(let row=0;row<14;row++){
+  let pause=0
+  for(let col=0;col<15;col++){
+   if(pause--<=0&&rng()<.061){pause=1;continue}
+   const threshold=col===0||col===14?.47:row===0?.61:row<7?.92:.68
+   if(pause<=0&&rng()<threshold&&!busy.has(row*15+col))extra.push({row,col,score:0})
+  }
+ }
+ return extra
+}

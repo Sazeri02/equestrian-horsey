@@ -1,6 +1,10 @@
-# Development release · 0.10.186
+# Development release · 0.10.187
 
 ## Current build
+
+[Athens from the blue gate](balconies.md) checks the two-storey pavilion, crowd continuity and moving views around fence seven. Manifest 778d1f30f575e5e6 lists 49 payloads totalling 15,660,230 bytes. Estimated gzip size is 12,079,968 bytes.
+
+## Previous build · 0.10.186
 
 [The sole and coronary band](coronet.md) compares the heel in profile and from underneath at the same landing tick. Manifest d26f53c49b130f8e lists 49 payloads totalling 15,658,059 bytes. Estimated gzip size is 12,079,060 bytes.
 

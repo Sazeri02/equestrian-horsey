@@ -25,7 +25,7 @@ import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
 import {followSun,contactShade,grassShadow} from './sun'
-import {reservation,tierSeat,visitors} from './seating'
+import {reservation,tierSeat,visitors,lowerTier} from './seating'
 import {perimeter} from './perimeter'
 import {sections,seat} from './batches'
 import {drySoil,fieldPath} from './dryfield'
@@ -345,9 +345,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    }
    const places=reservation(tierRows,cols,bay.people.length,side*31+b)
    const visiting=!dress&&stop.scene==='athens'&&side===3&&b===7
-   if(visiting){
-    const guests=rand(1437)
-    for(const slot of visitors(places)){
+   const pressSide=!dress&&!c.night&&stop.scene==='athens'&&side===3&&b>=2&&b<=8
+   if(visiting||pressSide){
+    const guests=rand(visiting?1437:4127+121*b)
+    for(const slot of visiting?visitors(places):lowerTier(places,b)){
      places.push(slot)
      bay.people.push({x:0,y:0,z:0,yaw:ang-.177*x/w+.34*(guests()-.5),
       size:.86+.193*guests(),width:.823+.22*guests(),kind:Math.floor(guests()*8),

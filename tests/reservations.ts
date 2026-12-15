@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {reservation,tierSeat,visitors} from '../web/seating'
+import {reservation,tierSeat,visitors,lowerTier} from '../web/seating'
 const R=14,C=15
 for(const n of [-1,211])assert.throws(()=>reservation(R,C,n,4),RangeError)
 let h=0,v=0,empty=0
@@ -50,3 +50,21 @@ for(let n=0;n<=210;n++){
  const unique=new Set(seats.concat(add).map(p=>p.row*15+p.col))
  assert.equal(unique.size,n+add.length)
 }
+
+let added=0,front=0
+const layouts=new Set<string>()
+for(const bay of [2,3,4,5,6,8]){
+ const original=reservation(14,15,112,93+bay)
+ const before=structuredClone(original),extras=lowerTier(original,bay)
+ assert.deepEqual(original,before)
+ assert.deepEqual(extras,lowerTier(before,bay))
+ layouts.add(JSON.stringify(lowerTier([],bay)))
+ const all=[...original,...extras]
+ assert.equal(new Set(all.map(p=>p.row*15+p.col)).size,all.length)
+ for(const {row,col} of extras)assert.ok(row>=0&&row<14&&col>=0&&col<15)
+ assert.equal(lowerTier(reservation(14,15,210,bay),bay).length,0)
+ added+=extras.length
+ front+=all.filter(p=>p.row<7).length
+}
+console.log({added,front})
+assert.ok(added>315&&added<525&&front>490&&front<620&&layouts.size===6)
