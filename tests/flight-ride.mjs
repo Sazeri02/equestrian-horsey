@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 const root=process.env.OUT||'../flight-ride'
 mkdirSync(root,{recursive:true})
 // RIDER=1 records the same jump twice, through two gameplay lenses.
-const field=process.env.FIELD==='1',rich=process.env.PERF!=='1',rider=process.env.RIDER==='1',tail=process.env.TAIL==='1'
+const outer=process.env.COAT==='1',field=outer||process.env.FIELD==='1',rich=process.env.PERF!=='1',rider=process.env.RIDER==='1',tail=process.env.TAIL==='1'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
  const p=await b.newPage({viewport:field?{width:960,height:540}:rider||tail?{width:576,height:324}:{width:640,height:360}})
@@ -44,7 +44,12 @@ try{
    if(sand&&view.scene.getObjectByName('Pressed sand').material!==ground)throw Error('Mismatched sand relief')
    return rec.events.find(e=>e.type===3&&e.index===index).tick
   }
-  window.frame=(tick,camera,reset=false)=>{
+  window.frame=(tick,camera,reset=false,hairVisible)=>{
+   if(hairVisible!==undefined){
+    const hairs=view.actor.root.getObjectByName('Guard hairs')
+    if(!hairs)throw Error('Missing guard hairs')
+    hairs.visible=hairVisible
+   }
    if(reset)view.reset()
    run.seek(tick)
    const s=run.s
@@ -60,10 +65,23 @@ try{
     console.log('Grass',tick,count,cap,far.toFixed(3),count*grass.geometry.attributes.position.count/3)
    }
    console.log('Lighting',view.r.info.render.calls,view.scene.environment?.name||'direct',view.scene.environmentIntensity,view.scene.environmentRotation.y)
-   return canvas.toDataURL('image/jpeg',.95).split(',')[1]
+   return canvas.toDataURL(hairVisible===undefined?'image/jpeg':'image/png',.95).split(',')[1]
   }
  },[rich,process.env.FULL!=='1'])
- if(field){
+ if(outer){
+  // Paired controls isolate the contribution of the outer layer.
+  for(const id of process.env.MOUNTS?.split(',').map(Number)??[0,3]){
+   const take=await p.evaluate(id=>window.prepare(0,id,false,2),id)
+   for(const [cam,offset] of [[6,138],[5,89],[0,-150]]){
+    for(const show of [false,true]){
+     const png=await p.evaluate(args=>window.frame(...args),[take+offset,cam,true,show])
+     assert.deepEqual(errors,[])
+     writeFileSync(root+'/'+id+'-'+cam+'-'+Number(show)+'.png',Buffer.from(png,'base64'))
+    }
+    console.log(id,take+offset,cam)
+   }
+  }
+ }else if(field){
   // FIELD=1 compares identical Challenge ticks in four cameras. Include clean ground, wear and canopy shade.
   for(const site of (process.env.ATHENS?[0]:[0,4])){
    const take=await p.evaluate(site=>window.prepare(site,site,false,2),site)

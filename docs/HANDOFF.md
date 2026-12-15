@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.34** revises [the turf at every Grand Prix venue](mowing.md). Check fine detail at hoof height and the dark flecks on the shoulder, barrel and legs. Review at actual speed on hardware. The roof shadow and course wear should be more prominent than the cut in Athens.
+The current build **0.10.35** improves [guard hair lighting](coat-fibres.md). A separate line behind the pad is present with the outer hairs hidden. Check that area through the landing stride and compare the contact pass with the raw frame.
+
+Build **0.10.34** revises [the turf at every Grand Prix venue](mowing.md). Check fine detail at hoof height and the dark flecks on the shoulder, barrel and legs. Review at actual speed on hardware. The roof shadow and course wear should be more prominent than the cut in Athens.
 
 Build **0.10.33** changes [how the rider opens over a fence](opening.md). Check the arms on reception and the return from compression. The comparison covers four jumps and one camera. The crowd, arena finishes, surface transitions and equine anatomy remain open.
 

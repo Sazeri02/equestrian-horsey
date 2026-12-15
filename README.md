@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.34** adds [venue-specific mowing patterns and softer grass](docs/mowing.md). [Watch the approach and landing](evidence/circuit/green-ride.mp4).
+**Development build 0.10.35** revises [how the fine outer coat catches light](docs/coat-fibres.md). [Compare the bay and grey](evidence/circuit/coat-fibres.jpg).
+
+Build 0.10.34 adds [venue-specific mowing patterns and softer grass](docs/mowing.md). [Watch the approach and landing](evidence/circuit/green-ride.mp4).
 
 Build 0.10.33 smooths [the rider’s return from the jumping position](docs/opening.md). [Watch the change in profile](evidence/circuit/opening.mp4).
 

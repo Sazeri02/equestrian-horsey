@@ -1,6 +1,10 @@
-# Development release · 0.10.34
+# Development release · 0.10.35
 
 ## Current build
+
+[Guard hair lighting](coat-fibres.md) compares matched frames with the outer layer visible and hidden. Manifest e568cc3baec0fea4 lists 42 payloads totalling 15,479,280 bytes. Estimated gzip size is 12,000,368 bytes.
+
+## Previous build · 0.10.34
 
 [Cut grass](mowing.md) compares the grass from the saddle approach, overhead and footwork cameras. Manifest f8791b24d535d458 lists 42 payloads totalling 15,478,953 bytes. Estimated gzip size is 12,000,313 bytes.
 

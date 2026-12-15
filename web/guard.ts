@@ -77,8 +77,18 @@ export function guard(horse:T.SkinnedMesh,color:T.Color,motion:T.Vector3){
  const g=new T.BufferGeometry()
  for(const [name,data] of Object.entries({position:pos,normal:norm,color:rgb,skinWeight:weights,skinIndex:joints}))
   g.setAttribute(name,new T.BufferAttribute(data,name.startsWith('skin')?4:3))
- const mat=new T.MeshLambertMaterial({color,vertexColors:true,side:T.DoubleSide})
+ // Filaments share the skin normal even on the reverse of a triangle.
+ // Keep the depth of the skin for the contact pass. A single translucent
+ // draw lets the coat highlights show between fine strands.
+ const mat=new T.MeshLambertMaterial({color,vertexColors:true,side:T.DoubleSide,
+  transparent:true,depthWrite:false,opacity:.48,forceSinglePass:true})
  mat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_begin>',`
+   #include <normal_fragment_begin>
+   normal*=faceDirection;
+   float grazing=1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.);
+   diffuseColor.a*=.29+1.34*grazing*grazing;
+  `)
   shader.uniforms.hideMotion={value:motion}
   shader.vertexShader='uniform vec3 hideMotion;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+ribExpansion)
  }
