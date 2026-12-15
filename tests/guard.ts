@@ -25,10 +25,18 @@ for(const [which,[name]] of mounts.entries()){
  // build. Positions come from the final mesh used by the guard hairs.
  const before=rest.attributes.position
  const rise=[0,0],samples=[0,0]
- let crease=0,hits=0
+ let crease=0,hits=0,back=0,count=0
  for(let i=0;i<p.count;i++){
   const dx=p.getX(i)-before.getX(i)
   const x=before.getX(i),y=before.getY(i),z=before.getZ(i)
+  if(x<0){
+   assert.ok(Math.abs(dx)<.023)
+   if(x>=-.68||y<=.79||y>=1.625||Math.abs(z)<=.057)assert.equal(dx,0)
+   if(x<-.918&&Math.abs(y-1.18)<.071&&Math.abs(Math.abs(z)-.186)<.035){
+    back-=dx;count++
+   }
+   continue
+  }
   assert.ok(Math.abs(dx)<.017)
   if(x<=.49||y<=.83||y>=1.43||Math.abs(z)>=.29)assert.equal(dx,0)
   if(x<.745||Math.abs(y-1.11)>.052)continue
@@ -38,6 +46,8 @@ for(const [which,[name]] of mounts.entries()){
    rise[side]+=dx;samples[side]++
   }
  }
+ console.log('Hamstring rise (mm)',back*1000/count)
+ assert.ok(back/count>.013&&back/count<.023)
  const profile=[rise[0]/samples[0],crease/hits,rise[1]/samples[1]]
  assert.ok(profile[0]>.009&&profile[1]<-.008&&profile[2]>.009)
  assert.ok(Math.abs(profile[0]-profile[2])<.001)

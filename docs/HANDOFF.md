@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.132** changes [the balance of loading and loose footing](shoe-colour.md). Listen at low volume and with the announcer active.
+The current build **0.10.133** separates the [gluteal and hamstring contours](croup.md). Review the rear camera at takeoff and on the bend.
+
+Build **0.10.132** changes [the balance of loading and loose footing](shoe-colour.md). Listen at low volume and with the announcer active.
 
 Build **0.10.131** changes [the sound of each planted shoe](verge-audio.md) on the trail. Check cuts to the outside of a turn.
 

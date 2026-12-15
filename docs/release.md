@@ -1,6 +1,10 @@
-# Development release · 0.10.132
+# Development release · 0.10.133
 
 ## Current build
+
+[Hindquarters in motion](croup.md) pairs two rear studies of the first vertical. Manifest a115894324a8c16a lists 48 payloads totalling 15,604,180 bytes. Estimated gzip size is 12,054,434 bytes.
+
+## Previous build · 0.10.132
 
 [Across four gaits](shoe-colour.md) pairs equal-gain samples of walk, trot, canter and gallop. Manifest 5e7eab261804adc4 lists 48 payloads totalling 15,603,743 bytes. Estimated gzip size is 12,054,255 bytes.
 

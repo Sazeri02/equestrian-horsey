@@ -25,6 +25,21 @@ export function definition(g:T.BufferGeometry){
    const tint=1+taper*(.052*belly-.122*groove-.242*cleft)
    c.setXYZ(i,c.getX(i)*tint,c.getY(i)*tint,c.getZ(i)*tint)
   }
+  // From behind, the long hamstrings flank the root of the tail
+  // and taper into the gaskins. Keep the dock and central channel
+  // unchanged so the short root hairs stay seated through a jump.
+  if(x<-.68&&y>.79&&y<1.625&&side>.057){
+   const rear=edge((-.68-x)/.223)*edge((side-.057)/.092)*edge((.343-side)/.078)
+   const blend=rear*edge((y-.79)/.222)*edge((1.625-y)/.144)
+   const ridge=band(y-1.208,.224)*band(side-.184-.039*(y-1.14),.077)
+   const split=band(y-1.169,.203)*band(side-.258-.064*(y-1.14),.037)
+   const crown=band(y-1.461,.105)*band(side-.197,.108)
+   const groove=band(y-1.346-.26*(side-.18),.04)*band(side-.196,.099)
+   const dx=blend*(.019*ridge-.005*split+.014*crown-.005*groove)
+   p.setX(i,x-dx)
+   const tone=1+blend*(.061*ridge-.141*split+.062*crown-.136*groove)
+   c.setXYZ(i,c.getX(i)*tone,c.getY(i)*tone,c.getZ(i)*tone)
+  }
   if(y<.69||y>1.96||x>1.14||Math.abs(x)<.36||side<.058)continue
   let d=0
   if(x>0){
