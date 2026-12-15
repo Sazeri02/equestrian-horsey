@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.97** fixes [missing shadows at entry](first-shadow.md). Check hardware shadows at the start and on course changes.
+The current build **0.10.98** changes [how the hock opens in flight](gaskin.md). Review the skin crease and late-flight transition.
+
+Build **0.10.97** fixes [missing shadows at entry](first-shadow.md). Check hardware shadows at the start and on course changes.
 
 Build **0.10.96** includes a [clock line comparison and two challenge jumps](clock-line.md). Check the missing WebGPU shadow on entry.
 

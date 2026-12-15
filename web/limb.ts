@@ -47,6 +47,15 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  // The shoulder rises and the opening carpus gradually takes less
  // of the total bend. Keep the elbow on its natural side of the chord.
  let fold=bound(freedom*(fore?.854+.124*unfold:.695),fore?.92-.48*tuck+.22*unfold:.975,.21)
+ // As the fetlock streams behind the quarters, keep the stifle
+ // forward. Otherwise the hock rises into the rump and the gaskin
+ // disappears. Transfer some of the bend from the hock to the stifle.
+ if(!fore){
+  const ramp=(x:number)=>clip(x)**2*(3-2*clip(x))
+  const trail=ramp((-dir.x-.54)/.41)
+  const lift=ramp((dir.y+.60)/.37)
+  fold+=.198*trail*lift*ramp((freedom-fold)/.39)*ramp((reach-.68)/.178)
+ }
  // Avoid driving the cannon through the forearm as the withers fall.
  // Solve for a minimum elbow-to-fetlock chord, then transfer the
  // excess bend to the shoulder. Carry the leading knee slightly higher

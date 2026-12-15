@@ -1,6 +1,10 @@
-# Development release · 0.10.97
+# Development release · 0.10.98
 
 ## Current build
+
+[Hock clearance](gaskin.md) compares two views of the Athens jump and checks 32,274 leg samples. Manifest 1340e7d8677ce7e4 lists 45 payloads totalling 15,562,319 bytes. Estimated gzip size is 12,036,235 bytes.
+
+## Previous build · 0.10.97
 
 [The opening frame](first-shadow.md) compares repeated draws on WebGPU and verifies the shadow footprint in both renderers. Manifest 1a02ddb5457359d4 lists 45 payloads totalling 15,562,203 bytes. Estimated gzip size is 12,036,165 bytes.
 
