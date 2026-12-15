@@ -208,7 +208,7 @@ function circuit(){
  panel('Grand Prix','International jumping · 10 venues',`<div class="tour">
  <div class="cities">${stops.map((q,i)=>`<button data-act="city${i}" aria-pressed="${i===site}" style="--trim:#${q.trim.toString(16).padStart(6,'0')};--accent:#${q.gold.toString(16)}"><b>${q.city}</b><small>${q.name}</small></button>`).join('')}</div>
  <section><span class="tiny">${stop.light}</span><h3>${stop.name}</h3><p>${stop.description}</p>
- <div class="round-settings"><label>Course<select id="track">${options(tracks.map((t,i)=>i===0?'GP · '+t.name:i===1?'Jump-off · '+t.name:t.name),track)}</select></label>
+ <div class="round-settings"><label>Course<select id="track">${options(tracks.map((t,i)=>i===0?'Masters · '+t.name:i===1?'Jump-off · '+t.name:i===2?'Classic · '+t.name:t.name),track)}</select></label>
  <label>Footing<select id="surface">${options(['Grass','Sand'],+sand)}</select></label></div>
  <div class="tiny" id="courseInfo" aria-live="polite">${detail(tracks[track])}</div>
  <label for="mount">Horse</label>
@@ -276,10 +276,10 @@ function preferences(){
  const sub=[
  option('help','Riding aids',assists)+option('cues','Timing and line cues')+option('map','Course map')+option('hold','Tap to latch stride, collection, lateral and backing aids')+option('sensitivity','Steering sensitivity',undefined,.55,1.5)+option('deadzone','Stick dead zone',undefined,.05,.4)+option('invert','Invert camera tilt')+`<p id="pad">${input.pad?'Controller connected':'No controller detected'}</p>`,
  '<p>Select an action, then press a new key. Conflicts swap the two bindings.</p>'+Object.entries(keys).map(([id,k])=>`<div class="setting">${k[1]}${btn('bind-'+id,hint(id),'inline')}</div>`).join('')+`<span class="tag">Standard controller</span><p>Left stick steers. D-pad up and down step gaits, left and right apply lateral aids. Triggers adjust pace. Bumpers change stride. South requests an effort, west collects, east changes lead, north changes view. Right stick looks around. Menu pauses.</p>`,
- option('quality','Graphics',qualities)+'<p>Cinematic uses 100 horse joints and a denser coat surface. Software rendering simplifies the scenery during Cinematic rides. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
+ option('quality','Graphics',qualities)+'<p>Cinematic uses 205 horse joints and a denser coat surface. Software rendering simplifies the scenery during Cinematic rides. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
  `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
  ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
- ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.9 · ${view.backend} · WebAssembly<br>Original art, courses and fictional competitors. Menu music and location sounds made with Suno. Hooves and tack use simulated contact. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
+ ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.10 · ${view.backend} · WebAssembly<br>Original art, courses and fictional competitors. Menu music and location sounds made with Suno. Hooves and tack use simulated contact. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
  option('horseMix','Breathing and tack')+option('groundMix','Footfalls and obstacles')+option('spaceMix','Air and crowd')+option('bellMix','Clock bell')+option('cueMix','Riding cues')+
  option('beeps','Audible timing cue')+option('quiet','Reduced dynamic range')+option('haptic','Controller vibration')+
  '<span class="tag">Freestyle timing</span><p>Compare four clicks with the beat indicator. If you hear a click late, increase the advance. This only changes music playback. The judge and clock stay fixed.</p>'+
@@ -626,7 +626,7 @@ function results(){
  const sheet=reduceSheet(r.events,r.marks,d)
  const list=sheet.events.filter(e=>[4,5,6,7,8,10,14,15,16].includes(e.type))
  const miss=list.find(e=>[6,7,8,14,15].includes(e.type))
- const jumpOff=course.circuit&&course.id===coursesAt(course.circuit.site)[0].id&&res.status===1&&res.score===0
+ const jumpOff=course.circuit&&[0,2].some(i=>course.id===coursesAt(course.circuit!.site)[i].id)&&res.status===1&&res.score===0
  const breakdown=!d&&res.status===1?'<p>'+sheet.efforts+' effort'+(sheet.efforts===1?'':'s')+' · '+sheet.obstacle+' obstacle faults · '+sheet.timeFaults+' time faults</p>':'' 
  const analysis=d?table(['Movement','×','Mark','Notes'],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(2)}</td><td>${m.reason}</td></tr>`),'Test marks'):
  table(['Time','Decision','Faults'],list.map(e=>`<tr><td>${time((e.tick-(r.events.find(a=>a.type===2)?.value||0))/120)}</td><td>${btn('moment'+Math.max(0,e.tick-160),eventLabel(e),'link')}</td><td>${[6,7,8,10].includes(e.type)?'+'+(+e.value.toFixed(1)):'—'}</td></tr>`),'Fence decisions')

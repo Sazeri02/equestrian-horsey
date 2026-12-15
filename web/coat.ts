@@ -21,9 +21,15 @@ function grain(){
  t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true
  return t
 }
+export const ribExpansion=`
+   vec2 ribs=(position.xy-vec2(-.05,1.16))/vec2(.53,.38);
+   float expansion=exp(-dot(ribs,ribs))*hideMotion.x;
+   transformed.z+=position.z*.019*expansion;
+   transformed.y-=.003*expansion;
+`
 const pigment=grain()
 export function coat(which:number,low:boolean){
- const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.415,sheen:.31,sheenColor:0xa57a5e,sheenRoughness:.67})
+ const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.493,sheen:.36,sheenColor:0xa57a5e,sheenRoughness:.67})
  const state=new T.Vector3()
  m.color.setRGB(.59,.56,.54)
  if(which===1)m.color.setRGB(.081,.305,.705)
@@ -48,10 +54,7 @@ export function coat(which:number,low:boolean){
   `).replace('#include <begin_vertex>',`
    #include <begin_vertex>
    hideP=position;
-   vec2 ribs=(position.xy-vec2(-.05,1.16))/vec2(.53,.38);
-   float expansion=exp(-dot(ribs,ribs))*hideMotion.x;
-   transformed.z+=position.z*.019*expansion;
-   transformed.y-=.003*expansion;
+   ${ribExpansion}
   `)
   shader.fragmentShader=shared+'uniform float hideMount; uniform sampler2D hideNoise;\n'+shader.fragmentShader
   // Integrate a short tapered line in rest space. The second projection
@@ -86,7 +89,7 @@ export function coat(which:number,low:boolean){
    float fleck=texture2D(hideNoise,h.xy*.126+h.z*.08).r-.5;
    float bloom=(.72*shoulder+.38*bowl+.2*neck)*(1.-skin);
    float relief=.12*(hideData.y-.59);
-   diffuseColor.rgb*=clamp(1.+grain+.13*fleck+.115*bloom-.33*sweat+relief,.41,1.58);
+   diffuseColor.rgb*=clamp(1.+grain+.13*fleck+.088*bloom-.33*sweat+relief,.41,1.58);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.77,.87),muzzle);
    vec2 orbit=vec2(h.x-1.254,h.y-1.902);
    float socket=exp(-222.*dot(orbit,orbit));

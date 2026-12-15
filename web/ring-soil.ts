@@ -29,8 +29,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      data[n++]=d*(197+dry*5);data[n++]=d*(167+dry*5);data[n++]=d*(130+dry*4)
     }else{
      const cut=Math.tanh(5*Math.sin(.65*z+.053*x+.067*clump))
-     const d=l+.056*cut
-     data[n++]=(94+dry*21)*d;data[n++]=(127+dry*9)*d;data[n++]=(59+dry*8)*d
+     const d=l+.075*cut+.047*patch+.042*clump
+     data[n++]=(85+dry*31)*d;data[n++]=(121+dry*10)*d;data[n++]=(55+dry*9)*d
     }
     data[n++]=255
    }
@@ -77,11 +77,24 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  // Preserve the fine relief in WebGPU. In WebGL, restore the high
  // frequency albedo from the same detail map at its original spacing.
  mat.map=map;mat.bumpMap=detail;mat.bumpScale=sand?.00094:.00153
+ // Two different scales and a rotated sample keep a single coarse
+ // texture from reading as a grid in a shallow tracking shot.
+ const medium=sand?`
+   vec2 rake=vec2(vBumpMapUv.x+.013*sin(vBumpMapUv.y*.72),vBumpMapUv.y);
+   vec3 grains=texture2D(bumpMap,rake*.196).rgb;
+   diffuseColor.rgb*=clamp(.55+.45*grains.g/.49,.72,1.29);
+  `:`
+   vec2 crossCut=mat2(.079,.053,-.053,.079)*vBumpMapUv;
+   vec3 blades=texture2D(bumpMap,crossCut).rgb;
+   float tuft=clamp(blades.g/.258-.97,-.42,.57);
+   diffuseColor.rgb*=1.+tuft*vec3(.53,.415,.29);
+  `
  const old=mat.onBeforeCompile
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
+   ${medium}
    vec3 fineGround=texture2D(bumpMap,vBumpMapUv).rgb;
    float fibre=dot(fineGround,vec3(.25,.65,.10)) / ${sand?'0.514':'0.221'};
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);

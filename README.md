@@ -2,13 +2,15 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.9** adds trees around the outdoor arenas, shade under the press and spectator roofs, and sky reflections in the gallery windows on WebGL. [Compare the same five angles before and after](evidence/circuit/park.jpg) or [read about the changes and limitations](docs/park.md).
+**Development build 0.10.10** opens each venue with a [Masters round](docs/masters.md) of 625–706 metres and 18–20 efforts. The Cinematic horse uses 205 weighted joints. [Watch two jumps](evidence/circuit/masters.mp4), [hear the four gaits before and after](evidence/circuit/footsteps.mp3) or [compare the rider and lighting](evidence/circuit/cover.jpg).
+
+Build 0.10.9 added trees around the outdoor arenas, shade under the press and spectator roofs, and sky reflections in the gallery windows on WebGL. [Compare the same five angles before and after](evidence/circuit/park.jpg) or [read about the changes and limitations](docs/park.md).
 
 Build 0.10.8 added [a main round and jump-off for every venue](docs/tour.md). [Compare the sky, terrain and footing](evidence/circuit/atmosphere.jpg) or [watch two jumps in Athens and Monaco](evidence/circuit/tour.mp4).
 
 Build 0.10.7 gave each horse a different way of carrying its head and neck. [Watch the six horses canter and turn together](evidence/circuit/carriage.mp4) or [read about the motion, coat changes and checks](docs/carriage.md).
 
-The [development priorities](docs/HANDOFF.md#current-priorities) cover whole-environment realism, riding animation and varied, demanding Grand Prix courses. Each venue offers two local courses and seven shared ones.
+The [development priorities](docs/HANDOFF.md#current-priorities) cover whole-environment realism, riding animation and varied, demanding Grand Prix courses. Each venue offers three local courses and seven shared ones.
 
 Build 0.10.6 gave the six Grand Prix horses individual builds. [Compare their proportions](evidence/circuit/builds.jpg) and [choose a horse by its portrait](evidence/circuit/stable.jpg). The [stable notes](docs/stable.md) cover measurements, fitting checks and shared riding profiles.
 
@@ -49,11 +51,11 @@ Start with **Ride → Guided → Start riding**. Tap **W** three times. The line
 
 ## 0.9.55
 
-[Under the visor](docs/visor.md) adds a rider close-up to Replays. Follow Elena through the first vertical and switch to Trackside at the same instant. The eyes follow the turn and the eyelids close over the iris. Cinematic on software WebGL now simplifies the venue while retaining the 100-joint horse. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+[Under the visor](docs/visor.md) adds a rider close-up to Replays. Follow Elena through the first vertical and switch to Trackside at the same instant. The eyes follow the turn and the eyelids close over the iris. Cinematic on software WebGL now simplifies the venue while retaining the 205-joint horse. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 
 ## 0.9.54
 
-[The Cinematic horse](docs/rig.md) adds 79 corrective joints to the 21 primary joints and refines the body to 350,000 triangles with 175,002 shared vertices. Choose Settings → Picture & sound → Graphics → Cinematic for close inspection. Performance is faster on software renderers. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
+[The Cinematic horse](docs/masters.md) adds 184 corrective joints to the 21 primary joints and refines the body to 350,000 triangles with 175,002 shared vertices. Choose Settings → Picture & sound → Graphics → Cinematic for close inspection. Performance is faster on software renderers. See the [measurements](evidence/README.md) and [build notes](docs/release.md).
 
 ## 0.9.53
 

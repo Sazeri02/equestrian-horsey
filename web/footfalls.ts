@@ -21,31 +21,35 @@ export function footfall(kind:Footing,take:number,rate:number){
   }
  }
  const depth=vary(.87,1.11)*(earth?1.18:sand?.87:1)
- const base=band(88*depth,.84),chest=band(153*depth,1.08),hollow=band(294*depth,1.27)
+ const base=band(72*depth,.69),chest=band(125*depth,.72),hollow=band(229*depth,.83)
  const grit=band(vary(500,825)*(sand?1.22:1),.86),leaf=band(vary(1180,1880),.94)
- const delay=vary(.008,.023),spread=vary(.89,1.15),duration=(sand?.26:lift?.156:.211)*spread
+ const delay=vary(.013,.038),spread=vary(.85,1.22),duration=(sand?.328:lift?.165:.285)*spread
+ // The broad heel load precedes toe compression, then loose fibres settle.
+ // Each component is independently excited. No repeating tonal oscillator.
+ const heel=band(vary(55,95)*depth,.76),toe=band(vary(122,185)*depth,.68)
+ const give=vary(.3,.74),damp=vary(19,31),crush=vary(.26,.73)
+ const drag=band(vary(270,560),.76),dust=band(vary(740,1390),.67)
  const pcm=new Float32Array(Math.ceil(rate*duration))
- const edge=earth?.29:sand?.11:.18
- let fibres=0,low=0,prev=0,peak=0,energy=0
+ const edge=earth?.16:sand?.088:.104
+ let fibres=0,low=0,soft=0,peak=0,energy=0
  for(let i=0;i<pcm.length;i++){
   const t=i/rate,dt=t/spread,u=Math.max(0,t-delay)
   const n=random()*2-1
   // Short irregular clusters of torn turf or grit scattering.
   fibres*=.986
   if(random()<(sand?.018:.009))fibres+=random()*.57
-  const pressure=(1-exp(-dt*530))*exp(-dt*27)
-  const roll=(1-exp(-u*295))*exp(-u*44)
-  const earthNoise=base(n)*3.1+chest(n)*1.84
-  const sole=hollow(n)*1.34+grit(n)*edge
-  const surface=leaf(n)*.28+.36*(n-prev)
-  prev=n
-  const crunch=surface*(.32+fibres)*(1-exp(-dt*91))*exp(-dt*(sand?19:30))
-  const hit=(earthNoise*(pressure+.38*roll)+sole*(pressure*exp(-dt*38)+roll*.48))
-  const raw=lift?crunch+.23*sole*roll:hit+crunch*(sand?.61:earth?.15:.27)
-  // Soften the top end of sand and grass. A fresh low-pass memory
-  // for each contact prevents the last step bleeding into a seek.
-  low+=(raw-low)*(earth?.41:sand?.29:.32)
-  const value=low*Math.min(1,(duration-t)*130)
+  const pressure=(1-exp(-dt*286))*exp(-dt*damp)
+  const roll=(1-exp(-u*159))*exp(-u*34)
+  const weight=base(n)*2.98+chest(random()*2-1)*1.54
+  const sole=hollow(n)*.7+grit(n)*edge
+  const movement=heel(random()*2-1)*2.19+toe(random()*2-1)*1.4
+  const gritNoise=drag(n)*.63+dust(random()*2-1)*.29+leaf(n)*.119
+  const crunch=gritNoise*(.21+fibres)*(1-exp(-dt*104))*exp(-dt*(sand?15:23))
+  const hit=(weight+sole*exp(-dt*38))*pressure+give*movement*roll
+  const raw=lift?crunch+.21*sole*roll:hit+crunch*(sand?.73:earth?.27:.45)*crush
+  low+=(raw-low)*(lift?.28:earth?.24:sand?.18:.165)
+  soft+=(low-soft)*(lift?.41:.29)
+  const value=soft*Math.min(1,(duration-t)*119)
   pcm[i]=value;peak=Math.max(peak,Math.abs(value));energy+=value*value
  }
  const rms=Math.sqrt(energy/pcm.length)

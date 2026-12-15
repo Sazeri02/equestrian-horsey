@@ -48,7 +48,7 @@ try{
   for(const [tick,cam] of [[746,9],[803,9],[833,9],[860,9],[875,9],[833,7]]){
    const {jpg,...row}=await p.evaluate(([t,c])=>window.shoot(t,c),[tick,cam])
    writeFileSync(folder+mode+'-'+tick+'-'+cam+'.jpg',Buffer.from(jpg,'base64'))
-   assert.equal(row.bones,mode==='cinematic'?100:21)
+   assert.equal(row.bones,mode==='cinematic'?205:21)
    all.push({mode,...row})
    console.log(mode,tick,cam,row.triangles)
   }

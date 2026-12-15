@@ -77,8 +77,10 @@ export function cornea(){
    float blur=max(.021,.47*fwidth(d));
    float gloss=(1.-smoothstep(.065-blur,.065+blur,d))*min(1.,.066/blur);
    float sky=max(0.,reflect(-view,sphere).y);
-   float wet=smoothstep(-.02,.38,view.x)*eyeWet;
-   outgoingLight+=vec3(.89,.95,1.)*(.59*gloss+.09*sky*sky)*wet;
+   float wet=smoothstep(-.11,.24,view.x)*eyeWet;
+   float windowEdge=length(eyeUV-vec2(.109,.109*view.z-.108));
+   float sideGlint=(1.-smoothstep(.045,.147+blur*.3,windowEdge))*smoothstep(.44,.94,abs(view.z));
+   outgoingLight+=vec3(.89,.95,1.)*(.74*gloss+.32*sideGlint+.117*sky*sky)*wet;
    #include <opaque_fragment>
   `)
  }

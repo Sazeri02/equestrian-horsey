@@ -79,7 +79,7 @@ try{
  console.log(JSON.stringify(data))
  assert.equal(data.length,18)
  for(const m of data){
-  assert.equal(m.bones,m.level===2?100:21)
+  assert.equal(m.bones,m.level===2?205:21)
   assert.equal(m.delta,0)
   assert.ok(m.bit<1e-6)
   assert.ok(m.grip<1e-6)

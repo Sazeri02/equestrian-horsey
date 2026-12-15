@@ -81,7 +81,7 @@ try{
     [[748,97],[870,2]])){
    const {jpg,...info}=await p.evaluate(([t,c])=>window.shoot(t,c),[tick,cam])
    assert.deepEqual(errors,[])
-   assert.equal(info.bones,rich?100:21)
+   assert.equal(info.bones,rich?205:21)
    writeFileSync(root+'/'+[mount,tick,cam].join('-')+'.jpg',Buffer.from(jpg,'base64'))
    records.push({mount,...info});console.log(mount,tick,cam)
   }

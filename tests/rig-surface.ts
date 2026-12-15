@@ -35,6 +35,6 @@ for(let i=0;i<index.length;i+=3){
 }
 for(const key of seen)assert(seen.has((key%p.count)*p.count+Math.floor(key/p.count)))
 console.log(JSON.stringify({vertices:p.count,triangles:index.length/3,bones:s.bones.length,ms,error,minAreaMM2:area,edges:seen.size/2,stats}))
-assert.equal(p.count,175002);assert.equal(index.length,1050000);assert.equal(s.bones.length,100)
+assert.equal(p.count,175002);assert.equal(index.length,1050000);assert.equal(s.bones.length,205)
 assert(error<1e-6&&area>0)
 for(const row of stats)assert(row.max>.01&&row.verts>10,row.name)

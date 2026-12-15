@@ -64,12 +64,16 @@ export class Impacts{
    const kind=wet(c,e.u,e.v)?'water':(c.mode===1||c.circuit?.sand)?'sand':c.mode===2?'earth':'grass'
    const landing=e.impression?.landing||s[19]>.7
    const speed=clamp(Math.abs(e.value)/9)
-   const load=(.118+.136*speed)*(landing?1.56:1)*(e.limb%2?1:.91)
+   // Separate a light walk from a driving hind foot and a receiving
+   // forefoot. Retain the actual onset, even on a near-synchronous pair.
+   const gallop=clamp((s[4]-4.1)/3.7),lead=(s[8]>0)===(e.limb>=2)
+   const support=e.limb%2?1+.12*gallop*(lead?1:-1):.79+.15*speed
+   const load=(.074+.143*speed)*(landing?1.59:1)*support
    const fore=!!(e.limb%2)
-   const pace=kind==='water'?.95+speed*.11:.87+speed*.14+(fore?.035:-.038)
+   const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)
    this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed),e.limb,pace-(landing?.085:0))
-   if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.135,e.limb)
-   if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.006,e.limb)
+   if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.084,e.limb)
+   if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
   }else if(e.type===5){
    const g=c.g[e.index],d=e.plane?g.l:0,x=g.p[0]+g.d[0]*d,v=g.p[1]+g.d[1]*d
    this.add('wood',s,x,v,.09+.19*clamp(e.value/.065))
@@ -87,7 +91,7 @@ export class Impacts{
    // are proxies for disturbed surface, not a measurement of hoof sliding.
    if(wet(c,e.u,e.v))continue
    const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076))
-   if(force>.09)this.add('scuff',s,e.u,e.v,force*((c.mode===1||c.circuit?.sand)?.081:.046),i,(c.mode===1||c.circuit?.sand)?.78:1.08)
+   if(force>.09)this.add('scuff',s,e.u,e.v,force*((c.mode===1||c.circuit?.sand)?.059:.031),i,(c.mode===1||c.circuit?.sand)?.78:1.08)
   }
   if(c.mode===1||c.mode===2||c.circuit?.sand)return
   for(let i=0;i<c.g.length;i++){

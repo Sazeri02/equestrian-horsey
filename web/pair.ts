@@ -1,3 +1,5 @@
+import {blanket} from './equipment'
+import {definition,guard} from './guard'
 import {carriageOffset} from './carriage'
 import {mountBody} from './conformation'
 import {throat} from './throat'
@@ -81,6 +83,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  horse.geometry=mountBody(horse.geometry,mount)
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
+ if(!low){
+  horse.geometry=definition(mount?horse.geometry:horse.geometry.clone())
+  if(horse.skeleton.bones.length===205)guard(horse,coatMat.color,coatState)
+ }
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
  const bones=slots.map(name=>{
   const b=horse.skeleton.getBoneByName(name)
@@ -93,12 +99,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const silk=material([0x12284d,0x822733,0x164744][which],.86)
  const cloth=material(0x102141,.77)
  const tack=group(saddle)
+ const quilt=low?ivory:blanket()
  // Saddle blanket draped across the back
  for(let side of sx){
   const P=(a:number,b:number,c:number)=>V(a,b,c*side)
-  let pad=loft(tack,ivory,[[1.219,.227,.021,-.04,.35*side],[1.241,.29,.025,-.05,.35*side],[1.47,.322,.043,-.044,.276*side],[1.568,.349,.076,0,.162*side],[1.62,.274,.044,.014,.041*side]])
+  let pad=loft(tack,quilt,[[1.219,.227,.021,-.04,.35*side],[1.241,.29,.025,-.05,.35*side],[1.47,.322,.043,-.044,.276*side],[1.568,.349,.076,0,.162*side],[1.62,.274,.044,.014,.041*side]])
   pad.material.side=T.DoubleSide
   curve(tack,silk,[[-.32,1.49,.297*side],[-.316,1.262,.367*side],[-.264,1.24,.37*side],[.186,1.24,.377*side],[.25,1.326,.346*side]],.009)
+  if(!low)curve(tack,0xc5a371,[[-.31,1.49,.3*side],[-.305,1.272,.37*side],[-.264,1.253,.373*side],[.186,1.253,.379*side],[.24,1.326,.349*side]],.0029,32,6)
   loft(tack,hide,[[1.274,.059,.01,.104,.367*side],[1.31,.159,.022,.118,.366*side],[1.47,.18,.036,.091,.316*side],[1.601,.21,.042,.012,.13*side],[1.64,.14,.047,.02,.065*side]])
   oval(tack,hide,.219,1.43,.334*side,.061,.16,.048).rotation.z=-.35
   curve(tack,hide,[[.265,1.41,.32*side],[.279,1.19,.344*side],[.265,.97,.279*side],[.26,.849,.14*side],[.26,.832,0]],.037)
@@ -249,14 +257,25 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   sink-=.45*transfer
   counter+=.80*transfer
   const crossfall=xc?Math.atan2(localHeight(0,-.48)-localHeight(0,.48),.96):0
-  const {roll,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,k,col)
+  // Carry the rib cage over the supporting diagonal. The gait mix
+  // changes continuously, with a short handover to the jump pose.
+  const walk=1-ease(clip((speed-1.55)/1.29))
+  const runWeight=ease(clip((speed-3.65)/1.86))
+  const loadBlend=active*(air?1-ease(clip(arc/.155)):ease(clip(landing/.32)))
+  const diagonal=Math.sin(phase-.66)
+  const leadWave=Math.sin(phase-1.36)*(s[8]||1)
+  const shift=loadBlend*mix((.008+.019*walk)*diagonal,.016*leadWave,runWeight)
+  const {roll:incline,matrix,bend,neckYaw,shoulder:shoulderRoll}=balance(speed,turn,crossfall,k,col)
+  const barrel=-.79*shift,roll=incline+barrel
+  const swing=new T.Matrix4().makeRotationX(barrel)
+  swing.setPosition(0,1.22*(1-cos(barrel)),shift-1.22*sin(barrel))
+  matrix.multiply(swing)
   const spine=pivot(0,1.22,pitch).premultiply(matrix)
   spine.premultiply(new T.Matrix4().makeTranslation(0,s[16]-sink,0))
   // Blend by speed through gait changes. During flight phase is held,
   // then reset at contact. Settle into the receiving beat in advance.
   const seek=air?ease(clip((arc-.54)/.46)):0
   const sway=sin(phase)*(1-seek)+sin((g===4?.575:.48)*2*pi)*seek
-  const walk=1-ease(clip((speed-1.55)/1.29))
   // The hind beat is phase zero. Lift the poll as the pelvis comes
   // under, then let the crest reach down through leading fore support.
   // Offset the trunk's rocking here so it does not invert this motion.
@@ -269,11 +288,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
   const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle,bend,arc,landing)
   const baseAngle=mix(baseNod,lift,carriage)
-  const nod=baseAngle+offset.nod
+  const nod=baseAngle+offset.nod+loadBlend*(.019*walk*sin(2*phase-.49)+.027*runWeight*sin(phase-.81))
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
   const jaw=mix(baseAngle*.31,-.276-.79*(lift+rocking),carriage)+offset.jaw
-  const yaw=neckYaw+offset.yaw
+  const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
   const impact=air?ease(clip((arc-.72)/.28)):ease(clip(1-landing/.39))
@@ -336,7 +355,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    }
    move(feet[i],sole)
   }
-  deform?.(breath,k,bend,active,t)
+  deform?.(breath,k,bend,active,t,phase,air?1-ease(clip(arc/.17)):ease(clip(landing/.26)))
   setMane(t,speed,sway,air?(arc-1)*s[43]:landing)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],transfer)
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.

@@ -20,8 +20,9 @@ try{
  for(let i=0;i<10;i++){
   await act('city'+i)
   const names=await p.locator('#track option').allTextContents()
-  assert.equal(names.length,9)
-  assert.ok(names[0].startsWith('GP · ')&&names[1].startsWith('Jump-off · '))
+  assert.equal(names.length,10)
+  assert.ok(names[0].startsWith('Masters · ')&&names[1].startsWith('Jump-off · '))
+  assert.match(await p.locator('#courseInfo').innerText(),/(18|19|20) efforts/i)
   titles.add(names[0]);titles.add(names[1])
  }
  assert.equal(titles.size,20)
@@ -64,7 +65,7 @@ try{
  await portraits.nth(5).click()
  await p.selectOption('#track','0')
  await act('enterGP')
- assert.match(await p.locator('h2').innerText(),/Yacht Club Cup/i)
+ assert.match(await p.locator('h2').innerText(),/Riviera Masters/i)
  await shot('brief')
  await act('start')
  await p.waitForSelector('#hud',{timeout:90000})

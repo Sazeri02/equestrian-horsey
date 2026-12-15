@@ -62,7 +62,7 @@ try{
   for(const cam of process.env.SWAP?[99,5]:site===0?[99,98,97,5,0]:site===5||site===8?[99,5,0,4]:[99,5,0]){
    const {jpg,...row}=await p.evaluate(args=>window.shoot(...args),[748,cam])
    assert.deepEqual(errors,[])
-   assert.equal(row.bones,rich?100:21)
+   assert.equal(row.bones,rich?205:21)
    assert.equal(row.triangles,rich?350000:18000)
    const name=[site,mount,cam].join('-')
    writeFileSync(root+'/'+name+'.jpg',Buffer.from(jpg,'base64'))

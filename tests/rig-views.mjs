@@ -52,7 +52,7 @@ try{
   for(const [tick,cam] of all.length===3?[[875,7]]:[[746,7],[803,7],[833,7],[860,7],[875,7],[889,7],[927,7],[833,0],[875,5],[811,6]]){
    const {jpg,...row}=await p.evaluate(([t,c])=>window.shoot(t,c),[tick,cam])
    writeFileSync(folder+mode+'-'+tick+'-'+cam+'.jpg',Buffer.from(jpg,'base64'))
-   assert.equal(row.bones,mode==='cinematic'?100:21)
+   assert.equal(row.bones,mode==='cinematic'?205:21)
    if(tick===875&&cam===7)console.log(mode,row)
    if(tick===875&&cam===7)all.push({mode,...row})
   }

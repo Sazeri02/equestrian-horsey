@@ -1,0 +1,91 @@
+import * as T from 'three'
+import {rand,V,clip} from './mesh'
+import {ribExpansion} from './coat'
+
+// Shape the lateral muscle boundaries in the bind pose. Work transversely
+// so the poll, saddle, lower limbs, dock and bit keep their rig landmarks.
+export function definition(g:T.BufferGeometry){
+ const p=g.attributes.position,c=g.attributes.color
+ const band=(d:number,w:number)=>Math.exp(-((d/w)**2))
+ const edge=(t:number)=>{const u=clip(t);return u*u*(3-2*u)}
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=Math.abs(z)
+  if(y<.69||y>1.96||x>1.14||Math.abs(x)<.36||side<.058)continue
+  let d=0
+  if(x>0){
+   // Caudal edge of scapula, triceps and the groove above the chest.
+   const u=x-.53+.49*(y-1.29)
+   d+=band(y-1.3,.206)*(.013*band(u,.092)-.007*band(u-.12,.039))
+   d+=band(y-1.126,.142)*(.011*band(x-.49-.27*(y-1.1),.096)-.006*band(x-.606-.36*(y-1.1),.033))
+   const v=y-1.57-.78*(x-.83)
+   d+=band(x-.815,.206)*(.009*band(v-.073,.096)-.006*band(v+.033,.028))
+   // Keep shallow sliver triangles along the axillary crease flat.
+   d*=1-band(x-.655,.083)*band(y-1.417,.065)
+   d*=edge((x-.36)/.099)*edge((1.14-x)/.142)*edge((1.96-y)/.12)
+  }else{
+   // Semitendinosus behind the stifle and the gluteal shelf above it.
+   const u=x+.809+.094*Math.sin((y-1.02)*7)
+   d+=band(y-1.154,.242)*(.014*band(u-.106,.127)-.009*band(u,.043)+.008*band(u+.093,.085))
+   d+=band(x+.66,.189)*(.012*band(y-1.432,.114)-.007*band(y-1.317-.25*(x+.69),.046))
+   d*=1-band(x+.838,.11)*band(y-1.057,.084)
+   d*=edge((-x-.36)/.175)*edge((1.61-y)/.146)
+  }
+  d*=edge((y-.69)/.234)*edge((side-.058)/.116)
+  p.setZ(i,z+Math.sign(z)*d)
+  const tint=1+Math.min(0,11*d)
+  c.setXYZ(i,c.getX(i)*tint,c.getY(i)*tint,c.getZ(i)*tint)
+ }
+ g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
+ return g
+}
+
+// A sparse outer coat breaks up the silhouette at grazing angles. Sample
+// real follicles without replacement and carry all four joint influences
+// through to the tip so the tufts bend with the underlying skin.
+export function guard(horse:T.SkinnedMesh,color:T.Color,motion:T.Vector3){
+ const {position:p,normal:n,color:c,skinIndex:j,skinWeight:w,_groom:comb,_hide:hide}=horse.geometry.attributes
+ const count=8333,rng=rand(9843),roots=new Uint32Array(count)
+ const pos=new Float32Array(count*9),norm=pos.slice(),rgb=pos.slice()
+ const joints=new Uint16Array(count*12),weights=new Float32Array(count*12)
+ let seen=0
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i)
+  if(y<.24||x>1.18||hide.getW(i)>.32||(x>-.34&&x<.315&&y>1.21))continue
+  const slot=seen<count?seen:Math.floor((seen+1)*rng())
+  if(slot<count)roots[slot]=i
+  seen++
+ }
+ if(seen<count)throw Error('Insufficient coat surface')
+ const a=V(),b=V(),stroke=V(),across=V(),joint=new T.Vector4(),weight=joint.clone()
+ for(let k=0;k<count;k++){
+  const i=roots[k]
+  a.fromBufferAttribute(p,i);b.fromBufferAttribute(n,i).normalize()
+  stroke.fromBufferAttribute(comb,i).multiplyScalar(2).subScalar(1).projectOnPlane(b).normalize()
+  across.crossVectors(stroke,b).multiplyScalar(.00041+.00056*rng())
+  const length=(.005+.006*rng())*(.53+.67*comb.getW(i))
+  a.toArray(pos,k*9)
+  a.clone().add(across).toArray(pos,k*9+3)
+  a.addScaledVector(across,.5).addScaledVector(stroke,length).addScaledVector(b,.0011+.0021*rng()).toArray(pos,k*9+6)
+  joint.set(j.getX(i),j.getY(i),j.getZ(i),j.getW(i));weight.set(w.getX(i),w.getY(i),w.getZ(i),w.getW(i))
+  const tint=(.81+.36*rng())*(.42+.58*hide.getX(i))
+  for(let m=0;m<3;m++){
+   const v=k*3+m,q=tint*(m===2?1.21:1)
+   joint.toArray(joints,v*4);weight.toArray(weights,v*4);b.toArray(norm,v*3)
+   rgb[v*3]=q*c.getX(i);rgb[v*3+1]=q*c.getY(i);rgb[v*3+2]=q*c.getZ(i)
+  }
+ }
+ const g=new T.BufferGeometry()
+ for(const [name,data] of Object.entries({position:pos,normal:norm,color:rgb,skinWeight:weights,skinIndex:joints}))
+  g.setAttribute(name,new T.BufferAttribute(data,name.startsWith('skin')?4:3))
+ const mat=new T.MeshLambertMaterial({color,vertexColors:true,side:T.DoubleSide})
+ mat.onBeforeCompile=shader=>{
+  shader.uniforms.hideMotion={value:motion}
+  shader.vertexShader='uniform vec3 hideMotion;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+ribExpansion)
+ }
+ const hair=new T.SkinnedMesh(g,mat)
+ hair.bind(horse.skeleton,horse.bindMatrix.clone());hair.name='Guard hairs'
+ hair.position.copy(horse.position);hair.quaternion.copy(horse.quaternion);hair.scale.copy(horse.scale)
+ hair.frustumCulled=false;hair.receiveShadow=true
+ horse.parent!.add(hair)
+ return {hair,roots}
+}

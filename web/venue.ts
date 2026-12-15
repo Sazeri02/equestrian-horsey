@@ -401,6 +401,7 @@ function pot(p:T.Group,x:number,z:number,k:number){
 }
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
+ local.userData.fence=true
  local.rotation.y=-Math.atan2(...g.d)
  const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
  const design=wingStyle(c,g)

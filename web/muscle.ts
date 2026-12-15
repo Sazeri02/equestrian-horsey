@@ -1,7 +1,7 @@
 // Corrective joints work in their driver's bind space. Each envelope takes
 // weight only from that driver so neutral corrections preserve the IK pose.
 import * as T from 'three'
-type Signal='breath'|'reach'|'arch'|'turn'|'fore'|'knee'|'elbow'|'frontLoad'|'hind'|'stifle'|'hock'|'hindLoad'|'nostril'|'chew'|'blink'
+type Signal='ribWave'|'neckWave'|'backWave'|'breath'|'reach'|'arch'|'turn'|'fore'|'knee'|'elbow'|'frontLoad'|'hind'|'stifle'|'hock'|'hindLoad'|'nostril'|'chew'|'blink'
 type Patch={name:string,driver:string,side:number,x:number,y:number,z:number,rx:number,ry:number,rz:number,source:Signal,dx:number,dy:number,dz:number}
 const fields:Patch[]=[]
 function region(side:number){
@@ -51,12 +51,56 @@ for(const s of [-1,1]){
  add('ForeFetlock',f+'Cannon',.616,.19,.199,.069,.064,.069,'frontLoad',-3,-2,4)
  add('BicepsFemoris',h+'Upper',-.699,1.173,.298,.188,.185,.107,'hind',-6,6,13)
  add('Quadriceps',h+'Upper',-.489,1.099,.274,.147,.15,.107,'stifle',7,5,10)
- add('Stifle',h+'Lower',-.412,.931,.212,.116,.108,.105,'stifle',6,3,5)
+ add('Stifle',h+'Lower',-.448,.926,.228,.119,.111,.111,'stifle',6,3,5)
  add('Gaskin',h+'Lower',-.642,.808,.243,.136,.144,.09,'hock',4,4,7)
  add('Achilles',h+'Lower',-.832,.743,.171,.088,.136,.069,'stifle',-4,2,3)
  add('Hock',h+'Cannon',-.861,.579,.206,.091,.105,.073,'hock',-4,1,4)
  add('HindTendon',h+'Cannon',-.866,.353,.167,.044,.15,.066,'hindLoad',-3,1,2)
  add('HindFetlock',h+'Cannon',-.792,.195,.198,.072,.068,.067,'hindLoad',-3,-2,4)
+}
+// Additional moving regions, sampled along the horse rather than applied
+// as a single offset to its trunk. Each station takes local motion from
+// the limb chain or a phased wave along the rib cage and spine.
+for(let i=0;i<17;i++){
+ const u=i/16,x=-.91+1.37*u
+ const y=1.533+.085*Math.exp(-(((x+.68)/.2)**2))+.097*Math.exp(-(((x-.46)/.19)**2))
+ mid('Dorsal'+(i+1),body,x,y,0,.114,.102,.144,'backWave',4,11,0)
+}
+for(const s of [-1,1]){
+ const add=region(s),f=s<0?'LF':'RF',h=s<0?'LH':'RH'
+ for(let i=0;i<13;i++){
+  const u=i/12
+  add('Intercostal'+(i+1),body,-.428+.797*u,1.169+.052*u,.311+.048*Math.sin(Math.PI*u),.102,.291,.141,'ribWave',3,-4,13)
+ }
+ for(let i=0;i<6;i++){
+  const u=i/5
+  add('CervicalFan'+(i+1),neck,.616+.408*u,1.545+.39*u,.16-.043*u,.119,.146,.092,'neckWave',6,-8,11)
+ }
+ add('HipFlexor',body,-.493,1.296,.305,.137,.139,.13,'hind',11,-6,9)
+ add('TailBase',body,-.954,1.376,.123,.102,.145,.108,'hind',-6,7,6)
+ add('Croup',body,-.829,1.457,.251,.135,.107,.117,'hindLoad',-4,8,7)
+ add('AbdominalWall',body,-.122,.947,.242,.27,.19,.134,'ribWave',-5,-11,9)
+ add('Chest',body,.724,1.324,.168,.167,.114,.136,'frontLoad',8,5,9)
+ add('ShoulderBlade',body,.439,1.506,.203,.14,.13,.117,'fore',17,10,8)
+ add('ShoulderPoint',body,.662,1.268,.215,.152,.138,.14,'elbow',10,4,11)
+ add('ForeBiceps',f+'Upper',.606,1.126,.192,.128,.137,.106,'elbow',9,4,10)
+ add('Olecranon',f+'Upper',.416,1.072,.234,.137,.119,.126,'frontLoad',-6,4,8)
+ add('RadiusHead',f+'Lower',.523,.905,.219,.089,.12,.097,'elbow',7,5,5)
+ add('Forearm',f+'Lower',.565,.835,.239,.078,.123,.087,'frontLoad',4,8,6)
+ add('ForeRadial',f+'Lower',.597,.685,.151,.08,.104,.087,'knee',-5,4,5)
+ add('AccessoryCarpal',f+'Carpus',.573,.576,.172,.073,.084,.076,'frontLoad',-4,3,4)
+ add('ForeSplint',f+'Cannon',.65,.414,.178,.057,.117,.079,'frontLoad',4,-1,2)
+ add('ForeSuspensory',f+'Cannon',.583,.26,.172,.058,.105,.074,'knee',-4,2,3)
+ add('ForeSesamoid',f+'Cannon',.589,.172,.145,.07,.058,.076,'frontLoad',-6,-4,4)
+ add('Adductor',h+'Upper',-.654,1.08,.232,.168,.146,.145,'hind',-7,-4,-9)
+ add('Vastus',h+'Upper',-.574,1.182,.286,.125,.143,.12,'stifle',10,8,11)
+ add('Patella',h+'Lower',-.503,.853,.225,.099,.098,.111,'hindLoad',7,5,5)
+ add('Tibial',h+'Lower',-.567,.824,.153,.119,.13,.094,'hock',6,4,5)
+ add('Peroneal',h+'Lower',-.728,.715,.215,.114,.119,.084,'hindLoad',-4,7,6)
+ add('Calcaneus',h+'Cannon',-.9,.614,.167,.091,.113,.09,'hock',-5,6,4)
+ add('HindSplint',h+'Cannon',-.805,.438,.185,.058,.123,.077,'hindLoad',4,1,3)
+ add('HindSuspensory',h+'Cannon',-.829,.271,.167,.059,.118,.073,'hock',-4,3,3)
+ add('HindSesamoid',h+'Cannon',-.818,.17,.142,.065,.057,.068,'hindLoad',-5,-4,3)
 }
 export function bindMuscles(mesh:T.SkinnedMesh){
  const g=mesh.geometry,bones=mesh.skeleton.bones.slice(),rig=bones[0].parent!
@@ -107,7 +151,7 @@ export function drivers(skeleton:T.Skeleton){
  }
  const sides=['L','R'].map(s=>[bone('Spine'),...['F','H'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(k=>bone(s+l+k)))])
  const signals=sides.map(()=>({} as Record<Signal,number>))
- return (breath:number,effort:number,bend:number,active:number,t:number)=>{
+ return (breath:number,effort:number,bend:number,active:number,t:number,phase:number,ground:number)=>{
   const reach=relative(bone('Neck'),bone('Spine'))
   for(let i=0;i<2;i++){
    const [trunk,arm,radius,front,pastern,thigh,tibia,rear,foot]=sides[i],q=signals[i]
@@ -121,7 +165,16 @@ export function drivers(skeleton:T.Skeleton){
    q.nostril=.45*breath+.49*active+.13*effort
   }
   for(const {p,b,base} of links){
-   const v=(p.side?signals[p.side>0?1:0][p.source]:(signals[0][p.source]+signals[1][p.source])*.5)*.001
+   const drive=active*ground
+   const side=p.side>0?1:0,q=signals[side]
+   const wave=p.source==='backWave'
+    ?.44*breath+.5*effort+drive*Math.sin(phase-1.74*p.x-.81)
+    :p.source==='ribWave'
+    ?.68*breath+.43*q.fore-.34*q.hind+drive*(.63*p.side*Math.sin(phase-1.27*p.x)+.43*Math.sin(phase-.66*p.x))
+    :p.source==='neckWave'
+    ?.43*q.reach+.38*q.turn+.47*q.arch+.61*drive*Math.cos(phase-2.43*p.x)
+    :undefined
+   const v=wave===undefined?(p.side?signals[p.side>0?1:0][p.source]:(signals[0][p.source]+signals[1][p.source])*.5)*.001:wave*.001
    const m=b.matrix.copy(base.matrix).elements
    for(let j=0;j<3;j++)m[12+j]+=v*(p.dx*m[j]+p.dy*m[j+4]+p.dz*m[j+8])
    b.matrixAutoUpdate=false;b.matrixWorldNeedsUpdate=true

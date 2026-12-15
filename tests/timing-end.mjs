@@ -73,7 +73,7 @@ try{
  async function take(tick,angle,prefix=''){
   const {jpg,...row}=await p.evaluate(args=>window.shoot(...args),[tick,angle])
   assert.deepEqual(errors,[])
-  assert.equal(row.bones,rich?100:21)
+  assert.equal(row.bones,rich?205:21)
   assert.ok(row.colours>90,JSON.stringify(row))
   const name=prefix+angle+'-'+tick
   writeFileSync(root+'/'+name+'.jpg',Buffer.from(jpg,'base64'))

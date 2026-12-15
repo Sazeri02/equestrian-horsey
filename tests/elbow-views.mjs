@@ -52,7 +52,7 @@ try{
   for(const [id,tick,cam] of [['deep',860,9],['deep',868,9],['deep',874,9],['balanced',874,9],['deep',874,10],['deep',889,9],['balanced',833,9],['balanced',875,7]]){
    const {jpg,...row}=await p.evaluate(([id,t,c])=>window.shoot(id,t,c),[id,tick,cam])
    writeFileSync(folder+mode+'-'+id+'-'+tick+'-'+cam+'.jpg',Buffer.from(jpg,'base64'))
-   assert.equal(row.bones,mode==='cinematic'?100:21)
+   assert.equal(row.bones,mode==='cinematic'?205:21)
    all.push({mode,...row})
    console.log(mode,id,tick,cam,row.triangles)
   }

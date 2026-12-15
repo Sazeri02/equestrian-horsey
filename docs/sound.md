@@ -1,5 +1,7 @@
 # Sound at the course · 0.9.19
 
+For the latest 205-joint horse and gait audio see [build 0.10.10](masters.md). The measurements below describe the earlier build.
+
 Once you make a selection the programme opens with a flute over piano and strings. Leave the menu and the phrase fades away. Ride through a turn close to a grandstand, listen for the crowd to build, then try the field and the dressage court. The field opens into insects and leaves, with a distant spectator group at each question. The dressage audience is subdued. The night session drops the afternoon insects. A finished round has a short round of applause. The official bell, feet, breathing, tack, water and timber still follow the game. Freestyle retains the original 96 BPM score for judging.
 
 **Settings → Audio** has separate music and space controls. These recordings stay on their own buses. The space level controls the stands, hillside and applause. Ground and obstacles controls hoof and rail impacts. With music at zero the menu prelude and freestyle score are silent. A muted start is supported. The menu waits for a gesture.

@@ -1,5 +1,5 @@
 {
-  "version": "73edc2ed5428f583",
+  "version": "cc02de8540ee0569",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -53,7 +53,8 @@
         "tests/carriage-motion.mjs",
         "evidence/circuit/carriage.jpg",
         "evidence/circuit/carriage.json",
-        "evidence/circuit/carriage.mp4"
+        "evidence/circuit/carriage.mp4",
+        "web/guard.ts"
       ],
       "delivery": [
         "thalia.glb",
@@ -193,13 +194,15 @@
         "elbow958/current-balanced-balanced-875-7.jpg",
         "elbow958/round.mp4"
       ],
-      "finding": "0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
+      "finding": "0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
     },
     {
       "id": "feet",
       "source": [
         "web/hoof.ts",
-        "web/equitation.ts"
+        "web/equitation.ts",
+        "web/footfalls.ts",
+        "web/impacts.ts"
       ],
       "delivery": [
         "application"
@@ -274,7 +277,7 @@
         "review/sight939/prior/data.json",
         "reports/trackside939.log"
       ],
-      "finding": "Grandstand improves projected separation of the hind shoes in flight. The white sock is still briefly masked by a standard. The new depth filter preserved the shoe shadows and both forefoot contact ticks. The shadow of a stationary fence showed a small increase in pixel variation. The shoe shade fades with local clearance. Thalia’s forefeet receive the landing seven ticks apart and overlap briefly in profile. In revision 15 the lower hind shoe on Orion’s first vertical meets the grass instead of floating 153 mm above it. The final acceleration sweep found no unsupported launch in 11,544 jumps. Review the overlapping hind legs and the fast swing in profile. All 19,000 sampled revision 14 stadium jumps showed hind support at launch. In the first vertical the lower shoe now meets the grass at takeoff. The two hind legs still overlap in profile and the fastest swing is visible. All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
+      "finding": "0.10.10 · Foot placement matches across rig levels. Check heel load, fetlock flexion and audible contact on every surface. Grandstand improves projected separation of the hind shoes in flight. The white sock is still briefly masked by a standard. The new depth filter preserved the shoe shadows and both forefoot contact ticks. The shadow of a stationary fence showed a small increase in pixel variation. The shoe shade fades with local clearance. Thalia’s forefeet receive the landing seven ticks apart and overlap briefly in profile. In revision 15 the lower hind shoe on Orion’s first vertical meets the grass instead of floating 153 mm above it. The final acceleration sweep found no unsupported launch in 11,544 jumps. Review the overlapping hind legs and the fast swing in profile. All 19,000 sampled revision 14 stadium jumps showed hind support at launch. In the first vertical the lower shoe now meets the grass at takeoff. The two hind legs still overlap in profile and the fastest swing is visible. All launches in the two 0.9.28 timing sweeps had hind support. The lower shoe was within 0.48 mm of the terrain. In 0.9.27 the heel lifts over the toe at gallop. Horizontal displacement of the loaded toe peaked at 2.302 mm in the seven cases. At the seven recovered pushes both meshes held the planted hind sole within 0.50 mm of the terrain. Revision 12 lacked support on 20 of 870 takeoffs. The loaded rim can shift about a centimetre during a planted turn. The new elevated rear shoes separate in Follow but still overlap at some camera angles."
     },
     {
       "id": "rider",
@@ -314,7 +317,8 @@
         "tests/expression-motion.mjs",
         "tests/expression-views.mjs",
         "tests/expression-game.mjs",
-        "tests/expression-film.mjs"
+        "tests/expression-film.mjs",
+        "web/equipment.ts"
       ],
       "delivery": [
         "application"
@@ -460,7 +464,7 @@
         "look957/focus.mp4",
         "look957/round.mp4"
       ],
-      "finding": "0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
+      "finding": "0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
     },
     {
       "id": "tack",
@@ -479,7 +483,8 @@
         "tests/transition.mjs",
         "tests/transition-check.py",
         "tests/touch.mjs",
-        "tests/touch-check.py"
+        "tests/touch-check.py",
+        "web/equipment.ts"
       ],
       "delivery": [
         "application"
@@ -543,7 +548,7 @@
         "screens/touch952/now-balanced1.jpg",
         "screens/touch952/now-deep1.jpg"
       ],
-      "finding": "0.9.52 matches the bit and gloves across the last flight boundary. The change in visible length and the edges of both straps still need inspection."
+      "finding": "0.10.10 · Review the quilt and piping at grazing angles, rider boot intersections and girth contact. 0.9.52 matches the bit and gloves across the last flight boundary. The change in visible length and the edges of both straps still need inspection."
     },
     {
       "id": "stadium",
@@ -596,7 +601,9 @@
         "web/glazing.ts",
         "tests/park.ts",
         "docs/park.md",
-        "evidence/circuit/park.jpg"
+        "evidence/circuit/park.jpg",
+        "web/cover.ts",
+        "content/masters.ts"
       ],
       "delivery": [
         "application"
@@ -680,7 +687,7 @@
         "motion/lantern943.mp4",
         "reports/lighting943.json"
       ],
-      "finding": "0.10.9 adds tree belts, exterior sky reflections in WebGL, projected canopy shade on seating, Rome arch details and balconies in Monaco. Repeated window interiors, uniform banks and lack of reflections from adjacent geometry remain visible. 0.10.8 adds layered ridges and site-specific cloud lighting. Repeated stand bays and sparse surroundings are still visible. 0.10.4 adds pivoting photographers, hand flags and railings along both long stands. See docs/press.md. Faces and arms remain angular and repeated, and distant spectator motion needs hardware checks. 0.10.3 adds twelve jump wing designs, curled flower petals and double-sided course flags. See docs/wings.md for the render comparisons. The wing colours, materials and clearance around the foliage need further evaluation on hardware, particularly under floodlights. 0.10.2 separates the live screen, two-storey control building and LED results board, with pennants, a planted bank and a portal at the opposite entry. See docs/timing-end.md for the film comparison. Verify portal placement, nighttime glare, bank textures and occupied seats. The relay uses a simplified background. 0.10.1 moves the two-tier press building over the seating and opens the end view toward the officials. Ten settings share the footprint, distant crowd forms and lower terraces. Compare proportions, occupied rows, light direction and cutovers with further film passages. Roof and window shadows on the ground are approximate."
+      "finding": "0.10.10 · Check projected stadium shade, crowded approaches, programme variety and the legibility of crossing lines. WebGPU parity is open. 0.10.9 adds tree belts, exterior sky reflections in WebGL, projected canopy shade on seating, Rome arch details and balconies in Monaco. Repeated window interiors, uniform banks and lack of reflections from adjacent geometry remain visible. 0.10.8 adds layered ridges and site-specific cloud lighting. Repeated stand bays and sparse surroundings are still visible. 0.10.4 adds pivoting photographers, hand flags and railings along both long stands. See docs/press.md. Faces and arms remain angular and repeated, and distant spectator motion needs hardware checks. 0.10.3 adds twelve jump wing designs, curled flower petals and double-sided course flags. See docs/wings.md for the render comparisons. The wing colours, materials and clearance around the foliage need further evaluation on hardware, particularly under floodlights. 0.10.2 separates the live screen, two-storey control building and LED results board, with pennants, a planted bank and a portal at the opposite entry. See docs/timing-end.md for the film comparison. Verify portal placement, nighttime glare, bank textures and occupied seats. The relay uses a simplified background. 0.10.1 moves the two-tier press building over the seating and opens the end view toward the officials. Ten settings share the footprint, distant crowd forms and lower terraces. Compare proportions, occupied rows, light direction and cutovers with further film passages. Roof and window shadows on the ground are approximate."
     },
     {
       "id": "court",
@@ -707,7 +714,8 @@
         "web/arena-light.ts",
         "tests/park.ts",
         "docs/park.md",
-        "evidence/circuit/park.jpg"
+        "evidence/circuit/park.jpg",
+        "web/turf.ts"
       ],
       "delivery": [
         "application"
@@ -729,7 +737,7 @@
         "reports/check936.log",
         "motion/live-trackside936.mp4"
       ],
-      "finding": "0.10.9 reduces medium-scale contrast on sand and adds fine grain. Compare rake spacing and hoof displacement under different lights. 0.10.8 gives the jumping arena a full-field map, with scuffs and contact shading around the current fences. Sand grain, wear contrast and WebGPU parity need review. 0.10.1 uses the venue lighting pattern for sand and raised prints. Recheck colour continuity, clipping and wetness, especially in oblique light. The ground visibility change preserved the 40 sampled frames in this setting. Raking and accumulated hollows are visible. Close tread contact can show a gap because the judge retains level support. The distant mark fades to a planar image. The apron and watering pattern need further work."
+      "finding": "0.10.10 · Check blade brightness, repetitive grain, sand response and the moving shadow on disturbed ground. 0.10.9 reduces medium-scale contrast on sand and adds fine grain. Compare rake spacing and hoof displacement under different lights. 0.10.8 gives the jumping arena a full-field map, with scuffs and contact shading around the current fences. Sand grain, wear contrast and WebGPU parity need review. 0.10.1 uses the venue lighting pattern for sand and raised prints. Recheck colour continuity, clipping and wetness, especially in oblique light. The ground visibility change preserved the 40 sampled frames in this setting. Raking and accumulated hollows are visible. Close tread contact can show a gap because the judge retains level support. The distant mark fades to a planar image. The apron and watering pattern need further work."
     },
     {
       "id": "field",

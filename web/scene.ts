@@ -1,3 +1,4 @@
+import {cover} from './cover'
 import {stops} from '../content/circuit'
 import {cinematicModel} from './detail'
 import {stand,standLens} from './grandstand'
@@ -57,6 +58,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   sc.add(comparison.root)
  }
  const chase=pursuit()
+ let canopy:ReturnType<typeof cover>|undefined
  let restoreSun:(()=>void)|undefined
  let streams:(()=>void)[]=[]
  let yaw=0,reset=true,scale=1,offset=0,tilt=0
@@ -79,6 +81,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(sc){
    land.relay?.dispose()
    restoreSun?.();restoreSun=undefined
+   canopy?.release();canopy=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
    sc.traverse(o=>{
     if(o instanceof T.Mesh){mats.add(o.material);geos.add(o.geometry);if(o instanceof T.InstancedMesh)o.dispose()}
@@ -106,11 +109,12 @@ export async function gameView(canvas:HTMLCanvasElement){
     }
    }
    actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(smooth&&light)restoreSun=daylight(sc)
   })
  }
  function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,landing=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32]){
-  actor.pose(s,time,salute,landing,earlierSeat,prepared,turn);land.update(s,cam)
+  actor.pose(s,time,salute,landing,earlierSeat,prepared,turn);land.update(s,cam);canopy?.update()
   for(const write of streams)write()
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
   const arena=course.mode===0||course.mode===3

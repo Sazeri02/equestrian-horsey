@@ -29,7 +29,38 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
    if(drawing)ctx.lineTo(x,y);else ctx.moveTo(x,y)
    drawing=true
   }
-  ctx.strokeStyle='#ecc675c5';ctx.lineWidth=full?3.8:2.25;ctx.stroke()
+  const masters=c.id.startsWith('masters')
+  ctx.strokeStyle=masters?'#d1e0d983':'#ecc675c5';ctx.lineWidth=full?3.8:2.25;ctx.stroke()
+  if(masters){
+   // Locate the previous and next gates on the route in course order.
+   // At a crossing the nearest segment alone can point the wrong way.
+   let first=0,last=route.length-1
+   if(s&&!full){
+    const next=clip(s[24],1,c.g.length-1)
+    const nearest=(p:P)=>{
+     let best=Infinity,index=0
+     for(let i=0;i<route.length;i++){
+      const d=len(route[i],p)
+      if(d<best){best=d;index=i}
+     }
+     return index
+    }
+    first=nearest(c.g[next-1].p);last=nearest(c.g[next].p)
+    ctx.beginPath()
+    for(let i=first;i<=last;i++)ctx.lineTo(px(route[i][0]),py(route[i][1]))
+    ctx.strokeStyle='#081c28';ctx.lineWidth=5.5;ctx.stroke()
+    ctx.strokeStyle='#ffcf63';ctx.lineWidth=3;ctx.stroke()
+   }
+   ctx.strokeStyle='#ffdf87';ctx.lineWidth=full?3:2
+   for(let i=first+(full?22:9);i<last-3;i+=full?40:24){
+    const a=route[i-2],b=route[i+2]
+    ctx.save();ctx.translate(px(route[i][0]),py(route[i][1]))
+    ctx.rotate(Math.atan2(a[1]-b[1],b[0]-a[0]))
+    const n=full?6:3.5
+    ctx.beginPath();ctx.moveTo(-n,-n);ctx.lineTo(n,0);ctx.lineTo(-n,n);ctx.stroke()
+    ctx.restore()
+   }
+  }
  }
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+(full?16:13)+'px sans-serif'
  if(dress){
@@ -41,7 +72,14 @@ export function map(canvas:HTMLCanvasElement,c:Course,s?:Float32Array,route=c.ro
    let active=s&&j===s[24]
    if(!g.k){ctx.fillStyle='#fff';if(!xc||!full)ctx.fillText(g.num?'F':'S',u+15,v)}
    ctx.strokeStyle=active?'#ffd060':s&&j<s[24]?'#6fe6bc':'#f5f8ff';ctx.lineWidth=active?6:3;ctx.beginPath();ctx.moveTo(u-b*d,v-a*d);ctx.lineTo(u+b*d,v+a*d);ctx.stroke()
-   if(full&&g.k&&!g.alt){ctx.fillStyle='#fff';ctx.fillText(label(g),u+d+14,v)}
+   if(full&&g.k&&!g.alt){
+    const text=label(g),x=u+(u>w*.8?-1:1)*(d+14)
+    ctx.fillStyle='#fff'
+    if(c.id.startsWith('masters')){
+     ctx.lineWidth=5;ctx.strokeStyle='#143638';ctx.strokeText(text,x,v)
+    }
+    ctx.fillText(text,x,v)
+   }
   })
  }
  if(ghost){

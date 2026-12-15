@@ -55,7 +55,7 @@ try{
  async function shot(name,...args){
   const {jpg,...row}=await p.evaluate(args=>window.frame(...args),args)
   assert.deepEqual(errors,[])
-  assert.equal(row.bones,rich?100:21)
+  assert.equal(row.bones,rich?205:21)
   writeFileSync(root+'/'+name+'.jpg',Buffer.from(jpg,'base64'))
   console.log(name,row.hash,row.pose)
   records.push({name,...row})

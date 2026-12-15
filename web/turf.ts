@@ -68,9 +68,22 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
  }
  const grassMat=clumps.material as T.MeshLambertMaterial
  // Soft transmission on the reverse face of a blade.
- grassMat.emissive.setHex(night?0x222509:0x444b21)
+ grassMat.emissive.setHex(night?0x222509:0x24280f)
  // A subpixel blade should contribute close to the average grass colour.
- if(low){grassMat.emissive.setHex(night?0x24250d:0x464922);grassMat.color.setScalar(.83)}
+ if(low){grassMat.emissive.setHex(night?0x24250d:0x2b2e12);grassMat.color.setScalar(.83)}
+ // The short blade receives the same indirect light as its root.
+ // A two-sided triangle must not switch from gold to black as we orbit.
+ if(!night){
+  grassMat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    totalEmissiveRadiance*=min(1.,diffuseColor.g*3.1);
+   `).replace('#include <normal_fragment_begin>',`
+    #include <normal_fragment_begin>
+    normal*=faceDirection;
+   `)
+  }
+ }
  const mat=new T.Matrix4(),scale=V(),color=new T.Color()
  function seed(i:number,j:number){
   const k=square(i,j)
@@ -81,7 +94,7 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
    for(let n=0;n<a.length;n+=6){
     const x=i+r(),v=j+r()
     a[n]=x;a[n+1]=v;a[n+2]=6.28*r();a[n+3]=.55+.62*r()
-    a[n+4]=.79+.36*r()
+    a[n+4]=night?.79+.36*r():.46+.25*r()
     a[n+5]=abs(x)<44.96&&abs(v)<59.96&&!wet(x,v)?light(x,-v):0
    }
    patches.set(k,a)

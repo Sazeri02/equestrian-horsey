@@ -1,3 +1,4 @@
+import {shell} from './equipment'
 import {sculptExpression,expressionAt,cornea} from './expression'
 import * as T from 'three'
 import {V,mesh,oval,curve,loft,material,group,bake,clip,rand} from './mesh'
@@ -8,7 +9,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const hat=group(face)
  const base=[0xe4a889,0xae6c51,0xe0ab93][which]
  const hair=[0x331e17,0x211913,0x653525][which]
- const skin=material(base,.69),black=0x191717
+ const skin=material(new T.Color(base).multiplyScalar(.56).getHex(),.69),black=0x191717
  const helmet=field?silk:material(0x10192c,.66)
  const sections=[
   [-.100,.047,.004,.004],[-.098,.047,.019,.023],[-.092,.037,.032,.04],
@@ -77,7 +78,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    const fleck=Math.max(0,sin(990*z+450*y)*cos(669*z-811*y))**9
    const blush=front>0?q.cheek+.47*q.wing+.28*q.trough:0
    const tone=shade*(1-(front>0?.8*q.split:0))*(1+.028*mottling-.245*fleck*blush)
-   co.push(color.r*tone*(1+.067*blush-.26*lip),color.g*tone*(1-.157*blush-.61*lip),color.b*tone*(1-.108*blush-.44*lip))
+   co.push(color.r*tone*(1+.047*blush-.2*lip),color.g*tone*(1-.105*blush-.63*lip),color.b*tone*(1-.07*blush-.4*lip))
    const a=i*nx+j,b=i*nx+(j+1)%nx
    if(i)idx.push(a-nx,a,b,b,b-nx,a-nx)
   }
@@ -97,7 +98,25 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    vec3 p=fract(floor(cell)*vec3(.1031,.1030,.0973));
    p+=dot(p,p.yzx+33.33);
    float pore=fract((p.x+p.y)*p.z)-.5;
-   diffuseColor.rgb*=1.+.126*fade*pore;
+   vec2 cheek=vec2(abs(facePoint.z)-.044,facePoint.y+.023);
+   float cheekbone=exp(-dot(cheek,cheek)*1850.);
+   vec2 bridge=vec2(facePoint.z,facePoint.y+.026);
+   float nose=exp(-dot(bridge,bridge)*3600.);
+   float face=smoothstep(.02,.066,facePoint.x);
+   float temple=smoothstep(.047,.076,abs(facePoint.z));
+   float lip=1.-smoothstep(.65,1.,length(vec2(facePoint.z/.026,(facePoint.y+.058)/.009)));
+   float freckle=smoothstep(.33,.47,pore)*(cheekbone+.45*nose);
+   float visor=smoothstep(-.016,.024,facePoint.y)*face;
+   diffuseColor.rgb*=1.-.18*temple-.31*visor+.115*fade*pore;
+   diffuseColor.rgb*=mix(vec3(1.),vec3(.83,.681,.56),freckle*face);
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor-=face*(.14*nose+.095*cheekbone+.183*lip);
+  `).replace('#include <opaque_fragment>',`
+   float grazing=1.-max(0.,dot(normal,normalize(vViewPosition)));
+   outgoingLight+=vec3(.095,.037,.024)*grazing*grazing*(1.-visor);
+   outgoingLight+=vec3(.029,.016,.012)*face*(cheekbone+.58*lip);
+   #include <opaque_fragment>
   `)
  }
  const skinMesh=mesh(face,surface,complexion)
@@ -109,7 +128,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const z=(v:number)=>side*v
   // The helix wraps a darker concha, separating the lobe from the ear rim.
   oval(hat,skin,.0005,-.013,z(.075),.0155,.027,.012).rotation.z=-.21
-  oval(hat,new T.Color(base).multiplyScalar(.44).getHex(),.001,-.011,z(.085),.009,.016,.0026)
+  oval(hat,new T.Color(base).multiplyScalar(.25).getHex(),.001,-.011,z(.085),.009,.016,.0026)
   const ear=(points:number[][],width:number)=>curve(hat,skin,points.map(([x,y,a])=>[x,y,z(a)]),width,14,6)
   ear([[.011,-.008,.084],[.009,.004,.085],[0,.009,.085],[-.011,.003,.086],[-.013,-.01,.087],[-.007,-.023,.086],[.001,-.031,.084]],.0033)
   ear([[.002,-.022,.087],[-.005,-.01,.088],[.001,.001,.088]],.0023)
@@ -241,13 +260,16 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const a=i*PI*2/9
   curve(hat,i%3?hair:0x452f29,[[-.073,-.051+.031*cos(a),.038*sin(a)],[-.106,-.051+.045*cos(a+.39),.05*sin(a+.39)],[-.149,-.051+.019*cos(a+.55),.026*sin(a+.55)]],.004,9,4)
  }
- loft(hat,helmet,[[.026,.123,.104,-.012],[.04,.13,.108,-.012],[.076,.13,.109,-.013],[.111,.12,.102,-.017],[.136,.102,.084,-.019],[.155,.073,.062,-.018],[.168,.04,.037,-.018],[.173,.002,.002,-.016]],36)
- oval(hat,helmet,.087,.043,0,.099,.007,.114).rotation.z=-.072
- oval(hat,black,.081,.039,0,.102,.006,.113).rotation.z=-.073
- oval(hat,0x554839,-.018,.174,0,.012,.005,.012)
- for(let i=0;i<6;i++){
-  const a=PI*i/3
-  curve(hat,field?0x284467:0x213049,[[-.018,.172,0],[.064*cos(a)-.018,.16,.057*sin(a)],[.111*cos(a)-.018,.124,.095*sin(a)],[.13*cos(a)-.013,.076,.109*sin(a)],[.127*cos(a)-.012,.039,.107*sin(a)]],.0015,15,4)
+ if(!low&&!field)shell(face)
+ else{
+  loft(hat,helmet,[[.026,.123,.104,-.012],[.04,.13,.108,-.012],[.076,.13,.109,-.013],[.111,.12,.102,-.017],[.136,.102,.084,-.019],[.155,.073,.062,-.018],[.168,.04,.037,-.018],[.173,.002,.002,-.016]],36)
+  oval(hat,helmet,.087,.043,0,.099,.007,.114).rotation.z=-.072
+  oval(hat,black,.081,.039,0,.102,.006,.113).rotation.z=-.073
+  oval(hat,0x554839,-.018,.174,0,.012,.005,.012)
+  for(let i=0;i<6;i++){
+   const a=PI*i/3
+   curve(hat,field?0x284467:0x213049,[[-.018,.172,0],[.064*cos(a)-.018,.16,.057*sin(a)],[.111*cos(a)-.018,.124,.095*sin(a)],[.13*cos(a)-.013,.076,.109*sin(a)],[.127*cos(a)-.012,.039,.107*sin(a)]],.0015,15,4)
+  }
  }
  bake(hat,true)
  bake(brows,true)

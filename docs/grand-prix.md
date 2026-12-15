@@ -1,8 +1,8 @@
-# Grand Prix · 0.10.9
+# Grand Prix · 0.10.10
 
 Open **Grand Prix**, pick a venue, then choose the course, horse and footing. Selecting a new venue restores its suggested footing. Choose **Review round → Enter arena**. On Guided, tap W three times for canter. The line aid uses the same course plan on both surfaces. Use the camera control to switch views. Esc opens the pause menu. Retire after starting to keep an attempt for playback.
 
-Each city offers [its own main round and jump-off](tour.md). Finish the local main round clear and choose **Ride the jump-off** to carry the same horse and footing into the sprint. You can also practise the sprint directly. The circuit has no season standings. The Athens championship remains under **Competition**. The ten settings are original interpretations of show jumping venues, with common 90 × 120 m rails, shared seating modules and seven reusable courses. Distances, architectural forms, ground plans and events are adapted for the game. The circuit does not represent an official calendar.
+Each city opens with a [Masters round of 18–20 efforts](masters.md) and retains its [Classic round and jump-off](tour.md). Finish either main round clear and choose **Ride the jump-off** to carry the same horse and footing into the sprint. You can also practise the sprint directly. The circuit has no season standings. The Athens championship remains under **Competition**. The ten settings are original interpretations of show jumping venues, with common 90 × 120 m rails, shared seating modules and seven reusable courses. Distances, architectural forms, ground plans and events are adapted for the game. The circuit does not represent an official calendar.
 
 | City | Setting | Architecture and light | Suggested footing |
 | --- | --- | --- | --- |

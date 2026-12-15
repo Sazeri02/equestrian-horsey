@@ -15,7 +15,7 @@ try{
   const start=performance.now(),full=cinematicModel(model),setup=performance.now()-start
   const samples=[],peak={},attachments={},original=full.getObjectByName('Thalia')
   const g=original.geometry,idx=g.index.array,{position:pos,skinIndex,skinWeight}=g.attributes
-  const weights=new Float64Array(100)
+  const weights=new Float64Array(205)
   for(let j=0;j<skinIndex.array.length;j++)weights[skinIndex.array[j]]=Math.max(weights[skinIndex.array[j]],skinWeight.array[j])
   const a=V(),b=V(),c=V(),v=V()
   const points=new Float32Array(3*pos.count),faces=idx.length/3
@@ -26,7 +26,7 @@ try{
    d.c=course;d.version=lesson?14:15
    const actors=[model,full].map(m=>pair(m,0,course.mode,false,course))
    const run=new Run(wasm,course,0,d.help,0,0,d)
-   const horse=actors[1].horse
+   const horse=actors[1].horse,rest=horse.geometry.attributes.position
    if(id==='balanced'){
     const {mane,ears,nose,feet,tail}=actors[1]
     for(const [key,objects] of Object.entries({mane:[mane],ears,nose,feet,tail:[tail.mesh]})){
@@ -63,7 +63,7 @@ try{
      const area=b.sub(a).cross(c.sub(a)).length()*5e5
      min=Math.min(min,area)
      if(area<.01)collapsed++
-     a.fromBufferAttribute(pos,idx[j]);c.fromBufferAttribute(pos,idx[j+2])
+     a.fromBufferAttribute(rest,idx[j]);c.fromBufferAttribute(rest,idx[j+2])
      const stretch=v.fromArray(points,idx[j]*3).distanceToSquared(b.fromArray(points,idx[j+2]*3))/a.distanceToSquared(c)
      if(stretch>2.25||stretch<.25)extreme++
     }
@@ -73,7 +73,7 @@ try{
   return {samples,peak,setup,grip,shoe,rig,attachments}
  })
  console.log(JSON.stringify(data))
- assert.equal(Object.keys(data.peak).length,79)
+ assert.equal(Object.keys(data.peak).length,184)
  assert(Math.min(...Object.values(data.peak))>.001)
  assert(data.samples.every(s=>s.minMM2>0))
  assert(data.grip<1e-6&&data.shoe===0&&data.rig===0)

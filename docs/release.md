@@ -1,6 +1,12 @@
-# Development release · 0.10.9
+# Development release · 0.10.10
 
 ## Current build
+
+[Masters rounds and horse movement](masters.md) includes ten new circuits, a 205-joint Cinematic rig, coat and rider details, gait motion, hoof sound, grass and sand changes and projected shade. Manifest cc02de8540ee0569 lists 35 payloads totalling 7,971,610 bytes. Estimated gzip size is 5,310,615 bytes.
+
+The numerical suite, Club and Expert input trials, 44-pose motion review, six-mount attachment checks and packaged software WebGL tests passed. Monaco retirement and replay survived reload. The packaged game resumed after switching through all three fixed graphics presets. Live hardware performance, long-session playability and art acceptance remain open.
+
+## Previous build · 0.10.9
 
 [Outdoor planting, glazing and stadium shade](park.md) follow the sky and ground pass. Manifest 73edc2ed5428f583 lists 35 payloads totalling 7,953,091 bytes. Estimated gzip size is 5,303,250 bytes. Course geometry, scoring, simulation and save format are unchanged.
 

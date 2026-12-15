@@ -1,5 +1,7 @@
 # The Cinematic horse · 0.9.54
 
+For the latest 205-joint horse and gait audio see [build 0.10.10](masters.md). The measurements below describe the earlier build.
+
 Choose **Settings → Picture & sound → Graphics → Cinematic**. In Replays, open **The last stride** and use Grandstand to inspect the fold. Switch to Follow for the rear view. For riding on the cloud machine choose Performance. All three mounts use the same surface construction.
 
 | Graphics | Weighted joints | Body vertices | Body triangles | Median render and readback |
