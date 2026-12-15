@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.81** changes [the timing signal](bell.md). Review the sound alongside the crowd at the finish.
+The current build **0.10.82** changes [the grass impact and landing mix](landing-sound.md). Check clarity on small speakers.
+
+Build **0.10.81** changes [the timing signal](bell.md). Review the sound alongside the crowd at the finish.
 
 Build **0.10.80** updates [the rider’s landing posture](follow.md). Watch the shoulder and hand as the horse comes down over a combination.
 

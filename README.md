@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.81** uses [a struck bell](docs/bell.md) at the timing lines, with a softer finish.
+**Development build 0.10.82** softens [grass footfalls](docs/landing-sound.md) and saves the applause for the finish.
+
+Build 0.10.81 uses [a struck bell](docs/bell.md) at the timing lines, with a softer finish.
 
 Build 0.10.80 keeps [the rider closer to the neck](docs/follow.md) through landing on longer flights.
 

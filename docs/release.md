@@ -1,6 +1,10 @@
-# Development release · 0.10.81
+# Development release · 0.10.82
 
 ## Current build
+
+[Hearing the turf on landing](landing-sound.md) compares dry buses and includes a live ride with continuous ambience. Manifest c0d365e0aa3c2cfc lists 42 payloads totalling 15,540,522 bytes. Estimated gzip size is 12,027,003 bytes.
+
+## Previous build · 0.10.81
 
 [A struck timing bell](bell.md) includes isolated signals and the live clear round mix. Manifest 0492d586ffd92194 lists 42 payloads totalling 15,540,517 bytes. Estimated gzip size is 12,026,996 bytes.
 

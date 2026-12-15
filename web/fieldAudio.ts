@@ -57,13 +57,16 @@ export function fieldAudio(data:ArrayBuffer){
    return brush
   }
   const impact=clip(0,4800,sample)
-  const lag=Math.round(rate*((fore?.004:.014)+.0027*(sample%6)))
+  // The displaced turf was a second hard tap behind the heel.
+  // Let the grass move with the shoe, with a slower onset for the
+  // fine rustle. Sand and earth keep their own release timing.
+  const lag=Math.round(rate*(turf?.001+.00085*(sample%6):(fore?.004:.014)+.0027*(sample%6)))
   const mix=(sand?.232:turf?.286:.218)*(light?1.13:1)*(fore?.87:1.07)
   const weight=(sand?.235:earth?.367:.289)*(light?.8:1)
   const depth=light?.10:.136
   const pcm=new Float32Array(Math.max(out.length,grit.length+lag))
   let grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
-  const softness=leaves?.481:.386
+  const softness=leaves?.297:.386
   const cushion=(earth?.345:sand?.185:.239)*(light?.88:1)
   // Broad, damped soil response. Excite it with the impact and the
   // weight of the step, with no fixed interval between peaks.
@@ -84,7 +87,7 @@ export function fieldAudio(data:ArrayBuffer){
    const pressure=((out[i]||0)+.84*sole)*hold
    const ground=b*(pressure-x2)+c*y1+d*y2
    x2=x1;x1=pressure;y2=y1;y1=ground
-   const x=hold*(depth*(out[i]||0)+weight*load)+mix*rounded*(.43+.57*hold)
+   const x=hold*(depth*(out[i]||0)+weight*load)+mix*rounded*(.43+.57*hold)*(turf?.65*Math.min(1,i/(rate*.027)):1)
    // Keep the hiss of kicked-up grains while recessing the hard
    // midrange in the close recordings.
    soil+=.042*(x-soil)

@@ -148,8 +148,10 @@ export class ArenaAudio{
    const clap=this.location?.finish(c.mode===2?.62:s[27]===0?1:.66)
    if(clap){this.track(clap);return}
   }
-  if((e.type===12||e.type===9)&&c.mode!==2){
-   for(let i=0;i<(e.type===9?80:14);i++)this.note(1900+Math.random()*1600,.028,.118,.3+Math.random()*(e.type===9?1.9:.54),true,Math.random()*2-1,false,'space')
+  // Keep the continuous stand ambience through ordinary landings.
+  // Save the applause fallback for a finish with no recording.
+  if(e.type===9&&c.mode!==2){
+   for(let i=0;i<80;i++)this.note(1900+Math.random()*1600,.028,.118,.3+Math.random()*1.9,true,Math.random()*2-1,false,'space')
   }
  }
  closing(place:number){
