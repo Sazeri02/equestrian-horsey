@@ -83,18 +83,22 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
  grassMat.emissive.setHex(night?0x222509:0x24280f)
  // A subpixel blade should contribute close to the average grass colour.
  if(low){grassMat.emissive.setHex(night?0x24250d:0x2b2e12);grassMat.color.setScalar(.83)}
+ // Lamp spill already boosts the root tint. Match the average floor
+ // radiance at night and keep some transmission in the shaded stems.
+ if(night){
+  grassMat.color.multiplyScalar(.62)
+  grassMat.emissive.multiplyScalar(1.4)
+ }
  // The short blade receives the same indirect light as its root.
  // A two-sided triangle must not switch from gold to black as we orbit.
- if(!night){
-  grassMat.onBeforeCompile=shader=>{
-   shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
-    #include <emissivemap_fragment>
-    totalEmissiveRadiance*=min(1.,diffuseColor.g*3.1);
-   `).replace('#include <normal_fragment_begin>',`
-    #include <normal_fragment_begin>
-    normal*=faceDirection;
-   `)
-  }
+ grassMat.onBeforeCompile=shader=>{
+  shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+   #include <emissivemap_fragment>
+   totalEmissiveRadiance*=min(1.,diffuseColor.g*3.1);
+  `).replace('#include <normal_fragment_begin>',`
+   #include <normal_fragment_begin>
+   normal*=faceDirection;
+  `)
  }
  const mat=new T.Matrix4(),scale=V(),color=new T.Color()
  const red=(grass?.red??81)/81,green=(grass?.green??119)/119,blue=(grass?.blue??60)/60

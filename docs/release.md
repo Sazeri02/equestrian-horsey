@@ -1,6 +1,10 @@
-# Development release · 0.10.74
+# Development release · 0.10.75
 
 ## Current build
+
+[The floodlit blade test](tips.md) compares both densities with a no-blade control across the Athens turn. Manifest 7a21287e4fde84bd lists 42 payloads totalling 15,535,518 bytes. Estimated gzip size is 12,024,849 bytes.
+
+## Previous build · 0.10.74
 
 [The turf comparison](mowing.md) follows the approach and a turn across two cuts with sand controls. Manifest 3105514ed4b48bed lists 42 payloads totalling 15,535,465 bytes. Estimated gzip size is 12,024,830 bytes.
 
