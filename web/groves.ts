@@ -74,7 +74,7 @@ export function planting(){
 
 // Four original foliage sprays, including the fine silver glints at the
 // edge of an olive branch. Dark twig cores keep the mip chain continuous.
-export function foliage(low:boolean){
+export function foliage(low:boolean,park=false){
  const n=low?128:256
  const tex=canvasTexture(2*n,2*n,ctx=>{
   const r=rand(714)
@@ -91,6 +91,47 @@ export function foliage(low:boolean){
     ['#192720','#22362a','#304432','#3b5339','#536747','#66784d','#91a06b'],
     ['#383516','#514a1f','#675f2e','#78743a','#93904b','#a59e63','#d7c689']
    ][cell]
+   if(park){
+    ctx.beginPath();ctx.rect(20,20,216,216);ctx.clip()
+    // Subdivide a woody branch into short fans. Cluster leaves at the
+    // tips so that sky survives between adjacent boughs in smaller mips.
+    const rng=rand(18274+137*cell)
+    const bark='#4e432e'
+    ctx.lineCap='round'
+    const line=(x:number,y:number,u:number,v:number,w:number)=>{
+     ctx.beginPath();ctx.strokeStyle=bark;ctx.lineWidth=w
+     ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()
+    }
+    const count=conifer?19:pine?13:15
+    const fans=[]
+    for(let j=0;j<count;j++){
+     const a=j*2.39996+.52*rng(),length=.54+.46*rng()
+     const y=130+Math.sin(a)*length*86
+     const x=128+Math.cos(a)*length*(conifer?27+.39*y:85)
+     const bx=128+(x-128)*.41+14*rng()-7,by=158+(y-158)*.51
+     line(128,169,bx,by,3.1);line(bx,by,x,y,2.1)
+     const brightness=(132-y)*.017+rng()*1.58-.84
+     for(let k=0;k<7;k++){
+      const t=.26+.74*rng(),u=bx+(x-bx)*t,v=by+(y-by)*t
+      const angle=a+(k%2?1:-1)*(.64+rng()*.65)
+      const reach=10+21*rng()
+      const end=u+Math.cos(angle)*reach,top=v+Math.sin(angle)*reach-8
+      line(u,v,end,top,1.51)
+      fans.push({end,top,angle,brightness})
+     }
+    }
+    for(const {end,top,angle,brightness} of fans.sort((a,b)=>b.top-a.top)){
+     const level=brightness+2.55+1.18*rng()
+     for(let i=0;i<37;i++){
+      const phi=6.283*rng(),d=17*Math.sqrt(rng()),dx=d*cos(phi),dy=d*sin(phi)
+      const code=Math.max(0,Math.min(6,Math.floor(level-.09*dy+rng()*2.3-1.35)))
+      mark(end+dx,top+dy,(pine?5:3.6)+rng()*2.7,1.13+1.89*rng(),
+       (conifer?-1.47:angle)+(rng()-.5)*2.09,palette[code])
+     }
+    }
+    ctx.restore()
+    continue
+   }
    const twigs=[]
    for(let j=0;j<112;j++){
     const a=r()*PI*2,q=Math.sqrt(r())
@@ -145,7 +186,9 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
    const a=width*u*.5,h=height*v*.5
    pos.push(x+a*cos(angle)-sin(angle)*lean*h,y+h,z+a*sin(angle)+cos(angle)*lean*h)
    uv.push(sx+(u===1?.462:.038),sy+(v===1?.462:.038))
-   const amp=light*(v>0?1.18:.75)
+   // Bias toward the light in the upper boughs. Avoid the hard
+   // diagonal contour from equally bright crossed cards.
+   const amp=park?light*(v>0?1.04:.47)*(.96+.19*cos(angle+phase)):light*(v>0?1.18:.75)
    co.push(amp,amp,amp);motion.push(v>0?phase:0)
   }
   idx.push(start,start+1,start+2,start+2,start+1,start+3)
@@ -177,12 +220,18 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
      stem(elbow,V(end.x+v*.22,h+.04,end.z-u*.22),.021,.007)
     }
    }
-   const w=.92+r()*.37,a=p?.335:b?.956:.593
+   const w=(.92+r()*.37)*(park?.89:1),a=p?.335:b?.956:.593
    spray(end.x,h,end.z,w,a,t+.42,.24+r()*.58,.78+r()*.24)
    spray(end.x,h+.055,end.z,w*.94,a*.93,t+1.87,-.34-r()*.71,.96+r()*.21)
    if(!low)spray(end.x*1.24,h+.015,end.z*1.24,w*.67,a*.72,t+1.54,.92,.94+r()*.2)
   }
   for(let i=0;i<(low?3:5);i++)spray(.09*cos(i),p?.871:b?.555:.776,.13*sin(i),1.34+r()*.36,p?.34:.587,2.4*i,.61,1.11+r()*.21)
+ }
+ if(park&&c){
+  for(let i=0;i<(low?11:24);i++){
+   const t=2.4*i,h=.16+.78*r(),u=(1-h)*.49+.07
+   spray(u*cos(t),h,u*sin(t),.46+.21*r(),.13+.16*r(),t+1.04,.75,.66+.43*r())
+  }
  }
  if(park&&!c&&!b){
   // Loose outer sprays open the perimeter of each crown. Each spray
@@ -190,7 +239,7 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
   const count=low?9:19
   for(let i=0;i<count;i++){
    const theta=2.39996*i+.39*r(),x=cos(theta),z=sin(theta)
-   const radius=.58+.39*r(),h=(p?.733:.482)+r()*(p?.187:.357)
+   const radius=.47+.49*r(),h=(p?.733:.482)+r()*(p?.187:.357)
    const tip=V(x*radius,h,z*radius)
    const fork=V(x*.28,p?.682:.425,z*.28)
    if(!low||i%3===0)stem(fork,tip,.015,.0037)

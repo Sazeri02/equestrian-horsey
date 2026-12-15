@@ -1,0 +1,9 @@
+# Park trees at the end of the ring
+
+In the [corner comparison](../evidence/circuit/boughs.jpg), the left column shows 0.10.150 and the right column shows 0.10.151. The upper row uses WebGL 2 with compact scenery. The lower row uses WebGPU with full scenery. Look past the right edge of the new planters to the pine, olive and cypress crowns against the sky. Previously the volume filled in as stacked ovals.
+
+Branches fork into fans of short twigs with leaves grouped at different heights and orientations. The brightness of a spray now depends on elevation and angle. Secondary sprays break up the vertical outlines of cypresses. The artwork is generated once per park, shares the trunk atlas and uses the existing instance batches. Cross-country retains its previous atlas and outdoor tree sites are unchanged. Indoor halls have no parks.
+
+[First fence from Follow](../evidence/circuit/boughs.mp4) is a silent capture of 25 frames from ticks 540–780 of the recorded schooling round, sampled at 12 fps with the Cinematic pair and reduced scenery on WebGL 2. It shows the limited screen area of the trees behind the stands from a normal ride. Compare the relative scale of the backdrop in horse2.mp4 from 49.3 to 52.4 seconds. The clip uses the replay test driver, which leaves the right score panel blank and omits HUD updates. The [previous timing check](terracing.md) shows both boards operating.
+
+Type checking and the park, groves, bank, colours and cover tests passed. Eight outdoor layouts and both indoor exclusions were exercised, including wind after a reverse seek. The matched pictures are from Athens. The design still uses overlapping planes, some clusters merge at distance, and this software capture does not establish real-time performance or filtering on consumer GPUs. Check distant flicker, repeating trees, stand shadows and the number of shaded pixels in actual play.

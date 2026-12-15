@@ -53,7 +53,7 @@ export function garden(site:number){
 export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
  const plan=garden(site)
  if(!plan.length)return
- const mat=new T.MeshBasicMaterial({map:foliage(low),vertexColors:true,alphaTest:.32,side:T.DoubleSide})
+ const mat=new T.MeshBasicMaterial({map:foliage(low,true),vertexColors:true,alphaTest:.4,side:T.DoubleSide})
  const waves:((tick:number)=>void)[]=[]
  for(const kind of ['olive','pine','cypress','scrub'] as const){
   const specimens=plan.filter(p=>p.kind===kind)
