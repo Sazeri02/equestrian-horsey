@@ -1,0 +1,1638 @@
+{
+  "body": {
+    "Cinematic": {
+      "prior": {
+        "edges": 525000,
+        "overall": {
+          "poses": 44,
+          "elbow": {
+            "compress": 4871,
+            "stretch": 34500
+          },
+          "forearm": {
+            "compress": 458,
+            "stretch": 28711
+          },
+          "shoulder": {
+            "compress": 4339,
+            "stretch": 1857
+          },
+          "outside": 173482,
+          "tiny": 42,
+          "peak": 4.262848851034204
+        },
+        "balanced": {
+          "poses": 1,
+          "elbow": {
+            "compress": 189,
+            "stretch": 2613
+          },
+          "forearm": {
+            "compress": 1,
+            "stretch": 2392
+          },
+          "shoulder": {
+            "compress": 27,
+            "stretch": 43
+          },
+          "outside": 9390,
+          "tiny": 0,
+          "peak": 2.9446718093732276
+        },
+        "deep": {
+          "poses": 1,
+          "elbow": {
+            "compress": 303,
+            "stretch": 2833
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 2668
+          },
+          "shoulder": {
+            "compress": 76,
+            "stretch": 26
+          },
+          "outside": 8144,
+          "tiny": 1,
+          "peak": 3.203103055384584
+        }
+      },
+      "current": {
+        "edges": 525000,
+        "overall": {
+          "poses": 44,
+          "elbow": {
+            "compress": 4723,
+            "stretch": 33762
+          },
+          "forearm": {
+            "compress": 464,
+            "stretch": 28721
+          },
+          "shoulder": {
+            "compress": 4333,
+            "stretch": 1941
+          },
+          "outside": 172650,
+          "tiny": 45,
+          "peak": 4.750806412614304
+        },
+        "balanced": {
+          "poses": 1,
+          "elbow": {
+            "compress": 180,
+            "stretch": 2572
+          },
+          "forearm": {
+            "compress": 1,
+            "stretch": 2395
+          },
+          "shoulder": {
+            "compress": 29,
+            "stretch": 49
+          },
+          "outside": 9332,
+          "tiny": 0,
+          "peak": 2.9446718093732276
+        },
+        "deep": {
+          "poses": 1,
+          "elbow": {
+            "compress": 281,
+            "stretch": 2835
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 2677
+          },
+          "shoulder": {
+            "compress": 73,
+            "stretch": 33
+          },
+          "outside": 8129,
+          "tiny": 0,
+          "peak": 3.2642898995855227
+        }
+      }
+    },
+    "Balanced": {
+      "prior": {
+        "edges": 120000,
+        "overall": {
+          "poses": 44,
+          "elbow": {
+            "compress": 923,
+            "stretch": 7814
+          },
+          "forearm": {
+            "compress": 84,
+            "stretch": 6859
+          },
+          "shoulder": {
+            "compress": 898,
+            "stretch": 278
+          },
+          "outside": 37308,
+          "tiny": 7,
+          "peak": 3.319677035566757
+        },
+        "balanced": {
+          "poses": 1,
+          "elbow": {
+            "compress": 24,
+            "stretch": 619
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 598
+          },
+          "shoulder": {
+            "compress": 2,
+            "stretch": 4
+          },
+          "outside": 2105,
+          "tiny": 0,
+          "peak": 2.605692296180762
+        },
+        "deep": {
+          "poses": 1,
+          "elbow": {
+            "compress": 48,
+            "stretch": 695
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 680
+          },
+          "shoulder": {
+            "compress": 11,
+            "stretch": 1
+          },
+          "outside": 1847,
+          "tiny": 0,
+          "peak": 2.6080054238829646
+        }
+      },
+      "current": {
+        "edges": 120000,
+        "overall": {
+          "poses": 44,
+          "elbow": {
+            "compress": 920,
+            "stretch": 7627
+          },
+          "forearm": {
+            "compress": 86,
+            "stretch": 6882
+          },
+          "shoulder": {
+            "compress": 902,
+            "stretch": 283
+          },
+          "outside": 37127,
+          "tiny": 7,
+          "peak": 3.354757586880157
+        },
+        "balanced": {
+          "poses": 1,
+          "elbow": {
+            "compress": 27,
+            "stretch": 614
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 595
+          },
+          "shoulder": {
+            "compress": 2,
+            "stretch": 4
+          },
+          "outside": 2097,
+          "tiny": 0,
+          "peak": 2.6056949023789446
+        },
+        "deep": {
+          "poses": 1,
+          "elbow": {
+            "compress": 46,
+            "stretch": 698
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 684
+          },
+          "shoulder": {
+            "compress": 11,
+            "stretch": 1
+          },
+          "outside": 1850,
+          "tiny": 0,
+          "peak": 2.6412811356078003
+        }
+      }
+    },
+    "Performance": {
+      "prior": {
+        "edges": 27000,
+        "overall": {
+          "poses": 44,
+          "elbow": {
+            "compress": 189,
+            "stretch": 1142
+          },
+          "forearm": {
+            "compress": 14,
+            "stretch": 1220
+          },
+          "shoulder": {
+            "compress": 188,
+            "stretch": 79
+          },
+          "outside": 7166,
+          "tiny": 7,
+          "peak": 2.777027181886318
+        },
+        "balanced": {
+          "poses": 1,
+          "elbow": {
+            "compress": 3,
+            "stretch": 88
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 104
+          },
+          "shoulder": {
+            "compress": 0,
+            "stretch": 0
+          },
+          "outside": 352,
+          "tiny": 0,
+          "peak": 2.3981098115327018
+        },
+        "deep": {
+          "poses": 1,
+          "elbow": {
+            "compress": 7,
+            "stretch": 108
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 108
+          },
+          "shoulder": {
+            "compress": 2,
+            "stretch": 0
+          },
+          "outside": 273,
+          "tiny": 0,
+          "peak": 2.4902848978175216
+        }
+      },
+      "current": {
+        "edges": 27000,
+        "overall": {
+          "poses": 44,
+          "elbow": {
+            "compress": 185,
+            "stretch": 1129
+          },
+          "forearm": {
+            "compress": 14,
+            "stretch": 1230
+          },
+          "shoulder": {
+            "compress": 193,
+            "stretch": 83
+          },
+          "outside": 7165,
+          "tiny": 7,
+          "peak": 2.777027181886318
+        },
+        "balanced": {
+          "poses": 1,
+          "elbow": {
+            "compress": 5,
+            "stretch": 90
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 104
+          },
+          "shoulder": {
+            "compress": 1,
+            "stretch": 0
+          },
+          "outside": 356,
+          "tiny": 0,
+          "peak": 2.4000854528299964
+        },
+        "deep": {
+          "poses": 1,
+          "elbow": {
+            "compress": 7,
+            "stretch": 109
+          },
+          "forearm": {
+            "compress": 0,
+            "stretch": 109
+          },
+          "shoulder": {
+            "compress": 2,
+            "stretch": 0
+          },
+          "outside": 274,
+          "tiny": 0,
+          "peak": 2.490527639622883
+        }
+      }
+    }
+  },
+  "landing": {
+    "Cinematic": {
+      "prior": {
+        "edges": 115869,
+        "overall": {
+          "poses": 308,
+          "elbow": {
+            "compress": 111174,
+            "stretch": 379013
+          },
+          "forearm": {
+            "compress": 5087,
+            "stretch": 379260
+          },
+          "shoulder": {
+            "compress": 41401,
+            "stretch": 33088
+          },
+          "outside": 949023,
+          "tiny": 538,
+          "peak": 4.797858183638876
+        },
+        "balanced": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 28198,
+              "stretch": 99310
+            },
+            "forearm": {
+              "compress": 1181,
+              "stretch": 101393
+            },
+            "shoulder": {
+              "compress": 10057,
+              "stretch": 7909
+            },
+            "outside": 248048,
+            "tiny": 149,
+            "peak": 4.797858183638876
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 4729,
+              "stretch": 32972
+            },
+            "forearm": {
+              "compress": 286,
+              "stretch": 31968
+            },
+            "shoulder": {
+              "compress": 868,
+              "stretch": 984
+            },
+            "outside": 71807,
+            "tiny": 13,
+            "peak": 4.682494477057667
+          }
+        },
+        "deep": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 25480,
+              "stretch": 91059
+            },
+            "forearm": {
+              "compress": 1099,
+              "stretch": 93096
+            },
+            "shoulder": {
+              "compress": 10804,
+              "stretch": 8598
+            },
+            "outside": 230136,
+            "tiny": 141,
+            "peak": 4.59041358048262
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 3531,
+              "stretch": 29513
+            },
+            "forearm": {
+              "compress": 296,
+              "stretch": 27377
+            },
+            "shoulder": {
+              "compress": 662,
+              "stretch": 827
+            },
+            "outside": 62206,
+            "tiny": 13,
+            "peak": 4.472399719360599
+          }
+        },
+        "balanced-left": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 30025,
+              "stretch": 98984
+            },
+            "forearm": {
+              "compress": 1456,
+              "stretch": 97379
+            },
+            "shoulder": {
+              "compress": 9812,
+              "stretch": 7923
+            },
+            "outside": 245579,
+            "tiny": 133,
+            "peak": 4.220164528461139
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 5200,
+              "stretch": 32630
+            },
+            "forearm": {
+              "compress": 327,
+              "stretch": 30627
+            },
+            "shoulder": {
+              "compress": 867,
+              "stretch": 867
+            },
+            "outside": 70518,
+            "tiny": 26,
+            "peak": 4.220164528461139
+          }
+        },
+        "deep-left": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 27471,
+              "stretch": 89660
+            },
+            "forearm": {
+              "compress": 1351,
+              "stretch": 87392
+            },
+            "shoulder": {
+              "compress": 10728,
+              "stretch": 8658
+            },
+            "outside": 225260,
+            "tiny": 115,
+            "peak": 4.139128074062412
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 3974,
+              "stretch": 29028
+            },
+            "forearm": {
+              "compress": 349,
+              "stretch": 25686
+            },
+            "shoulder": {
+              "compress": 672,
+              "stretch": 734
+            },
+            "outside": 60443,
+            "tiny": 20,
+            "peak": 4.139128074062412
+          }
+        },
+        "loaded": {
+          "poses": 116,
+          "elbow": {
+            "compress": 17434,
+            "stretch": 124143
+          },
+          "forearm": {
+            "compress": 1258,
+            "stretch": 115658
+          },
+          "shoulder": {
+            "compress": 3069,
+            "stretch": 3412
+          },
+          "outside": 264974,
+          "tiny": 72,
+          "peak": 4.682494477057667
+        },
+        "reach": {
+          "poses": 118,
+          "elbow": {
+            "compress": 83070,
+            "stretch": 207634
+          },
+          "forearm": {
+            "compress": 456,
+            "stretch": 238658
+          },
+          "shoulder": {
+            "compress": 37671,
+            "stretch": 27111
+          },
+          "outside": 594600,
+          "tiny": 454,
+          "peak": 4.797858183638876
+        }
+      },
+      "current": {
+        "edges": 115869,
+        "overall": {
+          "poses": 308,
+          "elbow": {
+            "compress": 105615,
+            "stretch": 372027
+          },
+          "forearm": {
+            "compress": 5273,
+            "stretch": 379754
+          },
+          "shoulder": {
+            "compress": 41615,
+            "stretch": 34975
+          },
+          "outside": 939259,
+          "tiny": 406,
+          "peak": 5.203498407048675
+        },
+        "balanced": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 26819,
+              "stretch": 97452
+            },
+            "forearm": {
+              "compress": 1232,
+              "stretch": 101485
+            },
+            "shoulder": {
+              "compress": 10100,
+              "stretch": 8481
+            },
+            "outside": 245569,
+            "tiny": 123,
+            "peak": 4.899744500949859
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 4497,
+              "stretch": 32556
+            },
+            "forearm": {
+              "compress": 316,
+              "stretch": 32000
+            },
+            "shoulder": {
+              "compress": 825,
+              "stretch": 1081
+            },
+            "outside": 71275,
+            "tiny": 12,
+            "peak": 4.775679721546367
+          }
+        },
+        "deep": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 24332,
+              "stretch": 89395
+            },
+            "forearm": {
+              "compress": 1143,
+              "stretch": 93152
+            },
+            "shoulder": {
+              "compress": 10878,
+              "stretch": 9050
+            },
+            "outside": 227950,
+            "tiny": 114,
+            "peak": 4.901030266040235
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 3381,
+              "stretch": 29115
+            },
+            "forearm": {
+              "compress": 326,
+              "stretch": 27382
+            },
+            "shoulder": {
+              "compress": 623,
+              "stretch": 884
+            },
+            "outside": 61711,
+            "tiny": 6,
+            "peak": 4.560070025504957
+          }
+        },
+        "balanced-left": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 28518,
+              "stretch": 97089
+            },
+            "forearm": {
+              "compress": 1502,
+              "stretch": 97540
+            },
+            "shoulder": {
+              "compress": 9873,
+              "stretch": 8391
+            },
+            "outside": 242913,
+            "tiny": 85,
+            "peak": 5.202233944108667
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 4853,
+              "stretch": 32353
+            },
+            "forearm": {
+              "compress": 347,
+              "stretch": 30676
+            },
+            "shoulder": {
+              "compress": 861,
+              "stretch": 963
+            },
+            "outside": 70053,
+            "tiny": 27,
+            "peak": 4.294642622369427
+          }
+        },
+        "deep-left": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 25946,
+              "stretch": 88091
+            },
+            "forearm": {
+              "compress": 1396,
+              "stretch": 87577
+            },
+            "shoulder": {
+              "compress": 10764,
+              "stretch": 9053
+            },
+            "outside": 222827,
+            "tiny": 84,
+            "peak": 5.203498407048675
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 3713,
+              "stretch": 28820
+            },
+            "forearm": {
+              "compress": 375,
+              "stretch": 25724
+            },
+            "shoulder": {
+              "compress": 652,
+              "stretch": 815
+            },
+            "outside": 60099,
+            "tiny": 16,
+            "peak": 4.211686768071141
+          }
+        },
+        "loaded": {
+          "poses": 116,
+          "elbow": {
+            "compress": 16444,
+            "stretch": 122844
+          },
+          "forearm": {
+            "compress": 1364,
+            "stretch": 115782
+          },
+          "shoulder": {
+            "compress": 2961,
+            "stretch": 3743
+          },
+          "outside": 263138,
+          "tiny": 61,
+          "peak": 4.775679721546367
+        },
+        "reach": {
+          "poses": 118,
+          "elbow": {
+            "compress": 78545,
+            "stretch": 207082
+          },
+          "forearm": {
+            "compress": 487,
+            "stretch": 239020
+          },
+          "shoulder": {
+            "compress": 37979,
+            "stretch": 28454
+          },
+          "outside": 591567,
+          "tiny": 335,
+          "peak": 5.203498407048675
+        }
+      }
+    },
+    "Balanced": {
+      "prior": {
+        "edges": 28341,
+        "overall": {
+          "poses": 308,
+          "elbow": {
+            "compress": 28769,
+            "stretch": 87034
+          },
+          "forearm": {
+            "compress": 1014,
+            "stretch": 92465
+          },
+          "shoulder": {
+            "compress": 9251,
+            "stretch": 5384
+          },
+          "outside": 223917,
+          "tiny": 50,
+          "peak": 3.7474802978386874
+        },
+        "balanced": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 7314,
+              "stretch": 23016
+            },
+            "forearm": {
+              "compress": 226,
+              "stretch": 24817
+            },
+            "shoulder": {
+              "compress": 2342,
+              "stretch": 1238
+            },
+            "outside": 58953,
+            "tiny": 16,
+            "peak": 3.7474802978386874
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 1138,
+              "stretch": 7813
+            },
+            "forearm": {
+              "compress": 42,
+              "stretch": 7970
+            },
+            "shoulder": {
+              "compress": 143,
+              "stretch": 75
+            },
+            "outside": 17181,
+            "tiny": 0,
+            "peak": 3.654422950270011
+          }
+        },
+        "deep": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 6426,
+              "stretch": 21097
+            },
+            "forearm": {
+              "compress": 221,
+              "stretch": 22604
+            },
+            "shoulder": {
+              "compress": 2430,
+              "stretch": 1436
+            },
+            "outside": 54214,
+            "tiny": 16,
+            "peak": 3.594483668506602
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 735,
+              "stretch": 6989
+            },
+            "forearm": {
+              "compress": 47,
+              "stretch": 6828
+            },
+            "shoulder": {
+              "compress": 96,
+              "stretch": 64
+            },
+            "outside": 14759,
+            "tiny": 0,
+            "peak": 3.4995313716471634
+          }
+        },
+        "balanced-left": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 7926,
+              "stretch": 22560
+            },
+            "forearm": {
+              "compress": 292,
+              "stretch": 23845
+            },
+            "shoulder": {
+              "compress": 2176,
+              "stretch": 1259
+            },
+            "outside": 58058,
+            "tiny": 8,
+            "peak": 3.3407833836245415
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 1250,
+              "stretch": 7750
+            },
+            "forearm": {
+              "compress": 65,
+              "stretch": 7687
+            },
+            "shoulder": {
+              "compress": 171,
+              "stretch": 71
+            },
+            "outside": 16994,
+            "tiny": 0,
+            "peak": 3.3407833836245415
+          }
+        },
+        "deep-left": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 7103,
+              "stretch": 20361
+            },
+            "forearm": {
+              "compress": 275,
+              "stretch": 21199
+            },
+            "shoulder": {
+              "compress": 2303,
+              "stretch": 1451
+            },
+            "outside": 52692,
+            "tiny": 10,
+            "peak": 3.2806410355682933
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 920,
+              "stretch": 6875
+            },
+            "forearm": {
+              "compress": 73,
+              "stretch": 6425
+            },
+            "shoulder": {
+              "compress": 119,
+              "stretch": 61
+            },
+            "outside": 14473,
+            "tiny": 0,
+            "peak": 3.2806410355682933
+          }
+        },
+        "loaded": {
+          "poses": 116,
+          "elbow": {
+            "compress": 4043,
+            "stretch": 29427
+          },
+          "forearm": {
+            "compress": 227,
+            "stretch": 28910
+          },
+          "shoulder": {
+            "compress": 529,
+            "stretch": 271
+          },
+          "outside": 63407,
+          "tiny": 0,
+          "peak": 3.654422950270011
+        },
+        "reach": {
+          "poses": 118,
+          "elbow": {
+            "compress": 22904,
+            "stretch": 48745
+          },
+          "forearm": {
+            "compress": 35,
+            "stretch": 58885
+          },
+          "shoulder": {
+            "compress": 8653,
+            "stretch": 4776
+          },
+          "outside": 143998,
+          "tiny": 46,
+          "peak": 3.7474802978386874
+        }
+      },
+      "current": {
+        "edges": 28341,
+        "overall": {
+          "poses": 308,
+          "elbow": {
+            "compress": 26150,
+            "stretch": 85955
+          },
+          "forearm": {
+            "compress": 1054,
+            "stretch": 92648
+          },
+          "shoulder": {
+            "compress": 9158,
+            "stretch": 5650
+          },
+          "outside": 220615,
+          "tiny": 46,
+          "peak": 3.8062770301960924
+        },
+        "balanced": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 6659,
+              "stretch": 22700
+            },
+            "forearm": {
+              "compress": 241,
+              "stretch": 24839
+            },
+            "shoulder": {
+              "compress": 2318,
+              "stretch": 1329
+            },
+            "outside": 58086,
+            "tiny": 18,
+            "peak": 3.8062770301960924
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 1025,
+              "stretch": 7801
+            },
+            "forearm": {
+              "compress": 53,
+              "stretch": 7972
+            },
+            "shoulder": {
+              "compress": 145,
+              "stretch": 84
+            },
+            "outside": 17080,
+            "tiny": 1,
+            "peak": 3.7115712131005476
+          }
+        },
+        "deep": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 5819,
+              "stretch": 20807
+            },
+            "forearm": {
+              "compress": 231,
+              "stretch": 22643
+            },
+            "shoulder": {
+              "compress": 2420,
+              "stretch": 1493
+            },
+            "outside": 53413,
+            "tiny": 16,
+            "peak": 3.6498321107879024
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 689,
+              "stretch": 6994
+            },
+            "forearm": {
+              "compress": 56,
+              "stretch": 6845
+            },
+            "shoulder": {
+              "compress": 101,
+              "stretch": 67
+            },
+            "outside": 14752,
+            "tiny": 0,
+            "peak": 3.553230087554259
+          }
+        },
+        "balanced-left": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 7236,
+              "stretch": 22300
+            },
+            "forearm": {
+              "compress": 302,
+              "stretch": 23926
+            },
+            "shoulder": {
+              "compress": 2141,
+              "stretch": 1335
+            },
+            "outside": 57240,
+            "tiny": 6,
+            "peak": 3.38624279926252
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 1158,
+              "stretch": 7732
+            },
+            "forearm": {
+              "compress": 69,
+              "stretch": 7716
+            },
+            "shoulder": {
+              "compress": 151,
+              "stretch": 76
+            },
+            "outside": 16902,
+            "tiny": 0,
+            "peak": 3.38624279926252
+          }
+        },
+        "deep-left": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 6436,
+              "stretch": 20148
+            },
+            "forearm": {
+              "compress": 280,
+              "stretch": 21240
+            },
+            "shoulder": {
+              "compress": 2279,
+              "stretch": 1493
+            },
+            "outside": 51876,
+            "tiny": 6,
+            "peak": 3.32492678483954
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 843,
+              "stretch": 6877
+            },
+            "forearm": {
+              "compress": 75,
+              "stretch": 6434
+            },
+            "shoulder": {
+              "compress": 109,
+              "stretch": 63
+            },
+            "outside": 14401,
+            "tiny": 0,
+            "peak": 3.32492678483954
+          }
+        },
+        "loaded": {
+          "poses": 116,
+          "elbow": {
+            "compress": 3715,
+            "stretch": 29404
+          },
+          "forearm": {
+            "compress": 253,
+            "stretch": 28967
+          },
+          "shoulder": {
+            "compress": 506,
+            "stretch": 290
+          },
+          "outside": 63135,
+          "tiny": 1,
+          "peak": 3.7115712131005476
+        },
+        "reach": {
+          "poses": 118,
+          "elbow": {
+            "compress": 20561,
+            "stretch": 48992
+          },
+          "forearm": {
+            "compress": 35,
+            "stretch": 58993
+          },
+          "shoulder": {
+            "compress": 8560,
+            "stretch": 5070
+          },
+          "outside": 142211,
+          "tiny": 41,
+          "peak": 3.8062770301960924
+        }
+      }
+    },
+    "Performance": {
+      "prior": {
+        "edges": 5865,
+        "overall": {
+          "poses": 308,
+          "elbow": {
+            "compress": 5998,
+            "stretch": 12984
+          },
+          "forearm": {
+            "compress": 178,
+            "stretch": 14915
+          },
+          "shoulder": {
+            "compress": 1849,
+            "stretch": 1589
+          },
+          "outside": 37513,
+          "tiny": 29,
+          "peak": 3.1513258931415873
+        },
+        "balanced": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1716,
+              "stretch": 3455
+            },
+            "forearm": {
+              "compress": 37,
+              "stretch": 4031
+            },
+            "shoulder": {
+              "compress": 413,
+              "stretch": 353
+            },
+            "outside": 10005,
+            "tiny": 0,
+            "peak": 3.1513258931415873
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 257,
+              "stretch": 1181
+            },
+            "forearm": {
+              "compress": 9,
+              "stretch": 1301
+            },
+            "shoulder": {
+              "compress": 30,
+              "stretch": 8
+            },
+            "outside": 2786,
+            "tiny": 0,
+            "peak": 3.103100533778631
+          }
+        },
+        "deep": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1523,
+              "stretch": 3144
+            },
+            "forearm": {
+              "compress": 41,
+              "stretch": 3732
+            },
+            "shoulder": {
+              "compress": 438,
+              "stretch": 439
+            },
+            "outside": 9317,
+            "tiny": 0,
+            "peak": 3.0195446858400974
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 178,
+              "stretch": 1045
+            },
+            "forearm": {
+              "compress": 10,
+              "stretch": 1087
+            },
+            "shoulder": {
+              "compress": 17,
+              "stretch": 5
+            },
+            "outside": 2342,
+            "tiny": 0,
+            "peak": 2.970119905459917
+          }
+        },
+        "balanced-left": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1497,
+              "stretch": 3344
+            },
+            "forearm": {
+              "compress": 52,
+              "stretch": 3707
+            },
+            "shoulder": {
+              "compress": 482,
+              "stretch": 357
+            },
+            "outside": 9439,
+            "tiny": 13,
+            "peak": 2.9099399324572732
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 219,
+              "stretch": 1167
+            },
+            "forearm": {
+              "compress": 15,
+              "stretch": 1184
+            },
+            "shoulder": {
+              "compress": 36,
+              "stretch": 10
+            },
+            "outside": 2631,
+            "tiny": 0,
+            "peak": 2.860296522537478
+          }
+        },
+        "deep-left": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1262,
+              "stretch": 3041
+            },
+            "forearm": {
+              "compress": 48,
+              "stretch": 3445
+            },
+            "shoulder": {
+              "compress": 516,
+              "stretch": 440
+            },
+            "outside": 8752,
+            "tiny": 16,
+            "peak": 2.801813388305197
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 130,
+              "stretch": 1053
+            },
+            "forearm": {
+              "compress": 15,
+              "stretch": 994
+            },
+            "shoulder": {
+              "compress": 24,
+              "stretch": 6
+            },
+            "outside": 2222,
+            "tiny": 0,
+            "peak": 2.7235590382515324
+          }
+        },
+        "loaded": {
+          "poses": 116,
+          "elbow": {
+            "compress": 784,
+            "stretch": 4446
+          },
+          "forearm": {
+            "compress": 49,
+            "stretch": 4566
+          },
+          "shoulder": {
+            "compress": 107,
+            "stretch": 29
+          },
+          "outside": 9981,
+          "tiny": 0,
+          "peak": 3.103100533778631
+        },
+        "reach": {
+          "poses": 118,
+          "elbow": {
+            "compress": 4831,
+            "stretch": 7301
+          },
+          "forearm": {
+            "compress": 7,
+            "stretch": 9595
+          },
+          "shoulder": {
+            "compress": 1742,
+            "stretch": 1534
+          },
+          "outside": 25010,
+          "tiny": 29,
+          "peak": 3.1513258931415873
+        }
+      },
+      "current": {
+        "edges": 5865,
+        "overall": {
+          "poses": 308,
+          "elbow": {
+            "compress": 5457,
+            "stretch": 12918
+          },
+          "forearm": {
+            "compress": 184,
+            "stretch": 14958
+          },
+          "shoulder": {
+            "compress": 1862,
+            "stretch": 1617
+          },
+          "outside": 36996,
+          "tiny": 44,
+          "peak": 3.1517200443913986
+        },
+        "balanced": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1551,
+              "stretch": 3443
+            },
+            "forearm": {
+              "compress": 39,
+              "stretch": 4034
+            },
+            "shoulder": {
+              "compress": 416,
+              "stretch": 367
+            },
+            "outside": 9850,
+            "tiny": 3,
+            "peak": 3.1517200443913986
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 247,
+              "stretch": 1190
+            },
+            "forearm": {
+              "compress": 11,
+              "stretch": 1308
+            },
+            "shoulder": {
+              "compress": 24,
+              "stretch": 9
+            },
+            "outside": 2789,
+            "tiny": 0,
+            "peak": 3.1034837115865015
+          }
+        },
+        "deep": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1383,
+              "stretch": 3131
+            },
+            "forearm": {
+              "compress": 42,
+              "stretch": 3735
+            },
+            "shoulder": {
+              "compress": 441,
+              "stretch": 453
+            },
+            "outside": 9185,
+            "tiny": 5,
+            "peak": 3.0199143549085328
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 173,
+              "stretch": 1052
+            },
+            "forearm": {
+              "compress": 11,
+              "stretch": 1087
+            },
+            "shoulder": {
+              "compress": 14,
+              "stretch": 6
+            },
+            "outside": 2343,
+            "tiny": 0,
+            "peak": 2.970479813514295
+          }
+        },
+        "balanced-left": {
+          "contact": 868,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1387,
+              "stretch": 3326
+            },
+            "forearm": {
+              "compress": 54,
+              "stretch": 3726
+            },
+            "shoulder": {
+              "compress": 486,
+              "stretch": 357
+            },
+            "outside": 9336,
+            "tiny": 16,
+            "peak": 2.910187479288579
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 211,
+              "stretch": 1177
+            },
+            "forearm": {
+              "compress": 15,
+              "stretch": 1186
+            },
+            "shoulder": {
+              "compress": 38,
+              "stretch": 10
+            },
+            "outside": 2637,
+            "tiny": 0,
+            "peak": 2.860537008766458
+          }
+        },
+        "deep-left": {
+          "contact": 871,
+          "overall": {
+            "poses": 77,
+            "elbow": {
+              "compress": 1136,
+              "stretch": 3018
+            },
+            "forearm": {
+              "compress": 49,
+              "stretch": 3463
+            },
+            "shoulder": {
+              "compress": 519,
+              "stretch": 440
+            },
+            "outside": 8625,
+            "tiny": 20,
+            "peak": 2.802046886024073
+          },
+          "load": {
+            "poses": 29,
+            "elbow": {
+              "compress": 125,
+              "stretch": 1060
+            },
+            "forearm": {
+              "compress": 15,
+              "stretch": 1003
+            },
+            "shoulder": {
+              "compress": 23,
+              "stretch": 6
+            },
+            "outside": 2232,
+            "tiny": 0,
+            "peak": 2.72377237328044
+          }
+        },
+        "loaded": {
+          "poses": 116,
+          "elbow": {
+            "compress": 756,
+            "stretch": 4479
+          },
+          "forearm": {
+            "compress": 52,
+            "stretch": 4584
+          },
+          "shoulder": {
+            "compress": 99,
+            "stretch": 31
+          },
+          "outside": 10001,
+          "tiny": 0,
+          "peak": 3.1034837115865015
+        },
+        "reach": {
+          "poses": 118,
+          "elbow": {
+            "compress": 4310,
+            "stretch": 7379
+          },
+          "forearm": {
+            "compress": 7,
+            "stretch": 9606
+          },
+          "shoulder": {
+            "compress": 1763,
+            "stretch": 1534
+          },
+          "outside": 24599,
+          "tiny": 44,
+          "peak": 3.1517200443913986
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {grooming} from './groom'
 import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
 
@@ -8,13 +9,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const random=rand(20542),count=low?32:78,n=low?13:21
  const geo=new T.BufferGeometry(),indices:number[]=[],colors:number[]=[]
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
- // Bay, dark coat and chestnut. Vary the light along the length of a
- // lock instead of assigning a solid stripe from the dock to the end.
- const palette=[
-  [0x261b17,0x191113,0x291e19,0x332421,0x191312,0x161317],
-  [0x171416,0x1d1616,0x231d1d,0x19171b,0x1e1814,0x251d1e],
-  [0x743b23,0x622b16,0x86472b,0x79381d,0x532616,0x642f1f]
- ][which]
+ const {tail:palette,tip}=grooming[which]
+ const sun=new T.Color(tip),hair=new T.Color()
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.72
   const radius=(low?1.04:1)*dist*(outer?.084:.063)
@@ -33,7 +29,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const k=3*(i*(n+1)+j),a=k+side,b=k+(side+1)%3
    if(j)indices.push(a-3,a,b,b,b-3,a-3)
    const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.8:1)
-   colors.push(c*tint.r,c*tint.g,c*tint.b)
+   // Sun-bleached guard hairs are palest at the ends and outside the plume.
+   hair.copy(tint).lerp(sun,(which===3?.68:.19)*(.42+.58*dist)*(j/n)**1.6)
+   colors.push(c*hair.r,c*hair.g,c*hair.b)
   }
   // The rest length and taper are fixed, including the small amount
   // of extrapolation at the tip of a long lock.

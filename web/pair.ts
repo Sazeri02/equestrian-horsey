@@ -77,7 +77,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  root.add(rig)
  if(horse.skeleton.bones.length===21)horse.geometry=fitted(horse.geometry)
  if(field?.circuit)horse.geometry=pigmentFor(horse.geometry,field.circuit.mount)
- const {m:coatMat,state:coatState}=coat(field?.circuit?.mount??which,low)
+ const mount=field?.circuit?.mount??which
+ const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
  const bones=slots.map(name=>{
@@ -110,7 +111,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const ears:T.Group[]=[],eyes:((blink:number)=>void)[]=[],nose:T.Group[]=[],feet:T.Group[]=[]
  // Head, noseband, cheekpieces, browband, two bit rings and a separate mouth line
  for(const side of sx){
-  ears.push(earUnit(head,side,low))
+  ears.push(earUnit(head,side,low,mount))
   eyes.push(eyeUnit(head,side,low))
   nose.push(muzzle(head,details,side,low))
   hoop(details,steel,1.377,1.507,.109*side,.042,.005)
@@ -118,11 +119,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   if(dress)hoop(details,steel,1.391,1.476,.111*side,.021,.004)
  }
  headstall(details,low)
- forelock(details,low,dress)
+ forelock(details,low,dress,mount)
  bake(details)
- const mane=crest(root,horse,dress,low)
- for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),i===0,low))
- const tail=plume(body,low,which)
+ const mane=crest(root,horse,dress,low,mount)
+ for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),i===0||mount===5,low))
+ const tail=plume(body,low,mount)
  const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const rider=group(root),torso=group(rider),jacket=group(torso)

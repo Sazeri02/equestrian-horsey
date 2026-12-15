@@ -17,7 +17,6 @@ export function shearAt(m:Impression,tick:number){
  // supplies a direction relative to the one at initial contact.
  return clip((m.speed-4)/3.8)*(.61+.39*sin(m.tick*1.68))*clip((tick-m.off)/5)
 }
-const shade=(x:number,v:number,night:boolean)=>night?0:clip((x-v*.115-32.4)*1.42)*clip((50-abs(v))*.55)
 // A tuft has a shared crown and a fan of narrow, tapered leaves.
 // Stationary world seeds keep the cut tips in place when cells recycle.
 function fan(low:boolean){
@@ -55,7 +54,7 @@ function trace(torn:boolean){
  })
  return new T.MeshStandardMaterial({map,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})
 }
-export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean){
+export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean,light:(x:number,z:number)=>number){
  const records:Impression[]=[],grid=new Map<number,Impression[]>()
  const patches=new Map<number,Float32Array>()
  const span=2,per=low?91:314,cells=(2*span+1)**2
@@ -83,7 +82,7 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     const x=i+r(),v=j+r()
     a[n]=x;a[n+1]=v;a[n+2]=6.28*r();a[n+3]=.55+.62*r()
     a[n+4]=.79+.36*r()
-    a[n+5]=abs(x)<44.96&&abs(v)<59.96&&!wet(x,v)?1-shade(x,v,night)*.53:0
+    a[n+5]=abs(x)<44.96&&abs(v)<59.96&&!wet(x,v)?light(x,-v):0
    }
    patches.set(k,a)
   }

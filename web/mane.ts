@@ -1,12 +1,14 @@
+import {grooming} from './groom'
 import * as T from 'three'
 import {bake,group,material,mesh,oval,rand,V} from './mesh'
 import {cervical,jaw} from './skin'
 
 // Root each lock on the same curved crest as the horse. The hanging
 // ends inherit the rotation at their roots, even down by the shoulder.
-export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean){
+export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean,mount=0){
+ const {mane:base,streak}=grooming[mount]
  const mane=group(root),rng=rand(413)
- const hair=material(0x140f0e,.72),warm=material(0x241914,.69)
+ const hair=material(base,.72),warm=material(streak,.69)
  const count=dress?15:low?37:67
  for(let i=0;i<count;i++){
   const t=(i+.45)/count,x=.43+.591*t,y=1.672+.406*t+.074*Math.sin(t*Math.PI)

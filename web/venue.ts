@@ -1,6 +1,7 @@
+import {arenaLight} from './arena-light'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
-import {lightBank,bankAxis,relief,spill} from './floodlights'
+import {lightBank,bankAxis,relief} from './floodlights'
 import {followSun,contactShade,grassShadow} from './sun'
 import {reservation} from './seating'
 import {perimeter} from './perimeter'
@@ -105,6 +106,7 @@ function illumination(c:Course){
   fog:c.night?0x1b2538:late?0xf4ceaf:0xdde4e5}
 }
 function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
+ const irradiance=arenaLight(c.circuit?.site??0,c.night)
  const xc=c.mode===2,dress=c.mode===1,r=rand(111)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
  let court:ReturnType<typeof courtSurface>|undefined
@@ -115,7 +117,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  }else if(dress||c.circuit?.sand){
   const tex=soil(true,false)
   if(performanceMode)tex.anisotropy=1
-  court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand)
+  court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress?undefined:irradiance)
   updateGround=s=>court!.update(s[1],s[2])
  }else{
  const geo=new T.PlaneGeometry(w,l,performanceMode?60:90,performanceMode?80:120);geo.rotateX(-pi/2)
@@ -124,10 +126,8 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   let x=p.getX(i),z=p.getZ(i);p.setY(i,field(c,x,z))
   let brightness=.876+.074*Math.tanh(3*sin((z+x*.12)*.52))+.047*sin(x*.43)*cos(z*.37)+r()*.11
   brightness*=1-.08*clip((Math.max(Math.abs(z)-59,Math.abs(x)-44)+1.6)/2.6)
-  if(c.night)brightness*=spill(x,z)
-  // The west stand projects a long diagonal across the perimeter.
-  const shade=dress||c.night||c.circuit?.site?0:clip((x+z*.115-32.4)*1.42)*clip((50-Math.abs(z))*.55)
-  colors.push(brightness*(1-.56*shade),brightness*(1-.51*shade),brightness*(1-.22*shade))
+  const light=irradiance(x,z),shade=Math.max(0,1-light)
+  colors.push(brightness*(light-.08*shade),brightness*light,brightness*(light+.37*shade))
  }
  geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  let tex=soil(dress,xc);if(performanceMode)tex.anisotropy=1;tex.repeat.set(w/3.83,l/3.41)
@@ -632,7 +632,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  let trackn=0
  const marks=[0,1,2,3,4].map(i=>{let o=plane(sc,new T.MeshBasicMaterial({map:shoe,transparent:true,depthWrite:false}),i===4?2.3:.321,i===4?3.3:.364,0,0,0);o.name=i===4?'Body shade':'Shoe shade '+i;o.rotation.order='YXZ';o.rotation.x=-pi/2;return o})
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
- const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v)):undefined
+ const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),arenaLight(c.circuit?.site??0,c.night)):undefined
  const footing=court||turfLayer
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){

@@ -222,12 +222,11 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
   if(side===0)for(const j of [-1,1]){
    box(root,0x619abf,j*60.23,crest+.623,-15.69,2.18,1.29,.124).rotation.y=-j*PI/4
   }
-  if(!course.circuit?.site&&side===3)pavilion(root,3,crest,-18,48,low)
   if(!course.circuit?.site&&side===0)for(const j of [-1,1])pavilion(root,22*j,crest,-18,20,low)
   const poles=long?16:14
   for(let i=0;i<poles;i++){
    const x=(i+.5-poles/2)*(2*w-1)/poles
-   if(side===1&&Math.abs(x)<38)continue
+   if(!course.circuit?.site&&((side===1&&Math.abs(x)<38)||(side===3&&Math.abs(x-3)<30)))continue
    const y=crest+4.82
    box(root,white,x,y-2.41,-15.62,.085,4.86,.085)
    flags.push({x:c*x-(d+15.62)*s,y:y-1.095,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:1.79,band:(i+side*3+8)%16})

@@ -33,6 +33,7 @@ export function coat(which:number,low:boolean){
  // The detailed hair layer is currently specific to WebGL 2.
  m.onBeforeCompile=shader=>{
   shader.uniforms.hideNoise={value:pigment}
+  shader.uniforms.hideMount={value:which}
   shader.uniforms.hideMotion={value:state}
   const shared='varying vec3 hideP, brushed; varying vec4 hideData, hideComb;\nuniform vec3 hideMotion;\n'
   shader.vertexShader=shared+'attribute vec4 _groom, _hide;\n'+shader.vertexShader.replace('#include <skinnormal_vertex>',`
@@ -52,7 +53,7 @@ export function coat(which:number,low:boolean){
    transformed.z+=position.z*.019*expansion;
    transformed.y-=.003*expansion;
   `)
-  shader.fragmentShader=shared+'uniform sampler2D hideNoise;\n'+shader.fragmentShader
+  shader.fragmentShader=shared+'uniform float hideMount; uniform sampler2D hideNoise;\n'+shader.fragmentShader
   // Integrate a short tapered line in rest space. The second projection
   // keeps strands visible over the top of the crest and down the face.
   const fine=low?'0.0':`(
@@ -93,7 +94,16 @@ export function coat(which:number,low:boolean){
    float marking=h.z+.008+.003*sin(h.y*134.)+.003*fine;
    float star=abs(marking)+abs(h.y-1.94)*.294+.004*coarse;
    float mask=(1.-smoothstep(.017,.021,star))*smoothstep(1.24,1.30,h.x);
-   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.58,.55,.47)*(1.+grain),mask);
+   // Keep the star on Thalia. The stripe twists and tapers down Sienna's
+   // nasal bridge, while Vesper only has a small offset snip above the bit.
+   float bridge=smoothstep(1.28,1.37,h.x)*smoothstep(1.56,1.6,h.y);
+   float blaze=abs(h.z+.008*sin(32.*h.y)+.005*coarse+.003*fine);
+   float width=.013+.025*exp(-120.*(h.y-1.932)*(h.y-1.932))+.007*muzzle;
+   float snip=length(vec2(h.z-.014,.59*(h.y-1.618)))+.004*coarse;
+   if(hideMount==2.)mask=bridge*(1.-smoothstep(width-.003,width+.002,blaze))*(1.-smoothstep(1.97,2.03,h.y));
+   else if(hideMount==5.)mask=bridge*(1.-smoothstep(.015,.019,snip));
+   else if(hideMount!=0.)mask=0.;
+   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.64,.61,.53)*(1.+grain),mask);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
    roughnessFactor=clamp(roughnessFactor+.065*muzzle-.12*sweat+.08*grain,.28,.65);
@@ -117,8 +127,26 @@ export function coat(which:number,low:boolean){
    #include <opaque_fragment>
   `)
  }
- m.customProgramCacheKey=()=>low?'field-coat-8':'portrait-coat-8'
+ m.customProgramCacheKey=()=>low?'field-coat-9':'portrait-coat-9'
  return {m,state}
+}
+
+// Irregular patches in rest space. Each staggered row contributes soft
+// ellipses of different widths. Blend the flanks onto the back over the spine.
+function dapple(x:number,y:number,z:number){
+ const u=13*x+2*z+.28*Math.sin(19*y)
+ const v=15*y-9*Math.abs(z)+.24*Math.sin(16*x+4*z)
+ const row=Math.floor(v),col=Math.floor(u)
+ let shade=0
+ for(let j=row-1;j<=row+1;j++)for(let i=col-1;i<=col+1;i++){
+  let k=Math.imul(i,73856093)^Math.imul(j,19349663)
+  k=Math.imul(k^(k>>>16),0x7feb352d);k^=k>>>15
+  const a=(u-i-.19-.62*(k&255)/255)*(.9+((k>>>16)&255)/714)
+  const b=(v-j-.19-.62*((k>>>8)&255)/255)
+  const d=Math.max(0,1-2.2*(a*a+b*b))
+  shade=Math.max(shade,d*d*(.42+.58*(k>>>24)/255))
+ }
+ return shade
 }
 
 // Tint in rest space so markings follow the skin on both rendering backends.
@@ -136,8 +164,9 @@ export function pigmentFor(source:T.BufferGeometry,mount:number){
   const body=ease((sourceRed-.019)/.082)*(1-muzzle)
   let r=sourceRed,b=c.getZ(i),a=c.getY(i)
   if(mount===3){
-   const dapples=.5+.5*Math.sin(x*48+z*29+Math.sin(25*y))*Math.cos(y*42-z*32+Math.cos(22*x))
-   const silver=(.38+.54*r+.19*ease((dapples-.43)*2))*(.52+.48*point)
+   const patch=dapple(x,y,z)*ease((1.23-x)*2)
+   const clouds=Math.sin(9*x+3*z)*Math.cos(7*y-6*z)
+   const silver=(.42+.48*r+.25*patch+.041*clouds)*(.52+.48*point)
    r+=(silver-r)*body;a+=(silver*1.04-a)*body;b+=(silver*1.08-b)*body
   }else if(mount===4){
    const gold=body*point

@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const folder='../elbow958/'+(process.env.LABEL||'current')+'/'
+const folder=process.env.OUT?process.env.OUT+'/':'../elbow958/'+(process.env.LABEL||'current')+'/'
 mkdirSync(folder,{recursive:true})
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
 try{
@@ -49,7 +49,7 @@ try{
  })
  for(const mode of ['cinematic','balanced','performance']){
   await p.evaluate(mode=>window.setup(mode),mode)
-  for(const [id,tick,cam] of [['deep',874,9],['balanced',874,9],['deep',874,10],['deep',889,9],['balanced',833,9],['balanced',875,7]]){
+  for(const [id,tick,cam] of [['deep',860,9],['deep',868,9],['deep',874,9],['balanced',874,9],['deep',874,10],['deep',889,9],['balanced',833,9],['balanced',875,7]]){
    const {jpg,...row}=await p.evaluate(([id,t,c])=>window.shoot(id,t,c),[id,tick,cam])
    writeFileSync(folder+mode+'-'+id+'-'+tick+'-'+cam+'.jpg',Buffer.from(jpg,'base64'))
    assert.equal(row.bones,mode==='cinematic'?100:21)

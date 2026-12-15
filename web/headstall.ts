@@ -1,3 +1,4 @@
+import {grooming} from './groom'
 import * as T from 'three'
 import {V,mesh,curve,rod,material,rand} from './mesh'
 
@@ -71,7 +72,8 @@ export function headstall(root:T.Group,low:boolean){
 }
 
 // Groups of tapering fibres share the same root, then fan across the brow.
-export function forelock(root:T.Group,low:boolean,dress:boolean){
+export function forelock(root:T.Group,low:boolean,dress:boolean,mount=0){
+ const {mane,streak}=grooming[mount]
  const rng=rand(53)
  for(let i=0;i<(low?12:32);i++){
   const z=(rng()-.5)*.084,f=rng()
@@ -85,6 +87,6 @@ export function forelock(root:T.Group,low:boolean,dress:boolean){
     a.setXYZ(b,v.x,v.y,v.z)
    }
   }
-  mesh(root,g,i%4?0x140f0e:0x2c1c17)
+  mesh(root,g,i%4?mane:streak)
  }
 }

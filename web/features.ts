@@ -1,3 +1,4 @@
+import {grooming} from './groom'
 import * as T from 'three'
 import {group,oval,mesh,curve,material,rand,V,canvasTexture,clip,bake} from './mesh'
 
@@ -87,7 +88,8 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean){
  }
  return (amount:number)=>{for(const lid of lids)lid.morphTargetInfluences![0]=amount}
 }
-export function earUnit(parent:T.Group,side:number,low:boolean){
+export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
+ const pigment=grooming[mount]
  const ear=group(parent,1.067,2.021,.073*side)
  // A pointed, folded pinna. Back, inner cup and rim form a single skin.
  const n=low?10:20
@@ -98,7 +100,7 @@ export function earUnit(parent:T.Group,side:number,low:boolean){
   const cup=Math.pow(Math.max(0,q),1.7)*Math.min(1,b*5)
   const u=w*(q-.89*cup+.195*lip)
   const v=V(u+.018*b-.01*sin(b*pi),.191*b,w*1.04*s+side*.011*b)
-  const col=new T.Color(0x1f1411).lerp(new T.Color(0x875342),cup*.77).lerp(new T.Color(0x46342e),lip*.74)
+  const col=new T.Color(pigment.ear).lerp(new T.Color(0x875342),cup*.77).lerp(new T.Color(pigment.rim),lip*.74)
   col.multiplyScalar(1-.44*b**5)
   return [v,col]
  })
@@ -107,7 +109,7 @@ export function earUnit(parent:T.Group,side:number,low:boolean){
   const tuft=group(ear),r=rand(839)
   for(let i=0;i<21;i++){
    const z=(r()-.5)*.052,y=.023+r()*.072
-   curve(tuft,i%4===1?0x92705a:0x694432,[[.011,y,z],[.018,y+.012,z*.81],[.013,y+.034,z*.53]],.00072,3,3)
+   curve(tuft,i%4===1?pigment.rim:pigment.ear,[[.011,y,z],[.018,y+.012,z*.81],[.013,y+.034,z*.53]],.00072,3,3)
   }
   bake(tuft,true)
  }

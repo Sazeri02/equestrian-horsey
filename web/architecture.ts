@@ -17,6 +17,18 @@ function arch(g:T.Object3D,col:number,x:number,y:number,z:number,w:number,h:numb
 function gallery(g:T.Object3D,w:number,height:number,col:number,trim:number,levels=2){
  const n=Math.floor(w/3),pitch=2*w/n
  box(g,col,0,height/2,-26,w*2,height,8)
+ const sill=height-3.7*levels
+ if(sill>4){
+  box(g,ink,0,sill*.5,-21.96,2*w,sill,.25)
+  box(g,trim,0,sill-.47,-21.62,2*w,.94,.58)
+  for(let i=0;i<n;i++){
+   const x=(i+.5)*pitch-w
+   box(g,i%2?0x27333c:0x374854,x,sill*.5,-21.77,pitch-.21,sill-1.94,.17)
+   box(g,col,x-pitch*.5,.5*sill,-21.4,.55,sill,.98)
+   box(g,stone,x,sill*.59,-21.6,pitch-.29,.15,.26)
+   for(const j of [-1,1])box(g,stone,x+j*pitch*.21,sill*.5,-21.58,.092,sill-1.91,.17)
+  }
+ }
  for(let k=0;k<levels;k++){
   const y=height-2-k*3.7
   box(g,trim,0,y-1.54,-21.76,w*2+.45,.32,.81)
@@ -44,24 +56,67 @@ function palms(st:T.Group,w:number){
   }
  }
 }
+// Two occupied levels on top of the east bank. The first row of legs
+// starts behind the last row of seats at z=-15, then rakes over the crowd.
 function pavilion(st:T.Group){
- // Press boxes on thin raking columns, visible behind the open seating at the far end.
- const g=group(st,0,0,4)
- gallery(g,28,13.8,0xe7e8de,0x94a9b5,2)
- // Shade below the balcony, a continuous glazed press rail and cross-braces.
- box(g,0x394656,0,4,-21.82,56,5.5,.38)
- for(const y of [6.38,10.1]){
-  box(g,0x42596b,0,y-.24,-19,56.6,.34,6)
-  box(g,0x90a5ae,0,y+.31,-15.95,56.6,.79,.13)
-  box(g,pearl,0,y+.74,-15.93,56.6,.08,.15)
-  for(let i=-28;i<=28;i+=2)box(g,ivory,i,y+.31,-15.85,.076,.83,.11)
+ const g=group(st,3,0,0)
+ const w=28
+ box(g,0x2b3a48,0,10.8,-24.8,2*w,8.6,6)
+ for(const floor of [7.1,11.18]){
+  box(g,0x455768,0,floor-.17,-19.12,56.6,.36,6.29)
+  box(g,pearl,0,floor-.1,-15.96,56.68,.37,.19)
+  box(g,0x819aa9,0,floor+.43,-16.03,56.6,.93,.12)
+  box(g,pearl,0,floor+.96,-15.97,56.6,.081,.11)
+  for(let i=-w;i<=w;i+=2)box(g,ivory,i,floor+.5,-15.91,.069,.96,.12)
+  for(let i=0;i<14;i++){
+   const x=-w+2+i*4
+   box(g,i%3?0x557385:0x3d5261,x,floor+1.7,-21.69,3.85,3.12,.19)
+   box(g,ivory,x,floor+2.48,-21.52,3.85,.073,.11)
+   box(g,pearl,x,floor+1.69,-21.51,.082,3.14,.13)
+   box(g,ivory,x-1.95,floor+1.99,-17.97,.28,4,.39)
+   if(floor>9&&i>2&&i<11)box(g,0xe4e0cf,x,floor+.45,-15.87,3.98,1.27,.15)
+   // Press desks with dark monitor backs and individual support feet.
+   box(g,0x786655,x,floor+.86,-17.16,3.56,.14,.83)
+   for(const j of [-1,1]){
+    box(g,ink,x+j*1.42,floor+.41,-17.15,.09,.82,.62)
+    box(g,0x283139,x+j*.87,floor+1.21,-17.13,.68,.5,.12).rotation.x=.16
+   }
+  }
  }
- for(let x=-28;x<=28;x+=4)box(g,ivory,x,3,-17,.45,6,.56)
- box(g,pearl,0,15.55,-18.6,61,.38,13.5).rotation.x=-.07
+ box(g,pearl,0,16.63,-17.9,61,.26,17.6).rotation.x=-.078
  for(let x=-28;x<=28;x+=4){
-  rod(g,ivory,V(x-1.91,0,-17.5),V(x,15.94,-12.48),.18,.12,6)
-  rod(g,stone,V(x,14,-22),V(x,15.85,-12.53),.094,.092,6)
-  box(g,ivory,x,15.31,-18.61,.18,.28,13.6).rotation.x=-.07
+  rod(g,ivory,V(x,6.62,-16.5),V(x,17.05,-11.64),.186,.136,7)
+  rod(g,ivory,V(x,14.82,-22),V(x,17.15,-9.22),.116,.092,6)
+  box(g,ivory,x,16.36,-17.91,.18,.28,17.6).rotation.x=-.078
+  for(let k=0;k<7;k++){
+   const z=-22+k*1.82
+   rod(g,0xa4a596,V(x,14.82+.332*k,z),V(x,16.16+.141*k,z+.89),.049,.049,5)
+  }
+ }
+}
+
+// Open ends of the collecting ring stay clear for both directions of entry.
+// A stair on each flank leads up to the officials' glass-fronted booth.
+function officials(st:T.Group,trim:number,gold:number){
+ const g=group(st,0,0,-16)
+ box(g,ink,0,3.52,-3,34,7.04,6)
+ for(let i=-4;i<=4;i++){
+  const x=i*3.71
+  box(g,i%3?windowBlue:0x496775,x,5.53,.04,3.6,2.71,.16)
+  box(g,ivory,x,5.43,.17,.082,2.81,.1)
+  box(g,ivory,x,6.32,.18,3.66,.064,.11)
+  box(g,trim,x,3.54,.18,3.7,1.21,.29)
+ }
+ box(g,gold,0,3.02,.36,34.2,.26,.12)
+ box(g,pearl,0,7.61,-1.91,36,.28,9.6).rotation.x=-.073
+ box(g,pearl,0,7.92,2.86,36,.34,.17)
+ for(let x=-16;x<=16;x+=4)rod(g,ivory,V(x,3,.4),V(x,7.83,2.66),.113,.086,6)
+ for(const j of [-1,1]){
+  for(let i=0;i<19;i++)box(g,stone,j*(17.11+i*.32),1.51-i*.079,-1.03,.33,3.02-i*.158,2.32)
+  for(const z of [-2.17,.13]){
+   span(g,ivory,j*17,3.88,j*23,.94,z,.072,.088)
+   for(let i=0;i<7;i++)box(g,ivory,j*(17+i),3.42-i*.49,z,.074,.92,.08)
+  }
  }
 }
 function winterGarden(root:T.Group,glass:boolean){
@@ -157,8 +212,9 @@ export function architecture(sc:T.Scene,site:number){
  for(let side=0;side<4;side++){
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
   const g=group(root,-d*sin(a),0,-d*cos(a));g.rotation.y=a
+  if(side===2)officials(g,trim,gold)
   if(scene==='athens'){
-   if(side===2)pavilion(g)
+   if(side===3)pavilion(g)
    if(long)palms(g,w)
   }else if(scene==='cable'){
    gallery(g,w,13,ivory,trim,1)

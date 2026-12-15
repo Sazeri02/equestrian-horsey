@@ -1,6 +1,10 @@
-# Development release · 0.10.0
+# Development release · 0.10.1
 
 ## Current build
+
+[Press stand, lighting and foreleg study](markopoulo.md) covers the 0.10.1 changes. The static build uses manifest 20633056cc3e664f with 29 payloads totalling 7,742,665 bytes. Gzip estimates total 5,119,728 bytes. The simulation and the four selected Suno edits are unchanged.
+
+## Previous build · 0.10.0
 
 [Grand Prix](grand-prix.md) adds ten venue settings, six playable horses and grass or sand at every stop. See the [visual checks](../evidence/circuit/venues.jpg) and the reproduction instructions in the guide.
 

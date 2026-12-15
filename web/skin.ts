@@ -50,7 +50,10 @@ export function fitSkin(g:T.BufferGeometry){
     // sternum where the four slots used to alternate between legs.
     const side=z>0?8:0,near=7+side,far=15-side
     const active=fade(.56,.7,y)*fade(.08,.27,x)
-    const share=fade(-.01,.122,Math.abs(z))
+    // Widen trunk support along the lower breast, then taper it
+    // towards the shoulders so a reaching elbow can move freely.
+    const width=.144-.042*fade(.88,1.14,y)
+    const share=fade(-.01,width,Math.abs(z))
     const loss=active*(1-share)*q[near]
     q[0]+=loss+active*q[far]
     q[near]-=loss
@@ -59,10 +62,10 @@ export function fitSkin(g:T.BufferGeometry){
     // Share the pull of both forearms across the lower breast. Keep
     // the sum independent of side, so the first hoof to bear weight
     // doesn't pull a ridge down the centre of the chest.
-    const chest=.77*fade(.51,.666,x)*(1-fade(.05,.17,Math.abs(z)))*fade(.87,.945,y)*(1-fade(1.12,1.26,y))
+    const chest=.84*fade(.51,.666,x)*(1-fade(.05,.17,Math.abs(z)))*fade(.87,.945,y)*(1-fade(1.12,1.26,y))
     if(chest>0){
      const support=(.22-.07*fade(.56,.9,x))*(1-fade(.896,1.234,y))
-     const bias=Math.tanh(z*16)
+     const bias=Math.tanh(z*13)
      const left=chest*(support*(1-bias)-q[8])
      const right=chest*(support*(1+bias)-q[16])
      q[8]+=left;q[16]+=right;q[0]-=left+right

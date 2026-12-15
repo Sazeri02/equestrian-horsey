@@ -1,4 +1,4 @@
-# Grand Prix · 0.10.0
+# Grand Prix · 0.10.1
 
 Open **Grand Prix**, pick a venue, then choose the course, horse and footing. Selecting a new venue restores its suggested footing. Choose **Review round → Enter arena**. On Guided, tap W three times for canter. The line aid uses the same course plan on both surfaces. Use the camera control to switch views. Esc opens the pause menu. Retire after starting to keep an attempt for playback.
 
@@ -17,7 +17,7 @@ These are independent jumping rounds. The Athens championship remains under **Co
 | Geneva | Palexpo | Indoor trusses, suspended light banks and Swiss banners | Sand |
 | London | Royal Hospital | Brick wings, cupola and columned porticos under evening light | Sand |
 
-[Compare the ten settings](../evidence/circuit/venues.jpg) and [six horses](../evidence/circuit/horses.jpg). In the horse sheet, read left to right by row for Selene, Mistral, Vesper, Thalia, Orion and Sienna. These captures use the performance mesh. The wide shots use a fixed survey camera for comparison. The portrait shots use the game camera.
+[Compare the ten settings](../evidence/circuit/venues.jpg) and [six horses](../evidence/circuit/horses.jpg). In the horse sheet, read left to right by row for Selene, Mistral, Vesper, Thalia, Orion and Sienna. The venue sheet uses Performance and the horse sheet uses Cinematic. The wide shots use a fixed survey camera for comparison. The portrait shots use the game camera.
 
 Thalia and dapple grey Selene use the balanced profile. Orion and buckskin Mistral use the longer stride. Sienna and seal brown Vesper use the shorter stride. Each pair shares a rider and motion rig. The new colours are painted into a separate geometry attribute in the resting pose, so they stay attached during movement. WebGL 2 adds the hair and sweat pass. The sand grid spans the jumping rail, with pressed impressions, grit and sand impacts. Footing does not alter the simulation's traction coefficients or scoring.
 
@@ -36,8 +36,10 @@ For horse1.mp4 the overview sampled 00:00–29:59 at one frame per minute, 30:00
 | horse2 · 00:13.12–00:14.81 | 6 fps | Chase view of a grey horse. The croup catches light while the turf stays muted. |
 | horse2 · 00:18–00:21.2 | 4 fps | Paired pale guide marks bend down the lane. The grey tail crosses the hindquarters as the rider and camera follow the line. |
 
+The [0.10.1 study](markopoulo.md) continues the film review with a daylight pan, the grey horse crossing into shade and two passages under lights. It includes [both surfaces at all ten venues](../evidence/circuit/footing.jpg).
+
 ## Verification and next work
 
-Run `npm test` for simulation and save checks, including all 840 entry combinations and sand contacts at all four corners. For the visual check, run `npm run dev` and then `BASE=http://localhost:5173/ node tests/circuit.mjs`. Set CHROME to a local Chromium path if needed. The script checks ten scene builds, captures three views per venue plus overhead views in both halls, and reports shader and page errors. The captures use one common pose for coat comparison. A separate compiled browser check entered a Monaco round on sand, retired, reloaded and played the saved Vesper attempt.
+Run `npm test` for simulation and save checks, including all 840 entry combinations and sand contacts at all four corners. For the visual check, run `npm run dev` and then `BASE=http://localhost:5173/ node tests/circuit.mjs`. Set CHROME to a local Chromium path if needed. The script checks ten scene builds, captures three views per venue plus overhead views in both halls and two more angles in Athens, and reports shader and page errors. The captures use one common pose for coat comparison. A separate compiled browser check entered a Monaco round on sand, retired, reloaded and played the saved Vesper attempt.
 
 Next work includes adapting floor plans and bespoke courses to individual sites, refining the Athens seating and pavilion proportions against further continuous film passages, adding more varied horse conformation and movement, and testing indoor lighting and performance on hardware WebGL and WebGPU. The current distant facades use simple geometry and colours. A circuit standings system, unique horse rigs and full photographic fidelity remain open.
