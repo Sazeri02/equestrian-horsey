@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.197** reviews [the orbit in motion](forehead.md). The eyes still lose definition in shade.
+The current build **0.10.198** checks [ear flex at landing](pinna.md) and replay seeks. Inspect the roots and fine hair at close range.
+
+Build **0.10.197** reviews [the orbit in motion](forehead.md). The eyes still lose definition in shade.
 
 Build **0.10.196** checks [finger timing and rein transfer](fingers.md). The glove still needs contact against the leather.
 

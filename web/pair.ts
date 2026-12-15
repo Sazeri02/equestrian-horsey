@@ -447,10 +447,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   for(const respond of necks)respond(lengthening)
   move(body,spine);move(head,headM)
   ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
-  const focus=attention(mount,t,active,bend,phase,air?prepared:Math.min(s[36],prepared),arc,landing)
+  const focus=attention(mount,t,active,bend,bob,air?prepared:Math.min(s[36],prepared),arc,landing)
   for(let j=0;j<2;j++){
-   const {pitch,outward,swivel}=pinna(focus,sx[j])
+   const {pitch,outward,swivel,tip}=pinna(focus,sx[j])
    ears[j].rotation.set(outward,swivel,pitch)
+   for(const part of ears[j].children)(part as T.Mesh).morphTargetInfluences![0]=tip
    eyes[j](focus.close)
    const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k)
    nostrils[j](flare)

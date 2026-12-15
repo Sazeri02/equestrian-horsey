@@ -181,6 +181,28 @@ function napMap(){
 }
 const nap=napMap()
 
+// A relative shape for the cartilage and the fine hair on it. Ramp
+// the angle from zero at the root. Use the same curve for both layers
+// so the fringe stays attached as the tip bends in either direction.
+export function earFlex(g:T.BufferGeometry,side:number){
+ const p=g.attributes.position,n=g.attributes.normal
+ const dp=new Float32Array(3*p.count),dn=new Float32Array(3*p.count)
+ for(let i=0;i<p.count;i++){
+  const h=clip((p.getY(i)-.048)/.141)
+  const bend=.205*h*h
+  const k=3*i
+  dp[k]=.141*h*bend/3
+  dp[k+1]=-bend*(p.getX(i)-.027*h+.005+side*.28*p.getZ(i))
+  dp[k+2]=side*.28*dp[k]
+  dn[k]=bend*n.getY(i)
+  dn[k+1]=-bend*(n.getX(i)+side*.28*n.getZ(i))
+  dn[k+2]=side*.28*dn[k]
+ }
+ g.morphTargetsRelative=true
+ g.morphAttributes.position=[new T.BufferAttribute(dp,3)]
+ g.morphAttributes.normal=[new T.BufferAttribute(dn,3)]
+}
+
 export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const pigment=grooming[mount]
  const ear=group(parent,1.067,2.021,.073*side)
@@ -214,6 +236,7 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const coat=soft(.68)
  coat.map=nap
  if(!low){coat.bumpMap=nap;coat.bumpScale=.00055}
+ earFlex(skin,side)
  mesh(ear,skin,coat).name='Ear shell'
  if(!low){
   // Roots follow the actual cup and turn into it. A smaller fringe
@@ -247,6 +270,7 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
   hairs.setAttribute('color',new T.Float32BufferAttribute(col,3))
   hairs.setIndex(idx);hairs.computeVertexNormals()
   const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.69,depthWrite:false,forceSinglePass:true})
+  earFlex(hairs,side)
   const fringe=mesh(ear,hairs,mat)
   fringe.name='Ear fringe';fringe.castShadow=false
  }

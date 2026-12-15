@@ -7,6 +7,7 @@ import {paceSections,Pace} from '../content/pace'
 import {empty} from '../web/sim'
 import {balance} from '../web/equitation'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
+let tipStep=0,forward=0,rebound=0,split=0
 let maxAngle=0,maxBlink=0,checked=0,focusTicks=0,quiet=0
 const sequences=new Set<string>()
 for(let mount=0;mount<6;mount++){
@@ -14,7 +15,7 @@ for(let mount=0;mount<6;mount++){
  const run=new Run(wasm,c,mount%3,0)
  const sample=(ride:Run)=>{
   const s=ride.s,bend=balance(s[4],ride.leanAt(),0,s[35],s[13]).bend
-  const a=attention(mount,s[0]/120,Math.min(1,s[4]*.57),bend,s[7]*Math.PI*2,s[19]>=0?ride.prepared:Math.min(s[36],ride.prepared),s[19],ride.landingAt())
+  const a=attention(mount,s[0]/120,Math.min(1,s[4]*.57),bend,s[16]-s[17],s[19]>=0?ride.prepared:Math.min(s[36],ride.prepared),s[19],ride.landingAt())
   const ears=[pinna(a,-1),pinna(a,1)]
   return {a,ears}
  }
@@ -31,6 +32,12 @@ for(let mount=0;mount<6;mount++){
   maxBlink=Math.max(maxBlink,Math.abs(a.close-prev.a.close))
   for(let j=0;j<2;j++){
    const e=ears[j],p=prev.ears[j]
+   assert(Number.isFinite(e.tip)&&Math.abs(e.tip)<=1)
+   tipStep=Math.max(tipStep,Math.abs(e.tip-p.tip))
+   const time=run.landingAt()
+   if(time<.1&&e.tip>.62)forward++
+   if(time>.14&&time<.29&&e.tip<-.3)rebound++
+   if(!j&&Math.abs(ears[0].tip-ears[1].tip)>.3)split++
    maxAngle=Math.max(maxAngle,Math.abs(e.pitch-p.pitch),Math.abs(e.swivel-p.swivel),Math.abs(e.outward-p.outward))
    if(run.s[19]>.2){
     assert(e.pitch<-.21&&Math.abs(e.swivel)<.23&&a.close<.12)
@@ -51,6 +58,7 @@ for(let mount=0;mount<6;mount++){
  }
  console.log(mount,blinks.length)
 }
-console.log({maxAngle,maxBlink,checked,focusTicks,quiet})
+console.log({tipStep,forward,rebound,split,maxAngle,maxBlink,checked,focusTicks,quiet})
 assert.equal(sequences.size,6)
 assert(maxAngle<.08&&maxBlink<.2&&quiet>500&&focusTicks>5000)
+assert(tipStep<.16&&forward>1000&&rebound>1500&&split>1500)

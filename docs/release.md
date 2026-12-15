@@ -1,6 +1,10 @@
-# Development release · 0.10.197
+# Development release · 0.10.198
 
 ## Current build
+
+[How the ears settle after landing](pinna.md) compares the forward bend and rebound of the ears and checks the roots during a flick. Manifest 8ab7b4f1efdd1688 lists 49 payloads totalling 15,665,796 bytes. Estimated gzip size is 12,082,300 bytes.
+
+## Previous build · 0.10.197
 
 [Horse brow in three views](forehead.md) compares a three-quarter view, front and profile across both drawing paths. Manifest 33fec6461db06444 lists 49 payloads totalling 15,664,963 bytes. Estimated gzip size is 12,081,942 bytes.
 

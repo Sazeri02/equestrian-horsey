@@ -6,7 +6,7 @@ const smooth=(t:number)=>{const u=clip(t);return u*u*(3-2*u)}
 function pulse(t:number,up:number,wait:number,down:number){
  return smooth(t/up)*(1-smooth((t-up-wait)/down))
 }
-export function attention(mount:number,t:number,active:number,bend:number,phase:number,prep:number,air:number,landing:number){
+export function attention(mount:number,t:number,active:number,bend:number,bob:number,prep:number,air:number,landing:number){
  const shift=mount*.827
  const u=t*.251+shift
  const cycle=Math.floor(u)
@@ -21,11 +21,18 @@ export function attention(mount:number,t:number,active:number,bend:number,phase:
  const flickTime=t/3.38+shift
  const event=Math.floor(flickTime)
  const side=Math.sin(event*2.373+shift+.61)>0?1:-1
- const flick=pulse((flickTime-event)*3.38-.69-.51*Math.sin(event*4.98+shift),.169,.11,.38)
+ const age=(flickTime-event)*3.38-.69-.51*Math.sin(event*4.98+shift)
+ const flick=pulse(age,.169,.11,.38)
  const listen=flick*(1-focus)*(.91-.32*active)
  const steady=active*(1-focus)
- const nod=.041*steady*Math.cos(phase-.36)
- return {side,listen,focus,close,nod,bend,shift,t}
+ // Height already blends across the stride reset at gait changes.
+ const bounce=steady*clip(bob/.075,-1,1)
+ const nod=-.041*bounce
+ // The cartilage flexes after the root has started to swing.
+ // Reconstruct the earlier command for a short lag without storing
+ // any state between frames or assuming a forward replay.
+ const lag=(pulse(age-.057,.169,.11,.38)-flick)*(1-focus)*(.91-.32*active)
+ return {side,listen,focus,close,nod,bend,shift,t,lag,bounce,landing}
 }
 export function pinna(a:ReturnType<typeof attention>,side:number){
  const orient=a.listen*(a.side===side?1:.09)
@@ -35,5 +42,12 @@ export function pinna(a:ReturnType<typeof attention>,side:number){
  const outward=.158+.064*quiet*wave+.16*orient+.058*follow
  const swivel=.12+quiet*(.22+.16*wave)+1.14*orient+.19*follow
  const pitch=-.15-.177*a.focus+.56*orient+.067*follow+a.nod+.055*quiet*Math.sin(a.t*1.49+side+a.shift)
- return {pitch,outward:outward*side,swivel:-side*swivel}
+ // With the ears trained on the fence, the ends yield forwards
+ // under braking, spring back and settle on successive supports.
+ const time=a.landing
+ const contact=Number.isFinite(time)?pulse(time,.075,.011,.098)-.55*pulse(time-.15,.081,.01,.126):0
+ const swing=a.lag*(a.side===side?1:.09)
+ const beat=-a.bounce*(1-.09*side)
+ const tip=clip(-1.64*swing+.23*beat+.12*quiet*wave+(.77+.075*side)*contact,-1,1)
+ return {pitch,outward:outward*side,swivel:-side*swivel,tip}
 }
