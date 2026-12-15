@@ -1,6 +1,10 @@
-# Development release · 0.10.76
+# Development release · 0.10.77
 
 ## Current build
+
+[The Athens aqueduct](aqueduct.md) includes the approach and 33 replay poses over a new two-arch fence. Manifest 24567a3306f55559 lists 42 payloads totalling 15,538,317 bytes. Estimated gzip size is 12,026,054 bytes.
+
+## Previous build · 0.10.76
 
 [The stand profile study](tier-profile.md) reports two sets of 48 pairs with mixed timing results. Manifest b699742a197765e1 lists 42 payloads totalling 15,536,074 bytes. Estimated gzip size is 12,024,939 bytes.
 

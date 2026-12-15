@@ -1,3 +1,4 @@
+import {aqueductPanel,coping} from './aqueduct'
 import {gateSteward} from './steward'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
@@ -434,7 +435,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  const trim=design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
-  let x=(w+.14)*side,y=k?Math.max(1.55,h+.44):2.08
+  let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
   if(c.mode!==2&&k===1)marker(p,x,y,side)
   else if(k<3){
@@ -464,8 +465,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    continue
   }
   const X=x+.365*side
-  const foot=design==='meander'?meanderColour(side):trim
-  box(p,design==='meander'?foot:white,x,y/2,0,.161,y,.16);box(p,foot,x,.082,0,.266,.164,1.1)
+  const foot=design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
+  box(p,design==='aqueduct'?0xa6b5a3:design==='meander'?foot:white,x,y/2,0,.161,y,.16);box(p,foot,x,.082,0,.266,.164,1.1)
   box(p,foot,x,y-.042,0,.201,.076,.202)
   for(let n=0;n<9;n++)box(p,navy,x,.45+n*.093,.083,.022,.028,.008)
   if(design)decorateWing(local,p,c,g,side,y,low)
@@ -502,20 +503,29 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   }
  }
  if(k===1){
-  filler(p,g,design)
-  const cream=design==='lattice',wave=(design==='athens'||design==='ionic')&&h-(g.l?.11:0)>.9
-  for(let j=0;j<(g.l?2:1);j++){
-   let z=-j*g.l,level=h-(g.l&&!j?.11:0)
-   for(let b=0;b<3;b++){
-    if(!j&&b===2&&(wave||cream||design==='meander'))continue
-    const rail=b===0?group(local,0,level,z):p
-    let n=9,width=(g.w+.162)/n
-    for(let a=0;a<n;a++){
-     let start=V((a-n*.5)*width,b?level-b*.305:0,b?z+.045*b:0)
-     const paint=design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim
-     rod(rail,paint,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
+  if(design==='aqueduct'){
+   // Offset the imitation stonework towards the takeoff side. The
+   // coping must slip off the cups and fall behind the entire panel.
+   aqueductPanel(p,g.w,h,low)
+   const rail=group(local,0,h,0)
+   coping(rail,g.w+.162)
+   bake(rail,true);parts.push(rail)
+  }else{
+   filler(p,g,design)
+   const cream=design==='lattice',wave=(design==='athens'||design==='ionic')&&h-(g.l?.11:0)>.9
+   for(let j=0;j<(g.l?2:1);j++){
+    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
+    for(let b=0;b<3;b++){
+     if(!j&&b===2&&(wave||cream||design==='meander'))continue
+     const rail=b===0?group(local,0,level,z):p
+     let n=9,width=(g.w+.162)/n
+     for(let a=0;a<n;a++){
+      let start=V((a-n*.5)*width,b?level-b*.305:0,b?z+.045*b:0)
+      const paint=design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim
+      rod(rail,paint,start,start.clone().add(V(width+.002,0,0)),.051,.051,10)
+     }
+     if(b===0){bake(rail,true);parts.push(rail)}
     }
-    if(b===0){bake(rail,true);parts.push(rail)}
    }
   }
   if(!design&&(style===4||style===3))for(let j=0;j<16;j++)box(p,style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.13,g.w/16-.024,.32,.119).rotation.z=j%2?.27:-.27

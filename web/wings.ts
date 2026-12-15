@@ -1,3 +1,4 @@
+import {aqueductWing} from './aqueduct'
 import {meander,meanderPanel} from './meander'
 import * as T from 'three'
 import type {Course,Gate} from '../content/courses'
@@ -14,6 +15,7 @@ export function wingStyle(c:Course,g:Gate){
  const site=c.circuit?.site??0
  if(site&&(g.num===1||g.style===1))return stops[site].scene
  if(!site&&g.part&&g.num!==1&&c.id!=='school'&&g.num===c.g.find(a=>a.part===1&&a.num!==1&&a.k===1)?.num)return 'ionic'
+ if(!site&&g.num===8&&!g.part&&!g.l&&g.h>=1.29&&g.style===3)return 'aqueduct'
  if(!site&&g.num===9&&!g.part&&g.h>=1.12)return 'meander'
  if(!site&&g.style===0)return 'drachma'
  if(g.style===2)return 'lattice'
@@ -275,7 +277,8 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  const w=g.w/2,wing=group(p,w*side)
  wing.rotation.y=side<0?PI:0
  const n=low?10:24,stop=stops[c.circuit?.site??0]
- if(style==='meander')meander(wing,y,g.l,side,low)
+ if(style==='aqueduct')aqueductWing(wing,low)
+ else if(style==='meander')meander(wing,y,g.l,side,low)
  else if(style==='ionic')volute(wing,y,n)
  else if(style==='athens')wave(wing,y,n)
  else if(style==='drachma')coins(wing,local,w,y,g.l,side,low)

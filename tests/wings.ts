@@ -5,6 +5,8 @@ import {intro,gate} from '../content/courses'
 import {bake,group,withDetail} from '../web/mesh'
 import {borders} from '../web/borders'
 import {decorateWing,filler,marker,wingStyle} from '../web/wings'
+import {aqueductPanel,coping} from '../web/aqueduct'
+import {fall,polePose} from '../web/impacts'
 
 const seen=new Set<string>(),kinds=new Set<string>()
 let wings=0,panels=0
@@ -67,7 +69,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,14)
+assert.equal(kinds.size,15)
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 
 for(const low of [true,false])withDetail(low,()=>{
@@ -117,3 +119,44 @@ for(let site=1;site<10;site++){
   assert(!event.g.some(g=>wingStyle(event,g)==='ionic'))
  }
 }
+
+let bridges=0
+for(const [site] of stops.entries())for(const track of coursesAt(site)){
+ const c=visit(track,site,0,false)
+ for(const g of c.g){
+  if(wingStyle(c,g)!=='aqueduct')continue
+  assert.equal(site,0)
+  assert.equal(g.num,8)
+  assert.equal(g.part+g.l,0)
+  bridges++
+  for(const low of [true,false]){
+   const panel=new T.Group(),top=new T.Group()
+   aqueductPanel(panel,g.w,g.h,low)
+   coping(top,g.w+.162)
+   bake(panel,true);bake(top,true)
+   check(panel,(x,y,z)=>{
+    assert(Math.abs(x)<=g.w/2+.001&&y>=-.001&&y<g.h-.085&&z>0)
+   })
+   panel.updateMatrixWorld()
+   for(const side of [-1,1]){
+    const ray=(x:number,y:number)=>new T.Raycaster(new T.Vector3(x,y,side),new T.Vector3(0,0,-side)).intersectObject(panel,true).length
+    assert(ray(0,.55)>0)
+    for(const i of [-1,1]){
+     assert(ray(i*g.w*.25,.47)===0)
+     assert(ray(i*g.w*.25,g.h-.17)>0)
+    }
+   }
+   const f=fall(g,0)
+   for(let t=0;t<f.end+.04;t+=1/240){
+    const {y,tilt,slide}=polePose(f,t)
+    top.position.set(0,y,-slide);top.rotation.z=tilt
+    check(top,(_,height,z)=>{
+     assert(height>0)
+     assert(z<0||height>g.h-.087)
+    })
+   }
+  }
+ }
+}
+assert.equal(bridges,3)
+console.log(bridges,'Athens aqueducts clear the falling coping on both details')

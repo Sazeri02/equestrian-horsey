@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.76** keeps [distant silhouettes](tier-profile.md) at oblique angles with fewer triangles. Time it on hardware and watch the changeover in replay.
+The current build **0.10.77** adds [an aqueduct vertical](aqueduct.md). Review the approach and the landing in Attica Marathon.
+
+Build **0.10.76** keeps [distant silhouettes](tier-profile.md) at oblique angles with fewer triangles. Time it on hardware and watch the changeover in replay.
 
 Build **0.10.75** adjusts [night blade lighting](tips.md). Inspect the dark grain on dense grass in motion, including indoors.
 
