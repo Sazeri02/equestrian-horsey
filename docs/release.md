@@ -1,6 +1,10 @@
-# Development release · 0.10.86
+# Development release · 0.10.87
 
 ## Current build
+
+[WebGPU horse coat](gpu-coat.md) tests dry and damp coats at three mesh densities and compares a moving WebGPU close-up. Manifest c5e976aedde7710b lists 43 payloads totalling 15,553,732 bytes. Estimated gzip size is 12,032,041 bytes.
+
+## Previous build · 0.10.86
 
 [Athens live relay](relay.md) checks the visible screen during the first jumping effort and exercises day and night views. Manifest 94d5715bded0ca84 lists 42 payloads totalling 15,542,780 bytes. Estimated gzip size is 12,028,046 bytes.
 

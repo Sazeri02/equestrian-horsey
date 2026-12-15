@@ -24,6 +24,7 @@ export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portra
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
+ const groom=backend==='WebGPU'?(await import('./gpu-coat')).groom:undefined
  const smooth=software&&r instanceof T.WebGLRenderer?edgePass(r):undefined
  let occlusion:ReturnType<typeof edgePass>|undefined
  const surface=surfaceView()
@@ -122,6 +123,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     }
    }
    actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c);sc.add(actor.root)
+   groom?.(actor.horse,actor.coatState,perf)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(backend==='WebGL 2'&&c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light)
    if(smooth&&light)restoreSun=daylight(sc)

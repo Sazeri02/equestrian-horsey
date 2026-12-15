@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.86** recesses both display cabinets and [corrects the WebGPU video orientation](relay.md). Check off-axis flicker, clock readability at a distance and frame cost on hardware.
+The current build **0.10.87** adds a [WebGPU coat study](gpu-coat.md). Compare the remaining lighting and markings differences and measure performance on physical GPUs.
+
+Build **0.10.86** recesses both display cabinets and [corrects the WebGPU video orientation](relay.md). Check off-axis flicker, clock readability at a distance and frame cost on hardware.
 
 Build **0.10.85** includes the [bay and grey eye study](orbit.md). Check the remaining brow shadow, rim at oblique angles and sorting of lashes under different lighting.
 

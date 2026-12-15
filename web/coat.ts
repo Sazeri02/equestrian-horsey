@@ -27,7 +27,7 @@ export const ribExpansion=`
    transformed.z+=position.z*.019*expansion;
    transformed.y-=.003*expansion;
 `
-const pigment=grain()
+export const pigment=grain()
 export function coat(which:number,low:boolean){
  const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.493,sheen:.36,sheenColor:0xa57a5e,sheenRoughness:.67})
  const state=new T.Vector3()
@@ -35,8 +35,8 @@ export function coat(which:number,low:boolean){
  if(which===1)m.color.setRGB(.081,.305,.705)
  if(which===2)m.color.setRGB(1.79,1.22,.72)
  if(which>=3)m.color.setRGB(1,1,1)
- // WebGPU retains the authored vertex colours, physical material and skin.
- // The detailed hair layer is currently specific to WebGL 2.
+ // The WebGPU path installs its node material in scene preparation.
+ // The following shader hooks are specific to WebGL 2.
  m.onBeforeCompile=shader=>{
   shader.uniforms.hideNoise={value:pigment}
   shader.uniforms.hideMount={value:which}

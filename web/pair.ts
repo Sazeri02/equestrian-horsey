@@ -623,6 +623,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    })
   })
  }
- return {root,pose,rider,back,face,horse,head,feet,limbs,torso,saddle,bones,reins,tail,mane,ears,nose}
+ return {root,pose,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,tail,mane,ears,nose}
 }
 function ease(x:number){return x*x*(3-2*x)}

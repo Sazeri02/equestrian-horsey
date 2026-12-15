@@ -119,6 +119,23 @@
     "estimatedResident": 22444
   },
   {
+    "id": "assets/gpu-coat-BiU76cjm.js",
+    "author": "The Last Stride",
+    "source": "Vite / web and content",
+    "rights": "Original work with bundled dependencies credited in licenses",
+    "status": "runtime",
+    "bytes": 10646,
+    "gzip": 3755,
+    "sha256": "578a2448c172ab567a9ce1a8741a9c11cbf3969d4fdfa0ea6fce1a2bc10172b1",
+    "modification": "See build recipe",
+    "orientation": null,
+    "scale": null,
+    "lods": [],
+    "clips": [],
+    "texture": "runtime",
+    "estimatedResident": 10646
+  },
+  {
     "id": "assets/index-CxzWOnqb.css",
     "author": "The Last Stride",
     "source": "Vite / web and content",
@@ -136,21 +153,21 @@
     "estimatedResident": 24449
   },
   {
-    "id": "assets/index-gnplHtrY.js",
+    "id": "assets/index-DjlGNBBd.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 1250644,
-    "gzip": 412379,
-    "sha256": "7112e22a4344a7d05a9bf3ccb1554f8d2c8a1d2d43b2adafd73fbed18eaca522",
+    "bytes": 1250949,
+    "gzip": 412618,
+    "sha256": "d2f7cc9b2289496c6e2871000428c93952f6a2984bd0e4e59b4775d558a5f649",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 1250644
+    "estimatedResident": 1250949
   },
   {
     "id": "assets/manrope-cyrillic-wght-normal-DfGDO6bq.woff2",
@@ -238,21 +255,21 @@
     "estimatedResident": 8388
   },
   {
-    "id": "assets/three.webgpu-C0JbOPhf.js",
+    "id": "assets/three.webgpu-PHQcZY06.js",
     "author": "The Last Stride",
     "source": "Vite / web and content",
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
-    "bytes": 585291,
+    "bytes": 585292,
     "gzip": 164427,
-    "sha256": "439ed56314b2f3b0a2fa604cd27ed9c36cb8d5a5f9694cc680da0ec7a0a154c2",
+    "sha256": "f341add26af8c9a3ac19bb18d29e51672427ad3a38b507e6fc0a57bc91cd1dd4",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
     "lods": [],
     "clips": [],
     "texture": "runtime",
-    "estimatedResident": 585291
+    "estimatedResident": 585292
   },
   {
     "id": "extension.json",
@@ -326,8 +343,8 @@
     "rights": "Original work with bundled dependencies credited in licenses",
     "status": "runtime",
     "bytes": 780,
-    "gzip": 526,
-    "sha256": "42709ffbe01d76262cddd0861ff7a3f489b0e4386b68a564840918c2103b1b2e",
+    "gzip": 527,
+    "sha256": "7e5167c9edb27a2d0dd82281132ba61f358f6d9da8c6496d44730c37e37214e3",
     "modification": "See build recipe",
     "orientation": null,
     "scale": null,
