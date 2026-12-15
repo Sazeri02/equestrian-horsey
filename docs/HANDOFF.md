@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.66** separates [the simulation clock from slow drawing](cadence.md). Recheck gamepad input, visual pacing and sound on hardware.
+The current build **0.10.67** adds [mountain culling](ridges.md). Profile it on physical hardware before expanding coverage.
+
+Build **0.10.66** separates [the simulation clock from slow drawing](cadence.md). Recheck gamepad input, visual pacing and sound on hardware.
 
 Build **0.10.65** changes [footfall and tack audio](ground-load.md). The live software capture revealed late, grouped events. Separate the timing of simulation updates from rendering and retest.
 

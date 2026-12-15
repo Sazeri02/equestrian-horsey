@@ -1,6 +1,10 @@
-# Development release · 0.10.66
+# Development release · 0.10.67
 
 ## Current build
+
+[Mountains in view](ridges.md) checks the moving horizon with two detail settings. Software frame times were mixed. Manifest a7c5362b7460bb05 lists 42 payloads totalling 15,523,651 bytes. Estimated gzip size is 12,019,882 bytes.
+
+## Previous build · 0.10.66
 
 [Live timing](cadence.md) compares the scheduled audio intervals for 47 contacts. Both the manual pause and interrupted-display recovery passed. Manifest 4de3ae66694ec3e7 lists 42 payloads totalling 15,523,445 bytes. Estimated gzip size is 12,019,812 bytes.
 

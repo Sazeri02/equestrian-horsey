@@ -249,15 +249,16 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    const seen=scenery.map(o=>o.visible);scenery.forEach(o=>o.visible=false);r.render(sc,camera)
    scenery.forEach((o,j)=>o.visible=seen[j])
-  }else if((cam===8||pan)&&occlusion&&!comfort){
-   const focus=cam===8?pos.distanceTo(target):0
-   if(compactVenue)surface.begin(sc,camera)
-   try{occlusion(sc,camera,focus,pan)}finally{if(compactVenue)surface.end()}
-  }else if(compactVenue&&smooth){
-   try{surface.begin(sc,camera);(occlusion??smooth)(sc,camera)}finally{surface.end()}
+  }else{
+   const gl=r instanceof T.WebGLRenderer
+   try{
+    if(gl)surface.begin(sc,camera,compactVenue)
+    if((cam===8||pan)&&occlusion&&!comfort)occlusion(sc,camera,cam===8?pos.distanceTo(target):0,pan)
+    else if(occlusion)occlusion(sc,camera)
+    else if(compactVenue&&smooth)smooth(sc,camera)
+    else r.render(sc,camera)
+   }finally{if(gl)surface.end()}
   }
-  else if(occlusion)occlusion(sc,camera)
-  else r.render(sc,camera)
  }
  return {backend,gpu,software,r,listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
 }

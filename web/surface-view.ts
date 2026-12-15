@@ -3,7 +3,7 @@ import * as T from 'three'
 // Narrow the submitted index range without changing the ground used by
 // the riding model, survey cameras or ray tests. Ground meshes are direct
 // scene children. They receive shadows but do not cast them.
-function strips(source:T.BufferGeometry,court:boolean){
+function strips(source:T.BufferGeometry,court:boolean,step=60){
  const positions=source.attributes.position as T.BufferAttribute,order=source.index!
  const geometry=new T.BufferGeometry()
  for(const [name,attr] of Object.entries(source.attributes))geometry.setAttribute(name,attr)
@@ -17,7 +17,7 @@ function strips(source:T.BufferGeometry,court:boolean){
  source.addEventListener('dispose',()=>geometry.dispose())
  // Keep the original triangle order even at the clipped edges of a ditch.
  // One run usually covers ten adjacent grid squares in a single row.
- const step=60
+ // The horizon instead uses a strip of six neighbouring longitudes.
  const bounds:T.Box3[]=[],point=new T.Vector3(),world=new T.Box3()
  const visible=new Uint8Array(Math.ceil(order.count/step))
  let lastPosition=-1,lastIndex=-1,lastCount=-1
@@ -68,22 +68,35 @@ export function surfaceView(){
  const cache=new WeakMap<T.BufferGeometry,ReturnType<typeof strips>>()
  const undo:{mesh:T.Mesh,source:T.BufferGeometry}[]=[]
  const clip=new T.Matrix4(),frustum=new T.Frustum()
- function begin(scene:T.Scene,camera:T.PerspectiveCamera){
+ function selectMesh(mesh:T.Mesh,matrix:T.Matrix4,step?:number){
+  const m=matrix.elements
+  if(m[0]!==1||m[5]!==1||m[10]!==1||m[1]||m[2]||m[4]||m[6]||m[8]||m[9])return
+  const source=mesh.geometry as T.BufferGeometry
+  if(!source.index||source.drawRange.start||source.attributes.position.count>65535)return
+  let select=cache.get(source)
+  if(!select){select=strips(source,mesh.userData.groundGrid==='court',step);cache.set(source,select)}
+  const active=select(matrix,frustum)
+  undo.push({mesh,source})
+  if(active)mesh.geometry=active
+  else mesh.visible=false
+ }
+ function begin(scene:T.Scene,camera:T.PerspectiveCamera,ground=true){
   camera.updateMatrixWorld()
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-  for(const mesh of scene.children){
-   if(!mesh.visible||!(mesh instanceof T.Mesh)||mesh.castShadow||!mesh.userData.groundGrid)continue
-   mesh.updateMatrix()
-   const m=mesh.matrix.elements
-   if(m[0]!==1||m[5]!==1||m[10]!==1||m[1]||m[2]||m[4]||m[6]||m[8]||m[9])continue
-   const source=mesh.geometry as T.BufferGeometry
-   if(!source.index||source.drawRange.start||source.attributes.position.count>65535)continue
-   let select=cache.get(source)
-   if(!select){select=strips(source,mesh.userData.groundGrid==='court');cache.set(source,select)}
-   const active=select(mesh.matrix,frustum)
-   undo.push({mesh,source})
-   if(active)mesh.geometry=active
-   else mesh.visible=false
+  for(const obj of scene.children){
+   if(!obj.visible)continue
+   if(obj.userData.horizon){
+    // Use the translated sky group for this camera only. The relay
+    // and the main camera have independent views of the same hills.
+    obj.updateWorldMatrix(true,true)
+    for(const band of obj.children){
+     if(band instanceof T.Mesh&&band.visible&&!band.castShadow&&band.userData.meridian)
+      selectMesh(band,band.matrixWorld,6*band.userData.meridian)
+    }
+   }else if(ground&&obj instanceof T.Mesh&&!obj.castShadow&&obj.userData.groundGrid){
+    obj.updateMatrix()
+    selectMesh(obj,obj.matrix)
+   }
   }
  }
  function end(){

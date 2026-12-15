@@ -90,6 +90,7 @@ export function hillside(site:number){
 }
 
 export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low:boolean){
+ sky.userData.horizon=true
  const width=low?1536:2560
  const tex=new T.DataTexture(skyPixels(site,night,light,width),width,width/4)
  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping
@@ -163,6 +164,7 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
   g.setAttribute('uv',new T.Float32BufferAttribute(surface,2))
   g.setAttribute('color',new T.Float32BufferAttribute(co,3));g.setIndex(idx)
   const ridge=mesh(sky,g,new T.MeshBasicMaterial({side:T.DoubleSide,map:tile,vertexColors:true,fog:false}))
+  ridge.userData.meridian=rows*6
   ridge.name='Distant ridge '+k;ridge.castShadow=ridge.receiveShadow=false
  }
 }
