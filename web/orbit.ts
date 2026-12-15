@@ -27,3 +27,26 @@ export function orbitalHair(g:T.BufferGeometry,mount:number){
   c.setXYZ(i,mix(c.getX(i),r),mix(c.getY(i),a),mix(c.getZ(i),b))
  }
 }
+
+// Set the top of the socket back into the wedge of the forehead.
+// Work above the moving lid. Draw the forward edge back farther at
+// the temple and let the middle plane rise towards the nasal bones.
+export function forehead(g:T.BufferGeometry,compact=false){
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=Math.abs(z)
+  if(y<=1.914||y>=2.012||x<=1.139||side<=.019)continue
+  const band=fade((y-1.914)/.049)*fade((2.012-y)/.038)*fade((x-1.139)/.086)
+  const bridge=fade((side-.019)/.044)*fade((.096-side)/.035)
+  const arch=fade((side-.045)/.078)*fade((x-1.155)/.113)
+  const temple=fade((side-.086)/.062)*fade((1.349-x)/.105)
+  p.setX(i,x+band*(.003*bridge-.026*arch))
+  p.setZ(i,z-Math.sign(z)*band*.010*temple)
+ }
+ if(compact){
+  const n=g.attributes.normal,old=n.array.slice()
+  g.computeVertexNormals()
+  for(let j=0;j<p.count;j++)if(p.getY(j)<1.87||p.getX(j)<1.09||p.getY(j)>2.055)
+   n.setXYZ(j,old[j*3],old[j*3+1],old[j*3+2])
+ }
+}

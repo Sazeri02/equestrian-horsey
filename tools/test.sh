@@ -77,6 +77,7 @@ npx --no-install tsx tests/saddle-view.ts
 npx --no-install tsx tests/attention.ts
 npx --no-install tsx tests/inclination.ts
 npx --no-install tsx tests/orbit.ts
+npx --no-install tsx tests/forehead.ts
 npx --no-install tsx tests/clavicle.ts
 npx --no-install tsx tests/visor.ts
 npx --no-install tsx tests/auricle.ts

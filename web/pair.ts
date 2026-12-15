@@ -5,7 +5,7 @@ import {cervicalShape,extension} from './cervical'
 import {seatPanel} from './seat-panel'
 import {girth} from './girth'
 import {respiration} from './ribcage'
-import {orbitalHair} from './orbit'
+import {orbitalHair,forehead} from './orbit'
 import {stifle,stifleReach} from './stifle'
 import {elbow,armReach} from './elbow'
 import {tendons} from './tendons'
@@ -136,6 +136,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   bay(horse.geometry)
  }
  orbitalHair(horse.geometry,mount)
+ forehead(horse.geometry,low)
  tendons(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]

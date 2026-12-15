@@ -1,6 +1,10 @@
-# Development release · 0.10.196
+# Development release · 0.10.197
 
 ## Current build
+
+[Horse brow in three views](forehead.md) compares a three-quarter view, front and profile across both drawing paths. Manifest 33fec6461db06444 lists 49 payloads totalling 15,664,963 bytes. Estimated gzip size is 12,081,942 bytes.
+
+## Previous build · 0.10.196
 
 [Opening the gloved hand](fingers.md) looks at the rein transfer, joint lengths and the staggered release during the salute. Manifest c18485aa4254a7bd lists 49 payloads totalling 15,664,327 bytes. Estimated gzip size is 12,081,720 bytes.
 
