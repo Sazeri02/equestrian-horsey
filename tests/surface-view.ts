@@ -65,3 +65,32 @@ for(const g of [...ditches,xc.g[0],...ditches.slice().reverse()]){
 }
 assert.ok(excluded>kept&&kept>10000)
 console.log('Surface visibility and restoration passed', {cases,excluded,kept})
+
+// Look away from a shadow caster. Keep the light's view, then move
+// the light out and back while holding the eye still.
+{
+ const scene=new T.Scene(),view=surfaceView(),group=new T.Group()
+ group.userData.gallerySeats=true
+ const slab=new T.Mesh(new T.BoxGeometry(2,2,2))
+ slab.position.set(0,1,24);slab.castShadow=true
+ const source=slab.geometry
+ group.add(slab)
+ const sun=new T.DirectionalLight()
+ sun.castShadow=true
+ const cam=new T.PerspectiveCamera(40,1,.05,100)
+ scene.add(sun,sun.target,group)
+ const aim=(z:number)=>{
+  sun.position.set(0,15,z+4)
+  sun.target.position.set(0,0,z)
+  view.begin(scene,cam)
+  const visible=slab.visible&&slab.geometry.drawRange.count>0
+  view.end()
+  assert(slab.visible&&slab.geometry===source)
+  return visible
+ }
+ assert(aim(24))
+ assert(!aim(-12))
+ assert(aim(24))
+ group.rotation.y=.4
+ assert(aim(-12),'Rotated groups use the original geometry')
+}

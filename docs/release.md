@@ -1,6 +1,10 @@
-# Development release · 0.10.194
+# Development release · 0.10.195
 
 ## Current build
+
+[Grandstand visibility](gallery-view.md) checks the venue shells and compares complete Athens renders before and after clipping. Manifest 650406e6981e587f lists 49 payloads totalling 15,664,055 bytes. Estimated gzip size is 12,081,563 bytes.
+
+## Previous build · 0.10.194
 
 [Brush of grass under each hoof](grass-roll.md) compares impact levels and decay at identical timestamps. Manifest 7a3db6b0b98211f6 lists 49 payloads totalling 15,663,463 bytes. Estimated gzip size is 12,081,378 bytes.
 

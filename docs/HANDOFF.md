@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.194** compares [grass contacts at three speeds](grass-roll.md). Check the quieter decay against crowd noise.
+The current build **0.10.195** checks [architecture and the moving sun](gallery-view.md) in all ten venues. Measure on hardware.
+
+Build **0.10.194** compares [grass contacts at three speeds](grass-roll.md). Check the quieter decay against crowd noise.
 
 Build **0.10.193** checks [boot and stirrup contact](ankle.md). Look for remaining seams under flexion.
 

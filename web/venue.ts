@@ -412,6 +412,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   }
  }
  bake(structure,true,32)
+ structure.userData.gallerySeats=true
  if(!dress){
   const shell=architecture(sc,c.circuit?.site??0,c.night)
   galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
