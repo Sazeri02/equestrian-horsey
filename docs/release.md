@@ -1,6 +1,10 @@
-# Development release · 0.10.51
+# Development release · 0.10.52
 
 ## Current build
+
+[Impact and release on sand](kick.md) compares the previous and current landings. Manifest 885eaf32458ed1c6 lists 42 payloads totalling 15,505,226 bytes. Estimated gzip size is 12,012,239 bytes.
+
+## Previous build · 0.10.51
 
 [Sand at the ten venues](harrow.md) compares Rome and Paris. Manifest 0493b96e2858eef5 lists 42 payloads totalling 15,503,779 bytes. Estimated gzip size is 12,011,526 bytes.
 

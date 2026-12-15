@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.51** changes [harrowing and sand colour](harrow.md). Check all ten venues on native hardware and the ground response during takeoff and landing.
+The current build **0.10.52** adds [sand at impact and release](kick.md). Check grain scale in motion on hardware and compare against a sand competition.
+
+Build **0.10.51** changes [harrowing and sand colour](harrow.md). Check all ten venues on native hardware and the ground response during takeoff and landing.
 
 Build **0.10.50** changes the [rider’s grip and wrist](glove.md). The fingers still look too uniform. Check seams and contact with the strap, and profile the dynamic meshes on a native device.
 
