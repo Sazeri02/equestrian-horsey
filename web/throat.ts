@@ -6,7 +6,7 @@ import {V,mesh} from './mesh'
 // behind the ear, with a shallow throat below the jaw. Use a constant
 // ring index so changing the rider's gaze never twists the surface.
 export function throat(rider:T.Group,which:number,low:boolean){
- const sides=low?22:38,rings=low?10:24
+ const sides=low?22:72,rings=low?10:36
  const g=new T.BufferGeometry(),indices:number[]=[]
  const positions=new T.BufferAttribute(new Float32Array((rings+1)*sides*3),3)
  const colors=new T.BufferAttribute(new Float32Array(positions.array.length),3)
@@ -41,7 +41,7 @@ export function throat(rider:T.Group,which:number,low:boolean){
  g.setAttribute('position',positions.setUsage(T.DynamicDrawUsage))
  g.setAttribute('color',colors)
  const neck=mesh(rider,g,new T.MeshStandardMaterial({vertexColors:true,roughness:.61}))
- neck.frustumCulled=false;neck.name='Rider neck'
+ neck.frustumCulled=false;neck.name='Rider neck';neck.userData.sides=sides
  const shade=jawTransition(which,g)
  const a=V(),b=V(),lean=V(),axis=V(0,1,0)
  return (face:T.Group,torso:T.Group,thoracic:T.Matrix4)=>{

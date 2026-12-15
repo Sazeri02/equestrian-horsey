@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.143** closes [the gap below the loose mane](roots.md). Review backlighting and the withers across builds.
+The current build **0.10.144** revises [lid shading and the moving neck](collar.md). Inspect the jaw in strong light.
+
+Build **0.10.143** closes [the gap below the loose mane](roots.md). Review backlighting and the withers across builds.
 
 Build **0.10.142** adds [neck muscle displacement](cervical.md) through the jump. Inspect the mane against the crest.
 

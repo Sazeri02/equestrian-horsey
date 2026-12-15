@@ -26,7 +26,7 @@ try{
     const start=id==='xc'?21100:lesson?730:100,end=id==='xc'?21550:lesson?d.ticks:370
     const tracks=[],landmarks=[]
     let maxStep=0,minMM2=Infinity,upper=0,lower=0
-    const first=V(),last=V(),sides=low?22:38
+    const first=V(),last=V(),sides=neck.userData.sides
     function pose(){
      const s=run.s
      actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),run.lookAt(s))

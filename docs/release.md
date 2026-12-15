@@ -1,6 +1,10 @@
-# Development release · 0.10.143
+# Development release · 0.10.144
 
 ## Current build
+
+[Eyes under the visor](collar.md) compares the rider in both graphics backends. Manifest f85e041fc500bef4 lists 49 payloads totalling 15,615,060 bytes. Estimated gzip size is 12,059,528 bytes.
+
+## Previous build · 0.10.143
 
 [Closing the gap under the mane](roots.md) compares the drape during approach and flight. Manifest 49f2ca74d0a97594 lists 49 payloads totalling 15,614,806 bytes. Estimated gzip size is 12,059,386 bytes.
 

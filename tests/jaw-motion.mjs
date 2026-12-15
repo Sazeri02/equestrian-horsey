@@ -19,7 +19,7 @@ try{
     const actor=withDetail(low,()=>pair(model,0,course.mode,low,course))
     const run=new Run(wasm,course,0,d.help,0,0,d)
     const neck=actor.rider.getObjectByName('Rider neck'),skin=actor.face.getObjectByName('Complexion')
-    const p=neck.geometry.attributes.position,sides=low?22:38
+    const p=neck.geometry.attributes.position,sides=neck.userData.sides
     const {Raycaster,Vector3}=await import('/node_modules/three/build/three.module.js')
     const ray=new Raycaster(),v=()=>new Vector3(),a=v(),b=v(),na=v(),nb=v()
     const angles=[]

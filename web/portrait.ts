@@ -213,9 +213,9 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    for(let i=0;i<=cols;i++){
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
     // Soften the corners and allow the lower lid to flatten centrally.
-    const opening=arch**.77
-    const y0=-.00032+.00108*u-.00247*opening+.00063*u*arch+.00038*arch*arch
-    const aperture=.00865*(1-.12*u)*(1-.163*focus)
+    const opening=arch**(.91+.09*u)
+    const y0=-.00032+.00108*u-.00247*opening+.00063*u*arch+.00071*arch*arch
+    const aperture=[.00814,.00802,.0082][which]*(1-.117*u)*(1-.149*focus)
     const bottom=y0+arch*(.0014*amount+.00052*focus+.19*pitch)
     const top=bottom+opening*((aperture+.36*pitch)*(1-amount)+.00038)
     const irisCentre=.03145+side*.00253*gaze
@@ -226,10 +226,16 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      const fraction=clip((b-1/6)*2)
      const y=bottom+(top-bottom)*fraction+opening*edge*(edge<0?.0063:.0067)
      const k=i*stride+j,dy=y-.00162+.00041*focus-pitch,dx=a-irisCentre,r=Math.hypot(dx,dy)
+     // The top lid occludes the iris as well as the sclera. Stretch
+     // the shadow across the aperture so it follows the moving lid.
      const irisFade=clip((.00633-r)/.00075)
-     shade.copy(white).multiplyScalar(.51-.215*u*u-.236*fraction*fraction)
-     shade.lerp(iris,irisFade).multiplyScalar(1-.58*bell(r-.00569,.0006)+irisFade*.095*sin(19*Math.atan2(dy,dx)))
+     const angle=Math.atan2(dy,dx)
+     const filaments=.066*sin(19*angle+531*r)+.043*sin(11*angle-807*r+side)+.031*sin(28*angle+which)
+     const inner=bell(r-.00355,.00074)
+     shade.copy(white).multiplyScalar(.42-.204*u*u-.135*fraction*fraction)
+     shade.lerp(iris,irisFade).multiplyScalar(1-.53*bell(r-.00569,.00071)+irisFade*(filaments+.22*inner))
      shade.lerp(pupil,clip((.00323-r)/.00071))
+     shade.multiplyScalar(1-.53*ramp(fraction,.44,.96)-.08*abs(u))
      uv.setXY(k,dy/.0119,side*dx/.0119)
      wet.setX(k,edge===0?(1-amount)*clip(fraction*8)*clip((1-fraction)*7):0)
      shade.lerp(pink,clip((-u-.68)*4.7))
@@ -244,7 +250,9 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
       const local=detailsAtLid[i][edge>0?1:0]
       shade.lerp(local,ramp(abs(edge),.43,.97))
      }
-     if(edge<0)shade.multiplyScalar(.88+.12*abs(edge))
+     if(edge<0)shade.multiplyScalar(.90+.1*abs(edge)-.16*bell(edge+.51,.157))
+     // Moist lower margin. Taper the reflection before the corners.
+     if(edge===0)shade.lerp(white,.13*bell(fraction-.078,.036)*arch*(1-amount))
      // The upper lid wraps forward over the cornea. Ease both borders
      // back into the orbit with a horizontal tangent at the skin.
      const bulge=opening*((.00221+.00084*sin(PI*fraction))*(1-ramp(abs(edge),.02,1))
