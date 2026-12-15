@@ -1,6 +1,10 @@
-# Development release · 0.10.195
+# Development release · 0.10.196
 
 ## Current build
+
+[Opening the gloved hand](fingers.md) looks at the rein transfer, joint lengths and the staggered release during the salute. Manifest c18485aa4254a7bd lists 49 payloads totalling 15,664,327 bytes. Estimated gzip size is 12,081,720 bytes.
+
+## Previous build · 0.10.195
 
 [Grandstand visibility](gallery-view.md) checks the venue shells and compares complete Athens renders before and after clipping. Manifest 650406e6981e587f lists 49 payloads totalling 15,664,055 bytes. Estimated gzip size is 12,081,563 bytes.
 

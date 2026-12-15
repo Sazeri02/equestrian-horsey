@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.195** checks [architecture and the moving sun](gallery-view.md) in all ten venues. Measure on hardware.
+The current build **0.10.196** checks [finger timing and rein transfer](fingers.md). The glove still needs contact against the leather.
+
+Build **0.10.195** checks [architecture and the moving sun](gallery-view.md) in all ten venues. Measure on hardware.
 
 Build **0.10.194** compares [grass contacts at three speeds](grass-roll.md). Check the quieter decay against crowd noise.
 

@@ -33,6 +33,17 @@ for(const low of [false,true])for(const side of [-1,1]){
  }
  sample(.47,0)
  const closed=fingers.geometry.attributes.position.array.slice()
+ // Compare each distal direction to its closed and open axes. At
+ // half transfer the thumb should lead and the little finger trail.
+ const directions=(open:number)=>{
+  pose(.68,open)
+  return chains.map(q=>q[3].clone().sub(q[2]).normalize())
+ }
+ const start=directions(0),half=directions(.5),end=directions(1)
+ const progress=half.map((v,i)=>v.angleTo(start[i])/end[i].angleTo(start[i]))
+ assert(progress[4]>progress[0]&&progress[0]>progress[1]&&progress[1]>progress[2]&&progress[2]>progress[3])
+ assert(progress[3]>.20&&progress[4]<.80)
+ console.log({progress})
  for(let j=0;j<=24;j++){
   sample(j/24,0)
   sample(.68,j/24)

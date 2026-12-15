@@ -1,0 +1,9 @@
+# Opening the gloved hand
+
+[Compare the earlier and revised grip](../evidence/circuit/fingers.jpg) in the upper and lower rows. [Watch the right hand release](../evidence/circuit/fingers.mp4) from tick 1705 through 1805 at four simulation ticks per sample and 30 fps. These are WebGL 2 inspection views in Chromium on SwiftShader. The lens follows the wrist and the scenery is hidden. The uploaded competition shows the rider lifting a hand at 1h24m40.5s–1h24m43s. The footage does not resolve finger positions. The precise release order is an animation choice for the dressage salute.
+
+The knuckles now follow an arc across the back of the hand. The narrow side panels and joint creases are darker, and the tips have extra padding. The thumb starts to open first. At half of the opening control the thumb has travelled 66% of its angular range, the index 55%, the middle 47%, the ring finger 40% and the little finger 30%. The receiving hand continues to hold the reins.
+
+Run `npx tsx tests/glove.ts` to check progression, unchanged segment lengths, reversibility and local folds on both hands and both detail levels. None of the 529,600 triangle samples inverted. The lowest alignment between the face normal and averaged vertex normals was 0.691. A thicker trial dropped below the existing 0.65 limit and was discarded.
+
+With BASE pointing at Vite, run `node tests/handoff.mjs --measure`. Both levels retained the score. Middle finger span changed from 39.28 mm to 79.79 mm. The largest gap between the measured rein endpoints and their targets was below 0.001 mm. These targets verify attachment only. The leather can still intersect fingers, and the fingers look too evenly rounded from some angles. Check compression around the rein in a close moving view. The existing salute, keeper and rein tests passed.

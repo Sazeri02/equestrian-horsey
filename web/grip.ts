@@ -50,7 +50,7 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
  dorsal.setAttribute('position',new T.Float32BufferAttribute(points,3))
  dorsal.setAttribute('color',new T.Float32BufferAttribute(tones,3));dorsal.setIndex(quads)
  dorsal.computeVertexNormals()
- const leather=new T.MeshStandardMaterial({roughness:.61,vertexColors:true})
+ const leather=new T.MeshStandardMaterial({roughness:dress?.66:.49,vertexColors:true})
  mesh(hand,dorsal,leather).name='Glove back'
  const piping=dress?0xd8d2bd:0x57473d
  if(!low){
@@ -72,8 +72,8 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
  const tri:number[]=[],colors:number[]=[],dye=new T.Color(tint)
  // Store three bone lengths per digit and round the fingertips with a cap.
  const profile=[
-  [-.27,.21],[-.06,.88],[.18,1.09],[.38,1.02],[.61,.99],[.74,.954],[.85,1.014],[1,1.035],[1.13,1.017],
-  [1.26,.945],[1.46,.92],[1.65,.902],[1.81,.881],[1.93,.922],[2,.932],[2.16,.911],[2.31,.871],
+  [-.27,.21],[-.06,.88],[.18,1.05],[.38,1.02],[.61,.96],[.74,.91],[.85,.997],[1,1.055],[1.13,.978],
+  [1.26,.90],[1.46,.885],[1.65,.862],[1.81,.821],[1.93,.913],[2,.955],[2.16,.883],[2.31,.859],
   [2.5,.845],[2.63,.808],[2.74,.748],[2.86,.601],[2.94,.426],[2.986,.213],[3,.012]
  ]
  const count=profile.length
@@ -81,8 +81,13 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
  for(let f=0;f<5;f++)for(let r=0;r<count;r++)for(let j=0;j<sides;j++){
   const a=(f*count+r)*sides+j,b=(f*count+r)*sides+(j+1)%sides
   if(r)tri.push(a-sides,b,a,b,a-sides,b-sides)
-  const k=(r===5||r===12?.83:r===7||r===14?1.04:1)*(j===0?.78:1)*
-   (.9+.16*Math.sin(j*Math.PI*2/sides))*(r===0?.48:1)
+  // Join the fourchettes along either edge of each finger.
+  // The recessed folds remain darker as the knuckle opens.
+  const seam=j===0||j===sides/2
+  const facing=Math.sin(j*Math.PI*2/sides)*side
+  const k=(r===5||r===12?.65:r===7||r===14?1.16:1)*(seam?.64:1)*
+   (1+.22*facing)*
+   (.97+.06*facing)*(r===0?.48:1)
   colors.push(dye.r*k,dye.g*k,dye.b*k)
  }
  geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(tri)
@@ -91,7 +96,9 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
  fingers.frustumCulled=false
  const chains=Array.from({length:5},()=>[V(),V(),V(),V()])
  const lengths=[[.034,.022,.019],[.036,.024,.02],[.033,.023,.018],[.027,.018,.016],[.028,.024,.019]]
- const radii=[.0104,.01055,.01025,.0091,.01235]
+ const radii=[.00988,.01012,.00965,.00855,.01182]
+ const arc=[-.002,.001,-.001,-.008],inset=[0,.0006,-.0005,-.0028]
+ const release=[.075,.12,.165,.225,0]
  const tangents=[V(),V(),V()],axis=V(),dir=V(),turn=V(),u=V(),v=V(),p=V()
  const ring=Array.from({length:sides},(_,j)=>[Math.cos(j*Math.PI*2/sides),Math.sin(j*Math.PI*2/sides)])
  function pose(pressure:number,open:number){
@@ -99,11 +106,18 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
   for(let f=0;f<5;f++){
    const q=chains[f],thumb=f===4,flex=clip(pressure+.018*f)
    if(thumb)q[0].set(-.023,.014,-.009*side)
-   else q[0].set(.017-(f===3?.008:0),.030-f*.020,.014*side)
+   else{
+    // The metacarpal heads form an arc. The little finger sits
+    // closer to the wrist and inside the back of the glove.
+    q[0].set(.017+arc[f],.028-f*.01855,(.014+inset[f])*side)
+   }
+   // Release the thumb first. The little finger cradles the lower
+   // rein for a little longer as the hand opens for the salute.
+   const give=ramp(open,release[f],.82+.17*release[f]/.225)
    for(let j=0;j<3;j++){
     const a=thumb?[-.29,-.065,.73][j]:[.37+.24*flex,1.64+.43*flex,2.94+.47*flex][j]
-    const angle=a*(1-open)+open*(thumb?-.56+j*.15:.044+j*.089)
-    const rise=thumb?(.63-.29*j)*(1-.41*open):(.013+(1.4-f)*(.019+.041*open))
+    const angle=a*(1-give)+give*(thumb?-.56+j*.15:.044+j*.089)
+    const rise=thumb?(.63-.29*j)*(1-.41*give):(.013+(1.4-f)*(.009+.051*give))
     tangents[j].set(Math.cos(angle),rise,-side*Math.sin(angle)).normalize()
     if(thumb)tangents[j].z*=-1
     q[j+1].copy(q[j]).addScaledVector(tangents[j],lengths[f][j])
@@ -138,7 +152,12 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
     v.crossVectors(dir,axis).normalize();u.crossVectors(v,dir)
     for(const [x,y] of ring){
      const facing=radius===Infinity?0:x*u.dot(turn)+y*v.dot(turn)
-     const R=Math.min(r*radii[f],facing>0?.84*radius/facing:Infinity),dx=R*x,dy=R*y
+     // A pad under the tip and a slim gusset on either side. Limit
+     // the compressed leather on the inside of the curved joints.
+     const pad=1+.092*ramp(s,2.1,2.64)*(1-ramp(s,2.7,2.99))*Math.max(0,-side*y)
+     const seam=x*x*x*x
+     const R=Math.min(r*radii[f]*pad,facing>0?.84*radius/facing:Infinity)
+     const dx=R*x*(1-.041*seam),dy=R*y
      pos.setXYZ(slot++,p.x+u.x*dx+v.x*dy,p.y+u.y*dx+v.y*dy,p.z+u.z*dx+v.z*dy)
     }
    }
