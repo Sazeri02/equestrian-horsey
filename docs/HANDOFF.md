@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.27** revises [hoof contact on grass, sand and earth](foot-brush.md). Listen to the gait comparisons at a comfortable volume. The arena ambience and field recordings have the same sources as before. Verify on hardware, with particular attention to the timing and weight of landing after a long approach. The realism goal remains open.
+The current build **0.10.28** revises [foreleg movement over fences](flight-fold.md). Check the shape at the elbow, the shoulder under the saddle flap and the speed of the final reach. Look for a pinch behind the knee and check the gap between the forearm and cannon from low angles. The hardware and visual reviews remain open.
+
+Build **0.10.27** revises [hoof contact on grass, sand and earth](foot-brush.md). Listen to the gait comparisons at a comfortable volume. The arena ambience and field recordings have the same sources as before. Verify on hardware, with particular attention to the timing and weight of landing after a long approach. The realism goal remains open.
 
 Build **0.10.26** adds [spectator variants](spectators.md). Front rows still share a limited set of seated poses. Check close passes at the rail for changes of detail. Prioritise the folded foreleg, shoulder, poll and landing rhythm against the live event. Final visual review remains open.
 

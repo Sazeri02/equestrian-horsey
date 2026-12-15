@@ -13,7 +13,7 @@ function bound(value:number,limit:number,soft:number){
  const x=value-limit+soft
  return x<0?value:limit-soft*Math.exp(-x/soft)
 }
-export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0){
+export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false){
  const fore=index%2===1,bind=landmarks(index)
  const [H,A,B,C]=bind
  const a=H.distanceTo(A),b=A.distanceTo(B),c=B.distanceTo(C)
@@ -27,6 +27,14 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  const tuck=fore?clip((flex-.7)/1.22):0
  root.addScaledVector(along,(fore?.104:.035)*swing+.143*tuck)
  root.addScaledVector(up,(fore?.028:.008)*flex-.012*swing*swing+.14*unfold)
+ // When the withers fall, slide the blade up the rib cage before
+ // asking the elbow to close. Fade out as the shoulder-to-fetlock
+ // span recovers, independent of jump height.
+ if(gather){
+  const span=root.distanceTo(end)
+  const lift=.096*Math.tanh((-bound(-span,-.376,.055)-span)/.096)
+  root.addScaledVector(up,gather*lift)
+ }
  const dir=end.clone().sub(root),direct=dir.length()
  dir.normalize()
  const reach=bound(direct,a+b+c-.008,.075)
@@ -38,7 +46,17 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  const freedom=acos((a*a+reach*reach-(b+c)**2)/(2*a*reach))
  // The shoulder rises and the opening carpus gradually takes less
  // of the total bend. Keep the elbow on its natural side of the chord.
- const fold=bound(freedom*(fore?.854+.124*unfold:.695),fore?.92-.48*tuck+.22*unfold:.975,.21)
+ let fold=bound(freedom*(fore?.854+.124*unfold:.695),fore?.92-.48*tuck+.22*unfold:.975,.21)
+ // Avoid driving the cannon through the forearm as the withers fall.
+ // Solve for a minimum elbow-to-fetlock chord, then transfer the
+ // excess bend to the shoulder. Carry the leading knee slightly higher
+ // until the trailing leg opens. Neither endpoint of the chain moves.
+ if(gather){
+  const clearance=leading?.26:.222
+  const minimum=acos((a*a+reach*reach-clearance*clearance)/(2*a*reach))
+  const target=-bound(-fold,-minimum,.095)
+  fold+=gather*(Math.min(freedom,target)-fold)
+ }
  const upper=root.clone().addScaledVector(dir,a*Math.cos(fold)).addScaledVector(cross,(fore?-1:1)*a*Math.sin(fold))
  const lower=end.clone().sub(upper),d=lower.length()
  lower.normalize()

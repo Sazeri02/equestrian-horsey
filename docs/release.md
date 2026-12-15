@@ -1,6 +1,10 @@
-# Development release · 0.10.27
+# Development release · 0.10.28
 
 ## Current build
+
+[Forelegs in flight](flight-fold.md) compares the shape of the jump and checks hoof positions across all ten Challenge courses. Manifest 2aa4cf02eb0364e7 lists 42 payloads totalling 15,472,287 bytes. Estimated gzip size is 11,997,281 bytes.
+
+## Previous build · 0.10.27
 
 [Hoof contact and release](foot-brush.md) covers the sound changes and verification. Manifest 7eb80f712dd42408 lists 42 payloads totalling 15,472,010 bytes. Estimated gzip size is 11,997,186 bytes.
 

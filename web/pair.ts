@@ -349,7 +349,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
    const leading=side*s[8]>0
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
-   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold)
+   const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
+   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot]
    chain.forEach((m,j)=>move(bones[3+i*4+j],m))
