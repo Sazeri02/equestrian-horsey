@@ -1,3 +1,4 @@
+import {margin} from './verge'
 import {breathing} from './coat'
 import type {Gate,Course} from '../content/courses'
 import type {RideEvent} from './sim'
@@ -22,7 +23,7 @@ export function polePose(f:ReturnType<typeof fall>,t:number){
 }
 export const timbres=['grass','sand','earth','water','wood','cup','pole','scuff','leather','buckle','breath'] as const
 export type Timbre=typeof timbres[number]
-export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean}
+export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number}
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -39,6 +40,11 @@ export function offsets(batch:Hit[],tick:number){
  const head=Math.max(0,.024-(tick-first)/120)
  const scale=span>horizon?horizon/span:1
  return batch.map(h=>head+(h.tick-first)/120*scale)
+}
+// Quarter steps across the metre where the worn line gives way to
+// standing grass. Sample at the planted shoe, including for toe-off.
+function pasture(c:Course,x:number,v:number){
+ return c.mode===2?Math.round(4*margin(c)(x,v))/4:0
 }
 export class Impacts{
  hits:Hit[]=[]
@@ -69,7 +75,8 @@ export class Impacts{
   if(e.type===1){
    if(!(s[15]&(1<<e.limb)))return
    this.feet[e.limb]=e
-   const kind=wet(c,e.u,e.v)?'water':(c.mode===1||c.circuit?.sand)?'sand':c.mode===2?'earth':'grass'
+   const mix=pasture(c,e.u,e.v)
+   const kind=wet(c,e.u,e.v)?'water':(c.mode===1||c.circuit?.sand)?'sand':c.mode===2&&mix<1?'earth':'grass'
    const landing=e.impression?.landing||s[19]>.7
    const speed=clamp(Math.abs(e.value)/9)
    // Separate a light walk from a driving hind foot and a receiving
@@ -80,6 +87,7 @@ export class Impacts{
    const fore=!!(e.limb%2)
    const pace=kind==='water'?.95+speed*.11:.85+speed*.11+(fore?.029:-.046)+(lead?.013:-.013)
    this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed),e.limb,pace-(landing?.085:0))
+   if(kind==='earth'&&mix>0)this.hits[this.hits.length-1].grassMix=mix
    if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.084,e.limb)
    if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
   }else if(e.type===5){
@@ -108,7 +116,12 @@ export class Impacts{
    // are proxies for disturbed surface, not a measurement of hoof sliding.
    if(wet(c,e.u,e.v))continue
    const force=clamp(Math.abs(s[14])*.54+Math.abs(s[4])*(i%2?.027:.076))
-   if(force>.09)this.add('scuff',s,e.u,e.v,force*((c.mode===1||c.circuit?.sand)?.059:.031),i,(c.mode===1||c.circuit?.sand)?.78:1.08,c.mode===0&&!c.circuit?.sand)
+   if(force>.09){
+    const sand=c.mode===1||c.circuit?.sand
+    const mix=pasture(c,e.u,e.v)
+    this.add('scuff',s,e.u,e.v,force*(sand?.059:.031),i,sand?.78:1.08,!sand&&(c.mode===0||mix===1))
+    if(!sand&&mix>0&&mix<1)this.hits[this.hits.length-1].grassMix=mix
+   }
   }
   if(c.mode===1||c.mode===2)return
   for(let i=0;i<c.g.length;i++){

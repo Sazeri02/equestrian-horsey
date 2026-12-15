@@ -14,7 +14,7 @@ export function fieldAudio(data:ArrayBuffer){
   const from=start+i*len
   return samples.subarray(from,from+len)
  }
- return (h:Hit)=>{
+ function sampleHit(h:Hit){
   const {kind,sample}=h
   if(kind==='breath'){
    const air=clip(165120,11520,sample)
@@ -121,5 +121,15 @@ export function fieldAudio(data:ArrayBuffer){
    pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm
+ }
+ return (h:Hit)=>{
+  const dry=sampleHit(h),mix=h.grassMix
+  if(!mix)return dry
+  // Both textures use the same impact, so a linear blend preserves
+  // the common transient. Keep the longer tail when lengths differ.
+  const leaf=sampleHit(h.kind==='scuff'?{...h,turf:true}:{...h,kind:'grass'})
+  const out=new Float32Array(Math.max(dry.length,leaf.length))
+  for(let i=0;i<out.length;i++)out[i]=(dry[i]??0)*(1-mix)+(leaf[i]??0)*mix
+  return out
  }
 }

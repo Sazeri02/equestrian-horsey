@@ -1,6 +1,10 @@
-# Development release · 0.10.130
+# Development release · 0.10.131
 
 ## Current build
+
+[Leaving the trail](verge-audio.md) follows the sound of an acceleration across two types of footing. Manifest 2b92f58b201b18ac lists 48 payloads totalling 15,603,537 bytes. Estimated gzip size is 12,054,135 bytes.
+
+## Previous build · 0.10.130
 
 [Following a bend](banking.md) shows a one-second steering change from the riding camera. Manifest 3458d79c6540e564 lists 48 payloads totalling 15,602,997 bytes. Estimated gzip size is 12,053,902 bytes.
 

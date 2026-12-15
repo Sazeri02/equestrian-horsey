@@ -54,7 +54,12 @@ export function tussock(low:boolean){
 
 // Index both lines by the same local grid used to fill new strips.
 // Leave room to jump through the water and across the open trenches.
+// Share the same route and alternate-line index with hoof audio.
+// A course has immutable geometry throughout a ride.
+const fields=new WeakMap<Course,(x:number,v:number)=>number>()
 export function margin(c:Course){
+ const cached=fields.get(c)
+ if(cached)return cached
  const branch=suggested(c,true)
  const grid=new Map<number,number[]>()
  const key=(x:number,v:number)=>Math.floor(x/6)*4096+Math.floor(v/6)
@@ -80,7 +85,7 @@ export function margin(c:Course){
    block(g.p[0]+l*g.d[0]+u*g.d[1],g.p[1]+l*g.d[1]-u*g.d[0],.95)
   }
  }
- return (x:number,v:number)=>{
+ const clearance=(x:number,v:number)=>{
   const row=grid.get(key(x,v))
   if(!row)return 1
   let room=1
@@ -91,6 +96,8 @@ export function margin(c:Course){
   }
   return room
  }
+ fields.set(c,clearance)
+ return clearance
 }
 
 // Recycle a fixed neighbourhood. Jittered patches of different densities

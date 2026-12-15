@@ -85,7 +85,7 @@ export class ArenaAudio{
   const step=h.kind==='grass'||h.kind==='sand'||h.kind==='earth'
   const soft=h.light&&(step||h.kind==='scuff')
   const fore=this.bank&&step&&h.limb%2===1
-  const id=h.kind+h.sample+(soft?'L':'')+(h.turf?'T':'')+(fore?'F':'')
+  const id=h.kind+h.sample+(soft?'L':'')+(h.turf?'T':'')+(fore?'F':'')+(h.grassMix?'G'+h.grassMix:'')
   let b=this.samples.get(id)
   if(!b){
    const pcm=this.bank?this.bank(h):voice(h.kind,h.sample)

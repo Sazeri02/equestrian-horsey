@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.130** increases [canter inclination](banking.md). Inspect hard reversals on the slope and leg clearance at the saddle.
+The current build **0.10.131** changes [the sound of each planted shoe](verge-audio.md) on the trail. Check cuts to the outside of a turn.
+
+Build **0.10.130** increases [canter inclination](banking.md). Inspect hard reversals on the slope and leg clearance at the saddle.
 
 Build **0.10.129** adds [paired pectorals to the horse](pectoral.md). Check the midline as the forelegs unfold.
 
