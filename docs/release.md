@@ -1,6 +1,10 @@
-# Development release · 0.10.96
+# Development release · 0.10.97
 
 ## Current build
+
+[The opening frame](first-shadow.md) compares repeated draws on WebGPU and verifies the shadow footprint in both renderers. Manifest 1a02ddb5457359d4 lists 45 payloads totalling 15,562,203 bytes. Estimated gzip size is 12,036,165 bytes.
+
+## Previous build · 0.10.96
 
 [Timing posts](clock-line.md) compares the approach and both faces of the new clock lines. Manifest 96da620dc34e4086 lists 45 payloads totalling 15,562,092 bytes. Estimated gzip size is 12,036,114 bytes.
 

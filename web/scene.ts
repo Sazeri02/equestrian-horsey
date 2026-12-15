@@ -139,6 +139,13 @@ export async function gameView(canvas:HTMLCanvasElement){
    // Only fill missing attributes on these static shapes. Leave
    // posed garments and hair to their own per-frame updates.
    if(backend==='WebGPU')sc.traverse(o=>{
+    // Three computes the light matrix before the first shadow render
+    // changes the camera to WebGPU depth. Set the same clip range on
+    // both sides of that comparison from the first draw in each venue.
+    if(o instanceof T.DirectionalLight&&o.castShadow){
+     o.shadow.camera.coordinateSystem=T.WebGPUCoordinateSystem
+     o.shadow.camera.updateProjectionMatrix()
+    }
     if(o instanceof T.Mesh&&o.material instanceof T.MeshBasicMaterial&&
      o.geometry.attributes.position&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()
    })
