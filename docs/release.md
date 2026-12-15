@@ -1,6 +1,10 @@
-# Development release · 0.10.82
+# Development release · 0.10.83
 
 ## Current build
+
+[WebGPU presentation](gpu-surface.md) covers two packaged guided clears and missing normals on unlit scenery. Manifest ddbeb776d748b470 lists 42 payloads totalling 15,540,699 bytes. Estimated gzip size is 12,027,043 bytes.
+
+## Previous build · 0.10.82
 
 [Hearing the turf on landing](landing-sound.md) compares dry buses and includes a live ride with continuous ambience. Manifest c0d365e0aa3c2cfc lists 42 payloads totalling 15,540,522 bytes. Estimated gzip size is 12,027,003 bytes.
 

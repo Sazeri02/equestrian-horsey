@@ -1,0 +1,56 @@
+// Check the composited screenshot. Reading back the canvas alone
+// misses a blank browser surface even with a working GPU context.
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+import {mkdirSync} from 'node:fs'
+const out=process.env.OUT||'../present'
+mkdirSync(out,{recursive:true})
+const gpu=process.env.GL!=='1'
+const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader',...flags]})
+try{
+ const p=await b.newPage({viewport:{width:720,height:405}})
+ p.setDefaultTimeout(160000)
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('console',m=>{
+  if(m.type()==='error'||m.text().includes('Vertex attribute')||m.text().includes('device lost'))errors.push(m.text().slice(0,230))
+ })
+ const mode=gpu?'gpu':'gl'
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'?graphics='+mode)
+ await p.locator('.home').waitFor()
+ assert.equal(await p.locator('#arena').evaluate(c=>!!c.getContext('webgpu')),gpu)
+ const click=key=>p.locator('[data-act="'+key+'"]').first().click({force:true})
+ await click('ride');await click('help0');await click('start')
+ await p.locator('#hud').waitFor()
+ await p.waitForFunction(()=>!document.getElementById('preparing')&&document.getElementById('hud'))
+ await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true)))))
+ const shot=await p.screenshot({path:out+'/approach.png'})
+ const coverage=await p.evaluate(async src=>{
+  const img=new Image()
+  img.src='data:image/png;base64,'+src
+  await img.decode()
+  const c=document.createElement('canvas')
+  c.width=144;c.height=81
+  const ctx=c.getContext('2d')
+  ctx.drawImage(img,0,0,c.width,c.height)
+  const px=ctx.getImageData(0,24,144,34).data
+  let turf=0,bay=0
+  for(let i=0;i<px.length;i+=4){
+   const r=px[i],g=px[i+1],b=px[i+2]
+   if(g>75&&g>1.4*b&&g>r*.86&&r>1.3*b)turf++
+   const x=(i/4)%144
+   if(x>63&&x<81&&r>50&&r>1.3*g&&r>1.36*b)bay++
+  }
+  return {turf,bay}
+ },shot.toString('base64'))
+ console.log(mode,coverage)
+ assert.ok(coverage.turf>1700&&coverage.bay>20,'No grass or horse on the composited surface')
+ for(let i=0;i<3;i++)await p.keyboard.press('w')
+ await p.waitForSelector('[data-act=last],[data-act=continue]')
+ const result=await p.locator('main').innerText()
+ console.log(result.slice(0,210),errors.slice(0,4))
+ await p.screenshot({path:out+'/sheet.png'})
+ assert.match(result,/CLEAR ROUND/)
+ assert.deepEqual(errors,[])
+}finally{await b.close()}

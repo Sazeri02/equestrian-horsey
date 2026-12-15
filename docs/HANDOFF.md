@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.82** changes [the grass impact and landing mix](landing-sound.md). Check clarity on small speakers.
+The current build **0.10.83** includes a [WebGPU and WebGL presentation test](gpu-surface.md). Check driver support, performance under load and lighting differences on hardware.
+
+Build **0.10.82** changes [the grass impact and landing mix](landing-sound.md). Check clarity on small speakers.
 
 Build **0.10.81** changes [the timing signal](bell.md). Review the sound alongside the crowd at the finish.
 

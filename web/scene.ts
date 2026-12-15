@@ -125,6 +125,14 @@ export async function gameView(canvas:HTMLCanvasElement){
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(backend==='WebGL 2'&&c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light)
    if(smooth&&light)restoreSun=daylight(sc)
+   // The WebGPU material graph requests normals even for the
+   // unlit ridge strips, park canopies and distant colour meshes.
+   // Only fill missing attributes on these static shapes. Leave
+   // posed garments and hair to their own per-frame updates.
+   if(backend==='WebGPU')sc.traverse(o=>{
+    if(o instanceof T.Mesh&&o.material instanceof T.MeshBasicMaterial&&
+     o.geometry.attributes.position&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()
+   })
   })
  }
  function syncInstances(){for(const write of streams)write()}
