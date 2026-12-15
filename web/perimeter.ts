@@ -202,10 +202,84 @@ function pavilion(st:T.Group,x:number,h:number,z:number,width:number,low:boolean
  if(!low)for(let i=0;i<panels;i++)box(base,0xcdcfc6,width*((i+.5)/panels-.5),1.55,.045,.042,1.78,.053)
 }
 
+// The warm-up end of each hall is recessed on both sides of the
+// horse passage. Fronts sit behind the three metre rail apron.
+function collecting(st:T.Group,x:number,width:number,glass:boolean,low:boolean){
+ const base=group(st,x,0,-8),ink=glass?0x184942:0x142637,fascia=glass?0xc7b798:0x294c76
+ const pitch=width/Math.ceil(width/5.8)
+ box(base,ink,0,2.72,-2.55,width,5.44,5.1)
+ for(let i=0;i<Math.ceil(width/5.8);i++){
+  const u=-width/2+pitch*(i+.5)
+  box(base,fascia,u,1.04,.072,pitch-.05,2.08,.16)
+  box(base,i%3?0x385160:0x455a65,u,3.38,.071,pitch-.16,2.42,.15)
+  for(const q of [-1,0,1])box(base,ink,u+q*pitch/3,3.38,.18,.074,2.54,.11)
+  if(!low)box(base,0xc6cfcd,u,4.38,.154,pitch-.37,.052,.03)
+ }
+ box(base,fascia,0,5.27,.19,width,1.1,.5)
+ box(base,ink,0,5.84,.61,width+.14,.23,1.44)
+ box(base,glass?0xe5cc88:0xdb4340,0,5.87,1.35,width,.095,.045)
+ box(base,0xe8e3d5,0,5.69,1.14,width-.2,.064,.12)
+}
+
+// Behind each seating block a service floor spans the full side.
+// Wrap the exposed returns with doors, window mullions and striped
+// louvers. No turf, outdoor masts or canvas tents inside the halls.
+function concourse(st:T.Group,side:number,w:number,glass:boolean,low:boolean){
+ const frame=glass?0x244e49:0x172738,pier=glass?0xd1c5ad:0x38475a
+ const band=glass?0xb0925c:0xc53838,soffit=glass?0xeee7d2:0xc2c9cc
+ const extent=w+(side===0?16:14),length=2*extent
+ const y=side===0?6.16:6.96
+ box(st,frame,0,y/2,-17.9,length,y,4.6)
+ box(st,pier,0,y+.4,-15.64,length,.81,.27)
+ box(st,frame,0,y+.84,-15.64,length,.09,.33)
+ box(st,band,0,y+.12,-15.478,length,.115,.063)
+ const count=Math.ceil(length/4)
+ for(let i=0;i<count;i++)box(st,frame,(i+.5)*length/count-extent,y+.48,-15.47,.087,.75,.114)
+ // The ends of the long banks and the opening beside the clock
+ // reveal the unoccupied sections. Recess the passage at their feet.
+ const bay=(x:number,width:number,corner:boolean)=>{
+  const b=group(st,x,0,corner?-9.48:-10.62)
+  const n=Math.round(width/4.7),pitch=width/n
+  box(b,frame,0,y/2,-3.52,width,y,7.04)
+  box(b,pier,0,y-.56,.034,width,1.11,.25)
+  box(b,band,0,y-.29,.18,width,.134,.1)
+  box(b,frame,0,y-.05,.32,width+.18,.19,.72)
+  box(b,soffit,0,y-1.16,.244,width,.09,.24)
+  box(b,pier,0,.31,.089,width,.62,.23)
+  for(let i=0;i<n;i++){
+   const u=-width/2+(i+.5)*pitch
+   box(b,pier,u-pitch/2,(y-1.05)*.5,.21,.24,y-1,.47)
+   box(b,i%2?0x40596a:0x314958,u,y-2.03,.048,pitch-.35,1.49,.10)
+   box(b,frame,u,y-2.03,.135,.085,1.54,.08)
+   const h=y-2.98
+   box(b,pier,u,h,.24,pitch,.28,.62)
+   if(i===Math.floor(n/2)){
+    for(const j of [-1,1]){
+     box(b,glass?0x193330:0x0e1a28,u+j*.72,1.37,.246,1.39,2.74,.26)
+     box(b,0x627787,u+j*.72,1.83,.387,.96,.84,.05)
+     box(b,steel,u+j*.236,1.1,.414,.065,.45,.056)
+    }
+    box(b,0x328359,u,2.94,.39,1.14,.265,.1)
+    box(b,0xe2eae7,u,2.94,.45,.62,.087,.024)
+   }else{
+    box(b,glass?0x50716a:0x2a394b,u,1.77,.105,pitch-.33,2.31,.13)
+    if(!low)for(let j=0;j<8;j++)box(b,frame,u,.81+.27*j,.191,pitch-.38,.092,.096)
+   }
+  }
+  box(b,pier,width/2,(y-1.05)*.5,.21,.24,y-1,.47)
+  for(const j of [-1,1])box(b,pier,j*width/2,y/2,-3.4,.26,y,7.13)
+ }
+ if(side===0)bay(0,22,false)
+ // Long banks extend to x=57.75. The end wall reaches x=42.
+ for(const j of [-1,1])bay(j*(w+(side===0?6.6:6.9)),side===0?18.4:17.8,true)
+}
+
 export function perimeter(sc:T.Scene,course:Course,low:boolean){
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
- const grass=canvasTexture(256,256,ctx=>{
+ const room=stops[course.circuit?.site??0].scene
+ const indoor=room==='hall'||room==='glass'
+ const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
   const seed=rand(356)
   ctx.fillStyle='#e9ecd9';ctx.fillRect(0,0,256,256)
   for(let i=0;i<19000;i++){
@@ -213,7 +287,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
    ctx.fillRect(seed()*256,seed()*256,1+seed(),1+seed()*4)
   }
  })
- grass.wrapS=grass.wrapT=T.RepeatWrapping
+ if(grass)grass.wrapS=grass.wrapT=T.RepeatWrapping
  const entry=course.g[0].p[0],athens=!course.circuit?.site
  const cap=new T.SphereGeometry(.124,8,6)
  for(let side=0;side<4;side++){
@@ -244,7 +318,10 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
    if(side===2){
     // The view into the collecting area passes between these small tents.
     const safe=span-2.7
-    if(safe>7)pavilion(root,x,0,-9.2,safe,low)
+    if(safe>7){
+     if(indoor)collecting(root,x,safe,room==='glass',low)
+     else pavilion(root,x,0,-9.2,safe,low)
+    }
     continue
    }
   }
@@ -253,6 +330,10 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
    turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:side%2?2:1})
   if(side===2)continue
   const crest=6.96
+  if(!grass){
+   concourse(root,side,w,room==='glass',low)
+   continue
+  }
   if(athens&&side===0){
    earth(green,-w-15.7,-40.3,crest,low,grass)
    earth(green,-33.7,w+15.7,crest,low,grass)
@@ -285,7 +366,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
  const cabinet=group(solid,athens?scoreOffset:0)
  // Catwalk, working access ladder and cabinet supports at the timing end.
  for(const j of [-1,1]){
-  // A continuous grass bank runs behind the scoreboard. The texture
+  // A continuous rear wall or bank runs behind the scoreboard. The
   // opening is intentionally left clear of poles and braces.
   const x=6.3*j
   box(cabinet,shadow,x,1.56,-64.33,1.04,3.09,.66)
@@ -300,12 +381,12 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
- const fly=fabric(sc,course,flags,true,low),drape=fabric(sc,course,cloths,false,low)
+ const fly=indoor?undefined:fabric(sc,course,flags,true,low),drape=fabric(sc,course,cloths,false,low)
  // The straps move just a few centimetres. Sample them at 24 Hz even
  // on faster machines, using the absolute tick so a seek restores the pose.
  let frame=-1
  return (tick:number)=>{
-  fly(tick/120)
+  fly?.(tick/120)
   const clothTick=Math.floor(tick/5)
   if(frame!==clothTick){frame=clothTick;drape(frame/24)}
  }

@@ -126,7 +126,20 @@ function winterGarden(root:T.Group,glass:boolean){
  const panes=group(root)
  for(let i=0;i<steps;i++){
   const x=68*cos(i*PI/steps),u=68*cos((i+1)*PI/steps)
-  if(glass)span(panes,0xa1ced4,x,ceiling(x),u,ceiling(u),0,.12,166)
+  if(glass){
+   // Tempered panes between the transverse beams. Each half-span
+   // has its own frame and a small variation in transmission.
+   const pitch=166/40
+   for(let j=0;j<40;j++){
+    const z=(j-19.5)*pitch
+    const tone=[0xc7dedd,0xa1ced4,0xa5c4cd,0xbcd4cf,0xd6e7e6][(i*19+j*13+i*j*3)%5]
+    span(panes,tone,x,ceiling(x),u,ceiling(u),z,.07,pitch-.035)
+    if(j)span(root,rib,x,ceiling(x)-.097,u,ceiling(u)-.097,z-pitch/2,.086,.092)
+   }
+   for(const f of [.33,.67]){
+    box(root,rib,x+(u-x)*f,ceiling(x)+(ceiling(u)-ceiling(x))*f-.075,0,.083,.132,166)
+   }
+  }
   else span(root,0x242737,x,26,u,26,0,.28,166)
   box(root,rib,x,ceiling(x)-.18,0,.24,.38,166)
  }
@@ -139,13 +152,19 @@ function winterGarden(root:T.Group,glass:boolean){
    span(root,rib,x,y-(i%2?0:1.67),u,v-(i%2?1.67:0),z,.14,.17)
   }
   if(!glass)for(const x of [-48,-24,0,24,48]){
+   // Bridge hangers, protective rim and cable trays on each light bank.
+   for(const j of [-1,1]){
+    box(root,rib,x+j*5.61,23.72,z,.112,1.48,.121)
+    box(root,ink,x,22.44,z+j*.832,13,.39,.09)
+    box(root,0x6d7581,x,23.13,z+j*.76,13.18,.104,.147)
+   }
    box(root,ink,x,22.85,z,13,.83,1.69)
    box(root,pearl,x,22.42,z,12.5,.21,1.43)
   }
  }
  for(const j of [-1,1]){
-  box(root,glass?stone:ink,j*68,11,0,1,22,166)
-  box(root,glass?stone:ink,0,10,j*83,136,20,1)
+  box(root,glass?stone:ink,j*68,glass?9:13,0,1,glass?18:26,166)
+  box(root,glass?stone:ink,0,glass?9:13,j*83,136,glass?18:26,1)
   if(glass){
    for(let x=-66;x<=66;x+=4){
     const h=ceiling(x)-18
@@ -157,9 +176,15 @@ function winterGarden(root:T.Group,glass:boolean){
   }
  }
  if(glass){
+  // Keep the glazing out of the opaque shell bake. Otherwise the
+  // second merge strips the transparent material and blocks the sky.
+  root.parent!.add(panes)
+  panes.name='Vault glazing'
   bake(panes,true)
-  const mat=new T.MeshBasicMaterial({color:0xbbdbea,transparent:true,opacity:.41,depthWrite:false})
-  for(const child of panes.children)if(child instanceof T.Mesh){child.material=mat;child.castShadow=false}
+  const mat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.37,depthWrite:false})
+  for(const child of panes.children)if(child instanceof T.Mesh){
+   child.material=mat;child.castShadow=child.receiveShadow=false
+  }
 
  }
 }

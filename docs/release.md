@@ -1,6 +1,10 @@
-# Development release · 0.10.45
+# Development release · 0.10.46
 
 ## Current build
+
+[Indoor rings](halls.md) compares the Paris skylight and Geneva concourse in riding cameras. Manifest ca00110946283dd5 lists 42 payloads totalling 15,496,471 bytes. Estimated gzip size is 12,008,145 bytes.
+
+## Previous build · 0.10.45
 
 [Hind recovery](descent.md) compares local joint motion, scoring and saved rides. Manifest 7243b91438ccd654 lists 42 payloads totalling 15,492,447 bytes. Estimated gzip size is 12,006,148 bytes.
 

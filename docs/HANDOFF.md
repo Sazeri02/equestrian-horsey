@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.45** changes [hind recovery](descent.md) with physics revision 17. Keep revision 16 playback. Recheck the join at fore contact and the stifle on shorter efforts.
+The current build **0.10.46** changes the [indoor arenas](halls.md). Check roof and ironwork aliasing, repeat flags, static reflections and sand contrast on hardware.
+
+Build **0.10.45** changes [hind recovery](descent.md) with physics revision 17. Keep revision 16 playback. Recheck the join at fore contact and the stifle on shorter efforts.
 
 Build **0.10.44** changes [spectators and head tracking](grandstands.md). Check dense stand cost and the transition to articulated models in hardware gameplay. Distant tracking is specific to WebGL 2.
 

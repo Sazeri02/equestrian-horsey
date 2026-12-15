@@ -26,7 +26,7 @@ try{
    const zones=paceSections(c)
    while(!ride.finished&&ride.s[0]<120*c.limit){
     const cmd=empty();cmd[6]=0
-    if(site===8)cmd[2]=Number(zones[ride.j]===Pace.Extend)
+    if(site===8||site===5)cmd[2]=Number(zones[ride.j]===Pace.Extend)
     if(ride.s[0]<3)cmd[5]=1
     ride.step(cmd)
    }
@@ -35,8 +35,16 @@ try{
    run=new Run(wasm,c,mount%3,0,0,0,rec)
    view.prepare(c,mount%3,!rich,rich,!!compact)
    view.reset();view.land.clear()
-   const expected=site===0?'orlando_stadium':site===4?'stadium_01':undefined
+   const expected=site===0?'orlando_stadium':site===4?'stadium_01':site===5?'glass_vault':site===8?'light_bridges':undefined
    if(view.scene.environment?.name!==expected)throw Error('Wrong arena light')
+   const vault=view.scene.getObjectByName('Vault glazing')
+   if(site===5){
+    const panes=vault?.children[0]
+    if(!panes?.material.transparent||panes.material.depthWrite||panes.geometry.index.count<960*36)throw Error('Lost roof panes')
+   }else if(vault)throw Error('Glazing leaked to another arena')
+   if(site===8||site===5){
+    if(view.scene.getObjectByName('Grass bank')||view.scene.getObjectByName('Crest flags'))throw Error('Outdoor bank or masts inside hall')
+   }else if(!view.scene.getObjectByName('Grass bank')||!view.scene.getObjectByName('Crest flags'))throw Error('Missing stadium perimeter')
    const ground=view.scene.getObjectByName('Competition surface').material
    if(!ground.map||!ground.bumpMap||ground.map===ground.bumpMap||!view.scene.getObjectByName('Cloud layer'))throw Error('Missing outdoor material')
    if(ground.userData.scan!==(sand?'dense_sand':'grass_ground')||!ground.normalMap)throw Error('Missing scan')
@@ -68,11 +76,11 @@ try{
    assert.deepEqual(errors,[])
    writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
   }
- }else for(const [site,mount,sand,name] of [[0,0,false,'athens'],[4,4,true,'rome'],[8,5,true,'geneva']]){
+ }else for(const [site,mount,sand,name] of [[0,0,false,'athens'],[4,4,true,'rome'],[8,5,true,'geneva'],[5,2,true,'paris']]){
   if(process.env.FEW&&!process.env.FEW.includes(name))continue
   const take=await p.evaluate(args=>window.prepare(...args),[site,mount,sand,2])
-  for(const [angle,d,cam] of [['approach',-31,0],['track',26,3],['landing',96,6],['portrait',192,5],['rider',-31,8],['high',-31,4]]){
-   if(process.env.LENS&&angle!==process.env.LENS)continue
+  for(const [angle,d,cam] of [['approach',-31,0],['track',26,3],['landing',96,6],['portrait',192,5],['rider',-31,8],['saddle',-31,2],['high',-31,4]]){
+   if(process.env.LENS&&!process.env.LENS.split(',').includes(angle))continue
    const jpg=await p.evaluate(args=>window.frame(...args),[take+d,cam])
    assert.deepEqual(errors,[])
    const label=name+'-'+angle

@@ -1,3 +1,4 @@
+import {hallLight} from './hall-light'
 import * as T from 'three'
 import {HDRLoader} from 'three/addons/loaders/HDRLoader.js'
 import {stops} from '../content/circuit'
@@ -34,9 +35,18 @@ export function loadLight(){
  })).then(()=>{})
 }
 export function fieldLight(scene:T.Scene,c:Course,pos:T.Vector3){
- if(c.night||c.mode===1||c.mode===2)return
+ if(c.mode===1||c.mode===2)return
  const which=stops[c.circuit?.site??0].scene
- if(which==='glass')return
+ if(which==='glass'||which==='hall'){
+  const glass=which==='glass'
+  const sky=scene.children.find((o):o is T.HemisphereLight=>o instanceof T.HemisphereLight)
+  if(!sky)return
+  scene.environment=hallLight(glass)
+  scene.environmentIntensity=glass?.31:.394
+  sky.intensity*=glass?.50:.48
+  return
+ }
+ if(c.night)return
  const late=['alpine','villa','royal'].includes(which)
  const i=late?1:0,tex=probes[i]
  if(!tex)return

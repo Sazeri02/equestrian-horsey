@@ -35,7 +35,7 @@ try{
    run=new Run(wasm,c,mount%3,0,0,0,rec)
    view.prepare(c,mount%3,!rich,rich)
    view.reset();view.land.clear()
-   const expected=site===0?'orlando_stadium':site===4?'stadium_01':undefined
+   const expected=site===0?'orlando_stadium':site===4?'stadium_01':site===5?'glass_vault':site===8?'light_bridges':undefined
    if(view.scene.environment?.name!==expected)throw Error('Wrong arena light')
    const ground=view.scene.getObjectByName('Competition surface').material
    if(!ground.map||!ground.bumpMap||ground.map===ground.bumpMap||!view.scene.getObjectByName('Cloud layer'))throw Error('Missing outdoor material')
