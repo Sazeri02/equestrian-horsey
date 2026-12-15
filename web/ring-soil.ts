@@ -1,3 +1,4 @@
+import {railShade} from './rail-shadow'
 import {sward} from './sward'
 import {harrow} from './harrow'
 import {scannedSoil} from './footing-scans'
@@ -59,6 +60,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   ctx.putImageData(buffer,0,0)
   ctx.scale(density,density);ctx.translate(45,60)
   trackWear(ctx,c,seed,sand)
+  railShade(ctx,c,sun)
   function shadow(x:number,z:number,u:number,v:number,opacity:number,angle=0){
    ctx.save();ctx.translate(x,z);ctx.rotate(angle);ctx.scale(u,v)
    const grad=ctx.createRadialGradient(0,0,0,0,0,1)

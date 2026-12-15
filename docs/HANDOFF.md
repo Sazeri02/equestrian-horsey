@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.99** adjusts [outer thigh weights](haunch.md). Check the crease on other mounts and the modest increase in stretched Performance edges.
+The current build **0.10.100** includes [sunlight at the rail](rail-shadow.md). Inspect the walkway and Rome shading across both renderers.
+
+Build **0.10.99** adjusts [outer thigh weights](haunch.md). Check the crease on other mounts and the modest increase in stretched Performance edges.
 
 Build **0.10.98** changes [how the hock opens in flight](gaskin.md). Review the skin crease and late-flight transition.
 

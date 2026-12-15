@@ -1,6 +1,10 @@
-# Development release · 0.10.99
+# Development release · 0.10.100
 
 ## Current build
+
+[Sunlight at the rail](rail-shadow.md) compares grass and sand at the boundary in Athens and Rome. Manifest ceaa4c663f0a9286 lists 45 payloads totalling 15,564,600 bytes. Estimated gzip size is 12,037,286 bytes.
+
+## Previous build · 0.10.99
 
 [Skin over the stifle](haunch.md) compares the outer thigh at three levels of detail on nine jumps. Manifest 1f9dd2b38734cc9a lists 45 payloads totalling 15,563,660 bytes. Estimated gzip size is 12,036,792 bytes.
 
