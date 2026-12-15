@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.10** opens each venue with a [Masters round](docs/masters.md) of 625–706 metres and 18–20 efforts. The Cinematic horse uses 205 weighted joints. [Watch two jumps](evidence/circuit/masters.mp4), [hear the four gaits before and after](evidence/circuit/footsteps.mp3) or [compare the rider and lighting](evidence/circuit/cover.jpg).
+**Development build 0.10.11** lets the hips move with the hind feet and the tail trail through landing. [Watch the same jumps before and after](evidence/circuit/dock.mp4) or [read the motion checks](docs/dock.md).
+
+Build 0.10.10 opened each venue with a [Masters round](docs/masters.md) of 625–706 metres and 18–20 efforts. The Cinematic horse uses 205 weighted joints. [Watch two jumps](evidence/circuit/masters.mp4), [hear the four gaits before and after](evidence/circuit/footsteps.mp3) or [compare the rider and lighting](evidence/circuit/cover.jpg).
 
 Build 0.10.9 added trees around the outdoor arenas, shade under the press and spectator roofs, and sky reflections in the gallery windows on WebGL. [Compare the same five angles before and after](evidence/circuit/park.jpg) or [read about the changes and limitations](docs/park.md).
 

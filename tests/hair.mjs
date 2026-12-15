@@ -69,9 +69,9 @@ try{
   console.log(d.id,d.low?'compact':'full',d.rows.length,'min mm',(min*1000).toFixed(2),'at',t,'below 80 mm',low,'peak m',peak.toFixed(3),'max tip step m',d.tipStep.toFixed(4))
   if(process.argv.includes('--check')){
    assert.ok(min>.085,d.id+' lost hair volume at '+t)
-   assert.ok(d.tipStep<.115,d.id+' abrupt tip movement')
+   assert.ok(d.tipStep<.069,d.id+' abrupt tip movement')
    if(d.id==='school'){
-    assert.ok(peak>.3&&d.rows.at(-1).height<-.6,'Lift and settle')
+    assert.ok(peak>-.65&&peak<-.2&&d.rows.at(-1).height<-1,'Lift and settle')
     assert.ok(Math.max(...d.rows.filter(r=>r.t>719&&r.t<757).map(x=>Math.abs(x.lateral)))>.22,'No lateral release')
    }
   }

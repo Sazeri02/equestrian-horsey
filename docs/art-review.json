@@ -1,5 +1,5 @@
 {
-  "version": "cc02de8540ee0569",
+  "version": "cd94835a36f1a265",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -54,7 +54,13 @@
         "evidence/circuit/carriage.jpg",
         "evidence/circuit/carriage.json",
         "evidence/circuit/carriage.mp4",
-        "web/guard.ts"
+        "web/guard.ts",
+        "web/pelvis.ts",
+        "tests/pelvis.ts",
+        "tests/dock.mjs",
+        "tests/landings.mjs",
+        "evidence/circuit/dock.mp4",
+        "evidence/circuit/dock.jpg"
       ],
       "delivery": [
         "thalia.glb",
@@ -194,7 +200,7 @@
         "elbow958/current-balanced-balanced-875-7.jpg",
         "elbow958/round.mp4"
       ],
-      "finding": "0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
+      "finding": "0.10.11 · Hind hoof reach and lift now move the hips. The tail trails through landing. Check the width and shine of the hair, hind leg clearance on tight bends and shoulder stretch. See docs/dock.md. 0.10.10 · 205 weighted joints and new short coat. Review shoulder stretch, high tail and pelvis stiffness during landing. 0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
     },
     {
       "id": "feet",

@@ -82,7 +82,7 @@ try{
  if(check){
   assert.ok(peak('step')<.115&&peak('tipError')<1e-5)
   assert.ok(row(675).neck<24&&row(695).legs[1].reach>0&&row(710).legs[1].reach>18)
-  assert.ok(peak('tail')>.31&&row(810).tail<-.6)
+  assert.ok(peak('tail')>-.65&&peak('tail')<-.2&&row(810).tail<-1)
  }
  if(film||process.argv.includes('--probe')){
   const ticks=film?Array.from({length:70},(_,i)=>564+4*i):[640,676,696,708,720,740,760]

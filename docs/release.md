@@ -1,6 +1,10 @@
-# Development release · 0.10.10
+# Development release · 0.10.11
 
 ## Current build
+
+[Hindquarters and landing](dock.md) covers hind leg IK, skin and hair motion across the three presets. The existing Masters courses, controls, audio, simulation and replay format remain in place. Manifest cd94835a36f1a265 lists 35 payloads totalling 7,973,036 bytes. Estimated gzip size is 5,311,039 bytes.
+
+## Previous build · 0.10.10
 
 [Masters rounds and horse movement](masters.md) includes ten new circuits, a 205-joint Cinematic rig, coat and rider details, gait motion, hoof sound, grass and sand changes and projected shade. Manifest cc02de8540ee0569 lists 35 payloads totalling 7,971,610 bytes. Estimated gzip size is 5,310,615 bytes.
 

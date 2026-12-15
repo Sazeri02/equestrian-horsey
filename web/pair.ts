@@ -15,6 +15,7 @@ import {portrait} from './portrait'
 import * as T from 'three'
 import {earUnit,eyeUnit,muzzle} from './features'
 import {hoof,breakover} from './hoof'
+import {hinge,quarters} from './pelvis'
 import {plume} from './tail'
 import {balance,bendJoint,reach} from './equitation'
 import {placeLeg} from './limb'
@@ -83,10 +84,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  horse.geometry=mountBody(horse.geometry,mount)
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
+ if(!mount)horse.geometry=horse.geometry.clone()
+ const flexors:ReturnType<typeof hinge>[]=[]
  if(!low){
-  horse.geometry=definition(mount?horse.geometry:horse.geometry.clone())
-  if(horse.skeleton.bones.length===205)guard(horse,coatMat.color,coatState)
+  horse.geometry=definition(horse.geometry)
+  if(horse.skeleton.bones.length===205)flexors.push(hinge(guard(horse,coatMat.color,coatState).hair))
  }
+ flexors.push(hinge(horse))
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
  const bones=slots.map(name=>{
   const b=horse.skeleton.getBoneByName(name)
@@ -313,6 +317,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw-flexion))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
+  const pelvis=quarters(s,loadBlend,push,rounding,bend)
+  const hind=spine.clone().multiply(pelvis.local)
+  for(const flex of flexors)flex(pelvis.angles)
   move(body,spine);move(head,headM)
   ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
   for(let j=0;j<2;j++){
@@ -340,7 +347,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
    const leading=side*s[8]>0
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
-   const {bind,points}=placeLeg(i,spine,foot,flex,unfold)
+   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot]
    chain.forEach((m,j)=>move(bones[3+i*4+j],m))
@@ -357,7 +364,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   }
   deform?.(breath,k,bend,active,t,phase,air?1-ease(clip(arc/.17)):ease(clip(landing/.26)))
   setMane(t,speed,sway,air?(arc-1)*s[43]:landing)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],transfer)
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock)
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
   const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)
   const rise=(!dress?.065*trotWeight*(1+sin(phase)):0)+.079*clip((speed-7.3)/1.1)

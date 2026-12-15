@@ -13,7 +13,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const sun=new T.Color(tip),hair=new T.Color()
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.72
-  const radius=(low?1.04:1)*dist*(outer?.084:.063)
+  const radius=(low?1.145:1)*dist*(outer?.084:.063)
   const width=(outer?.004+.004*random():.014+.009*random())*(low?1.58:1.05)
   // Short cover hairs break up the edge. Keep the dense centre long.
   const length=Math.min(1.036,.941+.105*random()-.188*dist**4*random()+.081*dist**4*Math.cos(phi*7))
@@ -55,10 +55,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const guide=bundles[0].guide
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0}))
  const tangent=V(),axis=V(),edge=V()
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,transfer=0){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V()){
   const drive=clip(speed/8),wind=.53*drive+.41*k,beat=drive*(1-k)
   const waveAt=(delay:number)=>Math.sin(phase-delay)*(1-seek)+Math.sin(receive-delay)*seek
-  const swish=Math.pow(Math.max(0,Math.cos(t*1.26)),12)
+  const swish=Math.pow(Math.max(0,Math.cos(t*1.26+.43*Math.sin(.91*t))),12)*Math.cos(2.02*t)
+  const energy=.72+.23*drive+.08*Math.sin(1.7*t+which)
   // Integrate unit tangents along a guide of fixed length. Every link
   // feels the landing a little later, even on a backwards replay seek.
   // Bound the bend between neighbours and keep the hair behind the rump.
@@ -67,20 +68,19 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
     const f=(j-.5)/n,delay=lag*f*f
-    const age=touch-.199*f-.029*delay
-    const lift=pulse(age+.019,.207),settle=pulse(age-.298,.172)
-    // The hair continues upwards as the dock comes level. Distribute
-    // the change in curvature over the lock instead of curling the tip.
-    const release=pulse(touch-.161-.023*delay,.119)*(.47-1.20*f*f)
-    // At fore contact the dock turns over before the ends. Gravity
-    // rounds the trailing edge, then the wave runs out through the tips.
-    const drape=f**3*(.41*drive+.38*lift+.12*lag)
-    const recoil=f*f*pulse(age-.042,.129)*(.65+.13*lag)
-    const desired=release-.38-.995*(1-Math.exp(-11*f))-.14*Math.sin(5*f)*(1-.73*lift)
-       +wind*(.19+.72*f)+.115*beat*waveAt(4.9*f+.48*delay)-drape+recoil+.072*f*pulse(age+.034,.127)
-       +(1.015+1.025*f)*lift-.11*settle-transfer*(.10+.78*f)
-    const swing=.074*Math.sin(t*2.3-4*f)+.28*waveAt(5*f)*beat*f+
-       f*(.19*Math.sin(t*2.9-2.4*f)+.57*swish-.76*bend)+.078*delay*(drive+lift)+lead*(.43*lift-.26*settle+.485*pulse(age+.035,.149))*f
+    // The heavier base turns over first. A shallower, slower lift
+    // reaches the ends after the forefeet have taken the load.
+    const age=touch-.236*f-.045*delay
+    const lift=energy*pulse(age-.037,.238),settle=pulse(age-.399,.205)
+    const drape=f*f*(.37*drive+.29*lift+.128*lag)
+    // Cancel most of the rotation of the back towards the free ends.
+    // Treat the air and the downward pull of gravity in the ground frame.
+    const desired=-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
+       +beat*(.116+.184*f)*(1-pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
+       +(.68+.73*f)*lift-.105*settle+backPitch*(1-Math.exp(-5*f))
+    const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
+       f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
+       +lead*(.56*lift-.34*settle)*f
     pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,.94)
     yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
     path[j].set(-Math.cos(pitch)*Math.cos(yaw),Math.sin(pitch),Math.cos(pitch)*Math.sin(yaw))
@@ -118,9 +118,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const waveLift=fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
     const q=x*spread*(.69+.16*f)+twist+waveLift
     const w=z*spread+1.3*twist+drift*dist+.53*fan*dist*Math.cos(wave-2.6*h)
-    const ax=-.917+axis.x+q*u.x+w*b.x
-    const by=1.506+axis.y+q*u.y+w*b.y
-    const c=axis.z+q*u.z+w*b.z
+    const ax=dock.x-.917+axis.x+q*u.x+w*b.x
+    const by=dock.y+1.506+axis.y+q*u.y+w*b.y
+    const c=dock.z+axis.z+q*u.z+w*b.z
     for(const [ca,sa] of offsets){
      const du=r*ca,dv=r*sa
      pos.setXYZ(v++,ax+du*u.x+dv*b.x,by+du*u.y+dv*b.y,c+du*u.z+dv*b.z)

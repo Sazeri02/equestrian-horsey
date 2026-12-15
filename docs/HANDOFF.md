@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.10** adds [ten Masters rounds, a 205-joint Cinematic horse, new gait motion, softer hoof sounds and directional shade](masters.md). [Watch the jumps](../evidence/circuit/masters.mp4) and [compare hoof sounds](../evidence/circuit/footsteps.mp3).
+The current build **0.10.11** adds [pelvic movement and a quieter tail on landing](dock.md). [Watch the matching replay clips](../evidence/circuit/dock.mp4). Check the remaining shoulder distortion, hock clearance on turns and tail motion in close view.
+
+Build **0.10.10** added [ten Masters rounds, a 205-joint Cinematic horse, new gait motion, softer hoof sounds and directional shade](masters.md). [Watch the jumps](../evidence/circuit/masters.mp4) and [compare hoof sounds](../evidence/circuit/footsteps.mp3).
 
 Build **0.10.9** added [trees, glazing, roof shade and architectural details](park.md). [Compare five views](../evidence/circuit/park.jpg).
 

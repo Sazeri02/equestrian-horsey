@@ -66,9 +66,10 @@ try{
  if(process.argv.includes('--check'))for(const row of rows){
   const label=row.id+' '+row.tick
   assert.ok(row.tipError<1e-5,'Reported tail endpoint differs from geometry '+label)
-  assert.ok(row.step<.115,'Tail jumps '+label)
+  assert.ok(row.step<.065,'Tail jumps '+label)
   assert.ok(row.gap>.25,'Knee to bit distance '+label)
   assert.ok(row.socket<.22,'Shoulder socket moves too far '+label)
-  assert.ok(row.at>0&&row.at<32,'Tail response outside recovery '+label)
+  assert.ok(row.lift>-.65&&row.lift<-.075,'Tail outside trailing range '+label)
+  assert.ok(row.at>12&&row.at<28,'Tail response outside recovery '+label)
  }
 }finally{await browser.close()}
