@@ -754,7 +754,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   tracks.setMatrixAt(trackn++%800,new T.Matrix4().makeRotationY(-dir).setPosition(x,field(c,x,-v)+(c.mode===2?.054:.006),-v))
   tracks.count=Math.min(trackn,800);tracks.instanceMatrix.needsUpdate=true
  },update:(s:Float32Array,cam=0)=>{
-  border?.(cam===3);turfLayer?.update(s)
+  border?.(cam===3,s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){
    arena?.seating(s);arena?.weather?.(s[0]);attend?.(s);peopleFrame=s[0]

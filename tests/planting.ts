@@ -34,7 +34,48 @@ for(const low of [false,true]){
    for(let i=0;i<bloom;i++)top=Math.max(top,p.getY(idx[i]))
    assert.ok(top<.65)
   }
-  for(const bed of beds)assert.ok(bed.scale.x<=1&&bed.scale.z<=1)
+  const open=stop.scene!=='glass'&&stop.scene!=='hall'
+  for(const bed of beds){
+   assert.ok(bed.scale.x<=1&&bed.scale.z<=1)
+   assert.equal(!!bed.morphTargetInfluences,open)
+  }
+  if(open){
+   for(const g of shared){
+    const [across,along,lift]=g.morphAttributes.position
+    const p=g.attributes.position,ids=g.index!.array
+    assert(g.morphTargetsRelative)
+    let peak=0
+    for(let i=0;i<p.count;i++){
+     assert.equal(across.getX(i),along.getZ(i))
+     assert(Math.abs(lift.getY(i))<.024)
+     assert(Math.hypot(p.getX(i),p.getZ(i))+across.getX(i)<1.22)
+     peak=Math.max(peak,across.getX(i))
+    }
+    assert(peak>.04&&peak<.055)
+    for(let j=0;j<g.userData.flowerCount;j++){
+     assert.equal(across.getX(ids[j]),0)
+     assert.equal(lift.getY(ids[j]),0)
+    }
+   }
+   const pose=(tick:number)=>{
+    change(false,tick)
+    return beds.flatMap(b=>b.morphTargetInfluences!)
+   }
+   const initial=pose(31)
+   for(let tick=32;tick<=512;tick+=4){
+    change(false,tick)
+    for(const bed of beds){
+     const [x,z,lift]=bed.morphTargetInfluences!
+     assert(Math.hypot(x,z)<=1.021&&Math.abs(lift)<1)
+     const yaw=1.01+bed.rotation.y
+     // The poles lie on both sides of the fence. Compare wind direction
+     // in world space, including the weaker part of each gust.
+     assert(x*Math.cos(yaw)+z*Math.sin(yaw)>0)
+    }
+   }
+   assert.notDeepEqual(pose(274),initial)
+   assert.deepEqual(pose(31),initial)
+  }
   change(true)
   for(const g of shared)assert.equal(g.drawRange.count,g.userData.flowerCount)
   change(false)

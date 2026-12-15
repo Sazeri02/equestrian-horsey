@@ -1,10 +1,13 @@
 import * as T from 'three'
 import {mesh,rand} from './mesh'
+import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 
 // Mounded annuals around a small palm. One shared indexed planting per
 // colour family. Curl the leaves and turn each floret towards the light.
 export function borders(sc:T.Scene,c:Course,low:boolean){
+ const room=stops[c.circuit?.site??0].scene
+ const open=room!=='glass'&&room!=='hall'
  const sets=new Map<number,T.BufferGeometry>()
  const surface=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.91})
  function bed(k:number){
@@ -22,40 +25,50 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   }
   // The centre rib rises out of the bed and arches down as the frond
   // matures. Alternate tapering leaflets along it at staggered heights.
-  const leaves=low?16:22,pairs=low?9:14
+  // Keep the soil and the blooms fixed. Relative shape keys let every
+  // copy of a bed flex independently without rebuilding its geometry.
+  const start=v.length/3
+  const flex:number[]=[],flutter:number[]=[]
+  const leaves=low?14:21,pairs=low?8:12
   for(let i=0;i<leaves;i++){
    const a=i*2.4+.15*r(),h=i/leaves,L=.89-.61*h+.13*r(),d=Math.cos(a),e=Math.sin(a)
-   const color=[0x284e29,0x60782e,0x3e632e,0x7b872d][(i+k)%4]
+   const color=[0x20482c,0x596e32,0x385c29,0x798033][(i+k)%4]
    const stem=(t:number)=>.29+t*(2.13+.45*h)-t*t*(1.91-.66*h)
    const arc=(t:number)=>.044+L*t*(.43+.57*t)
    const point=(t:number,w:number,drop:number,b:number,col=color)=>{
     const l=arc(t)
+    const load=(.62+.38*h)*t*t
+    flex.push(load)
+    flutter.push(load*(.004*Math.sin(3*a+1.8*t)+w*.074))
     return vertex(d*l-e*w,stem(t)-drop,e*l+d*w,col,b)
    }
    for(let j=0;j<=pairs;j++){
-    const t=.045+.955*j/pairs,w=.021-.016*t
+    const t=.045+.955*j/pairs,w=.012-.009*t
     const n=point(t,w,0,.74,0x708333)
     point(t,-w,0,.89,0x9da34a)
     if(j)ix.push(n-2,n-1,n,n,n-1,n+1)
    }
    for(let j=0;j<pairs;j++)for(const side of [-1,1]){
-    const t=.11+.84*(j+(side>0?.4:0))/pairs
-    const reach=(.093+.154*Math.sin(t*3.13))*(.79+.26*r())*(1-.22*h)
-    const w=reach*side,shift=(.106+.049*r())*(1-.48*t)
-    const tip=Math.min(1.065,t+shift)
-    const b=(.71+.61*t)*(.8+.28*r()),drop=reach*(.19+.59*r())
-    const n=point(t,0,0,b*.65)
-    point(t+shift*.012,w*.49,drop*.14,b*.89)
-    point(tip,w,drop,b*1.24)
-    point(t+shift*.93,w*.44,drop*.02,b*1.06)
-    if(side>0)ix.push(n,n+1,n+3,n+1,n+2,n+3)
-    else ix.push(n,n+3,n+1,n+1,n+3,n+2)
+    const t=.113+.842*(j+(side>0?.41:0)+.21*(r()-.5))/pairs
+    const reach=(.083+.189*Math.sin(t*3.13))*(.68+.39*r())*(1-.24*h)
+    const w=reach*side,shift=(.076+.093*r())*(1-.47*t)
+    const tip=Math.min(1.059,t+shift)
+    const b=(.62+.71*t)*(.78+.36*r()),drop=reach*(.25+.64*r())
+    const width=(.31+.31*r())/pairs
+    // Stagger the tips and turn the last third of each blade down.
+    const n=point(t,0,0,b*.57)
+    point(t+shift*.28-width*.53,w*.35,drop*.07+.006,b*.77)
+    point(t+shift*.33+width*.55,w*.39,drop*.04-.008,b*1.12)
+    point(t+shift*.72-width*.23,w*.76,drop*.46,b*.96)
+    point(tip,w,drop,b*1.39)
+    if(side>0)ix.push(n,n+1,n+2,n+2,n+1,n+3,n+2,n+3,n+4)
+    else ix.push(n,n+2,n+1,n+2,n+3,n+1,n+2,n+4,n+3)
    }
   }
   const fronds=ix.splice(7*32*6)
   // Domed beds of grouped annuals. Build a skirt of trailing foliage
   // below the blooms, then cup the petal edges around the pollen centre.
-  for(let i=0;i<(low?85:160);i++){
+  for(let i=0;i<(low?54:100);i++){
    const a=i*2.39996,dx=Math.cos(a),dz=Math.sin(a),rad=1.055+.036*r()
    const h=.11+.13*r(),x=rad*dx,z=rad*dz
    const n=vertex(x-.065*dx,h,z-.065*dz,0x384b24,.74)
@@ -66,7 +79,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   }
   // Petals overlap in little drifts. The outer heads lean away from
   // the centre, exposing a mix of side profiles and open faces.
-  const flowers=low?223:398
+  const flowers=low?186:327
   const palette=[
    [0xffe6a1,0xfbc749,0xc779aa,0x8e5088],
    [0xf9b644,0xffe5bb,0xcd364e,0xad284c],
@@ -78,8 +91,21 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    const drift=.6*Math.cos(11*x+7*z)+.4*Math.sin(14*z-3*x)
    const y=.103+.352*Math.sqrt(1-rad*rad)+.077*r()+.021*drift
    const col=palette[(rad>.78+.11*drift?2:0)+Number(drift+.56*r()>.48)]
-   const b=.72+.49*r(),sz=(low?.082:.066)*(.61+.62*r())
+   const b=.72+.49*r(),sz=(low?.082:.066)*(.72+.58*r())
    const petals=low?5:6,turn=a+1.05*(r()-.5),tilt=.17+.91*rad**3+.35*(r()-.5)
+   // A pair of leaves fills the gap between each flower and the bed.
+   // Embed the stem end inside the mound, curl the outer leaf down.
+   for(const side of [-1,1]){
+    const q=a+side*(.54+.83*r()),dx=Math.cos(q),dz=Math.sin(q)
+    const out=.076+.053*r(),w=out*.41
+    const depth=.036+.043*r(),fall=.031+.082*rad**3
+    const green=side>0?0x4d6d2c:0x647e36
+    const base=vertex(x-.049*Math.cos(a),Math.max(.012,y-.168),z-.049*Math.sin(a),0x2b391b,.56)
+    vertex(x-w*dz,y-depth,z+w*dx,green,.66)
+    vertex(x+out*dx,y-fall,z+out*dz,green,1.22)
+    vertex(x+w*dz,y-depth-.018,z-w*dx,green,.86)
+    ix.push(base,base+1,base+2,base+2,base+3,base)
+   }
    const n=vertex(x,y+.003,z,0xb7641a,b)
    for(let j=0;j<petals;j++){
     const q=a+tau*j/petals,R=sz*(.82+.25*r())
@@ -96,6 +122,16 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   const geo=new T.BufferGeometry()
   geo.userData.flowerCount=ix.length
   geo.setIndex(ix.concat(fronds));geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  if(open){
+   const keys=[0,1,2].map(()=>new T.BufferAttribute(new Float32Array(v.length),3))
+   for(let i=0;i<flex.length;i++){
+    keys[0].setX(start+i,flex[i]*.047)
+    keys[1].setZ(start+i,flex[i]*.047)
+    keys[2].setY(start+i,flutter[i])
+   }
+   geo.morphTargetsRelative=true
+   geo.morphAttributes.position=keys
+  }
   geo.computeVertexNormals();sets.set(k,geo);return geo
  }
  const beds:T.Mesh[]=[]
@@ -116,8 +152,23 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
  }
  // Keep the low rail camera's sightline to the hooves clear of
  // foreground fronds. Flowers retain their height in both views.
- return (side:boolean)=>{
+ return (side:boolean,tick=0)=>{
+  const t=tick/120
+  const yaw=1.01+.15*Math.sin(1.51*t)
+  const gust=.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t)
+
   for(const plant of beds){
+   const weights=plant.morphTargetInfluences
+   if(weights){
+    const {x,z}=plant.position
+    const phase=.29*x+.47*z
+    const d=gust+.115*Math.sin(phase-3.61*t)+.044*Math.cos(phase+5.1*t)
+    // Undo each planter's yaw so the breeze travels across the ring.
+    const angle=yaw+plant.rotation.y+.162*Math.sin(phase-2.43*t)
+    weights[0]=d*Math.cos(angle)
+    weights[1]=d*Math.sin(angle)
+    weights[2]=.66*Math.sin(phase-6.1*t)+.33*Math.sin(.7*phase-8.8*t)
+   }
    const g=plant.geometry
    g.setDrawRange(0,side?g.userData.flowerCount:Infinity)
   }
