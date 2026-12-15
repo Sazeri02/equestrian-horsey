@@ -1,6 +1,10 @@
-# Development release · 0.10.158
+# Development release · 0.10.159
 
 ## Current build
+
+[Hind leg at the fold](hamstrings.md) compares the upper thigh before and after the skin correction. Manifest 77d83df479659f23 lists 49 payloads totalling 15,631,244 bytes. Estimated gzip size is 12,066,927 bytes.
+
+## Previous build · 0.10.158
 
 [Coat highlights in motion](polish.md) compares the bay in low light and daylight. Manifest 3443d65a43401537 lists 49 payloads totalling 15,631,024 bytes. Estimated gzip size is 12,066,822 bytes.
 

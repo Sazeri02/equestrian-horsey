@@ -44,6 +44,16 @@ function profile(x:number,y:number,z:number,v:T.Vector3){
    k+=6
   }
  }
+ // Follow the rotation of the upper leg with the outer
+ // hamstrings. Fade before the channel between the legs
+ // to avoid compressing the inside during a deep tuck.
+ const lip=ease((x+1.05)/.089)*ease((-.672-x)/.151)*ease((a-.137)/.123)
+ const round=lip*Math.exp(-(((y-.96)/.135)**2+((x+.934)/.147)**2))
+ const slope=lip*Math.exp(-(((y-1.075)/.112)**2+((x+.947)/.104)**2))
+ const weight=.75
+ dx+=weight*(28*round+9*slope)
+ dy+=weight*11*round
+ dz-=weight*(6*round+4*slope)
  return v.set(dx,dy,Math.sign(z)*dz).multiplyScalar(.001)
 }
 
@@ -59,7 +69,7 @@ export function stifle(mesh:T.SkinnedMesh){
  const h=(a:number,b:number,c:number)=>normal.dot(profile(a,b,c,d))
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-  if(x<=-1.01||x>=-.216||y<=.65||y>=1.37||Math.abs(z)<=.03)continue
+  if(x<=-1.05||x>=-.216||y<=.65||y>=1.37||Math.abs(z)<=.03)continue
   const [positions,normals]=z<0?left:right
   profile(x,y,z,d).toArray(positions.array,3*i)
   normal.fromBufferAttribute(n,i).normalize()

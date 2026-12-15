@@ -1,0 +1,56 @@
+{
+  "Cinematic": {
+    "old": {
+      "poses": 132,
+      "edges": 45847,
+      "stretched": 29277,
+      "compressed": 20711,
+      "severe": 22,
+      "maxRatio": 4.028823998268031
+    },
+    "final": {
+      "poses": 132,
+      "edges": 45847,
+      "stretched": 27962,
+      "compressed": 19991,
+      "severe": 22,
+      "maxRatio": 4.028823998268031
+    }
+  },
+  "Balanced": {
+    "old": {
+      "poses": 132,
+      "edges": 11092,
+      "stretched": 5460,
+      "compressed": 4685,
+      "severe": 7,
+      "maxRatio": 2.4096499369408053
+    },
+    "final": {
+      "poses": 132,
+      "edges": 11092,
+      "stretched": 5152,
+      "compressed": 4512,
+      "severe": 7,
+      "maxRatio": 2.402104009578429
+    }
+  },
+  "Performance": {
+    "old": {
+      "poses": 132,
+      "edges": 2650,
+      "stretched": 1201,
+      "compressed": 1340,
+      "severe": 0,
+      "maxRatio": 2.193080486338523
+    },
+    "final": {
+      "poses": 132,
+      "edges": 2650,
+      "stretched": 1148,
+      "compressed": 1258,
+      "severe": 0,
+      "maxRatio": 2.1892908848260313
+    }
+  }
+}

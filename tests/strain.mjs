@@ -2,13 +2,14 @@
 // The same lesson and field ticks are used at the three levels of detail.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
-const stifle=!!process.env.STIFLE
+const haunch=!!process.env.HAUNCH
+const stifle=!!process.env.STIFLE||haunch
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
- const data=await p.evaluate(async ([landing,mute,locked,stifle,lockHind])=>{
+ const data=await p.evaluate(async ([landing,mute,locked,stifle,lockHind,haunch])=>{
   const {pair}=await import('/web/pair.ts'),{schooling,xc}=await import('/content/courses.ts')
   const {Run}=await import('/web/run.ts'),{cinematicModel}=await import('/web/detail.ts')
   const {GLTFLoader}=await import('/tests/hem-model.ts'),{V,withDetail}=await import('/web/mesh.ts')
@@ -33,6 +34,7 @@ try{
     a.fromBufferAttribute(pos,x);b.fromBufferAttribute(pos,y)
     const mid=v.copy(a).lerp(b,.5),h=mid.y
     const group=mid.x>.26&&h<1.48?(h<.27?0:h<.424?1:h<.65?2:h<.87?3:h<1.081?4:5):mid.x<-.28&&h<1.36?(h>.78?6:7):mid.x>.48?8:9
+    if(haunch&&(mid.x>=-.625||h<.712||h>1.325||Math.abs(mid.z)<.03))continue
     if(stifle&&group!==6&&group!==7&&group!==9)continue
     if(!stifle&&landing&&(group<3||group>5))continue
     if(landing){used.add(x);used.add(y)}
@@ -53,7 +55,7 @@ try{
     }
     const actor=withDetail(low,()=>pair(asset,0,course.mode,low,course)),horse=actor.horse
     const run=new Run(wasm,course,0,d.help,0,0,d)
-    const ticks=stifle?Array.from({length:65},(_,i)=>707+3*i):landing?Array.from({length:77},(_,i)=>840+i):id==='xc'?[20500,20800,21200,21600]:[0,59,128,146,162,289,520,676,746,776,797,810,833,852,874,875,878,889,907,929]
+    const ticks=stifle?Array.from({length:haunch?33:65},(_,i)=>707+(haunch?6:3)*i):landing?Array.from({length:77},(_,i)=>840+i):id==='xc'?[20500,20800,21200,21600]:[0,59,128,146,162,289,520,676,746,776,797,810,833,852,874,875,878,889,907,929]
     for(const tick of ticks){
      if(!stifle&&landing&&tick>840)run.step([])
      else run.seek(tick)
@@ -82,12 +84,20 @@ try{
    results.push({mode,names,totals,samples})
   }
   return results
- },[!!process.env.LANDING||stifle,!!process.env.MUTE_BLADES,!!process.env.MUTE_ELBOW,stifle,!!process.env.MUTE_STIFLE])
+ },[!!process.env.LANDING||stifle,!!process.env.MUTE_BLADES,!!process.env.MUTE_ELBOW,stifle,!!process.env.MUTE_STIFLE,haunch])
  console.log(JSON.stringify(data))
  for(const r of data){
   if(stifle){
-   assert.equal(r.samples.length,260)
+   assert.equal(r.samples.length,haunch?132:260)
    assert(r.totals.slice(6,8).every(n=>n>0))
+   if(haunch){
+    // Count each edge in every pose. Do not mask local collapses by
+    // averaging them together with the remaining body or the other LODs.
+    const cap={Cinematic:[29277,20711,22],Balanced:[5460,4685,7],Performance:[1201,1340,0]}[r.mode]
+    const total=key=>r.samples.reduce((n,t)=>n+t[key].reduce((a,b)=>a+b,0),0)
+    assert(total('stretch')<cap[0]&&total('compress')<cap[1])
+    assert(r.samples.reduce((n,t)=>n+t.tiny,0)<=cap[2])
+   }
    for(const s of r.samples)assert.equal(s.lead,s.id.endsWith('-left')?-1:1)
   }else if(process.env.LANDING){
    assert.equal(r.samples.length,308)
