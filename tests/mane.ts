@@ -10,6 +10,10 @@ for(const low of [true,false]){
  const bytes=readFileSync('public/thalia'+(low?'-lite':'')+'.glb')
  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
  const horse=scene.getObjectByName('Thalia') as T.SkinnedMesh
+ // Probe the rest skin under the solid sheet. Use the unskinned source
+ // in bind space so a future crest correction is checked against the mesh.
+ const skin=new T.Mesh(horse.geometry,new T.MeshBasicMaterial({side:T.DoubleSide}))
+ const ray=new T.Raycaster(V(0,2.4,0),V(0,-1,0))
  const palettes=new Set<string>()
  for(const [i] of grooming.entries()){
   const {mane,set}=crest(new T.Group(),horse,false,low,i)
@@ -19,6 +23,26 @@ for(const low of [true,false]){
   assert.equal(layers.reduce((n,m)=>n+m.geometry.index!.count/3,0),low?4584:11304)
   assert.ok(layers[0].material.depthWrite&&!layers[1].material.depthWrite&&!layers[1].castShadow)
   assert.ok(layers[1].material.transparent)
+  if(!i){
+   const sheet=layers[0].geometry
+   const {position:p,uv}=sheet.attributes
+   const stride=low?13:19
+   const clearance:number[]=[]
+   for(let col=0;col<=(low?66:112);col+=3){
+    for(let k=col*stride;k<(col+1)*stride;k++){
+     const x=p.getX(k),z=p.getZ(k)
+     if(x<.55||x>.91||uv.getY(k)<.34||uv.getY(k)>.63)continue
+     ray.ray.origin.set(x,2.4,z)
+     const hit=ray.intersectObject(skin,false)[0]
+     assert(hit)
+     clearance.push(p.getY(k)-hit.point.y)
+    }
+   }
+   clearance.sort((a,b)=>a-b)
+   const mid=clearance[Math.floor(clearance.length/2)],max=clearance.at(-1)!
+   console.log('Clearance',low,clearance.length,clearance[0],mid,max)
+   assert(clearance.length>50&&clearance[0]>.003&&mid<.022&&max<.033)
+  }
   const peak=layers.map(h=>{
    let at=0,max=0
    for(let ms=-130;ms<=350;ms++){

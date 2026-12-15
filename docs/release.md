@@ -1,6 +1,10 @@
-# Development release · 0.10.142
+# Development release · 0.10.143
 
 ## Current build
+
+[Closing the gap under the mane](roots.md) compares the drape during approach and flight. Manifest 49f2ca74d0a97594 lists 49 payloads totalling 15,614,806 bytes. Estimated gzip size is 12,059,386 bytes.
+
+## Previous build · 0.10.142
 
 [The neck in extension](cervical.md) compares two moving views of the neck from the same Athens round. Manifest f39047a451908bcf lists 49 payloads totalling 15,614,694 bytes. Estimated gzip size is 12,059,352 bytes.
 

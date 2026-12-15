@@ -6,7 +6,7 @@ const {sin,cos,PI}=Math
 
 // Height samples at 44 mm intervals along the upper midline of Thalia.
 // Interpolate through each measurement so the silhouette rounds into the poll.
-const ridge=[1.645,1.675,1.719,1.769,1.810,1.853,1.889,1.923,1.956,1.983,2.004,2.027,2.045,2.059,2.086,2.103]
+const ridge=[1.642,1.669,1.712,1.760,1.806,1.847,1.885,1.920,1.951,1.978,2.004,2.024,2.042,2.059,2.084,2.103]
 function height(x:number){
  const u=clip((x-.390)/.044,1,ridge.length-2.001),i=Math.floor(u),a=u-i
  const p=ridge[i],q=ridge[i+1],m=.5*(q-ridge[i-1]),n=.5*(ridge[i+2]-p)
@@ -77,16 +77,16 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
  // Start below the near side, round over the bone and let the ends
  // drape down the opposite cheek of the neck. Coordinates in metres.
  const cross=new T.CatmullRomCurve3([
-  V(0,-.031,-.038),V(-.004,.005,-.029),V(-.008,.023,.005),
-  V(-.015,.022,.043),V(-.023,.005,.079),V(-.032,-.026,.108),
-  V(-.047,-.072,.134),V(-.069,-.121,.157),V(-.091,-.163,.17)
+  V(0,-.034,-.035),V(-.004,.001,-.024),V(-.008,.014,.005),
+  V(-.015,.006,.043),V(-.023,-.019,.079),V(-.032,-.059,.108),
+  V(-.047,-.104,.128),V(-.069,-.155,.143),V(-.091,-.208,.156)
  ],false,'catmullrom',.49)
  const section=V()
  const n=low?12:18,cols=low?66:112
  function add(t:number,u:number,outer:number,flow:number,brightness:number,phase=0){
   const {pos,color,uv,stream,lift}=data
   cross.getPoint(u,section)
-  const arch=sin(PI*t),fan=.55+.45*arch
+  const arch=sin(PI*t),fan=.88+.12*arch
   // A lock bends over the crest before lying back along the neck.
   // Drift is shared by neighbouring strands but the tips part in the wind.
   const comb=sin(17*t+1.9*u)+.46*sin(35*t-3*u)+.21*sin(62*t+2*u)
@@ -96,7 +96,12 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   const edge=clip(Math.min(t*15,(1-t)*20))
   const x=.446+.547*t+sweep
   const free=clip((u-.21)/.79),fall=clip((u-.5)*2)
-  const y=height(x)-.018*(1-edge)**2+section.y*(section.y>0?.76+.24*arch:fan)+outer*sin(PI*u)*(.33+.67*edge)+.0026*comb*sin(PI*u)+
+  // A section near the withers drops faster than one near the poll.
+  // Measure the correction at the swept x, not the top of the lock.
+  const below=clip((u-.26)/.45),back=clip((.73-x)/.19)
+  const taper=clip((.56-x)/.13)
+  const contour=(.017*back-.029*taper)*below*below*(3-2*below)
+  const y=height(x)-contour-.018*(1-edge)**2+section.y*(section.y>0?.76+.24*arch:fan)+outer*sin(PI*u)*(.33+.67*edge)+.0026*comb*sin(PI*u)+
    .0024*sin(37*t-2*u)+.0011*cos(89*t+u)+fall*.004*sin(17*t+u)
   // Vary the visible parting where the short roots meet the hide.
   const part=.0027*sin(39*t)+.001*sin(93*t)+.0013*sin(54*t-13*u)+.00095*sin(181*t)
@@ -108,8 +113,8 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   const bend=free*free*(.55+.45*arch)
   const loft=sin(PI*free)*(.75+.25*arch)
   const ripple=loft*(.0026*sin(t*21-u*5)+.0015*sin(phase+t*39+u*6))
-  stream.push(-.026*bend-.009*loft,.006*bend+ripple,.006*bend+.002*loft)
-  lift.push(-.005*bend-.003*loft,bend*(.025+.008*sin(t*31))+.008*loft-ripple,bend*(.015+.003*cos(42*t))+.005*loft+ripple)
+  stream.push(-.022*bend-.006*loft,-.009*bend-.004*loft+ripple,.004*bend+.001*loft)
+  lift.push(-.005*bend-.003*loft,bend*(.021+.008*sin(t*31))+.004*loft-ripple,bend*(.009+.003*cos(42*t))+.002*loft+ripple)
  }
  // A continuous underlayer keeps the roots closed as the neck flexes.
  for(let i=0;i<=cols;i++){
@@ -164,6 +169,7 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
  }
  const mat=low?new T.MeshStandardMaterial({map:fibres,vertexColors:true,roughness:.61}):
   new T.MeshPhysicalMaterial({map:fibres,vertexColors:true,roughness:.55,anisotropy:.62,anisotropyRotation:PI/2})
+ mat.side=T.DoubleSide
  const hair=bind(mane,horse,geometry(body),mat)
  // Fine raised hairs must not write a new depth ridge for the contact
  // pass. Keep their translucency separate from the solid locks.

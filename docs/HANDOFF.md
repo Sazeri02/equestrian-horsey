@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.142** adds [neck muscle displacement](cervical.md) through the jump. Inspect the mane against the crest.
+The current build **0.10.143** closes [the gap below the loose mane](roots.md). Review backlighting and the withers across builds.
+
+Build **0.10.142** adds [neck muscle displacement](cervical.md) through the jump. Inspect the mane against the crest.
 
 Build **0.10.141** adds [WebGPU shading at close surfaces](depth.md). Check frame times and edge stability across all cameras on hardware.
 
