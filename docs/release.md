@@ -1,6 +1,10 @@
-# Development release · 0.10.77
+# Development release · 0.10.78
 
 ## Current build
+
+[Tail attachment and recovery](dock-fit.md) compares 41 paired poses and checks 216 landings. Manifest f6bef3fb96caecb5 lists 42 payloads totalling 15,538,494 bytes. Estimated gzip size is 12,026,148 bytes.
+
+## Previous build · 0.10.77
 
 [The Athens aqueduct](aqueduct.md) includes the approach and 33 replay poses over a new two-arch fence. Manifest 24567a3306f55559 lists 42 payloads totalling 15,538,317 bytes. Estimated gzip size is 12,026,054 bytes.
 

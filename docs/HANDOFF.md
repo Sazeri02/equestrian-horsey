@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.77** adds [an aqueduct vertical](aqueduct.md). Review the approach and the landing in Attica Marathon.
+The current build **0.10.78** adjusts [tail attachment and motion](dock-fit.md). Watch the rear view while turning after a combination.
+
+Build **0.10.77** adds [an aqueduct vertical](aqueduct.md). Review the approach and the landing in Attica Marathon.
 
 Build **0.10.76** keeps [distant silhouettes](tier-profile.md) at oblique angles with fewer triangles. Time it on hardware and watch the changeover in replay.
 

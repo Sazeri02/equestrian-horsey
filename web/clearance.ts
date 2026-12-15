@@ -29,7 +29,12 @@ export function hindClearance(){
    const a=dx-t*d.x,b=dy-t*d.y
    // A parabola outside the round section avoids the singular slope
    // at a circle's edge. Let the outer hairs converge before contact.
-   const limit=Math.max(.014,across-extent+.45*(a*a+b*b)/extent)
+   // Beyond the envelope continue along its tangent. The
+   // parabola alone could shove a trailing tip sideways by
+   // 14 cm in one tick while the hoof was still far away.
+   const d2=a*a+b*b
+   const relief=d2<=extent*extent?.45*d2/extent:.90*Math.sqrt(d2)-.45*extent
+   const limit=Math.max(.014,across-extent+relief)
    const overlap=p.side*z-limit
    if(overlap>-.019)z-=p.side*(overlap>.019?overlap:(overlap+.019)**2/.076)
   }

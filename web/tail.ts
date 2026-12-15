@@ -114,7 +114,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const carriage=[1,.84,.94,.76,1.08,.89][which]
   const kick=carriage*effort*(.82+.18*drive)
   const envelope=clip((touch+.59)/.21)*clip((.46-touch)/.16)
-  const flick=kick*release*envelope*envelope*(3-2*envelope)
+  // Let the long hair stream behind at contact. Ease the
+  // impulse out sooner so the ends fall with the first canter stride.
+  const flick=.72*kick*release*envelope*envelope*(3-2*envelope)
   for(const {guide:path,lag} of bundles){
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
@@ -123,8 +125,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // reaches the ends after the forefeet have taken the load.
     const age=touch-.236*f-.045*delay
     const lift=release*energy*pulse(age-.037,.238),settle=release*pulse(age-.399,.205)
-    const crest=touch+.058-.287*f-.052*delay
-    const stroke=flick*(.71+.44*f)*pulse(crest,.254+.038*f)
+    const crest=touch+.073-.244*f-.047*delay
+    const stroke=flick*(.71+.44*f)*pulse(crest,.217+.035*f)
     const drape=f*f*(.37*drive+.29*lift+.128*lag)
     // Cancel most of the rotation of the back towards the free ends.
     // Treat the air and the downward pull of gravity in the ground frame.
@@ -176,17 +178,25 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const twist=.019*dist*curl*f
     const loft=clip(4*h)*(.24+.26*drive+.52*fan)*Math.sin(2.65*f)
     const fibre=loft*dist*(.55+.45*dist)
-    const spread=.41+.43*clip(h*5.3)+.17*f*f
+    // The dock has a firm core. Keep its crest rounded when
+    // the shaft turns nearly horizontal at forefoot contact.
+    const joint=clip(1-h/.218)
+    const crown=joint*joint*(3-2*joint)
+    const spread=.41+.43*clip(h*5.3)+.17*f*f+.31*crown
     const waveLift=fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
-    const q=x*spread*(.69+.16*f+.15*loft)+twist+waveLift+curlX
+    const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX
     const w=z*(spread+fibre)+1.3*twist+drift*dist+curlZ+
      (.53*fan*dist+.041*fibre)*Math.cos(wave-2.6*h)
-    const ax=dock.x-.917+axis.x+q*u.x+w*b.x
-    const by=dock.y+1.506+axis.y+q*u.y+w*b.y
+    // Anchor the first section to the sloping rump. A circular
+    // section perpendicular to the swinging guide leaves some
+    // guard hairs starting in midair when the dock points down.
+    const root=-.917+.013+1.19*Math.max(0,-q)+2.85*w*w+6*q*q
+    const ax=dock.x+(j===0?root:-.917+axis.x+q*u.x+w*b.x)
+    const by=dock.y+1.506+(j===0?-q:axis.y+q*u.y+w*b.y)
     // Keep the upper locks between the hocks as they trail behind
     // the saddle. Release the fan towards the tips and on landing.
     const trail=clip((k-.03)*2.4)*clip((.79-h)*4.3)
-    const across=axis.z+q*u.z+w*b.z
+    const across=j===0?w:axis.z+q*u.z+w*b.z
     const free=dock.z+across+trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z))
     const c=constrain(ax,by,free,r)
     for(const [ca,sa] of offsets){

@@ -12,6 +12,20 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
  // An opacity change must never fatten the central locks.
  hair.set(0,0,0,0,0,0,0)
  const p=core.attributes.position,step=3*(low?14:22)
+ // Hair anchors must stay fixed relative to the moving rump when
+ // the dock lifts. The 3 vertices of each cross-section can rotate.
+ const anchors=()=>hair.ends.map((_,i)=>{
+  const v=V()
+  for(let j=0;j<3;j++)v.add(V().fromBufferAttribute(p,i*step+j))
+  return v.divideScalar(3)
+ })
+ const rest=anchors()
+ const lateral=rest.map(a=>a.z)
+ const width=Math.max(...lateral)-Math.min(...lateral)
+ assert.ok(width>.13&&width<.145)
+ hair.set(3.2,8,1.4,.36,.08,0,0,.035,1,0,V(),.93)
+ anchors().forEach((a,i)=>assert.ok(a.distanceTo(rest[i])<.000001))
+ hair.set(0,0,0,0,0,0,0)
  for(let i=0;i<(low?32:81);i++){
   const point=(j:number)=>V().fromBufferAttribute(p,i*step+3*(low?3:5)+j)
   const radius=point(0).distanceTo(point(1))/Math.sqrt(3)
