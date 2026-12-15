@@ -18,6 +18,17 @@ export function loadFootingScans(){
  )).then(()=>{})
 }
 
+// Offset in scan repeats. A broad bend and a shorter ripple break the
+// translational symmetry without a seam or an extra texture read.
+// Keep the sum of the two maximum derivative norms below 0.45.
+export const bends=[
+ {x:1.64,y:-.91,u:.83,v:1.72,amount:.134},
+ {x:2.53,y:3.71,u:-3.98,v:2.86,amount:.033}
+]
+const distortion=bends.map(({x,y,u,v,amount})=>
+ `+${amount}*sin(mat2(${x},${u},${y},${v})*scanUV)`
+).join('')
+
 export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,sand:boolean,low:boolean){
  const name=sand?'dense_sand':'grass_ground'
  const colour=images.get(name+'_diff'),relief=images.get(name+'_nor_gl')
@@ -51,8 +62,9 @@ export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,san
      *(1.+drySpot*vec3(.34,-.09,.06));
  `
  return {albedo,fragment:`
-   vec2 st=vNormalMapUv;
-   vec2 turn=mat2(.284,.217,-.217,.284)*st;
+   vec2 scanUV=vNormalMapUv;
+   vec2 st=scanUV${distortion};
+   vec2 turn=mat2(.284,.217,-.217,.284)*scanUV;
    vec3 principal=texture2D(surfaceColour,st).rgb;
    vec3 mottling=texture2D(surfaceColour,turn).rgb;
    vec3 sampled=mix(principal,mottling,${sand?'.32':'.18'});

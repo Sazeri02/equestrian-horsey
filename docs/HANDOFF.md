@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.163** moves [fronds in the stadium breeze](cycad.md). Check the flower stems and outdoor foliage at the low rail.
+The current build **0.10.164** bends [colour and relief](weave.md) together. Check grazing views of a sand print and the approach at speed.
+
+Build **0.10.163** moves [fronds in the stadium breeze](cycad.md). Check the flower stems and outdoor foliage at the low rail.
 
 Build **0.10.162** uses [cut metal horses and amber poles](pegasus.md) in Athens. Check the rail against sunlit sand.
 

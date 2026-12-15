@@ -1,6 +1,10 @@
-# Development release · 0.10.163
+# Development release · 0.10.164
 
 ## Current build
+
+[Ground at riding distance](weave.md) compares the fixed overhead patch and Follow view on sand and grass. Manifest 57fb26078ba30f4f lists 49 payloads totalling 15,640,016 bytes. Estimated gzip size is 12,070,852 bytes.
+
+## Previous build · 0.10.163
 
 [Breeze at fence five](cycad.md) compares the silhouette of each leaf, head and skirt of flowers during a gust. Manifest 2b5a782e446c2a4d lists 49 payloads totalling 15,639,177 bytes. Estimated gzip size is 12,070,416 bytes.
 

@@ -1,6 +1,7 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
-import {normalViewGeometry,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
+import {normalMap,materialNormal,cameraViewMatrix,vec4,normalViewGeometry,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
 import type * as T from 'three'
+import {bends} from './footing-scans'
 import {harrow} from './harrow'
 import {rollPattern} from './mowing'
 import {fineLayer,soilScan} from './ring-soil'
@@ -38,6 +39,19 @@ export function grain(scene:T.Scene,c:Course){
  const local=coord.sub(.5).mul(vec2(90,-120))
  const wear=smoothstep(4,8,local.abs().sub(vec2(33,48)).max(0).length())
  let shade=materialColor.rgb.mul(1)
+ const scan=soilScan.get(source)
+ const p=coord.mul(vec2(scan?.repeat.x??1,scan?.repeat.y??1))
+ let bent=p
+ let surface=materialNormal
+ if(scan&&source.normalMap){
+  for(const {x,y,u,v,amount} of bends){
+   bent=bent.add(vec2(p.dot(vec2(x,y)),p.dot(vec2(u,v))).sin().mul(amount))
+  }
+  const n=texture(source.normalMap,bent).rgb
+  surface=normalMap(n,vec2(source.normalScale.x,source.normalScale.y))
+  m.normalNode=surface
+  m.userData.scan=source.userData.scan
+ }
  if(sand){
   const rake=harrow(site)
   const x=local.dot(vec2(rake.x,rake.z)),y=local.dot(vec2(rake.z,-rake.x))
@@ -47,6 +61,11 @@ export function grain(scene:T.Scene,c:Course){
   const depth=float(1.15).sub(wear.mul(.84)).add(sample.r.sub(.55).mul(.64)).clamp(.14,1)
   const teeth=a.add(y.mul(3.7).add(x).sin().mul(.008)).mul(rake.frequency)
   const relief=smoothstep(.9,3.8,teeth.fwidth()).oneMinus().mul(depth)
+  // Same view-space rake slope as in ring-soil, on top of the scan
+  // or the fallback bump surface when the offline pack is incomplete.
+  const slope=teeth.cos().mul(.084).sub(teeth.mul(2).sin().mul(.043)).mul(relief)
+  const across=cameraViewMatrix.mul(vec4(rake.x,0,rake.z,0)).xyz
+  m.normalNode=surface.sub(across.mul(slope)).normalize()
   const ridge=teeth.sin().mul(.043).add(teeth.mul(2).cos().mul(.019))
   shade=shade.mul(relief.mul(ridge).add(1)).mul(sample.g.mul(.76/.49).add(.24).clamp(.59,1.43))
  }else{
@@ -68,10 +87,9 @@ export function grain(scene:T.Scene,c:Course){
   const grain=texture(fine,speck).r.sub(.502).mul(gain)
   shade=shade.mul((sand?vec3(.92,.99,1.08):vec3(1.33,1.12,.84)).mul(grain).add(1))
  }
- const scan=soilScan.get(source)
  if(scan){
-  const p=coord.mul(vec2(scan.repeat.x,scan.repeat.y)),q=vec2(p.dot(vec2(.284,-.217)),p.dot(vec2(.217,.284)))
-  const map=mix(texture(scan,p).rgb,texture(scan,q).rgb,sand?.32:.18)
+  const q=vec2(p.dot(vec2(.284,-.217)),p.dot(vec2(.217,.284)))
+  const map=mix(texture(scan,bent).rgb,texture(scan,q).rgb,sand?.32:.18)
   if(sand){
    const value=map.div(vec3(.298,.221,.127)).dot(vec3(.38,.49,.13))
    shade=shade.mul(value.sub(1).mul(1.26).add(1).clamp(.54,1.61))

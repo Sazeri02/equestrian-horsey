@@ -24,3 +24,31 @@ for(let i=0;i<10;i++){
 }
 assert.equal(angles.size,10)
 assert.equal(tones.size,10)
+
+// The displaced survey grid may bend, but must never reverse. Bound
+// the largest singular value of each displacement derivative for every
+// possible phase. The cosine multipliers can only reduce these norms.
+import {bends} from '../web/footing-scans'
+let distortion=0
+for(const {x,y,u,v,amount} of bends){
+ const sum=x*x+y*y+u*u+v*v,det=x*v-y*u
+ distortion+=Math.abs(amount)*Math.sqrt((sum+Math.sqrt(sum*sum-4*det*det))*.5)
+}
+assert(distortion<.45)
+for(const [tile,extent] of [[2.6,90],[3.35,120]]){
+ for(const side of [0,1]){
+  let sq=0,n=0
+  for(let i=0;i<extent*4;i++)for(let j=0;j<extent*4;j+=7){
+   const offset=(step:number)=>bends.reduce(([du,dv],{x,y,u,v,amount})=>{
+    const a=i*.25/tile+step*side,b=j*.25/tile+step*(1-side)
+    return [du+amount*Math.sin(x*a+y*b),dv+amount*Math.sin(u*a+v*b)]
+   },[0,0])
+   const [a,b]=offset(0),[c,d]=offset(1)
+   sq+=(a-c)**2+(b-d)**2
+   n++
+  }
+  const rms=Math.sqrt(sq/n)
+  console.log({tile,side,rms,distortion})
+  assert(rms>.15&&rms<.29)
+ }
+}
