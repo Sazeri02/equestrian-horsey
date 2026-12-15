@@ -1,0 +1,21 @@
+WebGPU paired frame differences in 8-bit luma
+Mount-camera-visible.png | >2 | >10 | >20 | peak
+Mounts 0 bay, 3 grey. Summary ends with the pair count.
+0-0-1.png 25 0 0 5.35
+0-3-1.png 72 5 0 19.43
+0-5-1.png 113 1 0 15.93
+0-7-1.png 69 2 0 11.99
+3-0-1.png 50 3 0 11.51
+3-3-1.png 70 5 0 16.57
+3-5-1.png 143 8 3 43.72
+3-7-1.png 82 2 2 42.86
+../prior [624  26   5   8]
+0-0-1.png 5 0 0 3.64
+0-3-1.png 10 2 0 10.65
+0-5-1.png 21 1 0 12.22
+0-7-1.png 16 0 0 9.56
+3-0-1.png 7 0 0 9.43
+3-3-1.png 10 0 0 8.43
+3-5-1.png 30 5 2 32.0
+3-7-1.png 18 2 2 35.57
+../revised [117  10   4   8]

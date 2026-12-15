@@ -1,6 +1,6 @@
-import {MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
+import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
 import {output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
-import type {Group,Mesh,SkinnedMesh,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
+import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
 // The hair field and positions are bind-space attributes. Use the same
@@ -75,6 +75,28 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
   m.aoNode=mix(.23,1,hide.x).mul(mix(.69,1,smoothstep(-.6,.6,sky)))
  }
  horse.material=m
+ base.dispose()
+}
+
+// Both sides of a guard hair share the outward skin normal. A broad
+// opaque shaft would leave dark speckles in the highlight at grazing
+// incidence. Retain most of the layer only along the silhouette.
+export function guardLight(root:Group){
+ const hairs=root.getObjectByName('Guard hairs') as SkinnedMesh|undefined
+ if(!hairs)return
+ const base=hairs.material as MeshLambertMaterial
+ const layer=new MeshLambertNodeMaterial()
+ layer.color.copy(base.color)
+ layer.vertexColors=true
+ layer.side=base.side
+ layer.transparent=true
+ layer.depthWrite=false
+ layer.forceSinglePass=true
+ layer.normalNode=normalViewGeometry
+ const facing=normalViewGeometry.dot(positionViewDirection).abs().clamp(0,1)
+ const edge=facing.oneMinus()
+ layer.opacityNode=edge.mul(edge).mul(.59).add(.24).mul(base.opacity)
+ hairs.material=layer
  base.dispose()
 }
 

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.118** adds [grass beside the cross-country course](verge.md). Check hillside views and visibility at the forks.
+The current build **0.10.119** updates [the WebGPU guard hairs](nap.md). Check fine strands moving past bright highlights at riding speed.
+
+Build **0.10.118** adds [grass beside the cross-country course](verge.md). Check hillside views and visibility at the forks.
 
 Build **0.10.117** changes [tail motion](tail-flow.md). Check the taper in side light and the speed of individual ends over combinations. Historical landing limits remain unmet.
 

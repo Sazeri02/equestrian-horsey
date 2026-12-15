@@ -1,6 +1,10 @@
-# Development release · 0.10.118
+# Development release · 0.10.119
 
 ## Current build
+
+[Guard hairs in WebGPU](nap.md) compares the isolated contribution of the fine hairs at four viewing angles. Manifest d0922a4ac9cb40ef lists 48 payloads totalling 15,594,968 bytes. Estimated gzip size is 12,050,560 bytes.
+
+## Previous build · 0.10.118
 
 [The Attica trail](verge.md) shows the approach, a route choice and the second water crossing on both renderers. Manifest c97f492e000dc407 lists 48 payloads totalling 15,594,553 bytes. Estimated gzip size is 12,050,382 bytes.
 
