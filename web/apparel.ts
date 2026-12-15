@@ -21,7 +21,8 @@ const shaft:Row[]=[
  [1.123,.066,.066,.75],[1.129,.078,.072,1.13],[1.149,.077,.071],[1.19,.076,.07],[1.21,.075,.068,.85],
  [1.223,.074,.068,1.07],[1.243,.073,.067],[1.362,.074,.067],[1.47,.075,.066],[1.57,.068,.062],[1.714,.055,.054],
  [1.8,.049,.051,1,.001],[1.854,.05,.051,1,.003],[1.877,.048,.049,.91,-.001],[1.905,.051,.051,1,.002],
- [1.93,.051,.05,.91,-.001],[1.97,.054,.051],[2.043,.049,.046],[2.07,.036,.043]]
+ [1.93,.051,.05,.91,-.001],[1.956,.053,.05,1.05,.002],[1.97,.054,.051],
+ [1.99,.057,.051],[2.014,.059,.05],[2.027,.054,.047],[2.039,.048,.042],[2.052,.035,.036]]
 // Interpolate extra courses of fabric only where the cloth compresses.
 // The leg profile still ends at the same hip and boot opening.
 function trouserRows(){
@@ -126,7 +127,16 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
     }else if(shoe&&s>1.77){
      // Roll the last folds into the heel counter as the foot rotates.
      const t=clip((s-1.77)/.205),weight=t*t*(3-2*t),h=2-s
-     cuff.set(.019+.18*h-x*(f+.005),.45*h+.009,y*(w+.001)).applyQuaternion(shoe.quaternion).add(end)
+     // The back wall of the shaft wraps the rounded heel, while
+     // the front rolls into the vamp. Tuck the last ring inside
+     // the shoe on all sides before the sole starts to widen.
+     const blend=clip((s-1.83)/.173),wrap=blend*blend*(3-2*blend)
+     const toe=clip((s-1.95)/.074)
+     const inset=clip((s-2.014)/.038)
+     const heelX=.019+.18*h-.018*wrap+.014*toe
+     const length=f+.005+.009*wrap+.006*toe-.013*inset
+     const width=w+.001-.006*wrap-.006*inset
+     cuff.set(heelX-x*(length+ridge),.45*h+.009+.012*toe*x,y*(width+ridge)).applyQuaternion(shoe.quaternion).add(end)
      positions.setXYZ(i*n+j,px+(cuff.x-px)*weight,py+(cuff.y-py)*weight,pz+(cuff.z-pz)*weight)
     }else positions.setXYZ(i*n+j,px,py,pz)
    }
@@ -158,8 +168,8 @@ export function footwear(parent:T.Group,side:number,low:boolean){
  shaped(boot,[[-.053,.131,.051,.063],[-.047,.138,.056,.064],[-.038,.138,.057,.064],
   [-.025,.135,.057,.063],[-.015,.13,.055,.059],[-.008,.122,.053,.052],
   [-.004,.117,.052,.047],[.001,.105,.052,.036],[.006,.085,.051,.017],
-  [.012,.076,.051,.01],[.024,.068,.053,.015],[.036,.061,.052,.019],
-  [.045,.055,.048,.02],[.05,.049,.044,.022],[.053,.045,.041,.023],
+  [.012,.077,.048,.007],[.024,.071,.045,.009],[.036,.061,.042,.015],
+  [.045,.055,.041,.02],[.05,.049,.038,.022],[.053,.045,.036,.023],
   [.057,.027,.029,.023],[.06,.001,.001,.023]])
  const tread=shaped(sole,[[-.063,.0001,.0001,.064],[-.063,.138,.059,.064],[-.061,.142,.06,.064],
   [-.054,.142,.06,.064],[-.053,.14,.059,.064],[-.052,.142,.06,.064],
