@@ -5,14 +5,15 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const dir=process.env.OUT||'../cover'
 mkdirSync(dir,{recursive:true})
-const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const gpu=!!process.env.GPU
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']})
 try{
  const p=await b.newPage({viewport:{width:960,height:540}})
  const errors=[]
  p.on('pageerror',e=>{console.error(e);errors.push(e.message)})
- p.on('console',m=>{if(m.type()==='error'){console.error(m.text());errors.push(m.text())}})
+ p.on('console',m=>{if(m.type()==='error'||/Failed to compile|device lost|Vertex attribute|validation error/i.test(m.text())){console.error(m.text());errors.push(m.text())}})
  await p.route('**/cover.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
- await p.goto((process.env.BASE||'http://localhost:5330/')+'cover.html?graphics=gl')
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'cover.html?graphics='+(gpu?'gpu':'gl'))
  await p.evaluate(async()=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts'),{schooling}=await import('/content/courses.ts')
   const {visit}=await import('/content/circuit.ts')
@@ -33,10 +34,15 @@ try{
    return {tick,cam,x:s[1],z:-s[2],bones:h.skeleton.bones.length,body:h.geometry.attributes.position.count,coat:fluff?.geometry.attributes.position.count??0,triangles:h.geometry.index.count/3,mask:s[15],jpg:canvas.toDataURL('image/jpeg',.97).split(',')[1]}
   }
  })
+ assert.equal(await p.evaluate(()=>!!document.querySelector('canvas:not(#behind)').getContext('webgpu')),gpu)
  const results=[]
  for(const mount of (process.env.MOUNTS||'0,3').split(',').map(Number)){
   await p.evaluate(([m,low])=>window.setup(m,low),[mount,!!process.env.LOW])
   const shots=mount===0?[[748,8],[0,8],[748,5],[833,7],[875,5],[748,3,26],[748,3,34.9],[748,3,39]]:[[748,5],[748,3,26],[748,3,34.9],[748,3,39],[833,3],[875,3]]
+  if(process.env.EDGE){
+   shots.length=0
+   for(const x of [26,32,33,34,35,36,37,39])shots.push([748,3,x])
+  }
   for(const [tick,cam,x=null] of shots){
    const name=[mount,tick,cam,x??'ride'].join('-')
    if(process.env.FEW&&!process.env.FEW.split(',').includes(name))continue

@@ -1,0 +1,52 @@
+import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type Scene,type Group} from 'three'
+import {NodeMaterial,type WebGPURenderer,DirectionalLight} from 'three/webgpu'
+import {mix,output,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {coverMap} from './cover'
+
+// Use the footprint already present in the ground colours. Project
+// moving points along the light ray so the edge reaches the rider and
+// horse at different times, even in the middle of a jump.
+export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,site:number){
+ const sun=scene.children.find((o):o is DirectionalLight=>o instanceof DirectionalLight&&o.castShadow)!
+ const {pixels,width,height}=coverMap(site,false)
+ const map=new DataTexture(pixels,width,height,RedFormat)
+ map.minFilter=map.magFilter=LinearFilter;map.needsUpdate=true
+ const slope=uniform(new Vector2())
+ const ground=positionWorld.xz.sub(slope.mul(positionWorld.y.max(0)))
+ const amount=texture(map,ground.div(vec2(90,120)).add(.5)).r
+ const tint=mix(vec3(1),vec3(.61,.744,.952),amount)
+ const shadow=amount.mul(.97).oneMinus()
+ const floor=scene.getObjectByName('Competition surface') as Mesh
+ if(floor.material instanceof NodeMaterial){
+  // The floor already includes cover. Fade only the cast shadow.
+  floor.material.receivedShadowNode=(incoming=vec3(1))=>mix(incoming,vec3(1),amount.mul(.86))
+ }
+ const adapted=new Map<MeshStandardMaterial|MeshLambertMaterial|NodeMaterial,NodeMaterial>()
+ for(const target of scene.children){
+  if(target!==root&&!target.userData.fence&&target.name!=='Flower border')continue
+  target.traverse(o=>{
+   if(!(o instanceof Mesh))return
+   const source=o.material
+   if(!(source instanceof MeshStandardMaterial||source instanceof MeshLambertMaterial||source instanceof NodeMaterial))return
+   let mat=adapted.get(source)
+   if(!mat){
+    const node=renderer.library.fromMaterial(source)
+    if(!(node instanceof NodeMaterial))return
+    // Preserve local visor occlusion, animated uniforms, rig attributes
+    // and the existing material maps. Only reweight direct sunlight.
+    const direct=vec3(1)
+    const previous=node.receivedShadowNode as ((n:typeof direct)=>typeof direct)|null
+    node.receivedShadowNode=(incoming=direct)=>(previous?previous(incoming):incoming).mul(shadow)
+    node.outputNode=vec4(output.rgb.mul(tint),output.a)
+    adapted.set(source,node)
+    mat=node
+   }
+   o.material=mat
+  })
+ }
+ const update=()=>{
+  const p=sun.position,q=sun.target.position
+  slope.value.set(p.x-q.x,p.z-q.z).multiplyScalar(1/Math.max(.1,p.y-q.y))
+ }
+ return {update,release(){map.dispose()}}
+}

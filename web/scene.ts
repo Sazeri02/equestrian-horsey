@@ -28,6 +28,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
  const groom=backend==='WebGPU'?(await import('./gpu-coat')).groom:undefined
  const grain=backend==='WebGPU'?(await import('./gpu-soil')).grain:undefined
+ const shelter=backend==='WebGPU'?(await import('./gpu-cover')).shelter:undefined
  const lens=backend==='WebGPU'?(await import('./gpu-lens')).lens:undefined
  let optics:ReturnType<NonNullable<typeof lens>>|undefined
  const smooth=software&&r instanceof T.WebGLRenderer?edgePass(r):undefined
@@ -139,6 +140,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     if(key)face(actor.face,key)
    }
    grain?.(sc,c)
+   if(shelter&&!(r instanceof T.WebGLRenderer)&&(c.mode===0||c.mode===3)&&!c.night)canopy=shelter(r,sc,actor.root,c.circuit?.site??0)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
    if(backend==='WebGL 2'&&c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light)
    if(smooth&&light)restoreSun=daylight(sc)

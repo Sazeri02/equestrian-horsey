@@ -1,6 +1,10 @@
-# Development release · 0.10.105
+# Development release · 0.10.106
 
 ## Current build
+
+[Daylight under cover](shelter.md) compares a fixed pose on the approach to the shadow line. Manifest 835fef8b6625515a lists 48 payloads totalling 15,577,526 bytes. Estimated gzip size is 12,043,216 bytes.
+
+## Previous build · 0.10.105
 
 [Cinematic replay lenses](lens.md) follows the Athens effort from the rail and compares the close-up with the effects disabled. Manifest f6551593fef546df lists 47 payloads totalling 15,575,950 bytes. Estimated gzip size is 12,042,314 bytes.
 
