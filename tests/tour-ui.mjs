@@ -17,15 +17,35 @@ try{
  await p.goto(process.env.BASE||'http://localhost:5330/?graphics=gl')
  await act('circuit');await act('city1');await act('enterGP')
  await act('help0')
+ assert.match(await p.locator('h2').innerText(),/Kaiserpark Run/i)
  await shot('main')
  await act('start');await p.locator('#hud').waitFor()
  for(let i=0;i<3;i++)await p.keyboard.press('w')
+ // A rider following the displayed pace prompts with default keys.
+ // Observe the HUD only, leaving the simulation and clock untouched.
+ await p.evaluate(()=>{
+  const cue=document.getElementById('cue')
+  let held=false
+  window.extensions=0
+  const read=()=>{
+   const extend=cue.textContent.includes('Lengthen')
+   if(extend!==held){
+    if(extend)window.extensions++
+    window.dispatchEvent(new KeyboardEvent(extend?'keydown':'keyup',{code:'KeyE',key:'e',bubbles:true}))
+    held=extend
+   }
+  }
+  new MutationObserver(read).observe(cue,{childList:true,subtree:true,characterData:true})
+  read()
+ })
  await p.waitForFunction(()=>document.getElementById('clock')?.innerText?.startsWith('0:1'))
  await shot('canter')
- await p.locator('[data-act=last]').waitFor({timeout:165000})
+ await p.locator('[data-act=last]').waitFor({timeout:205000})
  const result=await p.locator('main').innerText()
  console.log(result.slice(0,190))
+ console.log('Pace requests',await p.evaluate(()=>window.extensions))
  assert.match(result,/CLEAR ROUND/)
+ assert.match(result,/inside target/i)
  await shot('clear')
  await act('jumpOff')
  assert.match(await p.locator('h2').innerText(),/KAISER SPRINT/i)

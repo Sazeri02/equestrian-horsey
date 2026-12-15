@@ -12,7 +12,7 @@ const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const voice=fieldAudio(Uint8Array.from(readFileSync('public/sound/stride.wav')).buffer)
 const out=new Float32Array(rate*5*2)
 for(const [i,[site,mount,index]] of [[0,3,2],[6,0,3]].entries()){
- const c=visit(coursesAt(site)[0],site,mount,!!site)
+ const c=visit(coursesAt(site)[process.env.CHALLENGE?3:0],site,mount,!!site)
  const r=new Run(wasm,c,mount%3,0),impacts=new Impacts()
  while(!r.finished&&r.s[0]<c.limit*120){
   const cmd=empty();cmd[6]=0

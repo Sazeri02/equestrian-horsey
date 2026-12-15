@@ -1,3 +1,4 @@
+import {challenges} from './challenge'
 import {finals} from './masters'
 import {tour} from './tour'
 import {Course,ring,schooling} from './courses'
@@ -30,7 +31,7 @@ export const builds=[
 export const tracks=[...ring,schooling]
 export function coursesAt(site:number){
  if(!Number.isInteger(site)||!tour[site])throw Error('Invalid Grand Prix venue')
- return [finals[site],tour[site][1],tour[site][0],...tracks]
+ return [finals[site],tour[site][1],tour[site][0],challenges[site],...tracks]
 }
 export function visit(c:Course,site:number,mount:number,sand:boolean):Course{
  if(!coursesAt(site).includes(c)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')

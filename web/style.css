@@ -260,3 +260,17 @@ a.kit:hover{color:white;background:#ffffff13}
  .stable img{max-height:5em;object-fit:contain}
 }
 @media(max-width:490px){.round-settings{gap:.46em}}
+.goldgoal{color:var(--gold);font-weight:700;margin-top:.55em}
+.maptabs,.keyline{display:flex;justify-content:center;align-items:center;gap:.6em}
+.maptabs button{padding:.65em .88em;font-size:.82em;letter-spacing:.06em}
+.maptabs button[aria-pressed=true]{background:#ecc675;color:#0c2335}
+.keyline{font-size:.84em;gap:1.5em;margin-top:.3em}
+.keyline span:before{content:'';display:inline-block;width:1.65em;height:.29em;margin:0 .6em .2em 0;background:#57f3bf;border-radius:1em}
+.keyline span+span:before{background:#ff905c}
+@media(max-width:480px){.maptabs{gap:.2em}.maptabs button{padding:.7em .38em;letter-spacing:0}}
+
+.cities em{color:var(--gold);font-size:.79em;margin-left:.65em;font-style:normal}
+@media(pointer:coarse) and (max-width:520px){
+ .touch:has([data-held=long]){gap:.22em}
+ .touch:has([data-held=long]) button{padding:.55em .3em;min-width:40px}
+}

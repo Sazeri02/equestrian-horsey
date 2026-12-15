@@ -5,22 +5,27 @@ import {arc,gate,line,length,type Course,type Gate,type P} from './courses'
 // in metres along that straight, so a change of rein can cross the arena.
 type Bend=[number,number,number,number]
 export type Plan=[Bend[],number[][]]
-export function masters([turns,stations]:Plan,site:number,name:string,question:string):Course{
+export function masters([turns,stations]:Plan,site:number,name:string,question:string,challenge=false):Course{
  const {cos,sin,atan2,asin,PI,hypot}=Math
  const [x,,r,hand]=turns[0],start:P=[x+hand*r,-47]
  const route:P[]=[start],g:Gate[]=[gate(start,[0,1])]
  let heading=PI/2,num=0
- const singles=stations.flatMap(row=>row.map((v,i)=>v-row[i-1]!==11&&row[i+1]-v!==11))
+ // All original Masters combinations are exactly 11 m. Challenge
+ // doubles and trebles vary the distance between adjacent centres.
+ const linked=(gap:number)=>challenge?gap>=9&&gap<=12:gap===11
+ const singles=stations.flatMap(row=>row.map((v,i)=>!linked(v-row[i-1])&&!linked(row[i+1]-v)))
  const options=singles.map((q,i)=>q&&i>=4&&i<singles.length-3?i+1:0).filter(Boolean)
  const water=options[site%options.length]
  for(const [j,row] of stations.entries()){
   const [u,v]=route.at(-1)!,dx=cos(heading),dy=sin(heading)
   for(const [k,dist] of row.entries()){
-   const part=dist-row[k-1]===11?g.at(-1)!.part+1:row[k+1]-dist===11?1:0
+   const part=linked(dist-row[k-1])?g.at(-1)!.part+1:linked(row[k+1]-dist)?1:0
    if(part<2)num++
    const effort=g.length,open=water===effort,oxer=!part&&(effort+site)%3===1
-   const h=[1.28,1.39,1.33,1.41,1.36,1.31,1.38][(effort+site)%7]
-   g.push(gate([u+dx*dist,v+dy*dist],[dx,dy],num,open?.12:h,open?2.75:oxer?1.04:0,(effort*5+j+site)%7,part,open?2:1,open?4.8:4.3))
+   const h=challenge&&part===1&&dist<=12?1.26:challenge?[1.32,1.38,1.42,1.36,1.44,1.34,1.4][(effort*3+j+site)%7]:[1.28,1.39,1.33,1.41,1.36,1.31,1.38][(effort+site)%7]
+   const depth=challenge?open?2.7+.05*(site%4):oxer?1+(site+effort)%3*.07:0:open?2.75:oxer?1.04:0
+   const width=open?4.8:challenge&&part?3.85:4.3
+   g.push(gate([u+dx*dist,v+dy*dist],[dx,dy],num,open?.12:h,depth,(effort*5+j+site)%7,part,open?2:1,width))
   }
   if(j===turns.length){line(route,[u,dy*45]);break}
   const [a,b,r,d]=turns[j],t=heading-PI/2*d
@@ -34,7 +39,7 @@ export function masters([turns,stations]:Plan,site:number,name:string,question:s
  }
  g.push(gate(route.at(-1)!,[0,sin(heading)],num+1))
  const len=length(route)
- return {id:'masters'+site,name,question,mode:0,night:false,route,g,spawn:[start[0],-54],yaw:0,len,limit:Math.ceil(len/5.56)}
+ return {id:(challenge?'challenge':'masters')+site,name,question,mode:0,night:false,route,g,spawn:[start[0],-54],yaw:0,len,limit:Math.ceil(len/(challenge?5.72:5.56))}
 }
 
 const plans:[string,string,...Plan][]=[

@@ -1,5 +1,9 @@
 # Game evidence
 
+## Grand Prix Challenge · 0.10.13
+
+[Watch Athens and Monaco](circuit/challenge.mp4) · [Full plan](circuit/challenge.jpg) · [Phone layout](circuit/sector.jpg) · [Riding notes and verification](../docs/challenge.md)
+
 ## Foreleg loading · 0.9.58
 
 See the [handoff](../docs/HANDOFF.md), [measurement method](../docs/elbow.md), [paired observations](checks/elbow958.json) and [test output](checks/elbow958.txt). The study includes 36 matched frames, a live Guided round with audio, reports and the comparison page. Run `python3 evidence/restore-958.py` from a Git checkout to extract it into a new folder. To review it locally, run the following from the repository root and visit [the comparison](http://127.0.0.1:8008/#elbowRide). The earlier full review archive is separate.

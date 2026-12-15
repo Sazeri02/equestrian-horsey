@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.12** gives the horse recorded footfalls and breathing. [Compare four gaits before and after](evidence/circuit/field-audio.mp3), [hear the same ride on grass and sand](evidence/circuit/footing.mp3) or [watch two jumps with the new sounds](evidence/circuit/recorded.mp4).
+**Development build 0.10.13** opens Grand Prix with [ten Challenge rounds](docs/challenge.md) of 831–953 metres and 21–23 efforts. Study each section, lengthen on green and release on orange. Earn gold on each horse by finishing clear inside its target. [See the Monaco course](evidence/circuit/challenge.jpg) or [watch two combinations](evidence/circuit/challenge.mp4).
+
+Build 0.10.12 gave the horse recorded footfalls and breathing. [Compare four gaits before and after](evidence/circuit/field-audio.mp3), [hear the same ride on grass and sand](evidence/circuit/footing.mp3) or [watch two jumps with the new sounds](evidence/circuit/recorded.mp4).
 
 Build 0.10.11 lets the hips move with the hind feet and the tail trail through landing. [Watch the same jumps before and after](evidence/circuit/dock.mp4) or [read the motion checks](docs/dock.md).
 
@@ -14,7 +16,7 @@ Build 0.10.8 added [a main round and jump-off for every venue](docs/tour.md). [C
 
 Build 0.10.7 gave each horse a different way of carrying its head and neck. [Watch the six horses canter and turn together](evidence/circuit/carriage.mp4) or [read about the motion, coat changes and checks](docs/carriage.md).
 
-The [development priorities](docs/HANDOFF.md#current-priorities) cover whole-environment realism, riding animation and varied, demanding Grand Prix courses. Each venue offers three local courses and seven shared ones.
+The [development priorities](docs/HANDOFF.md#current-priorities) cover whole-environment realism, riding animation and varied, demanding Grand Prix courses. Each venue offers four local courses and seven shared ones.
 
 Build 0.10.6 gave the six Grand Prix horses individual builds. [Compare their proportions](evidence/circuit/builds.jpg) and [choose a horse by its portrait](evidence/circuit/stable.jpg). The [stable notes](docs/stable.md) cover measurements, fitting checks and shared riding profiles.
 

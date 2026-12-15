@@ -77,6 +77,7 @@ npx --no-install tsx tests/carriage.ts
 npx --no-install tsx tests/tour.ts
 npx --no-install tsx tests/masters.ts
 npx --no-install tsx tests/masters-aids.ts
+npx --no-install tsx tests/challenge.ts
 npx --no-install tsx tests/rig-surface.ts > "$outdir/skin.json"
 npx --no-install tsx tests/weather.ts
 npx --no-install tsx tests/park.ts

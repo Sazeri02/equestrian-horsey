@@ -1,6 +1,10 @@
-# Development release · 0.10.12
+# Development release · 0.10.13
 
 ## Current build
+
+[Grand Prix Challenge](challenge.md) adds ten rounds, four course views, pace cues and personal gold targets. Manifest b4eb7a374b84d707 lists 36 payloads totalling 8,498,425 bytes. Estimated gzip size is 5,672,861 bytes. The new courses use separate IDs. The riding engine, geometry of prior courses and save format are unchanged.
+
+## Previous build · 0.10.12
 
 [Footfalls and breathing](field-audio.md) adds a 514,604-byte offline bank of 40 edited CC0 cues. Sand now carries a quieter rail drop and rebound. Manifest fa9c8b513c930fdc lists 36 payloads totalling 8,489,441 bytes. Estimated gzip size is 5,669,181 bytes. Courses, horse geometry, simulation and save format are unchanged.
 
