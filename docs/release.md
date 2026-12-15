@@ -1,6 +1,10 @@
-# Development release · 0.10.145
+# Development release · 0.10.146
 
 ## Current build
+
+[Grass cuttings and sand grains](cuttings.md) compares both surfaces at hoof height. Manifest ddb493d36f474f67 lists 49 payloads totalling 15,617,396 bytes. Estimated gzip size is 12,060,508 bytes.
+
+## Previous build · 0.10.145
 
 [Curved grass blades](blades.md) compares low views by the shoe and over the print. Manifest a99dfa339393fdc3 lists 49 payloads totalling 15,615,551 bytes. Estimated gzip size is 12,059,809 bytes.
 

@@ -1,3 +1,4 @@
+import {litterMap} from './litter'
 import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
 import {arenaLight} from './arena-light'
@@ -13,6 +14,7 @@ import type {Course} from '../content/courses'
 
 // A single map covers the 90 by 120 m arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
+export const fineLayer=new WeakMap<T.Material,T.Texture>()
 export const soilScan=new WeakMap<T.Material,T.Texture>()
 export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
@@ -20,6 +22,11 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const grass=sand?undefined:sward(c)
  const mast=mastShade(c.circuit?.site??0,c.night)
  const incidence=arenaLight(c.circuit?.site??0,c.night)
+ const fine=low?undefined:litterMap(sand)
+ if(fine){
+  fineLayer.set(mat,fine)
+  mat.addEventListener('dispose',()=>fine.dispose())
+ }
  const scan=scannedSoil(mat,sand,low)
  if(scan)soilScan.set(mat,scan.albedo)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
@@ -181,6 +188,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    shader.uniforms.napStrength={value:cut.strength*gain}
    shader.fragmentShader='uniform vec4 mower; uniform float napStrength;\n'+shader.fragmentShader
   }
+  if(fine){
+   shader.uniforms.looseGrain={value:fine}
+   shader.fragmentShader='uniform sampler2D looseGrain;\n'+shader.fragmentShader
+  }
   if(scan){
    shader.uniforms.surfaceColour={value:scan.albedo}
    shader.fragmentShader='uniform sampler2D surfaceColour;\n'+shader.fragmentShader
@@ -188,13 +199,19 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
    #include <map_fragment>
    ${medium}
+   ${fine?`
+   vec2 speck=mat2(1.69,1.04,-1.04,1.69)*local;
+   float grainValue=texture2D(looseGrain,speck).r-.502;
+   float closeGain=1.-smoothstep(.002,.013,max(fwidth(speck.x),fwidth(speck.y)));
+   diffuseColor.rgb*=1.+grainValue*closeGain*${sand?'vec3(.92,.99,1.08)':'vec3(1.33,1.12,.84)'};
+   `:''}
    ${scan?.fragment??''}
    vec3 fineGround=texture2D(bumpMap,vBumpMapUv).rgb;
    float fibre=dot(fineGround,vec3(.25,.65,.10)) / ${sand?'0.514':'0.221'};
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'harrowed-sand-4':'mown-grass-5')+(scan?'-scan':'')
+ mat.customProgramCacheKey=()=>(sand?'harrowed-sand-4':'mown-grass-5')+(scan?'-scan':'')+(fine?'-loose':'')
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass
 }

@@ -3,7 +3,7 @@ import {normalViewGeometry,materialEmissive,diffuseColor,cameraPosition,material
 import type * as T from 'three'
 import {harrow} from './harrow'
 import {rollPattern} from './mowing'
-import {soilScan} from './ring-soil'
+import {fineLayer,soilScan} from './ring-soil'
 import type {Course} from '../content/courses'
 
 // Both the base field and the inserted sand patches use arena UVs.
@@ -58,6 +58,15 @@ export function grain(scene:T.Scene,c:Course){
   const cutUV=vec2(st.dot(vec2(.147,-.109)),st.dot(vec2(.109,.147)))
   const tuft=texture(tex,cutUV).g.div(.258).sub(.97).clamp(-.42,.57)
   shade=shade.mul(vec3(1.06,1,1.16).mul(shine).add(1)).mul(vec3(.49,.46,.36).mul(tuft).add(1))
+ }
+ const fine=fineLayer.get(source)
+ if(fine){
+  // Same footprint and mip selection on the floor and each printed patch.
+  const speck=vec2(local.dot(vec2(1.69,-1.04)),local.dot(vec2(1.04,1.69)))
+  const footprint=speck.fwidth()
+  const gain=smoothstep(.002,.013,footprint.x.max(footprint.y)).oneMinus()
+  const grain=texture(fine,speck).r.sub(.502).mul(gain)
+  shade=shade.mul((sand?vec3(.92,.99,1.08):vec3(1.33,1.12,.84)).mul(grain).add(1))
  }
  const scan=soilScan.get(source)
  if(scan){
