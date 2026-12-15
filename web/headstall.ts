@@ -1,3 +1,4 @@
+import {fibres} from './mane'
 import {grooming} from './groom'
 import * as T from 'three'
 import {V,mesh,curve,rod,material,rand} from './mesh'
@@ -71,23 +72,64 @@ export function headstall(root:T.Group,low:boolean){
  strap([[1.025,2.007,.121],[.997,1.941,.149],[.988,1.86,.166],[1.013,1.729,.15],[1.098,1.689,.097,0,-.72,1],[1.129,1.679,0,0,-1,0]],.008,[.36])
 }
 
-// Groups of tapering fibres share the same root, then fan across the brow.
+// Hair grows from below the poll and turns forward over the browband.
+// Each lock gets a shared normal across its width to avoid hard tube seams.
 export function forelock(root:T.Group,low:boolean,dress:boolean,mount=0){
- const {mane,streak}=grooming[mount]
- const rng=rand(53)
- for(let i=0;i<(low?12:32);i++){
-  const z=(rng()-.5)*.084,f=rng(),offset=.009*(rng()-.5)
-  const path=new T.CatmullRomCurve3([V(1.093,2.091,z*.5),V(1.17,2.089+.012*f+offset,z),V(1.23,2.041+.009*f,z*1.12+.018),V(1.272,2.011,z*.88+.024),V(1.306+.017*f,1.984-.015*f,z*.62+.046),V(1.318+.022*f+offset,1.957-.032*f+offset,z*.43+.024)])
-  const n=low?13:18,g=new T.TubeGeometry(path,n,1,4,false),a=g.getAttribute('position')
+ const {mane,streak,tip}=grooming[mount]
+ const r=rand(53),n=low?12:20
+ const pos:number[]=[],norm:number[]=[],col:number[]=[],uv:number[]=[],idx:number[]=[],lift:number[]=[]
+ const dark=new T.Color(mane),light=new T.Color(streak),end=new T.Color(tip)
+ const count=low?46:129
+ for(let i=0;i<count;i++){
+  const under=i<count*.21,thin=i>count*.56
+  const u=under?(i+.4)/Math.ceil(count*.21):thin?r():(i-Math.ceil(count*.21)+r())/(count*.35)
+  const z=(u-.5)*.084,h=r(),q=r(),f=.71*r()+.29*(1-Math.abs(2*u-1))
+  const part=under?0:.005*Math.sin(7*u)+.0023*Math.cos(19*u)
+  const gap=under?.001:.005*h+.37*part+(thin?.001:0),tipZ=z*.75+.013+.027*q
+  const path=new T.CatmullRomCurve3([
+   V(1.032+.028*r(),2.065+.008*h,.54*z),
+   V(1.091,2.086+.004*f+.55*gap,z*.79),
+   V(1.143,2.096+.005*f+gap,z+part*.64),
+   V(1.184,2.087+.007*f+gap,z+part+.003),
+   V(1.245,2.043+.008*f+gap,z*1.13+.013+part),
+   V(1.292+gap,2.012+.007*f,z+.021-.51*part),
+   V(1.316+.014*f+gap,1.985-.01*f,z*.81+.034-.8*part),
+   V(1.333+.025*f+gap,1.932-.048*f,tipZ)
+  ])
+  const width=(under?.0051:(thin?.00065:.00365)*(.47+.69*r()))*(low?1.79:1)
+  const shade=dark.clone().lerp(light,.06+.78*r()).multiplyScalar((thin?1.3:.65)+.85*r())
+  const length=(dress?.64:1)*(under?.79+.075*r():1-.34*r()**1.52)
   for(let j=0;j<=n;j++){
-   const t=j/n,center=path.getPointAt(t*(dress?.66:1)),thick=(.004+.0045*f)*(1-t**1.6)+.00014
-   for(let k=0;k<5;k++){
-    const b=j*5+k,v=V().fromBufferAttribute(a,b).sub(path.getPointAt(t))
-    v.multiplyScalar(thick).add(center)
-    a.setXYZ(b,v.x,v.y,v.z)
+   const t=j/n,a=t*length,p=path.getPoint(a),tan=path.getTangent(a),k=pos.length/3
+   if(!under)p.z+=.006*Math.sin(26*u-4*t)*Math.sin(t*Math.PI)+.004*(q-.5)*Math.sin(7*t)
+   const across=V(.18*Math.sin(12*u+3*t),.11*Math.cos(16*u-3*t),1)
+   const normal=across.clone().cross(tan).normalize()
+   across.crossVectors(tan,normal).normalize()
+   const w=width*(1-.978*t**(under?4:2))
+   const dye=shade.clone().lerp(end,.095*t**4).multiplyScalar((under?.29:.47)+.54*Math.sin(2.28*t))
+   const loose=(dress?.18:1)*t**3*(.53+.56*h)
+   for(const side of [-1,1]){
+    p.clone().addScaledVector(across,w*side).toArray(pos,pos.length)
+    normal.toArray(norm,norm.length)
+    uv.push(.26+.58*u-.14*a*a-.057*a+side*w*5.4,a)
+    dye.toArray(col,col.length)
+    lift.push(.011*loose,.012*loose,.007*loose*(q-.31))
    }
+   if(j)idx.push(k-2,k-1,k+1,k-2,k+1,k)
   }
-  g.computeVertexNormals()
-  mesh(root,g,i%4?mane:streak)
+ }
+ const g=new T.BufferGeometry()
+ for(const [key,values] of Object.entries({position:pos,normal:norm,color:col,uv})){
+  g.setAttribute(key,new T.Float32BufferAttribute(values,key==='uv'?2:3))
+ }
+ g.setIndex(idx);g.morphTargetsRelative=true
+ g.morphAttributes.position=[new T.Float32BufferAttribute(lift,3)]
+ const mat=new T.MeshStandardMaterial({map:fibres,roughness:.67,vertexColors:true,side:T.DoubleSide})
+ const fringe=mesh(root,g,mat)
+ fringe.name='Forelock'
+ return (time:number,speed:number,sway:number,touch:number)=>{
+  const gait=Math.min(1,speed/9)
+  fringe.morphTargetInfluences![0]=.023*(1+Math.sin(2*time))+
+   gait*(.26+.14*sway+.09*Math.sin(11*time))+.44*Math.exp(-(((touch-.102)/.116)**2))
  }
 }

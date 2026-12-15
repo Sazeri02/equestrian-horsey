@@ -1,7 +1,7 @@
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {grooming} from './groom'
 import * as T from 'three'
-import {group,oval,mesh,curve,material,rand,V,canvasTexture,clip,bake} from './mesh'
+import {group,oval,mesh,curve,material,rand,V,canvasTexture,clip} from './mesh'
 
 const pi=Math.PI,{sin,cos,sqrt}=Math
 const black=0x130f11
@@ -136,39 +136,95 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
   }
  }
 }
+// Short hair grows from the bowl and turns towards the ends. The seam
+// runs down the inside of the ear. Repeat the same strokes across it.
+function napMap(){
+ const r=rand(2884)
+ const map=canvasTexture(384,512,c=>{
+  c.fillStyle='#e8e5e3';c.fillRect(0,0,384,512)
+  for(let i=0;i<12500;i++){
+   const x=r()*384,y=r()*548-12,angle=x*pi/192
+   const h=4+16*r(),drift=h*(-.34*sin(angle)+.12*sin(angle*3+y*.031)+.23*(r()-.5))
+   c.lineWidth=.45+1.15*r()
+   c.strokeStyle=r()<.38?'#fffafb9c':r()<.8?'#321d1831':'#60372570'
+   for(const a of x<16?[x,x+384]:x>368?[x,x-384]:[x]){
+    c.beginPath();c.moveTo(a,y);c.quadraticCurveTo(a+.67*drift,y-.35*h,a+drift,y-h);c.stroke()
+   }
+  }
+ })
+ map.wrapS=T.RepeatWrapping
+ return map
+}
+const nap=napMap()
+
 export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const pigment=grooming[mount]
  const ear=group(parent,1.067,2.021,.073*side)
- // A pointed, folded pinna. Back, inner cup and rim form a single skin.
- const n=low?16:24,rows=low?12:19
- const skin=sheet(n,rows,(a,b)=>{
-  const w=(.038+.02*sin(pi*b))*Math.pow(1-b,.57)+.001
-  const l=a*2*pi,q=cos(l),s=sin(l)
-  const lip=Math.exp(-44*(q-.48)**2)
-  const cup=Math.pow(Math.max(0,q),1.7)*Math.min(1,b*5)
-  const u=w*(q-.89*cup+.195*lip-.063*cos(3*l)*(1-cup))
-  const v=V(u+.018*b-.01*sin(b*pi),.191*b,w*1.04*s+side*.011*b)
-  const col=new T.Color(pigment.ear).lerp(new T.Color(0x875342),cup*.77).lerp(new T.Color(pigment.rim),lip*.74)
-  // A darker rim, shaded tip and warm centre
-  // keep the back readable when seen between the reins.
-  const back=Math.max(0,-q)
-  col.lerp(new T.Color(pigment.rim),.48*back*sin(pi*b))
-  col.multiplyScalar((.64+.37*sin(pi*b*.88))*(1-.58*b**5))
+ const n=low?18:36,rows=low?12:23
+ const tint=new T.Color(pigment.ear),edge=new T.Color(pigment.rim)
+ const warm=new T.Color(0x9b5748),cream=new T.Color(0xcda784)
+ // Positive angles run towards the outer rim. Roll the two edges by
+ // different amounts and let the tip lean a little towards the midline.
+ function shell(angle:number,b:number):[T.Vector3,T.Color]{
+  const q=cos(angle),s=sin(angle)*side,swell=sin(pi*b)
+  const w=(.028+.029*sin(pi*b**.83))*Math.pow(1-b,.53)+.0009
+  const lip=Math.exp(-34*(q-.49+.076*s)**2)
+  const cup=Math.pow(Math.max(0,q),1.58)*clip(b*5.7)
+  const back=Math.max(0,-q),fold=Math.exp(-32*(s+.36-.42*b)**2)*back
+  const root=Math.exp(-32*(b-.19)**2)
+  const u=w*(q-(1.08-.19*root)*cup+(.245+.105*s)*lip-.061*cos(3*angle)*(1-cup)+.095*fold)
+  const z=w*(s*(1+.052*back)-.103*lip*s+.071*root)
+  const v=V(u+.027*b-.012*swell,.189*b+.002*s*swell,side*(z+.017*swell-.005*b**3))
+  const rub=Math.exp(-34*(s-.72)**2)*back
+  const col=tint.clone().lerp(edge,.26*back*swell+.36*rub)
+  col.lerp(warm,cup*(.19+.56*swell)).lerp(edge,lip*.73)
+  col.multiplyScalar((.65+.67*sin(pi*b*.87))*(1-.56*b**4)*(1-.28*fold-.4*root*cup-.53*cup**2))
   return [v,col]
- })
+ }
+ const skin=sheet(n,rows,(a,b)=>shell(a*2*pi,b))
  const normal=skin.attributes.normal
  for(let j=0;j<=rows;j++){
   const i=j*(n+1),a=V().fromBufferAttribute(normal,i).add(V().fromBufferAttribute(normal,i+n)).normalize()
   for(const k of [i,i+n])normal.setXYZ(k,a.x,a.y,a.z)
  }
- mesh(ear,skin,soft(.64))
+ const coat=soft(.68)
+ coat.map=nap
+ if(!low){coat.bumpMap=nap;coat.bumpScale=.00055}
+ mesh(ear,skin,coat).name='Ear shell'
  if(!low){
-  const tuft=group(ear),r=rand(839)
-  for(let i=0;i<21;i++){
-   const z=(r()-.5)*.052,y=.023+r()*.072
-   curve(tuft,i%4===1?pigment.rim:pigment.ear,[[.011,y,z],[.018,y+.012,z*.81],[.013,y+.034,z*.53]],.00072,3,3)
+  // Roots follow the actual cup and turn into it. A smaller fringe
+  // feathers the outside edge. Each blade tapers to a point.
+  const r=rand(side<0?883:839),pos:number[]=[],col:number[]=[],idx:number[]=[]
+  for(let i=0;i<380;i++){
+   const outer=i>=265,sign=r()<.5?1:-1
+   const b=outer?.215+.71*r():.146+.514*r()**1.64
+   const a=sign*(outer?1.09+1.04*r():.16+.85*r())
+   const len=(outer?.016+.045*r():.063+.15*r())*(1-b*.62)
+   const rise=outer?.0018+.0017*r():.003+.006*r()
+   const width=.00031+.00056*r()
+   const dye=(outer?tint:edge).clone().lerp(cream,outer?.04*r():.12+.72*r()**2)
+   const curl=.17+.46*r()
+   for(let j=0;j<=3;j++){
+    const t=j/3,k=pos.length/3
+    const [p]=shell(side*a*(1-(outer?.08:curl)*t),b+len*t)
+    const out=rise*sin(t*2.3)-.0007*(1-t)
+    p.x+=outer?out*cos(a):out
+    p.z+=outer?out*sin(a)*side:0
+    for(const d of [-1,1]){
+     const delta=width*(1-.96*t)*d
+     pos.push(p.x+(outer?delta:0),p.y,p.z+(outer?.45:1)*delta)
+     col.push(...dye.clone().multiplyScalar(.41+.78*t).toArray())
+    }
+    if(j)idx.push(k-2,k,k+1,k-2,k+1,k-1)
+   }
   }
-  bake(tuft,true)
+  const hairs=new T.BufferGeometry()
+  hairs.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  hairs.setAttribute('color',new T.Float32BufferAttribute(col,3))
+  hairs.setIndex(idx);hairs.computeVertexNormals()
+  const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true,transparent:true,opacity:.69,depthWrite:false,forceSinglePass:true})
+  const fringe=mesh(ear,hairs,mat)
+  fringe.name='Ear fringe';fringe.castShadow=false
  }
  return ear
 }

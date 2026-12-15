@@ -1,6 +1,10 @@
-# Development release · 0.10.47
+# Development release · 0.10.48
 
 ## Current build
+
+[Ears and forelock](ears.md) compares studio views of three horses and the view over the ears approaching a combination. Manifest 375c17e6d6f50670 lists 42 payloads totalling 15,500,458 bytes. Estimated gzip size is 12,010,050 bytes.
+
+## Previous build · 0.10.47
 
 [The crest in motion](crest.md) compares the approach to a rail and the neck stretch in flight. Manifest 0b99133168873c6e lists 42 payloads totalling 15,497,520 bytes. Estimated gzip size is 12,008,592 bytes.
 

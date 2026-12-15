@@ -34,7 +34,7 @@ function grain(){
  map.anisotropy=4;map.generateMipmaps=true;map.needsUpdate=true
  return map
 }
-const fibres=grain()
+export const fibres=grain()
 
 function bind(parent:T.Group,horse:T.SkinnedMesh,g:T.BufferGeometry,mat:T.Material){
  const p=g.attributes.position,ids=new Uint16Array(p.count*4),weights=new Float32Array(p.count*4)
