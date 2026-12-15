@@ -37,7 +37,7 @@ try{
    return {tick:s[0],jpg:canvas.toDataURL('image/jpeg',.98).split(',')[1]}
   }
  })
- for(const id of ['xc','test']){
+ for(const id of (process.env.XC_ONLY?['xc']:['xc','test'])){
   const scene=await p.evaluate(id=>window.setup(id),id)
   console.log(id,scene)
   assert.equal(scene.backend,gpu?'WebGPU':'WebGL 2')

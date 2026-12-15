@@ -1,6 +1,10 @@
-# Development release · 0.10.125
+# Development release · 0.10.126
 
 ## Current build
+
+[Shade in the olive groves](tree-light.md) compares projected shadows from the riding camera. Manifest cbd17925a4daa254 lists 48 payloads totalling 15,601,456 bytes. Estimated gzip size is 12,053,248 bytes.
+
+## Previous build · 0.10.125
 
 [Reflected outdoor light](sky-probe.md) compares two modes on both graphics paths. Manifest c99a09bfc3920cdb lists 48 payloads totalling 15,600,233 bytes. Estimated gzip size is 12,052,647 bytes.
 

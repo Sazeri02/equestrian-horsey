@@ -1,0 +1,7 @@
+# Shade in the olive groves · 0.10.126
+
+[Look along the right side of the trail](../evidence/circuit/tree-light.jpg). The first pair shows WebGL and the second WebGPU. In each pair the older version is above the revised version. Pines, olive trees, cypresses and scrub now have individual patterns of crown shade. A darker contact patch and a narrow line from the base of each tree lead into softer overlapping clusters of leaves. The projection points away from the Attica sun.
+
+Each tree uses a plane tangent to the hillside, pivoted around the foot of the trunk. Its 37 mm lift keeps the surface visible over low resolution terrain. Run tests/tree-light.ts with tsx to check 3,478 placements. The test sampled 170,422 points on each of three terrain grids. None of these samples fell below the interpolated surface. Minimum clearance was 2.12 mm. The check excludes tile transitions, water and excavations.
+
+Set XC_ONLY=1 and BASE to a local Vite server for tests/sky-probe.mjs. Use OUT for the destination and GPU=1 for WebGPU. Four frames on each software renderer covered the approach, side view, other riding view and return to Follow. Check long rolling views on native hardware. The four species share four masks, and the projection is static while the leaf tips sway. Trees and shadows still appear together at the draw limit. This adds three possible draw calls over the old shared elliptical mask.

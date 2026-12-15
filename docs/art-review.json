@@ -1,5 +1,5 @@
 {
-  "version": "c99a09bfc3920cdb",
+  "version": "cbd17925a4daa254",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -1482,7 +1482,11 @@
         "tests/sky-probe.ts",
         "tests/sky-probe.mjs",
         "evidence/circuit/sky-probe.jpg",
-        "docs/sky-probe.md"
+        "docs/sky-probe.md",
+        "web/tree-light.ts",
+        "tests/tree-light.ts",
+        "evidence/circuit/tree-light.jpg",
+        "docs/tree-light.md"
       ],
       "delivery": [
         "application"
@@ -1522,7 +1526,7 @@
         "reports/check936.log",
         "motion/live-trackside936.mp4"
       ],
-      "finding": "0.10.125 reflects the visible clouds and ridgelines with different ground colours. 0.10.118 adds seeded grass patches on the trail margins. Check repetition, draw distance and performance. 0.10.67 keeps ten tested images identical while reducing submitted ridge geometry. Check continuous camera sweeps and hardware costs. The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape."
+      "finding": "0.10.126 projects trunks, crown openings and root shade from 3,478 plants on the trail. 0.10.125 reflects the visible clouds and ridgelines with different ground colours. 0.10.118 adds seeded grass patches on the trail margins. Check repetition, draw distance and performance. 0.10.67 keeps ten tested images identical while reducing submitted ridge geometry. Check continuous camera sweeps and hardware costs. The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape."
     }
   ]
 }

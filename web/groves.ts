@@ -1,3 +1,4 @@
+import {footprint,shadowMask} from './tree-light'
 import * as T from 'three'
 import {xc,terrain,suggested} from '../content/courses'
 import {singles,linked} from '../content/field'
@@ -221,21 +222,12 @@ let layout:Plant[]|undefined
 export function groves(sc:T.Scene,low:boolean){
  const plan=layout??=planting()
  const foliageMat=new T.MeshBasicMaterial({map:foliage(low),vertexColors:true,alphaTest:.34,side:T.DoubleSide})
- const shadow=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.52,map:canvasTexture(64,64,ctx=>{
-  const g=ctx.createRadialGradient(32,32,0,32,32,32)
-  g.addColorStop(0,'#241e17fa');g.addColorStop(.53,'#383622c9');g.addColorStop(1,'#39362700')
-  ctx.fillStyle=g;ctx.fillRect(0,0,64,64)
- })})
  const start=plan.map((p,i)=>{
   const {x,y,z,w,h,yaw,tint,kind}=p
   const shape=species.indexOf(kind)*2+i%2
   const matrix=new T.Matrix4().makeRotationY(yaw).scale(V(w,h,w)).setPosition(x,y,z)
   const colour=new T.Color(tint,tint*(1+.075*cos(yaw)),tint*(1+.135*sin(yaw)))
-  const length=kind==='cypress'?h*.55:w*1.64
-  const u=x-h*.237,v=z+h*.199
-  const up=V(terrain(u-.5,-v)-terrain(u+.5,-v),1,terrain(u,-v+.5)-terrain(u,-v-.5)).normalize()
-  const shade=new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(V(0,1,0),up))
-  shade.multiply(new T.Matrix4().makeRotationY(.7)).scale(V(2*length,1,w*2.31)).setPosition(u,terrain(u,-v)+.047,v)
+  const shade=footprint(p)
   return {x,z,matrix,colour,shape,shade}
  })
  function batch(geo:T.BufferGeometry,material:T.Material,n:number,name:string){
@@ -243,7 +235,10 @@ export function groves(sc:T.Scene,low:boolean){
   mesh.name=name;mesh.count=0;mesh.frustumCulled=false;mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   sc.add(mesh);return mesh
  }
- const shade=batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),shadow,start.length,'Grove shadows')
+ const shadows=species.map((kind,i)=>{
+  const mat=new T.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:.72,map:shadowMask(kind)})
+  return batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),mat,start.filter(p=>(p.shape>>1)===i).length,'Grove shadows '+kind)
+ })
  const groups=species.flatMap((kind,i)=>[0,1].map(j=>{
   const {geo,wind}=treeShape(kind,low,j)
   const mesh=batch(geo,foliageMat,start.filter(m=>m.shape===i*2+j).length,'Attica '+kind+' '+j)
@@ -256,18 +251,19 @@ export function groves(sc:T.Scene,low:boolean){
   if(key===prior)return
   prior=key
   for(const {mesh} of groups)mesh.count=0
-  shade.count=0
+  for(const shade of shadows)shade.count=0
   for(const p of start){
    const dx=x-p.x,dz=z-p.z,d=dx*dx+dz*dz
    if(d>(p.shape>=6?(low?75:108):low?169:242)**2)continue
    const {mesh}=groups[p.shape]
    mesh.setMatrixAt(mesh.count,p.matrix);mesh.setColorAt(mesh.count++,p.colour)
-   if(d<106*106)shade.setMatrixAt(shade.count++,p.shade)
+   const shade=shadows[p.shape>>1]
+   shade.setMatrixAt(shade.count++,p.shade)
   }
   for(const {mesh} of groups){
    mesh.visible=mesh.count!==0;mesh.instanceMatrix.needsUpdate=true
    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
   }
-  shade.instanceMatrix.needsUpdate=true
+  for(const shade of shadows)shade.instanceMatrix.needsUpdate=true
  }
 }
