@@ -1,6 +1,10 @@
-# Development release · 0.10.3
+# Development release · 0.10.4
 
 ## Current build
+
+[Photographers and supporters](press.md) adds rail-side camera crews, animated flags, closer baluster spacing and more detailed upper rows. Manifest 77fb8654d1ad8b49 lists 29 payloads totalling 7,765,395 bytes. Gzip estimates total 5,129,476 bytes. Simulation, save format, sound and scoring remain unchanged.
+
+## Previous build · 0.10.3
 
 [Grand Prix fence wings](wings.md) adds twelve designs, two-sided direction flags, changes to the planting and checks for independent pole drops. Manifest 19b1f82a1d84be66 lists 29 payloads totalling 7,759,448 bytes. Gzip estimates total 5,126,601 bytes. Simulation, save format, sound files and official scoring remain unchanged.
 

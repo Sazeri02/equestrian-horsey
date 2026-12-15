@@ -21,7 +21,7 @@ export function response(age:number,metres:number,phase:number){
 }
 const skin=[0xcb8c60,0x985b39,0xd99873,0xb47750,0xe4ac81,0x8a5236,0xd49869,0xc28a64]
 const hair=[0x39231a,0x301d16,0x572c17,0x221913,0xb59158,0x181313,0x766050,0x35251e]
-export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,supporter?:boolean}
+export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,supporter?:boolean,team?:number,grip?:T.Vector3}
 export type Bay={x:number,z:number,people:Patron[]}
 
 // The same seats are occupied at every detail level. The upper rows
@@ -81,24 +81,26 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    if(low&&w>=.1)far.push(f,f+1,f+3,f,f+3,f+2)
   }
   const cap=k===0||k===1||k===3||k===5||k===6
-  const crown=cap?(k===5?0x335c94:0xf9f1da):hair[k]
+  const crown=cap?(k===5?0x335c94:upper&&phase<.9?0x9f302c:0xf9f1da):hair[k]
   const cloth=a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
-  const camera=k===0||k===6,paper=k===2||k===5,glasses=k===1||k===3||k===4||k===7
+  const camera=a.team===undefined&&(k===0||k===6),paper=a.team===undefined&&(k===2||k===5),glasses=k===1||k===3||k===4||k===7
   const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]*(low?1.1:1)
   const chest=.26*width,chin=1.515+.018*cos(3.6*phase)
   const light=.98+.145*sin(phase*3.46)
-  form(cloth,[[.87,.222*width,.182,.042,.32],[1.391,chest,.173,.028,light],[chin+.033,.111,.095,.038,1.09*light]],true)
-  form(skin[k],[[chin,.078,.087,.057,.43],[chin+.207,.122,.135,.051,.93]])
-  const rim=cap?k===3?.202:.15:.117
-  const hat=[[chin+.184,rim,cap?.178:.143,cap?.076:.035,.7],[chin+.305,.073,.08,.032,1.08]]
-  if(!compact)hat.push([chin+.339,.003,.003,.033])
-  form(crown,hat)
-  if(!compact){
-   if(cap)patch(0,chin+.19,k===3?.175:.114,.013,.206,crown,roll*.42,-.028)
-   if(glasses)patch(0,chin+.155,.094,.022,.182,0x172436)
-   else if(!camera)for(const j of [-1,1])patch(.041*j,chin+.154,.015,.009,.176,0x291e1a)
-   if(!low)patch(0,chin+.083,.03,.006,.156,0x703c36)
+  form(cloth,[[.87,.222*width,.182,.042,.32],[1.375,chest,.173,.028,light],[1.454,chest*.857,.141,.024,1.09*light],[chin-.033,.095,.094,.026,.88*light]],true)
+  form(skin[k],[[chin-.047,.072,.077,.039,.49],[chin+.005,.084,.105,.053,.59],[chin+.068,.112,.128,.064,.81],[chin+.217,.127,.137,.046,.98]])
+  if(upper&&phase>5.51){
+   const seam=a.shirt===1?0x23496a:0xf0e9db
+   for(const h of [1.19,1.267,1.344])patch(0,h,.186*width,.015,.214,seam)
   }
+  const rim=cap?k===3?.202:.15:.117
+  const hat=[[chin+.184,rim,cap?.178:.143,cap?.076:.035,.7],[chin+.26,.127,.142,.038,1.06],[chin+.304,.078,.094,.039,1.11]]
+  hat.push([chin+.324,.002,.002,.033])
+  form(crown,hat)
+  if(cap)patch(0,chin+.19,k===3?.175:.114,.013,.206,crown,roll*.42,-.028)
+  if(glasses)patch(0,chin+.155,.103,.023,.183,0x172436)
+  else if(!camera)for(const j of [-1,1])patch(.041*j,chin+.154,.015,.009,.176,0x291e1a)
+  if(!camera)patch(0,chin+.068,.033,.007,.186,0x703c36)
   const trousers=[0x343745,0x967c52,0x243952,0x423a31,0x303451,0x243955,0x685a4d,0x162734][k]
   if(!low){
    form(trousers,
@@ -123,20 +125,26 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   // and raised cameras use separate volumes in the close-range model.
   for(const j of [-1,1]){
    const f=pos.length/3
-   const elbow=camera?1.345:1.135+.05*sin(phase+2*j)
-   const hand=camera?chin+.118:paper?1.206:k===7?1.091:1.036+j*.032
-   const x=j*(camera?.103:paper?.159:k===7?.16:.06)
-   const reach=camera?.242:paper?.31:.337
+   const waving=a.team!==undefined&&j===1
+   const elbow=waving?1.262:camera?1.345:1.135+.05*sin(phase+2*j)
+   const hand=waving?1.506:camera?chin+.118:paper?1.206:k===7?1.091:1.036+j*.032
+   const x=j*(waving?.221:camera?.103:paper?.159:k===7?.16:.06)
+   const reach=waving?.35:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
    vertex(j*(chest-.06),1.407,.115,cloth,1.08)
    vertex(j*(chest+.023),elbow,z,skin[k],.8)
    vertex(j*(chest-.056),elbow+.039,z+.075,skin[k],1.04)
    vertex(x,hand,reach,skin[k],.88)
+   if(waving)a.grip=V().fromArray(pos,pos.length-3)
    vertex(x-j*.047,hand+.034,reach-.026,skin[k],.77)
    const t=(i:number,b:number,d:number)=>j<0?tri.push(f+i,f+d,f+b):tri.push(f+i,f+b,f+d)
    t(0,2,1);t(2,3,1);t(2,4,3)
+   if(compact){
+    vertex(e,elbow-.032,z-.031,skin[k],.54)
+    t(1,3,5);t(0,1,5)
+   }
    if(low){
-    far.push(...tri.slice(-9,camera||paper?-3:-6))
+    far.push(...tri.slice(compact?-15:-9,compact?-9:-3))
    }
    if(!compact){
     vertex(e-j*.058,elbow+.107,z-.031,cloth,.66)

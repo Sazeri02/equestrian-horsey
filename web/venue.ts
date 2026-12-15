@@ -1,3 +1,5 @@
+import {photographers} from './press'
+import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {scoreOffset,timingEnd} from './timing'
 import {arenaLight} from './arena-light'
@@ -296,7 +298,14 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     box(st,stone,X,.768,-3.908,.291,1.46,.73)
     box(st,metal,X,1.803,-3.263,.048,.56,.046)
    }
-   box(st,white,x,2.084,-3.263,10.5,.052,.052)
+   if(long&&!dress){
+    // Narrow vertical balusters between the advertising apron and front seats.
+    for(const h of [1.735,2.515])box(st,0xc6c5b9,x,h,-3.224,10.5,.049,.049)
+    for(let k=0;k<63;k++){
+     const w=k%9?.021:.042
+     box(st,0xa7a89e,x-5.25+k/6,2.125,-3.224,w,.779,w)
+    }
+   }else box(st,white,x,2.084,-3.263,10.5,.052,.052)
    for(let j=0;j<rows;j++){
     let y=1.59+j*.386,z=-4-j*.84
     box(st,stone,x,y-.22,z,10.49,.416,.87)
@@ -343,7 +352,12 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      const coverage=clip((margin+.2)*1.2)*clip((row+2.9+.35*sin(col*.7))/6)
      p.shade*=1-coverage*(c.night?.29:.59)
     }
-    // A small fan group in the sun, light clothes around the open aisles.
+    // Reserve one waving hand in every few occupied seats. Restrict
+    // these to the upper tier, which has a fixed pose across all LODs.
+    if(!dress&&long&&[2,5,7].includes(b)&&row>=5&&row<=12&&col>=3&&col<=11){
+     const team=(b===7?1:b===5?2:0)
+     if((col+row*3+side)%9===0)p.team=team
+    }
     if(!dress&&side===3&&b===7&&row>8&&col>=4&&col<=10&&cos(p.phase)>.05){
      p.supporter=true
     }
@@ -374,7 +388,9 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  bake(structure,true,32)
  if(!dress)architecture(sc,c.circuit?.site??0)
- const seating=terraces(sc,c,performanceMode,bays)
+ const crowd=terraces(sc,c,performanceMode,bays)
+ const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays)
+ const seating=(s:Float32Array)=>{crowd(s);press?.(s);flags?.(s)}
  if(performanceMode){
   cells(sc,seat(false),seats,26)
   cells(sc,seat(true),backs,26)
