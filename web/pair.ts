@@ -207,11 +207,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  bake(jacket)
  const back=riderBack(jacket)
  const hem=skirt(jacket,silk,dress,xc)
- const seatCloth=seatPanel(rider,low)
+ const seatCloth=seatPanel()
  const face=group(rider),expression=portrait(face,which,low,silk,xc)
  const limbs=sx.map(side=>{
   const thigh=group(rider),shin=group(rider),arm=group(rider),sleeve=group(rider)
-  const legFabric=clothing(rider,side,low,'leg',new T.Color(0xf7f1dc))
+  const legFabric=clothing(rider,side,low,'leg',new T.Color(0xf7f1dc),seatCloth)
   const bootShaft=clothing(rider,side,low,'boot',new T.Color(0x191619))
   const jacketArm=clothing(rider,side,low,'arm',(silk as T.MeshStandardMaterial).color)
   const footwearSet=footwear(rider,side,low)
@@ -665,7 +665,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Rotate the line between the femoral heads in the saddle frame.
   // Both knees solve to their existing stirrup targets.
   if(inside)hipAxis.set(sin(sweep)*cos(cant),-sin(cant),cos(sweep)*cos(cant)).transformDirection(spine)
-  seatCloth(torso,hipAxis)
+  seatCloth.pose(torso,hipAxis)
   limbs.forEach(({thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet},j)=>{
    const side=sx[j],hip=seat.clone().addScaledVector(hipAxis,.119*side)
    // Let the lower leg come forward under load as the horse pitches
@@ -726,6 +726,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     set(start,target,sag,bow,dress||xc||salute?Infinity:incoming,speed)
    })
   })
+  const left=limbs[0].legFabric,right=limbs[1].legFabric
+  seatCloth.join(left.cloth.geometry,right.cloth.geometry,left.n)
  }
  return {root,pose,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,tail,mane,ears,nose}
 }

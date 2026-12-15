@@ -37,11 +37,11 @@ try{
      for(let i=0;i<pts.length;i++)pts[i].fromBufferAttribute(buf,i).applyMatrix4(actor.torso.matrix)
      for(const [j,l] of actor.limbs.entries()){
       const leg=l.legFabric.cloth.geometry
-      const v=leg.attributes.position,n=v.count/21
+      const v=leg.attributes.position,n=l.legFabric.n
       // Surface of the actual breeches. Project each test point onto
       // the upper leg in the rider's frame and keep both depth limits.
       const tris=[]
-      for(let k=0;k<6*n*9;k+=3){
+      for(let k=0;k<6*n*(low?9:36);k+=3){
        const a=V().fromBufferAttribute(v,leg.index.getX(k)),b=V().fromBufferAttribute(v,leg.index.getX(k+1)),d=V().fromBufferAttribute(v,leg.index.getX(k+2))
        const min=Math.min(a.y,b.y,d.y),max=Math.max(a.y,b.y,d.y)
        const x=Math.min(a.x,b.x,d.x),u=Math.max(a.x,b.x,d.x)

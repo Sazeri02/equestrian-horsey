@@ -1,49 +1,53 @@
 import * as T from 'three'
-import {V,mesh} from './mesh'
+import {V,clip} from './mesh'
 
-// The upper leg tubes end inside the garment. Carry the breeches
-// over the pelvis on a single continuous panel. Each end tucks into
-// a thigh. The back seam follows the rider's pitch, the width axis
-// follows the line between the femoral heads.
-export function seatPanel(parent:T.Group,low:boolean){
- const n=low?16:32
- const rows=[-.16,-.144,-.119,-.092,-.068,-.044,-.019,-.006,0,.006,.019,.044,.068,.092,.119,.144,.16]
- const indices:number[]=[],col:number[]=[],shape:number[]=[]
- const linen=new T.Color(0xf7f1dc)
- for(const [j,z] of rows.entries()){
-  const u=Math.abs(z)
-  const cap=Math.sqrt(Math.max(.01,1-(Math.max(0,u-.054)/.106)**2))
-  const seam=Math.exp(-((z/.009)**2))
-  for(let i=0;i<n;i++){
-   const a=2*Math.PI*i/n,c=Math.cos(a),s=Math.sin(a)
-   const back=Math.max(0,-c)
-   const r=cap*(1-.016*back*seam)
-   const tuck=.021*(1+s)*back*r
-   const x=-.006+(.104+.007*back)*r*c+tuck
-   const y=-.032+.084*r*s
-   shape.push(x,y,z)
-   const value=(.954-.158*seam*back+.083*s)*(1-.14*(1-cap))
-   col.push(linen.r*value,linen.g*value,linen.b*value)
-   const k=j*n+i,h=j*n+(i+1)%n
-   if(j)indices.push(k-n,h-n,k,h-n,h,k)
-  }
- }
- const g=new T.BufferGeometry()
- g.setIndex(indices)
- const p=new T.Float32BufferAttribute(shape,3)
- g.setAttribute('position',p)
- g.setAttribute('color',new T.Float32BufferAttribute(col,3))
- g.computeVertexNormals()
- const panel=mesh(parent,g,new T.MeshStandardMaterial({roughness:.82,vertexColors:true}))
- panel.name='Breeches seat'
+// The inner arcs of the two leg openings share the same seam, from
+// the front of the waistband down to the saddle and up to the back.
+// The outer arcs form the waistband, tucked inside the jacket.
+export function seatPanel(){
  const forward=V(),up=V(),basis=new T.Matrix4()
- return (torso:T.Group,lateral:T.Vector3)=>{
+ const frame=new T.Object3D()
+ function pose(torso:T.Group,lateral:T.Vector3){
   forward.set(1,0,0).applyQuaternion(torso.quaternion)
-  forward.y*=.71
+  // Let the lower waist rotate less than the upper back on a deep fold.
+  forward.y*=.54;forward.x=Math.max(.73,forward.x)
   up.crossVectors(lateral,forward).normalize()
   forward.crossVectors(up,lateral).normalize()
   basis.makeBasis(forward,up,lateral)
-  panel.quaternion.setFromRotationMatrix(basis)
-  panel.position.copy(torso.position)
+  frame.quaternion.setFromRotationMatrix(basis)
+  frame.position.copy(torso.position)
  }
+ const point=V()
+ function cut(side:number,x:number,y:number,s:number){
+  // Section around one hip. At the y=0 endpoints the two halves
+  // meet at the rear and front corners of the waistband.
+  const out=Math.max(0,y*side),inside=Math.max(0,-y*side)
+  const t=clip((s+.19)/.50)
+  const bottom=inside*inside
+  const waistX=-.003-.100*x-.025*x*inside
+  const waistY=.068-.149*inside
+  const waistZ=.151*out
+  const hipX=-.029-.138*x
+  const hipY=-.021-.061*x-.083*inside+.021*out
+  const hipZ=.101+.101*out-.044*inside
+  // Ease the back seam over the saddle. Tension across the top of
+  // the thigh gives a fuller profile between waistband and knee.
+  const bulge=4*t*(1-t)
+  point.set(waistX+t*(hipX-waistX)-bulge*.011*x,
+   waistY+t*(hipY-waistY)-bulge*(.006*bottom+.002*x),
+   side*(waistZ+t*(hipZ-waistZ)+bulge*.011*out))
+  return point.applyQuaternion(frame.quaternion).add(frame.position)
+ }
+ function join(left:T.BufferGeometry,right:T.BufferGeometry,n:number){
+  const a=left.attributes.normal,b=right.attributes.normal
+  // Average only along the sewn edge. The open waistband keeps
+  // its own normal towards the outside of the jacket.
+  for(let j=0;j<=n/2;j++){
+   const k=(n-j)%n
+   point.set(a.getX(j)+b.getX(k),a.getY(j)+b.getY(k),a.getZ(j)+b.getZ(k)).normalize()
+   a.setXYZ(j,point.x,point.y,point.z)
+   b.setXYZ(k,point.x,point.y,point.z)
+  }
+ }
+ return {frame,pose,cut,join}
 }

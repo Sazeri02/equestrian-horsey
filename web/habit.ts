@@ -31,7 +31,9 @@ export function habitShape(xc:boolean,low:boolean){
      .0029*gauss((h-.366)/.061)*Math.sin(19*s+14*h)*rear*s*s
     const d=xc?0:fold
     const inset=rear*Math.max(0,(.041-h)/.132)
-    p.push(cx+(rx+d)*c+.018*inset,h+.042*inset,(rz+d)*s)
+    // The lower jacket tucks into the waistband under the moving hem.
+    const tuck=Math.max(0,(.041-h)/.132)**2
+    p.push(cx+(rx+d-.023*tuck)*c+.021*inset,h+.042*inset+.019*tuck,(rz+d-.022*tuck)*s)
     uv.push(1-j/n,(h+.091)/.576)
     const k=row*(n+1)+j
     if(row&&j)idx.push(k-n-2,k-1,k,k,k-n-1,k-n-2)

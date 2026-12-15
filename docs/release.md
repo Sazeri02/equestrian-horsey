@@ -1,6 +1,10 @@
-# Development release · 0.10.176
+# Development release · 0.10.177
 
 ## Current build
+
+[A continuous seam](stitching.md) compares the first jump and exit from behind and from the saddle quarter. Manifest bb611b72386610ce lists 49 payloads totalling 15,650,143 bytes. Estimated gzip size is 12,075,493 bytes.
+
+## Previous build · 0.10.176
 
 [Bright sand in Monaco](white.md) compares each WebGPU lens with a light chart and repeats three sunny rounds. Manifest 9708c1f68d1e71ca lists 49 payloads totalling 15,649,885 bytes. Estimated gzip size is 12,075,357 bytes.
 

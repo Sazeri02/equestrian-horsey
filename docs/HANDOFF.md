@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.176** compresses [bright sunlight](white.md) after WebGPU Cinematic lens blur. Check the footing under direct sun.
+The current build **0.10.177** fits the [waistband and coat](stitching.md) as the rider folds forward. Check the saddle silhouette in motion.
+
+Build **0.10.176** compresses [bright sunlight](white.md) after WebGPU Cinematic lens blur. Check the footing under direct sun.
 
 Build **0.10.175** scales [distant flowers](beds.md) with the riding camera and zoom. Check dense combinations in motion.
 

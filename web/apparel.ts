@@ -1,3 +1,4 @@
+import type {seatPanel} from './seat-panel'
 import * as T from 'three'
 import {V,clip,mesh,loft,curve,group,oval,box,bake,material} from './mesh'
 type Row=[number,number,number,number?,number?]
@@ -28,7 +29,7 @@ function trouserRows(){
  for(const [i,row] of breeches.entries()){
   const [s,f,w,value=1]=row,next=breeches[i+1]
   result.push([s,f,w,value])
-  if(!next||s<0)continue
+  if(!next)continue
   const n=Math.ceil((next[0]-s)/(s<.35?.021:s<.67?.063:.018))
   for(let j=1;j<n;j++){
    const k=j/n
@@ -50,7 +51,7 @@ function tuck(s:number,back:number,outer:number){
   +.0027*ridge(.972+.054*back,.024)+.0021*ridge(1.059-.017*back,.02)
  return clip(.67+.61*outer)*(top*clip(.93-.75*back)+knee*clip(.82+.85*back))
 }
-export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'|'boot',color:T.Color){
+export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'|'boot',color:T.Color,seat?:ReturnType<typeof seatPanel>){
  const arm=kind==='arm',boot=kind==='boot',leg=kind==='leg',rows=arm?coat:boot?shaft:low?breeches:fitted
  const n=leg?(low?12:32):low?10:20
  const folds=new Float32Array(leg&&!low?n*rows.length:0)
@@ -77,7 +78,10 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    const [back,lateral]=circle[j],outer=lateral*side
    if(!low)folds[a]=tuck(s,back,outer)
    const contact=clip(.42-.64*outer+.33*back)
-   const shade=.09+.3*contact+.28*clip(1-s*3.6)+.29*clip((s-1.043)*9)
+   const seamShade=.155*clip((-s-.143)*20)*clip(-outer*4)
+   const upper=.398+.028*outer+.043*back+seamShade
+   const lower=.09+.3*contact+.28*clip(1-s*3.6)+.29*clip((s-1.043)*9)
+   const shade=upper+(lower-upper)*clip((s+.17)*3)
    const crease=low?0:folds[a]*27
    tint.multiplyScalar(1-shade+crease)
    tint.b*=1+.21*shade
@@ -113,7 +117,13 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
     const round=boot?0:4*k*(1-k)*flex*.019*out
     const dx=(f+ridge+round)*x,dz=(w+ridge)*y
     const px=p.x+a.x*dx+b.x*dz-d.x*raise,py=p.y+a.y*dx+b.y*dz-d.y*raise,pz=p.z+a.z*dx+b.z*dz-d.z*raise
-    if(shoe&&s>1.77){
+    if(seat&&s<.35){
+     const anchor=seat.cut(side,x,y,s)
+     // Shape the first rings between the waistband and the moving
+     // cross section at 35 percent of the hip-to-knee distance.
+     const h=clip((s+.19)/.54),gain=h*h*h*(4-3*h)
+     positions.setXYZ(i*n+j,anchor.x+(px+(.35-s)*u.x-anchor.x)*gain,anchor.y+(py+(.35-s)*u.y-anchor.y)*gain,anchor.z+(pz+(.35-s)*u.z-anchor.z)*gain)
+    }else if(shoe&&s>1.77){
      // Roll the last folds into the heel counter as the foot rotates.
      const t=clip((s-1.77)/.205),weight=t*t*(3-2*t),h=2-s
      cuff.set(.019+.18*h-x*(f+.005),.45*h+.009,y*(w+.001)).applyQuaternion(shoe.quaternion).add(end)
@@ -124,7 +134,7 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
   positions.needsUpdate=true
   g.computeVertexNormals()
  }
- return {cloth,pose}
+ return {cloth,pose,n}
 }
 
 export function footwear(parent:T.Group,side:number,low:boolean){
@@ -210,7 +220,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
   const offset=pos.length/3
   for(let row=0;row<16;row++)for(let j=0;j<=n;j++){
    const a=j/n*Math.PI*.755,t=row/15
-   const hem=xc?.012:dress?-.055:-.041
+   const hem=xc?.012:dress?-.055:-.049
    const drape=(dress?.231:.025)*Math.pow(Math.sin(j/n*Math.PI),2.35)
    const sidecut=Math.pow(j/n,5)
    const y=.202*(1-t)+(hem+.091*sidecut-drape)*t
@@ -223,7 +233,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
    // speed or scrubbing a replay only changes the two travelling phases.
    const f=.38*j-3.7*t,g=side-5*t-.36*j
    panel.push({free:flutter?t*t*t*Math.exp(-((j/9)**2)):0,
-    seam:flutter?Math.exp(-((j/3.8)**2)):0,v:t,bend:clip((.11-y)*6.8),
+    seam:flutter?Math.exp(-((j/5.1)**2)):0,v:t,bend:clip((.11-y)*6.8),
     s:Math.sin(f),c:Math.cos(f),r:Math.sin(g),q:Math.cos(g)})
    const shade=(row===15?.57:row===14?1.088:1)*(1-.115*Math.cos(7*a+.57*t)*t)
    color.push(shade,shade,shade)
@@ -248,7 +258,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
   q.copy(torso.quaternion).invert()
   origin.subVectors(hip,torso.position).applyQuaternion(q)
   axis.subVectors(knee,hip).applyQuaternion(q).normalize()
-  const angle=dress?0:Math.max(0,-fold-.19)*.62
+  const angle=dress?0:Math.max(0,-fold-.19)*.74
   const length=live.count/2,start=side>0?length:0
   const plane=Math.max(.01,axis.x**2+axis.y**2)
   // Keep the split under the jacket back. The left panel sits over
@@ -257,7 +267,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
   const open=clip((flow-.22)*1.4)
   const u=Math.sin(wave),w0=Math.cos(wave)
   const p=.41*Math.sin(seconds*19),h=.41*Math.cos(seconds*19)
-  const reach=.019+.029*clip(-fold)
+  const reach=.032+.038*clip(-fold)
   const depth=side<0?.005:0
   let ca=1,sa=0
   for(let i=start;i<start+length;i++){
@@ -271,7 +281,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
    const tuck=seam*(reach*(.18+.82*v)+depth)
    const X=x*ca-y*sa-tuck-.72*wind
    const Y=x*sa+y*ca+wind
-   const overlap=seam*(lap+.008*v-.011*free*open)
+   const overlap=seam*(lap+.012*v-.011*free*open)
    const dx=X-origin.x,dy=Y-origin.y
    const dot=dx*axis.x+dy*axis.y,t=dot/plane
    const across=dx*dx+dy*dy-dot*t
