@@ -1,3 +1,4 @@
+import {attention,pinna} from './attention'
 import {tailoring} from './stock'
 import {blanket,frontPanel} from './equipment'
 import {definition,guard} from './guard'
@@ -324,12 +325,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const inverseSpine=spine.clone().invert()
   move(body,spine);move(head,headM)
   ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
+  const focus=attention(mount,t,active,bend,phase,air?prepared:Math.min(s[36],prepared),arc,landing)
   for(let j=0;j<2;j++){
-   ears[j].rotation.z=-.21+.54*Math.pow(Math.max(0,sin(t*1.58+2*j)),18)+.18*k
-   ears[j].rotation.x=sx[j]*(.22+.12*sin(t*1.9+j))
-   const blink=clip((cos(2+t*1.79+.22*sin(t*.77))-.976)/.022)
-   eyes[j](blink*blink*(3-2*blink))
-   ears[j].rotation.y=sx[j]*(.48+.37*sin(t*1.11+j)+.35*k)
+   const {pitch,outward,swivel}=pinna(focus,sx[j])
+   ears[j].rotation.set(outward,swivel,pitch)
+   eyes[j](focus.close)
    const flare=.082*breath*(1+.17*j)+.096*active+.035*k
    nose[j].scale.set(1+flare,1+.72*flare,1+.54*flare)
   }
@@ -366,7 +366,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    }
    move(feet[i],sole)
   }
-  deform?.(breath,k,bend,active,t,phase,air?1-ease(clip(arc/.17)):ease(clip(landing/.26)))
+  deform?.(breath,k,bend,active,t,phase,air?1-ease(clip(arc/.17)):ease(clip(landing/.26)),focus.close)
   setMane(t,speed,sway,air?(arc-1)*s[43]:landing)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock)
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.

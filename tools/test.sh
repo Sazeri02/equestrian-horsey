@@ -54,6 +54,7 @@ npx --no-install tsx tests/pursuit.ts
 npx --no-install tsx tests/trackside.ts
 npx --no-install tsx tests/back.ts
 npx --no-install tsx tests/sight.ts
+npx --no-install tsx tests/attention.ts
 npx --no-install tsx tests/clavicle.ts
 npx --no-install tsx tests/visor.ts
 npx --no-install tsx tests/expression.ts

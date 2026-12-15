@@ -151,7 +151,7 @@ export function drivers(skeleton:T.Skeleton){
  }
  const sides=['L','R'].map(s=>[bone('Spine'),...['F','H'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(k=>bone(s+l+k)))])
  const signals=sides.map(()=>({} as Record<Signal,number>))
- return (breath:number,effort:number,bend:number,active:number,t:number,phase:number,ground:number)=>{
+ return (breath:number,effort:number,bend:number,active:number,t:number,phase:number,ground:number,blink=0)=>{
   const reach=relative(bone('Neck'),bone('Spine'))
   for(let i=0;i<2;i++){
    const [trunk,arm,radius,front,pastern,thigh,tibia,rear,foot]=sides[i],q=signals[i]
@@ -161,7 +161,7 @@ export function drivers(skeleton:T.Skeleton){
    q.breath=breath;q.arch=.65*effort+.35*reach+.25*breath
    q.reach=reach+.15*q.fore
    q.chew=.3*Math.sin(4.1*t)+.2*breath+.32*relative(bone('Neck'),bone('Poll'))
-   q.blink=Math.max(0,Math.min(1,(Math.cos(2+t*1.79+.22*Math.sin(t*.77))-.976)/.022))
+   q.blink=blink
    q.nostril=.45*breath+.49*active+.13*effort
   }
   for(const {p,b,base} of links){

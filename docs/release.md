@@ -1,6 +1,10 @@
-# Development release · 0.10.22
+# Development release · 0.10.23
 
 ## Current build
+
+[The horse’s ears and eyes](attention.md) covers the new gesture timing and pose checks. Manifest 2deaf6040d0c66c8 lists 42 payloads totalling 15,466,481 bytes. Estimated gzip size is 11,994,702 bytes.
+
+## Previous build · 0.10.22
 
 [Looking toward the next fence](sight.md) covers gaze tracking, the moving neck and replay checks. Manifest f4b306ab4edc9369 lists 42 payloads totalling 15,465,805 bytes. Estimated gzip size is 11,994,312 bytes.
 

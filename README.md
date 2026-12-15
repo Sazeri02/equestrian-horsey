@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.22** lets the rider [look toward the next jump](docs/sight.md) before the horse begins to turn. [Compare three moments](evidence/circuit/gaze.jpg).
+**Development build 0.10.23** gives all six horses [different timing for blinks and ear movement](docs/attention.md). [Watch the close-up](evidence/circuit/attention.mp4) or [see the latest arena view](evidence/circuit/ridge-track.jpg).
+
+Build 0.10.22 lets the rider [look toward the next jump](docs/sight.md) before the horse begins to turn. [Compare three moments](evidence/circuit/gaze.jpg).
 
 Build 0.10.21 adds [terrain relief, planted banks and varied tree crowns](docs/skyline.md). [See the trackside view](evidence/circuit/ridge-track.jpg) or compare [four arena skylines](docs/skyline.md).
 
