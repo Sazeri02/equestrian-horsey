@@ -9,6 +9,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
  const room=stops[c.circuit?.site??0].scene
  const open=room!=='glass'&&room!=='hall'
  const sets=new Map<number,T.BufferGeometry>()
+ const distant=new Map<T.BufferGeometry,T.BufferGeometry>()
  const surface=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.91})
  function bed(k:number){
   if(sets.has(k))return sets.get(k)!
@@ -85,6 +86,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    [0xf9b644,0xffe5bb,0xcd364e,0xad284c],
    [0xef844a,0xe34a23,0xf9f5e9,0xffd1bd]
   ][k]
+  const far=ix.slice()
   for(let i=0;i<flowers;i++){
    const a=i*2.39996+.103*r(),rad=Math.sqrt(.04+.95*(i+r())/flowers)
    const x=rad*1.09*Math.cos(a),z=rad*1.09*Math.sin(a)
@@ -107,6 +109,12 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
     ix.push(base,base+1,base+2,base+2,base+3,base)
    }
    const n=vertex(x,y+.003,z,0xb7641a,b)
+   // The projected blossom is below two pixels. Join the outer
+   // rims into a single coloured head with the same tilt and centre.
+   // Keep one supporting leaf and the entire wind-driven palm.
+   far.push(n-8,n-7,n-6)
+   const tip=(j:number)=>n+2+j*4
+   for(let j=2;j<petals;j++)far.push(tip(0),tip(j),tip(j-1))
    for(let j=0;j<petals;j++){
     const q=a+tau*j/petals,R=sz*(.82+.25*r())
     // Four points make a petal with a short rounded outer rim.
@@ -132,9 +140,18 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    geo.morphTargetsRelative=true
    geo.morphAttributes.position=keys
   }
-  geo.computeVertexNormals();sets.set(k,geo);return geo
+  geo.computeVertexNormals()
+  const small=new T.BufferGeometry()
+  for(const [name,attribute] of Object.entries(geo.attributes))small.setAttribute(name,attribute)
+  small.morphTargetsRelative=geo.morphTargetsRelative
+  small.morphAttributes=geo.morphAttributes
+  small.userData.flowerCount=far.length
+  small.setIndex(far.concat(fronds))
+  distant.set(geo,small)
+  geo.addEventListener('dispose',()=>small.dispose())
+  sets.set(k,geo);return geo
  }
- const beds:T.Mesh[]=[]
+ const beds:{plant:T.Mesh,near:T.BufferGeometry,far:T.BufferGeometry}[]=[]
  const placed:number[][]=[]
  for(const g of c.g)if(g.k)for(const side of [-1,1]){
   const d=side*(g.w/2+2.43)
@@ -148,16 +165,23 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   const variety=Math.cos(g.num*3.8+side*1.17+(c.circuit?.site??0)*.89)
   plant.scale.set(.944+.052*variety,.94+.089*variety,.944+.052*variety)
   plant.name='Flower border'
-  beds.push(plant)
+  beds.push({plant,near:plant.geometry,far:distant.get(plant.geometry)!})
  }
  // Keep the low rail camera's sightline to the hooves clear of
  // foreground fronds. Flowers retain their height in both views.
- return (side:boolean,tick=0)=>{
+ const select=(camera:T.PerspectiveCamera,height:number)=>{
+  const focal=height*.5*camera.projectionMatrix.elements[5]
+  for(const {plant,near,far} of beds){
+   const distance=plant.position.distanceTo(camera.position)-1.6
+   plant.geometry=distance>Math.max(19,focal*(low?.105:.086))?far:near
+  }
+ }
+ const pose=(side:boolean,tick=0)=>{
   const t=tick/120
   const yaw=1.01+.15*Math.sin(1.51*t)
   const gust=.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t)
 
-  for(const plant of beds){
+  for(const {plant} of beds){
    const weights=plant.morphTargetInfluences
    if(weights){
     const {x,z}=plant.position
@@ -169,8 +193,13 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
     weights[1]=d*Math.sin(angle)
     weights[2]=.66*Math.sin(phase-6.1*t)+.33*Math.sin(.7*phase-8.8*t)
    }
-   const g=plant.geometry
-   g.setDrawRange(0,side?g.userData.flowerCount:Infinity)
+  }
+  for(const [near,far] of distant){
+   near.setDrawRange(0,side?near.userData.flowerCount:Infinity)
+   far.setDrawRange(0,side?far.userData.flowerCount:Infinity)
   }
  }
+ // Restore ownership before the scene releases its geometry.
+ const restore=()=>{for(const {plant,near} of beds)plant.geometry=near}
+ return Object.assign(pose,{select,restore})
 }

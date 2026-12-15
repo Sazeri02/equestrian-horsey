@@ -746,7 +746,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   const b=plane?g.l-.09:.09
   pool.add(g.p[0]+u*g.d[1]+b*g.d[0],g.p[1]-u*g.d[0]+b*g.d[1],s[0])
  }
- return {crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {border,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   const splash=wet(c,x,v),r=rand(tick*13+limb)
   for(let i=0;i<(splash?(c.mode===2?34:22):spray||mow?0:court?6:4);i++){
    let amp=splash?2:.76

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.174** changes [outdoor lighting](noon.md) in three venues. Check dark coats, rail whites and pale sand.
+The current build **0.10.175** scales [distant flowers](beds.md) with the riding camera and zoom. Check dense combinations in motion.
+
+Build **0.10.174** changes [outdoor lighting](noon.md) in three venues. Check dark coats, rail whites and pale sand.
 
 Build **0.10.173** adds [moving leather folds](keeper.md) to each rein. Inspect the connection in flight.
 

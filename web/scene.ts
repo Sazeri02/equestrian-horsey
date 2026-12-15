@@ -102,6 +102,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   }
   if(rich&&!occlusion&&r instanceof T.WebGLRenderer)occlusion=edgePass(r,true,light)
   if(sc){
+   land.border?.restore()
    land.relay?.dispose()
    if(course?.mode===1||course?.mode===2)sc.environment?.dispose()
    restoreSun?.();restoreSun=undefined
@@ -272,6 +273,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   camera.updateMatrix()
+  land.border?.select(camera,canvas.height)
   const pan=(occlusion||lens&&cinematic)?exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target)):undefined
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera)
   backdrop.hidden=!home

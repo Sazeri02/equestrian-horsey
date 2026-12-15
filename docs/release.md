@@ -1,6 +1,10 @@
-# Development release · 0.10.174
+# Development release · 0.10.175
 
 ## Current build
+
+[Flowers at riding distance](beds.md) compares four views of Athens and reports full frame costs. Manifest e527110d90cca45a lists 49 payloads totalling 15,649,597 bytes. Estimated gzip size is 12,075,248 bytes.
+
+## Previous build · 0.10.174
 
 [Summer daylight](noon.md) compares Follow and Trackside views, then three full arenas in daylight. Manifest b57102bdb23eb001 lists 49 payloads totalling 15,648,722 bytes. Estimated gzip size is 12,074,888 bytes.
 
