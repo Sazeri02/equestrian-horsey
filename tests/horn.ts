@@ -19,6 +19,23 @@ for(const [parent,low] of [[true,true],[false,false],[true,false],[false,true]])
  if(fore)assert.ok(Math.abs(length-.003-bearingToe)<1e-9)
  const {position:q,normal,color}=wall.geometry.attributes
  assert.ok(q.array.every(Number.isFinite)&&normal.array.every(Number.isFinite)&&color.array.every(v=>Number.isFinite(v)&&v>=0))
+ const {firstHair,soleStart}=wall.userData
+ const detail=low?36:96
+ const v=new T.Vector3(),u=v.clone(),d=v.clone()
+ for(let j=0;j<detail;j++){
+  const lip=soleStart+5*detail+j
+  assert.ok(v.fromBufferAttribute(q,lip).equals(u.fromBufferAttribute(q,j)))
+  assert.ok(normal.getY(lip)<-.92&&q.getY(lip)>.008)
+  assert.ok(q.getY(soleStart+j)>q.getY(lip)+.008)
+ }
+ assert.equal(q.count-firstHair,3*(low?84:266))
+ for(let i=firstHair;i<q.count;i+=3){
+  v.fromBufferAttribute(q,i).lerp(u.fromBufferAttribute(q,i+1),.5)
+  assert.ok(v.y>.069&&v.y<.107)
+  const length=u.fromBufferAttribute(q,i+2).distanceTo(v)
+  assert.ok(length>.004&&length<.024)
+  assert.ok(d.fromBufferAttribute(normal,i).dot(v.set(v.x+.028,0,v.z).normalize())>.15)
+ }
  wall.geometry.computeBoundingBox()
  const box=wall.geometry.boundingBox!
  assert.ok(box.min.y>=.004&&box.max.y<.115)

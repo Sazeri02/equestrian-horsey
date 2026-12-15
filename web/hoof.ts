@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {bake,clip,group,loft,mesh,oval,V,withDetail} from './mesh'
+import {bake,clip,group,loft,mesh,oval,V,withDetail,rand} from './mesh'
 
 // All dimensions are in the local shoe frame. The centre of the bearing
 // surface is the contact point in the WebAssembly state.
@@ -61,7 +61,23 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
   bulb.rotation.z=-.34
  }
  // Concave sole surrounds the frog. These structures sit above the shoe.
- oval(wall,0x514236,0,.021,0,a-.004,.012,b-.004)
+ // Share the outer profile with the wall, including the narrower
+ // quarters of the hind feet. Fan out from the shallow central cup.
+ const soleStart=wall.children.reduce((sum,o)=>sum+(o as T.Mesh).geometry.attributes.position.count,0)
+ const underside=withDetail(false,()=>loft(wall,0x514236,[
+  [.019,0,0],[.018,a*.32,b*.32],[.015,a*.61,b*.61],
+  [.011,a-.016,b-.016],[.009,a-.009,b-.009],[.009,a,b]
+ ],detail))
+ const sole=underside.geometry.attributes.position
+ for(let i=0;i<sole.count;i++){
+  const row=Math.floor(i/detail),j=i%detail
+  const angle=j/detail*2*Math.PI
+  const cleft=pad((Math.abs(Math.sin(angle))-.47)/.19)*clip(-Math.cos(angle))
+  if(row===5)sole.setXYZ(i,vertices.getX(j),vertices.getY(j),vertices.getZ(j))
+  else sole.setXYZ(i,sole.getX(i),sole.getY(i)+.002*cleft*Math.sin(Math.PI*row/5),
+   sole.getZ(i)*(1+(fore?.045:-.11)*Math.cos(angle)))
+ }
+ underside.geometry.computeVertexNormals()
  for(const s of [-1,1]){
   const branch=oval(wall,0x241c1a,-.018,.014,s*.014,.054,.009,.0095)
   branch.rotation.y=s*.24
@@ -72,14 +88,50 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
    oval(wall,0x7c7269,p.x-.004,p.y,p.z,.0032,.0031,.0028)
   }
  }
+ // Short, uneven tufts follow the sloping edge of the horn. Embed
+ // their roots in the top ring and brush the tips toward the heel.
+ // Include them in the existing draw but keep them out of the dirt mask.
+ const firstHair=wall.children.reduce((sum,o)=>sum+(o as T.Mesh).geometry.attributes.position.count,0)
+ const rng=rand((fore?1113:1401)+(sock?31:0)),tufts=low?84:266
+ const fringe=new T.BufferGeometry(),points:number[]=[],tones:number[]=[]
+ const colour=new T.Color(sock?0xc4b8a5:0x281c17)
+ const normal=V(),across=V(),strand=V(),base=V(),dir=V()
+ for(let i=0;i<tufts;i++){
+  const u=(i+rng()*.83)*detail/tufts,j=Math.floor(u),v=u-j
+  const at=(o:T.Vector3,row:number)=>{
+   const start=detail*(layers.length-2-row)
+   return o.fromBufferAttribute(vertices,start+j).lerp(dir.fromBufferAttribute(vertices,start+(j+1)%detail),v)
+  }
+  at(base,0)
+  at(strand,low?1:3).sub(base).normalize()
+  const a=u/detail*2*Math.PI,dx=Math.cos(a),dz=Math.sin(a)
+  normal.set(dx,.38,dz).normalize()
+  across.set(-dz,0,dx)
+  const width=(low?.0038:.0018)*(.55+.73*rng()),length=.005+.010*rng()+.003*(1-dx)
+  const slip=.003*dz+.0017*Math.sin(7*a)+.001*rng()
+  const tint=(.62+.65*rng())*(sock?.52:1)
+  function point(w:number,t:number,h:number,light:number){
+   const vertex=base.clone().addScaledVector(normal,h).addScaledVector(across,w+t*slip).addScaledVector(strand,length*t)
+   vertex.toArray(points,points.length)
+   colour.clone().multiplyScalar(tint*light).toArray(tones,tones.length)
+  }
+  // Angular direction cross downward tangent faces outwards.
+  point(-width,0,-.00032,.62);point(width,0,-.00032,.78);point(0,1,.0026,1.17)
+ }
+ fringe.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ fringe.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+ fringe.computeVertexNormals();fringe.userData.preserveTint=true
+ mesh(wall,fringe,horn)
  bake(wall,true)
  const capsule=wall.children[0] as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
  capsule.name='Hoof wall'
  capsule.userData.shellVertices=vertices.count-detail
+ capsule.userData.firstHair=firstHair
+ capsule.userData.soleStart=soleStart
  capsule.material=hornFinish
  const geometryWall=capsule.geometry
  const pigment=geometryWall.getAttribute('color'),xyz=geometryWall.getAttribute('position')
- for(let i=0;i<pigment.count;i++){
+ for(let i=0;i<firstHair;i++){
   const h=xyz.getY(i),angle=Math.atan2(xyz.getZ(i),xyz.getX(i)+.3*h)
   let light=.76+Math.min(.31,h*4)+.065*Math.sin(21*angle)+.043*Math.cos(43*angle+24*h)
   if(i<vertices.count){
@@ -87,9 +139,12 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
    const a=i%detail/detail*2*Math.PI
    const grain=low?.095*Math.sin(13*a+2*t)+.067*Math.cos(9*a-1.7*t):.12*Math.sin(33*a+2*t)+.084*Math.cos(45*a-1.7*t)
    const ring=.038*striae(t,a)
-   const band=.31*pad((t-.89)/.078)
+   const seam=t-.897-.019*Math.sin(7*a)-.012*Math.sin(15*a)
+   const band=.22*pad(seam/.069)-.24*clip((seam-.028)/.074)
+   const arc=t+.026*Math.sin(a*3)+.013*Math.cos(a*5)
+   const growth=.043*Math.sin(arc*38)+.022*Math.sin(arc*81+Math.sin(a*8))
    const dust=.35*clip((.032-h)*45)*(.6+.4*Math.cos(9*a))
-   light+=grain+ring+band+dust-.39*pad((t-.99)/.08)
+   light+=grain+ring+band+growth+dust-.30*pad((t-.99)/.08)
   }
   pigment.setXYZ(i,pigment.getX(i)*light,pigment.getY(i)*light,pigment.getZ(i)*light)
  }

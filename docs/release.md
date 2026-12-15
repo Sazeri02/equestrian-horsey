@@ -1,6 +1,10 @@
-# Development release · 0.10.185
+# Development release · 0.10.186
 
 ## Current build
+
+[The sole and coronary band](coronet.md) compares the heel in profile and from underneath at the same landing tick. Manifest d26f53c49b130f8e lists 49 payloads totalling 15,658,059 bytes. Estimated gzip size is 12,079,060 bytes.
+
+## Previous build · 0.10.185
 
 [The pastern under load](pastern.md) measures four gaits and the handover between forefeet on landing. Manifest a761b2f0fc7f6aab lists 49 payloads totalling 15,656,257 bytes. Estimated gzip size is 12,078,374 bytes.
 

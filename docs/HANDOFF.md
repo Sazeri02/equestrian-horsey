@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.185** checks [fetlock motion](pastern.md) and shoe placement. Review close turns and the hairline at the hoof.
+The current build **0.10.186** documents the [revised hoof](coronet.md). Check the shape of the frog and the hairline on pale feet.
+
+Build **0.10.185** checks [fetlock motion](pastern.md) and shoe placement. Review close turns and the hairline at the hoof.
 
 Build **0.10.184** compares [the same sand ride](sand-roll.md) with identical contact times. Review small speakers and late-frame sound.
 
