@@ -58,15 +58,16 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      const {wear,red,green,blue}=grass!
      const worn=rail*(.52-.31*rut+.24*grain)
      const stress=wear(x,z)
+     const hay=grass!.straw(x,z)*(1-.67*clip(stress))*(1+.42*grain)
      const thin=clip(stress+.41*patch+.53*clump+.26*grain)
      const bare=clip((thin-.68)*1.54+clump*.39+grain*.67)
      // Bright leaf edges and roller tracks lose contrast in the
      // diffuse light under the covered stand.
      const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
      const d=l+tone(x,z,rail,thin,patch)*(1-.54*shadow)-.034*patch+.023*clump-.066*rail+.032*rut*rail+.075*(stress-.25)
-     data[n++]=(red+dry*8+thin*16+bare*10+worn*9)*d
-     data[n++]=(green+dry*4+thin*3-bare*26-worn*6)*d
-     data[n++]=(blue+dry*4+thin*4+bare*5-worn*3)*d
+     data[n++]=(red+dry*8+thin*16+bare*10+worn*9+hay*32)*d
+     data[n++]=(green+dry*4+thin*3-bare*26-worn*6+hay*4)*d
+     data[n++]=(blue+dry*4+thin*4+bare*5-worn*3+hay*14)*d
     }
     const cast=mast(x,z)
     if(cast>0){

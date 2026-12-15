@@ -5,7 +5,7 @@ import {noise} from './weather'
 
 // Base sRGB and summer stress. Independent of sun colour and cut.
 const mixes=[
- [88,118,48,.21],[72,113,56,.08],[82,115,52,.15],[68,110,53,.05],
+ [94,113,50,.21],[72,113,56,.08],[82,115,52,.15],[68,110,53,.05],
  [89,115,49,.25],[79,115,55,.11],[87,121,53,.20],[95,123,54,.27],
  [81,118,58,.10],[75,111,49,.14]
 ]
@@ -69,7 +69,7 @@ export function sward(c:Course){
   const i=Math.floor(u),j=Math.floor(v),k=i+j*w,a=u-i,b=v-j
   return (traffic[k]*(1-a)+traffic[k+1]*a)*(1-b)+(traffic[k+w]*(1-a)+traffic[k+w+1]*a)*b
  }
- return {red,green,blue,wear,overcast:canopyStrength(site,c.night)}
+ return {red,green,blue,wear,straw:summer(site),overcast:canopyStrength(site,c.night)}
 }
 
 // At grazing angles the lit tips catch a warm reflection. The canopy
@@ -84,4 +84,18 @@ export function canopyStrength(site:number,night:boolean){
 export function grassLight(light:number,response:number){
  const shade=Math.max(0,1-light),cover=clip(response*shade)
  return [light-.08*shade-.118*cover,light-.016*cover,light+.37*shade+.217*cover]
+}
+// Straw-coloured areas persist where the summer grass has dried.
+// Keep their centres in world space across course edits and replays.
+// A separate patch of ground near the takeoff may show bare soil instead.
+export function summer(site:number){
+ const parched=[1,.19,.45,.08,.8,.1,.59,.42,.06,.24][site]
+ const broad=noise(41934+site),edge=noise(6713+site)
+ return (x:number,z:number)=>{
+  const m=broad(x*.16-z*.092,z*.16+x*.092)
+  const r=edge(.89*x+.33*z,.89*z-.33*x)
+  const y=broad(2.78*x-1.6*z,1.6*x+2.78*z)
+  const u=clip((m+.63*r+.39*y-.225)*3.72)
+  return parched*u*u*(3-2*u)
+ }
 }

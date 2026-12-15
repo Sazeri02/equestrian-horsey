@@ -145,13 +145,14 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
   let a=patches.get(k)
   if(!a){
    const r=rand(Math.imul(k,31337317)^124086)
-   a=new Float32Array(per*7)
-   for(let n=0;n<a.length;n+=7){
+   a=new Float32Array(per*8)
+   for(let n=0;n<a.length;n+=8){
     const x=i+r(),v=j+r()
     a[n]=x;a[n+1]=v;a[n+2]=6.28*r();a[n+3]=.55+.62*r()
     const wear=clip(grass?.wear(x,-v)??0)
     a[n+6]=wear
-    a[n+3]*=1-.48*wear
+    a[n+7]=(grass?.straw(x,-v)??0)*(1-.67*wear)
+    a[n+3]*=(1-.48*wear)*(1-.18*a[n+7])
     a[n+4]=night?.79+.36*r():.46+.25*r()
     a[n+5]=abs(x)<44.96&&abs(v)<59.96&&!wet(x,v)?light(x,-v):0
    }
@@ -185,8 +186,8 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
    if(near>=bands[0][1]**2)continue
    const bin=grid.get(square(u,w)),a=seed(u,w)
    let band=0
-   for(let n=0;n<a.length;n+=7){
-    if(n===bands[band][0]*7)band++
+   for(let n=0;n<a.length;n+=8){
+    if(n===bands[band][0]*8)band++
     const radius=bands[band][1]
     if(near>=radius*radius)break
     if(!a[n+5])continue
@@ -208,10 +209,10 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     mat.makeRotationY(-dir).scale(scale.set(spread,height*1.19,spread)).setPosition(x,0,-v)
     const shade=a[n+4]*a[n+5]*(1-.39*load)
     clumps.setMatrixAt(clumps.count,mat)
-    const wear=a[n+6]
+    const wear=a[n+6],hay=a[n+7]
     const canopy=clip((grass?.overcast??0)*(1-a[n+5]))
-    clumps.setColorAt(clumps.count++,color.setRGB(shade*(red+.24*wear)*(1-.28*canopy),
-     shade*(green-.11*wear)*(1-.032*canopy),shade*(blue+.24*wear)*(1+.64*canopy)))
+    clumps.setColorAt(clumps.count++,color.setRGB(shade*(red+.24*wear+.65*hay)*(1-.28*canopy),
+     shade*(green-.11*wear+.07*hay)*(1-.032*canopy),shade*(blue+.24*wear+.38*hay)*(1+.64*canopy)))
    }
   }
   if(patches.size>cells*2)for(const k of patches.keys()){

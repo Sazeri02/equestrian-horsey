@@ -1,6 +1,10 @@
-# Development release · 0.10.198
+# Development release · 0.10.199
 
 ## Current build
+
+[Dry patches on the approach](summer.md) compares two renderers at the start, approach and recovery. Manifest 2a23540dddb4d04b lists 49 payloads totalling 15,666,207 bytes. Estimated gzip size is 12,082,525 bytes.
+
+## Previous build · 0.10.198
 
 [How the ears settle after landing](pinna.md) compares the forward bend and rebound of the ears and checks the roots during a flick. Manifest 8ab7b4f1efdd1688 lists 49 payloads totalling 15,665,796 bytes. Estimated gzip size is 12,082,300 bytes.
 
