@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.103** includes [WebGPU rider close-ups](complexion.md). Check the sun angle and transitions into shade on physical devices.
+The current build **0.10.104** includes a [woven helmet and curved peak](helmet.md). Check the sunlit fabric and rear seams in moving close-ups.
+
+Build **0.10.103** includes [WebGPU rider close-ups](complexion.md). Check the sun angle and transitions into shade on physical devices.
 
 Build **0.10.102** improves [the arena lettering and hems](bunting.md). Review distant shimmer and the cost of the larger full-quality map.
 

@@ -44,3 +44,38 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  }
  console.log(JSON.stringify({low,rider,rest,shut,fold,maxStep,frames:61}))
 }
+
+// Full-detail crown has a continuous silhouette with a UV cut at the
+// rear. An accidental wrap through the texture shows as a vertical stripe.
+for(const low of [false,true]){
+ const face=new Group()
+ withDetail(low,()=>portrait(face,0,low,new MeshStandardMaterial(),false))
+ const crown=face.getObjectByName('Woven crown') as Mesh
+ if(low){assert(!crown);continue}
+ for(const part of [crown,face.getObjectByName('Bound peak') as Mesh]){
+  const {position:p,normal:n,uv}=part.geometry.attributes
+  assert.equal(p.count,uv.count)
+  assert(uv.array.every(Number.isFinite))
+  const mat=part.material as MeshStandardMaterial
+  assert(mat.map?.generateMipmaps)
+  assert.equal(mat.map,mat.roughnessMap)
+  assert.equal(mat.map,mat.bumpMap)
+  if(part!==crown)continue
+  assert(p.count<5000)
+  const w=129
+  for(let k=0;k<p.count;k++){
+   if(k>=w)assert(p.getY(k)>p.getY(k-w))
+   if(k%w===0){
+    for(const a of [p,n])for(const f of ['getX','getY','getZ'] as const)assert(Math.abs(a[f](k)-a[f](k+w-1))<1e-7)
+    assert.equal(uv.getX(k+w-1)-uv.getX(k),6)
+   }
+   assert(n.getX(k)*(p.getX(k)+.016)+n.getZ(k)*p.getZ(k)>0)
+  }
+  const a=part.geometry.index!.array
+  for(let k=0;k<a.length;k+=3){
+   const u=Array.from(a.slice(k,k+3),j=>uv.getX(j))
+   assert(Math.max(...u)-Math.min(...u)<.08)
+  }
+  console.log({crown:p.count,triangles:a.length/3})
+ }
+}

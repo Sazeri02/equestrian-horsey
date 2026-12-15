@@ -1,6 +1,10 @@
-# Development release · 0.10.103
+# Development release · 0.10.104
 
 ## Current build
+
+[Helmet in sunlight](helmet.md) compares the shape and highlight through the stride. Manifest db39f486f1a0ec3c lists 46 payloads totalling 15,573,989 bytes. Estimated gzip size is 12,041,334 bytes.
+
+## Previous build · 0.10.103
 
 [Rider close-up](complexion.md) compares the eye and cheek through a jump on two renderers. Manifest d770dc98273f87c2 lists 46 payloads totalling 15,572,057 bytes. Estimated gzip size is 12,040,556 bytes.
 
