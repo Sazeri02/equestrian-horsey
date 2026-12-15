@@ -1,6 +1,10 @@
-# Development release · 0.10.71
+# Development release · 0.10.72
 
 ## Current build
+
+[Tail clearance](clearance.md) compares the loose locks across the double from two rear angles. Manifest a69e5274833a5d5d lists 42 payloads totalling 15,532,403 bytes. Estimated gzip size is 12,023,876 bytes.
+
+## Previous build · 0.10.71
 
 [The far rows](upper-tier.md) compares 48 pairs of views on a recorded schooling ride. Manifest e267e2f476e1e26f lists 42 payloads totalling 15,531,458 bytes. Estimated gzip size is 12,023,369 bytes.
 

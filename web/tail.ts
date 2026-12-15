@@ -1,3 +1,4 @@
+import {hindClearance} from './clearance'
 import {fibres} from './mane'
 import {grooming} from './groom'
 import * as T from 'three'
@@ -82,6 +83,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   veil.castShadow=false;veil.frustumCulled=false;veil.name='Tail guard hairs'
  }
  const ends=locks.map(()=>V())
+ const {leg,constrain}=hindClearance()
 
  // A small family of curves keeps adjacent locks together. Recompute
  // them analytically so a seek never needs the previous frame.
@@ -185,7 +187,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // the saddle. Release the fan towards the tips and on landing.
     const trail=clip((k-.03)*2.4)*clip((.79-h)*4.3)
     const across=axis.z+q*u.z+w*b.z
-    const c=dock.z+across+trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z))
+    const free=dock.z+across+trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z))
+    const c=constrain(ax,by,free,r)
     for(const [ca,sa] of offsets){
      const du=r*ca,dv=r*sa
      pos.setXYZ(v++,ax+du*u.x+dv*b.x,by+du*u.y+dv*b.y,c+du*u.z+dv*b.z)
@@ -195,5 +198,5 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   }
   pos.needsUpdate=true;geo.computeVertexNormals()
  }
- return {set,ends,mesh:o}
+ return {set,ends,mesh:o,leg}
 }

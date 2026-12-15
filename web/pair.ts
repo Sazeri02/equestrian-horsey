@@ -148,6 +148,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const {mane,set:setMane}=crest(root,horse,dress,low,mount)
  for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),(i===0&&(mount===0||mount===2))||mount===5,low))
  const tail=plume(body,low,mount)
+ const rear=[V(),V(),V(),V()]
  const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const rider=group(root),torso=group(rider),jacket=group(torso)
@@ -382,6 +383,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
+   if(!fore){
+    rear[0].copy(upper).applyMatrix4(inverseSpine)
+    rear[1].copy(knee).applyMatrix4(inverseSpine)
+    rear[2].copy(ankle).applyMatrix4(inverseSpine)
+    rear[3].copy(toe).applyMatrix4(inverseSpine)
+    tail.leg(i/2,rear)
+   }
    let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot]
    chain.forEach((m,j)=>move(bones[3+i*4+j],m))
    if(fore){

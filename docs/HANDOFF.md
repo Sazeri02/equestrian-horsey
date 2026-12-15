@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.71** uses [simpler distant spectators](upper-tier.md). Check moving transitions at intermediate resolutions on a physical GPU.
+The current build **0.10.72** uses [hind leg clearance](clearance.md) to guide the tail. Watch the first two Athens fences and inspect the crease under the thigh.
+
+Build **0.10.71** uses [simpler distant spectators](upper-tier.md). Check moving transitions at intermediate resolutions on a physical GPU.
 
 Build **0.10.70** adds [Athens cross-lighting](crosslight.md). Review the silhouette on longer turns and measure texture upload time.
 
