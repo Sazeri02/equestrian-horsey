@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.184** compares [the same sand ride](sand-roll.md) with identical contact times. Review small speakers and late-frame sound.
+The current build **0.10.185** checks [fetlock motion](pastern.md) and shoe placement. Review close turns and the hairline at the hoof.
+
+Build **0.10.184** compares [the same sand ride](sand-roll.md) with identical contact times. Review small speakers and late-frame sound.
 
 Build **0.10.183** shows the [tail in profile](stream.md). The historical lift and timing limits still fail on high flicks.
 

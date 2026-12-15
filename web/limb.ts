@@ -76,3 +76,20 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  const knee=upper.clone().addScaledVector(lower,advance).addScaledVector(normal,(fore?1:-1)*turn)
  return {bind,points:[root,upper,knee,end]}
 }
+
+// The pastern rocks back under load while the wall and shoe stay
+// fixed. Derive support from the shoe passing beneath the body. It
+// must be reconstructible on a seek and release smoothly at toe-off.
+export function yieldPastern(foot:Matrix4,fore:boolean,travel:number,height:number,reach:number,speed:number,flex:number){
+ const smooth=(t:number)=>clip(t)**2*(3-2*clip(t))
+ const pace=smooth((speed-.16)/1.22)
+ const span=Math.max(.225,Math.min(.61,.5*reach))
+ const centred=smooth(1-Math.abs(travel/span-.07)*.91)
+ const bearing=smooth(1-height/.045)*smooth(1-Math.abs(flex)/.19)
+ const angle=pace*bearing*centred*(fore?1:.81)*(.083+.117*smooth((speed-1.5)/6))
+ if(angle<1e-6)return
+ const h=V(fore?.669:-.739,.078,0)
+ const tissue=new Matrix4().makeRotationZ(angle)
+ tissue.setPosition(h.clone().sub(h.applyMatrix4(tissue)))
+ foot.multiply(tissue)
+}

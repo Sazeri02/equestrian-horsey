@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.184** softens the second pulse of [a trotting pair on sand](docs/sand-roll.md).
+**Development build 0.10.185** lets the [fetlocks yield over planted shoes](docs/pastern.md) during the stride and on landing.
+
+Build 0.10.184 softens the second pulse of [a trotting pair on sand](docs/sand-roll.md).
 
 Build 0.10.183 frees the [tail through canter and recovery](docs/stream.md) from a constraint meant for jumps.
 

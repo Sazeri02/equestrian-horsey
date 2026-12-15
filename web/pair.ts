@@ -37,7 +37,7 @@ import {hinge,quarters} from './pelvis'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
 import {blades,excursion} from './scapula'
-import {placeLeg} from './limb'
+import {placeLeg,yieldPastern} from './limb'
 import {headstall,forelock} from './headstall'
 import {coat,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
@@ -446,6 +446,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k)
    nostrils[j](flare)
   }
+  const open=xc?Number(g===4):ease(clip((speed-7.1)/.76))
+  const duty=g===1?.63:g===2?.404:.295-.075*open
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]),flex=s[l+3]
    // Estimate a support plane from the four extremities of the shoe. Use
@@ -460,7 +462,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // lifts. The fetlock, skinned foot and rigid shoe share this pivot.
    if(fore&&xc)breakover(sole,toe.x,flex,speed)
    const footBase=V(fore?.699:-.71,0,z),foot=sole.clone().multiply(new T.Matrix4().makeTranslation(-footBase.x,0,-footBase.z))
+   const clearance=xc?toe.y+s[33]-localHeight(toe.x,toe.z):toe.y
    const leading=side*s[8]>0
+   // The first forefoot leaves the ground early as the second takes
+   // over. Move its peak loading forward during that short support.
+   const first=fore&&!leading?ease(clip((incoming+.067)/.065))*(1-ease(clip((incoming-.063)/.07))):0
+   yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duty*(1-.36*first),speed,flex)
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading)
