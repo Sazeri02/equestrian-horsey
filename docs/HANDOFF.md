@@ -1,6 +1,6 @@
 # The Last Stride · development handoff
 
-Development resumed with 0.10.0. **0.10.1** adds the [press stand, lighting and foreleg study](markopoulo.md). Start with the [Grand Prix guide and open work](grand-prix.md) for the expanded scope. The material below covers the original Athens game. Final acceptance against the 27-section brief remains open. Start with the [section checklist](coverage.md#specification-checklist), [fixtures A–H](acceptance.md#fixture-checklist) and [build instructions](release.md). Older study results describe the revisions named in their headings.
+The current build **0.10.2** includes the [Athens timing end and live screen](timing-end.md). Check the screen on hardware WebGL and WebGPU and review the two gate positions against other angles. Development resumed with 0.10.0. **0.10.1** adds the [press stand, lighting and foreleg study](markopoulo.md). Start with the [Grand Prix guide and open work](grand-prix.md) for the expanded scope. The material below covers the original Athens game. Final acceptance against the 27-section brief remains open. Start with the [section checklist](coverage.md#specification-checklist), [fixtures A–H](acceptance.md#fixture-checklist) and [build instructions](release.md). Older study results describe the revisions named in their headings.
 
 ## Run it
 

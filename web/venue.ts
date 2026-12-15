@@ -1,3 +1,4 @@
+import {scoreOffset,timingEnd} from './timing'
 import {arenaLight} from './arena-light'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
@@ -253,12 +254,13 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const stop=stops[c.circuit?.site??0]
  const bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
+ const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
  const weather=dress?undefined:perimeter(sc,c,performanceMode)
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
   let st=group(structure,-sin(ang)*d,0,z0-cos(ang)*d),signs=group(sc,st.position.x,0,st.position.z);st.rotation.y=signs.rotation.y=ang
-  if(!dress&&side===2)continue
+  if((!dress&&side===2)||(relay&&side===0))continue
   let sections=Math.round(w*2/11)
   if(fabric)for(let j=0;j<sections;j++){
    let x=(2*j+1)*w/sections-w
@@ -387,7 +389,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   for(let i=0;i<18;i++)box(lights,0xaeb5b4,(i%6-2.5)*.935,(Math.floor(i/6)-1)*.9,.22,.79,.66,.24)
  }
  bake(tower,true)
- const score=group(sc,0,0,z0-L-4)
+ const score=group(sc,relay?scoreOffset:0,0,z0-L-4)
  box(score,0x1c292d,0,6,0,16.9,6.1,.63);box(score,navy,0,9,0,17,.28,1.78)
  for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
  const board=sign(640,218,()=>{},false)
@@ -402,7 +404,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   ctx.font='bold 24px monospace';ctx.fillStyle='#89acd6';ctx.fillText((c.circuit?stop.city.toUpperCase()+' GP':'ATHENS  2004')+'    •    '+number,22,193)
   board.map!.needsUpdate=true;last=time+fault+name+number
  }
- return {seating,weather,board:drawBoard}
+ return {seating,weather,board:drawBoard,relay}
 }
 function pot(p:T.Group,x:number,z:number,k:number){
  rod(p,0x91432f,V(x,0,z),V(x,.29,z),.19,.259,9);rod(p,0xbc714c,V(x,.255,z),V(x,.307,z),.269,.27,10)
@@ -642,7 +644,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   main.shadow.camera.updateProjectionMatrix()
   peopleFrame=treeFrame=-Infinity
  }
- return {load,board,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];waves?.clear()},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];waves?.clear()},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   const splash=wet(c,x,v),r=rand(tick*13+limb)
   for(let i=0;i<(splash?(c.mode===2?34:22):court?6:4);i++){
    let amp=splash?2:.76

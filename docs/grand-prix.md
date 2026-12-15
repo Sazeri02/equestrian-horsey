@@ -1,4 +1,4 @@
-# Grand Prix · 0.10.1
+# Grand Prix · 0.10.2
 
 Open **Grand Prix**, pick a venue, then choose the course, horse and footing. Selecting a new venue restores its suggested footing. Choose **Review round → Enter arena**. On Guided, tap W three times for canter. The line aid uses the same course plan on both surfaces. Use the camera control to switch views. Esc opens the pause menu. Retire after starting to keep an attempt for playback.
 
@@ -6,7 +6,7 @@ These are independent jumping rounds. The Athens championship remains under **Co
 
 | City | Setting | Architecture and light | Suggested footing |
 | --- | --- | --- | --- |
-| Athens | Markopoulo | Press gallery on raking supports, white planters, west canopy, flag line and open banks | Grass |
+| Athens | Markopoulo | Press gallery on raking supports, west canopy, planted bank, paired screens and tall banners | Grass |
 | Aachen | Hauptstadion | Peaked cables and twin suspended canopies in high summer light | Grass |
 | Calgary | Spruce Meadows | Timber gables and clock towers, low warm sun | Grass |
 | Dublin | RDS Main Arena | Scalloped ironwork, green roofs and brick galleries under a pale sky | Grass |
@@ -37,6 +37,8 @@ For horse1.mp4 the overview sampled 00:00–29:59 at one frame per minute, 30:00
 | horse2 · 00:18–00:21.2 | 4 fps | Paired pale guide marks bend down the lane. The grey tail crosses the hindquarters as the rider and camera follow the line. |
 
 The [0.10.1 study](markopoulo.md) continues the film review with a daylight pan, the grey horse crossing into shade and two passages under lights. It includes [both surfaces at all ten venues](../evidence/circuit/footing.jpg).
+
+[Timing end](timing-end.md) follows the pan at 1:28:04 into the rail view at 1:28:11. In Athens, look past the first jump from Follow to see the live video board to the left of the yellow control building. The elapsed time and faults appear separately to its right.
 
 ## Verification and next work
 

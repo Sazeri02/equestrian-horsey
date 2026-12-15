@@ -5,8 +5,8 @@ const page=await browser.newPage({viewport:{width:1200,height:750}})
 let err=[]
 page.on('pageerror',e=>{err.push(e);console.log('ERROR',e)})
 page.on('console',e=>{if(['error','warning'].includes(e.type()))console.log(e.text().slice(0,230))})
-page.setDefaultTimeout(45000)
-const screenshot=async name=>{await page.screenshot({path:'../'+name+'.png',timeout:50000});console.log(name,Date.now(),(await page.locator('main').innerText()).slice(0,300))}
+page.setDefaultTimeout(Number(process.env.TIMEOUT||45000))
+const screenshot=async name=>{await page.screenshot({path:(process.env.OUT||'..')+'/'+name+'.png',timeout:Number(process.env.TIMEOUT||50000)});console.log(name,Date.now(),(await page.locator('main').innerText()).slice(0,300))}
 const click=async a=>page.locator('[data-act="'+a+'"]').first().click({force:true})
 try {
 // Observe the real 640 by 218 arena texture and HUD on the production

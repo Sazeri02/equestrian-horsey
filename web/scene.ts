@@ -77,6 +77,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   showGhost()
   if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
   if(sc){
+   land.relay?.dispose()
    restoreSun?.();restoreSun=undefined
    let mats=new Set<T.Material>(),geos=new Set<T.BufferGeometry>()
    sc.traverse(o=>{
@@ -199,6 +200,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   // On a tall viewport retain enough foreground to show the ground down to the controls.
   camera.near=cam===6?Math.min(2.76,.38+2.17*aspect):.04
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
+  if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera)
   backdrop.hidden=!home
   if(home){
    const scenery=sc.children.filter(o=>o!==actor.root&&!(o instanceof T.Light))

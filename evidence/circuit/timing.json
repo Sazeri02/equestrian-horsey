@@ -1,0 +1,157 @@
+{
+  "manifest": "e6b3d10963485680",
+  "renderer": "Chromium WebGL 2 via SwiftShader",
+  "test": "tests/timing-end.mjs",
+  "resolution": [
+    960,
+    540
+  ],
+  "Performance": [
+    {
+      "name": "play-606",
+      "tick": 606,
+      "angle": "play",
+      "bones": 21,
+      "image": 1574369575,
+      "colours": 253,
+      "wind": 2040800864
+    },
+    {
+      "name": "wide-848",
+      "tick": 848,
+      "angle": "wide",
+      "bones": 21,
+      "image": 4213359498,
+      "colours": 253,
+      "wind": 289417374
+    },
+    {
+      "name": "rider-748",
+      "tick": 748,
+      "angle": "rider",
+      "bones": 21,
+      "image": 935786175,
+      "colours": 253,
+      "wind": 2230208155
+    },
+    {
+      "name": "screen-848",
+      "tick": 848,
+      "angle": "screen",
+      "bones": 21,
+      "image": 4213359498,
+      "colours": 253,
+      "wind": 289417374
+    },
+    {
+      "name": "rail-770",
+      "tick": 770,
+      "angle": "rail",
+      "bones": 21,
+      "image": 3695639474,
+      "colours": 253,
+      "wind": 1940499711
+    },
+    {
+      "name": "portal-860",
+      "tick": 860,
+      "angle": "portal",
+      "bones": 21,
+      "image": 3478413106,
+      "colours": 253,
+      "wind": 2564317118
+    },
+    {
+      "name": "night-wide-848",
+      "tick": 848,
+      "angle": "wide",
+      "bones": 21,
+      "image": 2071612907,
+      "colours": 248,
+      "wind": 289417374
+    },
+    {
+      "name": "night-screen-848",
+      "tick": 848,
+      "angle": "screen",
+      "bones": 21,
+      "image": 2071612907,
+      "colours": 248,
+      "wind": 289417374
+    }
+  ],
+  "Cinematic": [
+    {
+      "name": "play-606",
+      "tick": 606,
+      "angle": "play",
+      "bones": 100,
+      "image": 3199710709,
+      "colours": 253,
+      "wind": 2735929170
+    },
+    {
+      "name": "wide-848",
+      "tick": 848,
+      "angle": "wide",
+      "bones": 100,
+      "image": 2435979136,
+      "colours": 254,
+      "wind": 2140449332
+    },
+    {
+      "name": "rider-748",
+      "tick": 748,
+      "angle": "rider",
+      "bones": 100,
+      "image": 2977497053,
+      "colours": 254,
+      "wind": 2320317264
+    },
+    {
+      "name": "screen-848",
+      "tick": 848,
+      "angle": "screen",
+      "bones": 100,
+      "image": 2435979136,
+      "colours": 254,
+      "wind": 2140449332
+    },
+    {
+      "name": "rail-770",
+      "tick": 770,
+      "angle": "rail",
+      "bones": 100,
+      "image": 3420285263,
+      "colours": 254,
+      "wind": 1560384147
+    },
+    {
+      "name": "portal-860",
+      "tick": 860,
+      "angle": "portal",
+      "bones": 100,
+      "image": 1376090739,
+      "colours": 254,
+      "wind": 3145302858
+    },
+    {
+      "name": "night-wide-848",
+      "tick": 848,
+      "angle": "wide",
+      "bones": 100,
+      "image": 403864738,
+      "colours": 249,
+      "wind": 2140449332
+    },
+    {
+      "name": "night-screen-848",
+      "tick": 848,
+      "angle": "screen",
+      "bones": 100,
+      "image": 403864738,
+      "colours": 249,
+      "wind": 2140449332
+    }
+  ]
+}

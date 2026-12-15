@@ -1,3 +1,4 @@
+import {scoreOffset} from './timing'
 import {stops} from '../content/circuit'
 import * as T from 'three'
 import type {Course} from '../content/courses'
@@ -79,7 +80,7 @@ function branding(course:Course){
 function colours(){
  const A='#f8f7ed',B='#1148a1',R='#d43237',Y='#ffc938',G='#14805a',D='#172637'
  const flags=[[B,A,R],[G,A,R],[R,A,G],[D,R,Y],[R,A,B],[B,Y,R],[R,Y,R],[B,A,B],[A,R],[G,A,'#e88027'],[B,A,R],[R,A,R],[Y,G,R],[D,Y,R]]
- const tex=canvasTexture(512,1024,ctx=>{
+ const tex=canvasTexture(512,1152,ctx=>{
   flags.forEach((stripes,k)=>{
    const vertical=[0,1,5,9,13].includes(k)
    stripes.forEach((color,i)=>{
@@ -98,13 +99,22 @@ function colours(){
   // Sweden
   ctx.fillStyle=B;ctx.fillRect(0,960,512,64)
   ctx.fillStyle=Y;ctx.fillRect(0,985,512,13);ctx.fillRect(160,960,64,64)
+  for(const i of [0,1]){
+   ctx.save();ctx.translate(0,1024+64*i)
+   ctx.fillStyle=i?'#0a90d2':'#f4c322';ctx.fillRect(0,0,512,64)
+   ctx.fillStyle=i?'#3db5da':'#ffda51'
+   ctx.beginPath();ctx.moveTo(0,64);ctx.lineTo(512,12);ctx.lineTo(512,45);ctx.fill()
+   ctx.fillStyle='#045795';ctx.fillRect(0,0,512,16)
+   ctx.fillStyle=A;ctx.beginPath();ctx.ellipse(256,8,68,4,0,0,PI*2);ctx.fill()
+   ctx.restore()
+  }
  })
  return new T.MeshLambertMaterial({map:tex,side:T.DoubleSide})
 }
 
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
 function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean){
- const cols=flags?low?6:10:low?9:21,rows=flags?2:low?2:4,bands=flags?16:6
+ const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?2:low?6:12):low?2:4,bands=flags?18:6
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
  const p=new T.BufferAttribute(new Float32Array(panels.length*per*3),3)
@@ -124,7 +134,11 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
    const c=cos(a.turn),s=sin(a.turn)
    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
     const u=i/cols,v=j/rows
-    if(flags){
+    if(flags&&a.band>=16){
+     // The top edge hangs from a horizontal spar. Flutter grows down the fly.
+     const f=1-v,wind=5*f+1.6*u+a.phase-time*3.4
+     p.setXYZ(t++,a.x+u*a.width+f*(.26+.18*sin(wind)),a.y-4.72*f+.087*f*cos(wind+u),a.z+f*(.31*sin(wind)+.12*sin(wind*2+u*7)))
+    }else if(flags){
      const f=pennant(u,v,a.phase,time)
      p.setXYZ(t++,a.x+f.x,a.y+f.y,a.z+f.z)
     }else{
@@ -178,7 +192,8 @@ function pavilion(st:T.Group,x:number,h:number,z:number,width:number,low:boolean
 export function perimeter(sc:T.Scene,course:Course,low:boolean){
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
- const entry=course.g[0].p[0]
+ const entry=course.g[0].p[0],athens=!course.circuit?.site
+ const cap=new T.SphereGeometry(.124,8,6)
  for(let side=0;side<4;side++){
   const turn=side*PI/2,c=cos(turn),s=sin(turn),long=side%2===1
   const w=long?60:45,d=long?45:60
@@ -195,6 +210,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
    for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
     box(root,white,u,.59,-.173,.147,1.205,.131)
+    if(athens)mesh(root,cap,white,u,1.33,-.17)
     if(!low)box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
    }
    for(let j=0;j<count;j++){
@@ -215,14 +231,26 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
    turn:turn-3*PI/4,width:depth*Math.SQRT2,phase:r()*6,band:side%2?2:1})
   if(side===2)continue
   const crest=6.96
-  earth(green,-w-15.7,w+15.7,crest,low)
+  if(athens&&side===0){
+   earth(green,-w-15.7,-40.3,crest,low)
+   earth(green,-33.7,w+15.7,crest,low)
+   box(root,shadow,-37,3.44,-13,6.71,6.93,6.7)
+  }else earth(green,-w-15.7,w+15.7,crest,low)
   box(root,course.circuit?.site?stops[course.circuit.site].trim:0x6db0d8,0,crest+.601,-16.11,2*w+29,1.23,.16)
   box(root,0xa7c9dc,0,crest+1.227,-16.11,2*w+29,.08,.166)
   for(let j=-w-13;j<w+15;j+=6.03)box(root,steel,j,crest+.697,-16.01,.093,1.394,.113)
   if(side===0)for(const j of [-1,1]){
    box(root,0x619abf,j*60.23,crest+.623,-15.69,2.18,1.29,.124).rotation.y=-j*PI/4
   }
-  if(!course.circuit?.site&&side===0)for(const j of [-1,1])pavilion(root,22*j,crest,-18,20,low)
+  if(athens&&side===0){
+   for(let j=0;j<6;j++)for(let i=0;i<5;i++){
+    const x=(j-2.5)*15.3+(i-2)*2.61,y=crest+8.41
+    box(root,white,x,y-4.17,-17.1,.081,8.54,.081)
+    box(root,steel,x+.81,y+.024,-17.1,1.69,.054,.067)
+    flags.push({x,y,z:-d-17.1,turn,phase:.83*x,width:1.56,band:16+([0,2,5].includes(j)?0:1)})
+   }
+   continue
+  }
   const poles=long?16:14
   for(let i=0;i<poles;i++){
    const x=(i+.5-poles/2)*(2*w-1)/poles
@@ -232,19 +260,20 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
    flags.push({x:c*x-(d+15.62)*s,y:y-1.095,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:1.79,band:(i+side*3+8)%16})
   }
  }
+ const cabinet=group(solid,athens?scoreOffset:0)
  // Catwalk, working access ladder and cabinet supports at the timing end.
  for(const j of [-1,1]){
   // A continuous grass bank runs behind the scoreboard. The texture
   // opening is intentionally left clear of poles and braces.
   const x=6.3*j
-  box(solid,shadow,x,1.56,-64.33,1.04,3.09,.66)
-  box(solid,steel,x,.461,-64.33,1.57,.96,1.29)
-  rod(solid,steel,V(x,1.22,-64.11),V(x+1.42*j,3.12,-64.11),.115,.115,5)
-  box(solid,0x253244,8.398*j,6.1,-63.73,.186,5.93,1.06)
-  for(const a of [-1,1])box(solid,steel,x+a*.3,2.28,-64.788,.076,3.4,.082)
-  if(!low)for(let i=0;i<11;i++)box(solid,steel,x,.689+i*.274,-64.839,.64,.061,.079)
+  box(cabinet,shadow,x,1.56,-64.33,1.04,3.09,.66)
+  box(cabinet,steel,x,.461,-64.33,1.57,.96,1.29)
+  rod(cabinet,steel,V(x,1.22,-64.11),V(x+1.42*j,3.12,-64.11),.115,.115,5)
+  box(cabinet,0x253244,8.398*j,6.1,-63.73,.186,5.93,1.06)
+  for(const a of [-1,1])box(cabinet,steel,x+a*.3,2.28,-64.788,.076,3.4,.082)
+  if(!low)for(let i=0;i<11;i++)box(cabinet,steel,x,.689+i*.274,-64.839,.64,.061,.079)
  }
- box(solid,shadow,0,2.94,-64.03,17.22,.281,1.12)
+ box(cabinet,shadow,0,2.94,-64.03,17.22,.281,1.12)
  // Only the original arena casts detailed shadows. This assembly sits
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)

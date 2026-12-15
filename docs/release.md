@@ -1,6 +1,10 @@
-# Development release · 0.10.1
+# Development release · 0.10.2
 
 ## Current build
+
+[The Athens timing end](timing-end.md) adds an in-world live horse camera, a new control building and entrance details to jumping. Manifest e6b3d10963485680 lists 29 payloads totalling 7,750,821 bytes. Gzip estimates total 5,123,414 bytes. Simulation, saves, audio and scoring are unchanged.
+
+## Previous build · 0.10.1
 
 [Press stand, lighting and foreleg study](markopoulo.md) covers the 0.10.1 changes. The static build uses manifest 20633056cc3e664f with 29 payloads totalling 7,742,665 bytes. Gzip estimates total 5,119,728 bytes. The simulation and the four selected Suno edits are unchanged.
 
