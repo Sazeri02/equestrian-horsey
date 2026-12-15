@@ -3,11 +3,11 @@ import {readFileSync} from 'node:fs'
 import {Run} from '../web/run'
 import {fresh,checked} from '../web/vault'
 import {hash,empty} from '../web/sim'
-import {mounts,stops,tracks,visit} from '../content/circuit'
+import {mounts,stops,coursesAt,visit} from '../content/circuit'
 import {sandGrid} from '../web/footing'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 let count=0
-for(const [site,stop] of stops.entries())for(const [mount] of mounts.entries())for(const sand of [false,true])for(const t of tracks){
+for(const [site,stop] of stops.entries())for(const [mount] of mounts.entries())for(const sand of [false,true])for(const t of coursesAt(site)){
  const c=visit(t,site,mount,sand)
  assert.equal(hash(c),hash(t))
  assert.ok(c.name.startsWith(stop.city))

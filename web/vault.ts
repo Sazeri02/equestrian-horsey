@@ -1,4 +1,4 @@
-import {visit} from '../content/circuit'
+import {coursesAt,visit} from '../content/circuit'
 import {linked,singles} from '../content/field'
 import {Course,intro} from '../content/courses'
 import {Result,Session,create,disciplines,programs} from './competition'
@@ -47,7 +47,7 @@ function sameGates(c:Course,saved:Course){
   })
 }
 function validateRide(r:Ride){
- let c=known.find(q=>q.id===r.c.id)
+ let c=(r.c.circuit?coursesAt(r.c.circuit.site):known).find(q=>q.id===r.c.id)
  assert(c&&[4,5,6,7,8,9,10,11,12,13,14,15].includes(r.version)&&r.hash===hash(r.c)&&sameGates(c,r.c),'Ride version or course mismatch')
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit

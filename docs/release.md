@@ -1,6 +1,12 @@
-# Development release · 0.10.7
+# Development release · 0.10.8
 
 ## Current build
+
+The [Grand Prix tour](tour.md) adds 20 routes, clear-round progression, venue skies, terrain and course-specific surface wear. Manifest d303c22749caba09 lists 35 payloads totalling 7,947,296 bytes. Gzip estimates total 5,300,851 bytes. The ride simulation is unchanged. The save reader now validates local courses against the selected venue.
+
+The numerical suite passed, including 240 Guided clears and replay checks for the new courses. Software WebGL checks covered ten venues in Performance and two in Cinematic. The packaged game passed course selection, a Monaco save and replay, and a live Aachen main round and jump-off. GPU performance, WebGPU material parity and final art acceptance remain open.
+
+## Previous build · 0.10.7
 
 [Individual carriage and leg markings](carriage.md) adds six head and neck profiles for jumping. Manifest d79b36a93628b21e lists 35 payloads totalling 7,937,909 bytes. Gzip estimates total 5,296,542 bytes. Scoring, simulation and save format are unchanged.
 

@@ -52,7 +52,7 @@ try{
    return {tick,cam,mask:s[15],bones:h.skeleton.bones.length,pose:h.skeleton.bones.map(b=>b.matrixWorld.elements),triangles:h.geometry.index.count/3,backend:view.backend,ms:performance.now()-t,programs:info.programs.length,jpg}
   }
  },rich)
- for(let site=0;site<10;site++){
+ for(const site of (process.env.SITES||"0,1,2,3,4,5,6,7,8,9").split(",").map(Number)){
   const mount=(site+3)%6,sand=(site>=5)!==Boolean(process.env.SWAP)
   await p.evaluate(args=>window.prepare(...args),[site,mount,sand])
   for(const cam of process.env.SWAP?[99,5]:site===0?[99,98,97,5,0]:site===5||site===8?[99,5,0,4]:[99,5,0]){

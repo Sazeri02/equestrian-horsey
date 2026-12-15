@@ -1,3 +1,5 @@
+import {atmosphere} from './weather'
+import {ringSoil} from './ring-soil'
 import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
@@ -71,16 +73,15 @@ function soil(sand:boolean,xc:boolean){
     return ((1-dx)*a[top+left]+dx*a[top+right])*(1-dy)+((1-dx)*a[down+left]+dx*a[down+right])*dy
    }
   }
-  const clump=!sand&&!xc?[grain(16),grain(64),grain(256)]:null
+  const clump=[grain(16),grain(64),grain(256)]
   for(let i=0;i<1024*1024;i++){
-   let x=i%1024,y=i>>10,t=clump?
-    (r()-.5)*.41+.073*clump[0](x,y)+.161*clump[1](x,y)+.228*clump[2](x,y):
-    (r()-.5)*.55+.044*sin(.1043*x+.35*sin(y*.02))*cos(y*.05)+.033*cos(y*.123+x*.049)
+   let x=i%1024,y=i>>10,t=
+    (r()-.5)*.46+.046*clump[0](x,y)+.109*clump[1](x,y)+.19*clump[2](x,y)
    if(sand){
     // 1.75 m repeat. Fine parallel teeth wander inside wider groomer passes.
     const a=.00613592315*x,b=.00613592315*y
     const phase=31*a+.41*sin(b)+.081*sin(9*b+3*a)
-    t=.72*t+.041*sin(phase)+.017*sin(2*phase+.41)+.009*cos(6*a)*cos(7*b)
+    t=.78*t+.022*sin(phase)+.009*sin(2*phase+.41)
    }
    const col=sand?[218,186,143]:xc?[162,145,84]:[111,139,65]
    for(let k=0;k<3;k++)d.data[4*i+k]=col[k]*(1+t)
@@ -128,7 +129,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  let p=geo.getAttribute('position'),colors=[]
  for(let i=0;i<p.count;i++){
   let x=p.getX(i),z=p.getZ(i);p.setY(i,field(c,x,z))
-  let brightness=.876+.074*Math.tanh(3*sin((z+x*.12)*.52))+.047*sin(x*.43)*cos(z*.37)+r()*.11
+  let brightness=.896+.034*sin(x*.43)*cos(z*.37)+r()*.082
   brightness*=1-.08*clip((Math.max(Math.abs(z)-59,Math.abs(x)-44)+1.6)/2.6)
   const light=irradiance(x,z),shade=Math.max(0,1-light)
   colors.push(brightness*(light-.08*shade),brightness*light,brightness*(light+.37*shade))
@@ -170,24 +171,8 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  // Atmosphere is fixed to the camera horizontally. Ridges are independently shaded strips.
  const sky=group(sc)
- const night=c.night,light=illumination(c),axis=light.sun.normalize()
- let dome=new T.SphereGeometry(1400,performanceMode?32:56,performanceMode?32:50)
- let pos=dome.getAttribute('position'),rgb=[]
- for(let i=0;i<pos.count;i++){
-  let y=pos.getY(i)/1400
-  const ray=V().fromBufferAttribute(pos,i).normalize()
-  const dot=Math.max(0,ray.dot(axis))
-  const col=new T.Color(light.sky).lerp(new T.Color(light.mid),clip(y*4)**.63).lerp(new T.Color(light.zenith),clip(y*1.48))
-  if(!night){
-   const sunWash=dot**8*(light.late?.44:.19)+dot**72*.44
-   col.lerp(new T.Color(light.key),sunWash)
-   const veil=clip(.36+.26*sin(ray.x*23+7*sin(ray.z*4)+y*65)+.3*sin(ray.x*9-ray.z*7+y*52))
-   col.lerp(new T.Color(0xfffaf1),veil*clip(y*7)*clip(1-y*1.65)*(light.soft?.51:.16))
-  }
-  rgb.push(...col.toArray())
- }
- dome.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- const o=mesh(sky,dome,new T.MeshBasicMaterial({side:T.BackSide,vertexColors:true,fog:false}));o.castShadow=o.receiveShadow=false;o.renderOrder=100
+ const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
+ atmosphere(sky,c.circuit?.site??0,night,light,performanceMode)
  if(!night&&!light.soft){
   const haze=canvasTexture(256,256,ctx=>{
    const glow=ctx.createRadialGradient(128,128,0,128,128,128)
@@ -198,26 +183,6 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   flare.position.copy(axis).multiplyScalar(1080);flare.scale.setScalar(470);sky.add(flare)
  }
  sky.renderOrder=20
- for(let k=0;k<3;k++){
-  const pts=[],idx=[],co=[]
-  for(let i=0;i<=540;i++){
-   let a=i/540*pi*2,rad=660-144*k
-   let h=(.068+.032*sin(a*6+k*2)+.015*sin(a*15+k)+.01*r()+.009*cos(a*44)-.015*k)*rad
-   for(let j=0;j<=7;j++){
-    let radius=rad+j*8
-    pts.push(radius*sin(a),-22+(h+22)*j/7,radius*cos(a))
-    let t=[0x697e96,0x737f7f,0x717a52][k];co.push(...new T.Color(night?0x101626:t).multiplyScalar(.76+r()*.19+.15*sin(i*.3)).toArray())
-    // Preserve the horizon samples. Narrow distant faces have no use
-    // for all seven vertical subdivisions on a compact display.
-    const step=performanceMode?2:1
-    if(i%step||!i||!j||performanceMode&&j!==3&&j!==7)continue
-    const v=i*8+j,u=v-8*step,d=performanceMode?j===3?3:4:1
-    idx.push(u,u-d,v,v,u-d,v-d)
-   }
-  }
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(co,3));g.setIndex(idx);g.computeVertexNormals()
-  mesh(sky,g,new T.MeshBasicMaterial({side:T.DoubleSide,vertexColors:true})).castShadow=false
- }
  // Low irregular olive crowns with individual trunks and dark cypress spires.
  const crowns=[],trunks=[]
  const attend=xc?fieldAudience(sc,c,performanceMode,audience(c)):undefined
@@ -647,13 +612,14 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
  const light=illumination(c)
+ if(border)ringSoil(sc,c,performanceMode,light.sun)
  const main=new T.DirectionalLight(light.key,c.night?2.42:light.soft?1.68:light.late?3.46:2.88)
  sc.add(main,main.target,new T.HemisphereLight(light.fill,court?0xffdfbe:0xd4c7a6,c.night?1.21:light.soft?2.05:1.47))
  const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.61:.7)
  if(c.night)rim.position.copy(bankAxis(-1,1))
  else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
  sc.add(rim)
- sc.fog=new T.FogExp2(light.fog,c.night?.0051:light.late?.00325:.00221)
+ sc.fog=new T.FogExp2(light.fog,c.night?.0042:light.late?.00235:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
  main.shadow.normalBias=.012;main.shadow.bias=-.00019

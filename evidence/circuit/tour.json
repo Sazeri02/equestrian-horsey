@@ -1,0 +1,292 @@
+[
+  {
+    "venue": "Athens",
+    "name": "Attica Cup",
+    "efforts": 12,
+    "metres": 468,
+    "allowed": 85,
+    "times": [
+      78,
+      72.88,
+      82.75
+    ]
+  },
+  {
+    "venue": "Athens",
+    "name": "Laurel sprint",
+    "efforts": 9,
+    "metres": 314,
+    "allowed": 52,
+    "times": [
+      45.51,
+      48.86,
+      48.26
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 12,
+      "time": 42.85768508911133
+    }
+  },
+  {
+    "venue": "Aachen",
+    "name": "Emperor’s Trophy",
+    "efforts": 15,
+    "metres": 409,
+    "allowed": 75,
+    "times": [
+      68,
+      63.63,
+      72.18
+    ]
+  },
+  {
+    "venue": "Aachen",
+    "name": "Kaiser sprint",
+    "efforts": 8,
+    "metres": 300,
+    "allowed": 50,
+    "times": [
+      43.62,
+      46.69,
+      46.25
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 12,
+      "time": 40.95707702636719
+    }
+  },
+  {
+    "venue": "Calgary",
+    "name": "Foothills Classic",
+    "efforts": 12,
+    "metres": 418,
+    "allowed": 76,
+    "times": [
+      69.49,
+      65.05,
+      73.75
+    ]
+  },
+  {
+    "venue": "Calgary",
+    "name": "Spruce sprint",
+    "efforts": 9,
+    "metres": 315,
+    "allowed": 52,
+    "times": [
+      45.59,
+      49.05,
+      48.35
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 20,
+      "time": 43.0234375
+    }
+  },
+  {
+    "venue": "Dublin",
+    "name": "Liffey Challenge",
+    "efforts": 15,
+    "metres": 407,
+    "allowed": 74,
+    "times": [
+      67.57,
+      63.24,
+      71.72
+    ]
+  },
+  {
+    "venue": "Dublin",
+    "name": "Clover sprint",
+    "efforts": 8,
+    "metres": 290,
+    "allowed": 48,
+    "times": [
+      41.84,
+      45.12,
+      44.37
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 16,
+      "time": 39.54778289794922
+    }
+  },
+  {
+    "venue": "Rome",
+    "name": "Pine Terrace",
+    "efforts": 13,
+    "metres": 463,
+    "allowed": 84,
+    "times": [
+      77.12,
+      72.09,
+      81.81
+    ]
+  },
+  {
+    "venue": "Rome",
+    "name": "Borghese sprint",
+    "efforts": 8,
+    "metres": 294,
+    "allowed": 49,
+    "times": [
+      42.8,
+      45.7,
+      45.37
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 12,
+      "time": 40.086483001708984
+    }
+  },
+  {
+    "venue": "Paris",
+    "name": "Grand Nave",
+    "efforts": 15,
+    "metres": 426,
+    "allowed": 78,
+    "times": [
+      70.82,
+      66.24,
+      75.16
+    ]
+  },
+  {
+    "venue": "Paris",
+    "name": "Vault sprint",
+    "efforts": 9,
+    "metres": 325,
+    "allowed": 54,
+    "times": [
+      47.41,
+      50.49,
+      50.27
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 20,
+      "time": 44.32107925415039
+    }
+  },
+  {
+    "venue": "Monaco",
+    "name": "Yacht Club Cup",
+    "efforts": 15,
+    "metres": 412,
+    "allowed": 75,
+    "times": [
+      68.48,
+      64.13,
+      72.69
+    ]
+  },
+  {
+    "venue": "Monaco",
+    "name": "Marina sprint",
+    "efforts": 9,
+    "metres": 301,
+    "allowed": 50,
+    "times": [
+      43.36,
+      46.82,
+      45.98
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 16,
+      "time": 41.08424758911133
+    }
+  },
+  {
+    "venue": "Doha",
+    "name": "Pearl Classic",
+    "efforts": 12,
+    "metres": 411,
+    "allowed": 75,
+    "times": [
+      68.4,
+      63.94,
+      72.59
+    ]
+  },
+  {
+    "venue": "Doha",
+    "name": "Moonlit sprint",
+    "efforts": 9,
+    "metres": 308,
+    "allowed": 51,
+    "times": [
+      44.24,
+      47.82,
+      46.9
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 16,
+      "time": 41.93183898925781
+    }
+  },
+  {
+    "venue": "Geneva",
+    "name": "Palexpo Masters",
+    "efforts": 15,
+    "metres": 415,
+    "allowed": 76,
+    "times": [
+      69.01,
+      64.61,
+      73.24
+    ]
+  },
+  {
+    "venue": "Geneva",
+    "name": "Lac sprint",
+    "efforts": 9,
+    "metres": 292,
+    "allowed": 48,
+    "times": [
+      41.79,
+      45.4,
+      44.31
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 24,
+      "time": 39.820899963378906
+    }
+  },
+  {
+    "venue": "London",
+    "name": "Chelsea Trophy",
+    "efforts": 12,
+    "metres": 459,
+    "allowed": 84,
+    "times": [
+      76.47,
+      71.5,
+      81.13
+    ]
+  },
+  {
+    "venue": "London",
+    "name": "Thames sprint",
+    "efforts": 8,
+    "metres": 308,
+    "allowed": 51,
+    "times": [
+      44.99,
+      47.85,
+      47.7
+    ],
+    "rushed": {
+      "status": 1,
+      "score": 12,
+      "time": 41.98974609375
+    }
+  }
+]

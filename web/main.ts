@@ -1,4 +1,4 @@
-import {builds,mounts,stops,tracks,visit} from '../content/circuit'
+import {builds,mounts,stops,coursesAt,visit} from '../content/circuit'
 import {saluteAt} from './grip'
 import './style.css'
 import {FrameBudget} from './budget'
@@ -203,18 +203,22 @@ let site=0,mount=0,track=0,sand=false
 const entryName=(c:Course,h:number)=>c.circuit?mounts[c.circuit.mount][0]:pairs[h].horse
 function circuit(){
  page('circuit')
- const stop=stops[site]
+ const stop=stops[site],tracks=coursesAt(site)
  const options=(a:string[],value:number)=>a.map((s,i)=>`<option value="${i}" ${i===value?'selected':''}>${s}</option>`).join('')
  panel('Grand Prix','International jumping · 10 venues',`<div class="tour">
  <div class="cities">${stops.map((q,i)=>`<button data-act="city${i}" aria-pressed="${i===site}" style="--trim:#${q.trim.toString(16).padStart(6,'0')};--accent:#${q.gold.toString(16)}"><b>${q.city}</b><small>${q.name}</small></button>`).join('')}</div>
  <section><span class="tiny">${stop.light}</span><h3>${stop.name}</h3><p>${stop.description}</p>
- <div class="round-settings"><label>Course<select id="track">${options(tracks.map(t=>t.name),track)}</select></label>
+ <div class="round-settings"><label>Course<select id="track">${options(tracks.map((t,i)=>i===0?'GP · '+t.name:i===1?'Jump-off · '+t.name:t.name),track)}</select></label>
  <label>Footing<select id="surface">${options(['Grass','Sand'],+sand)}</select></label></div>
+ <div class="tiny" id="courseInfo" aria-live="polite">${detail(tracks[track])}</div>
  <label for="mount">Horse</label>
  <div class="stable" role="group" aria-label="Choose a horse">${mounts.map(([name,coat],i)=>`<button data-mount="${i}" aria-pressed="${i===mount}" aria-label="${name} · ${coat}" title="${name} · ${coat}"><img alt="" width="512" height="368" src="./stable/head-${i}.webp"><span>${name}</span></button>`).join('')}</div>
  <select id="mount" aria-describedby="build">${options(mounts.map(([n,c],i)=>n+' · '+c+' · '+['Balanced','Long stride','Agile'][i%3]),mount)}</select>
  <p id="build" aria-live="polite">${builds[mount]}</p></section></div>`,primary('enterGP','Review round'),true)
- el('track').onchange=e=>track=+(e.target as HTMLSelectElement).value
+ el('track').onchange=e=>{
+  track=+(e.target as HTMLSelectElement).value
+  el('courseInfo').textContent=detail(tracks[track])
+ }
  const select=el('mount') as HTMLSelectElement
  const portraits=Array.from(ui.querySelectorAll<HTMLButtonElement>('[data-mount]'))
  const choose=(i:number)=>{
@@ -231,6 +235,7 @@ function brief(){
  const p=pairs[horse],d=course.mode===1,xc=course.mode===2
  let stage=course.circuit?stops[course.circuit.site].name+' · '+(course.circuit.sand?'Sand':'Grass'):round?programs.find(a=>a.id===round!.id)!.name+' · Round '+(round.stage+1):title(course)+' · '+(rehearsal?'Training':course.night?'Night session':'Day session')
  let help=d?`Trot in with two taps of ${hint('up')}. Follow the test sheet. Use ${hint('halt')} just before X, wait three seconds and salute with ${hint('jump')}. ${hint('line')} assists your line.`:`Tap ${hint('up')} ${xc?'four times for gallop':'three times for canter'}. Steer with ${hint('left')} ${hint('right')}. ${cfg.help===0?(xc?'Follow the gold route. ':'Follow the paired white marks on the ground or the gold line on the map. ')+'Your horse takes off automatically on a balanced approach.':'Tap '+hint('jump')+' from '+(xc?'6–10':'3–7')+' metres before the fence.'} ${hint('pause')} pauses.`
+ if(course.circuit&&course.mode===3)help+=' Lengthen with '+hint('long')+' on the straights. Release before each bend. Every started second over time costs one fault.'
  const route=d?test(course.id).flatMap(m=>m.path):planned||suggested(course,wide)
  panel(course.name,stage,`<div class="grid"><section><h3>${detail(course)}</h3><p style="margin-top:.8em">${course.question}</p>
  <div class="pairrow"><div><div class="tiny">${p.team} &nbsp; № ${p.bib}</div><h3>${p.name} &amp; ${entryName(course,horse)}</h3></div>${course.circuit?btn('circuit','Customize','link push'):round&&round.stage?'':btn('pair','Change pair','link push')}</div>
@@ -274,7 +279,7 @@ function preferences(){
  option('quality','Graphics',qualities)+'<p>Cinematic uses 100 horse joints and a denser coat surface. Software rendering simplifies the scenery during Cinematic rides. Choose Performance if motion slows.</p>'+option('cap','Cap at 30 fps')+option('dist','Camera distance',undefined,4.8,8,.1)+option('fov','Field of view',undefined,39,61,1)+option('reduced','Reduced camera motion')+option('contrast','High contrast')+option('text','Text size',undefined,.95,1.35)+option('fx','Arena effects')+option('music','Music')+option('mute','Mute all audio')+btn('tab4','Mix and timing'),
  `<h3>${storeOK?'Local storage ready':'Session only'}</h3><p>Settings, completed rounds and the current championship stay in this browser. Your eight most recent rides are kept for replay.</p><div class="pairrow">${btn('export','Export save')}${btn('import','Import save')}<input id="file" hidden type="file" accept=".json"></div>
  ${import.meta.env.PROD?btn('offline','Install or check offline copy','secondary')+'<p id="pack" role="status">Checking the size of the game…</p>':''}
- ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.7 · ${view.backend} · WebAssembly<br>Original art, courses and fictional competitors. Menu music and location sounds made with Suno. Hooves and tack use simulated contact. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
+ ${filesLink()}<span class="tag">About this build</span><p>The Last Stride · 0.10.8 · ${view.backend} · WebAssembly<br>Original art, courses and fictional competitors. Menu music and location sounds made with Suno. Hooves and tack use simulated contact. Grand Prix arenas are artistic interpretations of real venues. This independent game has no official affiliation. Type set in Barlow Condensed and Manrope.</p>`+rules,
  option('horseMix','Breathing and tack')+option('groundMix','Footfalls and obstacles')+option('spaceMix','Air and crowd')+option('bellMix','Clock bell')+option('cueMix','Riding cues')+
  option('beeps','Audible timing cue')+option('quiet','Reduced dynamic range')+option('haptic','Controller vibration')+
  '<span class="tag">Freestyle timing</span><p>Compare four clicks with the beat indicator. If you hear a click late, increase the advance. This only changes music playback. The judge and clock stay fixed.</p>'+
@@ -621,6 +626,7 @@ function results(){
  const sheet=reduceSheet(r.events,r.marks,d)
  const list=sheet.events.filter(e=>[4,5,6,7,8,10,14,15,16].includes(e.type))
  const miss=list.find(e=>[6,7,8,14,15].includes(e.type))
+ const jumpOff=course.circuit&&course.id===coursesAt(course.circuit.site)[0].id&&res.status===1&&res.score===0
  const breakdown=!d&&res.status===1?'<p>'+sheet.efforts+' effort'+(sheet.efforts===1?'':'s')+' · '+sheet.obstacle+' obstacle faults · '+sheet.timeFaults+' time faults</p>':'' 
  const analysis=d?table(['Movement','×','Mark','Notes'],r.marks.map(m=>`<tr><td>${btn('moment'+Math.max(0,m.tick-450),m.name,'link')}</td><td>${m.coef}</td><td>${m.mark.toFixed(2)}</td><td>${m.reason}</td></tr>`),'Test marks'):
  table(['Time','Decision','Faults'],list.map(e=>`<tr><td>${time((e.tick-(r.events.find(a=>a.type===2)?.value||0))/120)}</td><td>${btn('moment'+Math.max(0,e.tick-160),eventLabel(e),'link')}</td><td>${[6,7,8,10].includes(e.type)?'+'+(+e.value.toFixed(1)):'—'}</td></tr>`),'Fence decisions')
@@ -632,7 +638,7 @@ function results(){
  const musical=d&&course.id==='music'&&r.marks.length?'<p>Phrasing · '+(100*r.marks.reduce((total,m)=>total+m.metrics[5]*m.coef,0)/r.marks.reduce((total,m)=>total+m.coef,0)).toFixed(1)+'% timing accuracy</p>':''
  const coaching=miss?`<div class="coach"><b>${eventLabel(miss)}</b><br>${reason}${approach?'<p>'+approach[0].toFixed(1)+' m/s · '+Math.abs(approach[3]).toFixed(2)+' m from centre · '+Math.round(approach[1]*100)+'% balance</p>':''}${btn('inspect'+Math.max(0,(takeoff?.tick||miss.tick)-125),'Review in slow motion','link','replay')}</div>`:'' 
  panel(res.status===1?d?'Judges’ sheet':res.score===0?'Clear round':'Round complete':endings[res.status],course.name+' · '+entryName(course,horse),`<div class="${q?'grid':''}"><div><div class="stats">${stat(d?'Percentage':'Penalties',d?res.score.toFixed(2)+'%':String(+res.score.toFixed(2)))}${stat('Time',time(res.time))}${stat('Aids',assists[r.help]+(r.follow?' + line':''))}</div>${course.id==='event'?'<p>'+convert(res.score)+' eventing penalties</p>':''}${musical}${breakdown}${coaching}${course.mode===2?fieldReport(r):""}${analysis}</div>${q?standings(q):''}</div>`,
- (q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Competition'))+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay','secondary','replay'):'')+btn('home','Main menu'),true,'')
+ (jumpOff?primary('jumpOff','Ride the jump-off'):q?.reason==='Championship complete'?primary('salute','Closing salute'):q&&!q.ended?primary('resume','Next round'):course===intro&&res.status===1?primary('school1','Schooling round'):!q?primary('start','Ride again'):primary('comp','Competition'))+(rehearsal&&course.mode===2?btn('practicebrief','Practice options'):'')+(r.steps.length?btn('last','Replay','secondary','replay'):'')+btn('home','Main menu'),true,'')
 }
 function confirmation(name:string,title:string,desc:string,act:string,back='pause'){
  page(name,back);panel(title,course.name,'<p>'+desc+'</p>',primary(act,'Confirm')+btn('back','Cancel'),false,'')
@@ -709,7 +715,12 @@ function action(a:string){
   site=id;sand=stops[id].sand;circuit()
   ui.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus()
  }
- else if(a==='enterGP'){horse=mount%3;pick(visit(tracks[track],site,mount,sand),'circuit')}
+ else if(a==='jumpOff'&&course.circuit){
+  ;({site,mount,sand}=course.circuit)
+  track=1;horse=mount%3
+  pick(visit(coursesAt(site)[track],site,mount,sand),'circuit')
+ }
+ else if(a==='enterGP'){horse=mount%3;pick(visit(coursesAt(site)[track],site,mount,sand),'circuit')}
  else if(a==='ride')pick(intro,'home',true)
  else if(a==='home')goHome()
  else if(a==='draw')drawList()

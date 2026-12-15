@@ -1,8 +1,8 @@
-# Grand Prix · 0.10.7
+# Grand Prix · 0.10.8
 
 Open **Grand Prix**, pick a venue, then choose the course, horse and footing. Selecting a new venue restores its suggested footing. Choose **Review round → Enter arena**. On Guided, tap W three times for canter. The line aid uses the same course plan on both surfaces. Use the camera control to switch views. Esc opens the pause menu. Retire after starting to keep an attempt for playback.
 
-These are independent jumping rounds. The Athens championship remains under **Competition**. The ten settings are original interpretations of show jumping venues, with common 90 × 120 m rails, shared seating modules and seven reusable courses. Distances, architectural forms, ground plans and events are adapted for the game. The circuit does not represent an official calendar.
+Each city offers [its own main round and jump-off](tour.md). Finish the local main round clear and choose **Ride the jump-off** to carry the same horse and footing into the sprint. You can also practise the sprint directly. The circuit has no season standings. The Athens championship remains under **Competition**. The ten settings are original interpretations of show jumping venues, with common 90 × 120 m rails, shared seating modules and seven reusable courses. Distances, architectural forms, ground plans and events are adapted for the game. The circuit does not represent an official calendar.
 
 | City | Setting | Architecture and light | Suggested footing |
 | --- | --- | --- | --- |
@@ -46,6 +46,6 @@ The [0.10.1 study](markopoulo.md) continues the film review with a daylight pan,
 
 ## Verification and next work
 
-Run `npm test` for simulation and save checks, including all 840 entry combinations and sand contacts at all four corners. For the visual check, run `npm run dev` and then `BASE=http://localhost:5173/ node tests/circuit.mjs`. Set CHROME to a local Chromium path if needed. The script checks ten scene builds, captures three views per venue plus overhead views in both halls and two more angles in Athens, and reports shader and page errors. The captures use one common pose for coat comparison. A separate compiled browser check entered a Monaco round on sand, retired, reloaded and played the saved Vesper attempt.
+Run `npm test` for simulation and save checks, including all 1,080 entry combinations and sand contacts at all four corners. For the visual check, run `npm run dev` and then `BASE=http://localhost:5173/ node tests/circuit.mjs`. Set CHROME to a local Chromium path if needed. The script checks ten scene builds, captures three views per venue plus overhead views in both halls and two more angles in Athens, and reports shader and page errors. The captures use one common pose for coat comparison. A separate compiled browser check entered a Monaco round on sand, retired, reloaded and played the saved Vesper attempt.
 
-Next work includes adapting floor plans and bespoke courses to individual sites, refining the Athens seating and pavilion proportions against further continuous film passages, varying individual leg proportions and movement, and testing indoor lighting and performance on hardware WebGL and WebGPU. The current distant facades use simple geometry and colours. A circuit standings system, unique horse rigs and full photographic fidelity remain open.
+Next work includes diversifying floor plans, route shapes and shortcut choices, refining the Athens seating and pavilion proportions against further continuous film passages, varying individual leg proportions and movement, and testing indoor lighting and performance on hardware WebGL and WebGPU. The current distant facades use simple geometry and colours. A circuit standings system, unique horse rigs and full photographic fidelity remain open.

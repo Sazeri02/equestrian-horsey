@@ -1,3 +1,4 @@
+import {tour} from './tour'
 import {Course,ring,schooling} from './courses'
 
 // Stable order in stored replays. Every stop uses the same 90 × 120 m rideable footprint.
@@ -26,8 +27,12 @@ export const builds=[
  'Broad chest and high croup. Bends deeply into turns.'
 ]
 export const tracks=[...ring,schooling]
+export function coursesAt(site:number){
+ if(!Number.isInteger(site)||!tour[site])throw Error('Invalid Grand Prix venue')
+ return [...tour[site],...tracks]
+}
 export function visit(c:Course,site:number,mount:number,sand:boolean):Course{
- if(!tracks.includes(c)||!Number.isInteger(site)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
+ if(!coursesAt(site).includes(c)||!stops[site]||!Number.isInteger(mount)||!mounts[mount]||typeof sand!=='boolean')throw Error('Invalid Grand Prix entry')
  const place=stops[site]
  return {...c,question:c.question.replace(" under floodlights",""),circuit:{site,mount,sand},night:['hall','crescent'].includes(place.scene),name:place.city+' · '+c.name}
 }
