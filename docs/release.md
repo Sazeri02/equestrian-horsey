@@ -1,6 +1,10 @@
-# Development release · 0.10.95
+# Development release · 0.10.96
 
 ## Current build
+
+[Timing posts](clock-line.md) compares the approach and both faces of the new clock lines. Manifest 96da620dc34e4086 lists 45 payloads totalling 15,562,092 bytes. Estimated gzip size is 12,036,114 bytes.
+
+## Previous build · 0.10.95
 
 [Tail tips against the rail](guard.md) compares guard hair coverage during hind-foot release in Athens. Manifest de00ca1741f251b1 lists 45 payloads totalling 15,560,410 bytes. Estimated gzip size is 12,035,360 bytes.
 

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.95** includes a [tail comparison against the rail](guard.md). Check transparency on bright backgrounds and glass.
+The current build **0.10.96** includes a [clock line comparison and two challenge jumps](clock-line.md). Check the missing WebGPU shadow on entry.
+
+Build **0.10.95** includes a [tail comparison against the rail](guard.md). Check transparency on bright backgrounds and glass.
 
 Build **0.10.94** includes [matched stereo hoof recordings](sand-sound.md). Review long gallops, small speakers and the full arena mix.
 

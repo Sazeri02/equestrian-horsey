@@ -1,3 +1,4 @@
+import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
 import {gateSteward} from './steward'
 import {colour as meanderColour} from './meander'
@@ -50,7 +51,7 @@ function plaque(r:T.Group,text:string,x:number,y:number,z:number,size=.45){
  let m=sign(192,160,c=>{c.fillStyle='#fffaef';c.fillRect(0,0,192,160);c.fillStyle='#122749';c.textAlign='center';c.font='bold '+(text.length>2?52:112)+'px sans-serif';c.fillText(text,96,text.length>2?102:120)})
  m.side=T.FrontSide
  plane(r,m,size*1.2,size,x,y,z)
- plane(r,m,size*1.2,size,x,y,((text==='START'||text==='FINISH')?-z:z-.003)).rotation.y=pi
+ plane(r,m,size*1.2,size,x,y,z-.003).rotation.y=pi
 }
 const stripe=(amber=false)=>sign(2048,192,c=>{
  let grad=c.createLinearGradient(0,0,2048,0);grad.addColorStop(0,'#113b8c');grad.addColorStop(.7,'#006ec7');grad.addColorStop(1,'#0b4bb9');c.fillStyle=grad;c.fillRect(0,0,2048,192)
@@ -440,7 +441,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
   rod(p,white,V(x,0,0),V(x,y+.29,0),.032)
-  if(c.mode!==2&&k===1)marker(p,x,y,side)
+  if(!k||(c.mode!==2&&k===1))marker(p,x,y,side)
   else if(k<3){
    let flag=new T.BufferGeometry(),f=side===1?.405:.335
    const pts=[0,0,0,side*f,0,0,side*f,-.224,0,0,-.224,0]
@@ -449,7 +450,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    flag.computeVertexNormals();mesh(p,flag,side<0?white:red,x,y+.276,0)
   }
   if(!k){
-   box(p,navy,x,.37,0,.145,.74,.145);plaque(local,g.num?'FINISH':'START',x,1.19,.043,.68)
+   timePost(local,p,x,side,!!g.num,c.circuit?stops[c.circuit.site].trim:navy)
    continue
   }
   if(k!==1){
