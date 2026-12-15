@@ -1,6 +1,10 @@
-# Development release · 0.10.159
+# Development release · 0.10.160
 
 ## Current build
+
+[Complexion in motion](complexion.md) covers texture placement and the remaining facial work. Manifest 54eb52a2b02827a1 lists 49 payloads totalling 15,632,757 bytes. Estimated gzip size is 12,067,690 bytes.
+
+## Previous build · 0.10.159
 
 [Hind leg at the fold](hamstrings.md) compares the upper thigh before and after the skin correction. Manifest 77d83df479659f23 lists 49 payloads totalling 15,631,244 bytes. Estimated gzip size is 12,066,927 bytes.
 

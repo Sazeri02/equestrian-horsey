@@ -17,13 +17,27 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  assert.equal(g.attributes.uv.count,p.count)
  assert(map.generateMipmaps&&data.length===width*height*4)
  for(const start of [0,width/2]){
-  let count=0
+  // The hair mask occupies the top 18 mm of the 144 mm atlas.
+  let count=0,patches=0
+  const browHeight=height/8
   for(let y=0;y<height;y++)for(let x=start;x<start+width/2;x++){
    const value=data[4*(y*width+x)]
-   if(value<175)count++
+   if(y>=height-browHeight&&value<175)count++
+   if(y>height*.57&&y<height*.76&&value<220)patches++
+   assert.equal(data[4*(y*width+x)+3],255)
    if(y===0||y===height-1||!x||x===width-1)assert.equal(value,255)
   }
-  assert(count>width*height*.02)
+  assert(count>width*browHeight*.02)
+  assert(patches>width*height*.0004)
+ }
+ const uv=g.attributes.uv
+ const restUV=uv.array.slice()
+ for(let i=0;i<p.count;i++){
+  if(p.getX(i)>.052&&Math.abs(p.getZ(i))<.063&&p.getY(i)<.021){
+   assert(Math.abs(uv.getY(i)*144-122-p.getY(i)*1000)<1e-4)
+   assert(Math.abs((uv.getX(i)-.5)*144-p.getZ(i)*1000)<1e-4)
+  }
+  if(p.getX(i)<0)assert.equal(uv.getY(i),0)
  }
  const margin=eye.geometry.attributes.color
  assert.equal(margin.itemSize,4)
@@ -39,6 +53,7 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const shapes=[]
  for(const contact of [Infinity,-.02,.2,.35]){
   express(7.5+Math.min(1,contact),.45,0,contact,6)
+  assert.deepEqual(uv.array,restUV)
   const data=record(),tips=hair()
   const delta=[0,0,0,0]
   for(let i=0;i<p.count;i++){

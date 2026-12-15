@@ -1,13 +1,15 @@
-# The rider under the peak · 0.10.103
+# Rider complexion · 0.10.160
 
-[Follow the effort in motion](../evidence/circuit/complexion.mp4) · [Compare the face at five instants](../evidence/circuit/complexion.jpg)
+![Three riders before and after](../evidence/circuit/complexion.jpg)
 
-The previous WebGPU path skipped the WebGL skin and eye shader hooks. In the first row, look at the hard bands that move across the cheek and the dark iris. The middle row shows the revised WebGPU pass. The last row shows WebGL at the same simulation ticks. Exposure and the background blur still differ.
+Top row shows 0.10.159. Bottom row shows the same three riders in 0.10.160. Crops from 960 × 540 WebGL 2 diagnostic close-ups at rest make the change easy to inspect. The game uses the same materials during a round.
 
-The new material follows the facial mesh as the expression changes. It varies pigment, surface slope and gloss across the orbital rim, lips and cheeks. The eye picks up a small reflection. For the fine shadow, a light ray in the moving head’s coordinates tests two ellipses approximating the brim and crown. The penumbra widens away from the brim. The scene shadow still contributes 16 percent, so a distant overhang could leave the face too bright. Review that transition with the neck and collar, and check darker skin, blinks and the far eye in oblique sun. The jaw and ear silhouettes still show the underlying geometry.
+The eyebrow map now covers the front of the face at the same texel density. The upper cheeks and nose bridge have asymmetric pigment, the socket has a cooler half tone, and a narrow dark line sits in the crease between the lips. Each rider gets a stable seed. The UVs are fixed to the undeformed head so a blink, turn or landing cannot move the pattern across the skin.
 
-## Reproduce
+The larger RGBA map costs an extra 4.67 MiB including mipmaps per full detail head, or 1.17 MiB on the smaller head. It replaces the old map in the same material slot. Check loading time and memory on hardware.
 
-With Vite running, set BASE to its URL and run `GPU=1 OUT=../reel node tests/complexion.mjs`. Omit GPU for WebGL. Set STILLS=1 to sample five instants. MOUNT selects a different partnership and PERF=1 uses the lighter detail mode.
+* TypeScript, visor, expression and eye movement tests passed. The hair test still counts dark pixels in the original 18 mm strip. Additional tests cover the cheeks, alpha, back of head and texture coordinates through facial animation.
+* The browser expression check measured 2,328 poses across both resolutions with zero recorded reverse seek drift. The jaw test still sees a peak join error of 2.09 mm at full detail and 5.36 mm on the smaller head.
+* Reviewed three faces, including profile and riding poses for the first rider, on software WebGL 2. Also checked the Cinematic camera at rest and in motion on software WebGPU.
 
-These are replay renders of an Athens Challenge clear round, effort index 2, using the in-game Close-up camera. The movie samples 32 frames at 960 × 540, five simulation ticks apart, played back at 24 fps. Chromium used software graphics. This checks the pose sequence and shading only. Frame rate on console or desktop hardware is unmeasured. Five WebGL stills were byte-identical before and after the WebGPU change.
+The competition footage at 1:23:06.5 to 1:23:10.5 shows the rider in silhouette passing the scoreboard. That angle cannot resolve skin. The diagnostic views still show a stiff mouth, smooth side planes, similar cheekbones between riders and a sharp shadow edge beneath the jaw. Evaluate under changing light in gameplay and on a physical GPU. All visual groups remain open.

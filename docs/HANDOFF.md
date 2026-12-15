@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.159** updates the [upper hind leg](hamstrings.md) on all three graphics settings. The crease is still visible in steep efforts.
+The current build **0.10.160** changes [rider skin](complexion.md) in both renderers. Review expression and lighting at the rail.
+
+Build **0.10.159** updates the [upper hind leg](hamstrings.md) on all three graphics settings. The crease is still visible in steep efforts.
 
 Build **0.10.158** changes the [coat response](polish.md) on the detailed horses. Check moving highlights across all colours, especially under floodlights.
 

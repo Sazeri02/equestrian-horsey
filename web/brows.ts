@@ -41,21 +41,78 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
    }
   }
  }
- const data=new Uint8Array(w*h*4),tone=new T.Color(hair)
+ // Reserve the top eighth for the brows. The rest of the map uses the
+ // same scale in both directions and is neutral along the skull boundary.
+ const data=new Uint8Array(w*w*4).fill(255),tone=new T.Color(hair)
+ const skin=rand(38923+which*431)
+ // Place overlapping pigment patches in millimetres. Vary thickness,
+ // orientation and tint independently on either side of the face.
+ function stain(z:number,y:number,a:number,b:number,slope:number,r:number,g:number,blue:number){
+  const u=w/2+z*scale-.5,v=(122+y)*scale-.5
+  const sx=a*scale,sy=b*scale,depth=2*(sy+Math.abs(slope)*sx)
+  const x0=Math.max(0,Math.ceil(u-2*sx)),x1=Math.min(w-1,Math.floor(u+2*sx))
+  const y0=Math.max(0,Math.ceil(v-depth)),y1=Math.min(7*h-1,Math.floor(v+depth))
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+   const d=((i-u)/sx)**2+((j-v-slope*(i-u))/sy)**2
+   if(d>=4)continue
+   const f=(1-.25*d)**4,k=4*(i+j*w)
+   data[k]=Math.round(data[k]*(1-r*f))
+   data[k+1]=Math.round(data[k+1]*(1-g*f))
+   data[k+2]=Math.round(data[k+2]*(1-blue*f))
+  }
+ }
+ for(const side of [-1,1]){
+  // Cooler socket, warmer cheek and wing of the nose.
+  stain(30*side,-8.9,14,3.7,-.13*side,.139,.119,.064)
+  stain((42+3*skin())*side,-22,15,10,.24*side,0,.101,.067)
+  stain((12+[0,1.6,-.9][which])*side,-29,4,4,-.4*side,.024,.14,.084)
+  for(let i=0;i<2080;i++){
+   const z=(skin()*58+2)*side,y=skin()*-77
+   const radius=.21+2.6*skin()**5
+   const f=.016+skin()*.091
+   const hue=skin()
+   stain(z,y,radius,radius*(.39+.64*skin()),skin()-.5,f*(.28+.65*hue),f,f*(.68+.56*hue))
+  }
+  // Scattered sun exposure over the cheekbones and nose bridge.
+  for(let i=0;i<[62,31,89][which];i++){
+   const z=side*(i%5?16+42*skin():12*skin())
+   const y=-19+(skin()+skin()+skin()-1.5)*12+.14*(Math.abs(z)-41)
+   const a=.31+skin()**2*.95,depth=.11+skin()**2*.4
+   stain(z,y,a,a*(.48+.57*skin()),skin()-.5,depth*.69,depth,depth*.96)
+   stain(z+a*.38,y-a*.36,.58*a,.55*a,0,depth*.31,depth*.44,depth*.52)
+  }
+ }
+ // The soft line between the lips follows their asymmetric rest contour.
+ for(let i=-88;i<=88;i++){
+  const z=i*.25,a=Math.abs(z)
+  const y=-53-.76*bell((a-11)/6)+.29*bell((a-23)/5)-.34*Math.sin(z*.157)+.41*bell(a/3.7)
+  const f=(1-ramp(a,18,22))*(.19+.11*skin())
+  stain(z,y,.32,.49+.22*skin(),0,f,f*1.27,f*1.11)
+ }
+ // Keep the texture neutral at the edges, including the coarser mip levels.
+ for(let j=h;j<7*h;j++){
+  const fade=ramp(7*h-j,1,h/3)
+  for(let i=0;i<w;i++){
+   const k=4*(j*w+i),f=fade*ramp(Math.min(i,w-1-i),.06*w,.137*w)
+   if(f<1)for(let c=k;c<k+3;c++)data[c]=255-Math.round(f*(255-data[c]))
+  }
+ }
+ const brow=data.subarray(7*h*w*4)
  for(let i=0;i<ink.length;i++){
   const opacity=(1-Math.exp(-ink[i]*.86))*ramp(Math.min(i/w|0,h-1-(i/w|0)),1,4)
-  data[4*i]=255*(1-opacity*(.963-tone.r))
-  data[4*i+1]=255*(1-opacity*(.97-tone.g))
-  data[4*i+2]=255*(1-opacity*(.963-tone.b))
-  data[4*i+3]=255
+  brow[4*i]=255*(1-opacity*(.963-tone.r))
+  brow[4*i+1]=255*(1-opacity*(.97-tone.g))
+  brow[4*i+2]=255*(1-opacity*(.963-tone.b))
+  brow[4*i+3]=255
  }
  const p=g.attributes.position,uv=new T.BufferAttribute(new Float32Array(p.count*2),2)
  for(let i=0;i<p.count;i++){
-  const f=ramp(p.getX(i),.006,.037)
-  uv.setXY(i,.5+clip(p.getZ(i)/.144,-.49,.49),clip((p.getY(i)-.004)/.018,.01,.99)*f)
+  const x=p.getX(i),z=p.getZ(i),side=ramp(x,.019,.046)
+  const u=clip(z/.144,-.49,.49)*side+(z<0?-.49:.49)*(1-side)
+  uv.setXY(i,.5+u,clip((p.getY(i)+.122)/.144,.01,.999)*ramp(x,.002,.018))
  }
  g.setAttribute('uv',uv)
- const map=new T.DataTexture(data,w,h)
+ const map=new T.DataTexture(data,w,w)
  map.generateMipmaps=true
  map.minFilter=T.LinearMipmapLinearFilter
  map.magFilter=T.LinearFilter
