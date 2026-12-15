@@ -58,3 +58,35 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
  }
  console.log('Tail',mount,core.drawRange.count/3,outer.index!.count/3,'triangles',frames.size,'reverse seeks')
 }
+
+// Follow the centre of the shaft and the middle 80 percent of locks
+// in the local profile plane. A few long flyaways cannot pass this test.
+for(const low of [false,true]){
+ const t=plume(new T.Group(),low)
+ const n=low?13:21,p=t.mesh.geometry.attributes.position
+ const center=(i:number,j:number)=>{
+  const a=3*(i*(n+1)+j),v=new T.Vector3()
+  for(let k=0;k<3;k++)v.add(new T.Vector3().fromBufferAttribute(p,a+k))
+  return v.multiplyScalar(1/3)
+ }
+ for(const speed of [0,3,8]){
+  const widths=[],side=[]
+  for(let frame=0;frame<36;frame++){
+   t.set(1.4+frame/60,speed,2*Math.PI*frame/36,0,.17,0,0)
+   const j=Math.round(n*.55),v=center(0,j+1).sub(center(0,j-1)).normalize()
+   const line=new T.Vector3(-v.y,v.x,0).normalize()
+   const a=t.ends.map((_,i)=>center(i,j).dot(line)).sort((x,y)=>x-y)
+   widths.push(a[Math.floor(.90*a.length)]-a[Math.floor(.1*a.length)])
+   side.push(center(0,j).z)
+  }
+  const min=Math.min(...widths),max=Math.max(...widths)
+  const sweep=Math.max(...side)-Math.min(...side)
+  if(speed===0)assert(min>.06&&max<.1)
+  if(speed===3)assert(min>.09&&max<.14)
+  if(speed===8){
+   assert(min>.12&&max<.19,'Taper collapsed or spread too far')
+   assert(sweep>.065&&sweep<.15,'Lateral sweep restricted between jumps')
+  }
+  console.log({low,speed,min,max,sweep})
+ }
+}

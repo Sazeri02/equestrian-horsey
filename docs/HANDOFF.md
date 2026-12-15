@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.182** shows the [new oxer](span.md) through a clear Challenge replay. Review the tail in profile after takeoff.
+The current build **0.10.183** shows the [tail in profile](stream.md). The historical lift and timing limits still fail on high flicks.
+
+Build **0.10.182** shows the [new oxer](span.md) through a clear Challenge replay. Review the tail in profile after takeoff.
 
 Build **0.10.181** compares [face lighting](peak.md) on the two renderers. Check the eye highlights and the remaining brightness difference.
 

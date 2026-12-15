@@ -173,9 +173,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    for(let j=0;j<=n;j++){
     // Shorter hairs finish earlier along the same bend. Scaling
     // a whole curve about the dock pulled its inside apart in a flick.
-    const {f,h,index:k,a,r,frame,curlX,curlZ}=sections[j]
-    axis.lerpVectors(guide[k],guide[k+1],a)
-    edge.lerpVectors(path[k],path[k+1],a)
+    const {f,h,index:section,a,r,frame,curlX,curlZ}=sections[j]
+    axis.lerpVectors(guide[section],guide[section+1],a)
+    edge.lerpVectors(path[section],path[section+1],a)
     axis.lerp(edge,lag)
     const curl=Math.sin(wave+8.7*h-.7*t)
     const {normal:u,binormal:b,fan,drift}=frames[frame]
@@ -191,7 +191,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // the base and the first half of the lock packed at the dock.
     const air=drive*drive*dist**3*f*f*clip((h-.26)*2.6)
     const tuft=air*(.042*Math.sin(wave-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))
-    const waveLift=tuft+fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
+    // Broader locks lift in groups under wind pressure. Give the fine
+    // tips a smaller delayed flutter of their own as the tail streams.
+    const puff=drive*clip((h-.12)*2.7)*Math.sin(2.18*f)*(.81+.19*k)
+    const loose=puff*(x*(.48+.66*dist)+dist*(.022*Math.sin(3.8*t-5.5*h+group)+.009*curl))
+    const waveLift=loose+tuft+fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
     const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX
     const w=z*(spread+fibre)+.47*tuft+1.3*twist+drift*dist+curlZ+
      (.53*fan*dist+.041*fibre)*Math.cos(wave-2.6*h)
@@ -203,7 +207,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const by=dock.y+1.506+(j===0?-q:axis.y+q*u.y+w*b.y)
     // Keep the upper locks between the hocks as they trail behind
     // the saddle. Release the fan towards the tips and on landing.
-    const trail=clip((k-.03)*2.4)*clip((.79-h)*4.3)
+    // The launch weight k must not be shadowed by the section
+    // index. Fade from zero at the anchor before drawing the locks in.
+    const trail=clip((k-.03)*2.4)*clip(h*5.5)*clip((.79-h)*4.3)
     const across=j===0?w:axis.z+q*u.z+w*b.z
     const free=dock.z+across+trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z))
     const c=constrain(ax,by,free,r)

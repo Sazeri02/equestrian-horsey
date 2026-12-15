@@ -1,6 +1,10 @@
-# Development release · 0.10.182
+# Development release · 0.10.183
 
 ## Current build
+
+[Movement below the dock](stream.md) checks hind leg clearance, 216 landings and the older height and timing limits. Manifest c071a99e91038479 lists 49 payloads totalling 15,655,356 bytes. Estimated gzip size is 12,077,870 bytes.
+
+## Previous build · 0.10.182
 
 [White arches at Athens](span.md) checks the new wings and both falling rails on two detail settings. Manifest 3ea74ca7e44f29fd lists 49 payloads totalling 15,655,236 bytes. Estimated gzip size is 12,077,845 bytes.
 
