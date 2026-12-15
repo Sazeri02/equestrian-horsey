@@ -1,3 +1,4 @@
+import {carriageOffset} from './carriage'
 import {mountBody} from './conformation'
 import {throat} from './throat'
 import {crest} from './mane'
@@ -122,7 +123,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  forelock(details,low,dress,mount)
  bake(details)
  const {mane,set:setMane}=crest(root,horse,dress,low,mount)
- for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),i===0||mount===5,low))
+ for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),(i===0&&(mount===0||mount===2))||mount===5,low))
  const tail=plume(body,low,mount)
  const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
@@ -266,12 +267,15 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   const rocking=.044*sin(phase-1.2)
   const lift=.19*beat-.016-.72*rocking
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
-  const nod=mix(baseNod,lift,carriage)
+  const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle,bend,arc,landing)
+  const baseAngle=mix(baseNod,lift,carriage)
+  const nod=baseAngle+offset.nod
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
-  const jaw=mix(nod*.31,-.276-.79*(lift+rocking),carriage)
-  const turnNeck=new T.Matrix4().makeRotationY(neckYaw)
-  turnNeck.setPosition(.51*(1-cos(neckYaw)),0,.51*sin(neckYaw))
+  const jaw=mix(baseAngle*.31,-.276-.79*(lift+rocking),carriage)+offset.jaw
+  const yaw=neckYaw+offset.yaw
+  const turnNeck=new T.Matrix4().makeRotationY(yaw)
+  turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
   const impact=air?ease(clip((arc-.72)/.28)):ease(clip(1-landing/.39))
   // Extend from the base of the neck, then let the poll come back
   // as the second forefoot takes support.

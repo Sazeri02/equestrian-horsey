@@ -18,8 +18,17 @@ for(const [mount] of mounts.entries()){
  const geo=pigmentFor(source,mount)
  const tint=geo.attributes.color
  const mat=coat(mount,true).m.color
+ const socks=new Set()
  let red=0,green=0,blue=0
  for(let i=0;i<tint.count;i++){
+  const pos=geo.attributes.position
+  if(pos.getY(i)<.18){
+   const rgb=[mat.r*tint.getX(i),mat.g*tint.getY(i),mat.b*tint.getZ(i)]
+   if(Math.max(...rgb)>.2){
+    assert.ok(Math.min(...rgb)>.28&&Math.max(...rgb)<1.45*Math.min(...rgb))
+    socks.add((pos.getX(i)<0?'hind':'fore')+(pos.getZ(i)<0?'L':'R'))
+   }
+  }
   red+=mat.r*tint.getX(i);green+=mat.g*tint.getY(i);blue+=mat.b*tint.getZ(i)
  }
  assert.ok([red,green,blue].every(x=>Number.isFinite(x)&&x>0))
@@ -27,7 +36,8 @@ for(const [mount] of mounts.entries()){
  const hair=plume(new T.Group(),true,mount).mesh.geometry.attributes.color
  tails.add(Array.from(hair.array.slice(0,3)).join(','))
  assert.deepEqual(source.attributes.color.array,original)
- if(mount>=3)assert.notEqual(tint,source.attributes.color)
+ if(mount)assert.notEqual(tint,source.attributes.color)
+ assert.deepEqual([...socks].sort(),mount===5?['foreL','foreR','hindL','hindR']:mount===0||mount===2?['hindL']:[])
 }
 assert.equal(coats.size,mounts.length)
 assert.equal(tails.size,mounts.length)

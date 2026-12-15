@@ -64,6 +64,23 @@ try{
  await p.waitForSelector('[data-act=continue]')
  await shot('paused')
  await act('retire');await act('retired')
+ // The retirement sheet appears before the asynchronous IndexedDB
+ // write completes. Wait for the write to commit before navigating away.
+ await p.locator('[data-act=last]').waitFor()
+ const saved=await p.evaluate(async()=>{
+  const db=await new Promise((resolve,reject)=>{
+   const q=indexedDB.open('stride_athens')
+   q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)
+  })
+  try{
+   return await new Promise((resolve,reject)=>{
+    const q=db.transaction('progress').objectStore('progress').get('now')
+    q.onsuccess=()=>resolve(q.result?.rides?.[0]?.c?.circuit)
+    q.onerror=()=>reject(q.error)
+   })
+  }finally{db.close()}
+ })
+ assert.deepEqual(saved,{site:6,mount:5,sand:true})
  await p.reload();await act('archive');await p.locator('[data-act=watch0]').waitFor({timeout:60000})
  assert.match(await p.locator('[data-act=watch0]').innerText(),/VESPER/i)
  await act('watch0');await p.waitForSelector('#camname',{timeout:60000});await shot('replay')

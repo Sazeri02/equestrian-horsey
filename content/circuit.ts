@@ -18,12 +18,12 @@ export const mounts=[
  ['Selene','Dapple grey'],['Mistral','Buckskin'],['Vesper','Seal brown · white socks']
 ]
 export const builds=[
- 'Even proportions through the shoulder and hindquarters.',
- 'Long, powerful hindquarters and a full neck.',
- 'Compact hindquarters, fine shoulders and a tucked flank.',
- 'Wide, rounded hindquarters and a deep barrel.',
- 'Long, lean hindquarters and a slender neck.',
- 'Broad chest and a high, compact croup.'
+ 'Even build with a balanced rise and fall at canter.',
+ 'Full neck and long quarters. Reaches low late in the stride.',
+ 'Compact build. Lifts the head early and bends readily.',
+ 'Broad quarters and deep barrel. Keeps a steady head.',
+ 'Long, lean build with a sweeping neck at canter.',
+ 'Broad chest and high croup. Bends deeply into turns.'
 ]
 export const tracks=[...ring,schooling]
 export function visit(c:Course,site:number,mount:number,sand:boolean):Course{

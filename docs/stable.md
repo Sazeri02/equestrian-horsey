@@ -39,4 +39,4 @@ Run `npm test` for the geometry check. With Vite on port 5330, run `node tests/m
 
 ## Remaining work
 
-All six still share head shape, leg lengths, joint layout and motion controls. The portraits use studio lighting, so colour will change in the arena. Check tack and hand contact during deep folds and sharp turns. The anchor tests do not evaluate every possible cloth or skin intersection. The body alone remains at 175,002 vertices and 350,000 triangles in Cinematic. Hardware rendering and individual gait work remain open.
+All six share head shape, leg lengths and joint layout. [Build 0.10.7](carriage.md) adds individual head and neck movement. The portraits use studio lighting, so colour will change in the arena. Check tack and hand contact during deep folds and sharp turns. The anchor tests do not evaluate every possible cloth or skin intersection. The body alone remains at 175,002 vertices and 350,000 triangles in Cinematic. Hardware rendering and individual gait work remain open.

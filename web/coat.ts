@@ -152,13 +152,36 @@ function dapple(x:number,y:number,z:number){
 // Tint in rest space so markings follow the skin on both rendering backends.
 // Each mount owns its pigment attribute. Never edit a shared source model.
 export function pigmentFor(source:T.BufferGeometry,mount:number){
- if(mount<3)return source
+ if(!mount)return source
  const g=source.clone(),p=g.attributes.position,c=g.attributes.color
  const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   const wave=Math.sin(102*x+47*y)*Math.cos(81*z-58*y)
-  const toe=ease((y-.14)/.04),point=ease((y-.46+.05*wave)/.29)
+  // Replace the original white left hind pastern before tinting.
+  // Cool black and copper tints otherwise also colour the white hair.
+  const lower=1-ease((y-.31)/.17)
+  if(lower){
+   const mix=(a:number,b:number,t:number)=>a+(b-a)*t
+   const limb=(a:number,b:number,d:number)=>c.setXYZ(i,mix(c.getX(i),a,lower),mix(c.getY(i),b,lower),mix(c.getZ(i),d,lower))
+   if(mount===1){
+    limb(.048,.013,.006)
+    continue
+   }
+   if(mount===2){
+    const white=x<0&&z<0?1-ease((y-.236-.014*wave)/.032):0
+    limb(mix(.045,.343,white),mix(.013,.472,white),mix(.008,.709,white))
+    continue
+   }
+   if(mount===3){
+    const silver=.02+.044*ease((y-.12)/.27)+.005*wave
+    limb(silver,silver*1.04,silver*1.08)
+    continue
+   }
+   limb(.013,.009,.009)
+  }
+  if(mount<3)continue
+  const point=ease((y-.46+.05*wave)/.29)
   const muzzle=ease((x-1.35)/.15)*ease((1.75-y)/.13)
   const sourceRed=c.getX(i)
   const body=ease((sourceRed-.019)/.082)*(1-muzzle)
@@ -173,7 +196,7 @@ export function pigmentFor(source:T.BufferGeometry,mount:number){
    r*=.34+2.12*gold;a=a*.35+.55*r*gold;b=b*.38+.19*r*gold
   }else{
    const cuff=(x>0?.32:.46)+.08*Math.sign(z)+.022*wave
-   const white=toe*(1-ease((y-cuff)/.025))
+   const white=1-ease((y-cuff)/.025)
    r=.32*r+white*.66;a=.39*a+white*.63;b=.5*b+white*.57
   }
   c.setXYZ(i,r,a,b)

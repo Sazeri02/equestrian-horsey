@@ -23,10 +23,8 @@ export function mountBody(source:T.BufferGeometry,mount:number){
  const shape=shapes[mount]
  if(!shape)throw Error('Unknown horse')
  if(!mount)return source
- // Pigmentation is mapped in the unchanged sculpt coordinates. Reuse
- // the private clone for the lighter coats, never write to the cached rig.
- const painted=pigmentFor(source,mount)
- const g=painted===source?source.clone():painted
+ // Pigment the private clone in the original sculpt coordinates.
+ const g=pigmentFor(source,mount)
  const p=g.attributes.position
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)

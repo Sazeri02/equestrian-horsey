@@ -1,4 +1,4 @@
-# Grand Prix · 0.10.6
+# Grand Prix · 0.10.7
 
 Open **Grand Prix**, pick a venue, then choose the course, horse and footing. Selecting a new venue restores its suggested footing. Choose **Review round → Enter arena**. On Guided, tap W three times for canter. The line aid uses the same course plan on both surfaces. Use the camera control to switch views. Esc opens the pause menu. Retire after starting to keep an attempt for playback.
 
@@ -19,7 +19,7 @@ These are independent jumping rounds. The Athens championship remains under **Co
 
 [Compare the ten settings](../evidence/circuit/venues.jpg) and [six horses](../evidence/circuit/horses.jpg). In the horse sheet, read left to right by row for Selene, Mistral, Vesper, Thalia, Orion and Sienna. The venue sheet uses Performance and the horse sheet uses Cinematic. The wide shots use a fixed survey camera for comparison. The portrait shots use the game camera.
 
-Choose a portrait or use the Horse list to change mounts. [Compare current builds](stable.md). The earlier horse sheet documents coat colours before the body changes.
+Choose a portrait or use the Horse list to change mounts. [Compare current builds](stable.md) and [watch the six horses canter and turn](carriage.md). The earlier horse sheet documents coat colours before the body changes.
 
 Thalia and dapple grey Selene use the balanced profile. Orion and buckskin Mistral use the longer stride. Sienna and seal brown Vesper use the shorter stride. Each pair shares a rider and motion rig. The new colours are painted into a separate geometry attribute in the resting pose, so they stay attached during movement. WebGL 2 adds the hair and sweat pass. The sand grid spans the jumping rail, with pressed impressions, grit and sand impacts. Footing does not alter the simulation's traction coefficients or scoring.
 

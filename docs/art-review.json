@@ -1,5 +1,5 @@
 {
-  "version": "f4aca038975e2b4d",
+  "version": "d79b36a93628b21e",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -47,7 +47,13 @@
         "tests/mount-motion.mjs",
         "tools/stable.mjs",
         "tools/stable-sheet.mjs",
-        "evidence/circuit/builds.jpg"
+        "evidence/circuit/builds.jpg",
+        "web/carriage.ts",
+        "tests/carriage.ts",
+        "tests/carriage-motion.mjs",
+        "evidence/circuit/carriage.jpg",
+        "evidence/circuit/carriage.json",
+        "evidence/circuit/carriage.mp4"
       ],
       "delivery": [
         "thalia.glb",
@@ -187,7 +193,7 @@
         "elbow958/current-balanced-balanced-875-7.jpg",
         "elbow958/round.mp4"
       ],
-      "finding": "0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape, limb lengths and motion remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
+      "finding": "0.10.7 varies carriage and corrects lower leg markings. Review head and hand contact on sharp turns, body swing and transitions from gallop. See docs/carriage.md. 0.10.6 gives six mounts distinct torso shapes and adjusts the black coat. See docs/stable.md. Head shape and limb lengths remain shared. 0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared leg proportions across the six coats."
     },
     {
       "id": "feet",

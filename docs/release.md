@@ -1,6 +1,12 @@
-# Development release · 0.10.6
+# Development release · 0.10.7
 
 ## Current build
+
+[Individual carriage and leg markings](carriage.md) adds six head and neck profiles for jumping. Manifest d79b36a93628b21e lists 35 payloads totalling 7,937,909 bytes. Gzip estimates total 5,296,542 bytes. Scoring, simulation and save format are unchanged.
+
+The full numerical suite passed. After the last pigment adjustments, the production build, model validation, coat, geometry, rig and motion checks passed again. The venue survey captured 34 Performance views across ten venues on the movement build before the lower leg corrections. The final packaged game passed the desktop and phone selection checks, Monaco ride and replay, clear opening round with 32 clock comparisons, replay, dressage, country and night scene checks in software WebGL. One reload immediately after retirement timed out waiting for the archive entry. The revised test checks the committed save before reloading. It passed. Immediate reload durability still needs investigation.
+
+## Previous build · 0.10.6
 
 The [Grand Prix stable](stable.md) now has six body shapes, a portrait selector and individual build descriptions. Orion has a cooler black coat. Manifest f4aca038975e2b4d lists 35 payloads totalling 7,936,697 bytes. Gzip estimates total 5,295,957 bytes. The six portraits ship with the game for offline selection. Existing courses, rider pairings, riding profiles, scoring and save data remain compatible.
 

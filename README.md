@@ -2,7 +2,11 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, synthesized contacts and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.6** gives the six Grand Prix horses individual builds. [Compare their proportions](evidence/circuit/builds.jpg) and [choose a horse by its portrait](evidence/circuit/stable.jpg). The [stable notes](docs/stable.md) cover measurements, fitting checks and shared riding profiles.
+**Development build 0.10.7** gives each horse a different way of carrying its head and neck. [Watch the six horses canter and turn together](evidence/circuit/carriage.mp4) or [read about the motion, coat changes and checks](docs/carriage.md).
+
+The [development priorities](docs/HANDOFF.md#current-priorities) cover whole-environment realism, riding animation and varied, demanding Grand Prix courses. The ten venues currently share a pool of courses.
+
+Build 0.10.6 gave the six Grand Prix horses individual builds. [Compare their proportions](evidence/circuit/builds.jpg) and [choose a horse by its portrait](evidence/circuit/stable.jpg). The [stable notes](docs/stable.md) cover measurements, fitting checks and shared riding profiles.
 
 Build 0.10.5 added [a swept mane that follows the stride and landing](docs/mane.md), with refinements to ears and forelocks. [Compare the old and new profiles](evidence/circuit/mane.jpg) or [watch a jump](evidence/circuit/mane.mp4).
 

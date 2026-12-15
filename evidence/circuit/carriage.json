@@ -1,0 +1,261 @@
+{
+  "frames": 1311,
+  "turn": 0.8167274814822071,
+  "seeks": 7,
+  "stats": [
+    {
+      "name": "Thalia",
+      "min": 1.9116856018040989,
+      "max": 1.9961814611804218,
+      "inside": 0.22408795990562563,
+      "step": 0,
+      "contact": 0,
+      "apex": 0
+    },
+    {
+      "name": "Orion",
+      "min": 1.8733410434983864,
+      "max": 1.98581564870089,
+      "inside": 0.214545182464707,
+      "step": 0.002497306190656538,
+      "contact": 0,
+      "apex": 0
+    },
+    {
+      "name": "Sienna",
+      "min": 1.9449879239265098,
+      "max": 2.0207047574487706,
+      "inside": 0.23681113719135188,
+      "step": 0.001969649663282974,
+      "contact": 0,
+      "apex": 0
+    },
+    {
+      "name": "Selene",
+      "min": 1.9451025819201286,
+      "max": 1.987293224054643,
+      "inside": 0.21670803578375053,
+      "step": 0.0027425844479210958,
+      "contact": 0,
+      "apex": 0
+    },
+    {
+      "name": "Mistral",
+      "min": 1.8451083921931297,
+      "max": 1.993263374566196,
+      "inside": 0.23312020719810067,
+      "step": 0.0034386008093770497,
+      "contact": 0,
+      "apex": 0
+    },
+    {
+      "name": "Vesper",
+      "min": 1.9261952290680344,
+      "max": 2.014072129854525,
+      "inside": 0.2430218206010034,
+      "step": 0.0033439521161545424,
+      "contact": 0,
+      "apex": 0
+    }
+  ],
+  "poses": [
+    {
+      "level": 0,
+      "name": "Thalia",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 0,
+      "name": "Orion",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 0,
+      "name": "Sienna",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 0,
+      "name": "Selene",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 0,
+      "name": "Mistral",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 0,
+      "name": "Vesper",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 1,
+      "name": "Thalia",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 1,
+      "name": "Orion",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 1,
+      "name": "Sienna",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 1,
+      "name": "Selene",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 1,
+      "name": "Mistral",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 1,
+      "name": "Vesper",
+      "bones": 21,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 2,
+      "name": "Thalia",
+      "bones": 100,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 0,
+      "delta": 0
+    },
+    {
+      "level": 2,
+      "name": "Orion",
+      "bones": 100,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 7.411417359826089e-05,
+      "delta": 0
+    },
+    {
+      "level": 2,
+      "name": "Sienna",
+      "bones": 100,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 7.837597305915267e-05,
+      "delta": 0
+    },
+    {
+      "level": 2,
+      "name": "Selene",
+      "bones": 100,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 4.69573781867183e-05,
+      "delta": 0
+    },
+    {
+      "level": 2,
+      "name": "Mistral",
+      "bones": 100,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 8.757819574567449e-05,
+      "delta": 0
+    },
+    {
+      "level": 2,
+      "name": "Vesper",
+      "bones": 100,
+      "poses": 19,
+      "grip": 0,
+      "bit": 0,
+      "maxAnchor": 0,
+      "maxBack": 6.157102278803173e-05,
+      "delta": 0
+    }
+  ]
+}
