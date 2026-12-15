@@ -1,6 +1,10 @@
-# Development release · 0.10.20
+# Development release · 0.10.21
 
 ## Current build
+
+[Terrain and trees beyond the stands](skyline.md) compares four arena views. Manifest 6766796ee69fd9ad lists 42 payloads totalling 15,464,841 bytes. Estimated gzip size is 11,993,913 bytes.
+
+## Previous build · 0.10.20
 
 [Stadium reflections and coat highlights](stadium-light.md) compares the same jump in two lighting conditions. Manifest 60f346270bffcbef lists 42 payloads totalling 15,462,812 bytes. Estimated gzip size is 11,992,978 bytes.
 

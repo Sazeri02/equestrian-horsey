@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.20** adds [stadium light and moving coat highlights](stadium-light.md). Check reflections on sand, the blue cast of shaded leather and highlights at grazing angles on real hardware. The arenas still need convincing contact shadows, depth in the distant landscape and more individual crowd movement.
+The current build **0.10.21** adds [terrain, planting and grass bank detail](skyline.md). Compare the horizon during a moving turn, look for shimmering leaves and measure the additional geometry on real hardware. The rider still needs more natural movement, especially in profile, and the crowd needs more varied silhouettes.
+
+Build **0.10.20** adds [stadium light and moving coat highlights](stadium-light.md). Check reflections on sand, the blue cast of shaded leather and highlights at grazing angles on real hardware. The arenas still need convincing contact shadows, depth in the distant landscape and more individual crowd movement.
 
 Build **0.10.19** combines [scanned turf and sand](surface-scans.md) with the arena wear maps. Check blade shimmer and the cost of the larger grass radius on physical GPUs. Compare WebGPU with WebGL at the same canter speed, particularly on worn turf and the edge of a hoofprint.
 

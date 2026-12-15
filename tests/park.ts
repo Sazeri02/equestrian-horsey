@@ -12,13 +12,14 @@ for(const [site,stop] of stops.entries()){
   continue
  }
  assert.ok(plan.length>=95)
+ assert.equal(plan.filter(p=>p.kind==='scrub').length,68)
  outdoor.add(JSON.stringify(plan))
  for(const {x,z,w,h} of plan){
   assert.ok(Math.abs(x)-w>45||Math.abs(z)-w>60)
   assert.ok(h>0&&w>0)
  }
  for(const kind of new Set(plan.map(p=>p.kind)))for(const low of [true,false]){
-  const {geo,wind}=treeShape(kind,low,site+4)
+  const {geo,wind}=treeShape(kind,low,site+4,true)
   const p=geo.attributes.position
   wind(748);const before=p.array.slice()
   wind(978);assert.notDeepEqual(p.array,before)

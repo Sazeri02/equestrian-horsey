@@ -1,3 +1,4 @@
+import {noise} from './weather'
 import {scoreOffset} from './timing'
 import {stops} from '../content/circuit'
 import * as T from 'three'
@@ -156,14 +157,25 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
 // A low berm rises behind the open bleachers. Its return at each corner
 // hides the underside of the end bays. The northern mast sits on a plinth.
 function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:T.Texture){
- const r=rand(987+Math.round(b*10)),n=low?18:30
+ const r=rand(987+Math.round(b*10)),n=Math.ceil((b-a)/(low?1.55:.88))
+ const cover=noise(7241+Math.round(b*10))
  const shape=[[2.9,-.025],[4,.43],[9,cap*.51],[15.7,cap],[20.5,cap],[27,-.05]]
  const geo=new T.BufferGeometry(),p=[],rgb=[],uv=[],indices=[]
- for(const [row,[z,h]] of shape.entries())for(let i=0;i<=n;i++){
+ const profile=shape.flatMap(([z,h],i)=>{
+  if(!i)return [[z,h]]
+  const [start,base]=shape[i-1],count=Math.ceil((z-start)/1.2)
+  return Array.from({length:count},(_,j)=>[start+(z-start)*(j+1)/count,base+(h-base)*(j+1)/count])
+ })
+ for(const [row,[z,h]] of profile.entries())for(let i=0;i<=n;i++){
   const x=a+(b-a)*i/n
-  p.push(x,h,-z);uv.push(x/8,z/8)
-  const color=new T.Color(row===4?0xaeb0a3:0x486d2e)
-  color.multiplyScalar((.81+.18*r()+.086*sin(x*.82))*(row===0?.67:1))
+  const moss=cover(x*.17,z*.24),fine=cover(x*.74,z*.82)
+  const variation=(.33*moss+.093*fine)*Math.sin(Math.PI*h/cap)
+  p.push(x,h+variation,-z);uv.push(x/6.2,z/6.2)
+  const color=new T.Color(z>19?0xaeb0a3:0x557438)
+  const dry=Math.min(1,Math.max(0,.18+.77*moss+.51*fine))
+  if(z<18)color.lerp(new T.Color(0xa38d4e),dry)
+  const occlusion=1-.36*Math.exp(-((15.7-z)**2)/1.4)-.34*Math.exp(-h*1.5)
+  color.multiplyScalar((.87+.13*r()+.43*moss+.33*fine)*occlusion)
   rgb.push(...color.toArray())
   const t=row*(n+1)+i
   if(i&&row)indices.push(t-n-2,t-n-1,t,t,t-1,t-n-2)

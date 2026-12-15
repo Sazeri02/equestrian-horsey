@@ -36,6 +36,18 @@ export function garden(site:number){
    tree(kind,i*6+r()*6,side*(99+r()*19),h*.39,h*(Math.abs(i)<5?.72:1))
   }
  }
+ // The low belt is separate from the moving tree tops. Leave the
+ // central opening behind the in-gate unobstructed.
+ for(const side of [-1,1])for(const sx of [-1,1]){
+  for(let i=0;i<17;i++){
+   const t=i/16
+   tree('scrub',sx*(39+36*t+r()*2),side*(95-26*t+r()*4),2.2+3*r(),2.3+4.4*r())
+  }
+  for(let i=0;i<10;i++){
+   const t=i/9
+   tree('olive',sx*(46+40*t+r()*2),side*(109-30*t+r()*6),3+3*r(),6+5*r())
+  }
+ }
  return plan
 }
 export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
@@ -43,10 +55,13 @@ export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
  if(!plan.length)return
  const mat=new T.MeshBasicMaterial({map:foliage(low),vertexColors:true,alphaTest:.32,side:T.DoubleSide})
  const waves:((tick:number)=>void)[]=[]
- for(const kind of ['olive','pine','cypress'] as const){
-  const entries=plan.filter(p=>p.kind===kind)
+ for(const kind of ['olive','pine','cypress','scrub'] as const){
+  const specimens=plan.filter(p=>p.kind===kind)
+  const variants=kind==='scrub'||kind==='cypress'?1:3
+  for(let j=0;j<variants;j++){
+  const entries=specimens.filter((_,i)=>i%variants===j)
   if(!entries.length)continue
-  const {geo,wind}=treeShape(kind,low,site+4)
+  const {geo,wind}=treeShape(kind,low,site+4+j*43,true)
   const trees=new T.InstancedMesh(geo,mat,entries.length)
   trees.name='Park · '+kind
   for(const [i,p] of entries.entries()){
@@ -57,6 +72,7 @@ export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
    trees.setColorAt(i,col.multiplyScalar(tint))
   }
   sc.add(trees);waves.push(wind)
+  }
  }
  return (s:Float32Array)=>{for(const wave of waves)wave(s[0])}
 }

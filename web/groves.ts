@@ -118,7 +118,7 @@ export function foliage(low:boolean){
  return tex
 }
 
-export function treeShape(kind:Species,low:boolean,variant=0){
+export function treeShape(kind:Species,low:boolean,variant=0,park=false){
  const r=rand(48520+variant*269+species.indexOf(kind)),pos:number[]=[],uv:number[]=[],co:number[]=[],idx:number[]=[],motion:number[]=[]
  const c=kind==='cypress',p=kind==='pine',b=kind==='scrub'
  // Trunk and leaves share the same material and submission. The solid
@@ -182,6 +182,22 @@ export function treeShape(kind:Species,low:boolean,variant=0){
    if(!low)spray(end.x*1.24,h+.015,end.z*1.24,w*.67,a*.72,t+1.54,.92,.94+r()*.2)
   }
   for(let i=0;i<(low?3:5);i++)spray(.09*cos(i),p?.871:b?.555:.776,.13*sin(i),1.34+r()*.36,p?.34:.587,2.4*i,.61,1.11+r()*.21)
+ }
+ if(park&&!c&&!b){
+  // Loose outer sprays open the perimeter of each crown. Each spray
+  // starts at a short, tapered secondary branch above the fork.
+  const count=low?9:19
+  for(let i=0;i<count;i++){
+   const theta=2.39996*i+.39*r(),x=cos(theta),z=sin(theta)
+   const radius=.58+.39*r(),h=(p?.733:.482)+r()*(p?.187:.357)
+   const tip=V(x*radius,h,z*radius)
+   const fork=V(x*.28,p?.682:.425,z*.28)
+   if(!low||i%3===0)stem(fork,tip,.015,.0037)
+   const span=.26+.32*r(),rise=span*(p?.36:.64)
+   const tint=.56+.41*r()+.29*(h-.61)
+   spray(tip.x,h,tip.z,span,rise,theta+1.36,.85+r(),tint)
+   if(!low)spray(tip.x,h+.022,tip.z,span*.76,rise*.88,theta+.21,-.36-r(),tint*1.08)
+  }
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
