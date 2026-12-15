@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.52** adds [sand at impact and release](kick.md). Check grain scale in motion on hardware and compare against a sand competition.
+The current build **0.10.53** changes [leg contours](tendons.md). Check volume loss during deep flexion before increasing relief.
+
+Build **0.10.52** adds [sand at impact and release](kick.md). Check grain scale in motion on hardware and compare against a sand competition.
 
 Build **0.10.51** changes [harrowing and sand colour](harrow.md). Check all ten venues on native hardware and the ground response during takeoff and landing.
 

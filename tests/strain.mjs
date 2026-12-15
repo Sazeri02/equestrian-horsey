@@ -18,7 +18,9 @@ try{
   const results=[]
   for(const [mode,asset] of [['Cinematic',cinematicModel(model)],['Balanced',model],['Performance',lite]]){
    const low=mode==='Performance'
-   const samples=[],g=asset.getObjectByName('Thalia').geometry,idx=g.index.array,{position:pos}=g.attributes
+   // Measure stretch against the sculpted rest shape used by this mount.
+   const g=withDetail(low,()=>pair(asset,0,schooling.mode,low,schooling)).horse.geometry
+   const samples=[],idx=g.index.array,{position:pos}=g.attributes
    const a=V(),b=V(),v=V()
    const points=new Float32Array(3*pos.count)
    const edges=[],used=new Set()

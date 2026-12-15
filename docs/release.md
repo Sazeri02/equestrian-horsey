@@ -1,6 +1,10 @@
-# Development release · 0.10.52
+# Development release · 0.10.53
 
 ## Current build
+
+[Leg contours in motion](tendons.md) compares the Paris jump and identifies remaining creases. Manifest 7ffcb755da67a3b6 lists 42 payloads totalling 15,507,019 bytes. Estimated gzip size is 12,013,038 bytes.
+
+## Previous build · 0.10.52
 
 [Impact and release on sand](kick.md) compares the previous and current landings. Manifest 885eaf32458ed1c6 lists 42 payloads totalling 15,505,226 bytes. Estimated gzip size is 12,012,239 bytes.
 

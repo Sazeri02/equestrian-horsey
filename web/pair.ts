@@ -1,3 +1,4 @@
+import {tendons} from './tendons'
 import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
@@ -92,6 +93,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
  if(!mount)horse.geometry=horse.geometry.clone()
+ tendons(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
  const shoulders:ReturnType<typeof blades>[]=[]
  function articulate(mesh:T.SkinnedMesh){
