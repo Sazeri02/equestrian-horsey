@@ -92,19 +92,28 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const pigment=grooming[mount]
  const ear=group(parent,1.067,2.021,.073*side)
  // A pointed, folded pinna. Back, inner cup and rim form a single skin.
- const n=low?10:20
- const skin=sheet(n,low?8:17,(a,b)=>{
+ const n=low?16:24,rows=low?12:19
+ const skin=sheet(n,rows,(a,b)=>{
   const w=(.038+.02*sin(pi*b))*Math.pow(1-b,.57)+.001
   const l=a*2*pi,q=cos(l),s=sin(l)
   const lip=Math.exp(-44*(q-.48)**2)
   const cup=Math.pow(Math.max(0,q),1.7)*Math.min(1,b*5)
-  const u=w*(q-.89*cup+.195*lip)
+  const u=w*(q-.89*cup+.195*lip-.063*cos(3*l)*(1-cup))
   const v=V(u+.018*b-.01*sin(b*pi),.191*b,w*1.04*s+side*.011*b)
   const col=new T.Color(pigment.ear).lerp(new T.Color(0x875342),cup*.77).lerp(new T.Color(pigment.rim),lip*.74)
-  col.multiplyScalar(1-.44*b**5)
+  // A darker rim, shaded tip and warm centre
+  // keep the back readable when seen between the reins.
+  const back=Math.max(0,-q)
+  col.lerp(new T.Color(pigment.rim),.48*back*sin(pi*b))
+  col.multiplyScalar((.64+.37*sin(pi*b*.88))*(1-.58*b**5))
   return [v,col]
  })
- mesh(ear,skin,soft(.68))
+ const normal=skin.attributes.normal
+ for(let j=0;j<=rows;j++){
+  const i=j*(n+1),a=V().fromBufferAttribute(normal,i).add(V().fromBufferAttribute(normal,i+n)).normalize()
+  for(const k of [i,i+n])normal.setXYZ(k,a.x,a.y,a.z)
+ }
+ mesh(ear,skin,soft(.64))
  if(!low){
   const tuft=group(ear),r=rand(839)
   for(let i=0;i<21;i++){

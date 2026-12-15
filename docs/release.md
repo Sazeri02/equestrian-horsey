@@ -1,6 +1,10 @@
-# Development release · 0.10.4
+# Development release · 0.10.5
 
 ## Current build
+
+[The horse’s mane](mane.md) now follows the neck through approach, flight and recovery. The ears have a rounder silhouette and the forelock has finer ends. Manifest 04517a6bb7168c4d lists 29 payloads totalling 7,768,602 bytes. Gzip estimates total 5,130,896 bytes. Simulation, audio, save format and scoring remain unchanged.
+
+## Previous build · 0.10.4
 
 [Photographers and supporters](press.md) adds rail-side camera crews, animated flags, closer baluster spacing and more detailed upper rows. Manifest 77fb8654d1ad8b49 lists 29 payloads totalling 7,765,395 bytes. Gzip estimates total 5,129,476 bytes. Simulation, save format, sound and scoring remain unchanged.
 

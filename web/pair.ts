@@ -121,7 +121,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  headstall(details,low)
  forelock(details,low,dress,mount)
  bake(details)
- const mane=crest(root,horse,dress,low,mount)
+ const {mane,set:setMane}=crest(root,horse,dress,low,mount)
  for(let i=0;i<4;i++)feet.push(hoof(root,!!(i%2),i===0||mount===5,low))
  const tail=plume(body,low,mount)
  const reins=sx.map(()=>Array.from({length:dress?2:1},()=>rein(root,low)))
@@ -333,6 +333,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    move(feet[i],sole)
   }
   deform?.(breath,k,bend,active,t)
+  setMane(t,speed,sway,air?(arc-1)*s[43]:landing)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],transfer)
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
   const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)

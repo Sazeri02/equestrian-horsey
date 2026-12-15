@@ -1,5 +1,5 @@
 {
-  "version": "77fb8654d1ad8b49",
+  "version": "04517a6bb7168c4d",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry, animation and generated materials. See README for third-party software and font credits.",
@@ -37,7 +37,11 @@
         "tests/elbow-report.py",
         "web/headstall.ts",
         "web/groom.ts",
-        "tests/colours.ts"
+        "tests/colours.ts",
+        "tests/mane.ts",
+        "tests/mane-views.mjs",
+        "evidence/circuit/mane.jpg",
+        "evidence/circuit/mane.mp4"
       ],
       "delivery": [
         "thalia.glb",
@@ -171,7 +175,7 @@
         "elbow958/current-balanced-balanced-875-7.jpg",
         "elbow958/round.mp4"
       ],
-      "finding": "0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared conformation across the six coats."
+      "finding": "0.10.5 replaces thick loose locks with a continuous crest and overlapping fibres, and smooths the ear profile. See docs/mane.md. Check fine edges for shimmer, the bridle path through flexion and contact with the gloves. 0.10.1 reduces compressed elbow edges in reach and support on both leads combined at all three detail levels. A few extreme stretches remain, and Performance has more edges below 10% of rest length. Review folds, bit overlap, mane tips and shared conformation across the six coats."
     },
     {
       "id": "feet",
