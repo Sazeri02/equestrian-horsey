@@ -127,7 +127,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   }
   const style=headStyle(k,appearance(phase)),{cap,glasses,brim}=style
   const crown=cap?style.hat:style.hair
-  const cloth=a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
+  const cloth=a.team===3?(phase<2.3?0x147755:phase<4.8?0xf8f4e8:0x278355):a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
   const camera=a.team===undefined&&(k===0||k===6),paper=a.team===undefined&&(k===2||k===5)
   const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]
   const chest=.248*width,chin=1.554+.018*cos(3.6*phase)

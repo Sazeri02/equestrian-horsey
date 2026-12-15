@@ -364,6 +364,11 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      const team=(b===7?1:b===5?2:0)
      if((col+row*3+side)%9===0)p.team=team
     }
+    // A visiting party occupies a block opposite the TV stand.
+    // Reserve separated poles to allow room for the wider cloth.
+    if(!dress&&stop.scene==='athens'&&side===3&&b===7&&row>=5&&col>0&&col<14){
+     p.team=(col+2*row)%5===1?3:undefined
+    }
     if(!dress&&side===3&&b===7&&row>8&&col>=4&&col<=10&&cos(p.phase)>.05){
      p.supporter=true
     }
@@ -398,7 +403,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
  }
  const crowd=terraces(sc,c,performanceMode,bays)
- const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays)
+ const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{crowd(s);press?.(s);flags?.(s)}
  if(performanceMode){
   cells(sc,seat(false),seats,26)

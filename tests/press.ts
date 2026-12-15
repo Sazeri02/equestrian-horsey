@@ -26,14 +26,14 @@ for(const low of [true,false])withDetail(low,()=>{
    if(!x&&!z)assert.ok(aim>.99999)
   }
  }
- const people:Patron[]=Array.from({length:3},(_,k)=>({
+ const people:Patron[]=Array.from({length:4},(_,k)=>({
   x:k*2,y:3,z:-5,yaw:0,size:.95,width:1,kind:k,shirt:0,phase:k,lean:.2,shade:1,row:7,team:k
  }))
  const stands=[{x:0,z:-5,people}]
  terraces(sc,schooling,low,stands)
- const waving=handFlags(sc,stands)!
+ const waving=handFlags(sc,stands,schooling)!
  const flags=sc.getObjectByName('Hand flags') as T.Mesh
- assert.equal(flags.userData.count,3)
+ assert.equal(flags.userData.count,4)
  const p=flags.geometry.attributes.position
  for(const tick of [0,123,531,750,2000,0]){
   state[0]=tick;waving(state)
@@ -45,9 +45,29 @@ for(const low of [true,false])withDetail(low,()=>{
     const distance=direction.fromBufferAttribute(p,i+j).distanceTo(grip)
     assert.ok(Math.abs(distance-(j%4<2?.09:.86))<.001)
    }
-   i+=8+14*4*(person.team===2?9:3)
+   const cols=person.team===3?18:14,rows=person.team===3?6:person.team===2?9:3
+   const span=person.team===3?.755+.126*Math.sin(3*person.phase):.464
+   const read=(j:number)=>new T.Vector3().fromBufferAttribute(p,j)
+   for(let x=0;x<cols;x++)for(let y=0;y<rows;y++){
+    const j=i+8+4*(x*rows+y)
+    for(let k=0;k<2;k++){
+     const len=read(j+2*k).distanceTo(read(j+2*k+1))
+     assert.ok(Math.abs(len-span/cols)<.000005)
+     if(x)assert.deepEqual(read(j+2*k),read(j+2*k+1-4*rows))
+     if(y)assert.deepEqual(read(j+k),read(j+k-2))
+    }
+   }
+   i+=8+cols*4*rows
   }
   assert.equal(p.count,i)
  }
- console.log(low?'Performance':'Full','18 tracked lenses in bounds, three flags anchored')
+ state[0]=610;state[65]=500;waving(state)
+ const copy=p.array.slice()
+ state[0]=738;waving(state)
+ assert.notDeepEqual(p.array,copy)
+ state[0]=610;state[65]=0;waving(state)
+ assert.notDeepEqual(p.array,copy)
+ state[65]=-500;waving(state)
+ assert.deepEqual(p.array,copy)
+ console.log(low?'Performance':'Full','18 tracked lenses in bounds, four flags anchored with exact seams')
 })

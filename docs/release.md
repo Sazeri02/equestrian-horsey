@@ -1,6 +1,10 @@
-# Development release · 0.10.152
+# Development release · 0.10.153
 
 ## Current build
+
+[Travelling supporters](tricolour.md) compares 18 frames of cloth motion with stills on both rendering paths. Manifest 6d73ab7f5747306e lists 49 payloads totalling 15,623,611 bytes. Estimated gzip size is 12,063,771 bytes.
+
+## Previous build · 0.10.152
 
 [The flank in motion](hollow.md) follows one takeoff in matching views of the old and new mesh. Manifest c781036bc46666a1 lists 49 payloads totalling 15,622,839 bytes. Estimated gzip size is 12,063,262 bytes.
 
