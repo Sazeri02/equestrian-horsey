@@ -1,6 +1,10 @@
-# Development release · 0.10.93
+# Development release · 0.10.94
 
 ## Current build
+
+[Hooves on sand](sand-sound.md) compares the same eleven seconds on sand before and after the audio change. Manifest 28b7b34251fd96fd lists 45 payloads totalling 15,560,400 bytes. Estimated gzip size is 12,035,336 bytes.
+
+## Previous build · 0.10.93
 
 [Sand on the hoof](horn-dust.md) compares the toe, wall and shoe through a forefoot landing on sand. Manifest 56e00b0f526daab4 lists 45 payloads totalling 15,560,335 bytes. Estimated gzip size is 12,035,306 bytes.
 

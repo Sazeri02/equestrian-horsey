@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.93** includes [a hoof close-up and riding view](horn-dust.md). Review the pastern transition and footing changes at gallop.
+The current build **0.10.94** includes [matched stereo hoof recordings](sand-sound.md). Review long gallops, small speakers and the full arena mix.
+
+Build **0.10.93** includes [a hoof close-up and riding view](horn-dust.md). Review the pastern transition and footing changes at gallop.
 
 Build **0.10.92** includes [a grass release film](clippings.md). Inspect the divot and the hind hoof on faster turns.
 
