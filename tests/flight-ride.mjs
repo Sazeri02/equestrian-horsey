@@ -107,6 +107,16 @@ try{
    assert.deepEqual(errors,[])
    writeFileSync(root+'/'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
   }
+ }else if(process.env.RETURN){
+  const take=await p.evaluate(()=>window.prepare(0,0,false,2,true))
+  for(const version of [16,17]){
+   await p.evaluate(v=>window.restart(v),version)
+   for(let i=0;i<21;i++){
+    const jpg=await p.evaluate(args=>window.frame(...args),[take+88+i,3,i===0])
+    assert.deepEqual(errors,[])
+    writeFileSync(root+'/'+version+'-'+String(i).padStart(3,'0')+'.jpg',Buffer.from(jpg,'base64'))
+   }
+  }
  }else if(process.env.HOCK){
   const take=await p.evaluate(()=>window.prepare(0,0,false,2,true))
   for(const version of [15,16]){

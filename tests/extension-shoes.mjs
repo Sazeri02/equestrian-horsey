@@ -14,7 +14,7 @@ try{
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
   const rounds=await (await fetch('/extension.json')).json()
   const samples=[]
-  for(const version of [14,15,16]){
+  for(const version of [14,15,16,17]){
    const rows=[]
    let supports=0,anchors=0,windows=0,gap=0,slide=0,seeks=0
    for(const low of [false,true]){
@@ -65,7 +65,8 @@ try{
  mkdirSync('../review',{recursive:true})
  writeFileSync('../review/extension931.json',JSON.stringify(samples))
  for(const {rows,...q} of samples)console.log(q,rows[63])
- const [a,b,c]=samples
+ const [a,b,c,d]=samples
+ assert.deepEqual({...d,version:16},c)
  assert.deepEqual({...c,version:15},b)
  assert.equal(b.supports,2)
  assert.ok(b.gap<.0005&&b.slide<.001)

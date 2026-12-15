@@ -7,7 +7,7 @@ export const gait=['Halt','Walk','Trot','Canter','Gallop']
 export function hash(c:Course){let h=7;for(let a of JSON.stringify([c.id,c.g,c.limit]))h=Math.imul(h,31)+a.charCodeAt(0)|0;return h&0xffffff}
 export class Sim{
  a:any;mem:ArrayBuffer;state:Float32Array;input:Float32Array;buttons:Uint32Array;events:Float32Array;source:Course
- constructor(wasm:WebAssembly.Module,c:Course,horse=0,start=0,fatigue=0,revision=16){
+ constructor(wasm:WebAssembly.Module,c:Course,horse=0,start=0,fatigue=0,revision=17){
   const a:any=this.a=new WebAssembly.Instance(wasm,{}).exports;a._initialize();this.mem=a.memory.buffer
   if(a.sim_create()!=4)throw Error('Incompatible riding module')
   this.source=c

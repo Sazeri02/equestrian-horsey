@@ -1,6 +1,10 @@
-# Development release · 0.10.44
+# Development release · 0.10.45
 
 ## Current build
+
+[Hind recovery](descent.md) compares local joint motion, scoring and saved rides. Manifest 7243b91438ccd654 lists 42 payloads totalling 15,492,447 bytes. Estimated gzip size is 12,006,148 bytes.
+
+## Previous build · 0.10.44
 
 [Grandstands in motion](grandstands.md) includes the Athens and Rome comparisons. Manifest 4d653006988af901 lists 42 payloads totalling 15,492,307 bytes. Estimated gzip size is 12,006,090 bytes.
 
