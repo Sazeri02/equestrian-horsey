@@ -70,7 +70,13 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,15)
+assert.equal(kinds.size,16)
+for(const c of coursesAt(0)){
+ const found=c.g.filter(g=>wingStyle(c,g)==="pegasus")
+ assert(found.length<=1)
+ for(const g of found)assert.equal(wingStyle(c,{...g}),"pegasus")
+ if(c.id==="challenge0")assert.deepEqual(found.map(g=>g.num),[5])
+}
 console.log(kinds.size,'designs,',wings,'wing meshes and',panels,'lower panels checked on both detail settings')
 
 for(const low of [true,false])withDetail(low,()=>{

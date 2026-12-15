@@ -1,6 +1,10 @@
-# Development release · 0.10.161
+# Development release · 0.10.162
 
 ## Current build
+
+[Pegasus on the turn](pegasus.md) shows a guided challenge ride, rider view and trackside inspection. Manifest da77f429b977b4a8 lists 49 payloads totalling 15,637,924 bytes. Estimated gzip size is 12,069,837 bytes.
+
+## Previous build · 0.10.161
 
 [Results at the timing end](matrix.md) shows the approach to the new Athens screen in daylight and under floodlights. Manifest eba3e80c80ec6fa1 lists 49 payloads totalling 15,634,852 bytes. Estimated gzip size is 12,068,644 bytes.
 
