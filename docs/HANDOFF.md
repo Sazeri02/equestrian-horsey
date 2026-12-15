@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.100** includes [sunlight at the rail](rail-shadow.md). Inspect the walkway and Rome shading across both renderers.
+The current build **0.10.101** includes [the press walkway and the open gate](walkway.md). Check daylight under the printed panels.
+
+Build **0.10.100** includes [sunlight at the rail](rail-shadow.md). Inspect the walkway and Rome shading across both renderers.
 
 Build **0.10.99** adjusts [outer thigh weights](haunch.md). Check the crease on other mounts and the modest increase in stretched Performance edges.
 

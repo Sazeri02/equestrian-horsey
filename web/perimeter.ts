@@ -1,3 +1,4 @@
+import {walkway} from './walkway'
 import {noise} from './weather'
 import {scoreOffset} from './timing'
 import {stops} from '../content/circuit'
@@ -295,7 +296,8 @@ function concourse(st:T.Group,side:number,w:number,glass:boolean,low:boolean){
  for(const j of [-1,1])bay(j*(w+(side===0?6.6:6.9)),side===0?18.4:17.8,true)
 }
 
-export function perimeter(sc:T.Scene,course:Course,low:boolean){
+export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3){
+ walkway(sc,course,sun,low,enclosure)
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
  const room=stops[course.circuit?.site??0].scene
@@ -319,7 +321,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean){
   // Keep the whole entrance passage clear, including the opening arc.
   for(const {start,finish,count,pitch,posts} of enclosure(side,entry)){
    const span=finish-start,x=(start+finish)*.5
-   box(root,0xc7c3b5,x,-.054,-1.87,span,.096,3.74)
+   box(root,0xc7c3b5,x,-.074,-1.87,span,.096,3.74)
    box(root,0x7f817a,x,.023,-2.76,span,.092,.19)
    box(root,0x485361,x,.112,-3.082,span,.252,.1)
    box(root,0x626461,x,-.001,-.16,span,.024,.28)

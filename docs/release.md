@@ -1,6 +1,10 @@
-# Development release · 0.10.100
+# Development release · 0.10.101
 
 ## Current build
+
+[The press walkway](walkway.md) checks both boundaries and the collecting gate in Athens and Rome. Manifest 2cc4d38bb73ed5f9 lists 45 payloads totalling 15,566,927 bytes. Estimated gzip size is 12,038,251 bytes.
+
+## Previous build · 0.10.100
 
 [Sunlight at the rail](rail-shadow.md) compares grass and sand at the boundary in Athens and Rome. Manifest ceaa4c663f0a9286 lists 45 payloads totalling 15,564,600 bytes. Estimated gzip size is 12,037,286 bytes.
 

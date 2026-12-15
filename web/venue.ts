@@ -234,7 +234,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
- const weather=dress?undefined:perimeter(sc,c,performanceMode)
+ const weather=dress?undefined:perimeter(sc,c,performanceMode,sun)
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
