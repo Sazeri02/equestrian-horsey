@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.73** adjusts [hind leg shape](stifle.md) after IK. Review the remaining bulge under the belly and time the two morph channels on hardware.
+The current build **0.10.74** adds [cross-cut turf](mowing.md). Inspect floodlit blade sparkle, especially on the turn, and check hardware motion.
+
+Build **0.10.73** adjusts [hind leg shape](stifle.md) after IK. Review the remaining bulge under the belly and time the two morph channels on hardware.
 
 Build **0.10.72** uses [hind leg clearance](clearance.md) to guide the tail. Watch the first two Athens fences and inspect the crease under the thigh.
 

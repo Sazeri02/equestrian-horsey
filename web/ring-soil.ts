@@ -4,7 +4,7 @@ import {scannedSoil} from './footing-scans'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
-import {mowing} from './mowing'
+import {rollPattern} from './mowing'
 import {noise} from './weather'
 import type {Course} from '../content/courses'
 
@@ -17,7 +17,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const scan=scannedSoil(mat,sand,low)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const rake=harrow(c.circuit?.site??0)
- const cut=mowing(c.circuit?.site??0)
+ const {tone,cut,gain}=rollPattern(c.circuit?.site??0,!!c.night)
  const field=noise(seed),density=low?12:20
  const w=90*density,h=120*density
  const map=canvasTexture(w,h,ctx=>{
@@ -41,13 +41,12 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      const d=1.057+.87*(l-1)+ridges+.17*(r()-.5)-.062*boundary-.126*moisture+rail*(.054*rut-.091)
      data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14)
     }else{
-     const lay=cut.nap(x,z)*cut.strength*(1-.86*rail)
      const {wear,red,green,blue}=grass!
      const worn=rail*(.52-.31*rut+.24*grain)
      const stress=wear(x,z)
      const thin=clip(stress+.41*patch+.53*clump+.26*grain)
      const bare=clip((thin-.68)*1.54+clump*.39+grain*.67)
-     const d=l+.21*lay-.024*patch+.045*clump-.066*rail+.032*rut*rail+.075*(stress-.25)
+     const d=l+tone(x,z,rail,thin,patch)-.034*patch+.023*clump-.066*rail+.032*rut*rail+.075*(stress-.25)
      data[n++]=(red+dry*8+thin*16+bare*10+worn*9)*d
      data[n++]=(green+dry*4+thin*3-bare*26-worn*6)*d
      data[n++]=(blue+dry*4+thin*4+bare*5-worn*3)*d
@@ -144,7 +143,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    `)
   }else{
    shader.uniforms.mower={value:new T.Vector4(cut.x,cut.z,cut.rate,cut.phase)}
-   shader.uniforms.napStrength={value:cut.strength}
+   shader.uniforms.napStrength={value:cut.strength*gain}
    shader.fragmentShader='uniform vec4 mower; uniform float napStrength;\n'+shader.fragmentShader
   }
   if(scan){
@@ -160,7 +159,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'harrowed-sand-4':'mown-grass-4')+(scan?'-scan':'')
+ mat.customProgramCacheKey=()=>(sand?'harrowed-sand-4':'mown-grass-5')+(scan?'-scan':'')
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass
 }

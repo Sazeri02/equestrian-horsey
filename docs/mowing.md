@@ -1,27 +1,17 @@
-# Mown turf · 0.10.34
+# Crossing the cut
 
-[Two views of the Athens round](../evidence/circuit/green-ride.mp4) · [Matched frames](../evidence/circuit/mowing.jpg)
+[Compare the approach and turn](../evidence/circuit/mowing.mp4). The left half shows 0.10.73 and the right half shows 0.10.74. Look across the turf as the first blue fence gets closer, then follow the bands towards the rail. Each half is an 800 × 450 WebGL 2 render using Compact scenery. The two sequences run at 80% speed, with one frame every six simulation ticks at 16 fps. These are replay samples. They cannot establish performance in real time.
 
-The comparison puts the previous surface on the left and the revised turf on the right. From top to bottom, the cameras show the Athens combination from behind, Athens at hoof level and Rome from overhead. Each pair uses the same replay tick. The two short motion samples use the actual replay renderer at five simulation ticks per frame. They show different parts of the ride. The file plays at 24 fps and has no audio. This sampling method cannot measure live performance.
+In the short upload at 21.5–23.5 seconds, wide lanes frame the approach as the rider turns. At 53:21–53:24 in the long competition recording the field looks much quieter behind and below the jumping pair. Those views informed the difference in contrast between the day and floodlit cuts. The source footage cannot tell us the dimensions of the machines or the precise angles of the passes.
 
-## Reference and choices
+## Grass
 
-In horse1.mp4 at 1:28:01.28–1:28:03.30 the grey comes past a blue obstacle and crosses the roof shadow. The change in brightness is much stronger than the small variations in the turf. In horse2.mp4 at 00:11.90–00:13.30 the chase view shows a short, even playing surface. The footage does not resolve individual leaves. Mowing widths, directions and colour are art choices.
+Each of the ten lawns now retains the previous rolling direction underneath the final cut. Athens has a 5.35 m pass across the 4.9 m finish. Wear flattens the effect around the perimeter and on busy lines, and small variations in the field break up the edges. Twin tyre depressions sit 27 cm in from the edges of the finish pass. These are colour variations only. The base texture filters them over distance and the existing WebGL 2 material still changes the shine as the camera turns. Floodlit fields retain 56% of the new contrast. No new textures are downloaded.
 
-The ten venues now have separate mowing directions and widths. The base colour map carries a faint pattern independent of the renderer. WebGL 2 also changes brightness with the angle between the eye and the grass. The worn perimeter shows less of that reflection. The second scan sample has less influence on colour, with finer clumps and fewer broad yellow patches. Sand uses the existing blend.
+## Checks and next review
 
-## Shadows and checks
+Run tests/turf-passes.mjs with BASE set to each Vite server URL including the trailing slash and OUT to two separate capture folders. The diagnostic bypasses the HUD so the timing board stays black in the film. In play the HUD updates that board. The scene uses the same triangle counts across all 46 pairs.
 
-On the first pass, Cinematic contact shadows made thin blades look like dark pins. The grass now tests depth against the ground and horse but leaves the underlying depth intact for the contact pass. The trade-off is that individual tips can overlap in draw order. The horse still casts onto the grass.
+In the bottom 205 rows, the average absolute difference in the 8-bit green channel was 5.79 across 40 daylight pairs and 2.21 across three night pairs. In three sand pairs all pixels from row 62 down were identical. Across the top 62 rows only 68 pixels varied and by a single code value at most. tests/mowing.ts checks colour balance and attenuation on all ten plans.
 
-To check the cause, compare the green channel to a 3 × 3 median in the grass-only region x 690–939, y 364–517 of the 960 × 540 Athens Footwork JPEG at tick 860. The count of pixels more than 30 levels darker than the surrounding median was 174 in the prior build and 358 with the revised grass before the depth fix. Disabling the contact pass in the same shot reduced that to 41. The revised depth handling gave 44 with the pass active. The crop is specific to this camera and JPEG encoding.
-
-Chromium used software WebGL 2. Visual checks cover Athens and Rome, with a Cinematic horse and compact scenery. The mowing test checks the geometry of all ten cuts. Distant grass loses fine detail and the sharpest light transitions and tiny dark marks on the coat need review. Native hardware, WebGPU parity and sustained performance remain open.
-
-With the Vite development server on port 5330, run the following commands.
-
-```sh
-npx --no-install tsx tests/mowing.ts
-FIELD=1 OUT=../grass-comparison node tests/flight-ride.mjs
-GRASS=1 OUT=../grass-ride node tests/flight-ride.mjs
-```
+The stripes hold together in these samples. Near the horse, individual bright and dark blades still sparkle at night. Review those under motion and check the full-size textures on a hardware renderer. The current machine fell back to WebGL 2.
