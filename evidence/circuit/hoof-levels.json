@@ -1,0 +1,50 @@
+{
+  "walk": {
+    "before": {
+      "peakDbFS": -26.7,
+      "rmsDbFS": -44.42,
+      "midDbFS": -49.49
+    },
+    "after": {
+      "peakDbFS": -28.81,
+      "rmsDbFS": -45.19,
+      "midDbFS": -52.29
+    }
+  },
+  "trot": {
+    "before": {
+      "peakDbFS": -21.44,
+      "rmsDbFS": -40.32,
+      "midDbFS": -45.89
+    },
+    "after": {
+      "peakDbFS": -23.34,
+      "rmsDbFS": -40.74,
+      "midDbFS": -48.23
+    }
+  },
+  "canter": {
+    "before": {
+      "peakDbFS": -16.72,
+      "rmsDbFS": -36.33,
+      "midDbFS": -41.14
+    },
+    "after": {
+      "peakDbFS": -18.84,
+      "rmsDbFS": -36.39,
+      "midDbFS": -43.33
+    }
+  },
+  "gallop": {
+    "before": {
+      "peakDbFS": -17.23,
+      "rmsDbFS": -33.5,
+      "midDbFS": -37.38
+    },
+    "after": {
+      "peakDbFS": -19.23,
+      "rmsDbFS": -33.55,
+      "midDbFS": -38.91
+    }
+  }
+}

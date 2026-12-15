@@ -38,7 +38,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const wing=bell(a-ala,.0058)*bell(y+.029,.0063)
   const sulcus=bell(a-ala-.005,.0027)*bell(y+.029,.0063)
   const fold=bell(a-(.017-.44*(y+.032)),.0038)*bell(y+.043,.012)
-  const nose=.0125*bell(z,nasalWidth)*bell(y+.014,.027)+.0104*bell(z,.0101)*bell(y+.026,.009)
+  const nose=.0136*bell(z,nasalWidth)*bell(y+.014,.027)+.0104*bell(z,.0101)*bell(y+.026,.009)
    +.010*wing+.006*bell(z,.0041)*bell(y+.034,.005)-.0036*nostril-.0013*sulcus
   const eye=bell(a-.032,.022)*bell(y-.001,.014)
   const cheek=bell(a-.043,.021)*bell(y+.021,.018)
@@ -54,8 +54,16 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const corner=bell(a-.022,.0039)*bell(y+.053,.0035)
   const lips=.0043*top+.0042*bottom-.0015*split+.0016*width*bell(seam,.009)
   const chin=.005*bell(y+.084,.013)*bell(z,.021)-.003*bell(y+.067,.006)*bell(z,.015)
-  const dx=nose-.0102*eye+.0073*cheek+.0046*brow-.0013*trough-.003*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
-  const shade=1-.38*eye-.126*brow-.105*trough-.32*bell(y+.035,.0043)*bell(a,.015)-.13*fold-.19*sulcus-.57*nostril
+  // The ridge beneath the eye blends into the broader zygoma. Keep
+  // the hollows off the eyelid seam, where the cornea meets the skin.
+  const midFace=.0019*bell(a-.042,.017)*bell(y+.015-.21*(a-.044),.008)
+    -.0018*bell(a-.053,.017)*bell(y+.046,.015)
+    -.0011*bell(a-.023,.0035)*bell(y+.054,.0031)
+    +.0012*bell(a-.017,.008)*bell(y+.06,.006)
+    -.0012*bell(a-.014,.011)*bell(y+.07,.005)
+    +.00073*bell(z-.002,.009)*bell(y+.081,.012)
+  const dx=midFace+nose-.0102*eye+.0073*cheek+.0046*brow-.0013*trough-.003*jaw+.0018*philtrum+lips+chin-.0011*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
+  const shade=1-.38*eye-.126*brow-.105*trough-.32*bell(y+.035,.0043)*bell(a,.015)-.175*fold-.19*sulcus-.57*nostril
    -.11*bell(a-.017,.003)*bell(y+.031,.005)-.24*bell(y+.065,.005)*bell(a,.017)-.42*corner
   return {dx,shade,cheek,top,bottom,split,wing,eye,trough}
  }
@@ -115,7 +123,26 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    float crease=exp(-lidFold*lidFold*420000.)*socket;
    float templeShadow=smoothstep(.051,.079,az)*smoothstep(-.05,.011,facePoint.y);
    float under=exp(-pow(abs(facePoint.y+.008)*175.,2.))*socket;
-   float visor=smoothstep(-.016,.024,facePoint.y)*face;
+   float visor=smoothstep(-.021,.018,facePoint.y-.13*az)*face;
+   // Local variation in pigment breaks up the smooth underlying ramps.
+   // Anchor it to the bind surface so expressions carry it with the skin.
+   vec2 tissue=facePoint.zy+vec2(.16,-.19)*facePoint.x;
+   float stain=sin(tissue.x*361.+cos(tissue.y*703.))*sin(tissue.y*433.+sin(tissue.x*183.));
+   float warm=sin(tissue.y*244.+tissue.x*94.)*cos(tissue.x*316.-tissue.y*139.);
+   float skinDetail=1.-smoothstep(.0008,.0031,length(fwidth(tissue)));
+   float pigment=skinDetail*(.55*stain+.45*warm)*face;
+   vec2 cheekLow=vec2((az-.05)*52.,(facePoint.y+.044)*66.);
+   float hollow=exp(-dot(cheekLow,cheekLow));
+   float cleft=exp(-pow(abs(facePoint.y+.067)*218.,2.)-pow(az*57.,2.));
+   float corner=exp(-pow(abs(facePoint.y+.053)*255.,2.)-pow(abs(az-.022)*272.,2.));
+   float vermilion=exp(-pow(abs(facePoint.y+.055)*152.,2.)-pow(az*46.,4.));
+   float lipLine=sin(facePoint.z*2880.+3.*sin(212.*facePoint.y))*fade*vermilion;
+   diffuseColor.rgb*=1.+pigment*vec3(.05,.084,.102);
+   diffuseColor.rgb*=1.-face*(.157*hollow+.24*cleft+.33*corner+.063*lipLine);
+   diffuseColor.rgb*=mix(vec3(1.),vec3(1.074,.884,.888),vermilion*face);
+   diffuseColor.rgb*=1.-vec3(.12,.092,.05)*visor;
+   diffuseColor.rgb*=1.-face*vec3(.074,.125,.083)*socket;
+
    diffuseColor.rgb*=1.-.135*temple-.215*visor-.104*templeShadow+.102*fade*pore;
    diffuseColor.rgb*=1.-face*(.24*crease+.12*under)*vec3(.76,1.,.91);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.83,.681,.56),freckle*face);
@@ -125,14 +152,18 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   `).replace('#include <normal_fragment_maps>',`
    #include <normal_fragment_maps>
    vec3 skinSlope=vec3(dFdx(pore),dFdy(pore),0.);
-   normal=normalize(normal-.039*fade*skinSlope);
+   vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+   vec3 tx=cross(dy,normal),ty=cross(normal,dx);
+   float area=dot(dx,tx);
+   vec2 grain=skinSlope.xy*fade+.33*vec2(dFdx(pigment),dFdy(pigment));
+   normal=normalize(normal-.000026*sign(area)*(grain.x*tx+grain.y*ty)/max(abs(area),1e-9));
   `).replace('#include <opaque_fragment>',`
    float grazing=1.-max(0.,dot(normal,normalize(vViewPosition)));
    outgoingLight+=vec3(.095,.037,.024)*grazing*grazing*(1.-visor);
-   outgoingLight+=vec3(.024,.013,.011)*face*(cheekbone+.58*lip);
+   outgoingLight+=vec3(.028,.012,.008)*face*(cheekbone+.28*lip);
    vec3 skyReflection=reflect(-normalize(vViewPosition),normal);
    float skyFalloff=smoothstep(-.05,.9,inverseTransformDirection(skyReflection,viewMatrix).y);
-   outgoingLight+=face*vec3(.84,.91,1.)*skyFalloff*(.013*cheekbone+.014*nose+.021*lip)*(1.-visor);
+   outgoingLight+=face*vec3(.84,.91,1.)*skyFalloff*(.016*cheekbone+.027*nose+.024*lip)*(1.-visor);
    #include <opaque_fragment>
   `)
  }
@@ -204,7 +235,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    for(let i=0;i<=cols;i++){
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
     const y0=.00014+.00094*u-.00279*arch+.00062*u*arch
-    const aperture=.00785*(1-.12*u)*(1-.163*focus)
+    const aperture=.00865*(1-.12*u)*(1-.163*focus)
     const bottom=y0+arch*(.0014*amount+.00052*focus)
     const top=bottom+arch*(aperture*(1-amount)+.00038)
     const irisCentre=.03145+side*.00253*gaze

@@ -1,6 +1,10 @@
-# Development release · 0.10.17
+# Development release · 0.10.18
 
 ## Current build
+
+[Rider portraits and hoof balance](stock.md) compares six views and four gait mixes. Manifest 063a6a7bb8f652e1 lists 36 payloads totalling 8,515,638 bytes. Estimated gzip size is 5,680,357 bytes.
+
+## Previous build · 0.10.17
 
 [Tail movement and fence planting](plume.md) compares the same rider view and measures five motion windows. Manifest 9faf156b18c3b65c lists 36 payloads totalling 8,511,879 bytes. Estimated gzip size is 5,678,658 bytes.
 

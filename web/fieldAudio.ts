@@ -31,19 +31,35 @@ export function fieldAudio(data:ArrayBuffer){
   const leaves=turf||(release&&h.turf)
   const grit=leaves?clip(76800,5280,grain):clip(119040,5760,grain)
   const lag=release?0:Math.round(rate*(.006+.0027*(sample%6)))
-  const mix=release?.48:(sand?.37:turf?.225:.23)*(light?1.05:1)
-  const weight=release?0:(sand?.63:earth?.96:.83)*(light?.8:1)
-  const depth=release?.74:(light?.49:.48)
+  const mix=release?.58:(sand?.38:turf?.315:.255)*(light?1.11:1)
+  const weight=release?0:(sand?.54:earth?.85:.72)*(light?.72:1)
+  const depth=release?.42:(light?.226:.295)
   const pcm=new Float32Array(Math.max(out.length,grit.length+lag))
-  let grainLow=0,rounded=0
-  const softness=release?.22:leaves?.33:.185
+  let grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
+  const softness=release?.26:leaves?.32:.24
+  const cushion=(earth?.42:sand?.21:.29)*(light?.88:1)
+  // Keep the two loading peaks close together, but let the sole settle
+  // at different rates on loose and firm ground. Vary by take to keep
+  // identical feet in a diagonal pair from doubling a sharp edge.
+  const roll=Math.round(rate*(.011+.0015*(sample%7)))
+  const follow=release?0:light?.17:.27
   for(let i=0;i<pcm.length;i++){
    // Give the drier grains a soft edge. The shoe brushes loose grains
    // on release without a second sharp attack.
    grainLow+=softness*((grit[i-lag]||0)/32768-grainLow)
    rounded+=softness*(grainLow-rounded)
-   const x=depth*(out[i]||0)+weight*(impact[i]||0)/32768+mix*rounded
-   pcm[i]=1.57*x/Math.sqrt(1+2.8*x*x)*Math.min(1,(pcm.length-1-i)/128)
+   const raw=((impact[i]||0)+follow*(impact[i-roll]||0))/32768
+   shoe+=cushion*(raw-shoe)
+   sole+=cushion*(shoe-sole)
+   const load=sole/Math.sqrt(1+4.4*sole*sole)
+   const x=depth*(out[i]||0)+weight*load+mix*rounded
+   // The recorded transients and generated soil overlap around
+   // 300–700 Hz. Recess that band with two low-pass crossovers.
+   soil+=.057*(x-soil)
+   high+=.226*(x-high)
+   const shaped=release?x:.9*x-.49*high+.89*soil
+   const gain=release?1.57:light?3.01:2.64
+   pcm[i]=gain*shaped/Math.sqrt(1+1.2*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm
  }

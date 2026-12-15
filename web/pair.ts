@@ -1,3 +1,4 @@
+import {tailoring} from './stock'
 import {blanket,frontPanel} from './equipment'
 import {definition,guard} from './guard'
 import {carriageOffset} from './carriage'
@@ -156,12 +157,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  }
  for(let i=0;i<4;i++)oval(jacket,brass,[.111,.114,.129,.14][i],.115+.068*i,0,.008,.008,.008)
  const connect=throat(rider,which,low)
- // The stock has a turned upper edge and a shaded lining.
- loft(jacket,ivory,[[.455,.089,.087,.009],[.474,.085,.084,.012],[.507,.076,.073,.016],[.512,.075,.072,.016],[.514,.073,.07,.016],[.512,.071,.068,.016]],32)
- loft(jacket,0xb9af9d,[[.512,.071,.068,.016],[.493,.071,.07,.015],[.479,.057,.055,.014]],32)
- loft(jacket,ivory,[[.315,.013,.014,.138],[.384,.015,.045,.13],[.443,.015,.051,.098],[.5,.016,.041,.071]])
- oval(jacket,brass,.14,.385,0,.006,.005,.024)
- for(let side of sx)curve(jacket,cloth,[[.145,.295,0],[.129,.395,.084*side],[.068,.463,.093*side]],.018)
+ tailoring(jacket,silk,ivory,brass,xc,low)
  const bib=canvasTexture(256,256,c=>{c.fillStyle='#fffdf0';c.fillRect(0,0,256,256);c.fillStyle='#123d7a';c.fillRect(0,0,256,65);c.fillStyle='white';c.font='bold 33px sans-serif';c.textAlign='center';c.fillText(field?.circuit?'GRAND PRIX':'ATHENS 04',128,46);c.fillStyle='#102039';c.font='bold 124px sans-serif';c.fillText(String([124,209,316][which]),128,208)})
  let number=mesh(jacket,new T.PlaneGeometry(.222,.209,1,8),new T.MeshStandardMaterial({map:bib}),xc?-.147:-.122,.313,0);number.rotation.y=-pi/2
  bake(jacket)
