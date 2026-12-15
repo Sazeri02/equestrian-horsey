@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.72** uses [hind leg clearance](clearance.md) to guide the tail. Watch the first two Athens fences and inspect the crease under the thigh.
+The current build **0.10.73** adjusts [hind leg shape](stifle.md) after IK. Review the remaining bulge under the belly and time the two morph channels on hardware.
+
+Build **0.10.72** uses [hind leg clearance](clearance.md) to guide the tail. Watch the first two Athens fences and inspect the crease under the thigh.
 
 Build **0.10.71** uses [simpler distant spectators](upper-tier.md). Check moving transitions at intermediate resolutions on a physical GPU.
 

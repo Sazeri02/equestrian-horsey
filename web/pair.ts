@@ -1,3 +1,4 @@
+import {stifle,stifleReach} from './stifle'
 import {elbow,armReach} from './elbow'
 import {tendons} from './tendons'
 import {extendNeck} from './chignon'
@@ -96,12 +97,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
  if(!mount)horse.geometry=horse.geometry.clone()
  tendons(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
+ const stifles:ReturnType<typeof stifle>[]=[]
  const elbows:ReturnType<typeof elbow>[]=[]
  const shoulders:ReturnType<typeof blades>[]=[]
  function articulate(mesh:T.SkinnedMesh){
   flexors.push(hinge(mesh))
   shoulders.push(blades(mesh))
   elbows.push(elbow(mesh))
+  stifles.push(stifle(mesh))
  }
  if(!low){
   horse.geometry=definition(horse.geometry)
@@ -392,7 +395,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
    }
    let chain=[segment(hip,A,shoulder,upper),segment(A,B,upper,knee),segment(B,C,knee,ankle),foot]
    chain.forEach((m,j)=>move(bones[3+i*4+j],m))
-   if(fore){
+   if(!fore){
+    const extension=stifleReach(spine,chain[0],chain[1])
+    for(const set of stifles)set(side,extension)
+   }else{
     const arm=armReach(spine,chain[0],chain[1])
     for(const set of elbows)set(side,arm)
     const glide=excursion(inverseSpine,hip,shoulder)

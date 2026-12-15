@@ -1,6 +1,10 @@
-# Development release · 0.10.72
+# Development release · 0.10.73
 
 ## Current build
+
+[The stifle study](stifle.md) compares takeoff silhouettes and edge strain across 780 poses. Manifest 848e9928057536ea lists 42 payloads totalling 15,534,824 bytes. Estimated gzip size is 12,024,538 bytes.
+
+## Previous build · 0.10.72
 
 [Tail clearance](clearance.md) compares the loose locks across the double from two rear angles. Manifest a69e5274833a5d5d lists 42 payloads totalling 15,532,403 bytes. Estimated gzip size is 12,023,876 bytes.
 

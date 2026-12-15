@@ -1,0 +1,614 @@
+[
+  {
+    "detail": "Cinematic",
+    "area": "stifle",
+    "ride": "balanced",
+    "edges": 74118,
+    "samples": 65,
+    "before": [
+      47361,
+      20673,
+      0.16298
+    ],
+    "after": [
+      39763,
+      18804,
+      0.15619
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "stifle",
+    "ride": "balanced-left",
+    "edges": 74118,
+    "samples": 65,
+    "before": [
+      47555,
+      20904,
+      0.16268
+    ],
+    "after": [
+      39462,
+      19193,
+      0.15583
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "stifle",
+    "ride": "deep",
+    "edges": 74118,
+    "samples": 65,
+    "before": [
+      43489,
+      18938,
+      0.1571
+    ],
+    "after": [
+      37225,
+      17342,
+      0.15102
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "stifle",
+    "ride": "deep-left",
+    "edges": 74118,
+    "samples": 65,
+    "before": [
+      43874,
+      19303,
+      0.15695
+    ],
+    "after": [
+      37301,
+      17788,
+      0.15081
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "hind",
+    "ride": "balanced",
+    "edges": 45494,
+    "samples": 65,
+    "before": [
+      7899,
+      1298,
+      0.08517
+    ],
+    "after": [
+      5944,
+      1042,
+      0.08332
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "hind",
+    "ride": "balanced-left",
+    "edges": 45494,
+    "samples": 65,
+    "before": [
+      7980,
+      1267,
+      0.08506
+    ],
+    "after": [
+      5807,
+      960,
+      0.08317
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "hind",
+    "ride": "deep",
+    "edges": 45494,
+    "samples": 65,
+    "before": [
+      6511,
+      1078,
+      0.08119
+    ],
+    "after": [
+      5041,
+      875,
+      0.0798
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "hind",
+    "ride": "deep-left",
+    "edges": 45494,
+    "samples": 65,
+    "before": [
+      6410,
+      1019,
+      0.08111
+    ],
+    "after": [
+      4873,
+      819,
+      0.07969
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "barrel",
+    "ride": "balanced",
+    "edges": 119929,
+    "samples": 65,
+    "before": [
+      43757,
+      152,
+      0.07961
+    ],
+    "after": [
+      39774,
+      138,
+      0.07687
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "barrel",
+    "ride": "balanced-left",
+    "edges": 119929,
+    "samples": 65,
+    "before": [
+      42699,
+      114,
+      0.07932
+    ],
+    "after": [
+      39074,
+      108,
+      0.07658
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "barrel",
+    "ride": "deep",
+    "edges": 119929,
+    "samples": 65,
+    "before": [
+      36065,
+      132,
+      0.07507
+    ],
+    "after": [
+      33128,
+      119,
+      0.07261
+    ]
+  },
+  {
+    "detail": "Cinematic",
+    "area": "barrel",
+    "ride": "deep-left",
+    "edges": 119929,
+    "samples": 65,
+    "before": [
+      35747,
+      95,
+      0.07487
+    ],
+    "after": [
+      32804,
+      88,
+      0.0724
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "stifle",
+    "ride": "balanced",
+    "edges": 17932,
+    "samples": 65,
+    "before": [
+      10484,
+      4645,
+      0.15934
+    ],
+    "after": [
+      8628,
+      4201,
+      0.15244
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "stifle",
+    "ride": "balanced-left",
+    "edges": 17932,
+    "samples": 65,
+    "before": [
+      10525,
+      4673,
+      0.15903
+    ],
+    "after": [
+      8556,
+      4306,
+      0.1521
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "stifle",
+    "ride": "deep",
+    "edges": 17932,
+    "samples": 65,
+    "before": [
+      9612,
+      4218,
+      0.1535
+    ],
+    "after": [
+      8137,
+      3866,
+      0.14733
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "stifle",
+    "ride": "deep-left",
+    "edges": 17932,
+    "samples": 65,
+    "before": [
+      9737,
+      4298,
+      0.15337
+    ],
+    "after": [
+      8129,
+      3999,
+      0.14717
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "hind",
+    "ride": "balanced",
+    "edges": 8755,
+    "samples": 65,
+    "before": [
+      1221,
+      263,
+      0.08513
+    ],
+    "after": [
+      668,
+      195,
+      0.08269
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "hind",
+    "ride": "balanced-left",
+    "edges": 8755,
+    "samples": 65,
+    "before": [
+      1226,
+      260,
+      0.0849
+    ],
+    "after": [
+      646,
+      183,
+      0.08242
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "hind",
+    "ride": "deep",
+    "edges": 8755,
+    "samples": 65,
+    "before": [
+      1012,
+      212,
+      0.08127
+    ],
+    "after": [
+      595,
+      156,
+      0.07937
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "hind",
+    "ride": "deep-left",
+    "edges": 8755,
+    "samples": 65,
+    "before": [
+      1017,
+      203,
+      0.08105
+    ],
+    "after": [
+      565,
+      157,
+      0.07912
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "barrel",
+    "ride": "balanced",
+    "edges": 29318,
+    "samples": 65,
+    "before": [
+      9038,
+      3,
+      0.07299
+    ],
+    "after": [
+      8046,
+      0,
+      0.06997
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "barrel",
+    "ride": "balanced-left",
+    "edges": 29318,
+    "samples": 65,
+    "before": [
+      8770,
+      1,
+      0.0726
+    ],
+    "after": [
+      7902,
+      0,
+      0.06958
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "barrel",
+    "ride": "deep",
+    "edges": 29318,
+    "samples": 65,
+    "before": [
+      7328,
+      1,
+      0.06868
+    ],
+    "after": [
+      6593,
+      0,
+      0.06597
+    ]
+  },
+  {
+    "detail": "Balanced",
+    "area": "barrel",
+    "ride": "deep-left",
+    "edges": 29318,
+    "samples": 65,
+    "before": [
+      7253,
+      1,
+      0.06841
+    ],
+    "after": [
+      6532,
+      0,
+      0.06569
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "stifle",
+    "ride": "balanced",
+    "edges": 4298,
+    "samples": 65,
+    "before": [
+      2255,
+      1186,
+      0.15903
+    ],
+    "after": [
+      1940,
+      1151,
+      0.15271
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "stifle",
+    "ride": "balanced-left",
+    "edges": 4298,
+    "samples": 65,
+    "before": [
+      2259,
+      1184,
+      0.15849
+    ],
+    "after": [
+      1892,
+      1180,
+      0.15214
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "stifle",
+    "ride": "deep",
+    "edges": 4298,
+    "samples": 65,
+    "before": [
+      2129,
+      1101,
+      0.15328
+    ],
+    "after": [
+      1851,
+      1046,
+      0.1476
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "stifle",
+    "ride": "deep-left",
+    "edges": 4298,
+    "samples": 65,
+    "before": [
+      2129,
+      1116,
+      0.15285
+    ],
+    "after": [
+      1813,
+      1099,
+      0.14715
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "hind",
+    "ride": "balanced",
+    "edges": 2090,
+    "samples": 65,
+    "before": [
+      175,
+      57,
+      0.0886
+    ],
+    "after": [
+      110,
+      45,
+      0.08961
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "hind",
+    "ride": "balanced-left",
+    "edges": 2090,
+    "samples": 65,
+    "before": [
+      174,
+      51,
+      0.0882
+    ],
+    "after": [
+      117,
+      41,
+      0.08922
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "hind",
+    "ride": "deep",
+    "edges": 2090,
+    "samples": 65,
+    "before": [
+      153,
+      40,
+      0.0849
+    ],
+    "after": [
+      105,
+      31,
+      0.08596
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "hind",
+    "ride": "deep-left",
+    "edges": 2090,
+    "samples": 65,
+    "before": [
+      163,
+      38,
+      0.08457
+    ],
+    "after": [
+      111,
+      27,
+      0.08564
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "barrel",
+    "ride": "balanced",
+    "edges": 6276,
+    "samples": 65,
+    "before": [
+      1672,
+      0,
+      0.06936
+    ],
+    "after": [
+      1498,
+      0,
+      0.06666
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "barrel",
+    "ride": "balanced-left",
+    "edges": 6276,
+    "samples": 65,
+    "before": [
+      1631,
+      0,
+      0.06881
+    ],
+    "after": [
+      1461,
+      0,
+      0.06611
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "barrel",
+    "ride": "deep",
+    "edges": 6276,
+    "samples": 65,
+    "before": [
+      1312,
+      0,
+      0.06459
+    ],
+    "after": [
+      1179,
+      0,
+      0.06214
+    ]
+  },
+  {
+    "detail": "Performance",
+    "area": "barrel",
+    "ride": "deep-left",
+    "edges": 6276,
+    "samples": 65,
+    "before": [
+      1298,
+      0,
+      0.06417
+    ],
+    "after": [
+      1162,
+      0,
+      0.06171
+    ]
+  }
+]
