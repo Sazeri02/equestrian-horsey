@@ -1,3 +1,4 @@
+import {seatPanel} from './seat-panel'
 import {girth} from './girth'
 import {respiration} from './ribcage'
 import {orbitalHair} from './orbit'
@@ -192,6 +193,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  bake(jacket)
  const back=riderBack(jacket)
  const hem=skirt(jacket,silk,dress,xc)
+ const seatCloth=seatPanel(rider,low)
  const face=group(rider),expression=portrait(face,which,low,silk,xc)
  const limbs=sx.map(side=>{
   const thigh=group(rider),shin=group(rider),arm=group(rider),sleeve=group(rider)
@@ -640,6 +642,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Rotate the line between the femoral heads in the saddle frame.
   // Both knees solve to their existing stirrup targets.
   if(inside)hipAxis.set(sin(sweep)*cos(cant),-sin(cant),cos(sweep)*cos(cant)).transformDirection(spine)
+  seatCloth(torso,hipAxis)
   limbs.forEach(({thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet},j)=>{
    const side=sx[j],hip=seat.clone().addScaledVector(hipAxis,.119*side)
    // Let the lower leg come forward under load as the horse pitches

@@ -1,6 +1,10 @@
-# Development release · 0.10.133
+# Development release · 0.10.134
 
 ## Current build
+
+[Seat in flight](seat-panel.md) compares the rider over the same vertical in three poses. Manifest 7ff67e7a06ce2ba9 lists 48 payloads totalling 15,605,353 bytes. Estimated gzip size is 12,054,954 bytes.
+
+## Previous build · 0.10.133
 
 [Hindquarters in motion](croup.md) pairs two rear studies of the first vertical. Manifest a115894324a8c16a lists 48 payloads totalling 15,604,180 bytes. Estimated gzip size is 12,054,434 bytes.
 

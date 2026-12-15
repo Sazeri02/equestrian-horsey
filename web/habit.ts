@@ -30,7 +30,8 @@ export function habitShape(xc:boolean,low:boolean){
     const fold=.0031*Math.sin(113*t)*gauss(t/.052)*rear+
      .0029*gauss((h-.366)/.061)*Math.sin(19*s+14*h)*rear*s*s
     const d=xc?0:fold
-    p.push(cx+(rx+d)*c,h,(rz+d)*s)
+    const inset=rear*Math.max(0,(.041-h)/.132)
+    p.push(cx+(rx+d)*c+.018*inset,h+.042*inset,(rz+d)*s)
     uv.push(1-j/n,(h+.091)/.576)
     const k=row*(n+1)+j
     if(row&&j)idx.push(k-n-2,k-1,k,k,k-n-1,k-n-2)

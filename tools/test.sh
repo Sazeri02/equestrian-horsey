@@ -109,6 +109,7 @@ npx --no-install tsx tests/flank.ts
 npx --no-install tsx tests/pelvis.ts
 npx --no-install tsx tests/scapula.ts
 npx --no-install tsx tests/habit.ts
+npx --no-install tsx tests/seat-panel.ts
 npx --no-install tsx tests/hock.ts
 npx --no-install tsx tests/cover.ts
 npx --no-install tsx tests/colours.ts
