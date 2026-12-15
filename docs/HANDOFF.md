@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.113** includes a revised [chase camera](pursuit.md). Check the next fence on a turn, headroom in combinations and comfort at full speed.
+The current build **0.10.114** includes new [open water scenery](oasis.md). Review flag visibility at speed and the transition to Trackside.
+
+Build **0.10.113** includes a revised [chase camera](pursuit.md). Check the next fence on a turn, headroom in combinations and comfort at full speed.
 
 Build **0.10.112** includes [turf contact audio](turf-sound.md). Check the walk and fast canter with the ambient sound on speakers.
 

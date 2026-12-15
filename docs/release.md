@@ -1,6 +1,10 @@
-# Development release · 0.10.113
+# Development release · 0.10.114
 
 ## Current build
+
+[Open water](oasis.md) compares the Athens approach and shows a second pool on sand. Manifest 3a99e2e07f45838d lists 48 payloads totalling 15,588,174 bytes. Estimated gzip size is 12,047,849 bytes.
+
+## Previous build · 0.10.113
 
 [Through the bend](pursuit.md) compares the first jump and a right turn from the riding camera. Manifest 3a02839db1d7e5cc lists 48 payloads totalling 15,585,424 bytes. Estimated gzip size is 12,046,607 bytes.
 

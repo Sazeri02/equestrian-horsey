@@ -96,6 +96,12 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     shadow(u+.39*dx,z+.39*dz,g.k?1.43:.58,g.k?1.05:.44,.39,angle)
     shadow(u,z,g.k?.91:.425,g.k?.87:.36,.63,angle)
    }
+   if(g.k===2)for(const side of [-1,1]){
+    for(let j=0;j<7;j++){
+     const d=(g.w/2+.392)*side,m=g.l*(j+.5)/7
+     shadow(x+b*d+a*m,-v+a*d-b*m,.62,.48,.52,angle)
+    }
+   }
    if(!g.k)continue
    // Previous competitors leave broken lines of divots in the takeoff
    // and reception zones. Keep a clear gap over the fence itself.

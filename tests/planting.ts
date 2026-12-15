@@ -73,3 +73,40 @@ for(const low of [false,true]){
  }
  console.log(low?'Performance':'Full','planter triangles',peak)
 }
+
+import {banks} from '../web/oasis'
+// Neither the lowest rock nor the tip of a palm may encroach on
+// the measured width of the water. Check the low lens and reset.
+for(const low of [true,false]){
+ let runs=0,trees=0,peak=0,worst=Infinity
+ for(const [site,stop] of stops.entries())for(const base of coursesAt(site)){
+  const c=visit(base,site,0,stop.sand)
+  for(const g of c.g.filter(g=>g.k===2)){
+   const parent=new T.Group()
+   const update=banks(parent,c,g,low)
+   const o=parent.children[0] as T.Mesh<T.BufferGeometry>
+   const geo=o.geometry
+   const {position:p,normal:n}=geo.attributes
+   const count=geo.index!.count
+   assert.ok(geo.index!.array.every(i=>i<p.count))
+   assert.ok(count/3<(low?8000:16000))
+   peak=Math.max(peak,count/3)
+   for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+    assert.ok(Math.abs(x)>g.w/2)
+    assert.ok(y>=-.012&&y<3.65)
+    assert.ok(z<=.6&&z>=-g.l-.6)
+    assert.ok(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))>.999)
+    worst=Math.min(worst,Math.abs(x)-g.w/2)
+   }
+   update(true)
+   const fixed=geo.drawRange.count
+   if(fixed<count){assert.equal(site,0);trees++}
+   for(let j=0;j<fixed;j++)assert.ok(p.getY(geo.index!.getX(j))<.49)
+   update(false);assert.equal(geo.drawRange.count,Infinity)
+   runs++
+  }
+ }
+ assert.ok(trees>0&&runs>=10)
+ console.log({low,runs,trees,peak,worst})
+}

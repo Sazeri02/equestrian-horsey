@@ -1,3 +1,4 @@
+import {banks as waterBanks} from './oasis'
 import {pole,cup} from './poles'
 import {pot} from './pelargonium'
 import {timePost} from './line-post'
@@ -550,7 +551,11 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
      pos.setX(j,a);pos.setZ(j,b+l*.5)
     }
     let damp=k===2?0:clip((Math.max(u,vEdge)-.77)*4)
-    if(k===2)shades.push(1,.88,.91,.97)
+    if(k===2){
+     const edge=clip((u-.78)/.22),rim=clip((vEdge-.88)/.12)
+     const light=1-.58*edge*edge-.17*rim
+     shades.push(.31*light,.81*light,1.28*light,.99)
+    }
     else{
      const luma=.84+.077*sin(a*1.5+b*2)+.042*cos(7*a-b)
      shades.push(luma+.32*damp,luma*.91-.25*damp,luma-.7*damp,.99-.79*damp)
@@ -562,10 +567,12 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    if(k!==2)shore(local,g,low)
   if(k===2)for(let z of [-g.l,0])box(p,white,0,.056,z,width,.053,.132)
  }
+ const edge=k===2?waterBanks(local,c,g,low):undefined
  const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low)):undefined
  bake(p,true)
  const drops=parts.map((_,j)=>fall(g,j))
- return {local,parts,update:(s:Float32Array)=>{
+ return {local,parts,update:(s:Float32Array,cam=0)=>{
+  edge?.(cam===3)
   cloth?.(s[0])
   const tick=s[64+i]
   parts.forEach((rail,j)=>{
@@ -717,7 +724,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   }
   sky.position.set(x,0,z);const dx=sin(s[3]),dz=cos(s[3])
   sun(x+dx*5,s[33],z-dz*5)
-  obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s)})
+  obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s,cam)})
   marks.forEach((o,i)=>{
    let a=i===4?0:s[48+i*4],b=i===4?0:s[50+i*4],u=x+dx*a+dz*b,v=z-dz*a+dx*b
    const height=field(c,u,v)
