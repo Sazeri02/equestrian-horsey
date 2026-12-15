@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.67** adds [mountain culling](ridges.md). Profile it on physical hardware before expanding coverage.
+The current build **0.10.68** adds [rider eye motion](eyeline.md). Check the gaze at full speed and refine skin and lip detail.
+
+Build **0.10.67** adds [mountain culling](ridges.md). Profile it on physical hardware before expanding coverage.
 
 Build **0.10.66** separates [the simulation clock from slow drawing](cadence.md). Recheck gamepad input, visual pacing and sound on hardware.
 

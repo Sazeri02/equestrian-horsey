@@ -1,5 +1,5 @@
 {
-  "version": "a7c5362b7460bb05",
+  "version": "7af0f27b2c0a90c2",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -504,7 +504,12 @@
         "tests/compare-receive.mjs",
         "tests/receive.ts",
         "docs/arrival-balance.md",
-        "evidence/circuit/receiving.mp4"
+        "evidence/circuit/receiving.mp4",
+        "web/eyeline.ts",
+        "tests/eyeline.ts",
+        "tests/eyeline-film.mjs",
+        "evidence/circuit/eyeline.mp4",
+        "docs/eyeline.md"
       ],
       "delivery": [
         "application"
@@ -650,7 +655,7 @@
         "look957/focus.mp4",
         "look957/round.mp4"
       ],
-      "finding": "0.10.55 varies rider inclination and elbow flexion by jump. Check peak acceleration. 0.10.54 integrates passing scenery on WebGL 2. Check tight turns and hardware cost. 0.10.50 rounds the joints of the glove and lines the cuffs. Check finger spacing, leather contact and shading at the wrist. 0.10.42 fits cloth to both sides of the saddle and moves the bib onto the vest in cross-country. Review leather, thigh contact and vent shadows. 0.10.41 clears the stock plane in the sampled rides. Check neck shadow, skin tone and the jacket from behind. 0.10.40 separates the helmet from background rails in Close-up. Review hair, collar clearance and skin. 0.10.38 retains more colour in sunlit cloth and rails on supported Cinematic WebGL 2 devices. Review whites indoors, near-camera fences in Rome and full-resolution cost. 0.10.37 holds the quarters up longer while the forelegs take weight over a rail. Check the rider’s head and the hind feet returning to gait, including open water. 0.10.33 opens the hip earlier and leaves the contact pose unchanged. Check arm motion through compression and the fast return to canter. 0.10.31 softens the jaw and maps brows to the face. Shadow transitions, skin, helmet and the fast opening of the upper body still need review. 0.10.30 reshapes the ear and sweeps the hair behind it. The neck seam, stylised eyes, brow hairs and flat helmet strap remain visible. 0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
+      "finding": "0.10.68 varies blink times and holds the gaze through takeoff and landing. Check skin detail and the eyes during full-speed turns. 0.10.55 varies rider inclination and elbow flexion by jump. Check peak acceleration. 0.10.54 integrates passing scenery on WebGL 2. Check tight turns and hardware cost. 0.10.50 rounds the joints of the glove and lines the cuffs. Check finger spacing, leather contact and shading at the wrist. 0.10.42 fits cloth to both sides of the saddle and moves the bib onto the vest in cross-country. Review leather, thigh contact and vent shadows. 0.10.41 clears the stock plane in the sampled rides. Check neck shadow, skin tone and the jacket from behind. 0.10.40 separates the helmet from background rails in Close-up. Review hair, collar clearance and skin. 0.10.38 retains more colour in sunlit cloth and rails on supported Cinematic WebGL 2 devices. Review whites indoors, near-camera fences in Rome and full-resolution cost. 0.10.37 holds the quarters up longer while the forelegs take weight over a rail. Check the rider’s head and the hind feet returning to gait, including open water. 0.10.33 opens the hip earlier and leaves the contact pose unchanged. Check arm motion through compression and the fast return to canter. 0.10.31 softens the jaw and maps brows to the face. Shadow transitions, skin, helmet and the fast opening of the upper body still need review. 0.10.30 reshapes the ear and sweeps the hair behind it. The neck seam, stylised eyes, brow hairs and flat helmet strap remain visible. 0.10.22 lets the eyes and helmet anticipate the next turn. Check occluded targets and the profile of the rider over a wide fence. 0.10.18 · Inspect the refitted stock under the chin during the jump, helmet shading, skin detail and the silhouette of both shoulder caps. 0.10.15 · Review iris and eyelid alignment, neck movement below the jaw and stock contact. 0.10.10 · Check the new visor, skin shading, eye reflections and transitions between canter and jump. Facial depth is still limited. 0.9.57 adds facial motion through landing, an angle-dependent eye glint in WebGL and a neck following the head and collar. The lip seam, eye margins and angular collar on Performance still need review. The expression is subtle at riding distance."
     },
     {
       "id": "tack",

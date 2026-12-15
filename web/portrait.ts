@@ -1,3 +1,4 @@
+import {eyeline} from './eyeline'
 import {chignon} from './chignon'
 import {ramp} from './grip'
 import {shape as head} from './mandible'
@@ -158,7 +159,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  }
  const skinMesh=mesh(face,surface,complexion)
  skinMesh.name='Complexion'
- const blinkers:((amount:number,turn:number,effort:number)=>void)[]=[]
+ const blinkers:((amount:number,turn:number,effort:number,elevation:number)=>void)[]=[]
  for(const side of [-1,1]){
   const z=(v:number)=>side*v
   const nostril=.0098+[0,.0012,-.0006][which]
@@ -197,20 +198,20 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     return color.clone().multiplyScalar(tone)
    })
   })
-  let last=-1,gaze=0,lift=0
-  function lid(amount:number,turn:number,effort:number){
+  let last=-1,gaze=0,lift=0,pitch=0
+  function lid(amount:number,turn:number,effort:number,elevation=0){
    const direction=clip(turn,-1,1)
    const focus=clip(effort)
-   if(last===amount&&gaze===direction&&focus===lift)return
-   last=amount;gaze=direction;lift=focus
+   if(last===amount&&gaze===direction&&focus===lift&&pitch===elevation)return
+   last=amount;gaze=direction;lift=focus;pitch=elevation
    for(let i=0;i<=cols;i++){
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
     // Soften the corners and allow the lower lid to flatten centrally.
     const opening=arch**.77
     const y0=-.00032+.00108*u-.00247*opening+.00063*u*arch+.00038*arch*arch
     const aperture=.00865*(1-.12*u)*(1-.163*focus)
-    const bottom=y0+arch*(.0014*amount+.00052*focus)
-    const top=bottom+opening*(aperture*(1-amount)+.00038)
+    const bottom=y0+arch*(.0014*amount+.00052*focus+.19*pitch)
+    const top=bottom+opening*((aperture+.36*pitch)*(1-amount)+.00038)
     const irisCentre=.03145+side*.00253*gaze
     for(let j=0;j<=rows;j++){
      // Continuous skin strips track both sides of a curved eye opening.
@@ -218,7 +219,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      const b=j/rows,edge=b<1/6?6*b-1:b>2/3?3*b-2:0
      const fraction=clip((b-1/6)*2)
      const y=bottom+(top-bottom)*fraction+opening*edge*(edge<0?.0063:.0067)
-     const k=i*stride+j,dy=y-.00162+.00041*focus,dx=a-irisCentre,r=Math.hypot(dx,dy)
+     const k=i*stride+j,dy=y-.00162+.00041*focus-pitch,dx=a-irisCentre,r=Math.hypot(dx,dy)
      const irisFade=clip((.00633-r)/.00075)
      shade.copy(white).multiplyScalar(.51-.215*u*u-.236*fraction*fraction)
      shade.lerp(iris,irisFade).multiplyScalar(1-.58*bell(r-.00569,.0006)+irisFade*.095*sin(19*Math.atan2(dy,dx)))
@@ -339,11 +340,11 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   }
  }
  bake(hat,true)
- return (t:number,turn=0,effort=0,contact=Infinity,pace=0)=>{
+ return (t:number,turn=0,effort=0,contact=Infinity,pace=0,prepared=0)=>{
   const {focus,exhale}=expressionAt(t,which,effort,contact,pace)
   skinMesh.morphTargetInfluences![0]=focus
   skinMesh.morphTargetInfluences![1]=exhale
-  const closed=clip((cos(t*1.327+1.41+which)-.996)/.004)
-  for(const blink of blinkers)blink(closed*closed*(3-2*closed),turn,focus)
+  const eyes=eyeline(t,which,turn,effort,contact,pace,prepared)
+  for(const blink of blinkers)blink(eyes.closed,eyes.horizontal,focus,eyes.vertical)
  }
 }

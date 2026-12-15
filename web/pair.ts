@@ -539,7 +539,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course){
   // Let the eyes arrive before the helmet. Both offsets decay when
   // the target comes onto the centre line, even when still banking.
   const scan=look.head*(1-.28*Math.abs(bend))
-  expression(t,clip(bend+2.35*(look.eye-.68*scan),-1,1),k,incoming,speed)
+  expression(t,clip(bend+2.35*(look.eye-.68*scan),-1,1),k,incoming,speed,s[36])
   face.position.copy(at(.029,.631,0))
   face.position.y-=.23*bob*(1-k)
   // Keep the rider looking past the ears. Retract the chin over the

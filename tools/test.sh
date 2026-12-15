@@ -66,6 +66,7 @@ npx --no-install tsx tests/clavicle.ts
 npx --no-install tsx tests/visor.ts
 npx --no-install tsx tests/auricle.ts
 npx --no-install tsx tests/expression.ts
+npx --no-install tsx tests/eyeline.ts
 npx --no-install tsx tests/settle.ts
 npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/entries.ts

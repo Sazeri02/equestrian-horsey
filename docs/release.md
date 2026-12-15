@@ -1,6 +1,10 @@
-# Development release · 0.10.67
+# Development release · 0.10.68
 
 ## Current build
+
+[Looking through a fence](eyeline.md) shows 33 consecutive Close-up poses and verifies a backward seek to the blink. Manifest 7af0f27b2c0a90c2 lists 42 payloads totalling 15,524,492 bytes. Estimated gzip size is 12,020,272 bytes.
+
+## Previous build · 0.10.67
 
 [Mountains in view](ridges.md) checks the moving horizon with two detail settings. Software frame times were mixed. Manifest a7c5362b7460bb05 lists 42 payloads totalling 15,523,651 bytes. Estimated gzip size is 12,019,882 bytes.
 
