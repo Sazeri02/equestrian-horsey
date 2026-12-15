@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.85** includes the [bay and grey eye study](orbit.md). Check the remaining brow shadow, rim at oblique angles and sorting of lashes under different lighting.
+The current build **0.10.86** recesses both display cabinets and [corrects the WebGPU video orientation](relay.md). Check off-axis flicker, clock readability at a distance and frame cost on hardware.
+
+Build **0.10.85** includes the [bay and grey eye study](orbit.md). Check the remaining brow shadow, rim at oblique angles and sorting of lashes under different lighting.
 
 Build **0.10.84** separates the [national flags and Athens standards](standards.md). Check distant cloth in motion, screen interference and oblique views on hardware.
 

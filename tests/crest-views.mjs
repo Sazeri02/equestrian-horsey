@@ -30,6 +30,8 @@ try{
   window.draw=t=>{
    sim.seek(t)
    view.draw(sim.s,1/24,t/120,0,false,6.1,47,0,0,sim.landingAt())
+   const uv=view.land.relay.display.geometry.attributes.uv
+   if(uv.getY(0)!==Number(view.backend==='WebGL 2'))throw Error('Incorrect broadcast texture origin')
   }
   return view.backend
  })

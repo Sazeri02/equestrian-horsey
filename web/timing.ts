@@ -7,6 +7,18 @@ const chalk=0xf9f6e9,blue=0x0a5db3,cobalt=0x053970,gold=0xf4b932,slate=0x233341,
 export const scoreOffset=24
 const screenX=-21,screenY=7.27,screenZ=-65.26
 
+// House the panel inside a solid bezel. At the far gate a depth sample
+// on a 24-bit buffer can span several centimetres. Keep the backing well
+// behind the pixels and avoid coplanar strips around the picture.
+export function cabinet(g:T.Group,color:number,x:number,y:number,z:number,w:number,h:number,depth:number,frame:number){
+ const recess=.19
+ box(g,color,x,y,z-(depth+recess)/2,w,h,depth-recess)
+ for(const side of [-1,1]){
+  box(g,color,x+side*(w-frame)/2,y,z-recess/2,frame,h,recess)
+  box(g,color,x,y+side*(h-frame)/2,z-recess/2,w-2*frame,frame,recess)
+ }
+}
+
 function portal(g:T.Group,x:number,z:number){
  const gate=group(g,x,0,z)
  for(const j of [-1,1]){
@@ -112,13 +124,21 @@ function relay(sc:T.Scene,c:Course,low:boolean){
  const key=new T.DirectionalLight(night?0xe7efff:0xfff4da,2.48)
  key.position.set(4,7,4);set.add(key,key.target,new T.HemisphereLight(0xebf3ff,0xd3c398,1.69))
  const frustum=new T.Frustum(),clip=new T.Matrix4()
- let last=-1
+ let last=-1,topOrigin=false
  function update(r:Renderer,actor:T.Group,rider:T.Group,tick:number,height:number,lens:T.PerspectiveCamera){
   if(last>=0&&tick>=last&&tick-last<10)return false
   lens.updateMatrixWorld();display.updateMatrixWorld()
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem)
   if(lens.position.z<screenZ||!frustum.intersectsObject(display))return false
   if(r.getRenderTarget())return false
+  // WebGPU render targets put row zero at the top. The plane was
+  // authored for the WebGL texture origin at the lower left.
+  const flip=r.coordinateSystem===T.WebGPUCoordinateSystem
+  if(topOrigin!==flip){
+   const uv=display.geometry.attributes.uv
+   for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
+   uv.needsUpdate=true;topOrigin=flip
+  }
   const parent=actor.parent!,visible=rider.visible
   set.position.copy(actor.position);set.quaternion.copy(actor.quaternion)
   camera.position.set(1.2,1.55+.55*height,6.28)
@@ -176,7 +196,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
   }
   for(const a of [-1,1])box(g,chalk,x+(w/2-.16)*a,h*.5,z+.49,.118,h,.078)
  }
- box(g,slate,screenX,screenY,screenZ-.464,11.15,7.57,.882)
+ cabinet(g,slate,screenX,screenY,screenZ-.023,11.15,7.57,.882,.35)
  box(g,0x101923,screenX,screenY+3.82,screenZ-.41,11.41,.234,1.65)
  for(const j of [-1,1]){
   box(g,steel,screenX+5.56*j,screenY,screenZ-.37,.102,7.51,.842)

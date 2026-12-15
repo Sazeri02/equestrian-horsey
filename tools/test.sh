@@ -43,6 +43,7 @@ npx --no-install tsx tests/surface-view.ts
 npx --no-install tsx tests/ridge-view.ts
 npx --no-install tsx tests/blocks.ts
 npx --no-install tsx tests/perimeter.ts
+npx --no-install tsx tests/cabinet.ts
 npx --no-install tsx tests/reservations.ts
 npx --no-install tsx tests/tier-range.ts
 npx --no-install tsx tests/spectator.ts

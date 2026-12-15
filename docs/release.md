@@ -1,6 +1,10 @@
-# Development release · 0.10.85
+# Development release · 0.10.86
 
 ## Current build
+
+[Athens live relay](relay.md) checks the visible screen during the first jumping effort and exercises day and night views. Manifest 94d5715bded0ca84 lists 42 payloads totalling 15,542,780 bytes. Estimated gzip size is 12,028,046 bytes.
+
+## Previous build · 0.10.85
 
 [Horse eye transition](orbit.md) checks eyelid closure, local pigment and a 29-pose comparison across two horses. Manifest 72aae8d49dca6519 lists 42 payloads totalling 15,542,448 bytes. Estimated gzip size is 12,027,906 bytes.
 

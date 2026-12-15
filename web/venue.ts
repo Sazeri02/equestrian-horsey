@@ -9,7 +9,7 @@ import {ringSoil} from './ring-soil'
 import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
-import {scoreOffset,timingEnd} from './timing'
+import {cabinet,scoreOffset,timingEnd} from './timing'
 import {arenaLight,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
 import {architecture} from './architecture'
@@ -402,7 +402,9 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  bake(tower,true)
  const score=group(sc,relay?scoreOffset:0,0,z0-L-4)
- box(score,0x1c292d,0,6,0,16.9,6.1,.63);box(score,navy,0,9,0,17,.28,1.78)
+ cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
+ bake(score)
+ box(score,navy,0,9,0,17,.28,1.78)
  for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
  const board=sign(640,218,()=>{},false)
  plane(score,board,16.45,5.61,0,6,.325)
