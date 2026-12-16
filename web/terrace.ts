@@ -343,7 +343,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
 }
 
 export const viewerTarget=new WeakMap<T.Scene,T.Vector3>()
-export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
+export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patron[]=[]){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  // A shared clock taken from the replay drives the two static tiers.
  // Four signed bytes per vertex avoid streaming every spectator each
@@ -413,6 +413,7 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[]){
   }
   sc.add(m);return m
  }
+ if(guests.length)group(guests,'rear').name='Collecting ring guests'
  const front=bays.map(b=>{
   const depth=low?3:4
   const people=b.people.filter(p=>p.row<depth)

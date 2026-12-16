@@ -1,3 +1,4 @@
+import {collectingLane} from './collecting-ring'
 import {jury} from './officials'
 import {glazing,pane} from './glazing'
 import {fascia} from './fascia'
@@ -185,6 +186,7 @@ export function timingEnd(sc:T.Scene,c:Course,low:boolean){
  const gate=group(g,c.g[0].p[0],0,60)
  gate.rotation.y=Math.PI
  portal(gate,0,-3.9)
+ collectingLane(gate,low)
  for(const j of [-1,1]){
   for(let i=1;i<4;i++)box(gate,chalk,2.8*j,.59,-i*1.27,.133,1.18,.133)
   for(const y of [.312,.696,1.08])box(gate,chalk,2.8*j,y,-2,.091,.094,3.98)

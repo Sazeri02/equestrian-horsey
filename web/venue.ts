@@ -37,7 +37,7 @@ import {turf} from './turf'
 import {clippings} from './clippings'
 import {borders} from './borders'
 import {lane} from './lane'
-import {terraces,Bay} from './terrace'
+import {terraces,Bay,Patron} from './terrace'
 import {shore,wakes} from './shallows'
 import {groves} from './groves'
 import {fieldAudience,audience} from './banks'
@@ -239,10 +239,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
  const shadeAt=(side:number,x:number,j:number)=>dress?1:evening?terraceLight(side,x,j):seatLight(stop.scene,side,x,j,sun,c.night)
- const bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
+ const guests:Patron[]=[],bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
- const weather=dress?undefined:perimeter(sc,c,performanceMode,sun)
+ const weather=dress?undefined:perimeter(sc,c,performanceMode,sun,guests)
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
@@ -417,7 +417,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   const shell=architecture(sc,c.circuit?.site??0,c.night)
   galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
  }
- const crowd=terraces(sc,c,performanceMode,bays)
+ const crowd=terraces(sc,c,performanceMode,bays,guests)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array)=>{crowd(s);press?.(s);flags?.(s)}
  if(performanceMode){

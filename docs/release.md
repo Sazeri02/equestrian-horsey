@@ -1,6 +1,10 @@
-# Development release · 0.10.199
+# Development release · 0.10.200
 
 ## Current build
+
+[The Athens collecting ring](entrance.md) checks the open horse passage, both viewing decks and the approach to the aqueduct. Manifest 38e7ae835ca41ef1 lists 49 payloads totalling 15,669,517 bytes. Estimated gzip size is 12,084,266 bytes.
+
+## Previous build · 0.10.199
 
 [Dry patches on the approach](summer.md) compares two renderers at the start, approach and recovery. Manifest 2a23540dddb4d04b lists 49 payloads totalling 15,666,207 bytes. Estimated gzip size is 12,082,525 bytes.
 

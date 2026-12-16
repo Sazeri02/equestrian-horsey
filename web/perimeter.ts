@@ -1,3 +1,5 @@
+import {collectingRing} from './collecting-ring'
+import type {Patron} from './terrace'
 import {stairCut} from './bank'
 import {walkway} from './walkway'
 import {noise} from './weather'
@@ -353,7 +355,7 @@ function concourse(st:T.Group,side:number,w:number,glass:boolean,low:boolean){
  for(const j of [-1,1])bay(j*(w+(side===0?6.6:6.9)),side===0?18.4:17.8,true)
 }
 
-export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3){
+export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[]){
  walkway(sc,course,sun,low,enclosure)
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
@@ -398,8 +400,9 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3){
    if(side===2){
     // The view into the collecting area passes between these small tents.
     const safe=span-2.7
-    if(safe>7){
+    if(safe>7||athens){
      if(indoor)collecting(root,x,safe,room==='glass',low)
+     else if(athens)collectingRing(root,start,finish,low,course.night,guests)
      else pavilion(root,x,0,-9.2,safe,low)
     }
     continue
