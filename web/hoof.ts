@@ -82,10 +82,33 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
   const branch=oval(wall,0x241c1a,-.018,.014,s*.014,.054,.009,.0095)
   branch.rotation.y=s*.24
  }
+ // A flat clinch follows the horn at the exact surface triangle.
+ // A point sampled from the underside misses the slope of the wall.
+ const fasteners=wall.children.reduce((sum,o)=>sum+(o as T.Mesh).geometry.attributes.position.count,0)
  if(!low){
-  for(const s of [-1,1])for(const t of [.83,1.13,1.43]){
-   const p=point(t*s,.0023,.026)
-   oval(wall,0x7c7269,p.x-.004,p.y,p.z,.0032,.0031,.0028)
+  const base=V(),toward=V(),up=V(),out=V(),rot=new T.Matrix4()
+  for(const side of [-1,1])for(const [angle,h] of [[.71,.032],[1.021,.029],[1.356,.025]]){
+   const j=Math.round((1+side*angle/(Math.PI*2))*detail)%detail
+   let i=detail+j
+   while(vertices.getY(i+detail)<h)i+=detail
+   base.fromBufferAttribute(vertices,i)
+   up.fromBufferAttribute(vertices,i+detail).sub(base)
+   base.addScaledVector(up,(h-base.y)/up.y)
+   up.normalize()
+   toward.fromBufferAttribute(vertices,i+1).sub(out.fromBufferAttribute(vertices,i-1))
+   out.crossVectors(up,toward).normalize()
+   toward.crossVectors(out,up)
+   rot.makeBasis(out,up,toward)
+   for(const [rise,height,width,depth,col] of [
+    [0,.0057,.0054,.0013,0x211915],
+    [.00072,.0046,.0041,.0016,sock?0x887a66:0x736b5e],
+    [.00125,.0012,.0038,.0011,0xbba88f]
+   ]){
+    const at=base.clone().addScaledVector(out,rise)
+    if(height<.002)at.addScaledVector(up,.00155)
+    const stud=mesh(wall,new T.BoxGeometry(depth,height,width),col,at.x,at.y,at.z)
+    stud.quaternion.setFromRotationMatrix(rot)
+   }
   }
  }
  // Short, uneven tufts follow the sloping edge of the horn. Embed
@@ -126,6 +149,7 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  const capsule=wall.children[0] as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
  capsule.name='Hoof wall'
  capsule.userData.shellVertices=vertices.count-detail
+ capsule.userData.fasteners=fasteners
  capsule.userData.firstHair=firstHair
  capsule.userData.soleStart=soleStart
  capsule.material=hornFinish

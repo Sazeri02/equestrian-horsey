@@ -22,6 +22,24 @@ for(const [parent,low] of [[true,true],[false,false],[true,false],[false,true]])
  const {firstHair,soleStart}=wall.userData
  const detail=low?36:96
  const v=new T.Vector3(),u=v.clone(),d=v.clone()
+ const {fasteners,shellVertices}=wall.userData
+ assert.equal(firstHair-fasteners,low?0:6*72)
+ for(let k=fasteners;k<firstHair;k+=72){
+  const centre=new T.Vector3()
+  for(let j=k;j<k+24;j++)centre.add(v.fromBufferAttribute(q,j))
+  centre.multiplyScalar(1/24)
+  let gap=Infinity
+  for(let j=0;j<shellVertices-detail;j++){
+   v.fromBufferAttribute(q,j);u.fromBufferAttribute(q,j+detail)
+   if(v.y<=centre.y&&centre.y<=u.y)
+    gap=Math.min(gap,v.lerp(u,(centre.y-v.y)/(u.y-v.y)).distanceTo(centre))
+  }
+  assert.ok(gap<1e-6)
+  d.fromBufferAttribute(normal,k)
+  assert.ok(d.dot(centre)>.045)
+  const depth=Array.from({length:72},(_,j)=>v.fromBufferAttribute(q,k+j).sub(centre).dot(d))
+  assert.ok(Math.min(...depth)<-.0006&&Math.abs(Math.max(...depth)-.0018)<.00001)
+ }
  for(let j=0;j<detail;j++){
   const lip=soleStart+5*detail+j
   assert.ok(v.fromBufferAttribute(q,lip).equals(u.fromBufferAttribute(q,j)))
