@@ -1,6 +1,10 @@
-# Development release · 0.10.208
+# Development release · 0.10.209
 
 ## Current build
+
+[Shadow steps on the coat](shadow-steps.md) isolates a stepped shadow and checks the ground at contact. Manifest 891362eeae30e9c4 lists 49 payloads totalling 15,676,766 bytes. Estimated gzip size is 12,087,501 bytes.
+
+## Previous build · 0.10.208
 
 [Loose hair over the neck](locks.md) compares the ends of the mane during a jumping effort and from Trackside. Manifest d8159089eb7c8b01 lists 49 payloads totalling 15,676,766 bytes. Estimated gzip size is 12,087,523 bytes.
 

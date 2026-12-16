@@ -25,7 +25,7 @@ export async function renderer(canvas:HTMLCanvasElement){
     await r.init()
     if((r.backend as unknown as {isWebGPUBackend?:boolean}).isWebGPUBackend){
      r.onDeviceLost=info=>{console.warn('WebGPU device lost',info.reason,info.message);canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}))}
-     r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap
+     r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
      return {r:r as Renderer,gpu:'WebGPU · '+(adapter.info?.description||adapter.info?.vendor||'adapter'),software:!!adapter.info?.isFallbackAdapter,backend:'WebGPU'}
     }
    }

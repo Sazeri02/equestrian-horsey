@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.208** changes [the loose mane](locks.md) on both detail settings. Review the part near the poll, the light at the withers and sorting against the reins.
+The current build **0.10.209** changes [WebGPU shadow filtering](shadow-steps.md). Check moving rail shadows, the highlight ahead of the saddle and sharp contact under the shoe.
+
+Build **0.10.208** changes [the loose mane](locks.md) on both detail settings. Review the part near the poll, the light at the withers and sorting against the reins.
 
 Build **0.10.207** fits [nail ends](clinch.md) to the actual hoof slope. Inspect glints and the abrupt join at the heel in motion.
 
