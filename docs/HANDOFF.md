@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.211** fits [spectators to the hillside](onlookers.md). Inspect contact on distant tiles, shoe depth and the transition between crowd models.
+The current build **0.10.212** changes the [timing matrix](amber-clock.md). Inspect the digits from both ends of the arena under glare.
+
+Build **0.10.211** fits [spectators to the hillside](onlookers.md). Inspect contact on distant tiles, shoe depth and the transition between crowd models.
 
 Build **0.10.210** adjusts [the Performance coat](withers.md). Check sheen under floodlights and motion over the shoulder in all six colours.
 

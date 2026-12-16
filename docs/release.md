@@ -1,6 +1,10 @@
-# Development release · 0.10.211
+# Development release · 0.10.212
 
 ## Current build
+
+[Reading the end board](amber-clock.md) compares the original and revised clock at three distances with a fixed score. Manifest cc99be5380e3b957 lists 49 payloads totalling 15,679,902 bytes. Estimated gzip size is 12,088,804 bytes.
+
+## Previous build · 0.10.211
 
 [Spectators along the rope](onlookers.md) compares the bank from Trackside on both rendering paths. Manifest 0150f5912204fbad lists 49 payloads totalling 15,678,802 bytes. Estimated gzip size is 12,088,306 bytes.
 
