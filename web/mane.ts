@@ -37,6 +37,26 @@ function grain(){
 }
 export const fibres=grain()
 
+// The main UV follows the entire groom. A second spans one lock so
+// filtering can merge its fine edges as the horse moves away.
+function fringeMap(){
+ const w=128,h=64,pixels=new Uint8Array(w*h*4)
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const a=(i+.5)/w,b=(j+.5)/h
+  const u=a+.023*sin(6*b+16*a)+.012*sin(9*b-31*a)
+  const taper=clip(4.6*Math.min(a,1-a))
+  const density=.79+.15*cos(37*u+3*b)+.13*cos(95*u)+.12*sin(197*u-4*b)
+  const value=255*clip(taper*density)
+  pixels.fill(value,4*(j*w+i),4*(j*w+i+1))
+ }
+ const map=new T.DataTexture(pixels,w,h)
+ map.channel=1;map.generateMipmaps=true
+ map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter
+ map.anisotropy=4;map.needsUpdate=true
+ return map
+}
+const fringeTexture=fringeMap()
+
 function bind(parent:T.Group,horse:T.SkinnedMesh,g:T.BufferGeometry,mat:T.Material){
  const p=g.attributes.position,ids=new Uint16Array(p.count*4),weights=new Float32Array(p.count*4)
  for(let i=0;i<p.count;i++){
@@ -78,7 +98,7 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
  ],false,'catmullrom',.49)
  const section=V()
  const n=low?12:18,cols=low?66:112
- function add(t:number,u:number,outer:number,flow:number,brightness:number,phase=0){
+ function add(t:number,u:number,outer:number,flow:number,brightness:number,phase=0,opacity=1){
   const {pos,color,uv,stream,lift}=data
   cross.getPoint(u,section)
   const arch=sin(PI*t),fan=.88+.12*arch
@@ -105,7 +125,11 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   const strength=brightness*(.65+.42*sin(PI*u)+.16*free)
   dye.copy(dark).lerp(light,.19+.10*cos(t*43+u)).lerp(end,.065*u**3).multiplyScalar(strength)
   color.push(dye.r,dye.g,dye.b)
-  const bend=free*free*(.55+.45*arch)
+  if(data===wisps)color.push(opacity)
+  // Neighbouring tips catch the air together. Longer outer locks
+  // move through a wider arc, with the same fixed roots as the sheet.
+  const flutter=fall*fall*(.19*sin(33*t+phase)+.13*sin(26*t+6*u))
+  const bend=free*free*(.55+.45*arch)*(1+flutter)
   const loft=sin(PI*free)*(.75+.25*arch)
   const ripple=loft*(.0026*sin(t*21-u*5)+.0015*sin(phase+t*39+u*6))
   stream.push(-.022*bend-.006*loft,-.009*bend-.004*loft+ripple,.004*bend+.001*loft)
@@ -116,36 +140,47 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   const t=i/cols
   for(let j=0;j<=n;j++){
    const u=j/n,k=data.pos.length/3
-   add(t,u*(.776+.026*sin(47*t)+.021*sin(83*t)-.16*(1-clip(Math.min(t,1-t)*14))),0,0,.95)
+   add(t,u*(.677+.019*sin(47*t)+.014*sin(83*t)+.007*cos(135*t)-.120*(1-clip(Math.min(t,1-t)*14))),0,0,.95)
    if(i&&j)data.idx.push(k-n-2,k-n-1,k,k-n-2,k,k-1)
   }
  }
  // Overlapping ribbons break up the cut edge. The fine flyaways have
  // more freedom to curl out from the dense part of the mane.
+ const lockUV:number[]=[]
+ data=wisps
  const count=low?125:202
  for(let i=0;i<count;i++){
   const t=(i+.16+.68*rng())/count,thin=rng()<.4,phase=rng()*2*PI
-  data=thin?wisps:body
-  const width=(thin?.0016:.0113)*(.55+.84*rng())*(low?1.48:1)
+  const width=(thin?.0028:.0132)*(.55+.84*rng())*(low?1.48:1)
   const trim=1-clip(Math.min(t,1-t)*14)
-  const length=Math.min(1,.838+.123*rng()+.026*sin(47*t)+.024*cos(96*t)+(thin?.037:0)-.16*trim)
+  const length=Math.min(1,.849+.094*rng()+.026*sin(47*t)+.024*cos(96*t)+(thin?.037:0)-.16*trim)
   const flow=(rng()-.5)*.035+.006*cos(49*t)
   const depth=thin?.003+.005*rng():.0004+.0025*rng()
   const brightness=thin?1.1+1.79*rng():.78+.59*rng()
   const drift=(rng()-.5)*(thin?.158:.063)
+  // Dense roots are already covered by the solid sheet. Let each
+  // overlapping lock carry its own falloff so its tip fades into the coat.
+  const fade=thin?.69:.68+.075*sin(phase)
+  const density=thin?.48+.12*cos(phase):.81+.13*cos(phase)
   for(let j=0;j<=n;j++){
    const a=j/n,u=a*length,k=data.pos.length/3
-   const half=width*(1-.964*a**2.35)
-   const center=clip(t+.012*sin(7*a+33*t+phase)*a+drift*a,half,1-half)
-   for(const side of [-1,1])add(center+side*half,u,depth*(thin?1:clip((a-.36)*2.2)),flow,brightness*(1+.085*side),phase)
+   const half=width*(1-.78*a**2.9)
+   const fringe=clip((1-a)/(1-fade))
+   const opacity=density*fringe*(2-fringe)*(.07+.93*clip((a-.28)*3.7))
+   const curl=.016*sin(11*a+33*t+phase)*a*a+.012*sin(16*t-8*a)*a
+   const center=clip(t+curl+drift*a,half,1-half)
+   lockUV.push(0,a,1,a)
+   for(const side of [-1,1])add(center+side*half,u,depth,flow,brightness*(1+.085*side),phase,opacity)
    if(j)data.idx.push(k-2,k,k+1,k-2,k+1,k-1)
   }
  }
- function geometry({pos,color,uv,idx,stream,lift}:ReturnType<typeof layer>){
+ function geometry(layerData:ReturnType<typeof layer>){
+  const {pos,color,uv,idx,stream,lift}=layerData
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+  g.setAttribute('color',new T.Float32BufferAttribute(color,layerData===wisps?4:3))
+  if(layerData===wisps)g.setAttribute('uv1',new T.Float32BufferAttribute(lockUV,2))
   g.setIndex(idx);g.computeVertexNormals()
   g.morphTargetsRelative=true
   g.morphAttributes.position=[stream,lift].map(a=>new T.Float32BufferAttribute(a,3))
@@ -166,10 +201,10 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   new T.MeshPhysicalMaterial({map:fibres,vertexColors:true,roughness:.55,anisotropy:.62,anisotropyRotation:PI/2})
  mat.side=T.DoubleSide
  const hair=bind(mane,horse,geometry(body),mat)
- // Fine raised hairs must not write a new depth ridge for the contact
- // pass. Keep their translucency separate from the solid locks.
+ // Keep the overlapping ends out of the contact depth pass. Only
+ // the shorter underlayer casts a solid shadow.
  const veil=bind(mane,horse,geometry(wisps),new T.MeshStandardMaterial({
-  map:fibres,vertexColors:true,roughness:.51,opacity:.48,transparent:true,depthWrite:false,
+  map:fibres,alphaMap:fringeTexture,vertexColors:true,roughness:.61,transparent:true,depthWrite:false,
   side:T.DoubleSide,forceSinglePass:true
  }))
  veil.name='Crest filaments';veil.castShadow=false

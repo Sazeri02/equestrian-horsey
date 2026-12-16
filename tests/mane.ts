@@ -72,7 +72,38 @@ for(const low of [true,false]){
     }
     if(uv.getY(k)>.89)ends++
    }
-   assert.ok(roots>55&&ends>20)
+   if(hair===layers[0]){
+    assert.equal(roots,low?67:113)
+    assert.equal(color.itemSize,3)
+    assert.ok(Math.max(...Array.from({length:p.count},(_,k)=>uv.getY(k)))<.79)
+   }else{
+    const {uv1}=g.attributes
+    const rows=low?13:19,locks=low?125:202
+    assert.equal(roots,2*locks)
+    assert.ok(ends>20)
+    assert.equal(p.count,2*rows*locks)
+    assert.equal(color.itemSize,4)
+    const map=hair.material.alphaMap!
+    assert.ok(map.channel===1&&map.generateMipmaps)
+    const {data,width,height}=map.image as {data:Uint8Array,width:number,height:number}
+    for(let y=0;y<height;y++){
+     assert.ok(data[4*y*width+1]<8&&data[4*((y+1)*width-1)+1]<8)
+     assert.ok(data[4*(y*width+width/2)+1]>70)
+    }
+    for(let k=0;k<p.count;k+=2*rows){
+     for(let j=0;j<rows;j++){
+      const left=k+2*j,right=left+1
+      const opacity=color.getW(left)
+      assert.equal(uv1.getX(left),0);assert.equal(uv1.getX(right),1)
+      assert.ok(Math.abs(uv1.getY(left)-j/(rows-1))<1e-6)
+      assert.equal(opacity,color.getW(right))
+      assert.ok(opacity>=0&&opacity<.95)
+      if(j===rows-1)assert.equal(opacity,0)
+      else if(j===Math.floor(rows*.6))assert.ok(opacity>.33)
+      else if(j>rows*.8)assert.ok(opacity<color.getW(left-2))
+     }
+    }
+   }
    const sample=(time:number)=>{
     set(time,8,.7,.079)
     const positions=new Float32Array(p.count*3)
@@ -85,7 +116,8 @@ for(const low of [true,false]){
    const first=sample(1)
    assert.notDeepEqual(sample(3.7),first)
    assert.deepEqual(sample(1),first)
-   assert.ok(travel>.02&&travel<.06)
+   if(hair===layers[0])assert.ok(travel>.014&&travel<.023)
+   else assert.ok(travel>.025&&travel<.06)
    for(let j=0;j<ids.length;j+=3){
     a.fromArray(first,3*ids[j]);b.fromArray(first,3*ids[j+1]);c.fromArray(first,3*ids[j+2])
     minArea=Math.min(minArea,b.sub(a).cross(c.sub(a)).length()*5e5)

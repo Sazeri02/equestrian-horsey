@@ -1,0 +1,11 @@
+# Loose hair over the neck · 0.10.208
+
+[Compare the same poses before and after, from left to right](../evidence/circuit/locks.jpg). The first two pairs follow Thalia over the seventh fence in the Athens Challenge, 24 and 102 ticks after takeoff. The close inspection lens isolates the horse and rider with reduced scenery and Cinematic geometry on WebGL 2. The wide pair uses the playable Trackside camera on WebGPU Performance over the cross-country ditch. Both paths run on SwiftShader.
+
+At 1:25:40.6–1:25:47.2 in horse1.mp4, the bay crosses into shade, turns and passes close to the camera. The short bumps silhouetted against the stands are plaits. That style stays on Orion and Selene in show jumping. In horse2.mp4 at 0:29.6–0:33.6 the rider obscures most of the crest until the grey turns. The recordings guide the silhouette and camera checks. They do not resolve individual loose hairs. The shape of this longer style is an artistic choice.
+
+The thickest locks used to end in opaque triangles. A shorter solid sheet now anchors the mane and casts its shadow. The other layer carries 125 or 202 separate locks with variable curl, a fade toward each tip and a mipmapped texture across the width. This keeps two colour draws and the previous triangle counts. It increases transparent overdraw and the hair ends no longer cast their own shadows. Check sorting with the reins and the remaining broad lock at the poll.
+
+Run `node_modules/.bin/tsx tests/mane.ts`. The test now distinguishes the shorter solid layer from the longer free lengths. Its original 20 mm minimum applied to both when long strands were split between the two. At 8 m/s the longest displacements in the test pose are 18.14 and 30.97 mm on Performance, 18.15 and 31.01 mm on the denser groom. The last vertex of each lock has zero opacity, so these measure geometry. All 317 or 517 root vertices stay fixed relative to the skin. Replay repeats the sampled poses exactly. Checks also cover the texture edges, opacity by row, clearance and the unchanged braided style.
+
+The first-fence keyboard check after 0.10.207 cleared in 6.50 game seconds on both software paths. The instrumented window saw 16 submissions in 8.55 seconds on WebGL 2 and 8 in 9.22 seconds on WebGPU. Neither result establishes real-time performance.

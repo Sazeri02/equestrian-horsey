@@ -1,6 +1,10 @@
-# Development release · 0.10.207
+# Development release · 0.10.208
 
 ## Current build
+
+[Loose hair over the neck](locks.md) compares the ends of the mane during a jumping effort and from Trackside. Manifest d8159089eb7c8b01 lists 49 payloads totalling 15,676,766 bytes. Estimated gzip size is 12,087,523 bytes.
+
+## Previous build · 0.10.207
 
 [Fitting the clinches](clinch.md) compares the wall at contact and during the sand spray. Manifest 06bbcac95ad243d8 lists 49 payloads totalling 15,676,025 bytes. Estimated gzip size is 12,087,196 bytes.
 
