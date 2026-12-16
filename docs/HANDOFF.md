@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.222** shows [the first stride away](rebalance.md). Check the abrupt vertical acceleration in takeoff from combinations.
+The current build **0.10.223** includes [a close view of takeoff](hind-push.md). Review late aids, refusals and muzzle contact.
+
+Build **0.10.222** shows [the first stride away](rebalance.md). Check the abrupt vertical acceleration in takeoff from combinations.
 
 Build **0.10.221** adds [the courtyard gate](courtyard.md). Check the first stride after fence 11 in Challenge.
 

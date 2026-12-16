@@ -252,6 +252,20 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const opening=air?ease(clip((arc-.494)/.192))*ease(clip((.94-arc)/.163)):0
   pitch+=(.098+.034*effort)*push-.102*brace+.182*opening
   let sink=(.077+.038*effort)*push+.084*brace-.067*opening
+  // The first flight tick holds the last height and pitch. A small
+  // rise as the hind pair load rounds that corner. Near commitment the
+  // preparation ramp is 1 - .75 * distance² + .25 * distance³.
+  const before=s[36]>.92?Math.sqrt(clip(1-s[36])/.75)/Math.max(speed,4):1
+  const committed=ramp(prepared,.68,.98)
+  const interval=arc*s[43]*120
+  // PoseBuffer keeps the last preparation value while interpolating
+  // the first flight tick. Reach the centre only at that tick.
+  const age=air&&interval>=.999999?arc*s[43]-1/120:
+   -(air?1-interval:1)*(.65/120+.72*before)
+  const pushTime=.038
+  const roundPush=xc||dress?0:committed*pushTime*.25*clip(1-Math.abs(age)/pushTime)**2
+  sink-=3.76*roundPush
+  pitch+=1.39*roundPush
   // Banks reach farther out and ditches have a longer low flight.
   // Shift the chest towards the receiving hoof before it loads, with
   // rotation around the hindquarters. Keep all the sole anchors intact.
@@ -544,6 +558,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const cant=.058*inside*sin(phase)
   const seat=apply(V(-.034-.017*close-.018*impact+advance,
    1.733+rise+.079*close-(dress?.14:.4)*bob+.005*carriage*load,across),spine)
+  // The saddle begins lifting first. Absorb the rest in the hip
+  // and elbows as the ballistic contribution to bob starts.
+  const riderPush=air?clip(interval)*clip(1-age/.044)**2:0
+  seat.y-=1.13*roundPush+(xc?0:.014*riderPush)
   // The withers arrest their descent faster than the rider. Let the
   // knees take up the last few centimetres before the pelvis settles.
   // This rounded corner is relative to the landing event on either side,
@@ -633,19 +651,16 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const angles=backAngles(seat.x,incoming,xc,close,carriage,phase,
    trotWeight*(dress?.58*sin(2*phase-1.8):sin(phase)))
   const catchUp=catchStride(s[0],s[43],incoming)
-  // Start lifting the knuckles before the withers rise. Near takeoff,
-  // prep is smoothstep over two metres, so 1-prep is approximately
-  // .75 * distance². Recover time remaining without predicting a jump.
+  // Start lifting the knuckles before the withers rise.
   // Keep the shorter response for a last-instant aid or a missed line.
-  const before=s[36]>.92?Math.sqrt(clip(1-s[36])/.75)/Math.max(speed,4):1
   const since=air?arc*s[43]:0
-  const committed=ramp(prepared,.68,.98)
   const anticipate=committed*(1-ramp(before,0,.027))
   // Blend the three offsets over just the first rendered interval.
   // A whole flight tick can round down when the arc is stored as float32.
   const liftProgress=since*120>=.999999?1:since*120
-  const wristLift=air?mix(.024*anticipate,mix(.014*(1-ramp(since,1/120,.026)),
+  const wristBase=air?mix(.024*anticipate,mix(.014*(1-ramp(since,1/120,.026)),
    .034*clip(1-(since-1/120)/.025)**2,committed),liftProgress):.024*anticipate
+  const wristLift=wristBase-3.94*roundPush
   const wristReach=air?mix(.0044*anticipate,-.0036*committed*clip(1-(since-1/120)/.042)**2,liftProgress):.0044*anticipate
   // Rotate the clavicles up and slightly back with the hands, without
   // driving the elbows outward or moving the rider’s chest.

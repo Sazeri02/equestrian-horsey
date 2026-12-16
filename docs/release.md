@@ -1,6 +1,10 @@
-# Development release · 0.10.222
+# Development release · 0.10.223
 
 ## Current build
+
+[Lifting into the blue gate](hind-push.md) tracks the upward movement of horse and rider across 21 efforts. Manifest c1588353a4312182 lists 49 payloads totalling 15,686,094 bytes. Estimated gzip size is 12,091,369 bytes.
+
+## Previous build · 0.10.222
 
 [Rebalancing after a vertical](rebalance.md) checks the return to canter and the rider’s contact on both reins. Manifest c95664e926fd9f20 lists 49 payloads totalling 15,685,863 bytes. Estimated gzip size is 12,091,238 bytes.
 
