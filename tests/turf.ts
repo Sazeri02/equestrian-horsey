@@ -1,9 +1,10 @@
+import {createHash} from 'node:crypto'
 import {strict as assert} from 'node:assert'
 import {readFileSync} from 'node:fs'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {Impression} from '../web/footing'
-import {pressAt,shearAt} from '../web/turf'
+import {bendAt,pressAt,shearAt} from '../web/turf'
 import {schooling,ring} from '../content/courses'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 for(const [id,c] of [['school',schooling],['contact',schooling],['c',ring[2]]] as const){
@@ -25,6 +26,9 @@ for(const [id,c] of [['school',schooling],['contact',schooling],['c',ring[2]]] a
  for(const m of contacts){
   assert.equal(pressAt(m,m.tick-1),0)
   assert.ok(pressAt(m,m.tick)>.5)
+  assert.equal(bendAt(m,m.tick-.5),0)
+  assert.ok(bendAt(m,m.tick)>0&&bendAt(m,m.tick)<.2)
+  assert.ok(bendAt(m,m.tick+.5)>bendAt(m,m.tick))
   if(m.off){
    assert.ok(m.off>m.tick)
    assert.ok(masks[m.off-1]&(1<<m.limb))
@@ -36,7 +40,7 @@ for(const [id,c] of [['school',schooling],['contact',schooling],['c',ring[2]]] a
   }
  }
  for(const tick of landings)assert.ok(contacts.some(m=>m.landing&&Math.abs(m.tick-tick)<25),'No landing pressure near '+tick)
- const checksum=(m:Impression,t:number)=>[m.x,m.v,m.tick,m.dir,pressAt(m,t),shearAt(m,t)]
+ const checksum=(m:Impression,t:number)=>[m.x,m.v,m.tick,m.dir,pressAt(m,t),bendAt(m,t),shearAt(m,t)]
  const replay=new Run(wasm,c,0,r.help,0,0,r)
  for(const t of [r.ticks,150,676,732,1441,629,1199,722,723,724,760,r.ticks]){
   if(t>r.ticks)continue
@@ -100,6 +104,41 @@ for(const low of [true,false]){
  const under=pose(.02,.02,600)
  assert.ok([...under].some(([k,h])=>h<first.get(k)!*.2))
  assert.deepEqual(pose(.02,.02,575),first)
+ // Fold in place, including sub-tick views and a reverse seek across
+ // touchdown. Compare every active matrix and colour with a clean seek.
+ const mark={x:0,v:0,limb:0,landing:true,tick:595,speed:7,dir:2.8,off:612}
+ const capture=(t:number)=>{
+  const heights=pose(.02,.02,t)
+  const {clumps,flat,soil}=patch
+  const hash=createHash('sha256')
+  for(const g of [clumps,flat,soil]){
+   hash.update(g.instanceMatrix.array.subarray(0,g.count*16))
+   if(g.instanceColor)hash.update(g.instanceColor.array.subarray(0,g.count*3))
+  }
+  return {heights,hash:hash.digest('hex')}
+ }
+ const times=[594.5,595,595.5,596,597,598,599,599.5,612,613,614.5,620,635,720]
+ patch.clear();patch.stepAt(mark)
+ const frames=times.map(capture)
+ for(let i=times.length-1;i>=0;i--){
+  assert.equal(capture(times[i]).hash,frames[i].hash)
+  patch.clear();patch.stepAt(mark)
+  assert.equal(capture(times[i]).hash,frames[i].hash)
+ }
+ const key=[...first.keys()].find(k=>frames[7].heights.get(k)!<.1*first.get(k)!)!
+ assert.ok(key)
+ const height=frames.map(frame=>frame.heights.get(key)!/first.get(key)!)
+ assert.equal(height[0],1)
+ assert.ok(height[1]>.74&&height[1]<.85)
+ for(let i=1;i<=6;i++)assert.ok(height[i]<height[i-1])
+ assert.ok(height[7]<.07&&height[8]===height[7])
+ for(let i=9;i<height.length;i++)assert.ok(height[i]>height[i-1])
+ assert.equal(capture(599).hash,frames[6].hash)
+ const axes=()=>Array.from(patch.clumps.instanceMatrix.array.slice(0,16*patch.clumps.count)).filter((_,i)=>[0,2,8,10,12,14].includes(i%16))
+ const compressed=axes()
+ capture(594.5)
+ assert.deepEqual(axes(),compressed)
+ console.log('Relative crown height',low,height.map(x=>x.toFixed(3)).join(' '))
  console.log('Root continuity, pressure and rewind',low,first.size)
 }
 

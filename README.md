@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.212** enlarges the [Athens clock and fault count](docs/amber-clock.md) for riders.
+**Development build 0.10.213** lets [grass yield under a shoe](docs/yield.md) and spring back after release.
+
+Build 0.10.212 enlarges the [Athens clock and fault count](docs/amber-clock.md) for riders.
 
 Build 0.10.211 sets [spectators on the sloping banks](docs/onlookers.md) beside the cross-country course.
 

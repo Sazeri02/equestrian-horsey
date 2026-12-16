@@ -10,7 +10,15 @@ export function pressAt(m:Impression,tick:number){
  // Keep the fibres pressed until the limb really leaves support.
  const age=Math.max(0,tick-(m.off??Infinity))/120
  const pressure=(m.landing?1:.52+.38*clip(m.speed/7))
- return pressure*(.14+.86*exp(-age/5.1))
+ // Initial contact, then a fast elastic return as the shoe lifts.
+ // The last few blades spring back over several seconds.
+ return pressure*(.14+.63*exp(-age/5.1)+.23*exp(-age/.14))
+}
+// The shoe can bear weight before the whole crown has folded over.
+// Limit compression to the actual support interval on brief contacts.
+export function bendAt(m:Impression,tick:number){
+ const t=clip((Math.min(tick,m.off??tick)-m.tick+.8)/(m.landing?4.8:6.8))
+ return pressAt(m,tick)*(.12+.88*t*t*(3-2*t))
 }
 export function shearAt(m:Impression,tick:number){
  if(m.off===undefined||m.off>tick||m.limb%2||m.speed<4)return 0
@@ -177,7 +185,9 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
  }
  function update(s:Float32Array){
   const tick=s[0],cx=s[1],cv=s[2],i=floor(cx),j=floor(cv)
-  if(!dirty&&Math.abs(tick-last)<5&&Math.abs(cx-oldX)+Math.abs(cv-oldV)<.095)return
+  // A short stride, slow replay or reverse seek can fall entirely
+  // inside one otherwise reusable patch. Reuse only the same pose.
+  if(!dirty&&tick===last&&cx===oldX&&cv===oldV)return
   dirty=false;last=tick;oldX=cx;oldV=cv
   clumps.count=0
   for(let u=i-span;u<=i+span;u++)for(let w=j-span;w<=j+span;w++){
@@ -195,12 +205,15 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     if(d2>=radius*radius)continue
     const weight=clip((radius*radius-d2)/(Math.min(1.36,radius*.72)*radius))
     const fade=weight*weight*(3-2*weight)
-    let load=0,dir=a[n+2]
+    // Preserve the azimuth of the crown. Turning the whole fan
+    // around its centre would slide the seeded roots across the soil.
+    const dir=a[n+2]
+    let load=0
     if(bin)for(const m of bin){
      const da=x-m.x,db=v-m.v
      if(da*da+db*db>.019)continue
-     const pressure=clip((.017-da*da-db*db)*116)*pressAt(m,tick)
-     if(pressure>load){load=pressure;dir=m.dir}
+     const pressure=clip((.017-da*da-db*db)*116)*bendAt(m,tick)
+     if(pressure>load)load=pressure
     }
     const height=a[n+3]*fade*(1-.94*load)
     // Make sparse fans readable beyond the dense band. Flatten their
@@ -221,7 +234,7 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
   flat.count=soil.count=0
   for(const m of records){
    if(m.tick>tick)break
-   const f=pressAt(m,tick)
+   const f=bendAt(m,tick)
    if(flat.count<2048){
     const q=.32+.77*f
     mat.makeRotationY(-m.dir).scale(scale.set(q,1,q*(m.landing?1.28:1))).setPosition(m.x,.0023,-m.v)

@@ -1,6 +1,10 @@
-# Development release · 0.10.212
+# Development release · 0.10.213
 
 ## Current build
+
+[The first stride back on grass](yield.md) follows one hind shoe into the turf and tests the same sequence in reverse. Manifest 5da6e0fb9c6121d4 lists 49 payloads totalling 15,679,998 bytes. Estimated gzip size is 12,088,834 bytes.
+
+## Previous build · 0.10.212
 
 [Reading the end board](amber-clock.md) compares the original and revised clock at three distances with a fixed score. Manifest cc99be5380e3b957 lists 49 payloads totalling 15,679,902 bytes. Estimated gzip size is 12,088,804 bytes.
 
