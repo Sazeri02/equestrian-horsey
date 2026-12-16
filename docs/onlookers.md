@@ -1,0 +1,7 @@
+# Spectators along the rope · 0.10.211
+
+[Trackside over the ditch](../evidence/circuit/onlookers.jpg) shows the earlier WebGPU build at left, the revised WebGPU build in the middle and the revised WebGL 2 build at right. The 800 × 450 software frames cover the approach and jump at ticks 24135 and 24217. The difference is subtle. Watch the ground under the light and dark shoes.
+
+Both soles used to be level with the middle of the stance. On slopes the downhill edge could stand 17.4 mm above the field. Each figure now takes the local slope from two ground samples on each axis. A shear keeps the vertical axis upright. A single additional instanced draw places soft contact shade under the feet and extends it away from the sun. It shrinks from 35 to 50 metres. The Performance figures still lack a full moving cast shadow. Far figures still omit separate shoes.
+
+Run `node_modules/.bin/tsx tests/banks.ts` and `node_modules/.bin/tsx tests/bank-clearance.ts`. At both detail settings, the 464 near figures had their sole rims 3.8–4.4 mm inside the analytic field. The rendered triangles approximate that field. This check does not account for deviations on the coarse tiles. The first shade design reached too close to the rope. The shorter version cleared it by at least 203 mm in the sampled approaches. The unit tests check contact count, planted feet and replay order through 245 viewpoint changes per detail setting.

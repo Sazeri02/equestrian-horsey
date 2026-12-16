@@ -65,3 +65,41 @@ for(const low of [false,true]){
  check.deepEqual(place(11,21388),initial)
  console.log(low?'Compact':'Full','245 changes in viewpoint, matching head count, motion and seek passed')
 }
+
+// A level sole can float above the downhill side of the path. Compare
+// all bottom rings with the same analytic field that anchors the ropes.
+for(const low of [false,true]){
+ const scene=new T.Scene(),update=fieldAudience(scene,xc,low)
+ const state=new Float32Array(100),frame=new T.Matrix4(),v=new T.Vector3()
+ const contacts=scene.getObjectByName('Bank contact') as T.InstancedMesh
+ const bases=scene.children.filter(m=>m.name.startsWith('Bank near')&&m.name.endsWith('legs')) as T.InstancedMesh[]
+ const seen=new Set<string>()
+ let lowPoint=Infinity,highPoint=-Infinity,levelPeak=-Infinity
+ for(const g of xc.g.filter(q=>q.k&&!q.alt)){
+  state[1]=g.p[0];state[2]=g.p[1]
+  update(state)
+  check.equal(contacts.count,people.filter(p=>Math.hypot(p.x-state[1],p.z+state[2])<50).length)
+  for(const m of bases){
+   const p=m.geometry.attributes.position
+   for(let i=0;i<m.count;i++){
+    m.getMatrixAt(i,frame)
+    const e=frame.elements
+    const key=e[12]+'/'+e[14]
+    if(seen.has(key))continue
+    seen.add(key)
+    let soles=0
+    for(let k=0;k<p.count;k++)if(p.getY(k)<.01){
+     soles++
+     v.fromBufferAttribute(p,k).applyMatrix4(frame)
+     const ground=terrain(v.x,-v.z),gap=v.y-ground
+     lowPoint=Math.min(lowPoint,gap);highPoint=Math.max(highPoint,gap)
+     levelPeak=Math.max(levelPeak,e[13]+e[5]*p.getY(k)-ground)
+    }
+    check.equal(soles,low?12:18)
+   }
+  }
+ }
+ console.log({low,people:seen.size,lowPoint,highPoint,levelPeak})
+ check.equal(seen.size,people.length)
+ check.ok(highPoint<0&&lowPoint>-.006)
+}

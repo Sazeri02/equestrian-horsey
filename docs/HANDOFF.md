@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.210** adjusts [the Performance coat](withers.md). Check sheen under floodlights and motion over the shoulder in all six colours.
+The current build **0.10.211** fits [spectators to the hillside](onlookers.md). Inspect contact on distant tiles, shoe depth and the transition between crowd models.
+
+Build **0.10.210** adjusts [the Performance coat](withers.md). Check sheen under floodlights and motion over the shoulder in all six colours.
 
 Build **0.10.209** changes [WebGPU shadow filtering](shadow-steps.md). Check moving rail shadows, the highlight ahead of the saddle and sharp contact under the shoe.
 

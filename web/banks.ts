@@ -1,3 +1,4 @@
+import {daylightAxis} from './mast'
 import {headStyle} from './spectator'
 import * as T from 'three'
 import {Course,Gate,terrain} from '../content/courses'
@@ -211,6 +212,31 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
 
 // Only nearby people use the detailed meshes. Pose is a pure function of
 // location and simulation tick, including after a backwards seek.
+// Bank shadows outside the moving light frustum. The centre pools
+// under both shoes, then fades through a wider lobe away from the sun.
+function contactGeometry(low:boolean){
+ const g=new T.BufferGeometry(),p:number[]=[],c:number[]=[],idx:number[]=[]
+ const sides=10
+ for(const [row,[along,across,drift,dark]] of [
+  [0,0,0,.78],[.18,.215,.014,.61],[.268,.279,.05,.41],
+  [.33,.304,.124,low?.225:.084],[.428,.40,.143,0]
+ ].entries()){
+  for(let j=0;j<(row?sides:1);j++){
+   const v=j*2*Math.PI/sides
+   p.push(across*cos(v),.004,drift+along*sin(v))
+   c.push(1,1,1,dark)
+   if(!row)continue
+   const a=1+(row-1)*sides+j,b=1+(row-1)*sides+(j+1)%sides
+   if(row===1)idx.push(0,b,a)
+   else idx.push(a-sides,b,a,b,b-sides,a-sides)
+  }
+ }
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(c,4))
+ g.setIndex(idx)
+ return g
+}
+
 export function fieldAudience(sc:T.Scene,c:Course,low:boolean,people=audience(c)){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  const batches:T.InstancedMesh[]=[]
@@ -227,12 +253,33 @@ export function fieldAudience(sc:T.Scene,c:Course,low:boolean,people=audience(c)
   const {base,body,head,headY,headZ}=figure(k,low,far)
   return {base:add(base,k,far,'legs'),body:add(body,k,far,'body'),head:add(head,k,far,'head'),headY,headZ}
  }))
- const planted=new T.Matrix4(),pivot=new T.Matrix4(),root=new T.Matrix4(),neck=new T.Matrix4(),scale=V(),rot=new T.Euler(0,0,0,'YXZ')
- const tint=new T.Color()
+ const contacts=new T.InstancedMesh(contactGeometry(low),new T.MeshBasicMaterial({
+  vertexColors:true,color:0x271f19,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1
+ }),people.length)
+ contacts.name='Bank contact'
+ contacts.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ contacts.count=0;sc.add(contacts);batches.push(contacts)
+ const sun=daylightAxis(0),away=atan2(-sun.x,-sun.z)
+ const floor=people.map(a=>{
+  const slopeX=terrain(a.x+.5,-a.z)-terrain(a.x-.5,-a.z)
+  const slopeZ=terrain(a.x,-a.z-.5)-terrain(a.x,-a.z+.5)
+  const base=new T.Matrix4().makeRotationY(a.angle).scale(V(a.width,a.height,a.width)).setPosition(a.x,a.y-.007,a.z)
+  const shade=new T.Matrix4().makeRotationY(away).scale(V(a.width,1,a.height)).setPosition(a.x,a.y,a.z)
+  // Shear along the ground without leaning the torso downhill.
+  for(const frame of [base,shade]){
+   const e=frame.elements
+   e[1]=e[0]*slopeX+e[2]*slopeZ
+   e[9]=e[8]*slopeX+e[10]*slopeZ
+  }
+  return {base,shade}
+ })
+ const pivot=new T.Matrix4(),root=new T.Matrix4(),neck=new T.Matrix4(),rot=new T.Euler(0,0,0,'YXZ')
+ const tint=new T.Color(),fade=new T.Matrix4()
  return (s:Float32Array)=>{
   for(const m of batches)m.count=0
   const t=s[0]/120
-  for(const a of people){
+  for(let i=0;i<people.length;i++){
+   const a=people[i]
    const x=s[1]-a.x,z=-s[2]-a.z,d=hypot(x,z)
    if(d>(low?124:208))continue
    const far=d>(low?33:54)+a.phase
@@ -247,7 +294,12 @@ export function fieldAudience(sc:T.Scene,c:Course,low:boolean,people=audience(c)
    const bend=.025+.022*sin(t*.72+a.phase)
    // Rotate at the waist. Feet stay fixed even for a photographer
    // following the horse the entire way along the water.
-   planted.makeRotationY(a.angle).scale(scale.set(a.width,a.height,a.width)).setPosition(a.x,a.y-.007,a.z)
+   const {base:planted,shade}=floor[i]
+   if(d<50){
+    const radius=clip((50-d)/15)
+    fade.makeScale(radius,1,radius).premultiply(shade)
+    contacts.setMatrixAt(contacts.count++,fade)
+   }
    root.makeRotationFromEuler(rot.set(bend,follow+idle,roll)).setPosition(0,.94,0)
    root.multiply(pivot.makeTranslation(0,-.94,0)).premultiply(planted)
    neck.makeRotationFromEuler(rot.set(-bend*.48+.042*sin(t*1.6+a.phase),(prop?.04:.67)*focus+.039*sin(a.phase*3+t*.97),-roll))
@@ -261,7 +313,7 @@ export function fieldAudience(sc:T.Scene,c:Course,low:boolean,people=audience(c)
    m.visible=m.count>0
    if(!m.visible)continue
    m.instanceMatrix.needsUpdate=true
-   m.instanceColor!.needsUpdate=true
+   if(m.instanceColor)m.instanceColor.needsUpdate=true
    m.computeBoundingSphere()
   }
  }

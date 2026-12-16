@@ -1,6 +1,10 @@
-# Development release · 0.10.210
+# Development release · 0.10.211
 
 ## Current build
+
+[Spectators along the rope](onlookers.md) compares the bank from Trackside on both rendering paths. Manifest 0150f5912204fbad lists 49 payloads totalling 15,678,802 bytes. Estimated gzip size is 12,088,306 bytes.
+
+## Previous build · 0.10.210
 
 [A highlight ahead of the saddle](withers.md) follows the same patch of skin on both rendering paths. Manifest 54a1ad775549146f lists 49 payloads totalling 15,677,639 bytes. Estimated gzip size is 12,087,803 bytes.
 
