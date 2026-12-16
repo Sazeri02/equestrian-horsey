@@ -12,7 +12,7 @@ function check(){
  const originals=before.map(m=>m.geometry)
  view.begin(scene,camera)
  try{
-  frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem)
   for(const [i,m] of before.entries()){
    const source=originals[i],index=source.index!,active=m.geometry.index!,xyz=source.attributes.position
    const count=Math.min(index.count,source.drawRange.count)
@@ -93,4 +93,31 @@ console.log('Surface visibility and restoration passed', {cases,excluded,kept})
  assert(aim(24))
  group.rotation.y=.4
  assert(aim(-12),'Rotated groups use the original geometry')
+}
+
+// WebGPU may promote each short array on a different pass. Turn,
+// edit the tile, then return after both uploads. Check the live array.
+{
+ scene.clear()
+ const grid=new T.PlaneGeometry(30,30,60,60).rotateX(-Math.PI/2)
+ const patch=new T.Mesh(grid)
+ patch.userData.groundGrid=true
+ scene.add(patch)
+ camera.coordinateSystem=T.WebGPUCoordinateSystem
+ camera.aspect=1;camera.updateProjectionMatrix()
+ for(const yaw of [0,1,2,0,3,0]){
+  camera.position.set(0,2,0)
+  camera.lookAt(10*Math.sin(yaw),0,10*Math.cos(yaw))
+  if(yaw===1){
+   const idx=grid.index!
+   idx.array=new Uint32Array(idx.array)
+   idx.array.reverse()
+   idx.needsUpdate=true
+  }
+  view.begin(scene,camera,true,true)
+  const active=patch.geometry.index!
+  if(active.array instanceof Uint16Array)active.array=new Uint32Array(active.array)
+  view.end()
+  check()
+ }
 }

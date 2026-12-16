@@ -1,6 +1,10 @@
-# Development release · 0.10.204
+# Development release · 0.10.205
 
 ## Current build
+
+[Ground outside the WebGPU camera](ground-frame.md) checks 13 lossless views of three types of ground, including the turn back to ditch four. Manifest 267e22c34d53aa57 lists 49 payloads totalling 15,674,622 bytes. Estimated gzip size is 12,086,594 bytes.
+
+## Previous build · 0.10.204
 
 [Ditch geometry after a turn](field-cut.md) compares the three ditch approaches on both backends and reproduces a stale terrain buffer. Manifest 4e515bae37a0b0af lists 49 payloads totalling 15,674,534 bytes. Estimated gzip size is 12,086,542 bytes.
 

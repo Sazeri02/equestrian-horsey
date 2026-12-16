@@ -10,7 +10,7 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  // The dressage floor replaces small regions with deformed sand.
  // Keep the original bounding runs even when indices are zeroed out.
  // The replacement patch has its own geometry and stays independent.
- const reference=court?source.userData.floorIndex as Uint16Array:order.array
+ const original=court?source.userData.floorIndex as Uint16Array:undefined
  const data=order.array instanceof Uint32Array?new Uint32Array(order.count):new Uint16Array(order.count)
  const index=new T.BufferAttribute(data,1).setUsage(T.DynamicDrawUsage)
  geometry.setIndex(index)
@@ -26,6 +26,7 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
   const edited=lastIndex!==order.version
   const rebuild=(!court&&edited)||lastPosition!==positions.version||lastCount!==count
   if(rebuild){
+   const reference=original??order.array
    const all=new T.Box3()
    for(let i=0,j=0;i<count;i+=step,j++){
     const b=bounds[j]??=new T.Box3()
@@ -53,10 +54,12 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
    if(visible[j]!==keep){visible[j]=keep;changed=true}
   }
   if(changed){
+   // WebGPU promotes short indices at upload. Write through the
+   // attribute so subsequent turns update the current array.
    let length=0
    for(let i=0,j=0;i<count;i+=step,j++)if(visible[j]){
     const end=Math.min(i+step,count)
-    data.set(order.array.subarray(i,end),length)
+    index.array.set(order.array.subarray(i,end),length)
     length+=end-i
    }
    geometry.setDrawRange(0,length)
@@ -84,11 +87,12 @@ export function surfaceView(){
   if(active)mesh.geometry=active
   else mesh.visible=false
  }
- function begin(scene:T.Scene,camera:T.PerspectiveCamera,ground=true){
+ function begin(scene:T.Scene,camera:T.PerspectiveCamera,ground=true,terrainOnly=false){
   camera.updateMatrixWorld()
-  frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem)
   for(const obj of scene.children){
    if(!obj.visible)continue
+   if(terrainOnly&&!obj.userData.groundGrid)continue
    if(obj.userData.gallerySeats){
     // The roof trusses can cast onto the track even when the roof
     // itself lies outside the lens. Retain the union of both views.

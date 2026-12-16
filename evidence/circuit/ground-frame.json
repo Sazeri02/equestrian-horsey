@@ -1,0 +1,97 @@
+[
+  {
+    "id": "xc",
+    "tick": 525,
+    "cam": 0,
+    "full": 334741,
+    "cut": 316949
+  },
+  {
+    "id": "xc",
+    "tick": 7631,
+    "cam": 0,
+    "full": 341025,
+    "cut": 323725
+  },
+  {
+    "id": "xc",
+    "tick": 24135,
+    "cam": 3,
+    "full": 336425,
+    "cut": 308645
+  },
+  {
+    "id": "xc",
+    "tick": 46879,
+    "cam": 0,
+    "full": 344353,
+    "cut": 324469
+  },
+  {
+    "id": "xc",
+    "tick": 7631,
+    "cam": 0,
+    "full": 341025,
+    "cut": 323725
+  },
+  {
+    "id": "test",
+    "tick": 1645,
+    "cam": 0,
+    "full": 356524,
+    "cut": 334444,
+    "patches": 20
+  },
+  {
+    "id": "test",
+    "tick": 1825,
+    "cam": 6,
+    "full": 355743,
+    "cut": 319823,
+    "patches": 20
+  },
+  {
+    "id": "test",
+    "tick": 4030,
+    "cam": 1,
+    "full": 370681,
+    "cut": 353021,
+    "patches": 38
+  },
+  {
+    "id": "test",
+    "tick": 1645,
+    "cam": 0,
+    "full": 356524,
+    "cut": 334444,
+    "patches": 20
+  },
+  {
+    "id": "school",
+    "tick": 525,
+    "cam": 0,
+    "full": 597738,
+    "cut": 593258
+  },
+  {
+    "id": "school",
+    "tick": 678,
+    "cam": 3,
+    "full": 487129,
+    "cut": 477929
+  },
+  {
+    "id": "school",
+    "tick": 960,
+    "cam": 1,
+    "full": 547317,
+    "cut": 541517
+  },
+  {
+    "id": "school",
+    "tick": 525,
+    "cam": 0,
+    "full": 597738,
+    "cut": 593258
+  }
+]

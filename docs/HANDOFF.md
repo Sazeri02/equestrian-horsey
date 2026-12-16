@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.204** repairs [streamed ditch openings](field-cut.md) on WebGPU. Inspect the return trip, earthy edges and contrast at distance.
+The current build **0.10.205** reduces [ground geometry in Performance mode](ground-frame.md) on WebGPU. Test frame pacing, sharp turns and footprint borders on a physical GPU.
+
+Build **0.10.204** repairs [streamed ditch openings](field-cut.md) on WebGPU. Inspect the return trip, earthy edges and contrast at distance.
 
 Build **0.10.203** gives [the new hem](drape.md) a narrower cut and carries the lumbar rotation through the waist. Check the dark notch at the vent and the tailoring at the shoulder.
 
