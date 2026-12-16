@@ -18,7 +18,8 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const initial=capture()
  express(close,0,0)
  const shut=aperture()
- assert(rest>8&&shut<.4)
+ assert(rest>9.3&&rest<10.2&&shut<.4)
+ for(const g of eyes)assert.equal(Math.max(...g.attributes.wetness.array),0)
  express(0,0,1)
  const fold=aperture()
  assert(fold<rest&&fold>7)
@@ -36,13 +37,31 @@ for(const low of [false,true])for(const rider of [0,1,2]){
    }
   }
  }
+ // The jump suppresses the blink. Also exercise an uninterrupted
+ // closure and recovery at rest, including intermediate waterline tints.
+ assert(maxStep<.001)
+ let fastest=0
+ express(close-31/120)
+ for(let i=-30;i<=30;i++){
+  const a=aperture()
+  express(close+i/120)
+  fastest=Math.max(fastest,Math.abs(aperture()-a))
+  for(const g of eyes){
+   const edge=cols/2*(rows+1)+rows/6
+   const margin=g.attributes.color
+   assert.equal(margin.getW(edge),1)
+   assert(margin.getW(edge-1)<1)
+   if(!i)assert.equal(Math.max(...g.attributes.wetness.array),0)
+  }
+ }
+ assert(fastest>1&&fastest<2.5)
  express(0,0,0);assert.deepEqual(capture(),initial)
  express(0,1,0);const right=capture()
  express(0,-1,0);const left=capture()
  for(const i of [0,3]){
   assert.deepEqual(right[i],left[i]);assert.notDeepEqual(right[i+2],left[i+2])
  }
- console.log(JSON.stringify({low,rider,rest,shut,fold,maxStep,frames:61}))
+ console.log(JSON.stringify({low,rider,rest,shut,fold,maxStep,fastest,frames:122}))
 }
 
 // Full-detail crown has a continuous silhouette with a UV cut at the

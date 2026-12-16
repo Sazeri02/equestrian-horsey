@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.217** reshapes [the rider’s lip profile](resting.md). Review the corners in a landing exhale and check under-eye shading.
+The current build **0.10.218** refines [the moving eyelid](waterline.md). Verify gaze and catchlights from broadcast distance.
+
+Build **0.10.217** reshapes [the rider’s lip profile](resting.md). Review the corners in a landing exhale and check under-eye shading.
 
 Build **0.10.216** separates [short roots from moving hair](browband.md). Check sorting against the tack and ears in backlight.
 

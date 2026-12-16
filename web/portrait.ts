@@ -225,10 +225,12 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
     // Soften the corners and allow the lower lid to flatten centrally.
     const opening=arch**(.91+.09*u)
-    const y0=-.00032+.00108*u-.00247*opening+.00063*u*arch+.00071*arch*arch
+    // The lower rim curves under the iris and rises more steeply
+    // towards the outer corner. Keep the top of the arch in place.
+    const y0=-.00032+.00108*u-.00352*opening+.00022*u*arch+.00021*arch*arch
     const aperture=[.00814,.00802,.0082][which]*(1-.117*u)*(1-.149*focus)
-    const bottom=y0+arch*(.0014*amount+.00052*focus+.19*pitch)
-    const top=bottom+opening*((aperture+.36*pitch)*(1-amount)+.00038)
+    const bottom=y0+arch*(.00241*amount+.00052*focus+.19*pitch)
+    const top=bottom+opening*((aperture+.00134+.36*pitch)*(1-amount)+.00038)
     const irisCentre=.03145+side*.00253*gaze
     for(let j=0;j<=rows;j++){
      // Continuous skin strips track both sides of a curved eye opening.
@@ -251,10 +253,18 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      wet.setX(k,edge===0?(1-amount)*clip(fraction*8)*clip((1-fraction)*7):0)
      shade.lerp(pink,clip((-u-.68)*4.7))
      const crease=bell(edge-.67,.171)
-     const roll=bell(edge+.23,.221)
-     if(edge<0)shade.copy(color).multiplyScalar(.62+.13*roll-.086*bell(edge+.57,.15)).lerp(pink,.27*(1+edge))
+     const roll=bell(edge+.31,.245)
+     if(edge<0){
+      shade.copy(color).multiplyScalar(.56+.092*roll-.057*bell(edge+.61,.17))
+      shade.lerp(pink,.39*bell(edge+.13,.26))
+     }
      else if(edge>0)shade.copy(lower).multiplyScalar(1+.32*edge-.22*bell(edge-.78,.19))
-     else shade.lerp(lower,clip(1-fraction*8)).lerp(rim,clip((fraction-.85)*9+amount))
+     else{
+      // Keep a thin pink waterline inside the lash margin. A
+      // highlight rides the open eye and vanishes with the blink.
+      shade.lerp(pink,.68*clip(1-fraction*11))
+      shade.lerp(rim,clip((fraction-.85)*9+amount))
+     }
      if(b>=2/3&&b<.75)shade.lerp(rim,.94)
      if(edge>0)shade.multiplyScalar(1-.39*crease)
      if(edge!==0){
@@ -263,16 +273,16 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      }
      if(edge<0)shade.multiplyScalar(.90+.1*abs(edge)-.16*bell(edge+.51,.157))
      // Moist lower margin. Taper the reflection before the corners.
-     if(edge===0)shade.lerp(white,.13*bell(fraction-.078,.036)*arch*(1-amount))
+     if(edge===0)shade.lerp(white,.18*bell(fraction,.052)*arch*(1-amount))
      // The upper lid wraps forward over the cornea. Ease both borders
      // back into the orbit with a horizontal tangent at the skin.
      const bulge=opening*((.00221+.00084*sin(PI*fraction))*(1-ramp(abs(edge),.02,1))
-       +.00023*roll+.00034*bell(edge-.17,.16)-.00026*crease)
+       +.00031*roll+.00034*bell(edge-.17,.16)-.00026*crease)
      const height=clip(y*2000+28,0,samples-1.001),row=Math.floor(height),offset=i*samples+row
      const surface=socket[offset]+(socket[offset+1]-socket[offset])*(height-row)
      positions.setXYZ(k,surface+.00013+bulge,y,z(a))
      // Feather only the lid borders over the underlying skin.
-     const coverage=(1-ramp(abs(edge),.21,.99))*ramp(arch,0,.15)
+     const coverage=(1-ramp(abs(edge),edge<0?.03:.21,edge<0?.79:.99))*ramp(arch,0,.15)
      pigment.setXYZW(k,shade.r,shade.g,shade.b,coverage)
     }
    }

@@ -1,6 +1,10 @@
-# Development release · 0.10.217
+# Development release · 0.10.218
 
 ## Current build
+
+[A blink below the visor](waterline.md) checks the resting gaze, closure and reopening under two renderers. Manifest ae4c378ba7bdfde6 lists 49 payloads totalling 15,681,858 bytes. Estimated gzip size is 12,089,608 bytes.
+
+## Previous build · 0.10.217
 
 [Mouth and chin in profile](resting.md) compares the first rider in four views and covers all riders in the mesh tests. Manifest 18b3ebadf9fa7b6e lists 49 payloads totalling 15,681,816 bytes. Estimated gzip size is 12,089,597 bytes.
 
