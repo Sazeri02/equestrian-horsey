@@ -40,7 +40,7 @@ export function audience(c:Course){
 // Indexed colour profiles, with the positive Z axis toward the course.
 // Separate instanced legs, torso and head let the feet remain planted.
 const white=0xf9f1da,ink=0x18222e
-export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number,variant=0){
+export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number,variant=0,deck=false){
  let p:number[]=[],co:number[]=[],idx:number[]=[]
  const n=far?4:low?6:9
  const dye=new T.Color()
@@ -115,7 +115,7 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
  if(!far){
   rings(skin,[[1.495,.078,.083,0,.036,.56],[1.633,.073,.081,0,.041,.91]])
   if(k%2===0)rings(k===0?ink:white,[[1.49,.104,.12,0,.043],[1.536,.089,.099,0,.039]])
-  if(seated&&!low){
+  if((seated||deck)&&!low){
    const fold=shirt===white?0x334457:k%2?0x38425a:white
    // Short placket, two folded collar tips and a shadow under the jaw.
    if(k===2||k===5||k===6){
@@ -158,7 +158,7 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
  const body=finish()
  // Head origin is the base of the skull. Props touching the eyes rotate with it.
  rings(skin,[[.003,.031,.059,0,.034,.6],[.03,.077,.094,0,.017,.75],[.113,.102,.122,0,.007],[.192,.104,.116],[.25,.062,.081],[.26,.001,.001]])
- rings(hair,[[(seated?style.long:k===2||k===4)?-.071:.073,.098,.064,0,-.077,.71],[.178,.114,.131,0,-.016],[.248,.095,.117,0,-.012],[.283,.026,.044,0,-.018]])
+ rings(hair,[[((seated||deck)?style.long:k===2||k===4)?-.071:.073,.098,.064,0,-.077,.71],[.178,.114,.131,0,-.016],[.248,.095,.117,0,-.012],[.283,.026,.044,0,-.018]])
  if(!far){
   const shades=style.glasses
   for(const j of [-1,1]){
@@ -168,7 +168,7 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
    if(shades)block(ink,j*.097,.132,.056,.006,.007,.061,0,-j*.076)
    if(!low&&!shades){
     block(hair,j*.044,.149,.117,.027,.005,.003,0,.34*j)
-    if(seated){
+    if(seated||deck){
      bulb(0xd1bc9d,j*.043,.126,.121,.015,.005,.006,6)
      bulb(0x261d19,j*.043,.126,.126,.006,.005,.004,6)
     }
@@ -177,7 +177,7 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
   if(shades)block(ink,0,.133,.125,.027,.009,.009)
   bulb(skin,0,.101,.127,.021,.039,.026)
   if(!low)bulb(0x793d32,0,.056,.119,.028,.006,.005)
-  if(seated&&!low){
+  if((seated||deck)&&!low){
    const shadow=new T.Color(skin).multiplyScalar(.63).getHex()
    for(const j of [-1,1]){
     bulb(shadow,.012*j,.086,.144,.006,.003,.004,5)
@@ -188,10 +188,10 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
    }
   }
   if(style.beard)rings(hair,[[.001,.038,.052,0,.049,.49],[.035,.083,.099,0,.023,.78],[.073,.096,.091,0,.008]])
-  if(seated&&style.long)for(const j of [-1,1])bulb(hair,j*.093,.058,-.051,.037,.141,.066)
+  if((seated||deck)&&style.long)for(const j of [-1,1])bulb(hair,j*.093,.058,-.051,.037,.141,.066)
   if(style.cap){
    const col=style.hat
-   if(!low&&seated)rings(new T.Color(col).multiplyScalar(.51).getHex(),[[.2,.124,.147],[.215,.122,.145]])
+   if(!low&&(seated||deck))rings(new T.Color(col).multiplyScalar(.51).getHex(),[[.2,.124,.147],[.215,.122,.145]])
    rings(col,[[.183,.122,.146,0,0,.85],[.269,.112,.118],[.303,.062,.067],[.304,.001,.001]])
    bulb(col,0,.19,style.brim?.004:.093,style.brim?.2:.114,.015,style.brim?.208:.156,10)
   }

@@ -1,3 +1,4 @@
+import {deckParty} from './deck-party'
 import {appearance,headStyle} from './spectator'
 import * as T from 'three'
 import {figure} from './banks'
@@ -413,7 +414,7 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
   }
   sc.add(m);return m
  }
- if(guests.length)group(guests,'rear').name='Collecting ring guests'
+ const guestsAt=guests.length?deckParty(sc,guests,low,palette):undefined
  const front=bays.map(b=>{
   const depth=low?3:4
   const people=b.people.filter(p=>p.row<depth)
@@ -451,6 +452,7 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
  return (s:Float32Array)=>{
   const time=s[0]/120,x=s[1],z=-s[2]
   target.value.set(x,time,z)
+  guestsAt?.(x,z,time)
   let rail=-1,age=Infinity
   if(c.mode!==1)for(let i=0;i<c.g.length;i++){
    const tick=Math.abs(s[64+i]),delta=(s[0]-tick)/120

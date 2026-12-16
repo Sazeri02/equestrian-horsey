@@ -1,6 +1,10 @@
-# Development release · 0.10.200
+# Development release · 0.10.201
 
 ## Current build
+
+[The standing audience](guests.md) compares the Athens decks and tests the support and gaze of the standing guests. Manifest c7418b9a060a86d0 lists 49 payloads totalling 15,671,532 bytes. Estimated gzip size is 12,085,157 bytes.
+
+## Previous build · 0.10.200
 
 [The Athens collecting ring](entrance.md) checks the open horse passage, both viewing decks and the approach to the aqueduct. Manifest 38e7ae835ca41ef1 lists 49 payloads totalling 15,669,517 bytes. Estimated gzip size is 12,084,266 bytes.
 

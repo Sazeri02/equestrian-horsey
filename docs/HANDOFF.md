@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.200** adds [viewing platforms beside the entrance](entrance.md). Inspect the standing figures and shadows at the narrow end.
+The current build **0.10.201** adds [independent turns on the viewing decks](guests.md). Check repeated gestures, contact shadows and silhouette stability.
+
+Build **0.10.200** adds [viewing platforms beside the entrance](entrance.md). Inspect the standing figures and shadows at the narrow end.
 
 Build **0.10.199** matches [dry grass and blade height](summer.md) across changes of course and mount. Inspect the cut and shadow transitions at speed.
 

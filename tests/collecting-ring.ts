@@ -36,13 +36,46 @@ for(const c of [intro,schooling,...ring,...coursesAt(0)]){
   else cast.push(...crowd)
   if(c.id===schooling.id){
    const scene=new T.Scene()
-   terraces(scene,c,low,[],crowd)
+   const update=terraces(scene,c,low,[],crowd)
    const group=scene.getObjectByName('Collecting ring guests') as T.Mesh
    assert.equal(group.userData.patrons,crowd.length)
    const g=group.geometry
    assert([...g.attributes.position.array].every(Number.isFinite))
-   assert([...g.attributes.attention.array].some(x=>x!==0))
-   assert(g.index!.count<60000)
+   assert(group instanceof T.SkinnedMesh)
+   assert.equal(group.skeleton.bones.length,3*crowd.length)
+   assert(g.index!.count<360000)
+   const s=new Float32Array(160)
+   const last=new T.Matrix4()
+   const positions=new T.Vector3()
+   let first:number[]=[],moving=0
+   function pose(t:number){
+    s[0]=t;s[1]=42*Math.sin(t/420);s[2]=-49
+    update(s);group.updateMatrixWorld(true)
+    return group.skeleton.bones.flatMap(b=>b.matrixWorld.elements)
+   }
+   for(let t=0;t<=2400;t+=8){
+    const trace=pose(t)
+    if(!t)first=trace
+    for(const [i,p] of crowd.entries()){
+     const [feet,body,head]=group.skeleton.bones.slice(i*3,i*3+3)
+     assert.deepEqual(trace.slice(48*i,48*i+16),first.slice(48*i,48*i+16))
+     if(p.kind===0||p.kind===6){
+      last.copy(body.matrixWorld).invert().multiply(head.matrixWorld)
+      const offset=positions.setFromMatrixPosition(last)
+      assert(offset.distanceTo(new T.Vector3(0,1.56,.04))<1e-10)
+      assert(Math.abs(last.elements[0]-1)+Math.abs(last.elements[5]-1)<1e-10)
+     }
+     if(t===1200&&Math.abs(trace[48*i+18]-first[48*i+18])>.02)moving++
+     assert.equal(feet.children[0],body)
+    }
+    if(t%240===0)for(let i=0;i<g.attributes.position.count;i++){
+     group.getVertexPosition(i,positions)
+     assert(group.boundingBox!.containsPoint(positions))
+    }
+   }
+   assert.deepEqual(first,pose(0))
+   assert(moving>.75*crowd.length)
+   console.log({low,moving,triangles:g.index!.count/3})
   }
  }
  console.log(c.id,entry,cast.length)
