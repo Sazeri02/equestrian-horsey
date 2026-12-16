@@ -18,7 +18,7 @@ import {habit,coatButtons,tailPattern} from './habit'
 import {saddlecloth,flap} from './saddlecloth'
 import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
-import {carriageOffset} from './carriage'
+import {carriageOffset,rebalance} from './carriage'
 import {mountBody} from './conformation'
 import {throat} from './throat'
 import {crest,height as crestHeight} from './mane'
@@ -437,8 +437,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const strength=xc?.82:1+.055*clip((s[43]-.79)/.21)
   const extend=strength*(.338*shoulderSweep+.102*rounding)
   const flexion=strength*(.346*follow+.052*rounding)
-  const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
-  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw-flexion))
+  // Let the rider follow the mouth on the first stride away. Use
+  // the cleared fence to keep recovery stable as the next one changes.
+  const related=(field?.g[s[46]+1]?.part??0)>1
+  const rebound=!air&&!xc&&kind===1?rebalance(landing,s[43],s[42],speed,col,related,mount):0
+  const mouth=!air&&!xc&&kind===1?rebalance(landing-(related?.025:.05),s[43],s[42],speed,col,related,mount):0
+  const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
+  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
   const pelvis=quarters(s,loadBlend,push,rounding,bend)
@@ -656,8 +661,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const cue=aids[i]
    const grip=apply(V(.405+.235*close-.035*col+cue.handForward,1.818-.049*k+nod*.076+cue.handUp,
     (.209+.016*k+cue.handOut)*side),neckM)
-   grip.x+=wristReach+.082*give+slide+.0011*catchUp
-   grip.y+=wristLift+pad+.028*k+.38*clearance-.071*give
+   grip.x+=.052*mouth+wristReach+.082*give+slide+.0011*catchUp
+   grip.y+=.048*rebound+wristLift+pad+.028*k+.38*clearance-.071*give
    return grip
   })
   // Fit each shoulder from the unshifted chest to its own hand.

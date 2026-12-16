@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.221** adds [the courtyard gate](courtyard.md). Check the first stride after fence 11 in Challenge.
+The current build **0.10.222** shows [the first stride away](rebalance.md). Check the abrupt vertical acceleration in takeoff from combinations.
+
+Build **0.10.221** adds [the courtyard gate](courtyard.md). Check the first stride after fence 11 in Challenge.
 
 Build **0.10.220** damps [the late rasp on turf](turf-brush.md). Check the full mix through speakers.
 

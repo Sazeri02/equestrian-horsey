@@ -28,3 +28,15 @@ export function carriageOffset(mount:number,phase:number,active:number,walk:numb
  const jaw=-.76*nod+weight*flex
  return {nod,jaw,yaw:-weight*style.bend*bend}
 }
+
+// The leading forefoot takes the weight first. The poll comes up with
+// the next hind push and the jaw opens a little later. A related element
+// of a combination needs a short recovery to prepare for takeoff again.
+export function rebalance(time:number,flight:number,launch:number,speed:number,collect:number,related:boolean,mount:number){
+ if(time<=.112||time>=.94)return 0
+ const beat=related?.58:1
+ const t=time/beat
+ const carry=.53+(.13*smooth((flight-.82)/.12))+.34*smooth((speed-launch+.09)/.63)
+ const character=[1,.78,.91,.74,1.06,.87][mount]??1
+ return character*carry*smooth(speed/5)*(1-.52*collect)*smooth((t-.198)/.406)*(1-smooth((t-.612)/.328))
+}

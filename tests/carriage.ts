@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {mounts} from '../content/circuit'
-import {carriageOffset} from '../web/carriage'
+import {carriageOffset,rebalance} from '../web/carriage'
 
 const tau=2*Math.PI,zero={nod:0,jaw:0,yaw:0}
 const signatures=new Set<string>(),bends=new Set<number>()
@@ -29,3 +29,23 @@ for(const [mount] of mounts.entries()){
 assert.equal(signatures.size,mounts.length)
 assert.equal(bends.size,mounts.length)
 console.log('Distinct canter ranges and mirrored turns for',mounts.length,'mounts')
+
+// Check that the first landing beat stays free and a short combination
+// finishes resetting before a second takeoff at 0.60 s in Challenge.
+const peaks=new Set<number>()
+for(const [i] of mounts.entries())for(const related of [false,true]){
+ const at=(t:number,speed=7,collect=0)=>rebalance(t,.92,6,speed,collect,related,i)
+ const samples=Array.from({length:145},(_,j)=>at(j/120))
+ assert.equal(at(Infinity),0)
+ assert.equal(at(0),0)
+ assert.equal(at(.11),0)
+ assert.equal(at(related?.575:.95),0)
+ const peak=Math.max(...samples)
+ const tick=samples.indexOf(peak)
+ assert(peak>.65&&peak<=1.06)
+ assert(tick>=(related?40:70)&&tick<=(related?45:75))
+ if(!related)peaks.add(peak)
+ assert(at(tick/120,6)<peak&&at(tick/120,7,1)<peak)
+ for(let j=1;j<samples.length;j++)assert(Math.abs(samples[j]-samples[j-1])<.071)
+}
+assert.equal(peaks.size,mounts.length)

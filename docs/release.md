@@ -1,6 +1,10 @@
-# Development release · 0.10.221
+# Development release · 0.10.222
 
 ## Current build
+
+[Rebalancing after a vertical](rebalance.md) checks the return to canter and the rider’s contact on both reins. Manifest c95664e926fd9f20 lists 49 payloads totalling 15,685,863 bytes. Estimated gzip size is 12,091,238 bytes.
+
+## Previous build · 0.10.221
 
 [The courtyard gate](courtyard.md) follows one effort through three cameras and two renderers. Manifest 9d6cb4ef2d63b153 lists 49 payloads totalling 15,685,457 bytes. Estimated gzip size is 12,091,062 bytes.
 
