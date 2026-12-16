@@ -146,7 +146,10 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
    normal*=faceDirection;
   `)
  }
- const mat=new T.Matrix4(),scale=V(),color=new T.Color()
+ const mat=new T.Matrix4(),scale=V()
+ clumps.setColorAt(0,new T.Color())
+ clumps.instanceColor!.setUsage(T.DynamicDrawUsage)
+ const transform=clumps.instanceMatrix.array,tint=clumps.instanceColor!.array
  const red=(grass?.red??81)/81,green=(grass?.green??119)/119,blue=(grass?.blue??60)/60
  function seed(i:number,j:number){
   const k=square(i,j)
@@ -156,13 +159,21 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
    a=new Float32Array(per*8)
    for(let n=0;n<a.length;n+=8){
     const x=i+r(),v=j+r()
-    a[n]=x;a[n+1]=v;a[n+2]=6.28*r();a[n+3]=.55+.62*r()
-    const wear=clip(grass?.wear(x,-v)??0)
-    a[n+6]=wear
-    a[n+7]=(grass?.straw(x,-v)??0)*(1-.67*wear)
-    a[n+3]*=(1-.48*wear)*(1-.18*a[n+7])
-    a[n+4]=night?.79+.36*r():.46+.25*r()
-    a[n+5]=abs(x)<44.96&&abs(v)<59.96&&!wet(x,v)?light(x,-v):0
+    // Root, bearing, length and pigment stay fixed for the life of
+    // this patch. Leave only pressure and distance for the next frame.
+    const dir=Math.fround(6.28*r()),length=Math.fround(.55+.62*r())
+    const wear=Math.fround(clip(grass?.wear(x,-v)??0))
+    const hay=Math.fround((grass?.straw(x,-v)??0)*(1-.67*wear))
+    const variation=Math.fround(night?.79+.36*r():.46+.25*r())
+    if(abs(x)>=44.96||abs(v)>=59.96||wet(x,v))continue
+    const lit=Math.fround(light(x,-v))
+    if(!lit)continue
+    const canopy=clip((grass?.overcast??0)*(1-lit)),shade=variation*lit
+    a[n]=x;a[n+1]=v;a[n+2]=cos(dir);a[n+3]=sin(dir)
+    a[n+4]=length*(1-.48*wear)*(1-.18*hay)
+    a[n+5]=shade*(red+.24*wear+.65*hay)*(1-.28*canopy)
+    a[n+6]=shade*(green-.11*wear+.07*hay)*(1-.032*canopy)
+    a[n+7]=shade*(blue+.24*wear+.38*hay)*(1+.64*canopy)
    }
    patches.set(k,a)
   }
@@ -200,14 +211,13 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     if(n===bands[band][0]*8)band++
     const radius=bands[band][1]
     if(near>=radius*radius)break
-    if(!a[n+5])continue
+    if(!a[n+4])continue
     const x=a[n],v=a[n+1],dx=x-cx,dv=v-cv,d2=dx*dx+dv*dv
     if(d2>=radius*radius)continue
     const weight=clip((radius*radius-d2)/(Math.min(1.36,radius*.72)*radius))
     const fade=weight*weight*(3-2*weight)
     // Preserve the azimuth of the crown. Turning the whole fan
     // around its centre would slide the seeded roots across the soil.
-    const dir=a[n+2]
     let load=0
     if(bin)for(const m of bin){
      const da=x-m.x,db=v-m.v
@@ -215,17 +225,17 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
      const pressure=clip((.017-da*da-db*db)*116)*bendAt(m,tick)
      if(pressure>load)load=pressure
     }
-    const height=a[n+3]*fade*(1-.94*load)
-    // Make sparse fans readable beyond the dense band. Flatten their
-    // tips into the soil as they approach their own outer boundary.
+    const height=a[n+4]*fade*(1-.94*load)
     const spread=1+.69*clip((d2-1.55)*.23)
-    mat.makeRotationY(-dir).scale(scale.set(spread,height*1.19,spread)).setPosition(x,0,-v)
-    const shade=a[n+4]*a[n+5]*(1-.39*load)
-    clumps.setMatrixAt(clumps.count,mat)
-    const wear=a[n+6],hay=a[n+7]
-    const canopy=clip((grass?.overcast??0)*(1-a[n+5]))
-    clumps.setColorAt(clumps.count++,color.setRGB(shade*(red+.24*wear+.65*hay)*(1-.28*canopy),
-     shade*(green-.11*wear+.07*hay)*(1-.032*canopy),shade*(blue+.24*wear+.38*hay)*(1+.64*canopy)))
+    // Rotation about -Y and positive scale. The other matrix entries
+    // keep their initial identity values. No tilt or translation in Y.
+    const index=clumps.count++,k=index*16,h=index*3
+    transform[k]=transform[k+10]=a[n+2]*spread
+    transform[k+2]=a[n+3]*spread;transform[k+8]=-transform[k+2]
+    transform[k+5]=height*1.19
+    transform[k+12]=x;transform[k+14]=-v
+    const shade=1-.39*load
+    tint[h]=a[n+5]*shade;tint[h+1]=a[n+6]*shade;tint[h+2]=a[n+7]*shade
    }
   }
   if(patches.size>cells*2)for(const k of patches.keys()){

@@ -1,6 +1,10 @@
-# Development release · 0.10.213
+# Development release · 0.10.214
 
 ## Current build
+
+[Grass update cost](grass-cost.md) records time spent preparing the visible grass at two densities and checks the same hind contact. Manifest 4b72cd666e776d4c lists 49 payloads totalling 15,680,219 bytes. Estimated gzip size is 12,088,886 bytes.
+
+## Previous build · 0.10.213
 
 [The first stride back on grass](yield.md) follows one hind shoe into the turf and tests the same sequence in reverse. Manifest 5da6e0fb9c6121d4 lists 49 payloads totalling 15,679,998 bytes. Estimated gzip size is 12,088,834 bytes.
 

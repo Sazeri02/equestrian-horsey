@@ -95,10 +95,26 @@ for(const low of [true,false]){
   return close
  }
  const first=pose(.02,.02,600)
+ // Directly packed rows retain identity entries on buffer reuse.
+ function matrices(){
+  const g=patch.clumps
+  for(let i=0;i<g.count;i++){
+   g.getMatrixAt(i,m)
+   const e=m.elements
+   for(const j of [1,3,4,6,7,9,11,13])assert.equal(e[j],0)
+   assert.equal(e[15],1)
+   assert.equal(e[0],e[10]);assert.equal(e[2],-e[8])
+   assert.ok(e[5]>0&&Number.isFinite(e[5]))
+   assert.ok(Math.hypot(e[0],e[2])>.99999)
+   for(let j=0;j<3;j++)assert.ok(g.instanceColor!.array[3*i+j]>0)
+  }
+ }
+ matrices()
  assert.ok(first.size>(low?210:780))
  const next=pose(-.02,-.02,606)
  for(const [key,h] of first)if(next.has(key))assert.equal(next.get(key),h)
  for(let i=0;i<94;i++)pose(i*.47,-i*.64,612+i*6)
+ matrices()
  assert.deepEqual(pose(.02,.02,600),first)
  patch.stepAt({x:0,v:0,limb:1,landing:true,tick:595,speed:7,dir:0})
  const under=pose(.02,.02,600)

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.213** changes [grass compression and recoil](yield.md). Check slow walks for CPU cost and compare the two scenery densities.
+The current build **0.10.214** reduces [grass update cost](grass-cost.md). Profile the whole scene when walking on hardware.
+
+Build **0.10.213** changes [grass compression and recoil](yield.md). Check slow walks for CPU cost and compare the two scenery densities.
 
 Build **0.10.212** changes the [timing matrix](amber-clock.md). Inspect the digits from both ends of the arena under glare.
 
