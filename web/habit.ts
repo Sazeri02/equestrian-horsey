@@ -12,6 +12,16 @@ const sections=[
 const vest=[
  [-.091,.107,.137,0],[.041,.128,.165,0],[.045,.135,.175,0],
  [.28,.145,.195,0],[.445,.132,.184,0],[.463,.117,.158,0],[.476,.089,.109,0],[.485,.054,.075,0]]
+// Along the centre front the back folds and the waistband inset vanish.
+// Use the same straight segments as the cloth so fasteners can be baked
+// into the thoracic skin without a second set of chest measurements.
+export function coatButtons(){
+ return [.102,.158,.214,.27].map(y=>{
+  const j=sections.findIndex(row=>row[0]>=y),a=sections[j-1],b=sections[j]
+  const t=(y-a[0])/(b[0]-a[0])
+  return {x:mix(a[1]+a[3],b[1]+b[3],t),y}
+ })
+}
 export function habitShape(xc:boolean,low:boolean){
  const p=[],uv=[],idx=[],n=low?24:56,rows=xc?vest:sections
  let row=0
@@ -78,6 +88,17 @@ export function habit(root:T.Group,silk:T.Material,xc:boolean,low:boolean,number
    c.fillStyle='#142333';c.font='bold 100px sans-serif';c.fillText(String(number),512,228)
   }else{
    seam(new Path2D('M512 0 L512 365'))
+   // The wrap crosses the centre-front UV join. Repeat the fastenings
+   // on both ends of the texture so they meet under the domes.
+   seam(new Path2D('M25 189 Q15 208 15 342'))
+   for(const {y} of coatButtons())for(const x of [0,1024]){
+    const h=485-1000*y
+    const shade=c.createRadialGradient(x,h+3,3,x,h+3,17)
+    shade.addColorStop(0,'rgba(1,3,10,.85)')
+    shade.addColorStop(1,'rgba(1,3,10,0)')
+    c.fillStyle=shade;c.fillRect(x-18,h-15,36,36)
+    c.fillStyle='#0b1223';c.fillRect(x-13,h-1,17,2)
+   }
    seam(new Path2D('M314 48 Q512 95 710 48'),4)
    for(const side of [-1,1]){
     c.save();c.translate(512,0);c.scale(side,1)

@@ -40,6 +40,35 @@ function trouserRows(){
  return result
 }
 const fitted=trouserRows()
+function sleeveRows(){
+ const rows:Row[]=[]
+ for(const [i,row] of coat.entries()){
+  const [s,f,w]=row,next=coat[i+1]
+  if(s>=1.74){rows.push(row);continue}
+  rows.push([s,f,w])
+  const steps=Math.ceil((next[0]-s)/(s<.26?.027:s<.56?.054:s<1.31?.016:.044))
+  for(let j=1;j<steps;j++){
+   const t=j/steps
+   rows.push([s+(next[0]-s)*t,f+(next[1]-f)*t,w+(next[2]-w)*t])
+  }
+ }
+ return rows
+}
+const sleeves=sleeveRows()
+function sleeveFold(s:number,rear:number,outside:number,side:number){
+ const pleat=(centre:number,width:number)=>{
+  const t=(s-centre)/width
+  return Math.exp(-t*t)-.81*Math.exp(-((t-1.3)**2))
+ }
+ // The armhole pulls on the back of the upper arm. Spare fabric
+ // gathers inside the crook and fans out across the outer panel.
+ const shoulder=.0018*pleat(.162+.11*rear,.041)+.0023*pleat(.296+.158*rear,.048)
+ const h=.009*side+.023*outside
+ const elbow=.0032*pleat(.709-.141*rear+h,.032)+.0045*pleat(.805-.12*rear+h,.029)
+  +.0049*pleat(.923-.048*rear-h,.034)+.0047*pleat(1.05+.093*rear-h,.033)
+  +.0031*pleat(1.146+.117*rear,.028)
+ return clip(.81+.54*outside)*(shoulder*clip(.68+.6*rear)+elbow*clip(.82-.94*rear))
+}
 function tuck(s:number,back:number,outer:number){
  // Two lines pulled from the hip and a fan of shorter, deeper folds
  // behind the knee. Taper them out over the patella and at the saddle.
@@ -53,9 +82,10 @@ function tuck(s:number,back:number,outer:number){
  return clip(.67+.61*outer)*(top*clip(.93-.75*back)+knee*clip(.82+.85*back))
 }
 export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'|'boot',color:T.Color,seat?:ReturnType<typeof seatPanel>){
- const arm=kind==='arm',boot=kind==='boot',leg=kind==='leg',rows=arm?coat:boot?shaft:low?breeches:fitted
- const n=leg?(low?12:32):low?10:20
- const folds=new Float32Array(leg&&!low?n*rows.length:0)
+ const arm=kind==='arm',boot=kind==='boot',leg=kind==='leg',rows=arm?(low?coat:sleeves):boot?shaft:low?breeches:fitted
+ const tailored=arm&&!low
+ const n=tailored?36:leg?(low?12:32):low?10:20
+ const folds=new Float32Array((leg||arm)&&!low?n*rows.length:0)
  const positions=new T.BufferAttribute(new Float32Array(n*rows.length*3),3).setUsage(T.DynamicDrawUsage)
  const rgb=[],tri=[],circle:number[][]=[]
  for(let j=0;j<n;j++){
@@ -66,6 +96,12 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    if(Math.abs(offset)===1)a-=Math.sign(offset)*.156
    if(Math.abs(offset)===2)a-=Math.sign(offset)*.119
   }
+  if(tailored){
+   const offset=j-(side===1?1:3)*n/4
+   if(Math.abs(offset)===1)a-=Math.sign(offset)*.135
+   if(Math.abs(offset)===2)a-=Math.sign(offset)*.098
+   a-=side*.365
+  }
   circle.push([Math.cos(a),Math.sin(a)])
  }
  for(let i=0;i<rows.length;i++)for(let j=0;j<n;j++){
@@ -75,6 +111,13 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
   const tint=color.clone()
   if(arm&&s>1.91)tint.set(0xfff6e1)
   const fade=(seam?(boot?1.32:arm?.81:.89):1)*value
+  if(tailored&&s<=1.91){
+   const [rear,z]=circle[j],outer=z*side
+   const fold=folds[a]=s<1.6?sleeveFold(s,rear,outer,side):0
+   const armpit=clip(-outer*1.37)*clip((.53-s)*3)
+   const roll=clip(1-Math.abs(s-.946)*2.4)*clip(-rear)
+   tint.multiplyScalar(1.06+.11*outer-.32*armpit-.24*roll+fold*51)
+  }
   if(leg){
    const [back,lateral]=circle[j],outer=lateral*side
    if(!low)folds[a]=tuck(s,back,outer)
@@ -95,10 +138,12 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
  cloth.name=kind+' garment '+side;cloth.frustumCulled=false
  const u=V(),v=V(),d=V(),a=V(),b=V(),p=V(),delta=V()
  const cuff=V()
- const bend=arm?.375:.27
+
  function pose(start:T.Vector3,joint:T.Vector3,end:T.Vector3,lateral:T.Vector3,shoe?:T.Group){
   u.subVectors(joint,start);v.subVectors(end,joint)
   const flex=clip((1-u.dot(v)/(u.length()*v.length()))*.85)
+  // Let the elbow turn over a longer arc during deep flexion.
+  const bend=arm?.375+.177*flex*flex:.27
   delta.subVectors(v,u)
   for(let i=0;i<rows.length;i++){
    const [s,f,w,,wrinkle=0]=rows[i]
@@ -113,7 +158,10 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    b.crossVectors(a,d)
    for(let j=0;j<n;j++){
     const [x,y]=circle[j],out=(arm?1:-1)*x
-    const ridge=leg&&!low?folds[i*n+j]*(.37+.79*flex)-(y*side>.9999?.0014:0):wrinkle*(boot?.75:1.4*flex)*(.54-.42*out)*(.71+.29*y*side)
+    // Flatten the pinched ridges only inside the closing elbow.
+    const pinch=arm?1-.91*flex*clip(-1.35*x):1
+    const ridge=tailored?pinch*folds[i*n+j]*(s<.52?1:.22+.99*flex)
+     -(j===(side===1?1:3)*n/4&&s>-.026&&s<1.91?.0012:0):leg&&!low?folds[i*n+j]*(.37+.79*flex)-(y*side>.9999?.0014:0):pinch*wrinkle*(boot?.75:1.4*flex)*(.54-.42*out)*(.71+.29*y*side)
     const raise=boot&&s<1.24?(1.24-s)*.153*y*side:0
     const round=boot?0:4*k*(1-k)*flex*.019*out
     const dx=(f+ridge+round)*x,dz=(w+ridge)*y

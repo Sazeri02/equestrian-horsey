@@ -1,6 +1,10 @@
-# Development release · 0.10.201
+# Development release · 0.10.202
 
 ## Current build
+
+[The folded elbow](sleeve.md) shows the rider over the seventh fence and checks the surface through a sweep of elbow angles. Manifest e281acb67e25b548 lists 49 payloads totalling 15,673,099 bytes. Estimated gzip size is 12,085,840 bytes.
+
+## Previous build · 0.10.201
 
 [The standing audience](guests.md) compares the Athens decks and tests the support and gaze of the standing guests. Manifest c7418b9a060a86d0 lists 49 payloads totalling 15,671,532 bytes. Estimated gzip size is 12,085,157 bytes.
 

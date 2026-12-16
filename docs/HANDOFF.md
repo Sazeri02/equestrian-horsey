@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.201** adds [independent turns on the viewing decks](guests.md). Check repeated gestures, contact shadows and silhouette stability.
+The current build **0.10.202** fits [the coat and fastenings](sleeve.md) to the rider. Check the jacket hem and the transition between shoulder and sleeve in motion.
+
+Build **0.10.201** adds [independent turns on the viewing decks](guests.md). Check repeated gestures, contact shadows and silhouette stability.
 
 Build **0.10.200** adds [viewing platforms beside the entrance](entrance.md). Inspect the standing figures and shadows at the narrow end.
 

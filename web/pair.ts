@@ -13,7 +13,7 @@ import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
 import {pairs} from './competition'
-import {habit} from './habit'
+import {habit,coatButtons} from './habit'
 import {saddlecloth,flap} from './saddlecloth'
 import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
@@ -207,7 +207,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const rider=group(root),torso=group(rider),jacket=group(torso)
  habit(jacket,silk,xc,low,number,!!field?.circuit)
  if(dress)for(const side of sx)oval(jacket,brass,-.113,.163,.048*side,.008,.008,.008)
- for(let i=0;i<4;i++)oval(jacket,brass,[.111,.114,.129,.14][i],.115+.068*i,0,.008,.008,.008)
+ if(!xc)for(const {x,y} of coatButtons())oval(jacket,brass,x+.0014,y,0,.0039,.008,.008)
  const connect=throat(rider,which,low)
  tailoring(jacket,silk,ivory,brass,xc,low)
  bake(jacket)
