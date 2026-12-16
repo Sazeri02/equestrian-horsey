@@ -1,3 +1,4 @@
+import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
 import {stairCut} from './bank'
@@ -165,6 +166,13 @@ function colours(){
     }
     ctx.restore()
     rect('#07599b',0,92,96,4)
+    // Folded hems and seam tape along the load-bearing edges.
+    for(const u of [0,92]){
+     rect('#f3f7ea38',u,0,4)
+     rect('#17334456',u?91:4,0,1)
+    }
+    rect('#101c423d',0,89,96,1)
+    rect('#f4ecd551',0,90,96,1)
    }
    if(k<16){
     // Reinforced luff, double stitching along the fly.
@@ -188,6 +196,33 @@ function colours(){
  return new T.MeshLambertMaterial({map:tex,side:T.DoubleSide})
 }
 
+// Work down a vertical strip from the fixed spar. Integrating a unit
+// tangent keeps the hem from stretching as the wind lifts the corners.
+// One gust travels along the ridge, then breaks into shorter waves.
+export function standard(u:number,phase:number,time:number,rows:number,emit:(x:number,y:number,z:number)=>void){
+ const gust=.5+.5*sin(time*1.73-.24*phase)
+ const wave=time*3.7-.42*phase
+ const step=4.72/rows
+ let x=0,y=0,z=0
+ emit(x,y,z)
+ for(let j=0;j<rows;j++){
+  const f=(j+.5)/rows
+  const a=6.9*f-wave+.37*sin(phase)
+  const pitch=.046+.108*gust+(.038+.094*f)*sin(a)
+  const curl=(.085+.38*f)*cos(a+.47*u)+.085*sin(11*f-1.48*wave+2.4*u)
+  const down=step*cos(pitch)
+  x+=step*sin(pitch);y-=down*cos(curl);z+=down*sin(curl)
+  emit(x,y,z)
+ }
+}
+
+// The sun is behind the timing end. A pale woven panel transmits
+// some of that light through to the face seen from the arena.
+export function backlight(incidence:number){
+ const through=Math.max(0,-incidence)
+ return 1+1.86*through/(.36+through)
+}
+
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
 function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean){
  const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?2:low?6:12):low?2:4
@@ -205,6 +240,13 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
  const m=mesh(sc,g,flags?colours():branding(course,low))
  m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
+ const transmit=flags&&!course.night&&panels.some(a=>a.band>=16)
+ const sun=daylightAxis(0).normalize()
+ const tint=transmit?new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3):null
+ if(tint){
+  g.setAttribute('color',tint.setUsage(T.DynamicDrawUsage))
+  m.material.vertexColors=true
+ }
  function pose(time:number){
   let t=0
   for(const a of panels){
@@ -214,13 +256,21 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
     for(let j=0;j<=rows;j++)ripple(1,j/rows,a.phase,time,sample)
     continue
    }
+   if(flags&&a.band>=16){
+    for(let i=0;i<=cols;i++){
+     const u=i/cols
+     let k=t+rows*(cols+1)+i
+     standard(u,a.phase,time,rows,(x,y,z)=>{
+      p.setXYZ(k,a.x+u*a.width+x,a.y+y,a.z+z)
+      k-=cols+1
+     })
+    }
+    t+=per
+    continue
+   }
    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
     const u=i/cols,v=j/rows
-    if(flags&&a.band>=16){
-     // The top edge hangs from a horizontal spar. Flutter grows down the fly.
-     const f=1-v,wind=5*f+1.6*u+a.phase-time*3.4
-     p.setXYZ(t++,a.x+u*a.width+f*(.26+.18*sin(wind)),a.y-4.72*f+.087*f*cos(wind+u),a.z+f*(.31*sin(wind)+.12*sin(wind*2+u*7)))
-    }else if(flags){
+    if(flags){
      const f=pennant(u,v,a.phase,time)
      p.setXYZ(t++,a.x+f.x,a.y+f.y,a.z+f.z)
     }else{
@@ -230,6 +280,14 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
    }
   }
   p.needsUpdate=true;g.computeVertexNormals()
+  if(tint){
+   const n=g.attributes.normal
+   for(let i=0;i<panels.length;i++)if(panels[i].band>=16)for(let j=i*per;j<(i+1)*per;j++){
+    const gain=backlight(sun.x*n.getX(j)+sun.y*n.getY(j)+sun.z*n.getZ(j))-1
+    tint.setXYZ(j,1+1.23*gain,1+gain,1+.77*gain)
+   }
+   tint.needsUpdate=true
+  }
  }
  pose(0);g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose

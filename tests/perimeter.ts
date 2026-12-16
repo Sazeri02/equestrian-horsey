@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {enclosure,cloth,pennant,flagUV,hoist,flyLength} from '../web/perimeter'
+import {standard,backlight,enclosure,cloth,pennant,flagUV,hoist,flyLength} from '../web/perimeter'
 import {response} from '../web/terrace'
 import {schooling,intro,ring} from '../content/courses'
 
@@ -72,3 +72,39 @@ for(let j=0;j<180;j++)for(const phase of [.23,2.3,4.4,6.1]){
  }
 }
 console.log('Projected flag width along the long stand (m)',minimum,maximum)
+
+// Measure the woven edge and the width of every row in the gust.
+// The bar is fixed and neither of the free corners may reach the
+// next mast, even on the lower density mesh.
+for(const [cols,rows] of [[6,6],[10,12]]){
+ let min=Infinity,max=0,near=Infinity
+ for(let i=0;i<120;i++)for(const phase of [-32,-8.4,0,4.2,13.85,33.5]){
+  let previous:number[][]=[]
+  for(let col=0;col<=cols;col++){
+   let length=0
+   const strip:number[][]=[]
+   const distance=([a,b,c]:number[],[x,y,z]:number[])=>Math.hypot(a-x,b-y,c-z)
+   standard(col/cols,phase,i/12,rows,(x,y,z)=>{
+    const k=strip.length,v=[col*1.56/cols+x,y,z]
+    if(!k)assert.deepEqual([x,y,z],[0,0,0])
+    else{
+     length+=distance(strip[k-1],v)
+     assert.ok(y<strip[k-1][1])
+    }
+    if(previous.length){
+     const ratio=distance(previous[k],v)*cols/1.56
+     min=Math.min(min,ratio);max=Math.max(max,ratio)
+    }
+    near=Math.min(near,2.61-v[0])
+    strip.push(v)
+   })
+   assert.equal(strip.length,rows+1)
+   assert.ok(Math.abs(length-4.72)<1e-6)
+   previous=strip
+  }
+ }
+ assert.ok(min>.9999&&max<1.025&&near>.24)
+ console.log('Woven standard width bounds and pole clearance',cols,min,max,near)
+}
+assert.equal(backlight(1),1)
+assert.ok(backlight(-1)>backlight(-.3)&&backlight(-.3)>backlight(0))

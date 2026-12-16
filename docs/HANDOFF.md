@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.214** reduces [grass update cost](grass-cost.md). Profile the whole scene when walking on hardware.
+The current build **0.10.215** reworks [wind at the timing end](gust.md). Check the far skyline from the saddle and the fabric under floodlights.
+
+Build **0.10.214** reduces [grass update cost](grass-cost.md). Profile the whole scene when walking on hardware.
 
 Build **0.10.213** changes [grass compression and recoil](yield.md). Check slow walks for CPU cost and compare the two scenery densities.
 
