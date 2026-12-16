@@ -112,3 +112,26 @@ export function habit(root:T.Group,silk:T.Material,xc:boolean,low:boolean,number
  mat.name=xc?'Numbered vest':'Competition coat'
  return mesh(root,habitShape(xc,low),mat)
 }
+
+// Both tails use the same pattern, mirrored at the vent. The UVs
+// follow the cloth even where the thigh pushes it outward.
+export function tailPattern(silk:T.Material,low:boolean){
+ const base=(silk as T.MeshStandardMaterial).color
+ return canvasTexture(low?256:512,low?128:256,c=>{
+  if(low)c.scale(.5,.5)
+  c.fillStyle='#'+base.getHexString()
+  c.fillRect(0,0,512,256)
+  const rng=rand(5124)
+  c.fillStyle='rgba(255,250,226,.037)'
+  for(let i=0;i<4700;i++)c.fillRect(rng()*512,rng()*256,2,1)
+  for(const line of ['M9 0 L9 248 Q9 250 14 250 H512','M107 -4 C118 87 159 145 169 252','M0 11 Q240 18 512 5']){
+   const path=new Path2D(line)
+   c.save()
+   c.strokeStyle='rgba(1,3,8,.43)';c.lineWidth=3;c.stroke(path)
+   c.translate(1.7,-1.7);c.strokeStyle='rgba(211,226,245,.21)'
+   c.lineWidth=1.4;c.stroke(path)
+   c.translate(2.6,-2);c.setLineDash([2,3]);c.lineWidth=.95;c.stroke(path)
+   c.restore()
+  }
+ })
+}

@@ -33,3 +33,30 @@ for(const outfit of ['jump','dress','xc']){
  }
 }
 console.log('Coat vent, shoulder of seam, airflow, lift, compression and seeking passed')
+
+// The waistband follows the lumbar joint. At the middle of the dart
+// there is still a separate response to the lift of the seat.
+{
+ const torso=new Group(),jacket=new Group(),back=new Group()
+ const update=skirt(jacket,new MeshStandardMaterial(),false,false)
+ const p=(jacket.children[0] as Mesh).geometry.attributes.position
+ const get=(i:number)=>new Vector3().fromBufferAttribute(p,i)
+ const pose=(angle:number,lift:number)=>{
+  back.rotation.z=angle
+  back.position.set(.14*Math.sin(angle),.14*(1-Math.cos(angle)),0)
+  back.updateMatrix()
+  for(const side of [-1,1])update(-.8,side,new Vector3(0,0,.092*side),new Vector3(.32,-.28,.24*side),torso,1,.31,.9,lift,0,back.matrix)
+ }
+ pose(0,0)
+ const bind=Array.from({length:p.count},(_,i)=>get(i))
+ for(const angle of [.16,-.06,0]){
+  pose(angle,1)
+  for(const i of [0,p.count/2]){
+   for(let k=i;k<i+31;k++)assert(get(k).distanceTo(bind[k].clone().applyMatrix4(back.matrix))<1e-6)
+   const dart=i+15*31+11
+   assert(get(dart).x<bind[dart].x-.009)
+   const side=i+15*31+17
+   assert(get(side).y<bind[side].y-.002)
+  }
+ }
+}

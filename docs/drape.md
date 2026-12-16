@@ -1,0 +1,9 @@
+# A split hem over the saddle
+
+The rear turn around 5124 seconds in horse1.mp4 and the approach at 17.5–21.5 seconds in horse2.mp4 show the sides of the jacket staying near the thighs. In the game the lower panels flared sideways and the cut across the seat was almost straight. The jumping jacket now has a longer centre back, curved darts, stitching along the vent and bias folds around the hips. The upper edge follows the lumbar joint. Farther down the back each panel responds separately to the wind, lift and load.
+
+[Rear inspection views of fence seven](../evidence/circuit/drape.jpg) follow the moving panels in a clear Athens Challenge recording. The first two rows show the previous cut on the left and the revision on the right in WebGL 2, half a second before takeoff and at lift. The lower row shows WebGPU in flight and on recovery. These are software captures with most of the scenery hidden. Framing shifts slightly between versions because the camera follows the average panel position.
+
+Both renderers were sampled ten times between 60 ticks before takeoff and 155 ticks after it. The shoulder cap is still angular. A dark notch remains near the top of the vent in deep flexion, most apparent when looking up from behind. The split at the seat still needs more natural movement. The cloth uses pose and phase with a thigh clearance constraint. There is no fabric self-collision.
+
+The vent test checks the rotation of all 62 points on the upper edge and the differing response at the dart and side under lift. Run DENSE=1 CLEAR=1 node tests/hem.mjs with BASE set to the development server. Across 2,080 poses from five recordings and two detail settings, all 5,807,360 vertex and face-centre samples cleared the corresponding thigh. The largest local step was 26.81 mm in the schooling sequence. This test does not check the junction with the upper jacket or contact with saddle leather.

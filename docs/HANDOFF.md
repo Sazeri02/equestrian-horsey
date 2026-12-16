@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.202** fits [the coat and fastenings](sleeve.md) to the rider. Check the jacket hem and the transition between shoulder and sleeve in motion.
+The current build **0.10.203** gives [the new hem](drape.md) a narrower cut and carries the lumbar rotation through the waist. Check the dark notch at the vent and the tailoring at the shoulder.
+
+Build **0.10.202** fits [the coat and fastenings](sleeve.md) to the rider. Check the jacket hem and the transition between shoulder and sleeve in motion.
 
 Build **0.10.201** adds [independent turns on the viewing decks](guests.md). Check repeated gestures, contact shadows and silhouette stability.
 

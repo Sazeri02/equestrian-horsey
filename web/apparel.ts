@@ -269,11 +269,11 @@ export function footwear(parent:T.Group,side:number,low:boolean){
 
 // A cutaway skirt sits over the thighs and splits below the waist. Formal
 // tails fall toward the saddle flaps rather than rotating with the head.
-export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
- const geo=new T.BufferGeometry(),pos=[],indices=[],color=[]
+export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pattern?:T.Texture){
+ const geo=new T.BufferGeometry(),pos=[],indices=[],color=[],uv=[]
  const n=30
  const flutter=!dress&&!xc
- const panel=[] as {free:number,seam:number,v:number,bend:number,s:number,c:number,r:number,q:number}[]
+ const panel=[] as {spine:number,gather:number,draw:number,free:number,seam:number,v:number,bend:number,s:number,c:number,r:number,q:number}[]
  for(const side of [-1,1]){
   const offset=pos.length/3
   for(let row=0;row<16;row++)for(let j=0;j<=n;j++){
@@ -281,16 +281,33 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
    const hem=xc?.012:dress?-.055:-.049
    const drape=(dress?.231:.025)*Math.pow(Math.sin(j/n*Math.PI),2.35)
    const sidecut=Math.pow(j/n,5)
-   const y=.202*(1-t)+(hem+.091*sidecut-drape)*t
+   // A longer centre back and a shallow, shaped dip under each dart.
+   const gauss=(v:number)=>Math.exp(-v*v)
+   const fall=flutter?t*t*(.022*gauss(j/9)+.008*gauss((j-12)/4)):0
+   const y=.202*(1-t)+(hem+.091*sidecut-drape)*t-fall
    const blend=clip((.19-y)*5.15)
    const drop=clip(-y*3.2)
-   const x=-(.098+.043*blend)*Math.cos(a)-.005-.009*blend-drop*(dress?.234:.033)
-   const z=side*((.143+.112*blend+.036*drop)*Math.sin(a)+.004+.011*t)
-   pos.push(x,y,z)
+   // Bias folds start below the waist and flatten over the hip.
+   // Their crests move outwards a little as the back opens.
+   const fan=flutter?t*(1.85-.9*t):0
+   const gather=fan*gauss((j-10)/7.6)
+   const dart=j-6.5-3.7*t-.37*side
+   const ease=gather*(.009*gauss(dart/1.38)-.006*gauss((dart+2)/1.25)
+    +.004*Math.sin(.99*j+3.4*t+side*.41))
+   const tension=fan*gauss((j-18)/6)*gauss((t-.52)/.34)*Math.sin(20*t-.75*j+.5*side)
+   const draw=fan*gauss((j-15)/9)
+   const x=-(.098+.043*blend+ease+.005*tension)*Math.cos(a)-.005-.009*blend-drop*(dress?.234:.033)
+   const z=side*((.143+.112*blend+.036*drop+ease+.005*tension-.024*draw)*Math.sin(a)+.004+.011*t)
+   // Bury the top row in the jacket. Let the vent grow towards
+   // the seat instead of exposing the top edge of the split.
+   const join=flutter?Math.max(0,1-8*t)**2:0
+   pos.push(x+.011*join*Math.cos(a),y,z*(1-.073*join))
+   uv.push(j/n,1-t)
    // Store the fixed wave offsets in material coordinates so changing
    // speed or scrubbing a replay only changes the two travelling phases.
    const f=.38*j-3.7*t,g=side-5*t-.36*j
-   panel.push({free:flutter?t*t*t*Math.exp(-((j/9)**2)):0,
+   const anchor=flutter?clip((y-.078)/.124):0
+   panel.push({spine:anchor*anchor*(3-2*anchor),gather,draw,free:flutter?t*t*t*Math.exp(-((j/9)**2)):0,
     seam:flutter?Math.exp(-((j/5.1)**2)):0,v:t,bend:clip((.11-y)*6.8),
     s:Math.sin(f),c:Math.cos(f),r:Math.sin(g),q:Math.cos(g)})
    const shade=(row===15?.57:row===14?1.088:1)*(1-.115*Math.cos(7*a+.57*t)*t)
@@ -302,7 +319,13 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
  geo.setIndex(indices);geo.computeVertexNormals()
- const m=silk.clone();m.vertexColors=true;m.side=T.DoubleSide
+ const m=silk.clone() as T.MeshStandardMaterial
+ if(flutter&&pattern){
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+  m.color.set(0xffffff)
+  m.map=pattern
+ }
+ m.vertexColors=true;m.side=T.DoubleSide
  const hem=mesh(jacket,geo,m)
  // Limit the rotation of the lower hem as the rider folds.
  const original=geo.getAttribute('position').clone()
@@ -312,7 +335,8 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
  hem.frustumCulled=false
  const dynamic=live as T.BufferAttribute
  dynamic.setUsage(T.DynamicDrawUsage)
- return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group,flow=0,phase=0,seconds=0,flight=0,landing=0)=>{
+ return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group,flow=0,phase=0,seconds=0,flight=0,landing=0,lumbar?:T.Matrix4)=>{
+  const back=lumbar?.elements
   q.copy(torso.quaternion).invert()
   origin.subVectors(hip,torso.position).applyQuaternion(q)
   axis.subVectors(knee,hip).applyQuaternion(q).normalize()
@@ -330,15 +354,23 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean){
   let ca=1,sa=0
   for(let i=start;i<start+length;i++){
    const x=original.getX(i),y=original.getY(i),z=original.getZ(i)
-   const {free,seam,v,bend,s,c,r:sr,q}=panel[i]
+   const {spine,gather,draw,free,seam,v,bend,s,c,r:sr,q}=panel[i]
    if(i===start||bend!==panel[i-1].bend){
     ca=Math.cos(angle*bend);sa=Math.sin(angle*bend)
    }
    const ripple=u*c+w0*s+p*q+h*sr
    const wind=free*(flow*(.008+.005*ripple)+flight*.022-landing*.006)
-   const tuck=seam*(reach*(.18+.82*v)+depth)
-   const X=x*ca-y*sa-tuck-.72*wind
-   const Y=x*sa+y*ca+wind
+   const tuck=seam*(reach*(.18+.82*v)+depth)*(1-.93*spine)
+   // Wind reaches the vent first. The side panels trail and stay
+   // near the seat as the rider stands in the stirrups.
+   const billow=gather*v*(flow*(.005*ripple+.003)+flight*.009-landing*.005)
+   let X=x*ca-y*sa-tuck-.72*wind-billow
+   let Y=x*sa+y*ca+wind+billow*.56-draw*v*(.003+.008*flight)
+   if(spine&&back){
+    const x0=X
+    X+=spine*(back[0]*X+back[4]*Y+back[12]-X)
+    Y+=spine*(back[1]*x0+back[5]*Y+back[13]-Y)
+   }
    const overlap=seam*(lap+.012*v-.011*free*open)
    const dx=X-origin.x,dy=Y-origin.y
    const dot=dx*axis.x+dy*axis.y,t=dot/plane

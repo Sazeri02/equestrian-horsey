@@ -1,6 +1,10 @@
-# Development release · 0.10.202
+# Development release · 0.10.203
 
 ## Current build
+
+[A split hem over the saddle](drape.md) compares the moving jacket in a rear view and checks clearance against both thighs. Manifest 91ef2ed7b4788220 lists 49 payloads totalling 15,674,518 bytes. Estimated gzip size is 12,086,531 bytes.
+
+## Previous build · 0.10.202
 
 [The folded elbow](sleeve.md) shows the rider over the seventh fence and checks the surface through a sweep of elbow angles. Manifest e281acb67e25b548 lists 49 payloads totalling 15,673,099 bytes. Estimated gzip size is 12,085,840 bytes.
 

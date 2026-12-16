@@ -13,7 +13,7 @@ import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
 import {pairs} from './competition'
-import {habit,coatButtons} from './habit'
+import {habit,coatButtons,tailPattern} from './habit'
 import {saddlecloth,flap} from './saddlecloth'
 import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
@@ -212,7 +212,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  tailoring(jacket,silk,ivory,brass,xc,low)
  bake(jacket)
  const back=riderBack(jacket)
- const hem=skirt(jacket,silk,dress,xc)
+ const hem=skirt(jacket,silk,dress,xc,dress||xc?undefined:tailPattern(silk,low))
  const seatCloth=seatPanel()
  const face=group(rider),expression=portrait(face,which,low,silk,xc)
  const limbs=sx.map(side=>{
@@ -705,7 +705,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
    link(leather,apply(V(.036,1.531,.269*side),spine),heel.clone().add(footwearSet.loop.clone().applyQuaternion(shoe.quaternion)))
    legFabric.pose(hip,knee,heel,lateral)
-   hem(fold,side,hip,knee,torso,clip((speed-1)/7),phase,t,air?sin(pi*arc)**2:0,impact)
+   hem(fold,side,hip,knee,torso,clip((speed-1)/7),phase,t,air?sin(pi*arc)**2:0,impact,back.lumbar)
    bootShaft.pose(hip,knee,heel,lateral,shoe)
    // Follow the motion of the crest with the knuckles outside the neck.
    const joint=sockets[j]
