@@ -8,10 +8,10 @@ import {Gate} from '../content/courses'
 export function trenchCutter(geo:T.BufferGeometry,reserve:number){
  const count=geo.attributes.position.count
  const original=geo.index!
- const extra=new Uint16Array(original.count+reserve*3)
+ const initial=new Uint16Array(original.count+reserve*3)
  if(count+reserve>=65536)throw Error('Field mesh exceeds 16-bit index range')
- const index=new T.BufferAttribute(extra,1)
- extra.set(original.array);geo.setIndex(index);geo.setDrawRange(0,original.count)
+ const index=new T.BufferAttribute(initial,1)
+ initial.set(original.array);geo.setIndex(index);geo.setDrawRange(0,original.count)
  const attrs=Object.entries(geo.attributes).map(([key,old])=>{
   const a=new T.BufferAttribute(new Float32Array((count+reserve)*old.itemSize),old.itemSize)
   a.array.set(old.array)
@@ -21,6 +21,9 @@ export function trenchCutter(geo:T.BufferGeometry,reserve:number){
  const p=geo.attributes.position
  let wasCut=false
  return function cut(ditches:Gate[],x=0,z=0){
+  // WebGPU replaces the original 16-bit array at first upload. Each
+  // subsequent tile must edit the live storage, including on reset.
+  const extra=index.array
   if(!ditches.length){
    if(wasCut){
     extra.set(original.array);index.needsUpdate=true

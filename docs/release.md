@@ -1,6 +1,10 @@
-# Development release · 0.10.203
+# Development release · 0.10.204
 
 ## Current build
+
+[Ditch geometry after a turn](field-cut.md) compares the three ditch approaches on both backends and reproduces a stale terrain buffer. Manifest 4e515bae37a0b0af lists 49 payloads totalling 15,674,534 bytes. Estimated gzip size is 12,086,542 bytes.
+
+## Previous build · 0.10.203
 
 [A split hem over the saddle](drape.md) compares the moving jacket in a rear view and checks clearance against both thighs. Manifest 91ef2ed7b4788220 lists 49 payloads totalling 15,674,518 bytes. Estimated gzip size is 12,086,531 bytes.
 

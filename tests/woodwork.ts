@@ -47,6 +47,8 @@ for(const n of [20,60,100]){
  const plane=new T.PlaneGeometry(140,140,n,n)
  plane.rotateX(-Math.PI/2);plane.translate(70,0,70)
  const cut=trenchCutter(plane,320)
+ // WebGPU promotes the uploaded 16-bit index attribute in place.
+ if(n===60)plane.index!.array=new Uint32Array(plane.index!.array)
  for(const angle of [0,.57,1.04,1.68,2.8,3.4,5.2]){
   const g:Gate={...cuts[0],p:[0,0],d:[Math.sin(angle),Math.cos(angle)]}
   let extracted=0

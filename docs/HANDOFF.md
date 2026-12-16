@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.203** gives [the new hem](drape.md) a narrower cut and carries the lumbar rotation through the waist. Check the dark notch at the vent and the tailoring at the shoulder.
+The current build **0.10.204** repairs [streamed ditch openings](field-cut.md) on WebGPU. Inspect the return trip, earthy edges and contrast at distance.
+
+Build **0.10.203** gives [the new hem](drape.md) a narrower cut and carries the lumbar rotation through the waist. Check the dark notch at the vent and the tailoring at the shoulder.
 
 Build **0.10.202** fits [the coat and fastenings](sleeve.md) to the rider. Check the jacket hem and the transition between shoulder and sleeve in motion.
 

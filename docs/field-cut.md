@@ -1,0 +1,9 @@
+# Ditches after a turn
+
+WebGPU promotes the tile’s 16-bit index array to 32 bits on first upload. Later cuts and repairs were written to the retired array when the course reused a tile. A tile that started flat could cover a ditch. A previously cut tile could carry the old hole down the course. Both operations now write to the current attribute. The same reusable geometry and course judging remain in place.
+
+[The reproduction](../evidence/circuit/holes.jpg) moves a camera around one flat test tile using the orientations and dimensions of the three real course ditches. Green is the tile and brown is the background. The top row shows the first cut on WebGPU before and after the fix. Below are the corresponding WebGL 2 cut and the closed tile under WebGPU.
+
+With BASE set to a development server, run node tests/ditch-stream.mjs and then repeat with GL=1. Each renderer visits seven states on each of the 20, 60 and 100 subdivision meshes. Before the change every WebGPU cut exposed zero background pixels. Afterward all twelve cuts exposed 19,446–19,450 pixels at 560 × 315 and each reset exposed zero. WebGL 2 exposed about 19,480 pixels per cut and zero on reset. The corner test in tests/woodwork.ts also simulates the promotion on the intermediate grid. Its largest area error across all three sizes and seven orientations was 0.000031 square metres.
+
+[The recorded ride](../evidence/circuit/field-cut.jpg) shows the approaches to 4, 13 and 23 from top to bottom, WebGPU on the left and WebGL 2 on the right. These are 800 × 450 software frames at ticks 7631, 24135 and 46879. The test sought between recorded positions and returned to the first ditch. The pursuit camera can differ on the return because it follows the previous heading. This checks actual course rendering alongside the isolated reproduction. It does not establish hardware performance. The bed still has a uniform colour, the trees repeat and the distant field looks sparse.
