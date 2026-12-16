@@ -19,6 +19,10 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  assert(chin>.085&&chin<.093&&chin>groove&&chin-groove<.004)
  assert(lower-chin>.006&&lower-chin<.014&&Math.abs(lower-upper)<.002)
  assert(nose-upper>.012&&nose-upper<.021)
+ // Both levels should keep the upper lip just ahead of the lower
+ // and retain the shallow fold above the chin in the resting pose.
+ assert(upper-lower>.0005&&upper-lower<.00155)
+ assert(chin-groove>.00024&&chin-groove<.00088)
  const eye=face.getObjectByName('Left eyelids') as Mesh
  const lashes=face.getObjectByName('Left lashes') as Mesh|undefined
  assert.equal(!!lashes,!low)

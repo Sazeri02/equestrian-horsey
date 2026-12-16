@@ -1,6 +1,10 @@
-# Development release · 0.10.216
+# Development release · 0.10.217
 
 ## Current build
+
+[Mouth and chin in profile](resting.md) compares the first rider in four views and covers all riders in the mesh tests. Manifest 18b3ebadf9fa7b6e lists 49 payloads totalling 15,681,816 bytes. Estimated gzip size is 12,089,597 bytes.
+
+## Previous build · 0.10.216
 
 [Hair over the browband](browband.md) compares two mounts under both renderers and follows a third through takeoff. Manifest 313ed8fe177b168b lists 49 payloads totalling 15,681,683 bytes. Estimated gzip size is 12,089,531 bytes.
 
