@@ -1,7 +1,7 @@
-import {fibres} from './mane'
+import {fibres,fringeTexture} from './mane'
 import {grooming} from './groom'
 import * as T from 'three'
-import {V,mesh,curve,rod,material,rand} from './mesh'
+import {clip,V,mesh,curve,rod,material,rand} from './mesh'
 
 // Fit all straps in poll bind space. Transport the broad section across the
 // tangent as the straps wrap around the nose, brow and underside of the jaw.
@@ -77,31 +77,33 @@ export function headstall(root:T.Group,low:boolean){
 export function forelock(root:T.Group,low:boolean,dress:boolean,mount=0){
  const {mane,streak,tip}=grooming[mount]
  const r=rand(53),n=low?12:20
- const pos:number[]=[],norm:number[]=[],col:number[]=[],uv:number[]=[],idx:number[]=[],lift:number[]=[]
+ const pos:number[]=[],norm:number[]=[],col:number[]=[],uv:number[]=[],idx:number[]=[],lift:number[]=[],sweep:number[]=[],mask:number[]=[]
  const dark=new T.Color(mane),light=new T.Color(streak),end=new T.Color(tip)
  const count=low?46:129
  for(let i=0;i<count;i++){
   const under=i<count*.21,thin=i>count*.56
   const u=under?(i+.4)/Math.ceil(count*.21):thin?r():(i-Math.ceil(count*.21)+r())/(count*.35)
-  const z=(u-.5)*.084,h=r(),q=r(),f=.71*r()+.29*(1-Math.abs(2*u-1))
+  const z=(u-.5)*(under?.071:.091),h=r(),q=r(),f=.71*r()+.29*(1-Math.abs(2*u-1))
   const part=under?0:.005*Math.sin(7*u)+.0023*Math.cos(19*u)
-  const gap=under?.001:.005*h+.37*part+(thin?.001:0),tipZ=z*.75+.013+.027*q
+  const gap=under?.001:.006*h+.74*part+(thin?.004:0)
+  const wave=Math.sin(23*u+.4)
+  const tipZ=z*.86+.013+.034*q+.013*wave
   const path=new T.CatmullRomCurve3([
    V(1.032+.028*r(),2.065+.008*h,.54*z),
-   V(1.091,2.086+.004*f+.55*gap,z*.79),
-   V(1.143,2.096+.005*f+gap,z+part*.64),
-   V(1.184,2.087+.007*f+gap,z+part+.003),
-   V(1.245,2.043+.008*f+gap,z*1.13+.013+part),
-   V(1.292+gap,2.012+.007*f,z+.021-.51*part),
-   V(1.316+.014*f+gap,1.985-.01*f,z*.81+.034-.8*part),
+   V(1.091,2.086+.004*f+.55*gap,z*.77+.003*wave),
+   V(1.143,2.096+.005*f+gap,z+part*.64+.007*wave),
+   V(1.184,2.087+.007*f+gap,z+part+.003+.01*wave),
+   V(1.245,2.043+.008*f+gap,z*1.09+.013+part+.012*wave),
+   V(1.292+gap,2.012+.007*f,z+.021-.51*part+.013*wave),
+   V(1.316+.014*f+gap,1.985-.01*f,z*.83+.034-.8*part+.014*wave),
    V(1.333+.025*f+gap,1.932-.048*f,tipZ)
   ])
-  const width=(under?.0051:(thin?.00065:.00365)*(.47+.69*r()))*(low?1.79:1)
-  const shade=dark.clone().lerp(light,.06+.78*r()).multiplyScalar((thin?1.3:.65)+.85*r())
-  const length=(dress?.64:1)*(under?.79+.075*r():1-.34*r()**1.52)
+  const width=(under?.0051:(thin?.00112:.0048)*(.47+.69*r()))*(low?1.79:1)
+  const shade=dark.clone().lerp(light,.17+.51*r()).multiplyScalar((thin?1.16:.82)+.53*r())
+  const length=(dress?.64:1)*(under?.68+.115*r():1-.29*r()**1.52)
   for(let j=0;j<=n;j++){
    const t=j/n,a=t*length,p=path.getPoint(a),tan=path.getTangent(a),k=pos.length/3
-   if(!under)p.z+=.006*Math.sin(26*u-4*t)*Math.sin(t*Math.PI)+.004*(q-.5)*Math.sin(7*t)
+   if(!under)p.z+=.009*Math.sin(26*u-4*t)*Math.sin(t*Math.PI)+.004*(q-.5)*Math.sin(7*t)
    const across=V(.18*Math.sin(12*u+3*t),.11*Math.cos(16*u-3*t),1)
    const normal=across.clone().cross(tan).normalize()
    across.crossVectors(tan,normal).normalize()
@@ -112,24 +114,40 @@ export function forelock(root:T.Group,low:boolean,dress:boolean,mount=0){
     p.clone().addScaledVector(across,w*side).toArray(pos,pos.length)
     normal.toArray(norm,norm.length)
     uv.push(.26+.58*u-.14*a*a-.057*a+side*w*5.4,a)
-    dye.toArray(col,col.length)
+    const fade=clip((1-t)/(thin?.26:.36))
+    col.push(dye.r,dye.g,dye.b,under?1:(thin?.62:.95)*fade*(2-fade))
+    mask.push(side===1?1:0,t)
+    const fan=loose*(under?.13:1)*(.65*wave+.35*(q-.5))
+    sweep.push(.004*fan,.002*fan,.017*fan)
     lift.push(.011*loose,.012*loose,.007*loose*(q-.31))
    }
    if(j)idx.push(k-2,k-1,k+1,k-2,k+1,k)
   }
  }
- const g=new T.BufferGeometry()
- for(const [key,values] of Object.entries({position:pos,normal:norm,color:col,uv})){
-  g.setAttribute(key,new T.Float32BufferAttribute(values,key==='uv'?2:3))
+ // The short, opaque undercoat keeps the roots planted against the
+ // skull. Let light pass between individual locks below the browband.
+ const under=Math.ceil(count*.21)
+ function layer(start:number,end:number,soft:boolean){
+  const g=new T.BufferGeometry(),a=start*(n+1)*2,b=end*(n+1)*2
+  for(const [key,values,size] of [
+   ['position',pos,3],['normal',norm,3],['color',col,4],['uv',uv,2],['uv1',mask,2]
+  ] as const)g.setAttribute(key,new T.Float32BufferAttribute(values.slice(a*size,b*size),size))
+  g.setIndex(idx.slice(start*n*6,end*n*6).map(k=>k-a))
+  g.morphTargetsRelative=true
+  g.morphAttributes.position=[lift,sweep].map(m=>new T.Float32BufferAttribute(m.slice(a*3,b*3),3))
+  const mat=new T.MeshStandardMaterial({map:fibres,roughness:.61,vertexColors:true,side:T.DoubleSide,
+   transparent:soft,forceSinglePass:true,depthWrite:!soft,alphaMap:soft?fringeTexture:null})
+  const hair=mesh(root,g,mat)
+  hair.name=soft?'Forelock tips':'Forelock'
+  hair.castShadow=!soft
+  return hair.morphTargetInfluences!
  }
- g.setIndex(idx);g.morphTargetsRelative=true
- g.morphAttributes.position=[new T.Float32BufferAttribute(lift,3)]
- const mat=new T.MeshStandardMaterial({map:fibres,roughness:.67,vertexColors:true,side:T.DoubleSide})
- const fringe=mesh(root,g,mat)
- fringe.name='Forelock'
+ const base=layer(0,under,false),free=layer(under,count,true)
  return (time:number,speed:number,sway:number,touch:number)=>{
-  const gait=Math.min(1,speed/9)
-  fringe.morphTargetInfluences![0]=.023*(1+Math.sin(2*time))+
-   gait*(.26+.14*sway+.09*Math.sin(11*time))+.44*Math.exp(-(((touch-.102)/.116)**2))
+  const gait=clip(speed/9)
+  const landing=Math.exp(-(((touch-.102)/.116)**2))
+  const lift=.023*(1+Math.sin(2*time))+gait*(.26+.14*sway+.09*Math.sin(11*time))+.44*landing
+  base[0]=.32*lift;free[0]=lift
+  free[1]=.034*Math.sin(time*2.1)+gait*(.36*Math.sin(9*time)+.2*sway)+.37*landing
  }
 }

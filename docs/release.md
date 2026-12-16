@@ -1,6 +1,10 @@
-# Development release · 0.10.215
+# Development release · 0.10.216
 
 ## Current build
+
+[Hair over the browband](browband.md) compares two mounts under both renderers and follows a third through takeoff. Manifest 313ed8fe177b168b lists 49 payloads totalling 15,681,683 bytes. Estimated gzip size is 12,089,531 bytes.
+
+## Previous build · 0.10.215
 
 [Wind at the timing end](gust.md) compares the row over the press box through a passing gust. Manifest 15d27e6e8d953fae lists 49 payloads totalling 15,681,082 bytes. Estimated gzip size is 12,089,284 bytes.
 
