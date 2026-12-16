@@ -1,6 +1,10 @@
-# Development release · 0.10.209
+# Development release · 0.10.210
 
 ## Current build
+
+[A highlight ahead of the saddle](withers.md) follows the same patch of skin on both rendering paths. Manifest 54a1ad775549146f lists 49 payloads totalling 15,677,639 bytes. Estimated gzip size is 12,087,803 bytes.
+
+## Previous build · 0.10.209
 
 [Shadow steps on the coat](shadow-steps.md) isolates a stepped shadow and checks the ground at contact. Manifest 891362eeae30e9c4 lists 49 payloads totalling 15,676,766 bytes. Estimated gzip size is 12,087,501 bytes.
 

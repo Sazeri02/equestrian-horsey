@@ -1,0 +1,7 @@
+# A highlight ahead of the saddle · 0.10.210
+
+[Compare the light on the withers](../evidence/circuit/withers.jpg). In the earlier images at left, the glint just forward of the saddlecloth has several hard points even after the [cast shadow correction](shadow-steps.md). The upper rows show WebGPU on approach and 102 ticks after takeoff at Athens Challenge fence seven. The bottom row shows WebGL 2 at the second pose. These are enlargements from the 800 × 450 software inspection camera.
+
+The Performance horse has long irregular triangles through the transition from shoulder to neck. The new pass averages the directions used for lighting among adjacent vertices three times at load. Closer neighbours have more influence. The effect tapers away from the withers and across sharp folds. Positions, motion, skin weights and pigment stay unchanged. The denser meshes use their existing normals.
+
+Run `node_modules/.bin/tsx tests/withers.ts` for all six builds. Between 823 and 864 normals changed. In the sampled area, the peak angle between neighbouring normals divided by their separation dropped from 15.72 to 6.98–7.20 degrees per centimetre. This measures the change in lighting direction in the rest pose. The rig still needs checks for skin sliding against tack. On the WebGPU shadow regression, the sampled area returned zero hard steps before and after seeking. Watch for overly broad highlights under floodlights and on the grey.

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.209** changes [WebGPU shadow filtering](shadow-steps.md). Check moving rail shadows, the highlight ahead of the saddle and sharp contact under the shoe.
+The current build **0.10.210** adjusts [the Performance coat](withers.md). Check sheen under floodlights and motion over the shoulder in all six colours.
+
+Build **0.10.209** changes [WebGPU shadow filtering](shadow-steps.md). Check moving rail shadows, the highlight ahead of the saddle and sharp contact under the shoe.
 
 Build **0.10.208** changes [the loose mane](locks.md) on both detail settings. Review the part near the poll, the light at the withers and sorting against the reins.
 

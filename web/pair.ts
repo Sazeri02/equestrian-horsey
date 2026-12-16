@@ -1,3 +1,4 @@
+import {softenWithers} from './withers'
 import {reinEnd} from './keeper'
 import {lips} from './lips'
 import {polish} from './polish'
@@ -138,6 +139,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  orbitalHair(horse.geometry,mount)
  forehead(horse.geometry,low)
  tendons(horse.geometry)
+ if(low)softenWithers(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]
  const elbows:ReturnType<typeof elbow>[]=[]
