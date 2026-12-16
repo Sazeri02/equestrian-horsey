@@ -30,11 +30,17 @@ export function fieldAudio(data:ArrayBuffer){
   const turf=kind==='grass',sand=kind==='sand',earth=kind==='earth',release=kind==='scuff'
   const out=voice(kind,sample)
   if(kind==='leather'||kind==='buckle'){
-   let warm=0
+   let warm=0,body=0
    const metal=kind==='buckle'
+   // Buckles sit against a padded strap. Let a little metal through
+   // on a few strides, then damp the ring as the strap takes tension.
+   const loose=[.51,.82,.39,.72,.42,.57][sample]
    return out.map((x,i)=>{
     warm+=(metal?.5:.19)*(x-warm)
-    return (metal?.66:.72)*warm*Math.min(1,i/(metal?96:440),(out.length-1-i)/192)
+    body+=(metal?.35:.097)*(warm-body)
+    const decay=1/(1+(i/(rate*(.018+.017*loose)))**2)
+    const tack=metal?loose*loose*decay*(.39*warm+.43*body):(.47+.56*loose)*(.29*warm+.51*body)
+    return tack*Math.min(1,i/(metal?134:470),(out.length-1-i)/192)
    })
   }
   if(!turf&&!sand&&!earth&&!release)return out
@@ -46,12 +52,19 @@ export function fieldAudio(data:ArrayBuffer){
   const grit=leaves?clip(76800,5280,grain):clip(119040,5760,grain)
   if(release){
    // A grazing toe stirs loose grains without reloading the ground.
-   let lo=0,roll=0
+   // A toe leaving dry grit can skim it or carry a small amount
+   // before it falls. Vary the texture of that release across takes.
+   const liftAt=rate*(.011+.0037*((sample*5+1)%6))
+   const give=[.72,1.08,.63,.85,.56,1.02][sample]
+   let lo=0,roll=0,tail=0
    const brush=new Float32Array(Math.max(out.length,grit.length))
    for(let i=0;i<brush.length;i++){
     lo+=.26*((grit[i]||0)/32768-lo)
     roll+=.26*(lo-roll)
-    const y=.87*(.42*(out[i]||0)+.58*roll)
+    const raw=.87*(.42*(out[i]||0)+.58*roll)
+    tail+=.13*(raw-tail)
+    const u=i/liftAt
+    const y=leaves?raw:give*(.55*raw+.45*tail)*(.39+.66*u*Math.exp(1-u))
     brush[i]=y/Math.sqrt(1+1.2*y*y)*Math.min(1,(brush.length-1-i)/128)
    }
    return brush
@@ -98,7 +111,7 @@ export function fieldAudio(data:ArrayBuffer){
   const brush=(light?.106:.099)*(sand?.24:earth?.52:1)*(.56+.073*((sample*7+3)%11))
   const dragAt=.005+.002*((grain*3+sample)%11)
   const slump=rate*(.031+.004*((sample*5)%8)+(fore?.008:0))
-  let turfLow=0,turfBody=0
+  let turfLow=0,turfBody=0,sink=0
   let pad=0,under=0,grainBody=0,grainAir=0
   let fibre=0,silt=0,mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
@@ -172,8 +185,13 @@ export function fieldAudio(data:ArrayBuffer){
     roll+=.072*(shaped-roll)
     mid+=.048*(pressure-mid)
     base+=.019*(mid-base)
-    shaped=(.54*shaped+.42*roll)*(.36+.77*heel)
-     +.172*heel*(mid-base)+(.018+.003*grain)*toe*Math.exp(1-toe)*(grainAir-.49*grainBody)+(.096+.008*(sample%6))*rounded*(1-heel)
+    // A diagonal pair bears down on loose footing together. Reduce
+    // the sharp crack at the onset without erasing the body of each
+    // contact. A delayed, quieter grain slide follows the toe.
+    sink+=(.091+.007*grain)*(shaped-sink)
+    shaped=(.19*shaped+.46*roll+.35*sink)*(.26+.92*heel)
+     +.16*heel*(mid-base)+(.013+.0021*grain)*toe*Math.exp(1-toe)*(grainAir-.57*grainBody)
+     +(.061+.006*(sample%6))*rounded*(1-heel)
    }
    const gain=(light?3.68:2.71)*(sand?.86:turf?(light?.86:.91):earth?.86:1)
    pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)

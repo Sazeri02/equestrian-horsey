@@ -1,6 +1,10 @@
-# Development release · 0.10.218
+# Development release · 0.10.219
 
 ## Current build
+
+[Paired steps on loose footing](dry-grit.md) compares the same event lists and separates the sound of tack from the hooves. Manifest d7ed40448cf6c569 lists 49 payloads totalling 15,682,211 bytes. Estimated gzip size is 12,089,796 bytes.
+
+## Previous build · 0.10.218
 
 [A blink below the visor](waterline.md) checks the resting gaze, closure and reopening under two renderers. Manifest ae4c378ba7bdfde6 lists 49 payloads totalling 15,681,858 bytes. Estimated gzip size is 12,089,608 bytes.
 

@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.218** refines [the moving eyelid](waterline.md). Verify gaze and catchlights from broadcast distance.
+The current build **0.10.219** damps [the sand impact and buckle](dry-grit.md). Listen on speakers in the covered hall and check the walking release on grass.
+
+Build **0.10.218** refines [the moving eyelid](waterline.md). Verify gaze and catchlights from broadcast distance.
 
 Build **0.10.217** reshapes [the rider’s lip profile](resting.md). Review the corners in a landing exhale and check under-eye shading.
 

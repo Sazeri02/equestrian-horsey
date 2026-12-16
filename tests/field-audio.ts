@@ -34,6 +34,29 @@ for(const kind of ['grass','earth','sand','scuff','breath'] as const){
  }
 }
 assert.equal(variants.size,224)
+// At a trot the diagonal contacts coincide. Keep enough low weight
+// in each sand take, without sharp grit or a sustained buckle ring.
+const energy=(pcm:Float32Array)=>pcm.reduce((sum,x)=>sum+x*x,0)
+for(const kind of ['leather','buckle','scuff','sand'] as const){
+ const energies=[]
+ for(let sample=0;sample<(kind==='sand'?16:6);sample++){
+  const h:Hit={kind,tick:1,sample,light:true,turf:false,level:1,rate:1,limb:1,pan:0}
+  const a=bank(h),power=energy(a)
+  assert.deepEqual(a,bank(h))
+  assert.ok(power>0&&a[0]===0&&a.at(-1)===0)
+  energies.push(power)
+  const fraction=energy(a.subarray(1200))/power
+  if(kind==='buckle')assert.ok(fraction<.006)
+  if(kind==='leather')assert.ok(fraction>.35&&fraction<.6)
+  if(kind==='sand'){
+   let low=0,edge=0
+   for(const v of a){low+=.27*(v-low);edge+=(v-low)**2}
+   assert.ok(power>34&&power<82&&edge/power<.027&&fraction<.1)
+  }
+ }
+ if(kind==='scuff'||kind==='buckle')assert.ok(Math.max(...energies)>2*Math.min(...energies))
+}
+
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const runs=[],poles:Hit[]=[]
 for(const sand of [false,true]){
