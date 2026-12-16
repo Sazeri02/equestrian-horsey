@@ -610,8 +610,8 @@
         "web/footing.ts",
         "tests/sand.ts",
         "tests/press-frame.mjs",
-        "evidence/circuit/press.jpg",
-        "docs/press.md",
+        "evidence/circuit/sand-load.jpg",
+        "docs/sand-load.md",
         "evidence/circuit/clinch.jpg",
         "docs/clinch.md"
       ],
@@ -1589,7 +1589,8 @@
         "web/footing.ts",
         "tests/sand.ts",
         "tests/press-frame.mjs",
-        "docs/press.md"
+        "docs/sand-load.md",
+        "evidence/circuit/sand-load.jpg"
       ],
       "delivery": [
         "application",
@@ -1843,8 +1844,8 @@
         "docs/ground-frame.md",
         "tests/sand.ts",
         "tests/press-frame.mjs",
-        "evidence/circuit/press.jpg",
-        "docs/press.md"
+        "evidence/circuit/sand-load.jpg",
+        "docs/sand-load.md"
       ],
       "delivery": [
         "application",

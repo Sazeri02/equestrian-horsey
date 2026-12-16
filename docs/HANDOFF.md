@@ -2,7 +2,7 @@
 
 The current build **0.10.207** fits [nail ends](clinch.md) to the actual hoof slope. Inspect glints and the abrupt join at the heel in motion.
 
-Build **0.10.206** adds [landing pressure on sand](press.md). Check the bright edge at the toe, longer rides and the change to a distant flat print.
+Build **0.10.206** adds [landing pressure on sand](sand-load.md). Check the bright edge at the toe, longer rides and the change to a distant flat print.
 
 Build **0.10.205** reduces [ground geometry in Performance mode](ground-frame.md) on WebGPU. Test frame pacing, sharp turns and footprint borders on a physical GPU.
 

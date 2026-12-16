@@ -4,7 +4,7 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 **Development build 0.10.207** seats [six flat nail ends](docs/clinch.md) against each detailed hoof.
 
-Build 0.10.206 lets [the sand compress under the shoe](docs/press.md) and roll forward at the toe.
+Build 0.10.206 lets [the sand compress under the shoe](docs/sand-load.md) and roll forward at the toe.
 
 Build 0.10.205 skips [ground outside the WebGPU camera](docs/ground-frame.md) in Performance mode.
 

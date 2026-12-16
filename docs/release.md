@@ -6,7 +6,7 @@
 
 ## Previous build · 0.10.206
 
-[Compression under the shoe](press.md) compares the first contact, loaded print and displaced sand after release. Manifest 0b8cd901c20d39b1 lists 49 payloads totalling 15,675,286 bytes. Estimated gzip size is 12,086,973 bytes.
+[Compression under the shoe](sand-load.md) compares the first contact, loaded print and displaced sand after release. Manifest 0b8cd901c20d39b1 lists 49 payloads totalling 15,675,286 bytes. Estimated gzip size is 12,086,973 bytes.
 
 ## Previous build · 0.10.205
 
