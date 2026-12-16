@@ -1,6 +1,10 @@
-# Development release · 0.10.219
+# Development release · 0.10.220
 
 ## Current build
+
+[Hooves on turf](turf-brush.md) isolates the walking impacts and compares walk, canter and acceleration at matched levels. Manifest 1959c3a9edc85961 lists 49 payloads totalling 15,682,367 bytes. Estimated gzip size is 12,089,841 bytes.
+
+## Previous build · 0.10.219
 
 [Paired steps on loose footing](dry-grit.md) compares the same event lists and separates the sound of tack from the hooves. Manifest d7ed40448cf6c569 lists 49 payloads totalling 15,682,211 bytes. Estimated gzip size is 12,089,796 bytes.
 

@@ -34,6 +34,24 @@ for(const kind of ['grass','earth','sand','scuff','breath'] as const){
  }
 }
 assert.equal(variants.size,224)
+// Check every shoe and load. A late burst of bright fibres can
+// sound like a second impact, even at a comfortable overall level.
+for(const light of [true,false])for(const limb of [0,1]){
+ for(let sample=0;sample<16;sample++){
+  const a=bank({kind:'grass',tick:1,sample,light,turf:false,level:1,rate:1,limb,pan:0})
+  let low=0,power=0,late=0,rasp=0
+  for(let i=0;i<a.length;i++){
+   low+=.27*(a[i]-low)
+   power+=a[i]**2
+   if(i>=1200){
+    late+=a[i]**2
+    rasp+=(a[i]-low)**2
+   }
+  }
+  assert.ok(power>16&&power<78&&late/power>.001&&late/power<.022)
+  assert.ok(rasp/power>.00005&&rasp/power<(light?.0022:.0016))
+ }
+}
 // At a trot the diagonal contacts coincide. Keep enough low weight
 // in each sand take, without sharp grit or a sustained buckle ring.
 const energy=(pcm:Float32Array)=>pcm.reduce((sum,x)=>sum+x*x,0)

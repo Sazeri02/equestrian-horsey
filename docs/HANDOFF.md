@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.219** damps [the sand impact and buckle](dry-grit.md). Listen on speakers in the covered hall and check the walking release on grass.
+The current build **0.10.220** damps [the late rasp on turf](turf-brush.md). Check the full mix through speakers.
+
+Build **0.10.219** damps [the sand impact and buckle](dry-grit.md). Listen on speakers in the covered hall and check the walking release on grass.
 
 Build **0.10.218** refines [the moving eyelid](waterline.md). Verify gaze and catchlights from broadcast distance.
 

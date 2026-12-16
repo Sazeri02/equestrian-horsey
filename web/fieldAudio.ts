@@ -111,6 +111,8 @@ export function fieldAudio(data:ArrayBuffer){
   const brush=(light?.106:.099)*(sand?.24:earth?.52:1)*(.56+.073*((sample*7+3)%11))
   const dragAt=.005+.002*((grain*3+sample)%11)
   const slump=rate*(.031+.004*((sample*5)%8)+(fore?.008:0))
+  const fold=rate*(.014+.0031*((sample*5+grain)%8)+(fore?0:.006))
+  let blades=0
   let turfLow=0,turfBody=0,sink=0
   let pad=0,under=0,grainBody=0,grainAir=0
   let fibre=0,silt=0,mid=0,base=0,roll=0
@@ -172,9 +174,14 @@ export function fieldAudio(data:ArrayBuffer){
     const brushTime=i/(rate*(.019+.0027*grain))
     turfLow+=.115*(shaped-turfLow)
     turfBody+=.085*(turfLow-turfBody)
-    shaped=(.62*shaped+.27*turfLow+.13*turfBody)*(.46+.63*heel)
+    // The shoe meets the turf before the loose blades slide over it.
+    // Dampen the late rasp more on a quiet step than on a fast stride.
+    const cover=1/(1+(i/fold)**2)
+    const direct=light?.14+.31*cover:.25+.32*cover
+    blades+=(.17+.012*grain)*(grainAir-grainBody-blades)
+    shaped=(direct*shaped+(.86-direct)*turfLow+.19*turfBody)*(.39+.71*heel)
      +(.083+.008*grain)*heel*(mid-base)
-     +.037*brushTime*Math.exp(1-brushTime)*(grainAir-grainBody)
+     +(.019+.0028*grain)*brushTime*Math.exp(1-brushTime)*blades
    }
    if(sand){
     // Sand under a loaded diagonal gives gradually, followed by a
