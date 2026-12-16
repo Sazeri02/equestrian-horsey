@@ -139,7 +139,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   const tex=soil(true,false)
   if(performanceMode)tex.anisotropy=1
   court=courtSurface(sc,tex,performanceMode,!!c.circuit?.sand,dress?undefined:irradiance)
-  updateGround=s=>court!.update(s[1],s[2])
+  updateGround=s=>court!.update(s[1],s[2],s[0])
  }else{
  const response=canopyStrength(c.circuit?.site??0,c.night)
  const geo=new T.PlaneGeometry(w,l,performanceMode?60:90,performanceMode?80:120);geo.rotateX(-pi/2)

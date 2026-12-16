@@ -1,6 +1,10 @@
-# Development release · 0.10.205
+# Development release · 0.10.206
 
 ## Current build
+
+[Compression under the shoe](press.md) compares the first contact, loaded print and displaced sand after release. Manifest 0b8cd901c20d39b1 lists 49 payloads totalling 15,675,286 bytes. Estimated gzip size is 12,086,973 bytes.
+
+## Previous build · 0.10.205
 
 [Ground outside the WebGPU camera](ground-frame.md) checks 13 lossless views of three types of ground, including the turn back to ditch four. Manifest 267e22c34d53aa57 lists 49 payloads totalling 15,674,622 bytes. Estimated gzip size is 12,086,594 bytes.
 

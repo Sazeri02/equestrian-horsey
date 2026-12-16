@@ -52,3 +52,28 @@ for(const t of [855,16469,719,855,1,15000,0,360,7240,7200,7201,16469]){
  console.log('tick',t,'contacts',list.length,'cells',grid.tiles.size,hash(list).slice(0,16))
 }
 console.log('score',r.score,'checked against the saved round')
+
+// A forefoot shears the ridge forward under landing load. The heel
+// stays in place. Compare fractional samples, skips and backward seeks.
+{
+ const grid=sandGrid(true)
+ const impact={...press(0,0,0,710),landing:true,speed:7.2}
+ grid.add(impact)
+ const pose=(tick:number)=>{
+  grid.advance(tick)
+  return [grid.depth(0,.068),grid.depth(0,.123),grid.depth(0,-.079)]
+ }
+ const states=Array.from({length:61},(_,i)=>pose(710+i*.25))
+ assert(states[0][0]>-.005)
+ assert(states[20][0]<-.015)
+ assert(states[48][1]>.005)
+ assert(states.every(s=>Math.abs(s[2])<.002))
+ assert.deepEqual(states[48],states[60])
+ for(const i of [18,33,48,0,7,59,60])assert.deepEqual(pose(710+i*.25),states[i])
+ const next={...impact,tick:730,limb:3,x:.02,v:.09}
+ grid.add(next)
+ const pair=pose(730)
+ grid.clear();grid.add(impact);grid.add(next)
+ assert.deepEqual(pose(730),pair)
+ console.log('Landing at first touch, compression and release',states[0],states[20],states[48])
+}

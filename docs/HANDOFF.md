@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.205** reduces [ground geometry in Performance mode](ground-frame.md) on WebGPU. Test frame pacing, sharp turns and footprint borders on a physical GPU.
+The current build **0.10.206** adds [landing pressure on sand](press.md). Check the bright edge at the toe, longer rides and the change to a distant flat print.
+
+Build **0.10.205** reduces [ground geometry in Performance mode](ground-frame.md) on WebGPU. Test frame pacing, sharp turns and footprint borders on a physical GPU.
 
 Build **0.10.204** repairs [streamed ditch openings](field-cut.md) on WebGPU. Inspect the return trip, earthy edges and contrast at distance.
 
