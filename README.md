@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.220** softens [the grass scrape at walk and canter](docs/turf-brush.md).
+**Development build 0.10.221** brings [an open blue gate, flowering walls and recessed windows](docs/courtyard.md) to five Athens rounds.
+
+Build 0.10.220 softens [the grass scrape at walk and canter](docs/turf-brush.md).
 
 Build 0.10.219 softens [contacts on sand and the sound of tack](docs/dry-grit.md).
 

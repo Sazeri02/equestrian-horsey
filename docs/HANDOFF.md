@@ -1,6 +1,8 @@
 # The Last Stride · development handoff
 
-The current build **0.10.220** damps [the late rasp on turf](turf-brush.md). Check the full mix through speakers.
+The current build **0.10.221** adds [the courtyard gate](courtyard.md). Check the first stride after fence 11 in Challenge.
+
+Build **0.10.220** damps [the late rasp on turf](turf-brush.md). Check the full mix through speakers.
 
 Build **0.10.219** damps [the sand impact and buckle](dry-grit.md). Listen on speakers in the covered hall and check the walking release on grass.
 

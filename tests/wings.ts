@@ -62,15 +62,15 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
    filler(bar,g,style)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
-    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-.4,key+' rail clearance')
+    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-(style==='courtyard'?.09:.4),key+' rail clearance')
    })
-   assert.equal(n>0,style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
+   assert.equal(n>0,style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
    if(n)panels++
   })
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,17)
+assert.equal(kinds.size,18)
 for(const [site] of stops.entries())for(const track of coursesAt(site)){
  const c=visit(track,site,0,false)
  const found=c.g.filter(g=>wingStyle(c,g)==='span')
@@ -147,6 +147,52 @@ for(let site=1;site<10;site++){
   assert(!event.g.some(g=>wingStyle(event,g)==='ionic'))
  }
 }
+
+// The plaster wing has a through window on each side. A loose rail
+// must pass behind the fixed blue gate, even at maximum tilt.
+let courtyards=0
+for(const [site] of stops.entries())for(const track of coursesAt(site)){
+ const c=visit(track,site,0,false)
+ for(const g of c.g){
+  if(wingStyle(c,g)!=='courtyard')continue
+  assert.equal(site,0)
+  assert.equal(g.num,11)
+  assert.equal(g.l+g.part,0)
+  courtyards++
+  for(const low of [true,false])withDetail(low,()=>{
+   const walls=new T.Group(),gate=new T.Group(),poleGroup=new T.Group()
+   const h=g.h+.44
+   for(const side of [-1,1])decorateWing(walls,walls,c,g,side,h,low)
+   filler(gate,g,'courtyard')
+   pole(poleGroup,g.w+.162,0,0,g.style,low,()=>0x1357b8)
+   bake(walls,true);bake(gate,true);bake(poleGroup,true)
+   walls.updateMatrixWorld()
+   const tris=(walls.children[0] as T.Mesh).geometry.index!.count/3
+   assert(tris<(low?4500:16500))
+   check(walls,(x,_,z)=>{
+    assert(Math.abs(x)>g.w/2+.16&&Math.abs(z)<.60)
+   })
+   for(const side of [-1,1])for(const face of [-1,1]){
+    const hits=(height:number)=>new T.Raycaster(new T.Vector3(side*(g.w/2+.563),height,face),new T.Vector3(0,0,-face)).intersectObject(walls,true).length
+    assert(hits(.28*h)>0&&hits(.575*h)===0&&hits(.85*h)>0)
+   }
+   const bounds=new T.Box3().setFromObject(gate)
+   assert(bounds.min.z>.04&&bounds.max.y<g.h-.09)
+   const f=fall(g,0)
+   for(let t=0;t<f.end+.04;t+=1/240){
+    const {y,tilt,slide}=polePose(f,t)
+    poleGroup.position.set(0,y,-slide)
+    poleGroup.rotation.z=tilt
+    check(poleGroup,(x,height,z)=>{
+     assert(Math.abs(x)<g.w/2+.09)
+     assert(z<bounds.min.z||height>bounds.max.y)
+    })
+   }
+  })
+ }
+}
+assert.equal(courtyards,5)
+console.log(courtyards,'open courtyard gates checked through the rebound at 240 Hz')
 
 let bridges=0
 for(const [site] of stops.entries())for(const track of coursesAt(site)){
