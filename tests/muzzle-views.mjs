@@ -14,7 +14,7 @@ try{
  await p.route('**/attention.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5330/')+'attention.html?graphics=gl')
  for (const mount of (process.env.MOUNTS||'0,3,1,2,4,5').split(',').map(Number)) {
- await p.evaluate(async mount=>{
+ await p.evaluate(async ([mount,bit])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts')
   const {paceSections,Pace}=await import('/content/pace.ts')
@@ -44,8 +44,9 @@ try{
    for(const o of scene.children)if(o!==root&&!o.isLight)o.visible=false
    actor.pose(s,tick/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),look)
    root.updateMatrixWorld(true)
-   const focus=new T.Vector3(1.486,1.549,.091*side).applyMatrix4(head.matrix)
-   camera.position.copy(focus.clone().add(new T.Vector3(angle,-.015,side*.309)).applyMatrix4(root.matrixWorld))
+   const focus=bit?new T.Vector3(1.458,1.492,.084*side):new T.Vector3(1.486,1.549,.091*side)
+   focus.applyMatrix4(head.matrix)
+   camera.position.copy(focus.clone().add(new T.Vector3(angle,-.015,side*(bit?.423:.309))).applyMatrix4(root.matrixWorld))
    camera.lookAt(focus.applyMatrix4(root.matrixWorld))
    r.render(scene,camera)
    const wings=actor.nose.map(o=>o.getObjectByName('Nasal wing'))
@@ -53,7 +54,7 @@ try{
    if(opening.some(x=>!Number.isFinite(x)||x<0||x>1)||opening[0]!==opening[1])throw Error('Invalid opening')
    return {opening:opening[0],tick,air:s[19],prep:run.prepared,angles:actor.ears.map(e=>e.rotation.y),frame:canvas.toDataURL('image/jpeg',.96).split(',')[1]}
   }
- },mount)
+ },[mount,process.env.BIT==='1'])
  const roll=!!process.env.ROLL
  const takes=roll?Array.from({length:24},(_,i)=>[116+i*4,1,.115]):mount===0||mount===3?[[35,1,.115],[130,1,.115],[150,1,.115],[745,-1,.23],[35,-1,-.07]]:[[35,1,.115]]
  const list=[]

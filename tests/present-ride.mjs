@@ -5,6 +5,9 @@ import assert from 'node:assert/strict'
 import {mkdirSync} from 'node:fs'
 const out=process.env.OUT||'../present'
 mkdirSync(out,{recursive:true})
+// Count submissions separately from browser callbacks on a Vite dev server.
+// Leave packaged builds untouched when timing is disabled.
+const timed=process.env.TIMING==='1'
 const gpu=process.env.GL!=='1'
 const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader',...flags]})
@@ -12,9 +15,17 @@ try{
  const p=await b.newPage({viewport:{width:720,height:405}})
  p.setDefaultTimeout(160000)
  const errors=[]
+ p.on('response',r=>{if(r.status()>=400)console.log(r.status(),r.url().slice(0,140))})
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{
   if(m.type()==='error'||m.text().includes('Vertex attribute')||m.text().includes('device lost'))errors.push(m.text().slice(0,230))
+ })
+ if(timed)await p.route('**/web/main.ts*',async route=>{
+   const res=await route.fetch()
+   const js=await res.text()
+   const inject=js.replace(/lastDisplay = performance.now\(\);\s+if \(view.software/,'lastDisplay = performance.now(); if(live&&window.samples)window.samples.push([lastDisplay,pose[0],view.scale,view.backend]); if (view.software')
+   if(js===inject)throw Error('Draw instrumentation unavailable')
+   await route.fulfill({response:res,body:inject})
  })
  const mode=gpu?'gpu':'gl'
  await p.goto((process.env.BASE||'http://localhost:5330/')+'?graphics='+mode)
@@ -46,8 +57,27 @@ try{
  },shot.toString('base64'))
  console.log(mode,coverage)
  assert.ok(coverage.turf>1700&&coverage.bay>20,'No grass or horse on the composited surface')
+ if(timed)await p.evaluate(()=>{
+   let t=performance.now()
+   window.times=[];window.samples=[]
+   const count=()=>{
+    const a=performance.now()
+    window.times.push(a-t);t=a
+    if(document.getElementById('hud'))requestAnimationFrame(count)
+   }
+   requestAnimationFrame(count)
+ })
  for(let i=0;i<3;i++)await p.keyboard.press('w')
  await p.waitForSelector('[data-act=last],[data-act=continue]')
+ if(timed){
+  const times=await p.evaluate(()=>window.times)
+  const elapsed=times.reduce((a,b)=>a+b,0)
+  const samples=await p.evaluate(()=>window.samples)
+  assert(samples.length>1)
+  console.log(JSON.stringify({samples,submitted:samples.length*1000/elapsed}))
+  const frames=times.length, sorted=[...times].sort((a,b)=>a-b)
+  console.log(JSON.stringify({elapsed,frames,hz:frames*1000/elapsed,median:sorted[Math.floor(frames*.5)],p95:sorted[Math.floor(frames*.95)]}))
+ }
  const result=await p.locator('main').innerText()
  console.log(result.slice(0,210),errors.slice(0,4))
  await p.screenshot({path:out+'/sheet.png'})

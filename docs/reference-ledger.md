@@ -513,3 +513,19 @@ The previously viewed sequence in horse1.mp4 at 4798.34–4799.93 informed the o
 ## Foreleg loading · 0.9.58
 
 The previously viewed side sequence in horse1.mp4 at 4798.34–4799.93 and following view in horse2.mp4 at 13.12–14.80 give context for foreleg reach, the change in support and recovery. They do not resolve the underside of the breast in detail. The new close views and timing counts come from the game. Its first forefoot is down by tick 874 on both approaches. See the [comparison method](elbow.md).
+
+## Takeoff and bit contact
+
+Resume from the uploaded moving footage. Times below are seconds from the beginning of each MP4. Keep the private files out of the repository.
+
+| File | Interval | What to compare |
+| --- | --- | --- |
+| horse1.mp4 | 4812.1–4814.1 and 5137.25–5137.75 | Tail lift and recovery relative to the dock on landing. The silhouettes vary with camera angle and cannot establish a universal height threshold. |
+| horse1.mp4 | 5140.6–5147.2 | Shade across the face, bonnet, neck and plaits. Watch how the highlights change as the horse turns. |
+| horse1.mp4 | 5169–5177.65 | Approach and rise at the blue gate. Recheck 5175.65–5177.65 at slower playback for the bit, lower lip and release. |
+| horse1.mp4 | 5180.2–5188.1 | Combination into shade, displaced pole, landing and turn. Watch the head and tail on the first stride away and the scale of the stands beyond the course. |
+| horse1.mp4 | 5188.2–5189.4 | The close view shows changing separation at the lips near the bit. Motion blur obscures the interior. Avoid inferring detailed dentition from this angle. |
+| horse2.mp4 | 49.3–55.4 and 58.4–64.4 | Compare the following camera through a combination, landing, turn and approach toward the press box. Use the real competition clip to judge anatomy. |
+| horse2.mp4 | 67.9–75.9 | Follow the rear silhouette into the green fence and double. Check that foreground obstacles, rider and jumps remain legible through the turns. |
+
+The [resume notes](HANDOFF.md#resume-here) link the matching game captures and commands. The next stretch of the long recording to inspect from this sequence starts at 5192.2 seconds.
