@@ -1,6 +1,10 @@
-# Development release · 0.10.255
+# Development release · 0.10.256
 
 ## Current build
+
+[Grandstand shadow at the finish](running-rail.md) checks the light across the turf, three boards, apron and paving. Manifest 15d5eabecd7fd3a1 lists 49 payloads totalling 15,715,988 bytes. Estimated gzip size is 12,104,375 bytes.
+
+## Previous build · 0.10.255
 
 [Contact at the bit](snaffle.md) checks the mouthpiece and cheek straps in motion after landing. Manifest 42c90ebd20115659 lists 49 payloads totalling 15,714,979 bytes. Estimated gzip size is 12,103,908 bytes.
 

@@ -138,3 +138,29 @@ for(const [side,x,band,width] of railParties){
 }
 assert.ok(minHem>1.75&&maxLift>.09&&maxMotion>.003&&maxMotion<.007)
 console.log('Front rail flags, height, lift and step',railParties.length,minHem,maxLift,maxMotion)
+
+// The upper rail leaves the roof before the ground directly below.
+import {railBoard,railOcclusion} from '../web/perimeter'
+import {daylightAxis} from '../web/mast'
+const axis=daylightAxis(0)
+for(const level of [.312,.696,1.08,1.675]){
+ const board=railBoard(120,.094,.088,level)
+ const p=board.attributes.position
+ const stops=new Set<number>()
+ for(let i=0;i<p.count;i++){
+  const z=p.getX(i),y=p.getY(i)+level
+  const floor=z-y*axis.z/axis.y
+  if(Math.abs(z)>59){
+   assert.equal(Math.abs(z),60)
+   assert.equal(railOcclusion(45,y,z),0)
+  }else{
+   const d=Math.abs(floor)
+   stops.add(Math.round(floor*10))
+   const amount=railOcclusion(45,y,z)
+   assert(Math.abs(amount-(d<49?1:d>49.2?0:.5))<.0001)
+   assert.equal(railOcclusion(-45,y,z),0)
+  }
+ }
+ assert.equal(stops.size,6)
+ assert.equal(railOcclusion(45,level,0),1)
+}

@@ -40,7 +40,7 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
     for(let n=0;n<tiles;n++){
      const x=start+n*run
      const illumination=light(b*x-s*(d-.7),-s*x-b*(d-.7))
-     const value=(indoor?139:162)*(daylight?.44+.56*illumination:1)
+     const value=(indoor?139:162)*(daylight&&site!==0?.44+.56*illumination:1)
      for(let j=0;j<3;j++){
       const v=Math.round(value+seed()*13)
       ctx.fillStyle='rgb('+v+','+(v-4)+','+(v-(indoor?6:14))+')'
@@ -85,6 +85,19 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
       }
       ctx.closePath();ctx.fill()
      }
+    }
+    // Continue the field penumbra across the paving independently
+    // of tile joints. In Athens it cuts across the positive X side.
+    if(daylight&&site===0&&i===3){
+     ctx.fillStyle='#213752'
+     for(let k=0;k<span*step;k++){
+      const z=start+(k+.5)/step
+      const loss=1-light(d,z)
+      if(loss<=0)continue
+      ctx.globalAlpha=.91*loss
+      ctx.fillRect(start+k/step,-.18,1/step,4.1)
+     }
+     ctx.globalAlpha=1
     }
     // Sample the same tapered pole where its shadow crosses the paved lane.
     // No canvas readback or extra layer on the field.

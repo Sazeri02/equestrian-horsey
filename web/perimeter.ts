@@ -1,4 +1,4 @@
-import {seatLight,terraceLight} from './arena-light'
+import {arenaLight,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
@@ -346,7 +346,13 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
    tint.needsUpdate=true
   }
  }
- pose(0);g.computeBoundingSphere();g.boundingSphere!.radius+=.6
+ pose(0)
+ if(!flags&&!course.circuit?.site&&!course.night){
+  // The tied panels move only a few centimetres between their pins.
+  g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3))
+  shadeBoundary(g);m.material.vertexColors=true
+ }
+ g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
 }
 
@@ -470,6 +476,34 @@ function concourse(st:T.Group,side:number,w:number,glass:boolean,low:boolean){
  for(const j of [-1,1])bay(j*(w+(side===0?6.6:6.9)),side===0?18.4:17.8,true)
 }
 
+// The positive X rail in Athens crosses both ends of the canopy.
+// Insert sections only near its two edges. Shift each interior section
+// along the sun ray so the shade travels continuously over the top.
+const roof=arenaLight(0,false),ray=daylightAxis(0)
+export function railOcclusion(x:number,y:number,z:number){
+ if(x<44.9||y>1.76||Math.abs(z)>51)return 0
+ const light=roof(x-y*ray.x/ray.y,z-y*ray.z/ray.y)
+ return (1-light)/.51
+}
+export function railBoard(span:number,height:number,depth:number,level:number){
+ const cuts=[-span/2,-49.3,-49.1,-48.9,48.9,49.1,49.3,span/2]
+ const g=new T.BoxGeometry(span,height,depth,cuts.length-1)
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const j=Math.round((p.getX(i)/span+.5)*(cuts.length-1))
+  const y=p.getY(i)+level
+  p.setX(i,cuts[j]+(j>0&&j<cuts.length-1?y*ray.z/ray.y:0))
+ }
+ return g
+}
+function shadeBoundary(g:T.BufferGeometry){
+ const {position:p,color:c}=g.attributes
+ for(let i=0;i<p.count;i++){
+  const k=railOcclusion(p.getX(i),p.getY(i),p.getZ(i))
+  if(k)c.setXYZ(i,c.getX(i)*(1-.68*k),c.getY(i)*(1-.586*k),c.getZ(i)*(1-.42*k))
+ }
+}
+
 export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[]){
  walkway(sc,course,sun,low,enclosure)
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
@@ -495,11 +529,15 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
   // Keep the whole entrance passage clear, including the opening arc.
   for(const {start,finish,count,pitch,posts} of enclosure(side,entry)){
    const span=finish-start,x=(start+finish)*.5
-   box(root,0xc7c3b5,x,-.074,-1.87,span,.096,3.74)
-   box(root,0x7f817a,x,.023,-2.76,span,.092,.19)
-   box(root,0x485361,x,.112,-3.082,span,.252,.1)
-   box(root,0x626461,x,-.001,-.16,span,.024,.28)
-   for(const y of [.312,.696,1.08])box(root,white,x,y,-.1,span,.094,.088)
+   const board=(color:number,y:number,z:number,h:number,t:number)=>{
+    if(athens&&side===3&&!course.night)mesh(root,railBoard(span,h,t,y),color,x,y,z)
+    else box(root,color,x,y,z,span,h,t)
+   }
+   board(0xc7c3b5,-.074,-1.87,.096,3.74)
+   board(0x7f817a,.023,-2.76,.092,.19)
+   board(0x485361,.112,-3.082,.252,.1)
+   board(0x626461,-.001,-.16,.024,.28)
+   for(const y of [.312,.696,1.08])board(white,y,-.1,.094,.088)
    for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
     box(root,white,u,.59,-.173,.147,1.205,.131)
@@ -511,7 +549,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
     cloths.push({x:c*a-(d+depth)*s,y:.221,z:-s*a-(d+depth)*c,turn,width:pitch-.072,phase:r()*6,band})
     box(root,steel,a-.036,.865,-3.021,.073,1.73,.088)
    }
-   box(root,steel,x,1.675,-3.011,span,.052,.067)
+   board(steel,1.675,-3.011,.052,.067)
    if(side===2){
     // The view into the collecting area passes between these small tents.
     const safe=span-2.7
@@ -584,6 +622,8 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // Only the original arena casts detailed shadows. This assembly sits
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
+ // The spatial batches share one set of vertex attributes.
+ if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
  const atlas=indoor?undefined:colours()
  const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined

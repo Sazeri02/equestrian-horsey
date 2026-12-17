@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.255** fits [the bit and cheek straps](docs/snaffle.md) around finer steel rings.
+**Development build 0.10.256** continues the [Athens grandstand shadow](docs/running-rail.md) from the grass over the rail and press lane.
+
+Build 0.10.255 fits [the bit and cheek straps](docs/snaffle.md) around finer steel rings.
 
 Build 0.10.254 sweeps [the rider’s hair](docs/swept-hair.md) back from the temples into the bun.
 
