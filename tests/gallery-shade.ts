@@ -14,8 +14,20 @@ function build(low:boolean,split:boolean){
  const mesh=room.children[0] as T.Mesh
  const points=mesh.geometry.attributes.position
  const prior=points.array.slice()
- const {stats,map}=galleryShade([room,shell],new T.Vector3(1,7,1),false,false,low)
+ const {stats,map,cover}=galleryShade([room,shell],new T.Vector3(1,7,1),false,false,low)
  assert.deepEqual(points.array,prior)
+ assert.equal(cover(-4,5,0),1)
+ assert.equal(cover(7,5,0),0)
+ assert.equal(cover(-4,9,0),0)
+ assert.equal(cover(-504,5,0),0)
+ let previous=1,blend=0
+ for(let i=0;i<=100;i++){
+  const value=cover(-2+i*.03,5,0)
+  assert.ok(value>=0&&value<=1&&value<=previous+1e-6)
+  if(value>0&&value<1)blend++
+  previous=value
+ }
+ assert.ok(blend>2&&previous===0)
  assert.equal(stats.vertices,72)
  const colors=mesh.geometry.attributes.color,n=mesh.geometry.attributes.normal
  for(let i=0;i<points.count;i++){

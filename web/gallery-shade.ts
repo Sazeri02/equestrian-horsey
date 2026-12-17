@@ -120,5 +120,19 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  for(const part of parts)part.material=mat
  const stats={size,vertices,triangles,sheltered}
  for(const root of roots)root.userData.shade=stats
- return {map,stats}
+ // Read the same projection while assembling the seats. Interpolate
+ // visibility rather than depth at the canopy edge. The caller stores
+ // only the resulting colours, never the depth buffer or sampler.
+ function cover(x:number,y:number,z:number){
+  const col=size/2+scale*(x*u.x+y*u.y+z*u.z)-.5
+  const row=size/2+scale*(x*v.x+y*v.y+z*v.z)-.5
+  const i=Math.floor(col),j=Math.floor(row)
+  if(i<0||j<0||i+1>=size||j+1>=size)return 0
+  const limit=32768+256*(x*n.x+y*n.y+z*n.z)+146
+  const k=i+j*size,f=col-i,t=row-j
+  const a=(1-f)*Number(depth[k]>limit)+f*Number(depth[k+1]>limit)
+  const b=(1-f)*Number(depth[k+size]>limit)+f*Number(depth[k+size+1]>limit)
+  return a*(1-t)+b*t
+ }
+ return {map,stats,cover}
 }

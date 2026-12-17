@@ -244,6 +244,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
  const shadeAt=(side:number,x:number,j:number)=>dress?1:evening?terraceLight(side,x,j):seatLight(stop.scene,side,x,j,sun,c.night)
+ const athensDay=!dress&&!c.night&&stop.scene==='athens'
  const guests:Patron[]=[],bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
@@ -318,7 +319,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      const at=(depth:number)=>[X*cos(ang)+(depth-d)*sin(ang),z0-X*sin(ang)+(depth-d)*cos(ang)]
      const [u,v]=at(z-.089)
      const wear=.855+.125*sin(j*18.42+k*13.17+x*1.7)
-     const bounce=!evening&&roof?.77-.35*j/rows:.99*shadeAt(side,X,j)
+     const bounce=athensDay?1:!evening&&roof?.77-.35*j/rows:.99*shadeAt(side,X,j)
      const paint=new T.Color(roof&&!evening?0x3587ad:dress?0x477394:stop.seat).multiplyScalar(wear*bounce).getHex()
      seats.push([u,y+.211,v,.478,.422,.4,paint,ang])
      const [bx,bz]=at(z-.276)
@@ -377,9 +378,9 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     p.x=seat[0]+.069*sin(ang)+shift*cos(ang)
     p.z=seat[2]+.069*cos(ang)-shift*sin(ang)
     p.y=seat[1]-.211;p.row=row
-    p.shade*=shadeAt(side,tierSeat(x,col,booth),row)
+    if(!athensDay)p.shade*=shadeAt(side,tierSeat(x,col,booth),row)
     if(!evening&&c.night)p.shade*= (.76+.22*cos((p.x+p.z)*.215)**2)*(1-.47*row/Math.max(1,rows-1))
-    if(!evening&&roof){
+    if(!athensDay&&!evening&&roof){
      const margin=Math.min(b-1+col/15,nBay-2-b+1-col/15)
      const coverage=clip((margin+.2)*1.2)*clip((row+2.9+.35*sin(col*.7))/6)
      p.shade*=1-coverage*(c.night?.29:.47)
@@ -439,7 +440,24 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  structure.userData.gallerySeats=true
  if(!dress){
   const shell=architecture(sc,c.circuit?.site??0,c.night)
-  galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
+  const {cover}=galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
+  if(athensDay){
+   // The canopy shadow reaches the seats before it reaches eye level.
+   // Sample on both sides of a spectator so that a slender support
+   // casts a partial shadow. Use the same light for both crowd meshes.
+   const tint=new T.Color()
+   for(const seat of [seats,backs])for(const a of seat){
+    const shade=cover(a[0],a[1]+a[4]*.37,a[2])
+    tint.setHex(a[6]).multiplyScalar(1-.64*shade)
+    tint.r*=1-.16*shade;tint.b*=1+.13*shade
+    a[6]=tint.getHex()
+   }
+   for(const bay of bays)for(const p of bay.people){
+    const y=p.y+(.88+(p.rise??0))*p.size
+    const shade=.4*cover(p.x,y+.33,p.z)+.3*cover(p.x,y,p.z-.17)+.3*cover(p.x,y,p.z+.17)
+    p.shade*=1.09-.68*shade
+   }
+  }
  }
  const crowd=terraces(sc,c,performanceMode,bays,guests)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)

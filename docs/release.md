@@ -1,6 +1,10 @@
-# Development release · 0.10.260
+# Development release · 0.10.261
 
 ## Current build
+
+[Daylight in the stands](terrace-light.md) includes matched roof shadows and a Trackside ride past the stands. Manifest c49b2314eb82a84d lists 49 payloads totalling 15,720,038 bytes. Estimated gzip size is 12,106,160 bytes.
+
+## Previous build · 0.10.260
 
 [The rider over the fence](flying-coat.md) includes a half-speed cloth comparison and a Trackside replay at normal speed. Manifest cf908c0b3289900a lists 49 payloads totalling 15,719,380 bytes. Estimated gzip size is 12,105,770 bytes.
 
