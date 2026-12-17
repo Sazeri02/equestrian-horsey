@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {tailoring} from '../web/stock'
+import {habitShape} from '../web/habit'
+import {tailoring,velvet} from '../web/stock'
 import {material,bake,withDetail} from '../web/mesh'
 import {riderBack} from '../web/back'
 import assert from 'node:assert/strict'
@@ -11,6 +12,26 @@ for(const low of [false,true])for(const xc of [false,true])for(const tone of [0x
  // Test in bind space. The bar and shirt have identical back weights
  // above the chest and sit medial to the shoulder deformation zone.
  coat.updateMatrixWorld(true)
+ // Both halves should meet on the centreline. Check that piping
+ // clears the actual shoulder, including the coarser Performance mesh.
+ const halves=coat.children.filter(o=>(o as T.Mesh).material===material(velvet(tone))) as T.Mesh[]
+ assert.equal(halves.length,xc?0:2)
+ if(!xc){
+  const skin=new T.Mesh(habitShape(false,low))
+  const ray=new T.Raycaster(),q=new T.Vector3(),centre=new T.Vector3(0,.394,0)
+  for(const piece of halves){
+   const {position:p,uv}=piece.geometry.attributes
+   for(let i=0;i<p.count;i++){
+    q.fromBufferAttribute(p,i)
+    if(uv.getY(i)===1)assert.ok(Math.abs(q.z)<1e-6)
+    if(uv.getX(i)!==1)continue
+    const axis=q.clone().sub(centre).normalize()
+    ray.set(q.clone().addScaledVector(axis,.03),axis.negate())
+    const hit=ray.intersectObject(skin)[0]
+    assert.ok(hit&&hit.distance>.033&&hit.distance<.041)
+   }
+  }
+ }
  const pin=coat.children.find(o=>(o as T.Mesh).geometry.type==='TubeGeometry'&&
   (o as T.Mesh).material===material(0xe3b878)) as T.Mesh<T.TubeGeometry>
  const panels=coat.children.filter(o=>(o as T.Mesh).material===material(0xf9f5e6)&&

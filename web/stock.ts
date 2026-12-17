@@ -1,6 +1,11 @@
 import * as T from 'three'
 import {loft,mesh,oval,curve,material} from './mesh'
 
+// Competition colours. Keep the cross-country vest clear of facings.
+export function velvet(coat:number){
+ return coat===0x12284d?0xb92226:coat===0x822733?0x142542:0xc8a362
+}
+
 // Folded fabric is fitted in the bind pose. Bake all panels into the
 // jacket before calculating thoracic weights so the edges move together.
 export function tailoring(root:T.Group,silk:T.Material,ivory:T.Material,brass:T.Material,xc:boolean,low:boolean){
@@ -75,17 +80,35 @@ export function tailoring(root:T.Group,silk:T.Material,ivory:T.Material,brass:T.
   ]
   panel(inset,lapel.map(([x,y,z,X,Y,Z])=>[x-.003,y-.001,z,X-.002,Y-.003,Z+.004]),.006)
   panel(facing,lapel,.008)
-  panel(facing,[
-   [.123,.441,.053,.086,.448,.099],
-   [.112,.463,.054,.071,.452,.119],
-   [.091,.477,.063,.041,.476,.103],
-   [.062,.484,.073,-.01,.485,.088]
-  ],.006)
+  // Roll the upper collar over the shoulder seam and join the
+  // opposite half at the nape. The outer edge sits over the lapel.
+  const roll=[
+   [.125,.444,.054,.101,.432,.108],
+   [.117,.459,.055,.088,.448,.118],
+   [.097,.475,.062,.066,.467,.122],
+   [.069,.487,.072,.036,.479,.12],
+   [.039,.494,.081,0,.484,.116],
+   [.009,.496,.083,-.033,.482,.111],
+   [-.023,.497,.079,-.067,.477,.095],
+   [-.054,.498,.063,-.088,.472,.067],
+   [-.071,.499,.035,-.096,.47,.036],
+   [-.076,.499,0,-.099,.47,0]
+  ]
+  const cloth=material(velvet(outer.getHex()),.91)
+  panel(cloth,roll,.006)
+  // Turn both edges under. The stock narrows toward the nape and
+  // the outer return needs to reach below the curve of the shoulder.
+  const under=(x:number,y:number,z:number,k:number)=>[
+   .014+(x-.014)*k,y-.016,z*k
+  ]
+  band(inset,s,roll.map(([x,y,z])=>[...under(x,y,z,.74),x,y,z]),0,0,2)
+  band(inset,s,roll.map(([,,,x,y,z])=>[x,y,z,...under(x,y,z,.93)]),0,0,2)
+  curve(root,linen,roll.map(([,,,x,y,z])=>[x,y,z*s]),.0015,28,5)
   // Bring the inside edge back down to the shirt. A turned edge
   // has depth in profile even when the front face is edge-on.
   band(inset,s,lapel.map(([x,y,z])=>[x-.011,y,z-.0004,x,y,z]),.0002,0,2)
   curve(root,silk,lapel.map(([x,y,z])=>[x-.0003,y,(z+.0007)*s]),.00155,20,5)
-  curve(root,inset,[[.084,.447,.1*s],[.11,.448,.083*s],[.119,.446,.063*s]],.0011,6,5)
+  curve(root,inset,[[.101,.432,.109*s],[.119,.437,.085*s],[.125,.444,.054*s]],.0012,9,5)
  }
  // The rolled upper edge returns into the wrap. A narrow pleat
  // running down one side keeps the silk from reading as a solid bead.

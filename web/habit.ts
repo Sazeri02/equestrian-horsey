@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {velvet} from './stock'
 import {canvasTexture,mesh,mix,rand} from './mesh'
 
 // The back faces -X. A spectator behind the rider sees +Z on the right.
@@ -87,6 +88,23 @@ export function habit(root:T.Group,silk:T.Material,xc:boolean,low:boolean,number
    c.fillText(circuit?'GRAND PRIX':'ATHENS 04',512,102)
    c.fillStyle='#142333';c.font='bold 100px sans-serif';c.fillText(String(number),512,228)
   }else{
+   // A small embroidered horseshoe on the left breast. It moves with
+   // the coat UVs, including the outer shoulder as the reins come forward.
+   c.save()
+   c.translate(126,132)
+   const shield=new Path2D('M-22 -19 Q0 -15 22 -19 L21 1 Q18 15 0 24 Q-18 15 -21 1 Z')
+   c.lineJoin='round'
+   c.fillStyle='#10203a';c.fill(shield)
+   c.lineWidth=5;c.strokeStyle='#0c1221';c.stroke(shield)
+   c.lineWidth=2.3;c.strokeStyle='#e4c18b';c.stroke(shield)
+   c.clip(shield)
+   c.fillStyle='#'+velvet(base.getHex()).toString(16).padStart(6,'0')
+   c.fillRect(-20,-17,40,9)
+   c.strokeStyle='#fff1cb';c.lineWidth=4.8
+   c.stroke(new Path2D('M-9 -5 C-18 17 18 17 9 -5'))
+   c.strokeStyle='rgba(239,221,181,.32)';c.lineWidth=.85
+   for(let j=-44;j<=44;j+=2.7)c.stroke(new Path2D('M'+j+' -25 l20 50'))
+   c.restore()
    seam(new Path2D('M512 0 L512 365'))
    // The wrap crosses the centre-front UV join. Repeat the fastenings
    // on both ends of the texture so they meet under the domes.

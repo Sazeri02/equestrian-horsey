@@ -1,6 +1,10 @@
-# Development release · 0.10.281
+# Development release · 0.10.282
 
 ## Current build
+
+[Competition colours](colours.md) checks the moving jacket under floodlights and all three outfits in WebGPU. Manifest 52858e7e00a8fbb6 lists 49 payloads totalling 15,739,322 bytes. Estimated gzip size is 12,114,672 bytes.
+
+## Previous build · 0.10.281
 
 [Athens lighting](crosshead.md) compares two banks and follows the first fence from the saddle. Manifest c2fd394f6b29a414 lists 49 payloads totalling 15,738,232 bytes. Estimated gzip size is 12,114,241 bytes.
 
