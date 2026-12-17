@@ -511,7 +511,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duty*(1-.36*first),speed,flex)
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
-   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading)
+   const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
+   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading,trailFold)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    if(!fore){
     rear[0].copy(upper).applyMatrix4(inverseSpine)

@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.270** varies [the reach of the nose over fences](docs/flight-jaw.md) by horse and spread.
+**Development build 0.10.271** opens [the hind legs in flight](docs/flight-hocks.md) while keeping the shoes on the same path.
+
+Build 0.10.270 varies [the reach of the nose over fences](docs/flight-jaw.md) by horse and spread.
 
 Build 0.10.269 adds [the fishing boat vertical](docs/caique.md) to seven Athens courses.
 

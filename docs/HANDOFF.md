@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.270** varies [head carriage in flight](flight-jaw.md) on six mounts. Inspect how the hind legs fold against the quarters in profile.
+The current build **0.10.271** adjusts [the bend at the hock](flight-hocks.md) over rails. Check the crease in the outer thigh on the grey during the fold.
+
+Build **0.10.270** varies [head carriage in flight](flight-jaw.md) on six mounts. Inspect how the hind legs fold against the quarters in profile.
 
 Build **0.10.269** includes [a fishing boat vertical](caique.md). Check the nose angle and rein release in flight against the broadcast side view.
 

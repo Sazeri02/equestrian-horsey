@@ -13,7 +13,7 @@ function bound(value:number,limit:number,soft:number){
  const x=value-limit+soft
  return x<0?value:limit-soft*Math.exp(-x/soft)
 }
-export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false){
+export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0){
  const fore=index%2===1,bind=landmarks(index)
  const [H,A,B,C]=bind
  const a=H.distanceTo(A),b=A.distanceTo(B),c=B.distanceTo(C)
@@ -55,6 +55,9 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
   const trail=ramp((-dir.x-.54)/.41)
   const lift=ramp((dir.y+.60)/.37)
   fold+=.198*trail*lift*ramp((freedom-fold)/.39)*ramp((reach-.68)/.178)
+  // At the crest carry the hock below the dock while the hind
+  // cannon streams out behind. Ease back before the forefeet land.
+  fold+=(freedom-fold)*trailFold*trail*ramp((reach-.71)/.17)
  }
  // Avoid driving the cannon through the forearm as the withers fall.
  // Solve for a minimum elbow-to-fetlock chord, then transfer the

@@ -90,7 +90,11 @@ try{
  const sum=k=>data.reduce((n,r)=>n+r[k],0)
  if(!process.env.BASELINE){
   assert.equal(sum('raised'),0)
-  assert.ok(sum('fold')<4000)
+  // Count individual legs at 120 Hz. Keep a short hip-to-hock
+  // distance from becoming the price of a lower, more open hock.
+  assert.ok(sum('fold')<3700)
+  assert.ok(sum('high')<5600)
+  assert.ok(sum('bunched')<=195)
  }
  console.log(JSON.stringify(data))
 }finally{await b.close()}

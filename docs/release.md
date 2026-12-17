@@ -1,6 +1,10 @@
-# Development release · 0.10.270
+# Development release · 0.10.271
 
 ## Current build
+
+[Hind leg clearance in flight](flight-hocks.md) includes a matched Trackside comparison and measurements from all ten Challenge routes. Manifest 1468654e29bf32c2 lists 49 payloads totalling 15,728,298 bytes. Estimated gzip size is 12,109,915 bytes.
+
+## Previous build · 0.10.270
 
 [Head carriage in flight](flight-jaw.md) compares the previous and current release, with the grey on sand and the bay on grass. Manifest 3a5a497dc76323f1 lists 49 payloads totalling 15,728,192 bytes. Estimated gzip size is 12,109,886 bytes.
 
