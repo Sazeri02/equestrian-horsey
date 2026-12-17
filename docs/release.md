@@ -1,6 +1,10 @@
-# Development release · 0.10.264
+# Development release · 0.10.265
 
 ## Current build
+
+[The approach to water](pool-camera.md) includes the comparison in WebGPU, a WebGL2 sequence and geometric visibility checks for six courses. Manifest 9c6d6e7a71de9d71 lists 49 payloads totalling 15,721,962 bytes. Estimated gzip size is 12,107,058 bytes.
+
+## Previous build · 0.10.264
 
 [Video board geometry](video-board.md) includes matched small and large feeds and a count of the triangles submitted through the first combination. Manifest 6cf623dbff01b3a2 lists 49 payloads totalling 15,721,712 bytes. Estimated gzip size is 12,106,959 bytes.
 

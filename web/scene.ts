@@ -3,7 +3,7 @@ import {saddleView} from './saddle-view'
 import {deposit} from './deposit'
 import {crosslight} from './crosslight'
 import {exposure} from './panning'
-import {boom,portraitFocus,lensHeight,portraitAngle} from './portrait-lens'
+import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from './portrait-lens'
 import {loadLight} from './stadium-light'
 import {loadFootingScans} from './footing-scans'
 import {cover} from './cover'
@@ -236,7 +236,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    if(cam===5&&arena){
     pos=pt(boom.ahead,0,boom.side)
-    pos.y=y+lensHeight(pos.x,pos.z,h)
+    pos.y=y+lensHeight(pos.x,pos.z,h)+waterLift(course,pos.x,pos.z)
     target=pt(boom.focus,portraitFocus(h))
     fov=portraitAngle(aspect,bottomInset)
     if(bottomInset>0)camera.setViewOffset(innerWidth,innerHeight,0,.5*innerHeight*bottomInset,innerWidth,innerHeight)

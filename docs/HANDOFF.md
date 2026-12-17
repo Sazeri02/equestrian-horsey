@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.264** uses [the original horse triangles on the arena video feed](video-board.md). Compare the small screen during turns and on hardware. Check the near palms on the way into water.
+The current build **0.10.265** raises [the Portrait camera over the near palms](pool-camera.md) in Athens. Check camera motion in a full round, including offsets and unusually wide turns.
+
+Build **0.10.264** uses [the original horse triangles on the arena video feed](video-board.md). Compare the small screen during turns and on hardware. Check the near palms on the way into water.
 
 Build **0.10.263** changes [the open water planting](palms.md). Check foreground fronds in Portrait and profile the video board during the opening combination.
 

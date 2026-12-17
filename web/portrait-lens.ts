@@ -1,3 +1,4 @@
+import type {Course} from '../content/courses'
 import {clip} from './mesh'
 
 // Three-quarter view of the horse. Use the same boom on every side of a
@@ -14,3 +15,16 @@ export function portraitAngle(aspect:number,bottomInset:number){
  return 2*Math.atan(tangent)*180/Math.PI
 }
 export const portraitFocus=(jump:number)=>1.33+.65*jump
+
+// Rise past the palms at open water. Drive the transition by distance
+// to the pool so a direct seek and a moving replay use the same shot.
+export function waterLift(c:Course,x:number,z:number){
+ if(c.circuit?.site||c.mode!==0&&c.mode!==3)return 0
+ let lift=0
+ for(const g of c.g)if(g.k===2){
+  const dx=x-g.p[0]-.5*g.l*g.d[0],dv=-z-g.p[1]-.5*g.l*g.d[1]
+  const t=clip((14-Math.hypot(dx,dv))/9)
+  lift=Math.max(lift,t*t*(3-2*t))
+ }
+ return .88*lift
+}

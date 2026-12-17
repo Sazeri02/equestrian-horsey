@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.264** reduces [the work to refresh the Athens video board](docs/video-board.md).
+**Development build 0.10.265** keeps [the approach to water visible in Portrait](docs/pool-camera.md).
+
+Build 0.10.264 reduces [the work to refresh the Athens video board](docs/video-board.md).
 
 Build 0.10.263 adds [layered palm bark and leaves along the water](docs/palms.md).
 

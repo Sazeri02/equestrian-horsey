@@ -69,6 +69,7 @@ npx --no-install tsx tests/open-water.ts
 npx --no-install tsx tests/stock.ts
 npx --no-install tsx tests/pursuit.ts
 npx --no-install tsx tests/portrait-lens.ts
+npx --no-install tsx tests/water-lens.ts
 npx --no-install tsx tests/trackside.ts
 npx --no-install tsx tests/back.ts
 npx --no-install tsx tests/opening.ts

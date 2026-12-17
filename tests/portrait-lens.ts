@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {boom,portraitFocus,lensHeight,portraitAngle} from '../web/portrait-lens'
+import {boom,portraitFocus,lensHeight,portraitAngle,waterLift} from '../web/portrait-lens'
 import {Vector3,PerspectiveCamera} from 'three'
 import {Run} from '../web/run'
 import {empty,angle} from '../web/sim'
@@ -28,7 +28,7 @@ for(let site=0;site<stops.length;site++){
   const points=[[1.21,1.91],[.59,1.21],[.07,2.32]]
   for(const item of out){
    const {d,h,w}=item
-   const x=s[1]+d*Math.sin(yaw)-w*Math.cos(yaw),v=s[2]+d*Math.cos(yaw)+w*Math.sin(yaw),y=!h?lensHeight(x,-v,s[17]):Math.abs(x)>44.7||Math.abs(v)>59.6?Math.max(3.69,h+.4*s[17]):h+.4*s[17]
+   const x=s[1]+d*Math.sin(yaw)-w*Math.cos(yaw),v=s[2]+d*Math.cos(yaw)+w*Math.sin(yaw),y=!h?lensHeight(x,-v,s[17])+waterLift(c,x,-v):Math.abs(x)>44.7||Math.abs(v)>59.6?Math.max(3.69,h+.4*s[17]):h+.4*s[17]
    if(item.last)item.delta=Math.max(item.delta,Math.abs(item.last-y))
    item.last=y
    if(!h){
