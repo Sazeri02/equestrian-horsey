@@ -77,3 +77,32 @@ console.log('score',r.score,'checked against the saved round')
  assert.deepEqual(pose(730),pair)
  console.log('Landing at first touch, compression and release',states[0],states[20],states[48])
 }
+
+// A contact is inserted before the simulation knows when the shoe
+// will release. A seek, however, can already know the release time.
+{
+ const stamp:Impression={x:0,v:0,tick:10,dir:.026,limb:0,speed:8}
+ const grid=sandGrid(true)
+ grid.add(stamp)
+ const points=(g:typeof grid,t:number)=>{
+  g.advance(t)
+  return [g.depth(0,.065),g.depth(0,-.066),g.depth(0,-.121),g.depth(-.048,-.121),g.depth(.048,-.121)]
+ }
+ const settled=points(grid,27)
+ stamp.off=44;stamp.releaseDir=stamp.dir+.27
+ assert.deepEqual(points(grid,44),settled)
+ const partial=points(grid,48.5),end=points(grid,53)
+ assert.equal(end[0],settled[0])
+ assert(end[1]<partial[1]&&partial[1]<settled[1])
+ assert(end[2]>partial[2]&&partial[2]>settled[2])
+ assert(end[3]>end[4]+.004)
+ const restored=sandGrid(true)
+ restored.add({...stamp})
+ for(const [tick,expected] of [[110,end],[42,settled],[48.5,partial],[53,end],[44,settled],[900,end]] as const){
+  assert.deepEqual(points(restored,tick),expected)
+ }
+ const slow=sandGrid(true)
+ slow.add({...stamp,speed:1})
+ assert.deepEqual(points(slow,24),points(slow,82))
+ console.log('Hind release',settled,partial,end)
+}

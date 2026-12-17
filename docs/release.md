@@ -1,6 +1,10 @@
-# Development release · 0.10.271
+# Development release · 0.10.272
 
 ## Current build
+
+[Sand at breakover](heel-release.md) shows the release in both rendering paths and checks live versus restored patches. Manifest 7464ca0cd9d5a9b3 lists 49 payloads totalling 15,728,860 bytes. Estimated gzip size is 12,110,205 bytes.
+
+## Previous build · 0.10.271
 
 [Hind leg clearance in flight](flight-hocks.md) includes a matched Trackside comparison and measurements from all ten Challenge routes. Manifest 1468654e29bf32c2 lists 49 payloads totalling 15,728,298 bytes. Estimated gzip size is 12,109,915 bytes.
 

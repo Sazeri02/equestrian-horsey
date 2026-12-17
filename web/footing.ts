@@ -5,7 +5,7 @@ import {clip,canvasTexture,mesh} from './mesh'
 // apron goes ten metres past the short sides. Use integral tile IDs
 // and sample both sides of a shared edge at the same grid coordinate.
 export type Impression={x:number,v:number,dir:number,tick:number,limb:number,speed:number,landing?:boolean,off?:number,releaseDir?:number}
-const size=.4,extent=.187
+const size=.4,extent=.19
 function dimensions(jumping:boolean){
  const [w,l,offset]=jumping?[90,120,0]:[40,80,30]
  const nx=w/size,nv=l/size,x0=w/2,v0=l/2-offset
@@ -15,7 +15,8 @@ function dimensions(jumping:boolean){
 }
 const {sin,cos,exp,sqrt,min,max,abs}=Math
 const smooth=(a:number)=>{a=clip(a);return a*a*(3-2*a)}
-type Stamp=Impression & {c:number,s:number,load:number,weight:number,travel:number}
+type Stamp=Impression & {c:number,s:number,load:number,weight:number,travel:number,
+ contact:Impression,scuff:number,turn:number,revision:number}
 const settling=12
 // The contact tick is the first sample of load. Pressure builds faster
 // on the first forefoot after a jump. Let the heel print settle before
@@ -43,17 +44,28 @@ export function sandGrid(jumping=false){
  const {w,l,offset,ix,iv,id,nx,nv}=dimensions(jumping)
  const tiles=new Map<number,Stamp[]>()
  const impressions:Stamp[]=[]
- let last=-Infinity
+ let last=-Infinity,revision=0
  function advance(tick:number){
   if(tick===last)return false
   const from=Math.min(tick,last)-settling
+  revision++
   last=tick
   let touched=false
   for(let i=impressions.length-1;i>=0;i--){
    const m=impressions[i]
-   if(m.tick<=from)break
+   // A planted heel can lift long after the print stopped settling.
+   // Read the same release as the spray, even on a restored contact.
+   const {off,releaseDir}=m.contact
+   if(m.tick<=from){
+    if(!jumping)break
+    if(off===undefined||off<=from)continue
+   }
    const {weight,travel}=pressure(tick-m.tick,!!m.landing,clip((m.speed-1)/5))
-   if(weight!==m.weight||travel!==m.travel){
+   const kick=jumping&&off!==undefined?smooth((tick-off)/9)*clip((m.speed-1.05)/6.6):0
+   const scuff=kick*(m.limb%2?.52:1)
+   const turn=scuff?clip(sin((releaseDir??m.dir)-m.dir)*1.7,-.45,.45):0
+   if(weight!==m.weight||travel!==m.travel||scuff!==m.scuff||turn!==m.turn){
+    m.scuff=scuff;m.turn=turn;m.revision=revision
     m.weight=weight;m.travel=travel;touched=true
    }
   }
@@ -63,7 +75,7 @@ export function sandGrid(jumping=false){
   if(abs(m.x)>w/2+extent||abs(m.v-offset)>l/2+extent||m.limb<0||m.limb>3)return
   const dir=m.dir+(m.limb<2?-.026:.026)
   last=Math.min(last,m.tick-1)
-  const stamp={...m,weight:1,travel:0,s:sin(dir),c:cos(dir),load:.69+.23*clip(m.speed/3.3)+.08*Number(m.limb%2===1)}
+  const stamp={...m,contact:m,scuff:0,turn:0,revision:0,weight:1,travel:0,s:sin(dir),c:cos(dir),load:.69+.23*clip(m.speed/3.3)+.08*Number(m.limb%2===1)}
   impressions.push(stamp)
   for(let j=max(0,iv(m.v-extent));j<=min(nv-1,iv(m.v+extent));j++)
    for(let i=max(0,ix(m.x-extent));i<=min(nx-1,ix(m.x+extent));i++){
@@ -80,7 +92,18 @@ export function sandGrid(jumping=false){
    if(dx*dx+dv*dv>.0256)continue
    const side=dx*m.c-dv*m.s,forward=dx*m.s+dv*m.c
    const load=m.load*min(m.weight,1+.33*smooth((forward+.07)*10))
-   const k=relief(side,forward-m.travel*smooth((forward+.015)*11),!!(m.limb%2),load)
+   let k=relief(side,forward-m.travel*smooth((forward+.015)*11),!!(m.limb%2),load)
+   if(m.scuff&&forward<.035){
+    // The loose heel opens into a narrow scrape. The trailing bank
+    // follows the turn of the shoe as the last grains leave it.
+    const t=smooth((.035-forward)/.093)*smooth((.15+forward)/.034)
+    const across=side-m.turn*forward
+    const lane=clip(1-(across/.083)**2)
+    const rim=clip(1-((abs(across)-.071)/.031)**2)
+    const bank=clip(1-((forward+.121)/.031)**2)
+    const cut=clip(1-((forward+.063)/.069)**2)
+    k+=m.scuff*t*smooth((.0256-dx*dx-dv*dv)/.005)*((.008*bank-.009*cut)*lane+.005*rim*cut)
+   }
    // A new impression compresses old ridges without excavating an
    // arbitrarily deep pit even during repeated steps on the spot.
    if(k<0)h=min(0,h)*.49+k
@@ -88,7 +111,7 @@ export function sandGrid(jumping=false){
   }
   return clip(h,-.018,.0105)
  }
- return {add,depth,advance,tiles,impressions,clear(){last=-Infinity;tiles.clear();impressions.length=0}}
+ return {add,depth,advance,tiles,impressions,get revision(){return revision},clear(){last=-Infinity;tiles.clear();impressions.length=0}}
 }
 // Passes parallel to the long side, overlapping on the return. The
 // compacted perimeter follows the dressage track inside the boards.
@@ -149,7 +172,7 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
  // and reconstructed directly from the world contact history.
  const stride=width+2,halo=stride*stride
  const cache=Array.from({length:capacity},()=>({
-  key:-1,moving:false,h:new Float32Array(halo),stampCount:-1,complete:false,
+  key:-1,revision:-1,h:new Float32Array(halo),stampCount:-1,complete:false,
   tint:new Float32Array(samples),source:new Float32Array(halo)
  }))
  const attributes=[p,normal,color,uv]
@@ -200,9 +223,10 @@ export function courtSurface(sc:T.Scene,tex:T.Texture,low:boolean,jumping=false,
    }
    const bin=grid.tiles.get(key)!
    const full=d<=reach-1.53
-   const moving=jumping&&tick-bin[bin.length-1].tick<settling
-   const refresh=info.key!==key||info.stampCount!==bin.length||moving||info.moving
-   info.moving=moving
+   // Refresh on the final release sample too, including skipped
+   // ticks and reverse seeks. Adjacent tiles share stamp revisions.
+   const refresh=info.key!==key||info.stampCount!==bin.length||(jumping&&bin.some(m=>m.revision>info.revision))
+   info.revision=grid.revision
    if(!refresh&&full&&info.complete)continue
    const a=key%nx,b=Math.floor(key/nx),left=a*segments,top=b*segments
    const {h,source,tint}=info
