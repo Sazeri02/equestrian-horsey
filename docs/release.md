@@ -1,6 +1,10 @@
-# Development release · 0.10.268
+# Development release · 0.10.269
 
 ## Current build
+
+[The fishing boat vertical](caique.md) shows both camera angles and the checks for the falling pole. Manifest e17af78a876672e1 lists 49 payloads totalling 15,727,937 bytes. Estimated gzip size is 12,109,745 bytes.
+
+## Previous build · 0.10.268
 
 [Tail ends after landing](tail-tips.md) shows the bay and grey through the first Athens combination. It includes the compact scenery comparison and clearance checks. Manifest 94aa842d9add7024 lists 49 payloads totalling 15,725,925 bytes. Estimated gzip size is 12,108,882 bytes.
 

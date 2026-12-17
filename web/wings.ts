@@ -1,3 +1,4 @@
+import {caique,planks} from './caique'
 import {courtyard,blueGate} from './courtyard'
 import {span} from './span'
 import {pegasus} from './pegasus'
@@ -24,6 +25,8 @@ export function wingStyle(c:Course,g:Gate){
  if(!site&&g.style===6&&!g.part&&g.num===c.g.find(a=>a.k===1&&a.style===6&&!a.part&&a.h>=1.1&&a.num>2&&a.num!==9)?.num)return 'pegasus'
  if(!site&&g.style===4&&g.l>=1&&!g.part&&g.num>=6&&
     !c.g.some(a=>a.k===1&&a.style===4&&a.l>=1&&!a.part&&a.num>g.num))return 'span'
+ if(!site&&g.style===5&&!g.part&&!g.l&&g.h>=1.1&&g.num>1&&
+    g.num===c.g.find(a=>a.k===1&&a.style===5&&!a.part&&!a.l&&a.h>=1.1&&a.num>1&&a.num!==9&&a.num!==11)?.num)return 'caique'
  if(!site&&g.style===0)return 'drachma'
  if(g.style===2)return 'lattice'
  return g.style===1?'athens':''
@@ -285,6 +288,7 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  wing.rotation.y=side<0?PI:0
  const n=low?10:24,stop=stops[c.circuit?.site??0]
  if(style==='aqueduct')aqueductWing(wing,low)
+ else if(style==='caique')caique(wing,y,low)
  else if(style==='courtyard')courtyard(wing,y,side,low)
  else if(style==='span')span(wing,y,g.l,side,low)
  else if(style==='meander')meander(wing,y,g.l,side,low)
@@ -349,6 +353,7 @@ function wavePanel(p:T.Group,g:Gate,level:number,low:boolean){
 
 export function filler(p:T.Group,g:Gate,style:string,low=false){
  const level=g.h-(g.l?.11:0)
+ if(style==='caique')planks(p,g.w,level)
  if(style==='courtyard')blueGate(p,g.w,level)
  if(style==='meander')meanderPanel(p,g.w,level)
  if(style==='ionic'&&level>.9&&(g.part===1||g.part===2))wavePanel(p,g,level,low)

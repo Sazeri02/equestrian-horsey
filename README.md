@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.268** softens [the ends of the tail in Follow](docs/tail-tips.md) through landing and recovery.
+**Development build 0.10.269** adds [the fishing boat vertical](docs/caique.md) to seven Athens courses.
+
+Build 0.10.268 softens [the ends of the tail in Follow](docs/tail-tips.md) through landing and recovery.
 
 Build 0.10.267 adds [grass, sand and moving shadows to the Athens arena screen](docs/relay-floor.md).
 

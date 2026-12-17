@@ -62,15 +62,49 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
    filler(bar,g,style,low)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
-    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-(style==='courtyard'?.09:.4),key+' rail clearance')
+    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-(style==='courtyard'?.09:style==='caique'?.20:.4),key+' rail clearance')
    })
-   assert.equal(n>0,style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
+   assert.equal(n>0,style==='caique'||style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
    if(n)panels++
   })
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,18)
+assert.equal(kinds.size,19)
+const boats=[]
+for(const [site] of stops.entries())for(const course of coursesAt(site)){
+ const c=visit(course,site,0,false)
+ const found=c.g.filter(g=>wingStyle(c,g)==='caique')
+ assert(found.length<=(site?0:1))
+ for(const g of found){
+  assert(!g.part&&!g.l&&g.h>=1.1)
+  boats.push([course.id,g.num])
+  const panel=new T.Group()
+  filler(panel,g,'caique')
+  const bounds=new T.Box3().setFromObject(panel)
+  for(let i=0;i<=240;i++){
+   const {y,tilt,slide}=polePose(fall(g,0),i/240)
+   const end=y-Math.abs(Math.sin(tilt))*(g.w+.162)/2
+   assert(end-.051>bounds.max.y||.051-slide<bounds.min.z)
+  }
+  for(const low of [true,false])withDetail(low,()=>{
+   const hulls=new T.Group()
+   for(const side of [-1,1])decorateWing(hulls,hulls,c,g,side,g.h+.44,low)
+   bake(hulls,true)
+   check(hulls,x=>assert(Math.abs(x)>g.w/2+.14))
+   for(const side of [-1,1])for(const z of [-1,1]){
+    const r=new T.Raycaster(new T.Vector3(side*(g.w/2+.64),.72*g.h,z),new T.Vector3(0,0,-z))
+    const hit=r.intersectObject(hulls,true)[0]
+    assert(hit&&hit.point.z*z>.1)
+   }
+  })
+  check(panel,(x,y,z)=>{
+   if(Math.abs(x)<=g.w/2)assert(z>.083)
+  })
+ }
+}
+console.log('Boat verticals',boats)
+assert(boats.length>=4)
 for(const [site] of stops.entries())for(const track of coursesAt(site)){
  const c=visit(track,site,0,false)
  const found=c.g.filter(g=>wingStyle(c,g)==='span')
