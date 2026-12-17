@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {mounts} from '../content/circuit'
-import {carriageOffset,rebalance} from '../web/carriage'
+import {carriageOffset,flightJaw,rebalance} from '../web/carriage'
 
 const tau=2*Math.PI,zero={nod:0,jaw:0,yaw:0}
 const signatures=new Set<string>(),bends=new Set<number>()
@@ -49,3 +49,27 @@ for(const [i] of mounts.entries())for(const related of [false,true]){
  for(let j=1;j<samples.length;j++)assert(Math.abs(samples[j]-samples[j-1])<.071)
 }
 assert.equal(peaks.size,mounts.length)
+
+// The pole may change width and the mount can change between rounds.
+// Test each combination at twice the simulation frequency.
+const folds=new Set<number>()
+for(const [i] of mounts.entries()){
+ const narrow=flightJaw(.47,i,0)
+ folds.add(narrow)
+ assert(flightJaw(.47,i,1.65)>narrow)
+ for(const spread of [0,.45,1.1,1.75,3.25]){
+  const peak=flightJaw(.47,i,spread)
+  const at=(k:number)=>flightJaw(k/240,i,spread)
+  let step=0
+  for(let k=-1;k<=242;k++){
+   const delta=at(k)-at(k-1)
+   if(k/240<=.145||k/240>=.845)assert.equal(at(k),0)
+   assert(at(k)>=0&&at(k)<=peak&&peak<.34)
+   assert(k<=114?delta>=0:delta<=0)
+   assert(Math.abs(delta)<.0074&&Math.abs(delta-step)<.0005)
+   step=delta
+  }
+ }
+}
+assert.equal(folds.size,mounts.length)
+console.log('Smooth poll rotation on both sides of the crest across',folds.size,'mounts')

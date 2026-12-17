@@ -1,6 +1,10 @@
-# Development release · 0.10.269
+# Development release · 0.10.270
 
 ## Current build
+
+[Head carriage in flight](flight-jaw.md) compares the previous and current release, with the grey on sand and the bay on grass. Manifest 3a5a497dc76323f1 lists 49 payloads totalling 15,728,192 bytes. Estimated gzip size is 12,109,886 bytes.
+
+## Previous build · 0.10.269
 
 [The fishing boat vertical](caique.md) shows both camera angles and the checks for the falling pole. Manifest e17af78a876672e1 lists 49 payloads totalling 15,727,937 bytes. Estimated gzip size is 12,109,745 bytes.
 

@@ -44,3 +44,14 @@ export function rebalance(time:number,flight:number,launch:number,speed:number,c
 export function carriageHeight(mount:number){
  return styles[mount]?.height??0
 }
+
+// Rotation at the poll, independent of the withers. The chin comes
+// forward as the knees fold, then settles before the landing reach.
+// A longer oxer draws the head out farther than a single upright.
+const reach=[.19,.258,.119,.147,.286,.165]
+export function flightJaw(arc:number,mount:number,spread:number){
+ if(arc<=.145||arc>=.845)return 0
+ const open=smooth((arc-.145)/.283)
+ const settle=smooth((arc-.517)/.328)
+ return ((reach[mount]??reach[0])+.045*smooth((spread-.32)/1.32))*open*(1-settle)
+}

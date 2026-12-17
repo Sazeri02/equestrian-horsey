@@ -71,3 +71,16 @@ for(const name of ['stadium','field']){
   console.log(name,k,'min median max',...[0,Math.floor(rows.length/2),rows.length-1].map(i=>sorted[i][k].toFixed(5)), 'at min and max', ...[sorted[0],sorted.at(-1)].map(q=>q.id+' '+q.t))
  }
 }
+
+// A gate becomes "cleared" at its front plane. Switching on the
+// rotation there instead of at takeoff can jump the bit in one tick.
+for(const {id,rows} of windows){
+ if(id==='xc'||id==='return')continue
+ for(const [i,r] of rows.entries()){
+  if(!i||r.arc<.26||r.arc>.69)continue
+  const prev=rows[i-1]
+  assert.ok(Math.abs(r.angle-prev.angle)<2,'Poll rotation at '+id+' '+r.t)
+  assert.ok(Math.hypot(...r.bit.map((x,j)=>x-prev.bit[j]))<.04,'Bit motion at '+id+' '+r.t)
+  assert.ok(r.error<1e-6&&r.gap>.36,'Contact at '+id+' '+r.t)
+ }
+}

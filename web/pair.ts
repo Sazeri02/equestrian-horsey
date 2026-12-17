@@ -19,7 +19,7 @@ import {habit,coatButtons,tailPattern} from './habit'
 import {saddlecloth,flap} from './saddlecloth'
 import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
-import {carriageHeight,carriageOffset,rebalance} from './carriage'
+import {carriageHeight,carriageOffset,flightJaw,rebalance} from './carriage'
 import {mountBody} from './conformation'
 import {throat} from './throat'
 import {crest,height as crestHeight} from './mane'
@@ -458,11 +458,16 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const related=(field?.g[s[46]+1]?.part??0)>1
   const rebound=!air&&!xc&&kind===1?rebalance(landing,s[43],s[42],speed,col,related,mount):0
   const mouth=!air&&!xc&&kind===1?rebalance(landing-(related?.025:.05),s[43],s[42],speed,col,related,mount):0
+  // The simulation records the cleared gate only on crossing its
+  // front plane. Before that tick the course cursor still points
+  // to this fence. Use one spread through the entire approach arc.
+  const fence=air&&!xc?field?.g[s[46]||s[24]]:undefined
+  const reachJaw=fence?.k===1?flightJaw(arc,mount,fence.l):0
   const lipMotion=mouthing(t,mount,mouth,col)
   moveChin(lipMotion)
   lip.morphTargetInfluences![0]=lipMotion
   const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
-  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion))
+  const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion+reachJaw))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)
   headM.multiply(new T.Matrix4().makeTranslation(1.08,0,0)).multiply(twist).multiply(new T.Matrix4().makeTranslation(-1.08,0,0))
   const pelvis=quarters(s,loadBlend,push,rounding,bend)
