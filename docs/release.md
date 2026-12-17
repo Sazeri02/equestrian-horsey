@@ -1,6 +1,10 @@
-# Development release · 0.10.286
+# Development release · 0.10.287
 
 ## Current build
+
+[The mounted view](pinna.md) shows the two ears flex independently as the horse approaches a rail. Manifest ac504b6732c8d723 lists 49 payloads totalling 15,743,188 bytes. Estimated gzip size is 12,116,050 bytes.
+
+## Previous build · 0.10.286
 
 [Bay under floodlights](sable.md) tracks the shoulder and flank as the horse takes off and lands under the lights. Manifest ad5f0765c0fd2b0a lists 49 payloads totalling 15,742,568 bytes. Estimated gzip size is 12,115,840 bytes.
 

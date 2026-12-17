@@ -162,8 +162,8 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
 }
 // Short hair grows from the bowl and turns towards the ends. The seam
 // runs down the inside of the ear. Repeat the same strokes across it.
-function napMap(){
- const r=rand(2884)
+function napMap(side:number){
+ const r=rand(2884+side)
  const map=canvasTexture(384,512,c=>{
   c.fillStyle='#e8e5e3';c.fillRect(0,0,384,512)
   for(let i=0;i<12500;i++){
@@ -175,11 +175,27 @@ function napMap(){
     c.beginPath();c.moveTo(a,y);c.quadraticCurveTo(a+.67*drift,y-.35*h,a+drift,y-h);c.stroke()
    }
   }
+  // Short bundles lie flat at the root and sweep inwards along
+  // the rear of the pinna. Keep them large enough to survive the
+  // first mip levels in the mounted camera. Leave the cup alone.
+  for(let i=0;i<1300;i++){
+   const x=88+208*r(),y=548*r(),u=(x-192)/104
+   const peak=Math.sin(pi*Math.min(1,y/512))
+   const h=(15+29*r())*(.62+.38*peak)
+   const drift=h*(-.39*u+.10*side+.09*cos(.041*y)+.17*(r()-.5))
+   const light=r()<.48+.22*Math.abs(u)
+   for(let k=0;k<4;k++){
+    const a=x+7*r(),b=y+12*r()
+    c.lineWidth=.5+1.65*r()
+    c.strokeStyle=light?'#fff6ea85':'#260e0b50'
+    c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(a+.28*drift,b-.54*h,a+drift+3*r(),b-h);c.stroke()
+   }
+  }
  })
  map.wrapS=T.RepeatWrapping
  return map
 }
-const nap=napMap()
+const naps=[napMap(-1),napMap(1)]
 
 // A relative shape for the cartilage and the fine hair on it. Ramp
 // the angle from zero at the root. Use the same curve for both layers
@@ -208,6 +224,7 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const ear=group(parent,1.067,2.021,.073*side)
  const n=low?18:36,rows=low?12:23
  const tint=new T.Color(pigment.ear),edge=new T.Color(pigment.rim)
+ const tip=new T.Color(pigment.tip)
  const warm=new T.Color(0x9b5748),cream=new T.Color(0xcda784)
  // Positive angles run towards the outer rim. Roll the two edges by
  // different amounts and let the tip lean a little towards the midline.
@@ -225,6 +242,13 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
   const col=tint.clone().lerp(edge,.26*back*swell+.36*rub)
   col.lerp(warm,cup*(.19+.56*swell)).lerp(edge,lip*.73)
   col.multiplyScalar((.65+.67*sin(pi*b*.87))*(1-.56*b**4)*(1-.28*fold-.4*root*cup-.53*cup**2))
+  // Reflected light picks out the rolled edges beside a darker
+  // central crease. Use the mount's guard hair and tip pigments.
+  const ridge=Math.exp(-39*(s-.46+.16*b)**2)
+  const rim=Math.exp(-60*(Math.abs(s)-.96)**2)
+  const napLight=back*(.43*ridge+.52*rub)+.62*rim*(1-cup)
+  col.lerp(tip,clip(napLight)*(.26+.74*swell))
+  col.multiplyScalar(1+back*(.28*swell-.35*fold)+.52*rim*swell)
   return [v,col]
  }
  const skin=sheet(n,rows,(a,b)=>shell(a*2*pi,b))
@@ -233,6 +257,7 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
   const i=j*(n+1),a=V().fromBufferAttribute(normal,i).add(V().fromBufferAttribute(normal,i+n)).normalize()
   for(const k of [i,i+n])normal.setXYZ(k,a.x,a.y,a.z)
  }
+ const nap=naps[side<0?0:1]
  const coat=soft(.68)
  coat.map=nap
  if(!low){coat.bumpMap=nap;coat.bumpScale=.00055}
