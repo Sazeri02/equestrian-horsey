@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {Color,Group,Vector3} from 'three'
+import {Color,Group,Vector3,MeshStandardMaterial} from 'three'
 import {clothing} from '../web/apparel'
 import {coatButtons,habitShape} from '../web/habit'
 
@@ -25,6 +25,21 @@ for(const low of [false,true]){
    pose(start,elbow,end,axis)
   }
   draw(12)
+  // The shoulder rolls into the jacket instead of ending in a ball.
+  // Measure the centre of the first ring independently of tessellation.
+  let centre=0
+  for(let i=0;i<n;i++)centre+=position.getZ(i)/n
+  assert.ok(centre*side<-.032&&centre*side>-.038)
+  const uv=cloth.geometry.attributes.uv,thread=(cloth.material as MeshStandardMaterial).map
+  if(low){
+   assert.equal(uv,undefined)
+   assert.equal(thread,null)
+  }else{
+   assert.ok(thread?.generateMipmaps)
+   assert.equal(uv.count,position.count)
+   assert.ok(uv.array.every(Number.isFinite))
+  }
+  const cut=uv?.array.slice()
   const normal=cloth.geometry.attributes.normal,bind=position.array.slice(),last=bind.slice()
   for(let k=13;k<=105;k++){
    draw(k)
@@ -47,6 +62,7 @@ for(const low of [false,true]){
   }
   draw(12)
   assert.deepEqual(position.array,bind)
+  assert.deepEqual(uv?.array,cut)
  }
  console.log({low,min,count,max})
  assert.ok(max<.006)

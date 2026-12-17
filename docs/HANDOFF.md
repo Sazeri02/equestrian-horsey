@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.278** blocks [sunlight under the grandstand](roof-grass.md) on daytime Athens grass. Review the darker edge from ground level on hardware.
+The current build **0.10.279** draws the [sleeve head](sleeve-head.md) into the jacket. Check the underarm at full extension and low angles.
+
+Build **0.10.278** blocks [sunlight under the grandstand](roof-grass.md) on daytime Athens grass. Review the darker edge from ground level on hardware.
 
 Build **0.10.277** gives [spectators with cameras](crowd-optics.md) solid arms and recessed glass. Inspect distant transitions during lateral tracking.
 

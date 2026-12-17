@@ -1,6 +1,6 @@
 import type {seatPanel} from './seat-panel'
 import * as T from 'three'
-import {V,clip,mesh,loft,curve,group,oval,box,bake,material} from './mesh'
+import {V,clip,mesh,loft,curve,group,oval,box,bake,material,rand} from './mesh'
 type Row=[number,number,number,number?,number?]
 // Centre distance in limb segments, front and lateral radii, value, fold.
 const breeches:Row[]=[
@@ -9,7 +9,7 @@ const breeches:Row[]=[
  [.844,.076,.071,.99,.004],[.883,.075,.068,.95,-.002],[.91,.075,.068,1,.004],[.944,.073,.067,.95,-.001],
  [.984,.072,.066,1,.003],[1.03,.069,.065],[1.088,.066,.061,1,.001],[1.13,.065,.061,.96,.003],[1.186,.061,.057,.81],[1.244,.053,.049,.73]]
 const coat:Row[]=[
- [-.208,.002,.002,.9],[-.183,.038,.038],[-.115,.06,.061],[-.026,.071,.071],[.052,.073,.075],
+ [-.211,.002,.002,.9],[-.196,.037,.035],[-.145,.061,.054],[-.061,.069,.065],[.052,.072,.072],
  [.15,.071,.072],[.38,.066,.065],[.57,.061,.059],[.68,.059,.056,.97,.002],[.75,.058,.054,1,.003],
  [.79,.056,.053,.91,-.001],[.836,.056,.052,1.09,.006],[.867,.055,.052,.78,-.002],[.906,.054,.051,1,.004],
  [.957,.054,.051,.95,-.001],[1.02,.054,.05,1,.004],[1.075,.055,.05,.91,-.002],[1.103,.056,.051,1.04,.004],
@@ -46,7 +46,7 @@ function sleeveRows(){
   const [s,f,w]=row,next=coat[i+1]
   if(s>=1.74){rows.push(row);continue}
   rows.push([s,f,w])
-  const steps=Math.ceil((next[0]-s)/(s<.26?.027:s<.56?.054:s<1.31?.016:.044))
+  const steps=Math.ceil((next[0]-s)/(s<-.026?.013:s<.26?.027:s<.56?.054:s<1.31?.016:.044))
   for(let j=1;j<steps;j++){
    const t=j/steps
    rows.push([s+(next[0]-s)*t,f+(next[1]-f)*t,w+(next[2]-w)*t])
@@ -62,12 +62,13 @@ function sleeveFold(s:number,rear:number,outside:number,side:number){
  }
  // The armhole pulls on the back of the upper arm. Spare fabric
  // gathers inside the crook and fans out across the outer panel.
- const shoulder=.0018*pleat(.162+.11*rear,.041)+.0023*pleat(.296+.158*rear,.048)
+ const shoulder=.0012*pleat(-.048+.077*rear+.041*outside,.039)
+  +.0026*pleat(.136+.14*rear+.038*outside,.044)+.0031*pleat(.28+.18*rear,.046)
  const h=.009*side+.023*outside
  const elbow=.0032*pleat(.709-.141*rear+h,.032)+.0045*pleat(.805-.12*rear+h,.029)
   +.0049*pleat(.923-.048*rear-h,.034)+.0047*pleat(1.05+.093*rear-h,.033)
   +.0031*pleat(1.146+.117*rear,.028)
- return clip(.81+.54*outside)*(shoulder*clip(.68+.6*rear)+elbow*clip(.82-.94*rear))
+ return clip(.81+.54*outside)*(shoulder*clip(.82+.3*rear)+elbow*clip(.82-.94*rear))
 }
 function tuck(s:number,back:number,outer:number){
  // Two lines pulled from the hip and a fan of shorter, deeper folds
@@ -81,12 +82,27 @@ function tuck(s:number,back:number,outer:number){
   +.0027*ridge(.972+.054*back,.024)+.0021*ridge(1.059-.017*back,.02)
  return clip(.67+.61*outer)*(top*clip(.93-.75*back)+knee*clip(.82+.85*back))
 }
+// A short diagonal twill follows the sleeve. Mipmaps average the fine
+// thread detail at riding distance.
+function wool(){
+ const n=128,pixels=new Uint8Array(n*n*4),rng=rand(267)
+ for(let i=0;i<n*n;i++){
+  const x=i%n,y=Math.floor(i/n)
+  const shade=Math.round(213+19*Math.sin((x+y)*Math.PI*.5)+46*(rng()-.5))
+  pixels.set([shade,shade,shade,255],i*4)
+ }
+ const t=new T.DataTexture(pixels,n,n)
+ t.wrapS=t.wrapT=T.RepeatWrapping
+ t.generateMipmaps=true;t.minFilter=T.LinearMipMapLinearFilter;t.magFilter=T.LinearFilter;t.needsUpdate=true
+ return t
+}
 export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'|'boot',color:T.Color,seat?:ReturnType<typeof seatPanel>){
  const arm=kind==='arm',boot=kind==='boot',leg=kind==='leg',rows=arm?(low?coat:sleeves):boot?shaft:low?breeches:fitted
  const tailored=arm&&!low
  const n=tailored?36:leg?(low?12:32):low?10:20
  const folds=new Float32Array((leg||arm)&&!low?n*rows.length:0)
  const positions=new T.BufferAttribute(new Float32Array(n*rows.length*3),3).setUsage(T.DynamicDrawUsage)
+ const thread:number[]=[]
  const rgb=[],tri=[],circle:number[][]=[]
  for(let j=0;j<n;j++){
   let a=Math.PI*2*j/n
@@ -111,12 +127,26 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
   const tint=color.clone()
   if(arm&&s>1.91)tint.set(0xfff6e1)
   const fade=(seam?(boot?1.32:arm?.81:.89):1)*value
+  if(tailored){
+   const [rear,z]=circle[j],outside=z*side
+   // Keep the visible panel continuous. The texture folds back under
+   // the arm, with a flat cut over the top of the shoulder.
+   const cap=clip((.025-s)*4.3)
+   thread.push((rear*(1-.7*cap)+.18*outside)*1.05,4.1*s+.71*cap*outside)
+   tint.multiplyScalar(255/213)
+   if(s<.55){
+    // Topstitching at the sleeve head runs back into the armhole.
+    const arc=(s+.129+.055*rear-.169*(1-outside))/.025
+    const seam=Math.exp(-arc*arc),stitch=Math.exp(-((arc-1.17)**2))
+    tint.multiplyScalar(1+(.31*stitch-.39*seam)*clip(2.25*outside))
+   }
+  }
   if(tailored&&s<=1.91){
    const [rear,z]=circle[j],outer=z*side
    const fold=folds[a]=s<1.6?sleeveFold(s,rear,outer,side):0
    const armpit=clip(-outer*1.37)*clip((.53-s)*3)
    const roll=clip(1-Math.abs(s-.946)*2.4)*clip(-rear)
-   tint.multiplyScalar(1.06+.11*outer-.32*armpit-.24*roll+fold*51)
+   tint.multiplyScalar(1.06+.11*outer-.32*armpit-.24*roll+fold*(s<.42?59:51))
   }
   if(leg){
    const [back,lateral]=circle[j],outer=lateral*side
@@ -134,7 +164,10 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',positions);g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri)
- const cloth=mesh(parent,g,new T.MeshStandardMaterial({roughness:boot?.32:.82,vertexColors:true}))
+ if(tailored)g.setAttribute('uv',new T.Float32BufferAttribute(thread,2))
+ const cloth=mesh(parent,g,new T.MeshStandardMaterial({
+  map:tailored?wool():null,roughness:boot?.32:.82,vertexColors:true
+ }))
  cloth.name=kind+' garment '+side;cloth.frustumCulled=false
  const u=V(),v=V(),d=V(),a=V(),b=V(),p=V(),delta=V()
  const cuff=V()
@@ -156,6 +189,10 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    else p.addScaledVector(u,s-1).addScaledVector(delta,bend*k*k)
    a.crossVectors(d,lateral).normalize()
    b.crossVectors(a,d)
+   if(arm&&s<.19){
+    const seam=clip((.19-s)/.401)
+    p.addScaledVector(b,-side*.035*seam*seam)
+   }
    for(let j=0;j<n;j++){
     const [x,y]=circle[j],out=(arm?1:-1)*x
     // Flatten the pinched ridges only inside the closing elbow.
