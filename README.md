@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.242** refines [the fold under the hindquarters](docs/outer-thigh.md).
+**Development build 0.10.243** adds [a delayed lift to the back of the jumping coat](docs/jacket-motion.md).
+
+Build 0.10.242 refines [the fold under the hindquarters](docs/outer-thigh.md).
 
 Build 0.10.241 adds [moving sunlight on the coat](docs/hair-light.md).
 

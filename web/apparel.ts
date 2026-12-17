@@ -335,7 +335,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
  hem.frustumCulled=false
  const dynamic=live as T.BufferAttribute
  dynamic.setUsage(T.DynamicDrawUsage)
- return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group,flow=0,phase=0,seconds=0,flight=0,landing=0,lumbar?:T.Matrix4)=>{
+ return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group,flow=0,phase=0,seconds=0,flight=0,landing=0,lumbar?:T.Matrix4,incoming=Infinity)=>{
   const back=lumbar?.elements
   q.copy(torso.quaternion).invert()
   origin.subVectors(hip,torso.position).applyQuaternion(q)
@@ -351,12 +351,22 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
   const p=.41*Math.sin(seconds*19),h=.41*Math.cos(seconds*19)
   const reach=.032+.038*clip(-fold)
   const depth=side<0?.005:0
-  let ca=1,sa=0
+  // As the seat descends the coat gets air under it. The free edge
+  // follows the waist with a delay and a smaller second excursion as
+  // the rider sits up. Use replay time, even when seeking backwards.
+  const catching=flutter&&incoming>-.18&&incoming<.5
+  let ca=1,sa=0,lift=0
   for(let i=start;i<start+length;i++){
    const x=original.getX(i),y=original.getY(i),z=original.getZ(i)
    const {spine,gather,draw,free,seam,v,bend,s,c,r:sr,q}=panel[i]
    if(i===start||bend!==panel[i-1].bend){
     ca=Math.cos(angle*bend);sa=Math.sin(angle*bend)
+   }
+   if(catching&&(i-start)%(n+1)===0){
+    const age=incoming-.086*v-.012*side
+    const a=clip(1-((age-.012)/.166)**2)
+    const b=clip(1-((age-.255)/.128)**2)
+    lift=flow*(.055*a*a+.016*b*b)*(1-.09*side)
    }
    const ripple=u*c+w0*s+p*q+h*sr
    const wind=free*(flow*(.008+.005*ripple)+flight*.022-landing*.006)
@@ -364,8 +374,8 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
    // Wind reaches the vent first. The side panels trail and stay
    // near the seat as the rider stands in the stirrups.
    const billow=gather*v*(flow*(.005*ripple+.003)+flight*.009-landing*.005)
-   let X=x*ca-y*sa-tuck-.72*wind-billow
-   let Y=x*sa+y*ca+wind+billow*.56-draw*v*(.003+.008*flight)
+   let X=x*ca-y*sa-tuck-.72*wind-billow-lift*(.71*free+.29*gather*v*v)
+   let Y=x*sa+y*ca+wind+billow*.56+lift*(free+.29*gather*v*v)-draw*v*(.003+.008*flight)
    if(spine&&back){
     const x0=X
     X+=spine*(back[0]*X+back[4]*Y+back[12]-X)

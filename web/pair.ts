@@ -744,7 +744,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    link(thigh,hip,knee);link(shin,knee,heel);shoe.position.copy(heel)
    link(leather,apply(V(.036,1.531,.269*side),spine),heel.clone().add(footwearSet.loop.clone().applyQuaternion(shoe.quaternion)))
    legFabric.pose(hip,knee,heel,lateral)
-   hem(fold,side,hip,knee,torso,clip((speed-1)/7),phase,t,air?sin(pi*arc)**2:0,impact,back.lumbar)
+   hem(fold,side,hip,knee,torso,clip((speed-1)/7),phase,t,air?sin(pi*arc)**2:0,impact,back.lumbar,incoming)
    bootShaft.pose(hip,knee,heel,lateral,shoe)
    // Follow the motion of the crest with the knuckles outside the neck.
    const joint=sockets[j]

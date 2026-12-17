@@ -1,6 +1,10 @@
-# Development release · 0.10.242
+# Development release · 0.10.243
 
 ## Current build
+
+[The coat through landing](jacket-motion.md) includes a half speed comparison and an Athens Trackside clip. Manifest 234fe95d3949ab33 lists 49 payloads totalling 15,704,542 bytes. Estimated gzip size is 12,099,580 bytes.
+
+## Previous build · 0.10.242
 
 [The outer thigh over the folded leg](outer-thigh.md) compares two leads at three levels of detail and includes a moving Athens comparison. Manifest 8f1e8418ae7b7a49 lists 49 payloads totalling 15,704,329 bytes. Estimated gzip size is 12,099,448 bytes.
 
