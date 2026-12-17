@@ -42,6 +42,10 @@ export function throat(rider:T.Group,which:number,low:boolean){
  g.setAttribute('color',colors)
  const neck=mesh(rider,g,new T.MeshStandardMaterial({vertexColors:true,roughness:.61}))
  neck.frustumCulled=false;neck.name='Rider neck';neck.userData.sides=sides
+ // Neck vertices are in rider space. Both renderers use this
+ // rigid transform for the moving helmet shadow below the jaw.
+ const toHead=new T.Matrix4()
+ neck.userData.toHead=toHead
  const shade=jawTransition(which,g)
  const a=V(),b=V(),lean=V(),axis=V(0,1,0)
  return (face:T.Group,torso:T.Group,thoracic:T.Matrix4)=>{
@@ -56,6 +60,7 @@ export function throat(rider:T.Group,which:number,low:boolean){
   }
   positions.needsUpdate=true
   g.computeVertexNormals()
+  toHead.makeRotationFromQuaternion(face.quaternion).setPosition(face.position).invert()
   shade(face)
  }
 }

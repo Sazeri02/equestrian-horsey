@@ -1,6 +1,10 @@
-# Development release · 0.10.273
+# Development release · 0.10.274
 
 ## Current build
+
+[Jaw lighting](jaw-light.md) compares the join on both paths and measures the edge across three head poses. Manifest 4c7d1bf10c491417 lists 49 payloads totalling 15,731,137 bytes. Estimated gzip size is 12,111,184 bytes.
+
+## Previous build · 0.10.273
 
 [Earlier rounds](prior-strides.md) shows the ground after landing in WebGL 2 and WebGPU and records preparation cost. Manifest c68e4ab3242ab880 lists 49 payloads totalling 15,729,977 bytes. Estimated gzip size is 12,110,769 bytes.
 

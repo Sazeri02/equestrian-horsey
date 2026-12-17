@@ -1,7 +1,7 @@
 import {pigment as grainMap} from './coat'
 import {MeshStandardNodeMaterial} from 'three/webgpu'
-import {texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
-import type {DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
+import {uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
+import type {Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
 
 // WebGPU does not execute the WebGL onBeforeCompile hook. Sample the
 // same bind-space fields so that pigment follows the expression morphs.
@@ -62,13 +62,32 @@ export function complexion(face:Group,key:DirectionalLight){
  // visor and brow. Intersect a head-local sun ray with the underside
  // of the peak and the crown. Retain a little of the scene shadow.
  const ray=modelWorldMatrixInverse.mul(vec4(lightPosition(key).sub(lightTargetPosition(key)),0)).xyz.normalize()
- const height=positionLocal.y.negate().add(.032).max(0)
- const hit=positionLocal.xz.add(ray.xz.mul(height.div(ray.y.max(.035))))
- const brim=hit.sub(vec2(.077,0)).div(vec2(.112,.114)).length()
- const crown=hit.add(vec2(.012,0)).div(vec2(.124,.106)).length()
- const edge=height.mul(1.36).add(.047)
- const shadow=smoothstep(edge.negate().add(1),edge.add(1),brim.min(crown)).oneMinus()
-  .mul(smoothstep(.008,.146,ray.y))
+ function occlusion(point:typeof positionLocal,ray:typeof positionLocal){
+  const height=point.y.negate().add(.032).max(0)
+  const hit=point.xz.add(ray.xz.mul(height.div(ray.y.max(.035))))
+  const brim=hit.sub(vec2(.077,0)).div(vec2(.112,.114)).length()
+  const crown=hit.add(vec2(.012,0)).div(vec2(.124,.106)).length()
+  const edge=height.mul(1.36).add(.047)
+  return smoothstep(edge.negate().add(1),edge.add(1),brim.min(crown)).oneMinus()
+   .mul(smoothstep(.008,.146,ray.y))
+ }
+ const shadow=occlusion(positionLocal,ray)
+ const neck=face.parent?.getObjectByName('Rider neck') as Mesh|undefined
+ if(neck){
+  const fromRider=uniform(neck.userData.toHead as Matrix4)
+  const local=fromRider.mul(vec4(positionLocal,1)).xyz
+  const direction=fromRider.mul(vec4(ray,0)).xyz
+  const blend=smoothstep(-.141,-.093,local.y)
+  const shade=occlusion(local,direction)
+  const throat=new MeshStandardNodeMaterial()
+  throat.vertexColors=true
+  throat.roughness=(neck.material as MeshStandardMaterial).roughness
+  throat.receivedShadowNode=(incoming=vec3(1))=>mix(incoming,vec3(shade.mul(.80).oneMinus()),blend.mul(.84))
+  const edge=normalViewGeometry.dot(positionViewDirection).clamp().oneMinus()
+  throat.emissiveNode=vec3(.095,.037,.024).mul(edge.mul(edge)).mul(blend)
+  ;(neck.material as MeshStandardMaterial).dispose()
+  neck.material=throat
+ }
  const filter=(incoming=vec3(1))=>incoming.mul(.16).add(shadow.mul(.80).oneMinus().mul(.84))
  m.receivedShadowNode=filter
  skin.material=m
