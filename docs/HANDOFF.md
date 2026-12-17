@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.245** changes [how the tail spreads at landing](free-locks.md). Watch the Danish spectators around 5403–5407 seconds in horse1.mp4 and compare against the Athens supporters. Review the pointed locks against bright rails.
+The current build **0.10.246** adds [Danish supporters in Athens](danish-flags.md). Review the upper tier at a long focal length. Improve the square faces and cap brims while keeping the head pivots, arm silhouettes and seat counts intact.
+
+Build **0.10.245** changes [how the tail spreads at landing](free-locks.md). Watch the Danish spectators around 5403–5407 seconds in horse1.mp4 and compare against the Athens supporters. Review the pointed locks against bright rails.
 
 Build **0.10.244** adjusts [daylight above the Athens stands](attica-sky.md). The raised tail reads as hard parallel streaks against the new sky. Compare to the bay at the shaded combination, 5396–5399 seconds of horse1.mp4. Check preparation cost on real hardware.
 

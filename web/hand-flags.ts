@@ -6,6 +6,7 @@ const blue=0x1663b7,white=0xfffbf1
 const stripes=[[0x141626,0xd11920,0xffc61a],[0xb71d38,white,0x194894]]
 // A positive v runs down from the top. The Greek canton spans five stripes.
 function dye(team:number,x:number,y:number){
+ if(team===4)return x===3||y===3?white:0xd91a36
  if(team===3)return x<6?0x00975a:x<12?white:0xff7627
  if(team===2)return x<5&&y<5?(x===2||y===2?white:blue):(y%2?white:blue)
  return stripes[team][y]
@@ -14,7 +15,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const colors:number[]=[],tri:number[]=[],rgb=new T.Color()
  const fans=bays.flatMap(b=>b.people).flatMap(({team,grip,yaw,phase,shade})=>{
   if(team===undefined||!grip)return []
-  const width=team===3?18:14,rows=team===2?9:team===3?6:3,start=colors.length/3
+  const width=team===4?9:team===3?18:14,rows=team===4?7:team===2?9:team===3?6:3,start=colors.length/3
   const quad=(col:number)=>{
    const k=colors.length/3
    rgb.set(col).multiplyScalar(.24+.95*shade)
@@ -23,10 +24,28 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   }
   quad(0xe6cf96);quad(0xdfc99c)
   for(let x=0;x<width;x++)for(let y=0;y<rows;y++)quad(dye(team,x,y))
-  const span=team===3?.755+.126*Math.sin(phase*3):.464
+  const span=team===4?.388:team===3?.755+.126*Math.sin(phase*3):.464
   return [{span,width,rows,start,grip,phase,s:Math.sin(yaw),c:Math.cos(yaw)}]
  })
- if(!fans.length)return
+ // Reserve one grid in the same draw for each pair of supporters.
+ // The cross is four units wide with a twelve-unit square at the hoist.
+ const banners=bays.flatMap(({people})=>{
+  const left=people.find(p=>p.corner===-1),right=people.find(p=>p.corner===1)
+  if(!left?.grip||!right?.grip)return []
+  const start=colors.length/3,a=left.grip,b=right.grip
+  const span=a.distanceTo(b),depth=span*28/37
+  const s=Math.sin(left.yaw),c=Math.cos(left.yaw)
+  for(let x=0;x<37;x++)for(let y=0;y<28;y++){
+   const k=colors.length/3
+   rgb.set(x>=12&&x<16||y>=12&&y<16?white:0xd51533)
+   rgb.multiplyScalar((.28+.48*(left.shade+right.shade))*(1-.21*y/28))
+   for(let j=0;j<4;j++)colors.push(rgb.r,rgb.g,rgb.b)
+   tri.push(k,k+1,k+2,k+1,k+3,k+2)
+  }
+  const box=new T.Box3().setFromPoints([a,b]).expandByScalar(depth+.55)
+  return [{a,b,depth,s,c,start,box}]
+ })
+ if(!fans.length&&!banners.length)return
  const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array(colors.length),3)
  g.setAttribute('position',p.setUsage(T.DynamicDrawUsage))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(tri)
@@ -40,6 +59,8 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   const box=new T.Box3(grip.clone().addScalar(-reach),grip.clone().addScalar(reach))
   return {box,start:start/4*6,end:(start/4+2+rows*width)*6}
  })
+ for(const {start,box} of banners)g.userData.flagRuns.push({box,start:start/4*6,end:(start/4+37*28)*6})
+ flags.userData.banners=banners.length
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
  const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity)=>{
   for(const {span,width,rows,start,grip,phase,s,c} of fans){
@@ -60,7 +81,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     place(edge?w:0,h,edge?0:w)
    // Integrate each strip from the staff. A travelling bend changes
    // projected width without stretching the fabric when the hand turns.
-   const step=span/width,height=width===18?span*.5:.299
+   const step=span/width,height=width===9?span*7/9:width===18?span*.5:.299
    for(let j=0;j<=rows;j++){
     const q=j/rows
     let a=0,h=.842-height*q,z=0
@@ -80,6 +101,31 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
      const drop=.34*f+.24*Math.sin(lag+q)+.44*amplitude*Math.cos(t-4*f)
      const forward=step*Math.cos(drop)
      a+=forward*Math.cos(curl);z+=forward*Math.sin(curl);h-=step*Math.sin(drop)
+    }
+   }
+  }
+  for(const {a,b,depth,s,c,start} of banners){
+   // Keep the top corners fixed in the hands. Carry the sag across
+   // the top edge and integrate the folds down each hanging strip.
+   const t=seconds*3.78
+   for(let x=0;x<=37;x++){
+    const f=x/37,slack=4*f*(1-f)
+    let h=a.y+(b.y-a.y)*f-slack*(.102+.036*Math.sin(t))
+    let z=slack*(.117+.043*Math.cos(t-8*f))
+    const u=a.x+(b.x-a.x)*f,v=a.z+(b.z-a.z)*f
+    for(let y=0;y<=28;y++){
+     const k=start+4*(28*x+y),X=u+s*z,Z=v+c*z
+     if(y<28){
+      if(x<37)p.setXYZ(k,X,h,Z)
+      if(x)p.setXYZ(k-111,X,h,Z)
+     }
+     if(y){
+      if(x<37)p.setXYZ(k-2,X,h,Z)
+      if(x)p.setXYZ(k-113,X,h,Z)
+     }
+     const q=y/28,roll=.14+.23*Math.sin(t-4*q-8*f)+.19*Math.sin(25*f-1.7*q+.45*t)
+     h-=depth/28*Math.cos(roll)
+     z+=depth/28*Math.sin(roll)
     }
    }
   }

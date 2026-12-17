@@ -1,6 +1,10 @@
-# Development release · 0.10.245
+# Development release · 0.10.246
 
 ## Current build
+
+[The Athens supporters](danish-flags.md) shows the stand from the infield and checks moving cloth. Manifest 671e141947ca758e lists 49 payloads totalling 15,707,152 bytes. Estimated gzip size is 12,100,871 bytes.
+
+## Previous build · 0.10.245
 
 [The free ends of the tail](free-locks.md) compares isolated and Trackside movement through the landing. Manifest d13667ae3a501e90 lists 49 payloads totalling 15,705,261 bytes. Estimated gzip size is 12,099,970 bytes.
 

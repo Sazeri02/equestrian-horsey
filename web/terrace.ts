@@ -22,7 +22,7 @@ export function response(age:number,metres:number,phase:number){
  return strength*clip(t/.19)*clip((1.76-t)/1.3)**2
 }
 const skin=[0xcb8c60,0x985b39,0xd99873,0xb47750,0xe4ac81,0x8a5236,0xd49869,0xc28a64]
-export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,supporter?:boolean,team?:number,grip?:T.Vector3}
+export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,supporter?:boolean,team?:number,corner?:-1|1,grip?:T.Vector3}
 export type Bay={x:number,z:number,people:Patron[]}
 
 // A warm or cool dye lot and a value variation shared by the two
@@ -129,8 +129,9 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   }
   const style=headStyle(k,appearance(phase)),{cap,glasses,brim}=style
   const crown=cap?style.hat:style.hair
-  const cloth=a.team===3?(phase<2.3?0x147755:phase<4.8?0xf8f4e8:0x278355):a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
-  const camera=a.team===undefined&&(k===0||k===6),paper=a.team===undefined&&(k===2||k===5)
+  const cloth=a.corner||a.team===4?(phase<3.9?0xde2432:0xfff6e6):
+    a.team===3?(phase<2.3?0x147755:phase<4.8?0xf8f4e8:0x278355):a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
+  const camera=!a.corner&&a.team===undefined&&(k===0||k===6),paper=!a.corner&&a.team===undefined&&(k===2||k===5)
   const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]
   const chest=.248*width,chin=1.554+.018*cos(3.6*phase)
   const light=1.05+.14*sin(phase*3.46)
@@ -241,14 +242,16 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   // and raised cameras use separate volumes in the close-range model.
   for(const j of [-1,1]){
    const f=pos.length/3
-   const waving=a.team!==undefined&&j===1
-   const high=standing&&waving?.31+.074*sin(phase):0
+   const holding=a.corner===j
+   const waving=holding||a.team!==undefined&&j===1
+   const high=holding?.057:standing&&waving?.31+.074*sin(phase):0
    const elbow=waving?1.262+.79*high:camera?1.345:1.135+.05*sin(phase+2*j)
    const hand=waving?1.506+high:camera?chin+.118:paper?1.206:k===7?1.091:1.036+j*.032
    const x=j*(waving?.221:camera?.103:paper?.159:k===7?.16:.06)
-   const reach=waving?.35-.29*high:camera?.242:paper?.31:.337
+   const reach=holding?.433:waving?.35-.29*high:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
-   if(!low){
+   if(!low||waving){
+    const armStart=tri.length
     // Keep the forearm solid in oblique views. Build its sections
     // normal to the long axis and carry a smaller hand past the wrist.
     const shoulder=V(j*(chest-.052),1.406,.037)
@@ -259,7 +262,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
      axis.subVectors(b,a).normalize()
      side.set(1,0,0).cross(axis).normalize()
      up.crossVectors(axis,side)
-     const sides=4
+     const sides=low?3:4
      for(let k=0;k<layers.length;k++){
       const [along,radius,scale,col,light]=layers[k]
       const u=a.x+(b.x-a.x)*along,v=a.y+(b.y-a.y)*along,w=a.z+(b.z-a.z)*along
@@ -283,13 +286,19 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
      [1,.049,1.21,skin[k],1.03],[1.17,.009,1,skin[k],.83]
     ])
     if(waving)place(x,hand,reach,a.grip=V())
+    // A raised arm has a narrow silhouette and a flag at its tip.
+    // Retain it even at a grazing angle or it can vanish behind a
+    // single back-facing triangle, leaving the staff floating.
+    if(low){
+     const arm=tri.slice(armStart)
+     far.push(...arm);tiny.push(...arm);profile.push(...arm)
+    }
     continue
    }
    vertex(j*(chest-.06),1.407,.115,cloth,1.08)
    vertex(j*(chest+.023),elbow,z,skin[k],.8)
    vertex(j*(chest-.056),elbow+.039,z+.075,skin[k],1.04)
    vertex(x,hand,reach,skin[k],.88)
-   if(waving)a.grip=V().fromArray(pos,pos.length-3)
    vertex(x-j*.047,hand+.034,reach-.026,skin[k],.77)
    const t=(i:number,b:number,d:number)=>j<0?tri.push(f+i,f+d,f+b):tri.push(f+i,f+b,f+d)
    // Wrap the sleeve from the shoulder to the upper arm. Keep

@@ -26,14 +26,14 @@ for(const low of [true,false])withDetail(low,()=>{
    if(!x&&!z)assert.ok(aim>.99999)
   }
  }
- const people:Patron[]=Array.from({length:4},(_,k)=>({
+ const people:Patron[]=Array.from({length:5},(_,k)=>({
   x:k*2,y:3,z:-5,yaw:0,size:.95,width:1,kind:k,shirt:0,phase:k,lean:.2,shade:1,row:7,team:k
  }))
  const stands=[{x:0,z:-5,people}]
  terraces(sc,schooling,low,stands)
  const waving=handFlags(sc,stands,schooling)!
  const flags=sc.getObjectByName('Hand flags') as T.Mesh
- assert.equal(flags.userData.count,4)
+ assert.equal(flags.userData.count,5)
  const p=flags.geometry.attributes.position
  for(const tick of [0,123,531,750,2000,0]){
   state[0]=tick;waving(state)
@@ -47,8 +47,8 @@ for(const low of [true,false])withDetail(low,()=>{
     const distance=direction.fromBufferAttribute(p,i+j).distanceTo(grip)
     assert.ok(Math.abs(distance-(j%4<2?.09:.86))<.001)
    }
-   const cols=person.team===3?18:14,rows=person.team===3?6:person.team===2?9:3
-   const span=person.team===3?.755+.126*Math.sin(3*person.phase):.464
+   const cols=person.team===4?9:person.team===3?18:14,rows=person.team===4?7:person.team===3?6:person.team===2?9:3
+   const span=person.team===4?.388:person.team===3?.755+.126*Math.sin(3*person.phase):.464
    const read=(j:number)=>new T.Vector3().fromBufferAttribute(p,j)
    for(let x=0;x<cols;x++)for(let y=0;y<rows;y++){
     const j=i+8+4*(x*rows+y)
@@ -73,5 +73,46 @@ for(const low of [true,false])withDetail(low,()=>{
  assert.notDeepEqual(p.array,copy)
  state[65]=-500;waving(state)
  assert.deepEqual(p.array,copy)
- console.log(low?'Performance':'Full','18 tracked lenses in bounds, four flags anchored with exact seams')
+ console.log(low?'Performance':'Full','18 tracked lenses in bounds, five flags anchored with exact seams')
+})
+
+for(const low of [true,false])withDetail(low,()=>{
+ const people:Patron[]=[-1,1].map((side,i)=>({
+  x:58,y:5.45,z:10+side*.614,yaw:-Math.PI/2,size:.96+i*.051,width:1,kind:i*2,shirt:1,
+  phase:1.34+i*2,lean:.042,shade:1,row:10,rise:.43,corner:i?1:-1
+ }))
+ const scene=new T.Scene(),bays=[{x:58,z:10,people}]
+ terraces(scene,schooling,low,bays)
+ const wave=handFlags(scene,bays,schooling)!
+ const flags=scene.getObjectByName('Hand flags') as T.Mesh
+ assert.equal(flags.userData.banners,1)
+ const {position:p,color:c}=flags.geometry.attributes
+ const [run]=flags.geometry.userData.flagRuns
+ const at=(k:number)=>new T.Vector3().fromBufferAttribute(p,k)
+ const [a,b]=people.map(q=>q.grip!)
+ const tick=new Float32Array(100),step=a.distanceTo(b)/37
+ assert.equal(p.count,37*28*4)
+ assert.equal(run.end,p.count*1.5)
+ wave(tick)
+ const rest=p.array.slice()
+ for(let t=0;t<=240;t+=6){
+  tick[0]=t;wave(tick)
+  assert(at(0).distanceTo(a)<.00001)
+  assert(at(36*28*4+1).distanceTo(b)<.00001)
+  for(let x=0;x<37;x++)for(let y=0;y<28;y++){
+   const k=4*(28*x+y)
+   assert.equal(c.getY(k)>.5,x>=12&&x<16||y>=12&&y<16)
+   for(let j=0;j<2;j++){
+    if(x)assert(at(k+2*j).equals(at(k+2*j-111)))
+    if(y)assert(at(k+j).equals(at(k+j-2)))
+    assert(Math.abs(at(k+j+2).distanceTo(at(k+j))-step)<.00001)
+    assert(run.box.containsPoint(at(k+j)))
+    assert(run.box.containsPoint(at(k+j+2)))
+   }
+  }
+ }
+ assert.notDeepEqual(p.array,rest)
+ tick[0]=0;wave(tick)
+ assert.deepEqual(p.array,rest)
+ console.log('Shared flag corners, colour boundaries, drop, bounds and scrubbing passed',{low})
 })
