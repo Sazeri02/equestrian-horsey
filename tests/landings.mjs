@@ -37,6 +37,9 @@ try{
      const bit=V(1.377,1.507,0).applyMatrix4(actor.head.matrix)
      if(prev)row.step=Math.max(row.step,prev.distanceTo(tip))
      row.tipError=Math.max(row.tipError,tip.distanceTo(actor.tail.ends[0].clone().applyMatrix4(back)))
+     if(t===tick)row.contact=tip.y-dock.y
+     if(t===tick+36)row.recovery=tip.y-dock.y
+     if(t===tick+54)row.settled=tip.y-dock.y
      if(tip.y-dock.y>row.lift){row.at=t-tick;row.lift=tip.y-dock.y}
      for(const side of [1,3]){
       const [h,,k]=landmarks(side)
@@ -59,17 +62,30 @@ try{
  mkdirSync('../review',{recursive:true})
  writeFileSync('../review/landings-'+(process.env.VERSION||'current')+'.json',JSON.stringify(rows))
  assert.equal(rows.length,process.argv.includes('--quick')?7:100)
- for(const k of ['step','lift','at','gap','socket','tipError']){
+ for(const k of ['step','lift','at','gap','socket','tipError','contact','recovery','settled']){
   rows.sort((a,b)=>a[k]-b[k])
   console.log(k,'min / median / max',...[0,Math.floor((rows.length-1)/2),rows.length-1].map(i=>+rows[i][k].toFixed(6)),rows[0].id,rows[0].tick,rows.at(-1).id,rows.at(-1).tick)
  }
- if(process.argv.includes('--check'))for(const row of rows){
+ const legacy=process.argv.includes('--check')
+ const recovery=process.argv.includes('--recovery')
+ if(legacy||recovery)for(const row of rows){
   const label=row.id+' '+row.tick
   assert.ok(row.tipError<1e-5,'Reported tail endpoint differs from geometry '+label)
   assert.ok(row.step<.065,'Tail jumps '+label)
   assert.ok(row.gap>.25,'Knee to bit distance '+label)
   assert.ok(row.socket<.22,'Shoulder socket moves too far '+label)
-  assert.ok(row.lift>-.65&&row.lift<-.075,'Tail outside trailing range '+label)
-  assert.ok(row.at>12&&row.at<28,'Tail response outside recovery '+label)
+  if(legacy){
+   assert.ok(row.lift>-.65&&row.lift<-.075,'Tail outside trailing range '+label)
+   assert.ok(row.at>12&&row.at<28,'Tail response outside recovery '+label)
+  }
+  if(recovery){
+   // The tip can clear the dock briefly. Test the rise and the fall
+   // as well as the peak. Samples are 300 and 450 ms after touchdown.
+   assert.ok(row.at>=9&&row.at<=27,'Flick outside first support '+label)
+   assert.ok(row.lift>-.65&&row.lift<.6,'Unbounded tail motion '+label)
+   assert.ok(row.lift-row.contact>.1,'Tail already at peak on contact '+label)
+   assert.ok(row.recovery<-.15&&row.lift-row.recovery>.14,'Tail held aloft '+label)
+   assert.ok(row.settled<-.7&&row.recovery-row.settled>.2,'Tail failed to settle '+label)
+  }
  }
 }finally{await browser.close()}

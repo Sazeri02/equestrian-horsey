@@ -30,6 +30,7 @@ node_modules/.bin/tsx tests/lips.ts
 BIT=1 MOUNTS=0 OUT=../review/bit node tests/muzzle-views.mjs
 BIT=1 ROLL=1 MOUNTS=0 OUT=../review/bit-roll node tests/muzzle-views.mjs
 node tests/launch-rise.mjs
+VERSION=recovery node tests/landings.mjs --recovery
 VERSION=baseline node tests/takeoff.mjs
 node tests/rig-motion.mjs
 TIMING=1 GL=1 OUT=../review/gl node tests/present-ride.mjs
@@ -40,7 +41,7 @@ The optional `BIT=1` camera includes the lower lip and bit ring. The default cam
 
 ### Verification since restart
 
-The full `npm test` suite passed on 0.10.225. The ridge update passed the weather, visibility and sky lighting tests. For 0.10.227 the harrow, track wear, sward and sand checks passed along with four Monaco views in each of WebGL 2 and WebGPU. These are software renders. The optional historical landing check below remains separate from the main suite. Inspect the high tail in horse1.mp4 at 4813.3–4813.7 seconds and the grey settling at 5235.6–5236.6. Check the full arc and recovery before deciding whether a peak above the dock is an error.
+The full `npm test` suite passed on 0.10.225. The ridge update passed the weather, visibility and sky lighting tests. For 0.10.227 the harrow, track wear, sward and sand checks passed along with four Monaco views in each of WebGL 2 and WebGPU. These are software renders. The [tail recovery check](tail-recovery.md) passed across 100 recorded landings. The historical peak check below still fails on 49 of them. Compare both before changing the flick. [Watch the landing](../evidence/circuit/tail-recovery.mp4).
 
 ### Baseline at 0.10.223
 
