@@ -44,7 +44,11 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
   shader.uniforms.canopyMap={value:map};shader.uniforms.canopySun={value:direction}
   shader.vertexShader='varying vec3 canopyPoint;\n'+shader.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
-   canopyPoint=(modelMatrix*vec4(transformed,1.)).xyz;
+   vec4 canopyVertex=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    canopyVertex=instanceMatrix*canopyVertex;
+   #endif
+   canopyPoint=(modelMatrix*canopyVertex).xyz;
   `)
   shader.fragmentShader=common+shader.fragmentShader.replace('void main() {',`
    void main() {
@@ -82,6 +86,20 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
   }
   o.material=mat
  })
+ // Roots already carry the diffuse skylight. A horse cannot block
+ // sunlight that the roof has removed. Match the grass to the soil.
+ const filtered=sample.replace('directionalLightShadow.shadowIntensity,','directionalLightShadow.shadowIntensity*(1.-.86*coverAmount),')
+ const tips=(sc.getObjectByName('Cut grass') as T.Mesh<T.BufferGeometry,T.Material>|undefined)?.material
+ const blade=tips?.onBeforeCompile,bladeKey=tips?.customProgramCacheKey
+ if(tips&&blade&&bladeKey){
+  const base=bladeKey.call(tips)
+  tips.customProgramCacheKey=()=>base+'-blade-cover'
+  tips.onBeforeCompile=(shader,r)=>{
+   blade.call(tips,shader,r)
+   project(shader)
+   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',filtered)
+  }
+ }
  const mat=ground.material
  mat.customProgramCacheKey=()=>id+'-canopy-floor'+(shade?'-cast':'')+(projected?sand?'-sand':'-grass':'')
  mat.onBeforeCompile=(shader:T.WebGLProgramParametersWithUniforms,renderer:T.WebGLRenderer)=>{
@@ -91,7 +109,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
    #include <color_fragment>
    diffuseColor.rgb*=mix(vec3(1.),vec3(${tint.join(',')}),coverAmount);
   `)
-  let lights=sample.replace('directionalLightShadow.shadowIntensity,','directionalLightShadow.shadowIntensity*(1.-.86*coverAmount),')
+  let lights=filtered
   if(shade){
    shader.uniforms.farFence={value:shade.map}
    shader.uniforms.spanX={value:shade.frame.right}
@@ -119,6 +137,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
   direction.set(delta.x,delta.z).multiplyScalar(1/Math.max(.1,delta.y))
  }
  const release=()=>{
+  if(tips&&blade&&bladeKey){tips.onBeforeCompile=blade;tips.customProgramCacheKey=bladeKey}
   mat.onBeforeCompile=before;mat.customProgramCacheKey=key
   shade?.map.dispose()
   map.dispose()

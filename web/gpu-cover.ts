@@ -19,6 +19,10 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
  const tint=mix(vec3(1),vec3(.61,.744,.952),amount)
  const shadow=amount.mul(.97).oneMinus()
  const shade=fenceLight(scene,sun,site)
+ // The turf is already darkened at its roots. Suppress the moving
+ // shadow under the same cover as the soil, retaining shoe contact.
+ const tips=(scene.getObjectByName('Cut grass') as Mesh|undefined)?.material
+ if(tips instanceof NodeMaterial)tips.receivedShadowNode=(incoming=vec3(1))=>mix(incoming,vec3(1),amount.mul(.86))
  const floor=scene.getObjectByName('Competition surface') as Mesh
  if(floor.material instanceof NodeMaterial){
   if(site===0&&floor.material.colorNode){

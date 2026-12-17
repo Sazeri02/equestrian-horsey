@@ -174,3 +174,34 @@ for(const object of [layer.clumps,joinedInstances(layer.clumps,true).mesh]){
  assert.ok(shader.fragmentShader.includes('normal*=faceDirection'))
  assert.equal(material.depthWrite,false)
 }
+
+// The canopy lookup uses each root in world space for instanced grass,
+// and the same location after compact WebGL has joined the meshes.
+import {cover} from '../web/cover'
+import {daylight} from '../web/daylight'
+for(const joined of [false,true]){
+ const scene=new T.Scene(),sun=new T.DirectionalLight(),root=new T.Group()
+ sun.castShadow=true;sun.position.set(19,31,-16)
+ const floor=new T.Mesh(new T.PlaneGeometry(),new T.MeshLambertMaterial())
+ floor.name='Competition surface'
+ const tips=joined?joinedInstances(layer.clumps,true).mesh:layer.clumps
+ scene.add(sun,root,floor,tips)
+ const mat=tips.material as T.MeshLambertMaterial
+ const compile=mat.onBeforeCompile,key=mat.customProgramCacheKey
+ const roof=cover(scene,root,0,false)
+ const restore=joined?daylight(scene):undefined
+ roof.update()
+ const blade={...T.ShaderLib.lambert,uniforms:{}},grass={...T.ShaderLib.lambert,uniforms:{}}
+ mat.onBeforeCompile(blade,{} as T.WebGLRenderer)
+ floor.material.onBeforeCompile(grass,{} as T.WebGLRenderer)
+ assert.ok(blade.vertexShader.includes('instanceMatrix*canopyVertex'))
+ assert.ok(blade.fragmentShader.includes('normal*=faceDirection'))
+ for(const shader of [blade,grass]){
+  assert.ok(shader.fragmentShader.includes('shadowIntensity*(1.-.86*coverAmount)'))
+  assert.ok(shader.fragmentShader.includes('texture2D(canopyMap'))
+ }
+ assert.equal((blade.uniforms as any).canopyMap.value,(grass.uniforms as any).canopyMap.value)
+ restore?.();roof.release()
+ assert.equal(mat.onBeforeCompile,compile)
+ assert.equal(mat.customProgramCacheKey,key)
+}

@@ -1,6 +1,10 @@
-# Development release · 0.10.229
+# Development release · 0.10.230
 
 ## Current build
+
+[Grass under the moving horse](blade-light.md) checks the shadow on the grass and at the hoof as the grey turns. Manifest 39c2f4f06be45647 lists 49 payloads totalling 15,694,274 bytes. Estimated gzip size is 12,094,518 bytes.
+
+## Previous build · 0.10.229
 
 [Crossing the shadow of the stand](roof-light.md) compares the two surfaces on the approach and shows a grey rounding the turn. Manifest 0645ea08af14f342 lists 49 payloads totalling 15,693,685 bytes. Estimated gzip size is 12,094,344 bytes.
 
