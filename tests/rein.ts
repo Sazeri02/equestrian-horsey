@@ -60,3 +60,30 @@ for(const sec of [-.051,-.049,-.03,0,.08,.18,.27,.45,.519,.521]){
   assert.ok(Math.abs(wave-reinWave(t,sec-.0001,.13,8))<.000055)
  }
 }
+
+import {canterLength,followBit} from '../web/rein'
+import {carriageHeight} from '../web/carriage'
+for(let mount=0;mount<6;mount++)for(const speed of [4,6,9])for(const turn of [-.85,0,.85]){
+ const height=carriageHeight(mount)
+ const paid=canterLength(height,speed,.3,turn,-1)
+ assert.equal(paid,canterLength(height,speed,.3,-turn,1))
+ assert(paid>canterLength(height,speed,1,turn,-1))
+ const bit=new Vector3(1.32,1.47+height,-.109)
+ const mirror=(v:Vector3)=>new Vector3(v.x,v.y,-v.z)
+ let last:Vector3|undefined
+ for(let i=0;i<=300;i++){
+  const initial=new Vector3(.31+i*.001,1.82,-.231),hand=initial.clone()
+  followBit(bit,hand,-.131,paid,0)
+  assert.deepEqual(hand,initial)
+  const other=mirror(hand)
+  followBit(bit,hand,-.131,paid,1)
+  followBit(mirror(bit),other,.131,paid,1)
+  assert.deepEqual(hand,mirror(other))
+  assert.equal(hand.z,initial.z)
+  assert(hand.distanceTo(initial)<=.090)
+  const error=(pt:Vector3)=>Math.abs(leatherLength(pt.x-bit.x,pt.y-bit.y,pt.z-bit.z,-.131,.055)-paid)
+  assert(error(hand)<=error(initial)+1e-12)
+  if(last)assert(hand.distanceTo(last)<.0011)
+  last=hand
+ }
+}

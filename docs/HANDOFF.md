@@ -53,7 +53,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.233** includes the [rider’s landing release](landing-hands.md). Look next at the reins, hand height and head carriage as the pair comes into the turn.
+The current build **0.10.234** includes [canter rein contact](canter-contact.md). Check Mistral at speed and inspect how well the horse sits in the light as it crosses the grandstand shadow.
+
+Build **0.10.233** includes the [rider’s landing release](landing-hands.md). Look next at the reins, hand height and head carriage as the pair comes into the turn.
 
 Build **0.10.232** includes [the revised grey tail and landing clip](silver-tail.md). Review rider posture on descent and first support.
 

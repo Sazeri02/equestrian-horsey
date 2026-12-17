@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.233** lets the [rider follow the neck on landing](docs/landing-hands.md).
+**Development build 0.10.234** lets the [hands follow the bit through a canter turn](docs/canter-contact.md).
+
+Build 0.10.233 lets the [rider follow the neck on landing](docs/landing-hands.md).
 
 Build 0.10.232 gives [Selene a fuller tail](docs/silver-tail.md) through takeoff and recovery.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.233
+# Development release · 0.10.234
 
 ## Current build
+
+[Following the bit through the turn](canter-contact.md) compares the visible length of both reins across all six mounts. Manifest 5beebb34ba89bff7 lists 49 payloads totalling 15,695,812 bytes. Estimated gzip size is 12,095,245 bytes.
+
+## Previous build · 0.10.233
 
 [Following the neck on landing](landing-hands.md) compares both elbows across forty landings in ten venues. Manifest a947618cd1ff788d lists 49 payloads totalling 15,695,286 bytes. Estimated gzip size is 12,094,965 bytes.
 

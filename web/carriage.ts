@@ -40,3 +40,7 @@ export function rebalance(time:number,flight:number,launch:number,speed:number,c
  const character=[1,.78,.91,.74,1.06,.87][mount]??1
  return character*carry*smooth(speed/5)*(1-.52*collect)*smooth((t-.198)/.406)*(1-smooth((t-.612)/.328))
 }
+
+export function carriageHeight(mount:number){
+ return styles[mount]?.height??0
+}

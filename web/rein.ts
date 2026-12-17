@@ -55,3 +55,19 @@ export function reinWave(t:number,seconds:number,sag:number,speed:number){
  const decay=fade(time/.066)*fade((.52-seconds)/.154)*Math.exp(-5*time)
  return .018*strength*decay*Math.sin(time*24)
 }
+
+// On a canter stride the knuckles follow the bit before the elbow
+// reaches its limit. Allow a small amount of leather to fall slack
+// between the two. The inside hand can still open independently.
+export function canterLength(height:number,speed:number,collection:number,bend:number,side:number){
+ return .958-.33*height+.012*Math.tanh((speed-6)/1.2)-.013*collection-.018*bend*side
+}
+export function followBit(bit:Vector3,hand:Vector3,bow:number,paid:number,weight:number){
+ const x=bit.x-hand.x,y=bit.y-hand.y,z=bit.z-hand.z
+ const demand=leatherLength(x,y,z,bow,.055)-paid
+ const yieldBy=.090*weight*Math.tanh(demand/.087)
+ // Keep steering independent of the longitudinal correction.
+ const scale=yieldBy/Math.max(.2,Math.hypot(x,y))
+ hand.x+=x*scale
+ hand.y+=y*scale
+}

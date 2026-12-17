@@ -18,7 +18,7 @@ import {habit,coatButtons,tailPattern} from './habit'
 import {saddlecloth,flap} from './saddlecloth'
 import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
-import {carriageOffset,rebalance} from './carriage'
+import {carriageHeight,carriageOffset,rebalance} from './carriage'
 import {mountBody} from './conformation'
 import {throat} from './throat'
 import {crest,height as crestHeight} from './mane'
@@ -26,7 +26,7 @@ import {shadeCrest} from './plaits'
 import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
-import {hangingRein,spans,walkingRein,reinWave} from './rein'
+import {canterLength,followBit,hangingRein,spans,walkingRein,reinWave} from './rein'
 import {receivingTick,openingAt,landingInclination,landingRelease,wristTravel,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
@@ -679,6 +679,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // horse frame so the elbows and knees solve to the new contact.
   const contact=dress?0:loadBlend*(1-.68*ready)
   const aids=sx.map(side=>turnAids(side,bend,contact))
+  // Use the same gather at the last ground tick and first flight
+  // interval, including a late request with no preceding preparation.
+  const following=dress||xc?0:runWeight*(1-ramp(prepared,0,.87))*
+   (air?1-ramp(arc,0,.137):ramp(landing,.32,.66))
+  const lengthFor=(side:number)=>canterLength(carriageHeight(mount),speed,col,bend,side)
   const targets=sx.map((side,i)=>{
    const cue=aids[i]
    const grip=apply(V(.405+.235*close-.035*col+cue.handForward,1.818-.049*k+nod*.076+cue.handUp,
@@ -686,13 +691,17 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    grip.x+=.052*mouth+wristReach+.082*give+slide+.0011*catchUp
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+wristLift+pad+.028*k+.38*clearance-.071*give
+   if(following>0){
+    const bit=apply(V(1.336,1.5,.109*side),headM)
+    followBit(bit,grip,side*(.131+.027*k),lengthFor(side),following)
+   }
    return grip
   })
   // Fit each shoulder from the unshifted chest to its own hand.
   // The ribcage, head and seat are independent of the sleeve correction.
   back.align(angles.lumbar,angles.thoracic)
   const at=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(seat)
-  const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm,liftArm,catchUp,shrug))
+  const sockets=sx.map((side,i)=>clavicle(side,at(0,.419,.179*side).distanceTo(targets[i]),openArm+(1-openArm)*.81*following,liftArm,catchUp,shrug))
   back.dress(sockets[0],sockets[1])
   // Let the eyes arrive before the helmet. Both offsets decay when
   // the target comes onto the centre line, even when still banking.
@@ -750,7 +759,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     }
    }
    // Leave enough bend for the elbows to receive the landing.
-   const limit=.582-offer*(.039-.021*extendArm)-.242*inclination+releaseArm
+   const limit=.582-offer*(.039-.021*extendArm)-.242*inclination+releaseArm-.013*following
    reach(shoulder,grip,limit,.024+.014*offer)
    const el=bendJoint(shoulder,grip,.304,.284,-1,seat.clone().addScaledVector(lateral,(.226+.031*liftArm+.012*openArm)*side),lateral)
    link(arm,shoulder,el);link(sleeve,el,grip);hand.position.copy(grip)
@@ -766,6 +775,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const bow=side*(.131+.012*r+.027*k+.077*gatherHands+.017*handoff)
     let sag=.068-.043*col+.038*r+.018*k+.024*close
     if(loose>0)sag=mix(sag,walkingRein(start,target,bow,col),loose)
+    if(following>0)sag=mix(sag,hangingRein(start,target,bow,lengthFor(side),.122,.018),following)
     if(feed>0){
      // Feed leather over the crest as the horse opens, then shorten
      // it on recovery. Outside the slack range the arm takes the load.
