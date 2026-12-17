@@ -27,6 +27,19 @@ for(const low of [true,false]){
    const sheet=layers[0].geometry
    const {position:p,uv}=sheet.attributes
    const stride=low?13:19
+   const relief=layers[0].material.normalMap!
+   assert(relief.generateMipmaps&&relief.minFilter===T.LinearMipmapLinearFilter)
+   assert.equal(relief.colorSpace,T.NoColorSpace)
+   const {data,width,height}=relief.image as {data:Uint8Array,width:number,height:number}
+   let across=0,along=0
+   for(let y=1;y<height;y++)for(let x=1;x<width;x++){
+    const k=4*(x+y*width)
+    assert(Math.abs(Math.hypot(data[k]-128,data[k+1]-128,data[k+2]-128)-127)<1)
+    assert(data[k+2]>195)
+    across+=Math.abs(data[k]-data[k-4])
+    along+=Math.abs(data[k]-data[k-4*width])
+   }
+   assert(across>width*height*8&&across>along*3)
    const clearance:number[]=[]
    for(let col=0;col<=(low?66:112);col+=3){
     for(let k=col*stride;k<(col+1)*stride;k++){
@@ -98,6 +111,8 @@ for(const low of [true,false]){
       assert.ok(Math.abs(uv1.getY(left)-j/(rows-1))<1e-6)
       assert.equal(opacity,color.getW(right))
       assert.ok(opacity>=0&&opacity<.95)
+      if(j===0)assert(opacity<.06)
+      if(j===(low?2:3))assert(opacity>.25)
       if(j===rows-1)assert.equal(opacity,0)
       else if(j===Math.floor(rows*.6))assert.ok(opacity>.33)
       else if(j>rows*.8)assert.ok(opacity<color.getW(left-2))

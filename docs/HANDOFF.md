@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.282** rolls the [coloured collars](colours.md) into the shoulder. Inspect the nape and chest at close range.
+The current build **0.10.283** breaks up the [highlight over the crest](comb.md). Check the thin strands at native speed.
+
+Build **0.10.282** rolls the [coloured collars](colours.md) into the shoulder. Inspect the nape and chest at close range.
 
 Build **0.10.281** includes [braced floodlight banks](crosshead.md). Compare the amber halo between renderers on hardware.
 

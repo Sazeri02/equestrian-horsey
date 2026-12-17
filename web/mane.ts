@@ -37,6 +37,30 @@ function grain(){
 }
 export const fibres=grain()
 
+// Break the broad specular band on the crest into smaller bundles.
+// The tilt changes fastest across the fibres. A shallow meander
+// carries the same groove over the poll and down the neck.
+function combMap(){
+ const w=512,h=192,pixels=new Uint8Array(w*h*4)
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const t=i/w,u=j/h,k=4*(j*w+i)
+  const x=t+.012*sin(22*t-3*u)+.004*sin(43*t+7*u)+.041*u*u+.016*u
+  const v=.37*sin(124*x+sin(53*t))+.27*cos(244*x+8*u)+.19*sin(419*x+2*cos(17*t-3*u))+
+   .17*sin(761*x-12*u)+.11*cos(1309*x+6*u)
+  const q=.12*sin(4*u+35*t)+(.13*u+.031)*v
+  const scale=127/Math.hypot(v,q,1)
+  pixels[k]=Math.round(128+scale*v)
+  pixels[k+1]=Math.round(128+scale*q)
+  pixels[k+2]=Math.round(128+scale)
+  pixels[k+3]=255
+ }
+ const map=new T.DataTexture(pixels,w,h)
+ map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter
+ map.anisotropy=4;map.generateMipmaps=true;map.needsUpdate=true
+ return map
+}
+const combed=combMap()
+
 // The main UV follows the entire groom. A second spans one lock so
 // filtering can merge its fine edges as the horse moves away.
 function fringeMap(){
@@ -121,8 +145,13 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   // Vary the visible parting where the short roots meet the hide.
   const part=.0027*sin(39*t)+.001*sin(93*t)+.0013*sin(54*t-13*u)+.00095*sin(181*t)
   const z=part*(1-free)+section.z*(1-.092*(1-arch)*fall)+outer*free+.003*sin(t*28-4*u)*free+.006*fall
-  pos.push(x,y,z);uv.push(t,u)
-  const strength=brightness*(.65+.42*sin(PI*u)+.16*free)
+  // A few finer strands lift away as the hair turns over the crest.
+  // Separate their silhouettes before they merge into the drape.
+  const stray=data===wisps?clip((outer-.0055)/.0095):0
+  const arc=stray*sin(PI*clip((u-.03)/.64))**2
+  const kink=.004*sin(11*u+phase)
+  pos.push(x+arc*kink,y+arc*(.009+kink),z-arc*(.014+.015*cos(phase)));uv.push(t,u)
+  const strength=brightness*(.65+.42*sin(PI*u)+.16*free)*(1+.17*cos(153*t+12*u)+.1*sin(79*t-7*u))
   dye.copy(dark).lerp(light,.19+.10*cos(t*43+u)).lerp(end,.065*u**3).multiplyScalar(strength)
   color.push(dye.r,dye.g,dye.b)
   if(data===wisps)color.push(opacity)
@@ -155,8 +184,8 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
   const trim=1-clip(Math.min(t,1-t)*14)
   const length=Math.min(1,.849+.094*rng()+.026*sin(47*t)+.024*cos(96*t)+(thin?.037:0)-.16*trim)
   const flow=(rng()-.5)*.035+.006*cos(49*t)
-  const depth=thin?.003+.005*rng():.0004+.0025*rng()
-  const brightness=thin?1.1+1.79*rng():.78+.59*rng()
+  const depth=thin?.006+.009*rng():.001+.0045*rng()
+  const brightness=thin?1.17+2.1*rng():.72+.92*rng()
   const drift=(rng()-.5)*(thin?.158:.063)
   // Dense roots are already covered by the solid sheet. Let each
   // overlapping lock carry its own falloff so its tip fades into the coat.
@@ -166,7 +195,7 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
    const a=j/n,u=a*length,k=data.pos.length/3
    const half=width*(1-.78*a**2.9)
    const fringe=clip((1-a)/(1-fade))
-   const opacity=density*fringe*(2-fringe)*(.07+.93*clip((a-.28)*3.7))
+   const opacity=density*fringe*(2-fringe)*(.06+.94*clip((a-.048)*7.3))
    const curl=.016*sin(11*a+33*t+phase)*a*a+.012*sin(16*t-8*a)*a
    const center=clip(t+curl+drift*a,half,1-half)
    lockUV.push(0,a,1,a)
@@ -199,6 +228,7 @@ export function crest(root:T.Group,horse:T.SkinnedMesh,dress:boolean,low:boolean
  }
  const mat=low?new T.MeshStandardMaterial({map:fibres,vertexColors:true,roughness:.61}):
   new T.MeshPhysicalMaterial({map:fibres,vertexColors:true,roughness:.55,anisotropy:.62,anisotropyRotation:PI/2})
+ mat.normalMap=combed;mat.normalScale.set(1.08,1.08)
  mat.side=T.DoubleSide
  const hair=bind(mane,horse,geometry(body),mat)
  // Keep the overlapping ends out of the contact depth pass. Only

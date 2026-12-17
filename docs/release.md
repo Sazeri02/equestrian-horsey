@@ -1,6 +1,10 @@
-# Development release · 0.10.282
+# Development release · 0.10.283
 
 ## Current build
+
+[Light across the mane](comb.md) follows the loose locks through an Athens jump under floodlights and checks the approach in daylight. Manifest 4271727e820b663a lists 49 payloads totalling 15,740,094 bytes. Estimated gzip size is 12,114,956 bytes.
+
+## Previous build · 0.10.282
 
 [Competition colours](colours.md) checks the moving jacket under floodlights and all three outfits in WebGPU. Manifest 52858e7e00a8fbb6 lists 49 payloads totalling 15,739,322 bytes. Estimated gzip size is 12,114,672 bytes.
 

@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.282** adds [three competition collars](docs/colours.md) and a stitched horseshoe to the rider’s jacket.
+**Development build 0.10.283** adds [directional relief to the loose mane](docs/comb.md).
+
+Build 0.10.282 adds [three competition collars](docs/colours.md) and a stitched horseshoe to the rider’s jacket.
 
 Build 0.10.281 rebuilds the [Athens floodlight banks](docs/crosshead.md) with individual reflectors and braced supports.
 
