@@ -9,7 +9,7 @@ export function reinEnd(root:T.Object3D,side:number,low:boolean){
  const folded=0x38231c,thread=0x89634a,metal=0xc89e66
  const face=side
  const layers=low?6:12,verts:number[]=[],idx:number[]=[]
- // Carry a bevel around the U, leaving a throat for the 10 mm wire.
+ // Carry a bevel around the U, leaving a throat for the ring wire.
  const rim=[[-.008,.0018],[-.0096,.0008],[-.0096,-.0008],[-.008,-.0018],[.008,-.0018],[.0096,-.0008],[.0096,.0008],[.008,.0018]]
  for(let i=-2;i<=layers+2;i++){
   const f=Math.max(0,Math.min(1,i/layers))*Math.PI

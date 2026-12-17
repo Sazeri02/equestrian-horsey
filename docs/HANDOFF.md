@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.254** fits [the hair behind the ears](swept-hair.md). Next inspect the steel and leather fittings at the horse’s mouth during a change of rein contact.
+The current build **0.10.255** refines [the bit](snaffle.md). Check how the bright perimeter rail meets the grandstand shadow after fence two on Aegean lines.
+
+Build **0.10.254** fits [the hair behind the ears](swept-hair.md). Next inspect the steel and leather fittings at the horse’s mouth during a change of rein contact.
 
 Build **0.10.253** updates [the helmet straps](helmet-strap.md). Study the hair behind the ear in profile and from the chase camera.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.254
+# Development release · 0.10.255
 
 ## Current build
+
+[Contact at the bit](snaffle.md) checks the mouthpiece and cheek straps in motion after landing. Manifest 42c90ebd20115659 lists 49 payloads totalling 15,714,979 bytes. Estimated gzip size is 12,103,908 bytes.
+
+## Previous build · 0.10.254
 
 [Helmet to collar](swept-hair.md) follows the hair from profile to rear view and checks the collar throughout 216 jumps. Manifest aa81365909badba1 lists 49 payloads totalling 15,713,274 bytes. Estimated gzip size is 12,103,268 bytes.
 

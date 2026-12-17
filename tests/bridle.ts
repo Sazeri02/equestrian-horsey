@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {Group,Mesh,Vector3} from 'three'
+import {Group,Mesh,Vector3,TorusGeometry} from 'three'
 import {headstall} from '../web/headstall'
 for(const low of [true,false]){
  const root=new Group()
@@ -36,4 +36,47 @@ for(const low of [true,false]){
   assert.ok(Math.abs(waist.z)<1e-5,name+' centre drift')
   console.log(name,low?'Compact':'Full',a.count,'vertices. Closed and symmetric, maximum centre error (m)',symmetry)
  }
+}
+
+import {snaffle} from '../web/snaffle'
+import {withDetail,bake} from '../web/mesh'
+for(const low of [true,false])for(const dress of [false,true])for(const side of [-1,1]){
+ const root=new Group()
+ withDetail(low,()=>{
+  headstall(root,low)
+  snaffle(root,side,low,dress)
+ })
+ const rings=root.children.filter(o=>o.name==='Bit ring') as Mesh<TorusGeometry>[]
+ assert.equal(rings.length,dress?2:1)
+ // Ring centreline must stay inside the fold on either rein.
+ function radial(p:Vector3,ring:Mesh<TorusGeometry>){
+  p=p.clone().sub(ring.position)
+  return Math.hypot(Math.hypot(p.x,p.y)-ring.geometry.parameters.radius,p.z)
+ }
+ assert(radial(new Vector3(1.336,1.5,.109*side),rings[0])<.0006)
+ if(dress)assert(radial(new Vector3(1.371,1.472,.111*side),rings[1])<.0007)
+ const eye=root.getObjectByName('Mouthpiece eye') as Mesh
+ assert(radial(eye.position,rings[0])<1e-9)
+ root.updateMatrixWorld(true)
+ for(const name of ['Mouthpiece eye','Folded cheek']){
+  const part=root.getObjectByName(name) as Mesh
+  const p=part.geometry.attributes.position
+  let clearance=Infinity
+  for(let i=0;i<p.count;i++){
+   const q=new Vector3().fromBufferAttribute(p,i).applyMatrix4(part.matrixWorld)
+   clearance=Math.min(clearance,radial(q,rings[0])-.00365)
+  }
+  assert(clearance>.00025,name+' contact '+clearance)
+ }
+ const crown=(root.getObjectByName('Crown') as Mesh).geometry.attributes.position
+ for(let i=0;i<8;i++){
+  const p=new Vector3().fromBufferAttribute(crown,side===1?crown.count-8+i:i)
+  assert(radial(p,rings[0])>.00365)
+ }
+ const mats=new Set(root.children.map(o=>(o as Mesh).material))
+ const triangles=root.children.reduce((n,o)=>n+(o as Mesh).geometry.index!.count/3,0)
+ bake(root)
+ assert.equal(root.children.length,mats.size)
+ assert.equal(root.children.reduce((n,o)=>n+(o as Mesh).geometry.index!.count/3,0),triangles)
+ console.log({low,dress,side,triangles,batches:mats.size})
 }

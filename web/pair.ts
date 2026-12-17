@@ -1,3 +1,4 @@
+import {snaffle} from './snaffle'
 import {softenWithers} from './withers'
 import {reinEnd} from './keeper'
 import {lips,chin,mouthing} from './lips'
@@ -43,9 +44,9 @@ import {headstall,forelock} from './headstall'
 import {bay,coat,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
-import {V,oval,rod,curve,loft,hoop,mesh,group,material,clip,mix,bake} from './mesh'
+import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
-const hide=material(0x25150f,.36),dark=material(0x150f11,.46),steel=material(0xb5bfd0,.21,.8),brass=material(0xe3b878,.25,.72),edge=0xb09066
+const hide=material(0x25150f,.36),dark=material(0x150f11,.46),brass=material(0xe3b878,.25,.72),edge=0xb09066
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
 const eye=material(0x100906,.14),lid=0x3a1e16
 const sx=[-1,1]
@@ -191,9 +192,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   eyes.push(eyeUnit(head,side,low,mount))
   const wing=muzzle(head,side,low,mount)
   nose.push(wing.nose);nostrils.push(wing.set)
-  hoop(details,steel,1.377,1.507,.109*side,.042,.005)
-  rod(details,steel,V(1.405,1.515,0),V(1.418,1.515,.112*side),.007)
-  if(dress)hoop(details,steel,1.391,1.476,.111*side,.021,.004)
+  snaffle(details,side,low,dress)
  }
  const lip=lips(details,horse.geometry,low,mount)
  const moveChin=chin(horse)
