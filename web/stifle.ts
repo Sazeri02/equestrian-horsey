@@ -27,8 +27,19 @@ const gains=[
  0.061,0.069,-0.005,0.969,0.883,0.313,
 ]
 
+// Outer hamstring over the folded tibia. The samples are ordered
+// from the rear of the leg forwards, low to high, then inside out.
+// Millimetres per unit of the existing signed IK response.
+const slide=[
+ -0.891,0.853,-5.054,-3.479,-1.027,-0.373,8.138,-5.397,-1.878,-6.256,-9.985,1.750,
+ 22.191,-12.305,-0.634,5.348,-5.165,-13.302,11.965,-7.851,-1.082,9.765,-5.142,-9.564,
+ 1.823,-9.662,-2.045,-0.808,-4.571,1.567,7.752,-13.690,-4.767,-4.444,-7.678,-1.913,
+ 0.268,-0.508,-9.194,-6.130,4.412,-23.373,1.079,0.542,-5.188,2.172,2.447,-14.946,
+ -14.209,-0.090,5.709,-6.417,1.468,4.743,-1.736,-6.269,6.860,0.351,3.963,4.394,
+ 2.421,0.750,-4.161,4.213,7.134,-12.386,1.237,0.297,-2.835,3.307,0.367,-7.972,
+]
 const ease=(u:number)=>{const t=clip(u);return t*t*(3-2*t)}
-function profile(x:number,y:number,z:number,v:T.Vector3){
+function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
  const a=Math.abs(z)
  const mask=ease((x+1.01)/.13)*ease((-.216-x)/.12)*ease((y-.65)/.117)*ease((1.37-y)/.18)*ease((a-.03)/.065)
  let dx=0,dy=0,dz=0,k=0
@@ -54,24 +65,42 @@ function profile(x:number,y:number,z:number,v:T.Vector3){
  dx+=weight*(28*round+9*slope)
  dy+=weight*11*round
  dz-=weight*(6*round+4*slope)
+ // Lift the point under the rump during tuck. Stop before the
+ // inside of the leg, the tail root and the hock. The coarser
+ // topology needs a wider untouched strip along the inner seam.
+ const patch=ease((x+1.05)/.081)*ease((-.664-x)/.1)*ease((y-.816)/.102)*ease((1.22-y)/.137)*(low?ease((a-.17)/.074):ease((a-.12)/.082))
+ if(patch){
+  const near=Math.exp(-(((a-.183)/.113)**2)),far=Math.exp(-(((a-.279)/.113)**2))
+  k=0
+  for(let i=0;i<3;i++){
+   const row=patch*Math.exp(-(((x+.96-.11*i)/.095)**2))
+   for(let j=0;j<4;j++){
+    const w=row*Math.exp(-(((y-.823-.102*j)/.093)**2))
+    dx+=w*(near*slide[k]+far*slide[k+3])
+    dy+=w*(near*slide[k+1]+far*slide[k+4])
+    dz+=w*(near*slide[k+2]+far*slide[k+5])
+    k+=6
+   }
+  }
+ }
  return v.set(dx,dy,Math.sign(z)*dz).multiplyScalar(.001)
 }
 
 // Skin and guard hair sample the same smooth field. No changes to
 // skeleton matrices, the leg below the hock or the shoe.
-export function stifle(mesh:T.SkinnedMesh){
+export function stifle(mesh:T.SkinnedMesh,low=false){
  const g=mesh.geometry,{position:p,normal:n}=g.attributes
  const pos=g.morphAttributes.position??=[],norm=g.morphAttributes.normal??=[]
  const offset=pos.length
  const left=[new T.BufferAttribute(new Float32Array(3*p.count),3),new T.BufferAttribute(new Float32Array(3*p.count),3)]
  const right=left.map(a=>a.clone())
  const normal=V(),d=V(),dn=V(),e=.0005
- const h=(a:number,b:number,c:number)=>normal.dot(profile(a,b,c,d))
+ const h=(a:number,b:number,c:number)=>normal.dot(profile(a,b,c,d,low))
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   if(x<=-1.05||x>=-.216||y<=.65||y>=1.37||Math.abs(z)<=.03)continue
   const [positions,normals]=z<0?left:right
-  profile(x,y,z,d).toArray(positions.array,3*i)
+  profile(x,y,z,d,low).toArray(positions.array,3*i)
   normal.fromBufferAttribute(n,i).normalize()
   dn.set(h(x-e,y,z)-h(x+e,y,z),h(x,y-e,z)-h(x,y+e,z),h(x,y,z-e)-h(x,y,z+e))
   dn.multiplyScalar(.5/e).projectOnPlane(normal).toArray(normals.array,3*i)

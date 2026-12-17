@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.241** revises [the detailed coat under direct light](hair-light.md). Check the point at the back of the thigh during tuck on Athens Challenge 7, especially ticks 6845 and 6870. Measure local skin strain, verify the opposite lead and time the rendering on hardware.
+The current build **0.10.242** revises [the outer hamstrings in flight](outer-thigh.md). Check the coat tails of the rider through landing against horse1.mp4 around 5388–5391 s. Inspect front and rear lighting on the other mounts and measure hardware performance.
+
+Build **0.10.241** revises [the detailed coat under direct light](hair-light.md). Check the point at the back of the thigh during tuck on Athens Challenge 7, especially ticks 6845 and 6870. Measure local skin strain, verify the opposite lead and time the rendering on hardware.
 
 Build **0.10.240** closes [the grass gaps under the water banks](liner.md). Compare the coat under a low backlight and at normal speed over Athens Challenge 7. Check frame times on a physical GPU.
 

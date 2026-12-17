@@ -1,6 +1,10 @@
-# Development release · 0.10.241
+# Development release · 0.10.242
 
 ## Current build
+
+[The outer thigh over the folded leg](outer-thigh.md) compares two leads at three levels of detail and includes a moving Athens comparison. Manifest 8f1e8418ae7b7a49 lists 49 payloads totalling 15,704,329 bytes. Estimated gzip size is 12,099,448 bytes.
+
+## Previous build · 0.10.241
 
 [Sunlight on brushed hair](hair-light.md) shows the moving bay from two sides at Athens Challenge 7. Manifest 2350671a2d78c167 lists 49 payloads totalling 15,703,429 bytes. Estimated gzip size is 12,098,783 bytes.
 

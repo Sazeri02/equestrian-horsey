@@ -150,7 +150,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   flexors.push(hinge(mesh))
   shoulders.push(blades(mesh))
   elbows.push(elbow(mesh))
-  stifles.push(stifle(mesh))
+  stifles.push(stifle(mesh,low))
   if(gpuBreath)lungs.push(respiration(mesh))
   if(!low)necks.push(cervicalShape(mesh))
  }
