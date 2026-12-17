@@ -81,6 +81,38 @@ for(const low of [true,false]){
   }
  }
  assert.equal(folds,low?0:5)
+ // Include metre boundaries in a moving disc around the horse. Count
+ // distance to a crown centre in mm, independent of blade direction.
+ const state=new Float32Array(60)
+ const distances:number[]=[]
+ let rootCount=0
+ for(let n=0;n<24;n++){
+  const x=state[1]=-18+1.73*n,v=state[2]=n*2-22
+  patch.update(state)
+  const {instanceMatrix:{array:m},count}=patch.clumps
+  const roots:number[]=[]
+  for(let i=0;i<count;i++){
+   const dx=m[16*i+12]-x,dv=-m[16*i+14]-v
+   if(dx*dx+dv*dv<.60*.60)roots.push(dx,dv)
+  }
+  rootCount+=roots.length/2
+  for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++){
+   if(a*a+b*b>400)continue
+   let best=Infinity
+   for(let i=0;i<roots.length;i+=2){
+    const d=(a*.021-roots[i])**2+(b*.021-roots[i+1])**2
+    if(d<best)best=d
+   }
+   distances.push(1000*Math.sqrt(best))
+  }
+ }
+ distances.sort((a,b)=>a-b)
+ const quantile=(p:number)=>distances[Math.floor((distances.length-1)*p)]
+ const density=rootCount/(24*Math.PI*.6**2)
+ console.log('Crowns per square metre, median, 99th percentile and largest distance',low,density,quantile(.5),quantile(.99),quantile(1))
+ assert(Math.abs(density/(low?277:992)-1)<.04)
+ assert(quantile(.99)<(low?55:30))
+ assert(quantile(1)<(low?80:48))
  const s=new Float32Array(60),m=new T.Matrix4()
  const pose=(x:number,v:number,t:number)=>{
   s[0]=t;s[1]=x;s[2]=v;patch.update(s)

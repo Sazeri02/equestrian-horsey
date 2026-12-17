@@ -156,9 +156,16 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
   let a=patches.get(k)
   if(!a){
    const r=rand(Math.imul(k,31337317)^124086)
+   // Additive recurrence in two dimensions (R2). A different starting
+   // phase in each metre keeps successive cells and density bands from
+   // forming rows. Jitter by a fraction of the inner crown spacing.
+   const phase=rand(Math.imul(k,0x85ebca6b)^0x2e3a1c59)
+   const u=phase(),w=phase(),jitter=.67/Math.sqrt(per)
    a=new Float32Array(per*8)
    for(let n=0;n<a.length;n+=8){
-    const x=i+r(),v=j+r()
+    const a0=u+n*(.7548776662466927/8)+(r()-.5)*jitter
+    const a1=w+n*(.5698402909980532/8)+(r()-.5)*jitter
+    const x=i+(a0-floor(a0)),v=j+(a1-floor(a1))
     // Root, bearing, length and pigment stay fixed for the life of
     // this patch. Leave only pressure and distance for the next frame.
     const dir=Math.fround(6.28*r()),length=Math.fround(.55+.62*r())

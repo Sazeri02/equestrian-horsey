@@ -1,6 +1,10 @@
-# Development release · 0.10.249
+# Development release · 0.10.250
 
 ## Current build
+
+[Grass at hoof height](grass-roots.md) measures root spacing, shadow stability and CPU update cost. Manifest 32dd2ada9eab0478 lists 49 payloads totalling 15,709,786 bytes. Estimated gzip size is 12,101,887 bytes.
+
+## Previous build · 0.10.249
 
 [Sunlight through individual blades](sunlit-leaves.md) tracks the effect of the new lighting on standing and flattened grass. Manifest cfb067f1f136b6fa lists 49 payloads totalling 15,709,619 bytes. Estimated gzip size is 12,101,791 bytes.
 
