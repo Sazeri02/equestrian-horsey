@@ -1,8 +1,15 @@
+import {grassLight} from './sward'
 import {fenceLight} from './fence-light'
 import {mastShade} from './mast'
 import * as T from 'three'
 import {arenaLight} from './arena-light'
 import {clip} from './mesh'
+
+// Linear colour at full occlusion. The cool sky remains visible to
+// the sand, while blades also lose the warm transmission at their tips.
+export function coveredFloor(sand:boolean){
+ return sand?[.375,.467,.652]:grassLight(1-1/1.94,1.94)
+}
 
 // Measure the light on the floor once. Every point above it looks up the
 // same ray, projected back to the ground parallel to the key light.
@@ -26,8 +33,9 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
  const targets=new Set<T.Object3D>([actor])
  for(const obj of sc.children)if(obj.userData.fence||obj.name==='Flower border')targets.add(obj)
  const ground=sc.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.Material>
- // Baked floor colours already include a shadow. Subdue the moving
- // shadow inside the canopy without multiplying the floor colour again.
+ const projected=site===0&&!night
+ const sand=ground.userData.groundGrid==='court'
+ const tint=coveredFloor(sand)
  const direction=new T.Vector2()
  const before=ground.material.onBeforeCompile,key=ground.material.customProgramCacheKey
  const id=key.call(ground.material)
@@ -75,10 +83,14 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
   o.material=mat
  })
  const mat=ground.material
- mat.customProgramCacheKey=()=>id+'-canopy-floor'+(shade?'-cast':'')
+ mat.customProgramCacheKey=()=>id+'-canopy-floor'+(shade?'-cast':'')+(projected?sand?'-sand':'-grass':'')
  mat.onBeforeCompile=(shader:T.WebGLProgramParametersWithUniforms,renderer:T.WebGLRenderer)=>{
   before.call(mat,shader,renderer)
   project(shader)
+  if(projected)shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   diffuseColor.rgb*=mix(vec3(1.),vec3(${tint.join(',')}),coverAmount);
+  `)
   let lights=sample.replace('directionalLightShadow.shadowIntensity,','directionalLightShadow.shadowIntensity*(1.-.86*coverAmount),')
   if(shade){
    shader.uniforms.farFence={value:shade.map}

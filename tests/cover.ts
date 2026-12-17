@@ -1,6 +1,6 @@
 import {mastShade,bankHeight,daylightAxis} from '../web/mast'
 import {arenaLight} from '../web/arena-light'
-import {coverMap} from '../web/cover'
+import {coverMap,coveredFloor} from '../web/cover'
 import {stops} from '../content/circuit'
 import assert from 'node:assert/strict'
 for(const [site,place] of stops.entries()){
@@ -51,4 +51,36 @@ for(const [i,venue] of stops.entries()){
  assert.ok(shadow(x+dx*14,z+dz*14)>.35)
  assert.equal(shadow(0,0),0)
  console.log(venue.city,hits,'central lamps project inside')
+}
+
+// Include the texture filtering the rider and ground actually share.
+// Interpolate the two nearest texel centres along each world axis.
+{
+ const {width,height,pixels}=coverMap(0,false)
+ const opacity=(x:number,z:number)=>{
+  const u=width*(.5+x/90)-.5,v=height*(.5+z/120)-.5
+  const i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j
+  const row=(n:number)=>(pixels[n*width+i]*(1-a)+pixels[n*width+i+1]*a)/255
+  return row(j)*(1-b)+row(j+1)*b
+ }
+ let longest=0,shortest=1
+ for(let z=-38;z<=38;z+=.25){
+  const x=32.92-.115*z
+  let span=0,prev=0
+  for(let i=-50;i<=50;i++){
+   const a=opacity(x+.01*i,z)
+   assert.ok(a>=prev-1e-7)
+   if(a>=.1&&a<=.9)span+=.01
+   prev=a
+  }
+  assert.ok(opacity(x-.4,z)===0&&opacity(x+.4,z)>.98)
+  assert.ok(Math.abs(opacity(x,z)-.495)<.09)
+  longest=Math.max(longest,span);shortest=Math.min(shortest,span)
+ }
+ console.log('Filtered 10–90 percent penumbra, metres',shortest,longest)
+ assert.ok(shortest>=.13&&longest<=.31)
+ for(const sand of [false,true]){
+  const [r,g,b]=coveredFloor(sand)
+  assert.ok(r>.28&&r<g&&g<.55&&g<b&&b<1)
+ }
 }

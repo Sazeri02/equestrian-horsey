@@ -3,8 +3,8 @@ import {clip} from './mesh'
 import {spill} from './floodlights'
 
 // Diffuse light on the riding surface. Use world x,z throughout, with the
-// entrance at positive z. Sample once per floor vertex or grass seed. Sand
-// relief interpolates these same samples along the underlying diagonals.
+// entrance at positive z. The Athens sun uses the same penumbra texture on
+// both the footing and the moving pair. Other venues keep vertex light.
 export function arenaLight(site:number,night:boolean){
  const scene=stops[site].scene
  const {abs,cos,sin}=Math
@@ -20,7 +20,7 @@ export function arenaLight(site:number,night:boolean){
  }
  if(night)return (x:number,z:number)=>spill(x,z)
  switch(scene){
-  case 'athens':return (x:number,z:number)=>1-.51*edge((x+z*.115-32.4)*.96)*edge((50-abs(z))*.55)
+  case 'athens':return (x:number,z:number)=>1-.51*edge((x+z*.115-32.92)*3.45+.5)*edge((49.1-abs(z))*2.9+.5)
   case 'cable':return (x:number,z:number)=>1-.31*edge((-x-40+.00059*z*z)*.67)*edge((59-abs(z))/4)
   case 'iron':return (x:number,z:number)=>1-.17*edge((-x-39.7)*.36)*edge((56-abs(z))/7)
   case 'villa':return (x:number,z:number)=>{

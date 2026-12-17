@@ -29,7 +29,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   rakedWear.set(mat,map)
   mat.addEventListener('dispose',()=>map.dispose())
  }
- const mast=mastShade(c.circuit?.site??0,c.night)
+ // In Athens the projected shadow includes the lattice and pole.
+ const mast=c.circuit?.site?mastShade(c.circuit.site,c.night):undefined
  const incidence=arenaLight(c.circuit?.site??0,c.night)
  const fine=low?undefined:litterMap(sand)
  if(fine){
@@ -86,7 +87,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      data[n++]=(green+dry*4+thin*3-bare*24-worn*6+hay*6)*d
      data[n++]=(blue+dry*3+thin*4+bare*5-worn*3+hay*14+3*shadow)*d
     }
-    const cast=mast(x,z)
+    const cast=mast?.(x,z)??0
     if(cast>0){
      // Preserve the stand shade already in the floor vertices.
      const dim=Math.max(0,cast+incidence(x,z)-1)

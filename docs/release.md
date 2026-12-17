@@ -1,6 +1,10 @@
-# Development release · 0.10.228
+# Development release · 0.10.229
 
 ## Current build
+
+[Crossing the shadow of the stand](roof-light.md) compares the two surfaces on the approach and shows a grey rounding the turn. Manifest 0645ea08af14f342 lists 49 payloads totalling 15,693,685 bytes. Estimated gzip size is 12,094,344 bytes.
+
+## Previous build · 0.10.228
 
 [Flags along the front row](rail-flags.md) shows a close comparison and the opening line. Manifest 8fa8494345970e1f lists 49 payloads totalling 15,693,094 bytes. Estimated gzip size is 12,094,187 bytes.
 

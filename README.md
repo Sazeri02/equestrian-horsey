@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.228** adds [spectator flags over the Athens rail](docs/rail-flags.md).
+**Development build 0.10.229** shares [Athens roof shade](docs/roof-light.md) across the horse, rider, grass and sand.
+
+Build 0.10.228 adds [spectator flags over the Athens rail](docs/rail-flags.md).
 
 Build 0.10.227 breaks up [rake lines on worked sand](docs/sand-lines.md).
 

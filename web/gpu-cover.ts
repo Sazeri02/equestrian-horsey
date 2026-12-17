@@ -2,7 +2,7 @@ import {fenceLight} from './fence-light'
 import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type DirectionalLight,type Scene,type Group} from 'three'
 import {NodeMaterial,type WebGPURenderer} from 'three/webgpu'
 import {mix,output,smoothstep,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
-import {coverMap} from './cover'
+import {coverMap,coveredFloor} from './cover'
 
 // Use the footprint already present in the ground colours. Project
 // moving points along the light ray so the edge reaches the rider and
@@ -21,7 +21,12 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
  const shade=fenceLight(scene,sun,site)
  const floor=scene.getObjectByName('Competition surface') as Mesh
  if(floor.material instanceof NodeMaterial){
-  // The floor already includes cover. Fade only the cast shadow.
+  if(site===0&&floor.material.colorNode){
+   const [r,g,b]=coveredFloor(floor.userData.groundGrid==='court')
+   const colour=vec3(floor.material.colorNode)
+   floor.material.colorNode=colour.mul(mix(vec3(1),vec3(r,g,b),amount))
+  }
+  // The cast shadow fades as the roof takes away the direct sun.
   if(shade){
    const p=vec3(positionWorld.xz,1)
    const a=uniform(shade.frame.right).xyz.dot(p).abs()
