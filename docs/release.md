@@ -1,6 +1,10 @@
-# Development release · 0.10.224
+# Development release · 0.10.225
 
 ## Current build
+
+[Wear on the competition line](managed-turf.md) compares the grass around the first combination in Athens. Manifest c78c37fb1a5506ee lists 49 payloads totalling 15,689,429 bytes. Estimated gzip size is 12,092,638 bytes.
+
+## Previous build · 0.10.224
 
 [Taking contact after landing](bit-response.md) shows the change in the mouth over one second of replay. Manifest 9bdb0ce1a72466f7 lists 49 payloads totalling 15,689,059 bytes. Estimated gzip size is 12,092,462 bytes.
 

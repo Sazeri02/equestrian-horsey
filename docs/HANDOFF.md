@@ -48,7 +48,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.224** includes [the response to rein contact](bit-response.md). Inspect the muzzle from both sides, especially where the ring meets the lip.
+The current build **0.10.225** includes [matched turf comparisons](managed-turf.md). Check the transition into canopy shade and scuffs on tight turns.
+
+Build **0.10.224** includes [the response to rein contact](bit-response.md). Inspect the muzzle from both sides, especially where the ring meets the lip.
 
 Build **0.10.223** includes [a close view of takeoff](hind-push.md). Review late aids, refusals and muzzle contact.
 

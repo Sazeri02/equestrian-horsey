@@ -5,11 +5,19 @@ import {noise} from './weather'
 
 // Base sRGB and summer stress. Independent of sun colour and cut.
 const mixes=[
- [94,113,50,.21],[72,113,56,.08],[82,115,52,.15],[68,110,53,.05],
+ [81,112,53,.21],[72,113,56,.08],[82,115,52,.15],[68,110,53,.05],
  [89,115,49,.25],[79,115,55,.11],[87,121,53,.20],[95,123,54,.27],
  [81,118,58,.10],[75,111,49,.14]
 ]
 export type Sward=ReturnType<typeof sward>
+// Signed change of heading per metre. More load across the outside
+// of a tight turn scuffs the grass on a second, narrower line.
+export function turnScuff(dx:number,dv:number,nx:number,nv:number){
+ const l=Math.hypot(dx,dv),n=Math.hypot(nx,nv)
+ if(l<1e-5||n<1e-5)return 0
+ const bend=2*(dx*nv-dv*nx)/(l*n*(l+n))
+ return Math.sign(bend)*clip((Math.abs(bend)-.038)*9)
+}
 export function sward(c:Course){
  const site=c.circuit?.site??0
  const [red,green,blue,stress]=mixes[site]
@@ -36,7 +44,16 @@ export function sward(c:Course){
   // Earlier rounds don't follow the ideal line exactly.
   const offset=.66*Math.sin(.19*d)+.47*Math.cos(.31*d+site)
   const width=2.35+.48*Math.sin(.134*d)
-  stamp(.5*(x+a)+(v-b)*offset/step,-.5*(v+b)+(x-a)*offset/step,width,
+  const cx=.5*(x+a),cz=-.5*(v+b),rx=(v-b)/step,rz=(x-a)/step
+  const next=c.route[i+1]
+  if(next){
+   const turn=turnScuff(x-a,v-b,next[0]-x,next[1]-v)
+   if(turn){
+    const line=.57*offset+.45*turn
+    stamp(cx+rx*line,cz+rz*line,1.15,.19*Math.abs(turn)*Math.min(1,step))
+   }
+  }
+  stamp(cx+rx*offset,cz+rz*offset,width,
    (.22+.12*Math.cos(.55*d+site)+.07*Math.sin(.15*d))*step/width)
  }
  // Suppress traffic through the jump itself. Add disturbed ground at
@@ -62,14 +79,14 @@ export function sward(c:Course){
   const moisture=field(.096*x-.058*z,.058*x+.096*z)
   const edge=Math.hypot(Math.max(Math.abs(x)-33,0),Math.max(Math.abs(z)-48,0))
   const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
-  traffic[k]=Math.max(0,traffic[k])+.33*rail+stress+.57*moisture+.19*field(x*.87,z*.87)
+  traffic[k]=Math.max(0,traffic[k])+.33*rail+stress+.34*moisture+.14*field(x*.87,z*.87)
  }
  function wear(x:number,z:number){
   const u=clip((x+45)*4,0,w-1.001),v=clip((z+60)*4,0,h-1.001)
   const i=Math.floor(u),j=Math.floor(v),k=i+j*w,a=u-i,b=v-j
   return (traffic[k]*(1-a)+traffic[k+1]*a)*(1-b)+(traffic[k+w]*(1-a)+traffic[k+w+1]*a)*b
  }
- return {red,green,blue,wear,straw:summer(site),overcast:canopyStrength(site,c.night)}
+ return {red,green,blue,stress,wear,straw:summer(site),overcast:canopyStrength(site,c.night)}
 }
 
 // At grazing angles the lit tips catch a warm reflection. The canopy
@@ -89,13 +106,13 @@ export function grassLight(light:number,response:number){
 // Keep their centres in world space across course edits and replays.
 // A separate patch of ground near the takeoff may show bare soil instead.
 export function summer(site:number){
- const parched=[1,.19,.45,.08,.8,.1,.59,.42,.06,.24][site]
+ const parched=[.64,.19,.45,.08,.8,.1,.59,.42,.06,.24][site]
  const broad=noise(41934+site),edge=noise(6713+site)
  return (x:number,z:number)=>{
   const m=broad(x*.16-z*.092,z*.16+x*.092)
   const r=edge(.89*x+.33*z,.89*z-.33*x)
   const y=broad(2.78*x-1.6*z,1.6*x+2.78*z)
-  const u=clip((m+.63*r+.39*y-.225)*3.72)
+  const u=clip((m+.63*r+.39*y-.252)*3.72)
   return parched*u*u*(3-2*u)
  }
 }

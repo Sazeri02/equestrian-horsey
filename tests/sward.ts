@@ -59,3 +59,22 @@ for(const [site,venue] of stops.entries()){
 }
 console.log({shaded,lit})
 assert.ok(shaded>1000&&lit>40000)
+
+// A left bend pushes the outside shoe to the rider's right (+x
+// on an approach along +v). Reverse the heading to check the sign.
+import {turnScuff} from '../web/sward'
+import type {P} from '../content/courses'
+assert.equal(turnScuff(0,0,1,1),0)
+assert.equal(turnScuff(0,.35,0,.77),0)
+assert.ok(turnScuff(0,.65,-.064,.65)>.8)
+assert.ok(turnScuff(0,.65,.064,.65)<-.8)
+assert.equal(turnScuff(0,1,-.019,1),0)
+const bend=Array.from({length:41},(_,j):P=>{
+ const a=(j-20)*.06
+ return [8*(Math.cos(a)-1),8*Math.sin(a)]
+})
+const course=visit(coursesAt(0)[3],0,0,false)
+const field=(route:P[])=>sward({...course,route,g:[]})
+const left=field(bend),straight=field(bend.map((_,j)=>[0,(j-20)*.48]))
+assert.ok(left.wear(.45,0)>straight.wear(.45,0)+.09)
+assert.ok(left.wear(-1.5,0)<straight.wear(-1.5,0)+.04)
