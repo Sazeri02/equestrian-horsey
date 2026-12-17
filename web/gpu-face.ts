@@ -1,5 +1,5 @@
 import {MeshStandardNodeMaterial} from 'three/webgpu'
-import {lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
+import {vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
 import type {DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
 
 // WebGPU does not execute the WebGL onBeforeCompile hook. Sample the
@@ -77,9 +77,20 @@ export function complexion(face:Group,key:DirectionalLight){
   const eye=face.getObjectByName(side+' eyelids') as Mesh
   const old=eye.material as MeshStandardMaterial
   const coat=new MeshStandardNodeMaterial()
-  coat.roughness=old.roughness;coat.transparent=true;coat.vertexColors=true;coat.depthWrite=false
+  coat.roughness=old.roughness;coat.transparent=true;coat.vertexColors=false;coat.depthWrite=false
   const view=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz.sub(positionLocal).normalize()
   const at=uv(),sphere=vec3(at.dot(at).oneMinus().max(.03).sqrt(),at).normalize()
+  // Match the fragment-space pupil and limbal ring in cornea().
+  const tint=attribute('stroma','vec4'),baseTint=vertexColor()
+  const radius=at.length(),pixel=fwidth(radius).mul(.56).max(.023)
+  const theta=at.x.atan(at.y.add(.000001))
+  const fibres=theta.mul(31).add(radius.mul(8)).sin().mul(.086).add(theta.mul(17).sub(radius.mul(11)).sin().mul(.069))
+  const ring=radius.sub(.48).mul(16).abs().pow(2).negate().exp().mul(.51).oneMinus()
+  const band=ring.add(radius.sub(.32).mul(14).abs().pow(2).negate().exp().mul(.22))
+  const iris=tint.rgb.mul(band.add(fibres.mul(smoothstep(.024,.093,pixel).oneMinus())))
+  const pupil=mix(iris,vec3(.0057,.0042,.0039),smoothstep(float(.245).sub(pixel),pixel.add(.245),radius).oneMinus())
+  const weight=tint.w.mul(smoothstep(float(.49).sub(pixel),pixel.add(.54),radius).oneMinus())
+  coat.colorNode=vec4(mix(baseTint.rgb,pupil,weight),baseTint.a)
   const d=view.add(vec3(.92,.205,-.31).normalize()).normalize().sub(sphere).length()
   const blur=fwidth(d).mul(.47).max(.021)
   const gloss=smoothstep(float(.065).sub(blur),blur.add(.065),d).oneMinus().mul(float(.066).div(blur).min(1))

@@ -16,6 +16,14 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const rest=aperture()
  const capture=()=>eyes.flatMap(g=>['position','normal','color'].map(k=>g.attributes[k].array.slice()))
  const initial=capture()
+ const tint=()=>eyes.map(g=>g.attributes.stroma.array.slice())
+ const baseline=tint()
+ for(const g of eyes){
+  const pigment=g.attributes.stroma
+  assert.equal(pigment.itemSize,4)
+  assert.equal(pigment.count,g.attributes.position.count)
+  assert.equal(pigment.getW(cols/2*(rows+1)+rows/2),1)
+ }
  express(close,0,0)
  const shut=aperture()
  assert(rest>9.3&&rest<10.2&&shut<.4)
@@ -51,11 +59,17 @@ for(const low of [false,true])for(const rider of [0,1,2]){
    const margin=g.attributes.color
    assert.equal(margin.getW(edge),1)
    assert(margin.getW(edge-1)<1)
+   const pigment=g.attributes.stroma
+   for(let j=0;j<pigment.count;j++){
+    const row=j%(rows+1),visibility=pigment.getW(j)
+    assert(visibility>=0&&visibility<=1)
+    if(!i||row<=rows/6||row>=2*rows/3)assert.equal(visibility,0)
+   }
    if(!i)assert.equal(Math.max(...g.attributes.wetness.array),0)
   }
  }
  assert(fastest>1&&fastest<2.5)
- express(0,0,0);assert.deepEqual(capture(),initial)
+ express(0,0,0);assert.deepEqual(capture(),initial);assert.deepEqual(tint(),baseline)
  express(0,1,0);const right=capture()
  express(0,-1,0);const left=capture()
  for(const i of [0,3]){

@@ -1,6 +1,10 @@
-# Development release · 0.10.250
+# Development release · 0.10.251
 
 ## Current build
+
+[Pupil and lid contact](rider-iris.md) covers eyelid motion on both renderers and all three riders in the mesh tests. Manifest 9a7624d69ae80bab lists 49 payloads totalling 15,711,593 bytes. Estimated gzip size is 12,102,588 bytes.
+
+## Previous build · 0.10.250
 
 [Grass at hoof height](grass-roots.md) measures root spacing, shadow stability and CPU update cost. Manifest 32dd2ada9eab0478 lists 49 payloads totalling 15,709,786 bytes. Estimated gzip size is 12,101,887 bytes.
 

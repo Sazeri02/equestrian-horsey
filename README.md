@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.250** reduces [gaps between clumps](docs/grass-roots.md) at the same target grass density.
+**Development build 0.10.251** keeps [the pupil round during a blink](docs/rider-iris.md) and darkens the closed lash line.
+
+Build 0.10.250 reduces [gaps between clumps](docs/grass-roots.md) at the same target grass density.
 
 Build 0.10.249 extends [sunlight through grass](docs/sunlit-leaves.md) to the individual leaves under the horse.
 

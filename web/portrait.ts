@@ -198,6 +198,8 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   geometry.setAttribute('position',positions);geometry.setAttribute('color',pigment);geometry.setIndex(indices)
   const uv=new T.BufferAttribute(new Float32Array(v.length/3*2),2)
   const wet=new T.BufferAttribute(new Float32Array(v.length/3),1)
+  const stroma=new T.BufferAttribute(new Float32Array(v.length/3*4),4)
+  geometry.setAttribute('stroma',stroma)
   geometry.setAttribute('uv',uv);geometry.setAttribute('wetness',wet)
   const eye=mesh(face,geometry,cornea())
   eye.name=side>0?'Right eyelids':'Left eyelids'
@@ -248,7 +250,12 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      shade.copy(white).multiplyScalar(.42-.204*u*u-.135*fraction*fraction)
      shade.lerp(iris,irisFade).multiplyScalar(1-.53*bell(r-.00569,.00071)+irisFade*(filaments+.22*inner))
      shade.lerp(pupil,clip((.00323-r)/.00071))
-     shade.multiplyScalar(1-.53*ramp(fraction,.44,.96)-.08*abs(u))
+     const overhead=1-.53*ramp(fraction,.44,.96)-.08*abs(u)
+     shade.multiplyScalar(overhead)
+     // Keep the waterline and eyelid pigment outside the iris. The
+     // projected radius stays fixed as the lid moves over the pupil.
+     const visible=edge===0?clip(fraction*10)*clip((.94-fraction)*9)*(1-ramp(amount,.31,.96)):0
+     stroma.setXYZW(k,iris.r*overhead,iris.g*overhead,iris.b*overhead,visible)
      uv.setXY(k,dy/.0119,side*dx/.0119)
      wet.setX(k,edge===0?(1-amount)*clip(fraction*8)*clip((1-fraction)*7):0)
      shade.lerp(pink,clip((-u-.68)*4.7))
@@ -274,9 +281,14 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      if(edge<0)shade.multiplyScalar(.90+.1*abs(edge)-.16*bell(edge+.51,.157))
      // Moist lower margin. Taper the reflection before the corners.
      if(edge===0)shade.lerp(white,.18*bell(fraction,.052)*arch*(1-amount))
+     // The lash roots cast a narrow shadow. As the lids meet, round
+     // off the ridge that would otherwise catch the whole skylight.
+     const closure=ramp(amount,.24,.93)
+     shade.multiplyScalar(1-(.37+.28*closure)*bell(edge-.10,.19)*ramp(b,.56,.67))
+     if(edge<0)shade.multiplyScalar(1-.32*closure*bell(edge+.15,.36))
      // The upper lid wraps forward over the cornea. Ease both borders
      // back into the orbit with a horizontal tangent at the skin.
-     const bulge=opening*((.00221+.00084*sin(PI*fraction))*(1-ramp(abs(edge),.02,1))
+     const bulge=opening*((.00221+.00084*(1-closure)*sin(PI*fraction))*(1-ramp(abs(edge),.02,1))
        +.00031*roll+.00034*bell(edge-.17,.16)-.00026*crease)
      const height=clip(y*2000+28,0,samples-1.001),row=Math.floor(height),offset=i*samples+row
      const surface=socket[offset]+(socket[offset+1]-socket[offset])*(height-row)
@@ -286,7 +298,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      pigment.setXYZW(k,shade.r,shade.g,shade.b,coverage)
     }
    }
-   uv.needsUpdate=wet.needsUpdate=positions.needsUpdate=pigment.needsUpdate=true
+   stroma.needsUpdate=uv.needsUpdate=wet.needsUpdate=positions.needsUpdate=pigment.needsUpdate=true
    geometry.computeVertexNormals()
   }
   lid(0,0,0);blinkers.push(lid)

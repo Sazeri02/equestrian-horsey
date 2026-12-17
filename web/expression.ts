@@ -61,14 +61,26 @@ export function expressionAt(t:number,which:number,effort:number,contact:number,
 export function cornea(){
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.43,transparent:true,depthWrite:false})
  material.onBeforeCompile=shader=>{
-  const common='varying vec3 eyeRay; varying vec2 eyeUV; varying float eyeWet;\n'
-  shader.vertexShader='attribute float wetness;\n'+common+shader.vertexShader.replace('#include <project_vertex>',`
+  const common='varying vec4 eyeIris; varying vec3 eyeRay; varying vec2 eyeUV; varying float eyeWet;\n'
+  shader.vertexShader='attribute vec4 stroma; attribute float wetness;\n'+common+shader.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    eyeRay=(-mvPosition.xyz)*mat3(modelViewMatrix);
    eyeUV=uv;
-   eyeWet=wetness;
+   eyeWet=wetness;eyeIris=stroma;
   `)
-  shader.fragmentShader=common+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.fragmentShader=common+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   // Evaluate the pupil on the same surface as the catchlight. Reduce
+   // radial detail before it becomes smaller than a display pixel.
+   float radiusEye=length(eyeUV);
+   float footprintEye=max(.023,.56*fwidth(radiusEye));
+   float thetaEye=atan(eyeUV.x,eyeUV.y+.000001);
+   float fibresEye=.086*sin(31.*thetaEye+radiusEye*8.)+.069*sin(17.*thetaEye-11.*radiusEye);
+   float bandEye=1.-.51*exp(-pow(abs(radiusEye-.48)*16.,2.))+.22*exp(-pow(abs(radiusEye-.32)*14.,2.));
+   vec3 irisEye=eyeIris.rgb*(bandEye+fibresEye*(1.-smoothstep(.024,.093,footprintEye)));
+   irisEye=mix(irisEye,vec3(.0057,.0042,.0039),1.-smoothstep(.245-footprintEye,.245+footprintEye,radiusEye));
+   diffuseColor.rgb=mix(diffuseColor.rgb,irisEye,eyeIris.a*(1.-smoothstep(.49-footprintEye,.54+footprintEye,radiusEye)));
+  `).replace('#include <opaque_fragment>',`
    vec3 view=normalize(eyeRay);
    vec3 sphere=normalize(vec3(sqrt(max(.03,1.-dot(eyeUV,eyeUV))),eyeUV));
    vec3 opening=normalize(vec3(.92,.205,-.31));

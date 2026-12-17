@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.250** changes [the placement of grass roots](grass-roots.md). Inspect the eyelid and lower lash line across a complete blink in Close-up around tick 441 of the balanced lesson.
+The current build **0.10.251** changes [eye shading through a blink](rider-iris.md). Look for square marks on the cheekbones and nose bridge at close range.
+
+Build **0.10.250** changes [the placement of grass roots](grass-roots.md). Inspect the eyelid and lower lash line across a complete blink in Close-up around tick 441 of the balanced lesson.
 
 Build **0.10.249** matches [individual grass blades](sunlit-leaves.md) to the field. Check the empty patches near the camera at tick 738 on the schooling course.
 
