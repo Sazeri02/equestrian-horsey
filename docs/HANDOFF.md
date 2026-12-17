@@ -53,7 +53,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.231** includes [Selene’s new coat](selene.md). Review the tail against the white rails and under evening lights.
+The current build **0.10.232** includes [the revised grey tail and landing clip](silver-tail.md). Review rider posture on descent and first support.
+
+Build **0.10.231** includes [Selene’s new coat](selene.md). Review the tail against the white rails and under evening lights.
 
 Build **0.10.230** includes the [grass shadow correction](blade-light.md). Recheck the turn at full speed under the roof on hardware.
 

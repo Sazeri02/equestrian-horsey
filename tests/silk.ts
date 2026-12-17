@@ -48,6 +48,25 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
  // Measure the arc of the last third along each solid lock. A few
  // thin outliers cannot disguise a blunt edge on the opaque core.
  const n=step/3-1
+ // On the grey, the outer locks catch more light past the dark dock.
+ // Measure the widths halfway down, then check the taper to a point.
+ if(mount===3){
+  const start=low?34:81,count=hair.ends.length-start
+  const section=(j:number)=>{
+   let red=0,radius=0
+   for(let i=start;i<hair.ends.length;i++){
+    const at=i*step+j*3
+    red+=color.getX(at)
+    const a=V().fromBufferAttribute(p,at),b=V().fromBufferAttribute(p,at+1)
+    radius+=a.distanceTo(b)/Math.sqrt(3)
+   }
+   return {red:red/count,radius:radius/count}
+  }
+  const root=section(0),middle=section(Math.round(n*.52)),tip=section(n)
+  assert.ok(middle.red>1.5*root.red&&tip.red>1.3*middle.red)
+  assert.ok(middle.radius>.009&&middle.radius<.012)
+  assert.ok(root.radius<.007&&tip.radius===0)
+ }
  const endLengths=()=>{
   const lengths=Array.from({length:low?34:81},(_,i)=>{
    let last=V(),length=0

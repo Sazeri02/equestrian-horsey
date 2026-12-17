@@ -13,6 +13,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const pos=new T.BufferAttribute(new Float32Array(3*count*(n+1)*3),3).setUsage(T.DynamicDrawUsage)
  const {tail:palette,tip}=grooming[which]
  const sun=new T.Color(tip),hair=new T.Color()
+ const silver=which===3
  // Keep a dense, shadow-casting core. Wider translucent flyaways
  // remain visible when their physical diameter falls below a pixel.
  const solidCount=low?34:Math.floor(.69*count)+1
@@ -41,12 +42,17 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    if(j)(i<solidCount?indices:shell).push(a-3,a,b,b,b-3,a-3)
    const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.8:1)
    // Sun-bleached guard hairs are palest at the ends and outside the plume.
-   hair.copy(tint).lerp(sun,(which===3?.68:.19)*(.24+.76*dist)*(j/n)**1.9)
+   // Selene has a darker dock. Pale cover hairs run down the sides
+   // of the tail and pick up the sun much sooner than the undercoat.
+   const f=j/n
+   const bleach=silver?(.10+.34*dist+.16*f+.29*f*dist+.08*Math.cos(3*phi+2*f))
+     : .19*(.24+.76*dist)*f**1.9
+   hair.copy(tint).lerp(sun,bleach)
    const tone=c*(low?(outer?1.26:1):1.33)
    colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
    uv.push(.93*dist+.016*side,.98*j/n)
    const opacity=(low?.39+.195*(1-dist):.304+.22*(1-dist))*(1-.32*(j/n)**3)
-   wash.push(tone*hair.r,tone*hair.g,tone*hair.b,opacity)
+   wash.push(tone*hair.r,tone*hair.g,tone*hair.b,opacity*(silver?1+.33*dist:1))
   }
   // The rest length and taper are fixed, including the small amount
   // of extrapolation at the tip of a long lock.
@@ -61,7 +67,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const angle=phi+.38*Math.sin(phi*3)+.54*f
    const crimp=.011*dist*Math.sin(12*h+phi)*clip(6*h)+
     split*(i===0?0:outer?.046:.032)*Math.sin(phi*13.33+f*5.12)
-   return {f,h,index,a:s-index,r:r*volume*(1-.32*split)*(i<solidCount?1:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
+   // A denser skirt below the dock. Keep the bone guide, anchored
+   // roots and the taper to a point at every tip.
+   const skirt=silver?1+(outer?.56:.21)*clip((f-.29)*3.8):1
+   return {f,h,index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
     curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })
   return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}

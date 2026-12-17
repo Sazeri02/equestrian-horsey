@@ -1,6 +1,10 @@
-# Development release · 0.10.231
+# Development release · 0.10.232
 
 ## Current build
+
+[Selene in motion](silver-tail.md) compares the chase view and follows the tail through a landing in shade. Manifest 04c827ae0e5f39a1 lists 49 payloads totalling 15,694,659 bytes. Estimated gzip size is 12,094,693 bytes.
+
+## Previous build · 0.10.231
 
 [Selene in afternoon light](selene.md) compares the coat on the same turn in shade and sunlight. Manifest 0e366f592f26ec02 lists 49 payloads totalling 15,694,539 bytes. Estimated gzip size is 12,094,629 bytes.
 
