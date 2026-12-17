@@ -1,3 +1,4 @@
+import {relayFloor,relayShade} from './relay-floor'
 import {relayStand} from './relay-stand'
 import {collectingLane} from './collecting-ring'
 import {jury} from './officials'
@@ -118,14 +119,10 @@ function relay(sc:T.Scene,c:Course,low:boolean){
  })
  backdrop.wrapS=T.RepeatWrapping
  mesh(set,new T.PlaneGeometry(24,8),new T.MeshBasicMaterial({map:backdrop,color:night?0x959fb1:0xffffff}),0,4,-6)
- mesh(set,new T.PlaneGeometry(28,28),new T.MeshBasicMaterial({color:sand?0xddb585:night?0x697d42:0x83994d})).rotation.x=-Math.PI/2
- const shade=canvasTexture(64,64,ctx=>{
-  const fill=ctx.createRadialGradient(32,32,0,32,32,32)
-  fill.addColorStop(0,'#11170bcc');fill.addColorStop(1,'#11170b00')
-  ctx.fillStyle=fill;ctx.fillRect(0,0,64,64)
- })
- const shadow=mesh(set,new T.PlaneGeometry(4,2.6),new T.MeshBasicMaterial({map:shade,transparent:true}),0,.013,0)
- shadow.rotation.x=-Math.PI/2
+ const floor=relayFloor(!!sand,!!night),shade=relayShade()
+ mesh(set,new T.PlaneGeometry(28,28),floor.material).rotation.x=-Math.PI/2
+ mesh(set,new T.PlaneGeometry(6.4,3.2),shade.material,-.65,.008,-1.1).rotation.x=-Math.PI/2
+ let subject:Parameters<typeof shade.paint>[0]|undefined
  const key=new T.DirectionalLight(night?0xe7efff:0xfff4da,2.48)
  key.position.set(4,7,4);set.add(key,key.target,new T.HemisphereLight(0xebf3ff,0xd3c398,1.69))
  const frustum=new T.Frustum(),clip=new T.Matrix4()
@@ -162,7 +159,8 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   // The background traverses the frame more slowly than the track.
   // The camera faces the horse's right side, nose to screen right.
   backdrop.offset.x=(travel/24)%1
-  shadow.material.opacity=.87/(1+height)
+  floor.pan(travel)
+  if(subject)shade.paint(subject,height)
   try{
    // WebGLObjects keys uploads by frame, including the preceding
    // shadow pass. A new pose must upload both bones and dynamic meshes
@@ -183,7 +181,7 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   target.dispose()
   feed.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
  }
- return {bind,update,dispose,display}
+ return {bind,update,dispose,display,track:(actor:typeof subject)=>{subject=actor}}
 }
 
 export function timingEnd(sc:T.Scene,c:Course,low:boolean){

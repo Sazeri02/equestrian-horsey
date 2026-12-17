@@ -1,6 +1,10 @@
-# Development release · 0.10.266
+# Development release · 0.10.267
 
 ## Current build
+
+[Ground beneath the relay horse](relay-floor.md) shows the same canter and jump on both surfaces, with a comparison against the static oval. Manifest 90844eb2c88ac398 lists 49 payloads totalling 15,725,839 bytes. Estimated gzip size is 12,108,822 bytes.
+
+## Previous build · 0.10.266
 
 [Tracking the stands](relay-stand.md) shows the audience moving through a jump, the earlier static view and a replay distance check. Manifest 9b25a0e8e828f800 lists 49 payloads totalling 15,723,755 bytes. Estimated gzip size is 12,107,849 bytes.
 

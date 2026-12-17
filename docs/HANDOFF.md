@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.266** moves [the audience behind the horse on the video board](relay-stand.md). Check the ground, especially when the forefeet land.
+The current build **0.10.267** tracks [the ground and shadows on the video board](relay-floor.md). Check legibility in motion and measure the texture updates on hardware.
+
+Build **0.10.266** moves [the audience behind the horse on the video board](relay-stand.md). Check the ground, especially when the forefeet land.
 
 Build **0.10.265** raises [the Portrait camera over the near palms](pool-camera.md) in Athens. Check camera motion in a full round, including offsets and unusually wide turns.
 

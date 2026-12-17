@@ -4,6 +4,7 @@ import * as T from 'three'
 // to the floor material, including in the shared pressed-sand draw call.
 const images=new Map<string,HTMLImageElement>()
 let pending:Promise<void>|undefined
+export function floorScan(sand:boolean){return images.get(sand?"dense_sand_diff":"grass_ground_diff")}
 export function loadFootingScans(){
  return pending??=Promise.all(['grass_ground','dense_sand'].flatMap(name=>
   ['diff','nor_gl'].map(async kind=>{
