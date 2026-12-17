@@ -16,7 +16,20 @@ for(const low of [false,true]){
   assert.ok(beds.length>0)
   total+=beds.length
   const shared=new Set(beds.map(o=>o.geometry))
-  assert.ok(shared.size<=3)
+  const timber=[...shared].filter(g=>g.userData.timber)
+  assert.equal(timber.length,stop.scene==='athens'?1:0)
+  assert.ok(shared.size-timber.length<=3)
+  for(const g of timber){
+   const {normal,position:p}=g.attributes
+   let boards=0
+   for(let i=0;i<p.count;i++){
+    const radius=Math.hypot(p.getX(i),p.getZ(i))
+    if(radius>.75&&radius<.76&&p.getY(i)>.24&&p.getY(i)<.26&&g.attributes.color.getX(i)>.7)boards++
+    assert.ok(Math.abs(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))-1)<1e-5)
+    if(p.getY(i)<.44)assert.equal(g.morphAttributes.position[0].getX(i),0)
+   }
+   assert.equal(boards,80)
+  }
   for(const g of shared){
    const p=g.attributes.position,idx=g.index!.array
    const triangles=idx.length/3

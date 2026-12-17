@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {mesh,rand} from './mesh'
+import {tub} from './picket'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 
@@ -32,7 +33,8 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    return v.length/3-1
   }
   const tau=2*Math.PI
-  for(let j=0;j<=7;j++)for(let i=0;i<=32;i++){
+  const timber=k===3?tub(vertex,ix,low):undefined
+  if(!timber)for(let j=0;j<=7;j++)for(let i=0;i<=32;i++){
    const a=i*tau/32,t=j/7,rad=1.15*Math.cos(t*1.53)
    const n=vertex(rad*Math.cos(a),.015+.34*Math.sin(t*1.53),rad*Math.sin(a),j<2?0x29371a:0x506129,.68+.35*r())
    if(i&&j)ix.push(n-34,n-1,n,n,n-33,n-34)
@@ -41,13 +43,15 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   // matures. Alternate tapering leaflets along it at staggered heights.
   // Keep the soil and the blooms fixed. Relative shape keys let every
   // copy of a bed flex independently without rebuilding its geometry.
-  const start=v.length/3
+  const start=v.length/3,fixed=ix.length
   const flex:number[]=[],flutter:number[]=[]
   const leaves=low?14:21,pairs=low?8:12
   for(let i=0;i<leaves;i++){
    const a=i*2.4+.15*r(),h=i/leaves,L=.89-.61*h+.13*r(),d=Math.cos(a),e=Math.sin(a)
    const color=[0x20482c,0x596e32,0x385c29,0x798033][(i+k)%4]
-   const stem=(t:number)=>.29+t*(2.13+.45*h)-t*t*(1.91-.66*h)
+   const stem=(t:number)=>timber
+    ?.942+t*(1.4+.2*h)-t*t*(1.66-.77*h)
+    :.29+t*(2.13+.45*h)-t*t*(1.91-.66*h)
    const arc=(t:number)=>.044+L*t*(.43+.57*t)
    const point=(t:number,w:number,drop:number,b:number,col=color)=>{
     const l=arc(t)
@@ -79,10 +83,11 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
     else ix.push(n,n+2,n+1,n+2,n+3,n+1,n+2,n+4,n+3)
    }
   }
-  const fronds=ix.splice(7*32*6)
+  const fronds=ix.splice(fixed)
+  if(timber)fronds.push(...timber.trunk)
   // Domed beds of grouped annuals. Build a skirt of trailing foliage
   // below the blooms, then cup the petal edges around the pollen centre.
-  for(let i=0;i<(low?54:100);i++){
+  for(let i=0;i<(timber?0:low?54:100);i++){
    const a=i*2.39996,dx=Math.cos(a),dz=Math.sin(a),rad=1.055+.036*r()
    const h=.11+.13*r(),x=rad*dx,z=rad*dz
    const n=vertex(x-.065*dx,h,z-.065*dz,0x384b24,.74)
@@ -93,13 +98,13 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   }
   // Petals overlap in little drifts. The outer heads lean away from
   // the centre, exposing a mix of side profiles and open faces.
-  const flowers=low?186:327
+  const flowers=timber?0:low?186:327
   const palette=[
    [0xffe6a1,0xfbc749,0xc779aa,0x8e5088],
    [0xf9b644,0xffe5bb,0xcd364e,0xad284c],
    [0xef844a,0xe34a23,0xf9f5e9,0xffd1bd]
   ][k]
-  const far=ix.slice()
+  const far=timber?.far??ix.slice()
   for(let i=0;i<flowers;i++){
    const a=i*2.39996+.103*r(),rad=Math.sqrt(.04+.95*(i+r())/flowers)
    const x=rad*1.09*Math.cos(a),z=rad*1.09*Math.sin(a)
@@ -142,6 +147,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   }
   const geo=new T.BufferGeometry()
   geo.userData.flowerCount=ix.length
+  geo.userData.timber=!!timber
   geo.setIndex(ix.concat(fronds));geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
   if(open){
    const keys=[0,1,2].map(()=>new T.BufferAttribute(new Float32Array(v.length),3))
@@ -159,6 +165,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   small.morphTargetsRelative=geo.morphTargetsRelative
   small.morphAttributes=geo.morphAttributes
   small.userData.flowerCount=far.length
+  small.userData.timber=!!timber
   small.setIndex(far.concat(fronds))
   distant.set(geo,small)
   geo.addEventListener('dispose',()=>small.dispose())
@@ -173,7 +180,8 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   if(c.g.some(other=>other!==g&&Math.hypot(x-other.p[0],v-other.p[1])<other.w/2+2.32))continue
   if(placed.some(([u,w])=>Math.hypot(x-u,v-w)<2.45))continue
   placed.push([x,v])
-  const plant=mesh(sc,bed((g.num-1)%3),surface,x,0,-v)
+  const style=room==='athens'&&g.part?3:(g.num-1)%3
+  const plant=mesh(sc,bed(style),surface,x,0,-v)
   plant.rotation.y=g.num*.813+side
   const variety=Math.cos(g.num*3.8+side*1.17+(c.circuit?.site??0)*.89)
   plant.scale.set(.944+.052*variety,.94+.089*variety,.944+.052*variety)

@@ -25,7 +25,14 @@ for(const low of [true,false]){
    const big=original[i].index!.array,small=g.index!.array
    assert.deepEqual(big.slice(original[i].userData.flowerCount),small.slice(g.userData.flowerCount))
    assert.ok(small.every(k=>k<g.attributes.position.count))
-   assert.ok(small.length<big.length*.53)
+   assert.equal(g.userData.timber,original[i].userData.timber)
+   if(g.userData.timber){
+    // At range keep the boards, bark and entire crown. Only the
+    // sides of each board and some of the rosettes drop out.
+    assert.ok(small.length<big.length)
+    assert.ok(small.length/3<=(low?1700:3000))
+    for(let j=0;j<g.userData.flowerCount;j++)assert.ok(g.attributes.position.getY(small[j])<.65)
+   }else assert.ok(small.length<big.length*.53)
    full+=big.length/3;remote+=small.length/3
   }
   pose(true,503)

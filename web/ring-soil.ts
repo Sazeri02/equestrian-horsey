@@ -123,11 +123,16 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     if(!c.night)shadow(x+.27*dx,z+.27*dz,.41,.41,.29)
    }
   })
-  function bed(x:number,z:number){
+  function bed(x:number,z:number,timber:boolean){
+   if(timber){
+    shadow(x+.24*dx,z+.24*dz,1.01,.98,.52)
+    shadow(x,z,.96,.96,.78)
+    return
+   }
    shadow(x+.43*dx,z+.43*dz,1.72,1.6,.54)
    shadow(x,z,1.36,1.36,.62)
   }
-  for(const o of scene.children)if(o.name==='Flower border')bed(o.position.x,o.position.z)
+  for(const o of scene.children)if(o.name==='Flower border'&&o instanceof T.Mesh)bed(o.position.x,o.position.z,o.geometry.userData.timber)
   for(const g of c.g){
    const [x,v]=g.p,[a,b]=g.d,angle=Math.atan2(a,b)
    if(g.k===1)shadow(x+.5*a*g.l,-v-.5*b*g.l,g.w*.83,1.31+g.l,.21,angle)
