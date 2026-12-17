@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.265** keeps [the approach to water visible in Portrait](docs/pool-camera.md).
+**Development build 0.10.266** tracks [the stands behind the horse on the Athens screen](docs/relay-stand.md).
+
+Build 0.10.265 keeps [the approach to water visible in Portrait](docs/pool-camera.md).
 
 Build 0.10.264 reduces [the work to refresh the Athens video board](docs/video-board.md).
 

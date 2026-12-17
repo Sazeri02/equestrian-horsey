@@ -1,6 +1,10 @@
-# Development release · 0.10.265
+# Development release · 0.10.266
 
 ## Current build
+
+[Tracking the stands](relay-stand.md) shows the audience moving through a jump, the earlier static view and a replay distance check. Manifest 9b25a0e8e828f800 lists 49 payloads totalling 15,723,755 bytes. Estimated gzip size is 12,107,849 bytes.
+
+## Previous build · 0.10.265
 
 [The approach to water](pool-camera.md) includes the comparison in WebGPU, a WebGL2 sequence and geometric visibility checks for six courses. Manifest 9c6d6e7a71de9d71 lists 49 payloads totalling 15,721,962 bytes. Estimated gzip size is 12,107,058 bytes.
 

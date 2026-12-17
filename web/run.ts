@@ -6,7 +6,7 @@ import {Judge} from './dressage'
 import {Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
-export type Snapshot={state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
+export type Snapshot={travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
 export class Run{
  line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride){
@@ -31,6 +31,13 @@ export class Run{
  leanAt(s=this.s){
   const lag=clip(this.s[0]-s[0])
   return this.tilt+(this.previousTilt-this.tilt)*lag
+ }
+ // Signed travel for the tracking shot on the arena screen. Leave the
+ // competition state and saved ride format alone. Rebuild on replay.
+ private travel=0
+ private advance=0
+ travelAt(s=this.s){
+  return this.travel-clip(this.s[0]-s[0])*this.advance
  }
  private sight=newSight()
  lookAt(s=this.s){
@@ -72,12 +79,13 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight]}
+  this.snaps[this.s[0]/240]={travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight]}
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
   let k=Math.floor(tick/240);while(!this.snaps[k]&&k>0)k--
   const item=this.snaps[k]
+  this.travel=item.travel;this.advance=item.advance
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
   ;[this.demand,this.tilt,this.previousTilt]=item.lean
   this.sight=[...item.sight]
@@ -100,6 +108,7 @@ export class Run{
    if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
    if(this.follow)rec.follow=true
   }
+  const x=s[1],v=s[2]
   this.sim.step(cmd,e=>{
    if(e.type===1&&this.course.mode!==2){
     judge?.onStep(e.limb,e.tick,s[10])
@@ -134,6 +143,8 @@ export class Run{
    }
    onEvent?.(e)
   })
+  this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
+  this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))
   this.previousTilt=this.tilt
   this.demand+=.38*(s[32]-this.demand)

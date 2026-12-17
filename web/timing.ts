@@ -1,3 +1,4 @@
+import {relayStand} from './relay-stand'
 import {collectingLane} from './collecting-ring'
 import {jury} from './officials'
 import {glazing,pane} from './glazing'
@@ -111,21 +112,11 @@ function relay(sc:T.Scene,c:Course,low:boolean){
  target.texture.colorSpace=T.SRGBColorSpace
  const display=mesh(sc,new T.PlaneGeometry(10.5,7),new T.MeshBasicMaterial({map:target.texture,toneMapped:false}),screenX,screenY,screenZ)
  display.name='Athens live relay';display.castShadow=display.receiveShadow=false
- const backdrop=canvasTexture(768,256,ctx=>{
-  const r=rand(219)
-  ctx.fillStyle=night?'#29374c':'#718492';ctx.fillRect(0,0,768,256)
-  for(let j=0;j<7;j++)for(let i=0;i<56;i++){
-   const x=i*14+r()*6,y=16+j*23+r()*6
-   ctx.fillStyle=['#255787','#ead4b6','#9ebcbe','#feffff','#a24432'][Math.floor(r()*5)]
-   ctx.beginPath();ctx.ellipse(x,y+9,5+r()*3,12,r()*.45,0,Math.PI*2);ctx.fill()
-   ctx.fillStyle=r()>.5?'#b98f70':'#64584f';ctx.beginPath();ctx.arc(x,y-5,4,0,Math.PI*2);ctx.fill()
-  }
-  ctx.fillStyle='#1264b0';ctx.fillRect(0,168,768,88)
-  ctx.fillStyle='#f6f7e2';ctx.font='bold 23px sans-serif'
-  for(let i=0;i<3;i++)ctx.fillText('ATHENS  2004',49+256*i,199)
-  for(const y of [209,227,245])ctx.fillRect(0,y,768,5)
-  for(let x=0;x<768;x+=76)ctx.fillRect(x,204,6,52)
+ const backdrop=canvasTexture(1536,512,ctx=>{
+  ctx.scale(2,2)
+  relayStand(ctx,!!night)
  })
+ backdrop.wrapS=T.RepeatWrapping
  mesh(set,new T.PlaneGeometry(24,8),new T.MeshBasicMaterial({map:backdrop,color:night?0x959fb1:0xffffff}),0,4,-6)
  mesh(set,new T.PlaneGeometry(28,28),new T.MeshBasicMaterial({color:sand?0xddb585:night?0x697d42:0x83994d})).rotation.x=-Math.PI/2
  const shade=canvasTexture(64,64,ctx=>{
@@ -150,7 +141,7 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   for(const [name,a] of Object.entries(horse.geometry.attributes))proxy.setAttribute(name,a)
   proxy.setIndex(source.index.clone())
  }
- function update(r:Renderer,actor:T.Group,rider:T.Group,tick:number,height:number,lens:T.PerspectiveCamera){
+ function update(r:Renderer,actor:T.Group,rider:T.Group,tick:number,height:number,lens:T.PerspectiveCamera,travel=0){
   if(last>=0&&tick>=last&&tick-last<10)return false
   lens.updateMatrixWorld();display.updateMatrixWorld()
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(lens.projectionMatrix,lens.matrixWorldInverse),lens.coordinateSystem)
@@ -168,6 +159,9 @@ function relay(sc:T.Scene,c:Course,low:boolean){
   set.position.copy(actor.position);set.quaternion.copy(actor.quaternion)
   camera.position.set(1.2,1.55+.55*height,6.28)
   camera.quaternion.setFromRotationMatrix(clip.lookAt(camera.position,V(.11,1.4+.63*height,0),camera.up))
+  // The background traverses the frame more slowly than the track.
+  // The camera faces the horse's right side, nose to screen right.
+  backdrop.offset.x=(travel/24)%1
   shadow.material.opacity=.87/(1+height)
   try{
    // WebGLObjects keys uploads by frame, including the preceding

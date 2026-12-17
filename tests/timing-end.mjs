@@ -57,7 +57,7 @@ try{
    const full=view.actor.horse.geometry
    const t=performance.now()
    const cam=angle==='rider'?2:0
-   view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s))
+   view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,run.travelAt(s))
    const lens=new T.PerspectiveCamera(34,16/9,.12,1800)
    lens.position.set(1,2.6,19);lens.lookAt(0,7,-65)
    if(angle==='screen'||angle==='rider'){
@@ -69,7 +69,7 @@ try{
    }
    const {root,rider,horse}=view.actor
    const relay=view.land.relay
-   const update=(n=tick)=>relay.update(view.r,root,rider,n,s[17],lens)
+   const update=(n=tick)=>relay.update(view.r,root,rider,n,s[17],lens,run.travelAt(s))
    if(angle==='screen'){
     fail=true
     try{update(tick+30);throw Error('Panel missed')}

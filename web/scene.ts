@@ -169,7 +169,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   })
  }
  function syncInstances(tick?:number){if(tick!==undefined)trackHorn?.(tick);for(const write of streams)write()}
- function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
+ function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17,travel=0){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision);land.update(s,cam);canopy?.update();banks?.update()
   syncInstances(s[0])
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1
@@ -275,7 +275,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.updateMatrix()
   land.border?.select(camera,canvas.height)
   const pan=(occlusion||lens&&cinematic)?exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target)):undefined
-  if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera)
+  if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   backdrop.hidden=!home
   if(home){
    const scenery=sc.children.filter(o=>o!==actor.root&&!(o instanceof T.Light))
