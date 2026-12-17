@@ -158,3 +158,37 @@ export function landingInclination(incoming:number,flight:number,launch:number,x
  const angle=(xc?.59:1)*(.092+.092*forward+.066*effort)+follow*(.079+.024*forward)
  return angle*ramp(incoming,-.44*flight,-.026)*(1-ramp(incoming,.019,.253))
 }
+
+// Let the hands travel down the crest with the bit. Ease out the
+// elbow reserve as the rider opens, then take it back on support.
+// Only the reserve is relaxed. The two-link solve still limits reach.
+export function landingRelease(incoming:number,inclination:number){
+ return .19*inclination*ramp(incoming,-.295,-.056)*(1-ramp(incoming,.012,.196))
+}
+
+// The saddle and withers both change velocity at the end of the
+// ballistic step. The hand does not have to take both impulses.
+// Millimetres of wrist travel at each 120 Hz sample around support,
+// fitted to reduce the second difference of the grip position. The
+// second curve covers a flight ending just after a whole tick.
+const wristX=[0,0,-.5,-1.8,-5.7,-13,-3.9,-2,-.8,-.2,0]
+const shortX=[0,.2,-1.6,-5.9,-17,-6.7,0,0,0,0,0]
+const wristY=[0,-1,-2.6,-4,-5.5,-10,-3.4,-.4,1,.7,0]
+const shortY=[0,0,-.3,-1.5,-8.8,-6.6,-3.1,-.6,.3,.4,0]
+
+export function wristTravel(tick:number,flight:number,incoming:number){
+ if(!(flight>0&&Math.abs(incoming)<5/120))return
+ const duration=flight*120,over=Math.ceil(duration)-duration
+ // At very short final steps the flight arc can round to its
+ // previous sample. Identify that interval from the display clock
+ // and interpolate it over the entire tick, including slow motion.
+ const progress=tick-Math.floor(tick)
+ const left=over-incoming*120
+ // The preceding interval has left = 1 + (1 - progress).
+ const final=incoming<=0&&progress>0&&left<1+.5*(1-progress)
+ const u=final?4+progress:receivingTick(tick,incoming,over)+5
+ if(!(u>0&&u<10))return
+ const i=Math.floor(u)
+ const at=(a:number[])=>mix(a[i],a[i+1],u-i)
+ return {x:.001*mix(at(wristX),at(shortX),over),y:.001*mix(at(wristY),at(shortY),over)}
+}

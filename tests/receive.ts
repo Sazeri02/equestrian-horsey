@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {landingInclination} from '../web/back'
+import {landingInclination,landingRelease,wristTravel} from '../web/back'
 
 let peak=0,rate=0
 for(const xc of [true,false])for(const flight of [.78,.84,.906,.987,1.05])for(const launch of [4,5.5,6.2,7,8.5,10.6]){
@@ -31,3 +31,46 @@ for(const xc of [true,false])for(const flight of [.78,.84,.906,.987,1.05])for(co
 }
 assert(Math.abs(peak-.353)<1e-10&&rate<2.27)
 console.log('Landing angle offset and peak speed in radians',peak,rate)
+
+// Check the joint limit used at a stadium rail throughout the descent.
+// Keep some flexion at the elbow even when reaching down a long neck.
+let extension=0,velocity=0
+for(const flight of [.76,.84,.925,1.05])for(const launch of [4,6.5,8.5]){
+ const travel=(t:number)=>landingRelease(t,landingInclination(t,flight,launch,false))
+ for(const t of [-.295,-.056,.012,.196]){
+  const h=1e-6
+  assert(Math.abs(travel(t+h)-2*travel(t)+travel(t-h))/h<.00002)
+ }
+ assert.equal(travel(0),travel(.01))
+ for(let i=-400;i<=300;i++){
+  const t=i*.001,delta=travel(t),a=landingInclination(t,flight,launch,false)
+  assert(delta>=0&&delta<=.2*a)
+  if(t<=-.295||t>=.196)assert.equal(delta,0)
+  const d=travel(t+.001)-delta
+  if(t<0)assert(d>=0)
+  else assert(d<=0)
+  extension=Math.max(extension,delta)
+  velocity=Math.max(velocity,Math.abs(d)*1000)
+ }
+}
+console.log('Extra reach allowed in metres and peak rate',extension,velocity)
+assert(extension>.06&&extension<.07&&velocity<.85)
+
+// Sample the entire displayed interval, including a nearly exhausted
+// last airborne step. A rewind uses the same fractional time.
+for(const over of [0,.1,.49,.71,.98,.999]){
+ const flight=(112-over)/120
+ const travel=(u:number)=>{
+  const seconds=(u>=0?u:u< -1?u+over:u*(1-over))/120
+  return wristTravel(800+u,flight,seconds)??{x:0,y:0}
+ }
+ for(let i=-6;i<=5;i++){
+  const a=travel(i),b=travel(i+1)
+  if(Math.abs(i)>=5)assert(Math.hypot(a.x,a.y)<1e-12)
+  for(let k=0;k<100;k++){
+   const q=k/100,w=travel(i+q)
+   assert(Math.hypot(w.x,w.y)<.020)
+   for(const axis of ['x','y'] as const)assert(Math.abs(w[axis]-(a[axis]*(1-q)+b[axis]*q))<1e-10,JSON.stringify({i,q,w,a,b,over}))
+  }
+ }
+}

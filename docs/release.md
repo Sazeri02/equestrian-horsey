@@ -1,6 +1,10 @@
-# Development release · 0.10.232
+# Development release · 0.10.233
 
 ## Current build
+
+[Following the neck on landing](landing-hands.md) compares both elbows across forty landings in ten venues. Manifest a947618cd1ff788d lists 49 payloads totalling 15,695,286 bytes. Estimated gzip size is 12,094,965 bytes.
+
+## Previous build · 0.10.232
 
 [Selene in motion](silver-tail.md) compares the chase view and follows the tail through a landing in shade. Manifest 04c827ae0e5f39a1 lists 49 payloads totalling 15,694,659 bytes. Estimated gzip size is 12,094,693 bytes.
 

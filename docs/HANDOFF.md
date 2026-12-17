@@ -53,7 +53,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.232** includes [the revised grey tail and landing clip](silver-tail.md). Review rider posture on descent and first support.
+The current build **0.10.233** includes the [rider’s landing release](landing-hands.md). Look next at the reins, hand height and head carriage as the pair comes into the turn.
+
+Build **0.10.232** includes [the revised grey tail and landing clip](silver-tail.md). Review rider posture on descent and first support.
 
 Build **0.10.231** includes [Selene’s new coat](selene.md). Review the tail against the white rails and under evening lights.
 

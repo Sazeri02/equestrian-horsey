@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.232** gives [Selene a fuller tail](docs/silver-tail.md) through takeoff and recovery.
+**Development build 0.10.233** lets the [rider follow the neck on landing](docs/landing-hands.md).
+
+Build 0.10.232 gives [Selene a fuller tail](docs/silver-tail.md) through takeoff and recovery.
 
 Build 0.10.231 updates [Selene’s dapple grey coat](docs/selene.md) across all detail levels.
 

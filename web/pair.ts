@@ -27,7 +27,7 @@ import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {hangingRein,spans,walkingRein,reinWave} from './rein'
-import {receivingTick,openingAt,landingInclination,backAngles,riderBack,landingPad,landingFlex} from './back'
+import {receivingTick,openingAt,landingInclination,landingRelease,wristTravel,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
@@ -602,6 +602,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const give=air&&!earlierSeat?ease(clip(arc/.203))*ease(clip((.493-arc)/.29)):0
   const groundReady=earlierSeat||air?ready:Math.min(ready,prepared)
   const inclination=landingInclination(incoming,s[43],s[42],xc)
+  const releaseArm=!xc&&kind===1?landingRelease(incoming,inclination):0
+  const wrist=releaseArm&&revision>=8?wristTravel(s[0],s[43],incoming):undefined
   let fold=riding-.134*groundReady
   if(air||landing<.48){
    const effort=clip((s[43]-.79)/.206)
@@ -682,6 +684,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const grip=apply(V(.405+.235*close-.035*col+cue.handForward,1.818-.049*k+nod*.076+cue.handUp,
     (.209+.016*k+cue.handOut)*side),neckM)
    grip.x+=.052*mouth+wristReach+.082*give+slide+.0011*catchUp
+   if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+wristLift+pad+.028*k+.38*clearance-.071*give
    return grip
   })
@@ -747,7 +750,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     }
    }
    // Leave enough bend for the elbows to receive the landing.
-   const limit=.582-offer*(.039-.021*extendArm)-.242*inclination
+   const limit=.582-offer*(.039-.021*extendArm)-.242*inclination+releaseArm
    reach(shoulder,grip,limit,.024+.014*offer)
    const el=bendJoint(shoulder,grip,.304,.284,-1,seat.clone().addScaledVector(lateral,(.226+.031*liftArm+.012*openArm)*side),lateral)
    link(arm,shoulder,el);link(sleeve,el,grip);hand.position.copy(grip)
