@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.252** softens [the small marks across the cheeks and nose](docs/skin-detail.md) as the camera moves.
+**Development build 0.10.253** rounds the edges of [the riding helmet straps](docs/helmet-strap.md) and adds a keeper below the jaw fastener.
+
+Build 0.10.252 softens [the small marks across the cheeks and nose](docs/skin-detail.md) as the camera moves.
 
 Build 0.10.251 keeps [the pupil round during a blink](docs/rider-iris.md) and darkens the closed lash line.
 

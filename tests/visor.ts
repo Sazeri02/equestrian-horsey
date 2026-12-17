@@ -1,4 +1,5 @@
-import {Group,Mesh,MeshStandardMaterial} from 'three'
+import {webbing} from '../web/webbing'
+import {Vector3,Group,Mesh,MeshStandardMaterial} from 'three'
 import assert from 'node:assert/strict'
 import {portrait} from '../web/portrait'
 import {withDetail} from '../web/mesh'
@@ -111,4 +112,26 @@ for(const low of [false,true]){
   }
   console.log({crown:p.count,triangles:a.length/3})
  }
+}
+
+// The outside of the webbing turns below the jaw. A twist near the
+// centreline can flip individual faces on the rolled edge.
+for(const low of [true,false])for(const side of [-1,1])for(const keeper of [false,true]){
+ const g=webbing(side,low,keeper),idx=g.index!
+ const {position:p,normal:n,color:c}=g.attributes
+ assert.equal(p.count,c.count)
+ assert(g.userData.preserveTint&&c.array.every(x=>x>0&&x<.12))
+ const a=new Vector3(),b=new Vector3(),d=new Vector3()
+ let minimum=1
+ for(let j=0;j<idx.count;j+=3){
+  a.fromBufferAttribute(p,idx.getX(j))
+  b.fromBufferAttribute(p,idx.getX(j+1)).sub(a)
+  d.fromBufferAttribute(p,idx.getX(j+2)).sub(a)
+  const normal=b.cross(d)
+  assert(normal.length()>.000001)
+  normal.normalize()
+  for(let i=j;i<j+3;i++)minimum=Math.min(minimum,normal.dot(a.fromBufferAttribute(n,idx.getX(i))))
+ }
+ assert(minimum>.32)
+ console.log({low,side,keeper,triangles:idx.count/3,minimum})
 }

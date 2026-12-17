@@ -1,3 +1,4 @@
+import {webbing} from './webbing'
 import {pigment as grainMap} from './coat'
 import {eyeline} from './eyeline'
 import {chignon} from './chignon'
@@ -332,30 +333,8 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    }
    comb(0);blinkers.push(comb)
   }
-  // Flat webbing runs down from the brim and joins behind the jaw.
-  // Carry the chin piece continuously through the midline.
-  const strap=(path:number[][],w:number)=>{
-   const points=path.map(([x,y,a])=>V(x,y,z(a)))
-   const spline=new T.CatmullRomCurve3(points)
-   const pos:number[]=[],idx:number[]=[]
-   const n=low?15:32
-   for(let i=0;i<=n;i++){
-    const t=i/n,p=spline.getPoint(t),d=spline.getTangent(t)
-    const out=V(.22,-clip((-p.y-.05)*20),side*clip(p.z*side*22)).normalize()
-    const width=V().crossVectors(d,out).normalize().multiplyScalar(w)
-    const thickness=V().crossVectors(width,d).normalize().multiplyScalar(.00145)
-    for(const [a,b] of [[1,1],[-1,1],[-1,-1],[1,-1]])pos.push(...p.clone().addScaledVector(width,a).addScaledVector(thickness,b).toArray())
-    if(i)for(let j=0;j<4;j++){
-     const a=(i-1)*4+j,b=(i-1)*4+(j+1)%4
-     idx.push(a,a+4,b,b,a+4,b+4)
-    }
-   }
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals()
-   mesh(hat,g,black)
-  }
-  strap([[.023,.044,.087],[.022,.01,.081],[.021,-.013,.078],[.018,-.037,.074],[.026,-.066,.058],[.04,-.087,.038],[.048,-.099,.021],[.049,-.101,-.001]],.0061)
-  strap([[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.039,.077],[.002,-.043,.074],[.018,-.039,.074]],.0051)
+  mesh(hat,webbing(side,low,true),black)
+  mesh(hat,webbing(side,low,false),black)
   oval(hat,0x302c2c,.018,-.039,z(.075),.009,.009,.004)
   oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)
   // A swept hairline from under the helmet to the nape. Embed both

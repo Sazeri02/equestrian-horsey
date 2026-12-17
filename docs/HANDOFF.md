@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.252** updates [skin detail on the rider](skin-detail.md). Inspect the profile and the helmet harness beside the ear and under the chin.
+The current build **0.10.253** updates [the helmet straps](helmet-strap.md). Study the hair behind the ear in profile and from the chase camera.
+
+Build **0.10.252** updates [skin detail on the rider](skin-detail.md). Inspect the profile and the helmet harness beside the ear and under the chin.
 
 Build **0.10.251** changes [eye shading through a blink](rider-iris.md). Look for square marks on the cheekbones and nose bridge at close range.
 

@@ -1,0 +1,45 @@
+import * as T from 'three'
+import {V,clip} from './mesh'
+
+// A rolled edge either side of the woven face. Keep the ribbon frame
+// perpendicular to the path where the strap turns under the chin.
+export function webbing(side:number,low:boolean,keeper:boolean){
+ const path=keeper?
+  [[.023,.044,.087],[.022,.01,.081],[.021,-.013,.078],[.018,-.037,.074],[.026,-.066,.058],[.04,-.087,.038],[.048,-.099,.021],[.049,-.101,-.001]]:
+  [[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.039,.077],[.002,-.043,.074],[.018,-.039,.074]]
+ const w=keeper?.0061:.0051
+ const spline=new T.CatmullRomCurve3(path.map(([x,y,z])=>V(x,y,side*z)))
+ const pos:number[]=[],idx:number[]=[],rgb:number[]=[]
+ const edge=1-.00062/w
+ const profile=low?[[edge,1],[-edge,1],[-1,.42],[-1,-.42],[-edge,-1],[edge,-1],[1,-.42],[1,.42]]:
+  [[edge,.96],[.77,1.07],[.61,.96],[0,1.045],[-.61,.96],[-.77,1.07],[-edge,.96],[-1,.6],[-1,-.59],[-edge,-1],[edge,-1],[1,-.59],[1,.6]]
+ const color=new T.Color(0x252226)
+ function strip(n:number,start:number,end:number,loop:boolean){
+  const base=pos.length/3,cols=profile.length
+  for(let i=0;i<=n;i++){
+   const t=start+(end-start)*i/n,p=spline.getPointAt(t),d=spline.getTangentAt(t)
+   const outside=V(.22,-clip((-p.y-.05)*20),side*clip(p.z*side*22)).normalize()
+   const width=V().crossVectors(d,outside).normalize(),normal=V().crossVectors(width,d)
+   const bulge=loop?1.15*Math.sin(Math.PI*i/n)**.53-.15:0
+   for(const [a,b] of profile){
+    const x=a*(w+bulge*.00126),y=b*(.00145+bulge*.00147)
+    pos.push(...p.clone().addScaledVector(width,x).addScaledVector(normal,y).toArray())
+    const lip=Math.abs(a),thread=lip===.77&&b>0
+    const tone=loop?.73+bulge*.88:b<0?.46:thread?1.15+1.46*(i%2):lip>.8?.57:1
+    rgb.push(color.r*tone,color.g*tone,color.b*tone)
+   }
+   if(i)for(let j=0;j<cols;j++){
+    const a=base+(i-1)*cols+j,b=base+(i-1)*cols+(j+1)%cols
+    idx.push(a,a+cols,b,b,a+cols,b+cols)
+   }
+  }
+ }
+ strip(low?17:keeper?64:40,0,1,false)
+ if(keeper)strip(low?3:6,.598,.66,true)
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ g.setIndex(idx);g.computeVertexNormals()
+ g.userData.preserveTint=true
+ return g
+}

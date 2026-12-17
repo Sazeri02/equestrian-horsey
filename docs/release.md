@@ -1,6 +1,10 @@
-# Development release · 0.10.252
+# Development release · 0.10.253
 
 ## Current build
+
+[Helmet harness in profile](helmet-strap.md) checks the strap normals through the turn beneath the jaw. Manifest ab7dd40067ca626d lists 49 payloads totalling 15,712,602 bytes. Estimated gzip size is 12,103,094 bytes.
+
+## Previous build · 0.10.252
 
 [Cheek pigment and surface grain](skin-detail.md) includes an Athens Close-up replay and checks both face resolutions. Manifest fa09140c77ed2398 lists 49 payloads totalling 15,712,098 bytes. Estimated gzip size is 12,102,881 bytes.
 
