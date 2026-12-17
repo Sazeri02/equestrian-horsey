@@ -1,6 +1,10 @@
-# Development release · 0.10.257
+# Development release · 0.10.258
 
 ## Current build
+
+[Hoof spray](water-spray.md) tracks eight contacts across the first cross-country pond. Manifest 2bd95abfab08c043 lists 49 payloads totalling 15,718,868 bytes. Estimated gzip size is 12,105,566 bytes.
+
+## Previous build · 0.10.257
 
 [Light in the water jump](pool-light.md) compares clean flight and controlled strikes. Manifest 36de19da140ba27b lists 49 payloads totalling 15,717,179 bytes. Estimated gzip size is 12,104,884 bytes.
 

@@ -30,6 +30,7 @@ try{
   lens.position.copy(point(-1.16,2.23,3.13))
   lens.lookAt(point(0,.13,-g.l/2))
   const water=view.scene.getObjectByName('Open water')
+  const drops=view.scene.getObjectByName('Water spray')
   window.frame=t=>{
    view.land.clear()
    if(t>=12){
@@ -45,15 +46,18 @@ try{
    s[0]=t
    view.land.update(s,0)
    view.r.render(view.scene,lens)
-   return {y:Array.from(water.geometry.attributes.position.array),jpg:canvas.toDataURL('image/jpeg',.97).split(',')[1]}
+   return {count:drops.count,visible:drops.visible,y:Array.from(water.geometry.attributes.position.array),jpg:canvas.toDataURL('image/jpeg',.97).split(',')[1]}
   }
   return view.backend
  },!!process.env.RICH)
  assert.equal(backend,gpu?'WebGPU':'WebGL 2')
  const rows=new Map()
  for(const t of (process.env.TICKS?.split(',').map(Number)||[0,12,24,42,70,115,42])){
-  const {jpg,y}=await p.evaluate(t=>window.frame(t),t)
+  const {jpg,y,count,visible}=await p.evaluate(t=>window.frame(t),t)
   assert.deepEqual(errors,[])
+  assert.equal(visible,count>0)
+  if(t<=12||t>=115)assert.equal(count,0)
+  if(t>=16&&t<=42)assert.ok(count>0)
   assert.ok(y.every(Number.isFinite))
   if(rows.has(t))assert.deepEqual(y,rows.get(t))
   else if(rows.size)assert.notDeepEqual(y,rows.get(0))

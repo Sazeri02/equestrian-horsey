@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.257** moves [light across the pool floor](pool-light.md). Next address the heavy droplets visible after hoof contact.
+The current build **0.10.258** adds [translucent hoof spray](water-spray.md) in arenas and cross-country. Inspect the fold between the rump and gaskin on landing.
+
+Build **0.10.257** moves [light across the pool floor](pool-light.md). Next address the heavy droplets visible after hoof contact.
 
 Build **0.10.256** extends [the grandstand shadow](running-rail.md) to the perimeter. Inspect the water jump for flat colour and missing reflections.
 

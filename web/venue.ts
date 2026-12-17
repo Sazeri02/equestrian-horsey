@@ -1,3 +1,4 @@
+import {droplets} from './droplets'
 import {ultramarine} from './courtyard'
 import {housing,results} from './lamps'
 import {bankYaw,bankPitch,bankHeight,daylightAxis,mastShade} from './mast'
@@ -738,7 +739,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const waves=c.mode===2?wakes(sc):undefined
  const fragments=new T.InstancedMesh(new T.IcosahedronGeometry(.014,0),new T.MeshLambertMaterial(),360)
  fragments.count=0;fragments.frustumCulled=false;sc.add(fragments)
- let impacts:{x:number,y:number,z:number,t:number,vx:number,vy:number,vz:number,wet:boolean}[]=[]
+ let impacts:{x:number,y:number,z:number,t:number,vx:number,vy:number,vz:number}[]=[]
  const habitats=sc.children.filter((m):m is T.InstancedMesh=>m.userData.cell===true&&m instanceof T.InstancedMesh)
  const print=new T.MeshBasicMaterial({transparent:true,map:shoe,depthWrite:false,opacity:.42})
  let tracks=new T.InstancedMesh(new T.PlaneGeometry(.172,.216).rotateX(-pi/2),print,800);tracks.count=0;tracks.frustumCulled=false;sc.add(tracks)
@@ -779,6 +780,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   peopleFrame=treeFrame=-Infinity
  }
  const pools=obs.flatMap(o=>o.pool?[o.pool]:[])
+ const mist=waves||pools.length?droplets(performanceMode,c.night?.45:light.soft?.64:light.late?.8:1):undefined
+ if(mist)sc.add(mist.mesh)
  function crossed(s:Float32Array,index:number,limb:number,plane:number){
   const pool=obs[index]?.pool
   if(!pool||limb<0||limb>3)return
@@ -789,15 +792,20 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   const v=s[2]+cos(s[3])*s[f]-sin(s[3])*s[f+2]-g.p[1]
   const u=clip(x*g.d[1]-v*g.d[0],.1-g.w/2,g.w/2-.1)
   const b=plane?g.l-.09:.09
-  pool.add(g.p[0]+u*g.d[1]+b*g.d[0],g.p[1]-u*g.d[0]+b*g.d[1],s[0])
+  const px=g.p[0]+u*g.d[1]+b*g.d[0],pv=g.p[1]-u*g.d[0]+b*g.d[1]
+  pool.add(px,pv,s[0])
+  mist?.strike(px,field(c,px,-pv)+.068,-pv,s[3],s[0],limb,s[4],true)
  }
- return {key:main,border,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
-  const splash=wet(c,x,v),r=rand(tick*13+limb)
-  for(let i=0;i<(splash?(c.mode===2?34:22):spray||mow?0:court?6:4);i++){
-   let amp=splash?2:.76
-   impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r(),wet:splash})
+ return {key:main,border,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+  if(wet(c,x,v)){
+   mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
+   waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return
   }
-  if(splash){waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return}
+  const r=rand(tick*13+limb)
+  for(let i=0;i<(spray||mow?0:court?6:4);i++){
+   const amp=.76
+   impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r()})
+  }
   if(footing){footing.stepAt(mark||{x,v,dir,tick,limb,speed});return}
   tracks.setMatrixAt(trackn++%800,new T.Matrix4().makeRotationY(-dir).setPosition(x,field(c,x,-v)+(c.mode===2?.054:.006),-v))
   tracks.count=Math.min(trackn,800);tracks.instanceMatrix.needsUpdate=true
@@ -812,11 +820,12 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   }
   const x=s[1],z=-s[2]
   let n=0
+  mist?.draw(s[0])
   impacts=impacts.filter(o=>{
    let t=(s[0]-o.t)/120,h=o.vy*t-4.905*t*t
    if(h<0||n>=360||t<0)return false
-   fragments.setMatrixAt(n,new T.Matrix4().makeRotationZ(11*t).scale(o.wet?V(1.04,2.19,1.04):court?V(.37,.48,.35):V(.33,1.03,.61)).setPosition(o.x+o.vx*t,o.y+h,o.z+o.vz*t))
-   fragments.setColorAt(n++,new T.Color(o.wet?(n%2?0x90bcc5:0xccecfc):court?0xe8cca6:0x829052));return true
+   fragments.setMatrixAt(n,new T.Matrix4().makeRotationZ(11*t).scale(court?V(.37,.48,.35):V(.33,1.03,.61)).setPosition(o.x+o.vx*t,o.y+h,o.z+o.vz*t))
+   fragments.setColorAt(n++,new T.Color(court?0xe8cca6:0x829052));return true
   })
   if(mow&&turfLayer)n=mow(fragments,turfLayer.records,s[0],n)
   if(spray)n=spray.draw(fragments,s[0],n)
