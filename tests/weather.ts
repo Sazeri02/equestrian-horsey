@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {skyPixels,noise} from '../web/weather'
+import {skyPixels,noise,hillside} from '../web/weather'
 import {V} from '../web/mesh'
 const f=noise(78),clouds=new Set<string>()
 for(let i=-32;i<32;i++){
@@ -23,3 +23,33 @@ for(let site=0;site<10;site++){
 }
 assert.equal(clouds.size,10)
 console.log('Repeatable skies and continuous longitude samples for ten cloud fields')
+
+// Wrapped rock and scrub should meet along either edge, even where
+// the warp takes a sample just outside the texture.
+for(const [w,h] of [[8,4],[32,8],[64,32]]){
+ const field=noise(7,w,h)
+ for(let i=-32;i<32;i++){
+  const u=i/8,v=-i/16
+  assert.equal(field(u,v),field(u+w,v-h))
+ }
+}
+for(const site of [0,2,6,7]){
+ const tex=hillside(site)
+ const {data,width:w,height:h}=tex.image
+ const pixel=(x:number,y:number)=>data[((y%h)*w+x%w)*4+1]
+ let seamX=0,seamY=0,across=0,down=0,rough=0
+ for(let j=0;j<h;j++){
+  seamX+=Math.abs(pixel(0,j)-pixel(w-1,j))
+  for(let i=0;i<w;i++){
+   if(!j)seamY+=Math.abs(pixel(i,0)-pixel(i,h-1))
+   const q=pixel(i,j)
+   across+=Math.abs(q-pixel(i+1,j))
+   down+=Math.abs(q-pixel(i,j+1))
+   rough+=Math.abs(q-pixel(i+22,j))
+  }
+ }
+ assert.ok(seamX<1.6*across/w&&seamY<1.6*down/h)
+ assert.ok(rough>1.7*across)
+ tex.dispose()
+}
+console.log('Ridge seams and relief at multiple scales verified')

@@ -3,13 +3,15 @@ import {clip,rand,V,mesh} from './mesh'
 
 // Continuous lattice noise. Cloud fields are sampled on a horizontal layer,
 // so the same point is reached from both sides of the longitude seam.
-export function noise(seed:number){
+// Powers of two up to 256 keep negative coordinates periodic as well.
+export function noise(seed:number,columns=256,rows=256){
+ const mx=columns-1,my=rows-1
  const r=rand(seed),a=Float32Array.from({length:65536},()=>r()-.5)
  return (x:number,y:number)=>{
   const i=Math.floor(x),j=Math.floor(y)
   let u=x-i,v=y-j
   u*=u*(3-2*u);v*=v*(3-2*v)
-  const p=(j&255)<<8,q=((j+1)&255)<<8,l=i&255,h=(i+1)&255
+  const p=(j&my)<<8,q=((j+1)&my)<<8,l=i&mx,h=(i+1)&mx
   return (a[p+l]*(1-u)+a[p+h]*u)*(1-v)+(a[q+l]*(1-u)+a[q+h]*u)*v
  }
 }
@@ -71,15 +73,23 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
 // ochre streaks, exposed rock and small patches of scrub continuous in azimuth.
 export function hillside(site:number){
  const w=512,f=noise(3917+site*151),pixels=new Uint8Array(w*w*4)
+ const fold=noise(23793+site,8,4),rock=noise(634+site,32,8),trees=noise(85013+site,64,32)
  for(let j=0,n=0;j<w;j++)for(let i=0;i<w;i++){
-  // Periodic lattice noise. Warp the sampling positions before adding
-  // high-frequency weathering to avoid visible straight fault lines.
-  const x=i*.5,y=j*.5,vein=f(x,y),cut=f(2*x+vein,y*2+vein)
-  const earth=f(3*x+cut,3*y-.42*vein),leaf=f(5*x,5*y)
-  const grain=clip(.75+.15*vein+.17*cut+.15*earth+.16*leaf)
-  pixels[n++]=255*clip(grain+.065*vein)
-  pixels[n++]=255*clip(grain+.03*leaf)
-  pixels[n++]=255*clip(grain-.084*vein)
+  // Follow the drainage down the slopes. Warp the finer layers with
+  // the wider folds, preserving a whole number of cycles in both axes.
+  const u=i/w,v=j/w,bank=fold(8*u,4*v)
+  const x=32*u+1.73*bank,y=8*v+.53*bank
+  const stratum=rock(x,y),channel=1-2*abs(rock(x+.65*stratum+11,y+.8*bank))
+  const canopy=trees(64*u+1.3*stratum,32*v+2.1*bank)
+  const grain=f(i*.5+1.2*canopy,j*.5+stratum)
+  const brush=smooth(.43+1.62*canopy-1.38*stratum+.67*grain)
+  const ledge=trees(x*2+1.7*channel,y*4+stratum)
+  const cleft=abs(ledge+.13*grain)
+  const shade=.757+.103*bank+.157*stratum-.116*(channel-.58)-.093*(brush-.5)+.32*grain
+    -.069*smooth((.08-cleft)*14)+.055*smooth((ledge-.06)*19)
+  pixels[n++]=255*clip(shade+.046*(.5-brush))
+  pixels[n++]=255*clip(shade+.013*brush)
+  pixels[n++]=255*clip(shade-.066*stratum)
   pixels[n++]=255
  }
  const tex=new T.DataTexture(pixels,w,w)
@@ -103,6 +113,9 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
  o.name='Cloud layer';o.castShadow=o.receiveShadow=false;o.renderOrder=100
  const axis=light.sun.clone().normalize()
  const haze=new T.Color(light.fog),earth=new T.Color(),rock=new T.Color()
+ const cool=new T.Color(light.late?0x697bab:0x749ac3)
+ const direct=new T.Color(light.key)
+ const mist=haze.clone().lerp(cool,night?0:light.late?.23:.30)
  const strength=[1.04,.45,1.58,.47,.72,.48,1.58,.4,.3,.25][site]
  const step=low?960:1740,rows=low?15:25
  const tile=hillside(site)
@@ -137,20 +150,38 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
     const incline=(profile(a,t+.015)-profile(a,t-.015))/.03
     const rise=(24/radius+h+incline*t)/.21
     const normal=V(-x*rise-t*slope*z,1,-z*rise+t*slope*x).normalize()
-    const sunlit=clip(.265+.84*normal.dot(axis))
-    const exposed=clip(.71-normal.y+.33*sunlit)
+    // Separate the aspect of the entire hillside from small breaks
+    // in the rock so that the two sides of a valley read as a unit.
+    const left=profile(a-.023,t),right=profile(a+.023,t)
+    const wide=t*(right-left)/(.046*(.79+.21*t))
+    const grade=(24/radius+h+t*(profile(a,t+.08)-profile(a,t-.08))/.16)/.21
+    const face=V(-x*grade-wide*z,1,-z*grade+wide*x).normalize()
+    const hollow=smooth(((left+right)/2-h+.005)*59)
+    const sunlit=smooth((.62*face.dot(axis)+.38*normal.dot(axis)+.01)*1.28)
     const scrub=f(x*87+t*17,z*87+t*25)+.5*f(x*300+t*39,z*300+t*32)
-    const stone=smooth((h/strength-.112)*13+scrub*.59+.41*exposed)
-    earth.setHex(night?0x101927:[0x404f67,0x384d4b,0x394827][k])
-    rock.setHex(night?0x242336:site===2?0xb4b9c4:0xb69974)
-    earth.lerp(rock,stone*(site===2?.86:.60)).multiplyScalar(.34+1.13*sunlit+.47*scrub)
+    // A spur receives the key on one face and cool scattered light
+    // on the other. Exposed rock breaks through even on the low hills.
+    const flank=clip(.87*(1-face.y)+.46*(1-normal.y)+.08*scrub)
+    const exposed=smooth((h/strength-.109)*11+.57*flank+.29*scrub+.38*(t-.5)-.18*hollow)
+    earth.setHex(night?0x101927:[0x4a5b71,0x455849,0x3e5029][k])
+    rock.setHex(night?0x242336:site===2?0x999598:0xae9169)
+    earth.lerp(rock,exposed*(site===2?.89:.79))
     if(site===2&&k===0&&!night){
-     const snow=smooth((t*h-.179+.025*scrub)*24)*smooth((normal.y-.33)*2.2)
-     earth.lerp(rock.setHex(0xeef3ff).multiplyScalar(.61+.58*sunlit),snow)
+     const snow=smooth((t*h-.185+.008*scrub+.012*hollow)*36)*smooth((normal.y-.29)*3.2)
+     earth.lerp(rock.setHex(0xeef3ff),snow)
     }
-    // Depth haze increases towards the valley floor, preserving the
-    // contrast of projecting spurs at the upper edge.
-    earth.lerp(haze,(night?.33:.477)-.138*k+.26*(1-t)**2)
+    const key=night?0:light.soft?.57*sunlit+.14:sunlit
+    if(!night){
+     earth.r*=.42+1.42*direct.r*key
+     earth.g*=.53+1.34*direct.g*key
+     earth.b*=.81+1.29*direct.b*key
+    }
+    earth.multiplyScalar((1+.28*scrub)*(1-.29*hollow))
+    // The distant face is veiled by more air than a projecting spur.
+    // Let some light scatter forward when looking towards the sun.
+    const glint=night?0:Math.max(0,x*axis.x+z*axis.z)**4
+    const depth=(night?.33:.408)-.139*k+.24*(1-t)**2+.055*(1-flank)+.16*glint
+    earth.lerp(mist,clip(depth)).lerp(haze,.12*glint)
     earth.multiplyScalar(1.28)
     co.push(earth.r,earth.g,earth.b)
     if(i&&j){

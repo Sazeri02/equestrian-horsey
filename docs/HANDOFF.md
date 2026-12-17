@@ -48,7 +48,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.225** includes [matched turf comparisons](managed-turf.md). Check the transition into canopy shade and scuffs on tight turns.
+The current build **0.10.226** includes [matched views of three skylines](ridge-sun.md). Check a long pan along the open sides.
+
+Build **0.10.225** includes [matched turf comparisons](managed-turf.md). Check the transition into canopy shade and scuffs on tight turns.
 
 Build **0.10.224** includes [the response to rein contact](bit-response.md). Inspect the muzzle from both sides, especially where the ring meets the lip.
 

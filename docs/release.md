@@ -1,6 +1,10 @@
-# Development release · 0.10.225
+# Development release · 0.10.226
 
 ## Current build
+
+[Light across the ridges](ridge-sun.md) compares the sky and terrain in Athens, Monaco and Calgary. Manifest 26c31622a43238d8 lists 49 payloads totalling 15,690,193 bytes. Estimated gzip size is 12,093,151 bytes.
+
+## Previous build · 0.10.225
 
 [Wear on the competition line](managed-turf.md) compares the grass around the first combination in Athens. Manifest c78c37fb1a5506ee lists 49 payloads totalling 15,689,429 bytes. Estimated gzip size is 12,092,638 bytes.
 
