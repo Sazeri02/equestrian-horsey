@@ -82,6 +82,19 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
    stain(z+a*.38,y-a*.36,.58*a,.55*a,0,depth*.31,depth*.44,depth*.52)
   }
  }
+ // Small sun spots have diffuse margins and follow the same UVs as
+ // the larger ones. Use a separate sequence to preserve the lip contour.
+ const speck=rand(68903+which*179)
+ for(const side of [-1,1]){
+  for(let i=0;i<[490,331,576][which];i++){
+   const z=side*(i%6?14+45*speck():14*speck())
+   const y=-22+.15*(Math.abs(z)-37)+(speck()+speck()+speck()-1.5)*22
+   const a=.18+.58*speck()**1.7,depth=.06+.29*speck()**2
+   const shear=speck()-.5,thickness=.48+.66*speck()
+   stain(z,y,a,a*thickness,shear,.64*depth,.93*depth,depth)
+   if(i%4===0)stain(z+a*.82,y+a*(shear+.28),.77*a,.5*a,-shear,.32*depth,.53*depth,.65*depth)
+  }
+ }
  // The soft line between the lips follows their asymmetric rest contour.
  for(let i=-88;i<=88;i++){
   const z=i*.25,a=Math.abs(z)

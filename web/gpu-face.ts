@@ -1,5 +1,6 @@
+import {pigment as grainMap} from './coat'
 import {MeshStandardNodeMaterial} from 'three/webgpu'
-import {vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
+import {texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
 import type {DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
 
 // WebGPU does not execute the WebGL onBeforeCompile hook. Sample the
@@ -24,10 +25,10 @@ export function complexion(face:Group,key:DirectionalLight){
  const temple=smoothstep(.047,.076,az)
  const shade=smoothstep(.051,.079,az).mul(smoothstep(-.05,.011,h.y))
  const cell=h.mul(742),fade=smoothstep(.35,1.35,fwidth(cell).length()).oneMinus()
- const p=cell.floor().mul(vec3(.1031,.103,.0973)).fract()
- const q=p.add(p.dot(p.yzx.add(33.33)))
- const pore=q.x.add(q.y).mul(q.z).fract().sub(.5)
- const freckle=fade.mul(smoothstep(.37,.485,pore)).mul(c.add(n.mul(.45)))
+ const patchA=vec2(cell.dot(vec3(.39,1.23,.56)),cell.dot(vec3(-.61,-.37,1.26)))
+ const patchB=vec2(cell.dot(vec3(1.82,-.46,.33)),cell.dot(vec3(-.14,1.76,-.85)))
+ const pore=texture(grainMap,patchA.div(256)).r.sub(.5).mul(.91)
+  .add(texture(grainMap,patchB.div(256)).r.sub(.5).mul(.78))
  const tissue=h.zy.add(vec2(.16,-.19).mul(h.x))
  const stain=tissue.x.mul(361).add(tissue.y.mul(703).cos()).sin().mul(tissue.y.mul(433).add(tissue.x.mul(183).sin()).sin())
  const warm=tissue.y.mul(244).add(tissue.x.mul(94)).sin().mul(tissue.x.mul(316).sub(tissue.y.mul(139)).cos())
@@ -45,7 +46,6 @@ export function complexion(face:Group,key:DirectionalLight){
   .mul(vec3(.074,.125,.083).mul(socket).mul(mask).oneMinus())
   .mul(temple.mul(.135).add(visor.mul(.215)).add(shade.mul(.104)).sub(fade.mul(pore).mul(.102)).oneMinus())
   .mul(vec3(.76,1,.91).mul(crease.mul(.24).add(under.mul(.12))).mul(mask).oneMinus())
-  .mul(mix(vec3(1),vec3(.83,.681,.56),freckle.mul(mask)))
  m.roughnessNode=float(base.roughness).sub(mask.mul(n.mul(.17).add(c.mul(.115)).add(lip.mul(.209)).sub(fade.mul(pore).mul(.061))))
  const dx=dFdx(positionView),dy=dFdy(positionView),normal=normalViewGeometry
  const tx=dy.cross(normal),ty=normal.cross(dx),area=dx.dot(tx)

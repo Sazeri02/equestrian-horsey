@@ -31,16 +31,24 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  assert(map.generateMipmaps&&data.length===width*height*4)
  for(const start of [0,width/2]){
   // The hair mask occupies the top 18 mm of the 144 mm atlas.
-  let count=0,patches=0
+  let count=0,patches=0,centres=0
   const browHeight=height/8
   for(let y=0;y<height;y++)for(let x=start;x<start+width/2;x++){
    const value=data[4*(y*width+x)]
+   // Count distinct small pigment centres, excluding the eyelids,
+   // lips and nose. Keep stochastic detail on both sides at both LODs.
+   const cheek=Math.abs((x+.5)*144/width-72),elevation=(y+.5)*144/height-122
+   if(cheek>=17&&cheek<=56&&elevation>=-33&&elevation<=-12){
+    const k=4*(y*width+x)+1,a=data[k]
+    if(a<214&&a<data[k-4]&&a<data[k+4]&&a<data[k-4*width]&&a<data[k+4*width])centres++
+   }
    if(y>=height-browHeight&&value<175)count++
    if(y>height*.57&&y<height*.76&&value<220)patches++
    assert.equal(data[4*(y*width+x)+3],255)
    if(y===0||y===height-1||!x||x===width-1)assert.equal(value,255)
   }
   assert(count>width*browHeight*.02)
+  assert(centres>(low?130:165)&&centres<325)
   assert(patches>width*height*.0004)
  }
  const uv=g.attributes.uv

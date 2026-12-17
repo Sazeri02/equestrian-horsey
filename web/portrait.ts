@@ -1,3 +1,4 @@
+import {pigment as grainMap} from './coat'
 import {eyeline} from './eyeline'
 import {chignon} from './chignon'
 import {ramp} from './grip'
@@ -111,13 +112,16 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  // Fine grain is evaluated in head space so a seek cannot cause crawling.
  complexion.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec3 facePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n facePoint=position;')
-  shader.fragmentShader='varying vec3 facePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.uniforms.grainMap={value:grainMap}
+  shader.fragmentShader='uniform sampler2D grainMap; varying vec3 facePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec3 cell=facePoint*742.;
    float fade=1.-smoothstep(.35,1.35,length(fwidth(cell)));
-   vec3 p=fract(floor(cell)*vec3(.1031,.1030,.0973));
-   p+=dot(p,p.yzx+33.33);
-   float pore=fract((p.x+p.y)*p.z)-.5;
+   // Reuse the neutral noise tile. Two different projections keep
+   // pores from stretching across the nose or side of the jaw.
+   vec2 patchA=vec2(dot(cell,vec3(.39,1.23,.56)),dot(cell,vec3(-.61,-.37,1.26)));
+   vec2 patchB=vec2(dot(cell,vec3(1.82,-.46,.33)),dot(cell,vec3(-.14,1.76,-.85)));
+   float pore=.91*(texture2D(grainMap,patchA/256.).r-.5)+.78*(texture2D(grainMap,patchB/256.).r-.5);
    vec2 cheek=vec2(abs(facePoint.z)-.044,facePoint.y+.023);
    float cheekbone=exp(-dot(cheek,cheek)*1850.);
    vec2 bridge=vec2(facePoint.z,facePoint.y+.026);
@@ -125,7 +129,6 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    float face=smoothstep(.02,.066,facePoint.x);
    float temple=smoothstep(.047,.076,abs(facePoint.z));
    float lip=1.-smoothstep(.65,1.,length(vec2(facePoint.z/.026,(facePoint.y+.058)/.009)));
-   float freckle=fade*smoothstep(.37,.485,pore)*(cheekbone+.45*nose);
    float az=abs(facePoint.z);
    vec2 orbit=vec2(az-.032,facePoint.y+.002);
    float socket=exp(-dot(orbit*vec2(40.,71.),orbit*vec2(40.,71.)));
@@ -155,7 +158,6 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
 
    diffuseColor.rgb*=1.-.135*temple-.215*visor-.104*templeShadow+.102*fade*pore;
    diffuseColor.rgb*=1.-face*(.24*crease+.12*under)*vec3(.76,1.,.91);
-   diffuseColor.rgb*=mix(vec3(1.),vec3(.83,.681,.56),freckle*face);
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
    roughnessFactor-=face*(.17*nose+.115*cheekbone+.209*lip-.061*fade*pore);

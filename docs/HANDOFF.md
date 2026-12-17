@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.251** changes [eye shading through a blink](rider-iris.md). Look for square marks on the cheekbones and nose bridge at close range.
+The current build **0.10.252** updates [skin detail on the rider](skin-detail.md). Inspect the profile and the helmet harness beside the ear and under the chin.
+
+Build **0.10.251** changes [eye shading through a blink](rider-iris.md). Look for square marks on the cheekbones and nose bridge at close range.
 
 Build **0.10.250** changes [the placement of grass roots](grass-roots.md). Inspect the eyelid and lower lash line across a complete blink in Close-up around tick 441 of the balanced lesson.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.251
+# Development release · 0.10.252
 
 ## Current build
+
+[Cheek pigment and surface grain](skin-detail.md) includes an Athens Close-up replay and checks both face resolutions. Manifest fa09140c77ed2398 lists 49 payloads totalling 15,712,098 bytes. Estimated gzip size is 12,102,881 bytes.
+
+## Previous build · 0.10.251
 
 [Pupil and lid contact](rider-iris.md) covers eyelid motion on both renderers and all three riders in the mesh tests. Manifest 9a7624d69ae80bab lists 49 payloads totalling 15,711,593 bytes. Estimated gzip size is 12,102,588 bytes.
 
