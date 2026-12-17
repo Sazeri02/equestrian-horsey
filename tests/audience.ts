@@ -38,3 +38,25 @@ for(const low of [true,false]){
  }
 }
 for(const [i,p] of grips[0].entries())assert.ok(p.distanceTo(grips[1][i])<1e-6)
+
+// Compact ranges keep their flat silhouette beyond the close seats.
+// The proxy has its own vertices, so compute normals for those too.
+for(const low of [false,true])for(const kind of [0,6]){
+ const sc=new Scene()
+ const p:Patron={kind,x:0,y:0,z:0,row:8,shirt:1,yaw:0,width:1,size:1,phase:0,shade:1,lean:0}
+ terraces(sc,schooling,low,[{x:0,z:0,people:[p]}])
+ const g=(sc.getObjectByName('Tier rear') as Mesh).geometry
+ const {position,normal,attention}=g.attributes
+ const idx=g.index!
+ const barrels=new Set<number>()
+ const near=low?g.userData.near:idx.count
+ for(let i=0;i<idx.count;i++){
+  const n=idx.getX(i)
+  assert.ok(Math.abs(Math.hypot(normal.getX(n),normal.getY(n),normal.getZ(n))-1)<1e-5)
+  if(position.getY(n)<1||position.getZ(n)<(kind===0?.36:.326))continue
+  assert.ok(i<near)
+  assert.equal(attention.getW(n),0)
+  barrels.add(n)
+ }
+ assert.equal(barrels.size,(kind===0?1:2)*(2*(low?6:8)+1))
+}

@@ -1,6 +1,10 @@
-# Development release · 0.10.276
+# Development release · 0.10.277
 
 ## Current build
+
+[Spectator optics](crowd-optics.md) compares the close banks at both detail levels and across renderers. Manifest 120e043e37862ead lists 49 payloads totalling 15,735,099 bytes. Estimated gzip size is 12,112,932 bytes.
+
+## Previous build · 0.10.276
 
 [Athens combinations](combination-palms.md) compares the first triple on grass and checks the approach on sand. Manifest b862618f3c7c9af1 lists 49 payloads totalling 15,733,887 bytes. Estimated gzip size is 12,112,385 bytes.
 

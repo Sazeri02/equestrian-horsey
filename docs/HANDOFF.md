@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.276** uses [palms in timber tubs](combination-palms.md) to mark Athens combinations. Review variation and shadows at riding distance.
+The current build **0.10.277** gives [spectators with cameras](crowd-optics.md) solid arms and recessed glass. Inspect distant transitions during lateral tracking.
+
+Build **0.10.276** uses [palms in timber tubs](combination-palms.md) to mark Athens combinations. Review variation and shadows at riding distance.
 
 Build **0.10.275** adds a [folded stock](stock-fold.md) with a tucked pin. Check the shoulder and lapel in profile.
 

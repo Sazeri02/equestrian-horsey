@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.276** adds [white timber palm tubs](docs/combination-palms.md) beside Athens combinations.
+**Development build 0.10.277** adds [camera and binocular lenses](docs/crowd-optics.md) in the near stands.
+
+Build 0.10.276 adds [white timber palm tubs](docs/combination-palms.md) beside Athens combinations.
 
 Build 0.10.275 fits the [rider’s stock and pin](docs/stock-fold.md) to the moving collar.
 

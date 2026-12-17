@@ -44,6 +44,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  // On the compact tier, reuse the same vertices, shading and seat
  // assignments in the distance. The second range contains the front
  // and flanks of the figure. Keep the original range for close views.
+ const proxy:number[]=[]
  const far:number[]=[],tiny:number[]=[],profile:number[]=[],gaze:number[]=[]
  const dye=new T.Color(),wash=new T.Color(),compact=low&&upper
  for(const a of rows){
@@ -294,7 +295,6 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   // terminate at the lap, a programme or the two eyepieces. Fingers
   // and raised cameras use separate volumes in the close-range model.
   for(const j of [-1,1]){
-   const f=pos.length/3
    const holding=a.corner===j
    const waving=holding||a.team!==undefined&&j===1
    const high=holding?.057:standing&&waving?.31+.074*sin(phase):0
@@ -303,7 +303,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    const x=j*(waving?.221:camera?.103:paper?.159:k===7?.16:.06)
    const reach=holding?.433:waving?.35-.29*high:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
-   if(!low||waving){
+   if(!low||waving||camera){
     const armStart=tri.length
     // Keep the forearm solid in oblique views. Build its sections
     // normal to the long axis and carry a smaller hand past the wrist.
@@ -313,10 +313,15 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     const axis=V(),side=V(),up=V()
     const ring=(a:T.Vector3,b:T.Vector3,layers:number[][])=>{
      axis.subVectors(b,a).normalize()
-     side.set(1,0,0).cross(axis).normalize()
-     up.crossVectors(axis,side)
-     const sides=low?3:4
-     for(let k=0;k<layers.length;k++){
+     const sides=low&&!camera?3:4
+     // A camera at eye level bends the elbow sharply. Share one
+     // cross-section at the bend, perpendicular to the bisector.
+     const continuation=camera&&a===joint
+     const bisect=camera&&b===joint?V().subVectors(palm,joint).normalize().add(axis).normalize():axis
+     for(let k=continuation?1:0;k<layers.length;k++){
+      const direction=k===layers.length-1?bisect:axis
+      side.set(1,0,0).cross(direction).normalize()
+      up.crossVectors(direction,side)
       const [along,radius,scale,col,light]=layers[k]
       const u=a.x+(b.x-a.x)*along,v=a.y+(b.y-a.y)*along,w=a.z+(b.z-a.z)*along
       const first=pos.length/3
@@ -332,22 +337,27 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     }
     ring(shoulder,joint,[
      [-.1,.087,1.18,cloth,1.1],[.56,.084,1.06,cloth,.99],
-     [.59,.069,1,skin[k],.59],[1.1,.064,.98,skin[k],.81]
+     [.59,.069,1,skin[k],.59],[camera?1:1.1,camera?.079:.064,camera?.85:.98,skin[k],.81]
     ])
     ring(joint,palm,[
-     [-.08,.065,1,skin[k],.91],[.76,.04,1,skin[k],.79],
+     [-.08,.065,1,skin[k],.91],
+     ...(camera?[[.24,.066,1,skin[k],.92]]:[]),
+     [.76,.04,1,skin[k],.79],
      [1,.049,1.21,skin[k],1.03],[1.17,.009,1,skin[k],.83]
     ])
     if(waving)place(x,hand,reach,a.grip=V())
     // A raised arm has a narrow silhouette and a flag at its tip.
     // Retain it even at a grazing angle or it can vanish behind a
     // single back-facing triangle, leaving the staff floating.
-    if(low){
+    if(low&&waving){
      const arm=tri.slice(armStart)
      far.push(...arm);tiny.push(...arm);profile.push(...arm)
     }
-    continue
+    if(!low||waving)continue
    }
+   // Keep the simplified silhouette at distance. Camera operators
+   // use closed arms in the near range, including compact scenery.
+   const cheap=tri.length,f=pos.length/3
    vertex(j*(chest-.06),1.407,.115,cloth,1.08)
    vertex(j*(chest+.023),elbow,z,skin[k],.8)
    vertex(j*(chest-.056),elbow+.039,z+.075,skin[k],1.04)
@@ -383,17 +393,63 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     vertex(e,elbow-.034,z-.051,skin[k],.52)
     t(0,9,2);t(2,9,4);t(1,3,10);t(0,1,10)
    }
+   if(camera)proxy.push(...tri.splice(cheap))
   }
   // Preserve the raised sleeve, hand or programme in silhouette.
   if(paper)patch(0,1.207,.136,.088,.36,0xeee7d8,.025*sin(phase),-.043)
-  if(camera)patch(0,chin+.117,.104,.058,.273,0x13202a)
+  if(camera){
+   // Local +Z runs from the eyes towards the arena. In the near
+   // range a tapered barrel carries a recessed, blue-grey front glass.
+   // At distance the lower detail ranges keep the original dark patch.
+   const y=chin+.117,ink=0x20262c
+   if(low){
+    const mark=tri.length
+    patch(0,y,.104,.058,.273,0x13202a)
+    proxy.push(...tri.splice(mark))
+   }
+   const binocular=k===6
+   if(!binocular){
+    const f=pos.length/3
+    for(const depth of [.16,.262])for(const j of [-1,1])for(const sign of [-1,1]){
+     vertex(.096*sign,y+.052*j,depth,j>0?0x414849:ink)
+    }
+    for(const [a,b] of [[0,1],[1,3],[3,2],[2,0]]){
+     tri.push(f+a,f+b,f+a+4,f+b,f+b+4,f+a+4)
+    }
+    tri.push(f+4,f+5,f+7,f+4,f+7,f+6)
+    patch(-.05,y+.049,.027,.01,.263,0x738087)
+   }else patch(0,y,.034,.014,.26,ink)
+   for(const j of binocular?[-1,1]:[0]){
+    const x=j*.05,radius=binocular?.041:.055
+    const sides=low?6:8,depth=binocular?.334:.369
+    const start=pos.length/3
+    for(const [z,r,col] of [[binocular?.168:.237,.82,ink],[depth,1,0x414853],[depth+.002,.76,0x142332]]){
+     for(let i=0;i<sides;i++){
+      const angle=i*2*Math.PI/sides
+      vertex(x+r*radius*cos(angle),y+r*radius*sin(angle),z,col,.85+.46*sin(angle))
+     }
+    }
+    const centre=pos.length/3
+    vertex(x,y,depth-.006,0x5f96b9)
+    for(let i=0;i<sides;i++){
+     const a=start+i,b=start+(i+1)%sides
+     for(const offset of [0,sides]){
+      const u=a+offset,v=b+offset
+      tri.push(u,v,u+sides,v,v+sides,u+sides)
+     }
+     tri.push(a+2*sides,b+2*sides,centre)
+    }
+   }
+  }
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  while(gaze.length<4*pos.length/3)gaze.push(0)
  g.setAttribute('attention',new T.Int8BufferAttribute(gaze,4,true))
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
- g.setIndex(tri);g.computeVertexNormals()
+ // Compute normals for the distance-only silhouettes as well as
+ // the near arms and glass. They have separate vertices.
+ g.setIndex(low?tri.concat(proxy):tri);g.computeVertexNormals()
  if(low){
   g.setIndex([...tri,...far,...tiny,...profile]);g.setDrawRange(0,tri.length)
   g.userData.near=tri.length
