@@ -1,6 +1,10 @@
-# Development release · 0.10.283
+# Development release · 0.10.284
 
 ## Current build
+
+[Ringside under floodlights](enamel.md) compares a moving inspection lens in the lane with the daylight roof shade in WebGPU. Manifest aa963a8c995d201c lists 49 payloads totalling 15,741,561 bytes. Estimated gzip size is 12,115,450 bytes.
+
+## Previous build · 0.10.283
 
 [Light across the mane](comb.md) follows the loose locks through an Athens jump under floodlights and checks the approach in daylight. Manifest 4271727e820b663a lists 49 payloads totalling 15,740,094 bytes. Estimated gzip size is 12,114,956 bytes.
 

@@ -485,9 +485,10 @@ export function railOcclusion(x:number,y:number,z:number){
  const light=roof(x-y*ray.x/ray.y,z-y*ray.z/ray.y)
  return (1-light)/.51
 }
-export function railBoard(span:number,height:number,depth:number,level:number){
- const cuts=[-span/2,-49.3,-49.1,-48.9,48.9,49.1,49.3,span/2]
- const g=new T.BoxGeometry(span,height,depth,cuts.length-1)
+function roofCuts(span:number){
+ return [-span/2,-49.3,-49.1,-48.9,48.9,49.1,49.3,span/2]
+}
+function alignCuts(g:T.BufferGeometry,span:number,cuts:number[],level:number){
  const p=g.attributes.position
  for(let i=0;i<p.count;i++){
   const j=Math.round((p.getX(i)/span+.5)*(cuts.length-1))
@@ -495,6 +496,42 @@ export function railBoard(span:number,height:number,depth:number,level:number){
   p.setX(i,cuts[j]+(j>0&&j<cuts.length-1?y*ray.z/ray.y:0))
  }
  return g
+}
+export function railBoard(span:number,height:number,depth:number,level:number){
+ const cuts=roofCuts(span)
+ return alignCuts(new T.BoxGeometry(span,height,depth,cuts.length-1),span,cuts,level)
+}
+// Painted round tubes keep the three existing heights and the shadow
+// footprint. Split the canopy edge at the same light-space cuts as the
+// apron. A darker underside picks up less light from the court.
+function enamel(g:T.BufferGeometry,tone:(y:number)=>number){
+ const {position:p}=g.attributes,base=new T.Color(0xfffce9)
+ const colour=new T.BufferAttribute(new Float32Array(3*p.count),3)
+ for(let i=0;i<p.count;i++){
+  const k=tone(p.getY(i))
+  colour.setXYZ(i,base.r*k,base.g*k,base.b*k)
+ }
+ g.deleteAttribute('uv')
+ g.setAttribute('color',colour)
+ g.userData.preserveTint=true
+ return g
+}
+export function fieldTube(span:number,level:number,roofEdge:boolean,low:boolean){
+ const cuts=roofEdge?roofCuts(span):[-span/2,span/2]
+ const g=new T.CylinderGeometry(.047,.047,span,low?8:12,cuts.length-1)
+ g.rotateZ(-PI/2);g.scale(1,1,.044/.047)
+ alignCuts(g,span,cuts,level)
+ return enamel(g,y=>.36+.29*y/.047+.34*(y/.047)**2)
+}
+export const fitting={shaft:.609,lip:1.214,cap:1.31}
+export function fieldPost(low:boolean){
+ // Socket, flared lip and ball overlap so the cap remains seated
+ // even when seen against the bright sky from the landing camera.
+ const n=low?8:12
+ const shaft=enamel(new T.CylinderGeometry(.076,.081,1.238,n,1,true),y=>.58+.29*y)
+ const lip=enamel(new T.CylinderGeometry(.092,.086,.055,n),y=>.62+7*y)
+ const cap=enamel(new T.SphereGeometry(.101,n,low?5:7),y=>.69+2.7*y)
+ return {shaft,lip,cap}
 }
 function shadeBoundary(g:T.BufferGeometry){
  const {position:p,color:c}=g.attributes
@@ -520,7 +557,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  })
  if(grass)grass.wrapS=grass.wrapT=T.RepeatWrapping
  const entry=course.g[0].p[0],athens=!course.circuit?.site
- const cap=new T.SphereGeometry(.124,8,6)
+ const post=athens?fieldPost(low):undefined,cap=new T.SphereGeometry(.124,8,6)
  for(let side=0;side<4;side++){
   const turn=side*PI/2,c=cos(turn),s=sin(turn),long=side%2===1
   const w=long?60:45,d=long?45:60
@@ -536,13 +573,21 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    board(0xc7c3b5,-.074,-1.87,.096,3.74)
    board(0x7f817a,.023,-2.76,.092,.19)
    board(0x485361,.112,-3.082,.252,.1)
-   board(0x626461,-.001,-.16,.024,.28)
-   for(const y of [.312,.696,1.08])board(white,y,-.1,.094,.088)
+   if(!athens)board(0x626461,-.001,-.16,.024,.28)
+   for(const y of [.312,.696,1.08]){
+    if(athens)mesh(root,fieldTube(span,y,side===3&&!course.night,low),white,x,y,-.1)
+    else board(white,y,-.1,.094,.088)
+   }
    for(let i=0;i<=posts;i++){
     const u=start+span*i/posts
-    box(root,white,u,.59,-.173,.147,1.205,.131)
-    if(athens)mesh(root,cap,white,u,1.33,-.17)
-    if(!low)box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
+    if(post){
+     mesh(root,post.shaft,white,u,fitting.shaft,-.173)
+     mesh(root,post.lip,white,u,fitting.lip,-.173)
+     mesh(root,post.cap,white,u,fitting.cap,-.173)
+    }else{
+     box(root,white,u,.59,-.173,.147,1.205,.131)
+     if(!low)box(root,0xe4e6df,u,1.203,-.17,.168,.049,.157)
+    }
    }
    for(let j=0;j<count;j++){
     const a=start+j*pitch+.036,band=palette[(j+side*4)%12]

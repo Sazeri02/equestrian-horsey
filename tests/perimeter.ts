@@ -164,3 +164,38 @@ for(const level of [.312,.696,1.08,1.675]){
  assert.equal(stops.size,6)
  assert.equal(railOcclusion(45,level,0),1)
 }
+
+// The tube follows the same shifted roof edge, with the same projected
+// dimensions used by railShade. The stepped socket overlaps both ends.
+import {fieldTube,fieldPost,fitting} from '../web/perimeter'
+for(const low of [true,false]){
+ const {shaft,lip,cap}=fieldPost(low)
+ for(const part of [shaft,lip,cap]){
+  part.computeBoundingBox()
+  assert.equal(part.userData.preserveTint,true)
+ }
+ assert(shaft.boundingBox!.min.y+fitting.shaft<-.005)
+ assert(shaft.boundingBox!.max.y+fitting.shaft>lip.boundingBox!.min.y+fitting.lip)
+ assert(lip.boundingBox!.max.y+fitting.lip>cap.boundingBox!.min.y+fitting.cap)
+ assert(cap.boundingBox!.max.y+fitting.cap<1.42)
+ for(const level of [.312,.696,1.08])for(const shade of [false,true]){
+  const span=shade?120:36.2
+  const tube=fieldTube(span,level,shade,low)
+  const {position:p,color}=tube.attributes
+  const stops=new Set<number>()
+  tube.computeBoundingBox()
+  const box=tube.boundingBox!
+  assert(Math.abs(box.max.y-box.min.y-.094)<1e-6)
+  assert(Math.abs(box.max.z-box.min.z-.088)<1e-6)
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),h=p.getY(i)
+   if(h>.046)assert(color.getX(i)>.94)
+   if(h<-.046)assert(color.getX(i)<.45)
+   if(Math.abs(Math.abs(x)-span/2)<1e-5)continue
+   assert(shade)
+   const intercept=Math.round((x-(h+level)*axis.z/axis.y)*10)
+   stops.add(intercept)
+  }
+  assert.deepEqual(stops,new Set(shade?[-493,-491,-489,489,491,493]:[]))
+ }
+}

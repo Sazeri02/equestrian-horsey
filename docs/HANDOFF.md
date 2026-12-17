@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.283** breaks up the [highlight over the crest](comb.md). Check the thin strands at native speed.
+The current build **0.10.284** adds a [gravel drain](enamel.md) and shaded posts beside the Athens press lane. Check the rail profile in grazing light.
+
+Build **0.10.283** breaks up the [highlight over the crest](comb.md). Check the thin strands at native speed.
 
 Build **0.10.282** rolls the [coloured collars](colours.md) into the shoulder. Inspect the nape and chest at close range.
 

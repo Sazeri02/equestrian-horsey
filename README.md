@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.283** adds [directional relief to the loose mane](docs/comb.md).
+**Development build 0.10.284** rounds the [Athens rails](docs/enamel.md) and seats each ball cap in a flared collar.
+
+Build 0.10.283 adds [directional relief to the loose mane](docs/comb.md).
 
 Build 0.10.282 adds [three competition collars](docs/colours.md) and a stitched horseshoe to the rider’s jacket.
 

@@ -16,6 +16,7 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
  const daylight=!c.night&&!indoor&&sun.y>0
  const step=low?16:28,width=step*122,height=step*20
  const positions:number[]=[],uv:number[]=[],indices:number[]=[]
+ const gravel=rand(5374)
  const seed=rand(231450+site),light=arenaLight(site,c.night)
  const mast=mastShade(site,c.night)
  const map=canvasTexture(width,height,ctx=>{
@@ -62,6 +63,25 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
      wash.addColorStop(at,'rgba(28,24,21,'+alpha+')')
     }
     ctx.fillStyle=wash;ctx.fillRect(start,0,span,3.74)
+    // The narrow gravel drain under the Athens fence sits flush
+    // with the paving. Keep its noise independent of the tile seed.
+    if(site===0){
+     ctx.fillStyle='#52493f';ctx.fillRect(start,-.08,span,.472)
+     for(let j=0;j<span*step*9;j++){
+      ctx.fillStyle=['#211d1cab','#968778ae','#c7ad8888','#786559de'][j%4]
+      ctx.fillRect(start+gravel()*span,gravel()*.377,.029+gravel()*.077,.018+gravel()*.044)
+     }
+     ctx.fillStyle='#292828';ctx.fillRect(start,.39,span,.055)
+     ctx.fillStyle='#c9bba8';ctx.fillRect(start,.444,span,.023)
+     for(let j=0;j<=posts;j++){
+      const u=start+span*j/posts
+      const contact=ctx.createRadialGradient(u,.173,.072,u,.173,.332)
+      contact.addColorStop(0,'rgba(16,14,13,.92)')
+      contact.addColorStop(.49,'rgba(25,21,18,.39)')
+      contact.addColorStop(1,'rgba(25,21,18,0)')
+      ctx.fillStyle=contact;ctx.fillRect(u-.34,-.18,.68,.7)
+     }
+    }
     // The canvas measures depth outwards, opposite to local Z.
     if(daylight){
      const strength=room==='iron'?.18:.37
