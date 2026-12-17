@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.244** gives [Attica a clearer summer sky](docs/attica-sky.md).
+**Development build 0.10.245** adds [a spreading fan of hair at landing](docs/free-locks.md).
+
+Build 0.10.244 gives [Attica a clearer summer sky](docs/attica-sky.md).
 
 Build 0.10.243 adds [a delayed lift to the back of the jumping coat](docs/jacket-motion.md).
 

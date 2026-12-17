@@ -1,6 +1,10 @@
-# Development release · 0.10.244
+# Development release · 0.10.245
 
 ## Current build
+
+[The free ends of the tail](free-locks.md) compares isolated and Trackside movement through the landing. Manifest d13667ae3a501e90 lists 49 payloads totalling 15,705,261 bytes. Estimated gzip size is 12,099,970 bytes.
+
+## Previous build · 0.10.244
 
 [Above the stands in Attica](attica-sky.md) compares moving Trackside views of the same grass oxer. Manifest d9b43d350827dec7 lists 49 payloads totalling 15,704,883 bytes. Estimated gzip size is 12,099,804 bytes.
 

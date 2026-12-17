@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import {plume} from '../web/tail'
-import {fibres} from '../web/mane'
+import {fibres,fringeTexture} from '../web/mane'
 import {V} from '../web/mesh'
 
 for(let mount=0;mount<6;mount++)for(const low of [false,true]){
@@ -34,6 +34,17 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
  assert(shell&&!shell.castShadow&&!shell.material.depthWrite&&shell.material.transparent&&shell.material.forceSinglePass)
  assert.equal(shell.material.map,fibres)
  const outer=shell.geometry
+ assert.equal(shell.material.alphaMap,fringeTexture)
+ assert.equal(fringeTexture.channel,1)
+ const strip=outer.attributes.uv1
+ assert.equal(strip.count,p.count)
+ for(let i=low?34:81;i<hair.ends.length;i++){
+  for(let k=i*step;k<(i+1)*step;k+=3){
+   const [a,b,c]=[0,1,2].map(j=>strip.getX(k+j)).sort((a,b)=>a-b)
+   assert(a===0&&c===1&&b>.45&&b<.55)
+   for(let j=k;j<k+3;j++)assert(Math.abs(strip.getY(j)-(k-i*step)/(step-3))<1e-6)
+  }
+ }
  assert.equal(core.drawRange.count,(low?34*13:81*21)*6*3)
  assert.equal(outer.index!.count,(low?14*13:35*21)*6*3)
  assert.deepEqual(outer.index!.array,core.index!.array.slice(core.drawRange.count))
@@ -131,4 +142,27 @@ for(const low of [false,true]){
   }
   console.log({low,speed,min,max,sweep})
  }
+}
+
+// Profile of the free ends in a raised tail. Measure the central
+// eighty percent of strands, ignoring isolated tips and their radius.
+for(const low of [false,true]){
+ const tail=plume(new T.Group(),low)
+ const p=tail.mesh.geometry.attributes.position,n=low?13:21
+ const point=(i:number,j:number)=>{
+  const pos=V()
+  for(let k=0;k<3;k++)pos.add(V().fromBufferAttribute(p,(n+1)*i*3+3*j+k))
+  return pos.divideScalar(3)
+ }
+ function spread(time:number){
+  tail.set(3+time,8,2.3,.28,.13,0,0,time,1,.11,V(),.938)
+  const j=Math.round(n*.86),dir=point(0,j+1).sub(point(0,j-1))
+  const across=V(-dir.y,dir.x,0).normalize()
+  const a=tail.ends.map((_,i)=>point(i,j).dot(across)).sort((x,y)=>x-y)
+  return a[Math.floor(a.length*.9)]-a[Math.floor(a.length*.1)]
+ }
+ const before=spread(-.1),raised=spread(.15),after=spread(.5)
+ assert(raised>.19&&raised<.24&&raised>before+.034&&raised>after+.034)
+ assert.equal(spread(.15),raised)
+ console.log('Tail fan at 86% length',{low,before,raised,after})
 }

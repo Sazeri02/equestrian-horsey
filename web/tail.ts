@@ -1,5 +1,5 @@
 import {hindClearance} from './clearance'
-import {fibres} from './mane'
+import {fibres,fringeTexture} from './mane'
 import {grooming} from './groom'
 import * as T from 'three'
 import {mesh,rand,clip,V} from './mesh'
@@ -17,7 +17,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  // Keep a dense, shadow-casting core. Wider translucent flyaways
  // remain visible when their physical diameter falls below a pixel.
  const solidCount=low?34:Math.floor(.69*count)+1
- const uv:number[]=[],wash:number[]=[],shell:number[]=[]
+ const uv:number[]=[],filament:number[]=[],wash:number[]=[],shell:number[]=[]
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.69
   const radius=(low?1.145:outer?1.095:1)*dist*(outer?.091:.067)
@@ -51,6 +51,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const tone=c*(low?(outer?1.26:1):1.33)
    colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
    uv.push(.93*dist+.016*side,.98*j/n)
+   // On the three faces of the outer locks, the cross section spans
+   // half, half and all of a feathered fibre strip. Vary the starting
+   // face and shear the grain slightly along each lock.
+   const face=(side+i)%3
+   filament.push(face===1?.5+.047*Math.sin(13*f+phi):.5*face,f)
    const opacity=(low?.39+.195*(1-dist):.304+.22*(1-dist))*(1-.32*(j/n)**3)
    wash.push(tone*hair.r,tone*hair.g,tone*hair.b,opacity*(silver?1+.33*dist:1))
   }
@@ -88,11 +93,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   g.setIndex(shell)
   g.setAttribute('position',pos)
   g.setAttribute('uv',geo.attributes.uv)
+  g.setAttribute('uv1',new T.Float32BufferAttribute(filament,2))
   g.setAttribute('color',new T.Float32BufferAttribute(wash,4))
   g.boundingSphere=new T.Sphere(V(-1.37,1.1,0),2.3)
   geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(pos.count*3),3).setUsage(T.DynamicDrawUsage))
   g.setAttribute('normal',geo.attributes.normal)
-  const cover=new T.MeshStandardMaterial({vertexColors:true,map:fibres,transparent:true,depthWrite:false,roughness:.79,side:T.DoubleSide})
+  const cover=new T.MeshStandardMaterial({vertexColors:true,map:fibres,alphaMap:fringeTexture,transparent:true,depthWrite:false,roughness:.79,side:T.DoubleSide})
   cover.forceSinglePass=true
   const veil=mesh(o,g,cover)
   veil.castShadow=false;veil.frustumCulled=false;veil.name='Tail guard hairs'
@@ -106,7 +112,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   lag,guide:Array.from({length:n+1},()=>V())
  }))
  const guide=bundles[0].guide
- const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0}))
+ const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0,burst:0}))
  const tangent=V(),axis=V(),edge=V()
  function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0){
   const drive=clip(speed/8),wind=.53*drive+.41*k,beat=drive*(1-k)
@@ -179,12 +185,15 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    a.binormal.crossVectors(tangent,a.normal)
    // Successive groups of locks ride the pressure wave at slightly
    // different times. Use the same impulse on every seek and on both LODs.
-   a.fan=f*(.022*drive*f+.049*release*pulse(age+.042,.153))
+   const gust=.049*release*pulse(age+.042,.153)
+   a.burst=f*gust*drive
+   a.fan=f*(.022*drive*f+gust)
    a.drift=.010*drive*f*f*waveAt(4.2*f)
   }
   let v=0
   for(const [i,lock] of locks.entries()){
    const {x,z,sections,dist,wave,group,offsets}=lock
+   const liftBias=2.16*Math.sin(wave*6.4),sideBias=Math.sin(wave*7)
    const lag=.15+.68*dist**2,path=bundles[group].guide
    for(let j=0;j<=n;j++){
     // Shorter hairs finish earlier along the same bend. Scaling
@@ -194,7 +203,16 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     edge.lerpVectors(path[section],path[section+1],a)
     axis.lerp(edge,lag)
     const curl=Math.sin(wave+8.7*h-.7*t)
-    const {normal:u,binormal:b,fan,drift}=frames[frame]
+    const {normal:u,binormal:b,fan,drift,burst}=frames[frame]
+    // The main locks bend in groups. Finer strands at the margins
+    // separate under load, with the largest spread near the free ends.
+    const wisp=dist*dist*clip((h-.21)*2.3)*(.008+.014*f*drive+.18*fan)*
+     Math.sin(13*h+wave*3.4-t*2.9)
+    // Open the tips after the dock lifts. Preserve the initial bend
+    // between the legs. Each group follows its own path on landing.
+    const flare=clip((h-.40)/.47)
+    const spray=flare*flare*(3-2*flare)*dist*burst
+    const plumeLift=spray*(liftBias+.87*curl)
     const twist=.019*dist*curl*f
     const loft=clip(4*h)*(.24+.26*drive+.52*fan)*Math.sin(2.65*f)
     const fibre=loft*dist*(.55+.45*dist)
@@ -212,8 +230,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const puff=drive*clip((h-.12)*2.7)*Math.sin(2.18*f)*(.81+.19*k)
     const loose=puff*(x*(.48+.66*dist)+dist*(.022*Math.sin(3.8*t-5.5*h+group)+.009*curl))
     const waveLift=loose+tuft+fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
-    const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX
-    const w=z*(spread+fibre)+.47*tuft+1.3*twist+drift*dist+curlZ+
+    const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX+wisp+plumeLift
+    const w=z*(spread+fibre)+.47*tuft+1.3*twist+drift*dist+curlZ+.53*wisp+spray*sideBias+
      (.53*fan*dist+.041*fibre)*Math.cos(wave-2.6*h)
     // Anchor the first section to the sloping rump. A circular
     // section perpendicular to the swinging guide leaves some
