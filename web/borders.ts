@@ -3,6 +3,19 @@ import {mesh,rand} from './mesh'
 import {stops} from '../content/circuit'
 import type {Course} from '../content/courses'
 
+// Evaluate the wind at a fixed position in arena space. Both the
+// planters and the palms at the water use the same replay clock.
+export function breeze(t:number){
+ return {t,yaw:1.01+.15*Math.sin(1.51*t),gust:.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t)}
+}
+export function bend(weights:number[],{t,yaw,gust}:ReturnType<typeof breeze>,phase:number,rotation:number){
+ const d=gust+.115*Math.sin(phase-3.61*t)+.044*Math.cos(phase+5.1*t)
+ const angle=yaw+rotation+.162*Math.sin(phase-2.43*t)
+ weights[0]=d*Math.cos(angle)
+ weights[1]=d*Math.sin(angle)
+ weights[2]=.66*Math.sin(phase-6.1*t)+.33*Math.sin(.7*phase-8.8*t)
+}
+
 // Mounded annuals around a small palm. One shared indexed planting per
 // colour family. Curl the leaves and turn each floret towards the light.
 export function borders(sc:T.Scene,c:Course,low:boolean){
@@ -177,22 +190,10 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   }
  }
  const pose=(side:boolean,tick=0)=>{
-  const t=tick/120
-  const yaw=1.01+.15*Math.sin(1.51*t)
-  const gust=.51+.25*Math.sin(1.92*t)+.09*Math.cos(2.3*t)
-
+  const air=breeze(tick/120)
   for(const {plant} of beds){
-   const weights=plant.morphTargetInfluences
-   if(weights){
-    const {x,z}=plant.position
-    const phase=.29*x+.47*z
-    const d=gust+.115*Math.sin(phase-3.61*t)+.044*Math.cos(phase+5.1*t)
-    // Undo each planter's yaw so the breeze travels across the ring.
-    const angle=yaw+plant.rotation.y+.162*Math.sin(phase-2.43*t)
-    weights[0]=d*Math.cos(angle)
-    weights[1]=d*Math.sin(angle)
-    weights[2]=.66*Math.sin(phase-6.1*t)+.33*Math.sin(.7*phase-8.8*t)
-   }
+   const {x,z}=plant.position
+   if(plant.morphTargetInfluences)bend(plant.morphTargetInfluences,air,.29*x+.47*z,plant.rotation.y)
   }
   for(const [near,far] of distant){
    near.setDrawRange(0,side?near.userData.flowerCount:Infinity)

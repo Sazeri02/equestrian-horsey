@@ -626,7 +626,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  for(const rail of parts)rail.userData.jumpingPole=true
  const drops=parts.map((_,j)=>fall(g,j))
  return {local,parts,pool,update:(s:Float32Array,cam=0)=>{
-  edge?.(cam===3)
+  edge?.(cam===3,s[0])
   pool?.draw(s[0])
   cloth?.(s[0])
   const tick=s[64+i]

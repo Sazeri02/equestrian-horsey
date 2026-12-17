@@ -119,7 +119,7 @@ import {banks} from '../web/oasis'
 // Neither the lowest rock nor the tip of a palm may encroach on
 // the measured width of the water. Check the low lens and reset.
 for(const low of [true,false]){
- let runs=0,trees=0,peak=0,worst=Infinity
+ let runs=0,trees=0,peak=0,worst=Infinity,travel=0
  for(const [site,stop] of stops.entries())for(const base of coursesAt(site)){
   const c=visit(base,site,0,stop.sand)
   for(const g of c.g.filter(g=>g.k===2)){
@@ -142,12 +142,42 @@ for(const low of [true,false]){
    }
    update(true)
    const fixed=geo.drawRange.count
-   if(fixed<count){assert.equal(site,0);trees++}
+   if(fixed<count){
+    assert.equal(site,0);trees++
+    const [across,along,wave,lag]=geo.morphAttributes.position
+    assert(geo.morphTargetsRelative)
+    for(let i=0;i<p.count;i++){
+     const max=across.getX(i)*1.021
+     const rise=Math.hypot(wave.getY(i),lag.getY(i))
+     assert.equal(across.getX(i),along.getZ(i))
+     assert(max>=0&&rise<.029)
+     if(p.getY(i)<.7)assert.equal(max+rise,0)
+     travel=Math.max(travel,max)
+     const gap=Math.abs(p.getX(i))-max-g.w/2
+     assert(gap>0)
+     worst=Math.min(worst,gap)
+     assert(p.getZ(i)+max<=.6&&p.getZ(i)-max>=-g.l-.6)
+    }
+    const pose=(tick:number)=>{
+     update(false,tick)
+     const [x,z,y,q]=o.morphTargetInfluences!
+     const yaw=1.01-Math.atan2(...g.d)
+     assert(Math.hypot(x,z)<=1.021&&Math.hypot(y,q)<=1)
+     assert(x*Math.cos(yaw)+z*Math.sin(yaw)>0)
+     return [x,z,y,q]
+    }
+    const start=pose(45)
+    for(let tick=46;tick<1200;tick+=3)assert.notDeepEqual(pose(tick),start)
+    update(true,1801)
+    assert.equal(geo.drawRange.count,fixed)
+    assert.deepEqual(pose(45),start)
+   }else assert(!o.morphTargetInfluences)
    for(let j=0;j<fixed;j++)assert.ok(p.getY(geo.index!.getX(j))<.49)
    update(false);assert.equal(geo.drawRange.count,Infinity)
    runs++
   }
  }
  assert.ok(trees>0&&runs>=10)
- console.log({low,runs,trees,peak,worst})
+ assert(travel>.04&&travel<.081)
+ console.log({low,runs,trees,peak,worst,travel})
 }

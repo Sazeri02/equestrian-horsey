@@ -55,7 +55,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.237** distinguishes [the first and second elements of the Athens double](ionic-waves.md). Check how the trackside camera pans past the flags and spectators, then measure frame pacing on a physical GPU.
+The current build **0.10.238** adds [leaf movement and trunk detail at the Athens water jump](palm-wind.md). Check the bank stones and wet seams under direct sun. Review flag detail during a pan and measure frame pacing on hardware.
+
+Build **0.10.237** distinguishes [the first and second elements of the Athens double](ionic-waves.md). Check how the trackside camera pans past the flags and spectators, then measure frame pacing on a physical GPU.
 
 Build **0.10.236** reduces [off-screen sky and flag submissions](sky-flag-view.md). Check frame pacing on hardware, then review the blue and orange double in Athens.
 

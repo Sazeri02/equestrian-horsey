@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {bend,breeze} from './borders'
 import {mesh,rand} from './mesh'
 import type {Course,Gate} from '../content/courses'
 
@@ -51,6 +52,10 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   rgb.push(tints[id*3],tints[id*3+1],tints[id*3+2])
  }
  const rocks=index.length
+ const bark=rand(8801+g.num)
+ const flex:number[]=[],lift:number[]=[],lag:number[]=[]
+ const [ax,az]=g.d
+ const phase=.29*(g.p[0]+ax*g.l*.5)-.47*(g.p[1]+az*g.l*.5)
  // In Athens the crowns sit outside the water, in two pairs. Leave
  // space near crossing routes and reject trees beyond the boards.
  if(!site)for(const side of [-1,1])for(const end of [0,1]){
@@ -68,27 +73,53 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
     if(i)index.push(n-steps,n,m,m,m-steps,n-steps)
    }
   }
+  // Broken leaf bases spiral up the trunk. The exposed cuts are
+  // paler than the recesses where old leaf sheaths overlap.
+  for(let i=0;i<(low?36:103);i++){
+   const t=.066+.896*i/(low?36:103),a=i*2.39996+bark()*.24
+   const radius=.118-.053*t,dx=Math.cos(a),dz=Math.sin(a)
+   const wide=(low?.064:.044)*(.81+.38*bark()),cut=.018+.025*bark()
+   const base=[0x785437,0x967252,0x84634d,0x634932][i%4]
+   const scar=(u:number,v:number,d:number,col:number,shade:number)=>
+    point(x+dx*(radius+d)-dz*u,h*t+v,z+dz*(radius+d)+dx*u,col,shade)
+   const n=scar(0,-.086,-.013,base,.35)
+   scar(-wide,-.008,0,base,.76)
+   scar(wide,.008,0,base,.81)
+   scar(.006,.041,cut,0xbc996a,.82+.43*bark())
+   scar(0,.057,-.015,base,.53)
+   index.push(n,n+3,n+1,n,n+2,n+3,n+1,n+3,n+4,n+4,n+3,n+2)
+  }
   // Fan palm. Each blade folds at a central vein and bends down at
   // its tip. Older leaves hang below the crown on a longer stem.
   const fronds=low?16:25,fingers=low?8:13
   for(let i=0;i<fronds;i++){
    const a=i*2.4+r()*.12,t=i/fronds,dx=Math.cos(a),dz=Math.sin(a)
    const length=.587+.111*r()-.203*t,rise=.89*t-.13,drop=.35-.26*t
-   const col=[0x264726,0x658144,0x3b6528,0x839345][i%4]
+   const col=t<.13&&i%2?0x836534:[0x294c26,0x71894a,0x496f26,0x94a34a][i%4]
+   const twist=.26*Math.sin(3.3*a)+.18*(bark()-.5)
    const fan=(u:number,d:number,delta:number,shade:number)=>{
     const reach=length*d
-    return point(x+dx*reach-dz*u,h+d*(rise+.43)-d*d*(drop+.27)+delta,z+dz*reach+dx*u,col,shade)
+    const id=pos.length/3
+    // Keep the base pinned. Narrow tips roll a little out of phase
+    // with the central rib, and each crown catches the gust in turn.
+    const roll=.29*X-.47*v-phase+a*.74+u*2.8-d*.62
+    const tip=Math.max(0,d-.46)
+    flex[id]=.043*d*d*(1-.21*t+.07*Math.cos(a))
+    lift[id]=.038*tip*tip*Math.sin(roll)
+    lag[id]=.038*tip*tip*Math.cos(roll)
+    return point(x+dx*reach-dz*u,h+d*(rise+.43)-d*d*(drop+.27)+delta+u*twist,z+dz*reach+dx*u,col,shade)
    }
    const root=fan(0,0,-.035,.34),pivot=fan(0,.47,0,.52)
    fan(-.015,.47,0,.74);fan(.015,.47,0,1)
    index.push(root,pivot+1,pivot+2)
    for(let j=0;j<fingers;j++){
-    const u=2*(j+.5)/fingers-1,span=.24*u,d=1-.19*u*u
+    const u=2*(j+.5)/fingers-1,span=.24*u,d=1-.19*u*u-.071*bark()
     const edge=.3+.59*t+.39*r()
     const n=fan(span-.22/fingers,d,-.035,edge*.81)
     fan(span,d+.019,0,edge*1.41)
     fan(span+.22/fingers,d,-.038,edge*.89)
-    fan(span*1.23,d+.17+r()*.12,-.073-.08*r(),edge*.94)
+    const curl=bark(),tip=span*(1.21+.16*bark())+.028*(bark()-.5)
+    fan(tip,d+.145+r()*.12-.077*curl,-.065-.08*r()-.14*curl*curl,edge*(.76+.43*bark()))
     index.push(pivot,n,n+1,pivot,n+1,n+2,n,n+3,n+1,n+1,n+3,n+2)
    }
   }
@@ -97,7 +128,27 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  geo.setIndex(index);geo.computeVertexNormals()
+ if(flex.length){
+  const keys=Array.from({length:4},()=>new T.BufferAttribute(new Float32Array(pos.length),3))
+  for(let i=rocks;i<flex.length;i++)if(flex[i]){
+   const gap=Math.abs(pos[3*i])-w
+   const travel=Math.min(flex[i],gap*.76)
+   keys[0].setX(i,travel);keys[1].setZ(i,travel)
+   keys[2].setY(i,lift[i]);keys[3].setY(i,lag[i])
+  }
+  geo.morphTargetsRelative=true
+  geo.morphAttributes.position=keys
+ }
  const o=mesh(local,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}))
  o.name='Water banks'
- return (side:boolean)=>geo.setDrawRange(0,side?rocks:Infinity)
+ const rotation=-Math.atan2(ax,az)
+ return (side:boolean,tick=0)=>{
+  geo.setDrawRange(0,side?rocks:Infinity)
+  const weights=o.morphTargetInfluences
+  if(weights&&!side){
+   const t=tick/120
+   bend(weights,breeze(t),phase,rotation)
+   weights[3]=.66*Math.cos(phase-6.1*t)+.33*Math.cos(.7*phase-8.8*t)
+  }
+ }
 }

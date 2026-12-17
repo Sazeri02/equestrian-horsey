@@ -1,6 +1,10 @@
-# Development release · 0.10.237
+# Development release · 0.10.238
 
 ## Current build
+
+[Wind at the water jump](palm-wind.md) checks clearance through the wind cycle and compares the approach on both renderers. Manifest aa8698f494a37df4 lists 49 payloads totalling 15,699,960 bytes. Estimated gzip size is 12,097,223 bytes.
+
+## Previous build · 0.10.237
 
 [Reading the Athens double](ionic-waves.md) compares the two elements in the follow camera and documents pole clearance. Manifest b8641633941cdc31 lists 49 payloads totalling 15,698,493 bytes. Estimated gzip size is 12,096,538 bytes.
 
