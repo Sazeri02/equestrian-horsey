@@ -471,7 +471,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  for(let side of [-1,1])for(let end of [-1,1]){
   if(['hall','glass'].includes(stop.scene))continue
   let x=side*(W+5),z=z0+end*(L-3)
-  rod(tower,metal,V(x,0,z),V(x,22,z),.295,.154)
+  rod(tower,metal,V(x,0,z),V(x,c.night?19.31:22,z),.295,.154)
   if(c.night){lightBank(sc,tower,x,z);continue}
   const lights=group(tower,x,bankHeight,z)
   lights.rotation.set(bankPitch,bankYaw(x,z-z0),0,'YXZ')

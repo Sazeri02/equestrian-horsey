@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,box,mesh,group,bake,canvasTexture} from './mesh'
+import {V,box,mesh,group,bake,rod,canvasTexture} from './mesh'
 
 // Four 21 m masts. Each bank is pitched towards its own quarter of
 // the 90 × 120 m field. The opposing diagonals supply the two grouped
@@ -15,31 +15,80 @@ export function spill(x:number,z:number){
  }
  return .82+.245*strength
 }
+// A shallow lamp dish with a bright centre, a cooler or warmer outer
+// rim and a little reflected light along the lower lip.
+export function dish(warm:boolean,power:number){
+ const sides=14,rings=3,position=[],colour=[],index=[]
+ const glass=new T.Color(warm?0xffe9be:0xcceaff),white=new T.Color(0xffffff)
+ for(let j=0;j<=rings;j++){
+  const r=j/rings
+  const c=glass.clone().lerp(white,1-r*r)
+  for(let i=0;i<(j?sides:1);i++){
+   const a=i*2*Math.PI/sides,x=r*Math.cos(a),y=r*Math.sin(a)
+   const k=power*(.45+1.27*(1-r*r)+.38*Math.max(0,-y))
+   position.push(.394*x,.354*y,.117*r*r)
+   colour.push(k*c.r,k*c.g,k*c.b)
+   if(j){
+    const u=1+(j-1)*sides+i,v=u+(i===sides-1?1-sides:1)
+    if(j===1)index.push(0,u,v)
+    else index.push(u-sides,u,v,u-sides,v,v-sides)
+   }
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(position,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(colour,3))
+ g.setIndex(index)
+ g.computeVertexNormals()
+ return g
+}
+
 export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
  const warm=x<0
  const axis=bankAxis(Math.sign(x),Math.sign(z))
  const frame=group(tower,x,21,z)
  frame.rotation.set(Math.atan2(axis.y,Math.hypot(axis.x,axis.z)),Math.atan2(-axis.x,-axis.z),0,'YXZ')
- box(frame,0x272e36,0,0,0,5.7,2.8,.31)
+ // Open frame. The post ends at the crosshead behind the reflectors.
+ for(const u of [-1.68,1.68]){
+  box(frame,0x717b83,u,0,-.24,.13,2.92,.13)
+  rod(frame,0x585f6b,V(0,-1.12,-.43),V(u,.57,-.28),.064,.064,6)
+ }
+ for(const v of [-1.36,-.45,.45,1.36])box(frame,0x8b959d,0,v,-.15,5.82,.091,.16)
+ const hinge=V(x,19.25,z)
+ rod(tower,0x889096,hinge,frame.localToWorld(V(0,0,-.36)),.16,.15,10)
+ for(const j of [-1,1])rod(tower,0x889096,V(x,18.59,z),frame.localToWorld(V(1.68*j,-1.31,-.27)),.082,.082,8)
  const bulbs=group(scene,x,21,z)
  bulbs.rotation.copy(frame.rotation)
- const core=new T.MeshBasicMaterial({color:warm?0xfff4db:0xe0f3ff})
- const reflector=new T.CircleGeometry(1,12)
+ const core=new T.MeshBasicMaterial({vertexColors:true})
  for(let i=0;i<18;i++){
   const u=(i%6-2.5)*.935,v=(Math.floor(i/6)-1)*.9
-  box(frame,0x939ca1,u,v,.215,.816,.748,.25)
-  mesh(bulbs,reflector,core,u,v,.35).scale.set(.37,.322,1)
+  box(frame,0x373f46,u,v,.022,.834,.786,.407)
+  // Keep the lip clear of the glowing face even at the far rail.
+  // A centimetre of separation used to flicker at long distances.
+  box(frame,0x80858a,u,v+.39,.287,.866,.047,.63)
+  const power=.92+.09*Math.cos(17*i+x)
+  mesh(bulbs,dish(warm,power),core,u,v,.358)
  }
  bake(bulbs);bulbs.name='Floodlights'
  bulbs.children[0].castShadow=false
  const tex=canvasTexture(128,128,ctx=>{
   const g=ctx.createRadialGradient(64,64,0,64,64,64)
-  g.addColorStop(0,'#ffffffaa');g.addColorStop(.34,'#ffffff31');g.addColorStop(1,'#ffffff00')
+  g.addColorStop(0,'#ffffffba');g.addColorStop(.18,'#ffffff7f');g.addColorStop(.32,'#ffffff30')
+  g.addColorStop(.56,'#ffffff0c');g.addColorStop(1,'#ffffff00')
   ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
+  // A subtle diffraction streak follows the brightest group. Its
+  // energy tapers before the edge of the existing glow sprite.
+  ctx.translate(64,64)
+  for(const a of [.08,-.08]){
+   ctx.save();ctx.rotate(a);ctx.scale(1,.06)
+   const wash=ctx.createRadialGradient(0,0,0,0,0,62)
+   wash.addColorStop(0,'#ffffff48');wash.addColorStop(.48,'#ffffff16');wash.addColorStop(1,'#ffffff00')
+   ctx.fillStyle=wash;ctx.fillRect(-62,-62,124,124);ctx.restore()
+  }
  })
- const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:core.color,blending:T.AdditiveBlending,opacity:.76,transparent:true,depthWrite:false}))
- flare.name='Bank glow';flare.scale.set(17,11,1)
- flare.position.copy(frame.localToWorld(V(0,0,.64)))
+ const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:warm?0xffefcd:0xd4ecff,blending:T.AdditiveBlending,opacity:.76,transparent:true,depthWrite:false}))
+ flare.name='Bank glow';flare.scale.set(25,17,1)
+ flare.position.copy(frame.localToWorld(V(0,0,2.29)))
  scene.add(flare)
 }
 

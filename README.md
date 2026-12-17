@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.280** adds [the gibbous moon and stadium haze](docs/final-sky.md) above the Athens night round.
+**Development build 0.10.281** rebuilds the [Athens floodlight banks](docs/crosshead.md) with individual reflectors and braced supports.
+
+Build 0.10.280 adds [the gibbous moon and stadium haze](docs/final-sky.md) above the Athens night round.
 
 Build 0.10.279 fits [the sleeve into the shoulder](docs/sleeve-head.md) and adds a woven finish.
 

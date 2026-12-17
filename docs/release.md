@@ -1,6 +1,10 @@
-# Development release · 0.10.280
+# Development release · 0.10.281
 
 ## Current build
+
+[Athens lighting](crosshead.md) compares two banks and follows the first fence from the saddle. Manifest c2fd394f6b29a414 lists 49 payloads totalling 15,738,232 bytes. Estimated gzip size is 12,114,241 bytes.
+
+## Previous build · 0.10.280
 
 [Night final](final-sky.md) checks the saddle approach and two diagnostic lenses under floodlights. Manifest 0052a5e436f18bb0 lists 49 payloads totalling 15,736,938 bytes. Estimated gzip size is 12,113,710 bytes.
 

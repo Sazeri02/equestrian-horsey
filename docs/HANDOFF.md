@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.280** shows a [warm moon over the end boards](final-sky.md) at night in Athens. Check native HDR and mast glare in motion.
+The current build **0.10.281** includes [braced floodlight banks](crosshead.md). Compare the amber halo between renderers on hardware.
+
+Build **0.10.280** shows a [warm moon over the end boards](final-sky.md) at night in Athens. Check native HDR and mast glare in motion.
 
 Build **0.10.279** draws the [sleeve head](sleeve-head.md) into the jacket. Check the underarm at full extension and low angles.
 
