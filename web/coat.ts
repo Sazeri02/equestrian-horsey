@@ -235,6 +235,33 @@ export function bay(g:T.BufferGeometry){
  }
 }
 
+// Under the banks the broad copper return can swamp the much narrower
+// reflection. Cool the red pigment in long hair, leaving the short nap
+// over muscle bellies warmer. Bake on Thalia's private colour attribute
+// before guard hairs take their samples. Preserve muzzle skin and whites.
+export function floodBay(g:T.BufferGeometry,m:T.MeshStandardMaterial){
+ const {position:p,color:c}=g.attributes
+ const ramp=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
+ const bell=(u:number,v:number)=>Math.exp(-u*u-v*v)
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  const r=c.getX(i),a=c.getY(i),b=c.getZ(i)
+  const hair=ramp((y-.505)/.29)*ramp((1.43-x)/.154)*ramp((r-a-.014)/.044)*ramp((.28-a)/.135)
+  if(!hair)continue
+  const blade=bell((x-.538+.51*(y-1.31))/.088,(y-1.31)/.252)
+  const hip=bell((x+.735-.42*(y-1.257))/.112,(y-1.257)/.197)
+  const arch=bell((x-.813-.64*(y-1.685))/.091,(y-1.685)/.235)
+  const glint=(blade+hip+arch)*ramp((Math.abs(z)-.043)/.109)
+  const depth=.36+.18*glint+.056*dapple(x,y,z)
+  c.setXYZ(i,r*(1-hair*(1-depth)),a*(1-hair*(.32-.24*glint)),b*(1-hair*(.35-.18*glint)))
+ }
+ m.roughness-=.049
+ if(m instanceof T.MeshPhysicalMaterial){
+  m.sheenColor.setHex(0x847067)
+  m.sheenRoughness=.56
+ }
+}
+
 // Tint in rest space so markings follow the skin on both rendering backends.
 // Each mount owns its pigment attribute. Never edit a shared source model.
 export function pigmentFor(source:T.BufferGeometry,mount:number){

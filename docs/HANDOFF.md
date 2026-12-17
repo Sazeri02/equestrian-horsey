@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.285** shares the [moving bank shadows](banks.md) across renderers. Profile the mask update on a physical GPU.
+The current build **0.10.286** separates [dark hair from shoulder highlights](sable.md) on Thalia under the Athens banks. Check the same horse on a calibrated HDR display.
+
+Build **0.10.285** shares the [moving bank shadows](banks.md) across renderers. Profile the mask update on a physical GPU.
 
 Build **0.10.284** adds a [gravel drain](enamel.md) and shaded posts beside the Athens press lane. Check the rail profile in grazing light.
 

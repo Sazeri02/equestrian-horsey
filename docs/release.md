@@ -1,6 +1,10 @@
-# Development release · 0.10.285
+# Development release · 0.10.286
 
 ## Current build
+
+[Bay under floodlights](sable.md) tracks the shoulder and flank as the horse takes off and lands under the lights. Manifest ad5f0765c0fd2b0a lists 49 payloads totalling 15,742,568 bytes. Estimated gzip size is 12,115,840 bytes.
+
+## Previous build · 0.10.285
 
 [Shadows across the triple](banks.md) shows how three banks project the pair over turf and sand during takeoff, flight and landing. Manifest d7f67565cb494f98 lists 49 payloads totalling 15,741,815 bytes. Estimated gzip size is 12,115,599 bytes.
 

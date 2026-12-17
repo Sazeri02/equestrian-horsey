@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.285** adds the [three secondary shadows](docs/banks.md) beneath the horse in WebGPU night rounds at Athens.
+**Development build 0.10.286** deepens [Thalia’s bay coat](docs/sable.md) in the Athens night rounds.
+
+Build 0.10.285 adds the [three secondary shadows](docs/banks.md) beneath the horse in WebGPU night rounds at Athens.
 
 Build 0.10.284 rounds the [Athens rails](docs/enamel.md) and seats each ball cap in a flared collar.
 

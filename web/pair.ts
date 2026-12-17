@@ -41,7 +41,7 @@ import {balance,bendJoint,reach,turnAids} from './equitation'
 import {blades,excursion} from './scapula'
 import {placeLeg,yieldPastern} from './limb'
 import {headstall,forelock} from './headstall'
-import {bay,coat,breathing} from './coat'
+import {bay,coat,floodBay,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
@@ -138,6 +138,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   bay(horse.geometry)
  }
  orbitalHair(horse.geometry,mount)
+ if(!mount&&field?.night&&(mode===0||mode===3)&&(field.circuit?.site??0)===0)floodBay(horse.geometry,coatMat)
  forehead(horse.geometry,low)
  tendons(horse.geometry)
  if(low)softenWithers(horse.geometry)

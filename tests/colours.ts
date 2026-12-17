@@ -4,7 +4,7 @@ import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {mounts,stops,tracks,visit} from '../content/circuit'
 import {grooming} from '../web/groom'
-import {bay,pigmentFor,coat} from '../web/coat'
+import {bay,pigmentFor,coat,floodBay} from '../web/coat'
 import {plume} from '../web/tail'
 import {arenaLight} from '../web/arena-light'
 
@@ -124,4 +124,36 @@ for(const path of ['public/thalia.glb','public/thalia-lite.glb']){
  assert.ok(below>.46)
  assert.deepEqual(rgb.array,pigmentFor(src,3).attributes.color.array)
  assert.deepEqual(p.array,grey.attributes.position.array)
+}
+
+// The floodlit coat keeps pale hair and the lower limbs out of the dye.
+// Recolour the two independently authored meshes in their own rest space.
+for(const [low,path] of [[true,'public/thalia-lite.glb'],[false,'public/thalia.glb']] as const){
+ const bytes=readFileSync(path)
+ const rig=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
+ const g=(rig.scene.getObjectByName('Thalia') as T.SkinnedMesh).geometry.clone()
+ bay(g)
+ const before=g.attributes.color.clone()
+ const {position:p,color:c}=g.attributes
+ const mat=coat(0,low).m,r0=mat.roughness
+ floodBay(g,mat)
+ assert(mat.roughness<r0&&mat.roughness>.4)
+ let white=0,barrel=0,changed=0
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i)
+  const r=before.getX(i),a=before.getY(i)
+  const pale=a>.28
+  if(pale)white++
+  for(let j=0;j<3;j++){
+   const prev=before.getComponent(i,j),next=c.getComponent(i,j)
+   if(pale||y<=.505||x>=1.43||r-a<=.014)assert.equal(next,prev)
+   assert.ok(next>=prev*.35&&next<=prev)
+  }
+  if(y>1&&y<1.43&&Math.abs(x)<.27&&Math.abs(p.getZ(i))>.22){
+   barrel++
+   if(c.getX(i)<r*.55&&c.getY(i)>a*.62)changed++
+  }
+ }
+ console.log({path,white,barrel,changed})
+ assert(white>0&&barrel>15&&changed>barrel*.86)
 }
