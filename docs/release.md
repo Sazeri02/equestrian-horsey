@@ -1,6 +1,10 @@
-# Development release · 0.10.248
+# Development release · 0.10.249
 
 ## Current build
+
+[Sunlight through individual blades](sunlit-leaves.md) tracks the effect of the new lighting on standing and flattened grass. Manifest cfb067f1f136b6fa lists 49 payloads totalling 15,709,619 bytes. Estimated gzip size is 12,101,791 bytes.
+
+## Previous build · 0.10.248
 
 [Riding into the sun](sunlit-grass.md) compares the same strip of grass looking toward and away from the light in both renderers. Manifest 9c4d6444f9750b02 lists 49 payloads totalling 15,709,363 bytes. Estimated gzip size is 12,101,678 bytes.
 

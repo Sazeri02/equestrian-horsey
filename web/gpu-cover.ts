@@ -2,7 +2,7 @@ import {fenceLight} from './fence-light'
 import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type DirectionalLight,type Scene,type Group} from 'three'
 import {NodeMaterial,type WebGPURenderer} from 'three/webgpu'
 import {cameraPosition,mix,output,smoothstep,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
-import {backlitGrass,coverMap,coveredFloor,tipLight} from './cover'
+import {backlitGrass,coverMap,coveredFloor,exposedLeaf,tipLight} from './cover'
 
 // Use the footprint already present in the ground colours. Project
 // moving points along the light ray so the edge reaches the rider and
@@ -22,8 +22,24 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
  // The turf is already darkened at its roots. Suppress the moving
  // shadow under the same cover as the soil, retaining shoe contact.
  const tips=(scene.getObjectByName('Cut grass') as Mesh|undefined)?.material
- if(tips instanceof NodeMaterial)tips.receivedShadowNode=(incoming=vec3(1))=>mix(incoming,vec3(1),amount.mul(.86))
  const floor=scene.getObjectByName('Competition surface') as Mesh
+ const warm=floor.userData.groundGrid!=='court'&&backlitGrass(site,false)
+ // Scale the key's existing shadow term. A compressed leaf loses its
+ // backlight as the tip folds against the ground.
+ function transmission(blade:boolean){
+   const eye=cameraPosition.sub(positionWorld).normalize()
+   const facing=eye.xz.dot(slope).negate().div(slope.dot(slope).add(.04).sqrt()).max(0)
+   const rim=facing.mul(facing).mul(eye.y.abs().oneMinus()).mul(amount.oneMinus())
+   const gain=blade?rim.mul(smoothstep(...exposedLeaf,positionWorld.y)):rim
+   return vec3(...tipLight).mul(gain).add(1)
+ }
+ if(tips instanceof NodeMaterial){
+  const light=warm?transmission(true):null
+  tips.receivedShadowNode=(incoming=vec3(1))=>{
+   const direct=mix(incoming,vec3(1),amount.mul(.86))
+   return light?direct.mul(light):direct
+  }
+ }
  if(floor.material instanceof NodeMaterial){
   if(site===0&&floor.material.colorNode){
    const [r,g,b]=coveredFloor(floor.userData.groundGrid==='court')
@@ -41,13 +57,8 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
    const far=texture(shade.map,positionWorld.xz.div(vec2(90,120)).add(.5)).r.oneMinus()
    receive=(incoming=lit)=>mix(mix(incoming,vec3(far),transition),lit,amount.mul(.86))
   }
-  if(floor.userData.groundGrid!=='court'&&backlitGrass(site,false)){
-   // The received shadow multiplies direct irradiance. As in WebGL,
-   // the key's existing shadow term gates the light through the tips.
-   const eye=cameraPosition.sub(positionWorld).normalize()
-   const facing=eye.xz.dot(slope).negate().div(slope.dot(slope).add(.04).sqrt()).max(0)
-   const rim=facing.mul(facing).mul(eye.y.abs().oneMinus()).mul(amount.oneMinus())
-   const light=vec3(...tipLight).mul(rim).add(1)
+  if(warm){
+   const light=transmission(false)
    floor.material.receivedShadowNode=(incoming=lit)=>receive(incoming).mul(light)
   }else floor.material.receivedShadowNode=receive
  }

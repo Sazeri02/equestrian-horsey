@@ -14,6 +14,9 @@ export function coveredFloor(sand:boolean){
 // Looking towards the sun reveals light transmitted through the tips
 // of short leaves. Only the key light carries this warm grazing lobe.
 export const tipLight=[.49,.285,.069] as const
+// Upper leaves transmit more light than their sheltered roots. A shoe
+// presses the blades back below this band while bearing weight.
+export const exposedLeaf=[.0015,.018] as const
 export function backlitGrass(site:number,night:boolean){
  return !night&&site!==5&&site!==7&&site!==8
 }
@@ -96,19 +99,37 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
  // Roots already carry the diffuse skylight. A horse cannot block
  // sunlight that the roof has removed. Match the grass to the soil.
  const filtered=sample.replace('directionalLightShadow.shadowIntensity,','directionalLightShadow.shadowIntensity*(1.-.86*coverAmount),')
+ const warm=!sand&&backlitGrass(site,night)
+ function sunlit(lights:string,blade=false){
+   if(!warm)return lights
+   const height=blade?`*smoothstep(${exposedLeaf.join(',')},canopyPoint.y)`:''
+
+   // Keep the colour on direct irradiance so the moving shadow and
+   // the distant fence mask also attenuate it. The projection slope
+   // points toward the key in world XZ, independent of camera yaw.
+   return lights.replace('getDirectionalLightInfo( directionalLight, directLight );',`
+    getDirectionalLightInfo( directionalLight, directLight );
+    #if UNROLLED_LOOP_INDEX == 0
+     vec3 viewGrass=normalize(cameraPosition-canopyPoint);
+     float facingGrass=max(0.,-dot(viewGrass.xz,canopySun)*inversesqrt(.04+dot(canopySun,canopySun)));
+     float rimGrass=facingGrass*facingGrass*(1.-abs(viewGrass.y))*(1.-coverAmount)${height};
+     directLight.color*=1.+rimGrass*vec3(${tipLight.join(',')});
+    #endif
+   `)
+ }
  const tips=(sc.getObjectByName('Cut grass') as T.Mesh<T.BufferGeometry,T.Material>|undefined)?.material
  const blade=tips?.onBeforeCompile,bladeKey=tips?.customProgramCacheKey
  if(tips&&blade&&bladeKey){
   const base=bladeKey.call(tips)
-  tips.customProgramCacheKey=()=>base+'-blade-cover'
+  tips.customProgramCacheKey=()=>base+'-blade-cover'+(warm?'-tips':'')
   tips.onBeforeCompile=(shader,r)=>{
    blade.call(tips,shader,r)
    project(shader)
-   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',filtered)
+   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',sunlit(filtered,true))
   }
  }
  const mat=ground.material
- mat.customProgramCacheKey=()=>id+'-canopy-floor'+(!sand&&backlitGrass(site,night)?'-tips':'')+(shade?'-cast':'')+(projected?sand?'-sand':'-grass':'')
+ mat.customProgramCacheKey=()=>id+'-canopy-floor'+(warm?'-tips':'')+(shade?'-cast':'')+(projected?sand?'-sand':'-grass':'')
  mat.onBeforeCompile=(shader:T.WebGLProgramParametersWithUniforms,renderer:T.WebGLRenderer)=>{
   before.call(mat,shader,renderer)
   project(shader)
@@ -133,21 +154,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
     .replace('vDirectionalShadowCoord[ i ] ) : 1.0;',`vDirectionalShadowCoord[ i ] ) : 1.0;
     directLight.color *= mix(nearLight,distant,smoothstep(.76,.98,edge));`)
   }
-  if(!sand&&backlitGrass(site,night)){
-   // Keep the colour on direct irradiance so the moving shadow and
-   // the distant fence mask also attenuate it. The projection slope
-   // points toward the key in world XZ, independent of camera yaw.
-   lights=lights.replace('getDirectionalLightInfo( directionalLight, directLight );',`
-    getDirectionalLightInfo( directionalLight, directLight );
-    #if UNROLLED_LOOP_INDEX == 0
-     vec3 viewGrass=normalize(cameraPosition-canopyPoint);
-     float facingGrass=max(0.,-dot(viewGrass.xz,canopySun)*inversesqrt(.04+dot(canopySun,canopySun)));
-     float rimGrass=facingGrass*facingGrass*(1.-abs(viewGrass.y))*(1.-coverAmount);
-     directLight.color*=1.+rimGrass*vec3(${tipLight.join(',')});
-    #endif
-   `)
-  }
-  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',lights)
+  shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',sunlit(lights))
  }
  // Light and target translate together to stabilise the shadow map.
  // Read their separation once, after the venue has set the first pose.

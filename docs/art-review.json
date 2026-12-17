@@ -1,5 +1,5 @@
 {
-  "version": "9c4d6444f9750b02",
+  "version": "cfb067f1f136b6fa",
   "reviewMethod": "Inspect browser output alongside the named frame, film and measurement files in the review archive. Update findings on each build. Development checks cannot confer visual acceptance.",
   "author": "The Last Stride",
   "rights": "Original geometry and animation. Generated materials include CC0 scans from Poly Haven. See README for texture, sound, software and font credits.",
@@ -2194,7 +2194,13 @@
         "evidence/circuit/sunlit-248/approach.mp4",
         "evidence/circuit/sunlit-248/before.jpg",
         "evidence/circuit/sunlit-248/roof.jpg",
-        "docs/sunlit-grass.md"
+        "docs/sunlit-grass.md",
+        "tests/turf.ts",
+        "evidence/circuit/leaf-249/contact.mp4",
+        "evidence/circuit/leaf-249/gpu.jpg",
+        "evidence/circuit/leaf-249/new.jpg",
+        "evidence/circuit/leaf-249/old.jpg",
+        "docs/sunlit-leaves.md"
       ],
       "delivery": [
         "application"
@@ -2234,7 +2240,7 @@
         "reports/check936.log",
         "motion/live-trackside936.mp4"
       ],
-      "finding": "0.10.248 warms exposed turf near the horizon. The ground beyond the short geometric grass still reads as flat. 0.10.226 models sunlit slopes, sheltered gullies and layering in the distance. Check long pans. 0.10.211 aligns near spectators and shoe shade to local slopes. Check shadows at the edge of the light camera and far figures. 0.10.209 reduces stepping in WebGPU cast shadows. Review sunlight on the withers, contact and moving shadows on native hardware. 0.10.205 reduces WebGPU ground submissions in Performance mode. Check frame pacing and hardware views of pressed sand after a turn. 0.10.204 reopens ditches on recycled WebGPU terrain. Review approach legibility and the flat earthen bed. 0.10.131 shares the grass placement map with the impact and release sounds on cross-country rides. 0.10.126 projects trunks, crown openings and root shade from 3,478 plants on the trail. 0.10.125 reflects the visible clouds and ridgelines with different ground colours. 0.10.118 adds seeded grass patches on the trail margins. Check repetition, draw distance and performance. 0.10.67 keeps ten tested images identical while reducing submitted ridge geometry. Check continuous camera sweeps and hardware costs. The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape."
+      "finding": "0.10.249 matches the exposed grass blades to the lit ground and protects the shadow. Some clumps still leave wide gaps. 0.10.248 warms exposed turf near the horizon. The ground beyond the short geometric grass still reads as flat. 0.10.226 models sunlit slopes, sheltered gullies and layering in the distance. Check long pans. 0.10.211 aligns near spectators and shoe shade to local slopes. Check shadows at the edge of the light camera and far figures. 0.10.209 reduces stepping in WebGPU cast shadows. Review sunlight on the withers, contact and moving shadows on native hardware. 0.10.205 reduces WebGPU ground submissions in Performance mode. Check frame pacing and hardware views of pressed sand after a turn. 0.10.204 reopens ditches on recycled WebGPU terrain. Review approach legibility and the flat earthen bed. 0.10.131 shares the grass placement map with the impact and release sounds on cross-country rides. 0.10.126 projects trunks, crown openings and root shade from 3,478 plants on the trail. 0.10.125 reflects the visible clouds and ridgelines with different ground colours. 0.10.118 adds seeded grass patches on the trail margins. Check repetition, draw distance and performance. 0.10.67 keeps ten tested images identical while reducing submitted ridge geometry. Check continuous camera sweeps and hardware costs. The ground visibility change preserved the 40 sampled frames in this setting. The bank and ditch read from the riding cameras. The brush is angular up close. Repeated crown shapes, stretched leaf clusters and simple projected tree shadows remain visible. Distant scrub can appear abruptly. The audience repeats eight designs and the water surface lacks a reflected landscape."
     }
   ]
 }

@@ -177,7 +177,7 @@ for(const object of [layer.clumps,joinedInstances(layer.clumps,true).mesh]){
 
 // The canopy lookup uses each root in world space for instanced grass,
 // and the same location after compact WebGL has joined the meshes.
-import {cover} from '../web/cover'
+import {cover,exposedLeaf} from '../web/cover'
 import {daylight} from '../web/daylight'
 for(const joined of [false,true]){
  const scene=new T.Scene(),sun=new T.DirectionalLight(),root=new T.Group()
@@ -196,7 +196,10 @@ for(const joined of [false,true]){
  floor.material.onBeforeCompile(grass,{} as T.WebGLRenderer)
  assert.ok(blade.vertexShader.includes('instanceMatrix*canopyVertex'))
  assert.ok(blade.fragmentShader.includes('normal*=faceDirection'))
+ assert.ok(blade.fragmentShader.includes('smoothstep('+exposedLeaf.join(',')+',canopyPoint.y)'))
+ assert.ok(!grass.fragmentShader.includes('smoothstep('+exposedLeaf.join(',')+',canopyPoint.y)'))
  for(const shader of [blade,grass]){
+  assert.ok(shader.fragmentShader.includes('directLight.color*=1.+rimGrass'))
   assert.ok(shader.fragmentShader.includes('shadowIntensity*(1.-.86*coverAmount)'))
   assert.ok(shader.fragmentShader.includes('texture2D(canopyMap'))
  }
