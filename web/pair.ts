@@ -28,7 +28,7 @@ import {fitted} from './skin'
 import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {canterLength,followBit,hangingRein,spans,walkingRein,reinWave} from './rein'
-import {receivingTick,openingAt,landingInclination,landingRelease,wristTravel,backAngles,riderBack,landingPad,landingFlex} from './back'
+import {receivingTick,openingAt,landingInclination,landingRelease,wristTravel,lightSeat,backAngles,riderBack,landingPad,landingFlex} from './back'
 import {ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
@@ -230,8 +230,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,landing=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
+  const landing=air?Infinity:touchdown
   strap(breath)
   for(const draw of lungs)draw(breath)
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
@@ -593,8 +594,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Keep a quiet upper body relative to the horizon as the saddle pitches
   // down through the hands. Interpolate toward the receiving angle before
   // first support and come back over the foot on the following canter beat.
+  const forward=xc||dress?0:lightSeat(touchdown,phase,carriage,gallop,col,prepared)
   const riding=mix(-.089-.133*cantering*(dress?0:1)+.06*sway*active+.24*pitch,
-   -.164-.195*gallop-.026*cos(phase-.99-.25*gallop)+.24*(pitch-rocking),carriage)-.19*salute
+   -.164-.195*gallop-.026*cos(phase-.99-.25*gallop)+.24*(pitch-rocking),carriage)-.19*salute-forward
   // The rider follows the withers as the horse leaves the ground.
   // A quicker initial close is followed by a quieter approach to the
   // crest. Use flight progress so scrubbing needs no animation history.

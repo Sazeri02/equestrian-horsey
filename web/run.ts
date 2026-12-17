@@ -50,11 +50,17 @@ export class Run{
  // Use the event record so a seek into a recovery looks the same
  // as a continuous pass over the fence, even at fractional ticks.
  landingAt(s=this.s){
-  if(s[19]<0&&s[43]>0){
+  return s[19]<0?this.sinceTouchdown(s):Infinity
+ }
+ // An unprepared second takeoff may interrupt the previous recovery.
+ // Keep that clock for the rider only. A replay can already contain
+ // the next contact event, even when displaying the last airborne tick.
+ sinceTouchdown(s=this.s){
+  if(s[43]>0){
    const events=this.rec.events
    for(let i=events.length-1;i>=0;i--){
     const e=events[i]
-    if(e.type===12&&s[0]>=e.tick-1)return Math.max(0,(s[0]-e.tick)/120)
+    if(e.type===12&&s[0]>=e.tick-(s[19]<0?1:0))return Math.max(0,(s[0]-e.tick)/120)
    }
   }
   return Infinity

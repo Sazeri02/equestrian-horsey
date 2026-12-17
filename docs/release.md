@@ -1,6 +1,10 @@
-# Development release · 0.10.261
+# Development release · 0.10.262
 
 ## Current build
+
+[The first stride away](light-seat.md) includes a side comparison, a Trackside pass and a WebGPU sand sequence. Manifest 920d21eef09d4d52 lists 49 payloads totalling 15,720,344 bytes. Estimated gzip size is 12,106,292 bytes.
+
+## Previous build · 0.10.261
 
 [Daylight in the stands](terrace-light.md) includes matched roof shadows and a Trackside ride past the stands. Manifest c49b2314eb82a84d lists 49 payloads totalling 15,720,038 bytes. Estimated gzip size is 12,106,160 bytes.
 

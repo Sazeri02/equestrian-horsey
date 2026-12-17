@@ -2,6 +2,16 @@ import * as T from 'three'
 import {clip,mix} from './mesh'
 import {ramp} from './grip'
 
+// Let the hips come back under a still-forward chest through the first
+// stride. A prepared approach takes over early in a short combination.
+// The landing clock and stride phase are both restored on a replay seek.
+export function lightSeat(landing:number,phase:number,carriage:number,gallop:number,collection:number,prepared:number){
+ const open=carriage*(1-.81*gallop)*(1-.88*collection)
+ const settle=(1-ramp(landing,.41,1.06))*(1-ramp(prepared,0,.84))
+ const press=.086+.039*Math.cos(phase-.43)
+ return open*(press+.137*settle)
+}
+
 // Local rotations relative to the rider's hip inclination. A closing hip
 // can precede the chest. Never store a previous pose, even in slow replay.
 export function backAngles(x:number,incoming:number,xc:boolean,close:number,carriage:number,phase:number,posting:number){

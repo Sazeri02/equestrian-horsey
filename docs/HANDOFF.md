@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.261** extends [the Athens canopy shadow](terrace-light.md) into the crowd. Check how the rider follows the horse between fences against horse1.mp4 around 5494–5496 seconds.
+The current build **0.10.262** changes [the canter and recovery seat](light-seat.md). Profile compact rendering through the first combination and revisit the rider’s shoulders from behind.
+
+Build **0.10.261** extends [the Athens canopy shadow](terrace-light.md) into the crowd. Check how the rider follows the horse between fences against horse1.mp4 around 5494–5496 seconds.
 
 Build **0.10.260** gives the rider [a moving split hem on descent](flying-coat.md). Check the sunlit grandstand and colour of spectators against horse1.mp4 around 5497–5500 seconds.
 
