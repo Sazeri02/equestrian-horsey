@@ -98,4 +98,30 @@ for(const path of ['public/thalia.glb','public/thalia-lite.glb']){
  const second=src.clone()
  bay(second)
  assert.deepEqual(c.array,second.attributes.color.array)
+
+ // Selene retains her dark nose and lower legs on both meshes.
+ // Her dapples thin out towards the poll.
+ const grey=pigmentFor(src,3),rgb=grey.attributes.color
+ const sample=(x:number,y:number,w:number,h:number)=>{
+  const values:number[]=[]
+  for(let i=0;i<p.count;i++){
+   if(Math.abs(p.getX(i)-x)<w&&Math.abs(p.getY(i)-y)<h)values.push(rgb.getX(i))
+  }
+  assert.ok(values.length>24)
+  const mean=values.reduce((n,v)=>n+v,0)/values.length
+  return {mean,sd:Math.sqrt(values.reduce((n,v)=>n+(v-mean)**2,0)/values.length)}
+ }
+ const neck=sample(.87,1.65,.15,.1),rear=sample(-.73,1.32,.21,.2)
+ const shoulder=sample(.47,1.21,.15,.13)
+ assert.ok(rear.sd>shoulder.sd*1.5&&shoulder.sd>neck.sd*1.5)
+ assert.ok(neck.mean>rear.mean+.03&&sample(1.48,1.55,.05,.049).mean<.13)
+ let below=0
+ for(let i=0;i<15;i++){
+  const leg=sample(.53,.14+.055*i,.18,.028)
+  assert.ok(leg.mean>below&&leg.mean-below<.10)
+  below=leg.mean
+ }
+ assert.ok(below>.46)
+ assert.deepEqual(rgb.array,pigmentFor(src,3).attributes.color.array)
+ assert.deepEqual(p.array,grey.attributes.position.array)
 }

@@ -1,6 +1,10 @@
-# Development release · 0.10.230
+# Development release · 0.10.231
 
 ## Current build
+
+[Selene in afternoon light](selene.md) compares the coat on the same turn in shade and sunlight. Manifest 0e366f592f26ec02 lists 49 payloads totalling 15,694,539 bytes. Estimated gzip size is 12,094,629 bytes.
+
+## Previous build · 0.10.230
 
 [Grass under the moving horse](blade-light.md) checks the shadow on the grass and at the hoof as the grey turns. Manifest 39c2f4f06be45647 lists 49 payloads totalling 15,694,274 bytes. Estimated gzip size is 12,094,518 bytes.
 

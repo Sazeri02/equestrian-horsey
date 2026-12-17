@@ -231,7 +231,15 @@ export function pigmentFor(source:T.BufferGeometry,mount:number){
   // Replace the original white left hind pastern before tinting.
   // Cool black and copper tints otherwise also colour the white hair.
   const lower=1-ease((y-.31)/.17)
-  if(lower){
+  // Selene's legs grade from graphite at the coronet to silver above
+  // the knee. Carry the same ramp through the bay sculpt's sock edge.
+  if(mount===3&&y<.9){
+   const joint=ease((y-.44+.024*wave)/.41)
+   const leg=.024+.055*ease((y-.11)/.3)+.39*joint+.006*wave
+   const ash=1-ease((y-.676)/.224)
+   c.setXYZ(i,c.getX(i)*(1-ash)+leg*ash,c.getY(i)*(1-ash)+leg*ash,c.getZ(i)*(1-ash)+leg*(1.045-.08*joint)*ash)
+   if(y<=.676)continue
+  }else if(lower){
    const mix=(a:number,b:number,t:number)=>a+(b-a)*t
    const limb=(a:number,b:number,d:number)=>c.setXYZ(i,mix(c.getX(i),a,lower),mix(c.getY(i),b,lower),mix(c.getZ(i),d,lower))
    if(mount===1){
@@ -243,11 +251,6 @@ export function pigmentFor(source:T.BufferGeometry,mount:number){
     limb(mix(.045,.343,white),mix(.013,.472,white),mix(.008,.709,white))
     continue
    }
-   if(mount===3){
-    const silver=.02+.044*ease((y-.12)/.27)+.005*wave
-    limb(silver,silver*1.04,silver*1.08)
-    continue
-   }
    limb(.013,.009,.009)
   }
   if(mount<3)continue
@@ -257,10 +260,17 @@ export function pigmentFor(source:T.BufferGeometry,mount:number){
   const body=ease((sourceRed-.019)/.082)*(1-muzzle)
   let r=sourceRed,b=c.getZ(i),a=c.getY(i)
   if(mount===3){
-   const patch=dapple(x,y,z)*ease((1.23-x)*2)
-   const clouds=Math.sin(9*x+3*z)*Math.cos(7*y-6*z)
-   const silver=(.42+.48*r+.25*patch+.041*clouds)*(.52+.48*point)
-   r+=(silver-r)*body;a+=(silver*1.04-a)*body;b+=(silver*1.08-b)*body
+   // The neck has greyed out first. Leave broad islands of dark hair
+   // around the haunch and at the root of the tail, with lighter centres.
+   const neck=ease((x-.45)/.46)*ease((y-1.25)/.34)
+   const cloud=Math.sin(9*x+3*z)*Math.cos(7*y-6*z)
+   const rear=ease((.18-x+.08*cloud)/.86)
+   const depth=(.34+.66*rear)*(1-neck)*ease((y-.69)/.37)
+   const patch=depth>0?dapple(x+.023*cloud,y,z):0
+   const silver=.458+.28*r+.025*neck+.014*cloud
+    +depth*(.137*patch-.079+.032*cloud+.012*wave)
+   const fill=body*ease((y-.676)/.224)
+   r+=(silver-r)*fill;a+=(silver*.981-a)*fill;b+=(silver*.931-b)*fill
   }else if(mount===4){
    const gold=body*point
    r*=.34+2.12*gold;a=a*.35+.55*r*gold;b=b*.38+.19*r*gold
