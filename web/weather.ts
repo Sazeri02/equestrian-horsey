@@ -39,6 +39,7 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
  // Hot, dry Attica. Faint streaks of high ice cloud run across the
  // blue, above the sparse cumulus. Both layers meet at the wrap.
  const clear=site===0&&!night&&!soft&&!late
+ const athensNight=site===0&&night
  const streak=clear?noise(41302):null
  const horizon=new T.Color(light.sky),mid=new T.Color(light.mid),deep=new T.Color(light.zenith)
  if(clear){
@@ -59,6 +60,10 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
   const angle=(j+.5)*PI/(2*height),y=sin(angle),r=cos(angle)
   const plane=2.75*r/(y+.057),haze=smooth((y-.006)/.14)
   base.copy(horizon).lerp(mid,clip(y*3.65)**.68).lerp(deep,clip(y*1.42)**.87)
+  if(athensNight){
+   // Haze above the floodlit tiers. Keep the sky dark overhead.
+   base.lerp(bright,.043*Math.exp(-2.1*y))
+  }
   if(clear){
    // Long slant paths lose contrast to dust near the horizon.
    base.copy(horizon).lerp(mid,1-Math.exp(-9.8*y)).lerp(deep,1-Math.exp(-2.11*y*y))
@@ -80,7 +85,7 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
     const facing=density-f(x+.15*axis.x,z+.15*axis.z)
     const lightness=clip((night?.11:soft?.54:.69)+facing*.92-.61*density+.36*dot**9)
     cloud.copy(shade).lerp(bright,lightness)
-    c.lerp(cloud,cover*haze*(clear?.6:night?.41:.93))
+    c.lerp(cloud,cover*haze*(clear?.6:athensNight?.19:night?.41:.93))
    }
    if(!night)c.lerp(sun,(soft?.18:.59)*dot**46)
    c.convertLinearToSRGB()
@@ -119,8 +124,46 @@ export function hillside(site:number){
  return tex
 }
 
+// Gibbous moon above the open end of the Athens ring. Paint the lit
+// hemisphere in linear colour, with the terminator on the left. A
+// separate high resolution disc keeps its phase at long focal lengths.
+export function moonlight(){
+ // Half floats preserve the halo below a single 8-bit linear step.
+ const size=256,pixels=new Uint16Array(size*size*4),half=T.DataUtils.toHalfFloat
+ const f=noise(902)
+ for(let j=0,k=0;j<size;j++)for(let i=0;i<size;i++){
+  const x=8*((i+.5)/size-.5),y=8*((j+.5)/size-.5)
+  const r=Math.hypot(x,y),z=Math.sqrt(Math.max(0,1-r*r))
+  const light=clip(.56*x+.16*y+.813*z)
+  const phase=smooth(light*14)
+  const basin=f(3.8*x,3.8*y)+.52*f(8*x,8*y)+.35*f(15*x,15*y)
+  const stone=.93+.18*f(22*x,22*y)-.29*smooth((basin+.23)*2)
+  const glow=.083*Math.exp(-1.65*Math.max(0,r-1))*smooth(3.96-r)
+  const limb=smooth((1-r)*size/8+.5)
+  const value=limb*phase*(.55+.45*Math.sqrt(light))*stone+glow
+  pixels[k++]=half(clip(value*1.36))
+  pixels[k++]=half(clip(value*1.05))
+  pixels[k++]=half(clip(value*.68))
+  pixels[k++]=half(clip(limb+glow))
+ }
+ const map=new T.DataTexture(pixels,size,size,T.RGBAFormat,T.HalfFloatType)
+ map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
+ map.generateMipmaps=true;map.needsUpdate=true
+ // The map holds premultiplied light. Using the sky's depth keeps the
+ // moon behind masts, flags and roof panels even with a long lens.
+ const mat=new T.MeshBasicMaterial({map,fog:false,transparent:true,depthWrite:false,blending:T.CustomBlending,
+  blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor})
+ const radius=1270,span=8*radius*Math.tan(.006)
+ const disc=new T.Mesh(new T.PlaneGeometry(span,span),mat)
+ disc.name='Athens moon'
+ disc.position.set(.223,.369,-1).setLength(radius)
+ disc.lookAt(0,0,0)
+ return disc
+}
+
 export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low:boolean){
  sky.userData.horizon=true
+ if(night&&site===0)sky.add(moonlight())
  const width=low?1536:2560
  const tex=new T.DataTexture(skyPixels(site,night,light,width),width,width/4)
  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
-import {skyPixels,noise,hillside} from '../web/weather'
+import {DataUtils} from 'three'
+import {skyPixels,noise,hillside,moonlight} from '../web/weather'
 import {V} from '../web/mesh'
 const f=noise(78),clouds=new Set<string>()
 for(let i=-32;i<32;i++){
@@ -75,3 +76,27 @@ for(const w of [512,1536]){
  assert(upper.blue<flags.blue-20&&upper.red<flags.red-10)
  console.log('Attica skyline',w,horizon,flags,upper)
 }
+
+// Long lenses resolve the phase. At saddle scale the rim should
+// disappear into transparent texels without cutting off the halo.
+const moon=moonlight(),map=moon.material.map!
+assert.ok(map.generateMipmaps&&!moon.material.depthWrite&&!moon.castShadow)
+assert.ok(moon.position.length()<1400&&moon.position.length()>1100)
+assert.ok(moon.position.y>0&&moon.position.z<0)
+const {width:size,data}=map.image
+const pixel=(x:number,y:number,k=0)=>255*DataUtils.fromHalfFloat(data[4*(y*size+x)+k])
+for(let i=0;i<size;i++){
+ for(const k of [0,1,2,3]){
+  assert.equal(pixel(0,i,k)+pixel(size-1,i,k)+pixel(i,0,k)+pixel(i,size-1,k),0)
+ }
+}
+const h=size/2
+assert.ok(pixel(h,h)>pixel(h,h,2))
+assert.ok(pixel(h+30,h)>pixel(h-30,h)+100)
+assert.equal(pixel(h,h,3),255)
+assert.ok(pixel(h+40,h,3)>0&&pixel(h+40,h,3)<36)
+assert.ok(pixel(h+114,h,3)>0&&pixel(h+114,h,3)<1)
+const diameter=2*Math.atan(moon.geometry.parameters.width/8/moon.position.length())*180/Math.PI
+assert.ok(diameter>.5&&diameter<.75)
+console.log('Gibbous phase, transparent margins and apparent diameter',diameter)
+map.dispose();moon.material.dispose();moon.geometry.dispose()

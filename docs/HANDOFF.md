@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.279** draws the [sleeve head](sleeve-head.md) into the jacket. Check the underarm at full extension and low angles.
+The current build **0.10.280** shows a [warm moon over the end boards](final-sky.md) at night in Athens. Check native HDR and mast glare in motion.
+
+Build **0.10.279** draws the [sleeve head](sleeve-head.md) into the jacket. Check the underarm at full extension and low angles.
 
 Build **0.10.278** blocks [sunlight under the grandstand](roof-grass.md) on daytime Athens grass. Review the darker edge from ground level on hardware.
 

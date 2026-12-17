@@ -1,6 +1,10 @@
-# Development release · 0.10.279
+# Development release · 0.10.280
 
 ## Current build
+
+[Night final](final-sky.md) checks the saddle approach and two diagnostic lenses under floodlights. Manifest 0052a5e436f18bb0 lists 49 payloads totalling 15,736,938 bytes. Estimated gzip size is 12,113,710 bytes.
+
+## Previous build · 0.10.279
 
 [Rider jacket](sleeve-head.md) compares the revised shoulder through a jump and checks both renderers. Manifest 95923aa33b551074 lists 49 payloads totalling 15,736,006 bytes. Estimated gzip size is 12,113,286 bytes.
 
