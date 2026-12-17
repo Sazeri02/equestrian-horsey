@@ -25,7 +25,7 @@ import {galleryShade} from './gallery-shade'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
-import {followSun,contactShade,grassShadow} from './sun'
+import {followSun,contactShade,grassShadow,barrelShade,barrelLight} from './sun'
 import {reservation,tierSeat,visitors,lowerTier} from './seating'
 import {perimeter} from './perimeter'
 import {sections,seat} from './batches'
@@ -724,7 +724,22 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const print=new T.MeshBasicMaterial({transparent:true,map:shoe,depthWrite:false,opacity:.42})
  let tracks=new T.InstancedMesh(new T.PlaneGeometry(.172,.216).rotateX(-pi/2),print,800);tracks.count=0;tracks.frustumCulled=false;sc.add(tracks)
  let trackn=0
- const marks=[0,1,2,3,4].map(i=>{let o=plane(sc,new T.MeshBasicMaterial({map:shoe,transparent:true,depthWrite:false}),i===4?2.3:.321,i===4?3.3:.364,0,0,0);o.name=i===4?'Body shade':'Shoe shade '+i;o.rotation.order='YXZ';o.rotation.x=-pi/2;return o})
+ const diffuse=border?canvasTexture(96,128,ctx=>{
+  const pixels=ctx.createImageData(96,128)
+  for(let y=0;y<128;y++)for(let x=0;x<96;x++){
+   const fraction=barrelShade((63.5-y)*5.8/128,(x-47.5)*4.4/96)
+   pixels.data[4*(96*y+x)+3]=Math.round(255*fraction)
+  }
+  ctx.putImageData(pixels,0,0)
+ }):undefined
+ const marks=[0,1,2,3,4].map(i=>{
+  const body=i===4,sky=body&&diffuse
+  const mat=new T.MeshBasicMaterial({map:sky||shoe,transparent:true,depthWrite:false})
+  const o=plane(sc,mat,body?sky?4.4:2.3:.321,body?sky?5.8:3.3:.364,0,0,0)
+  o.name=body?'Body shade':'Shoe shade '+i
+  o.rotation.order='YXZ';o.rotation.x=-pi/2
+  return o
+ })
  const guide=c.mode===0||c.mode===3?lane(sc):undefined
  const base=arenaLight(c.circuit?.site??0,c.night),mast=mastShade(c.circuit?.site??0,c.night)
  const turfLayer=guide&&!court?turf(sc,performanceMode,c.night,(x,v)=>wet(c,x,v),(x,z)=>Math.min(base(x,z),1-mast(x,z)),grass):undefined
@@ -802,7 +817,14 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
    const height=field(c,u,v)
    o.position.set(u,height+(c.mode===2?.062:.006),v)
    o.rotation.y=-s[3]
-   const opacity=i===4?.27*(1-clip(s[17]/.65))**2:contactShade(s[33]+s[49+i*4]-height)
+   let opacity=i===4?.27*(1-clip(s[17]/.65))**2:contactShade(s[33]+s[49+i*4]-height)
+   if(i===4&&diffuse){
+    const incident=(base(x,z)+base(x+.78*dx,z-.78*dz)+base(x-.78*dx,z+.78*dz))/3
+    const light=barrelLight(s[16],incident)
+    o.scale.set(light.scale,light.scale,1)
+    if(court)o.position.y=.014
+    opacity=light.opacity
+   }
    ;(o.material as T.MeshBasicMaterial).opacity=opacity
    o.visible=opacity>0
   })

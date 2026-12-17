@@ -1,6 +1,10 @@
-# Development release · 0.10.234
+# Development release · 0.10.235
 
 ## Current build
+
+[Beneath the horse](body-light.md) compares the turn on both surfaces and checks the first draw on both renderers. Manifest 46e397ea1848ecf2 lists 49 payloads totalling 15,696,659 bytes. Estimated gzip size is 12,095,719 bytes.
+
+## Previous build · 0.10.234
 
 [Following the bit through the turn](canter-contact.md) compares the visible length of both reins across all six mounts. Manifest 5beebb34ba89bff7 lists 49 payloads totalling 15,695,812 bytes. Estimated gzip size is 12,095,245 bytes.
 

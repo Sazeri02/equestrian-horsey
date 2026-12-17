@@ -43,3 +43,31 @@ for(let mm=1;mm<=165;mm++)assert.ok(contactShade(mm/1000)<contactShade((mm-1)/10
 assert.equal(contactShade(.165),0)
 assert.equal(contactShade(1.4),0)
 console.log('Stable projection, reset and shoe shade passed')
+
+import {barrelShade,barrelLight} from '../web/sun'
+const centre=barrelShade(0,0)
+assert.ok(centre>.26&&centre<.32)
+assert.ok(barrelShade(1.1,0)>barrelShade(-1.1,0))
+for(let i=-145;i<=145;i++){
+ const x=i/50
+ let previous=Infinity
+ for(let k=0;k<=110;k++){
+  const z=k/50,shade=barrelShade(x,z)
+  assert.equal(shade,barrelShade(x,-z))
+  assert.ok(shade<=previous&&shade>=0&&shade<.32)
+  if(k===110||Math.abs(i)===145)assert.equal(shade,0)
+  previous=shade
+ }
+}
+for(const incident of [.49,.7,1,1.2]){
+ let prior=2
+ for(let mm=-150;mm<=1800;mm++){
+  const rise=mm/1000
+  const {scale,opacity}=barrelLight(rise,incident)
+  assert.ok(opacity>0&&opacity<=1&&opacity<=prior&&scale>.87)
+  if(rise>=0)assert.ok(Math.abs(opacity*scale*scale-barrelLight(0,incident).opacity)<1e-12)
+  prior=opacity
+ }
+}
+assert.ok(barrelLight(0,.49).opacity>barrelLight(0,1).opacity)
+console.log('Body shade falls off at all edges and spreads as the horse rises. Peak at origin',centre)

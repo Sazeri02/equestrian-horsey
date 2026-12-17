@@ -52,3 +52,26 @@ export function grassShadow(material:T.MeshLambertMaterial){
   shader.fragmentShader=shader.fragmentShader.replace('#include <shadowmap_pars_fragment>',source.slice(0,start)+filter+source.slice(end))
  }
 }
+
+// Diffuse sky occlusion on a level riding surface. For a sphere of
+// radius r at height h and horizontal distance d, the cosine-weighted
+// fraction of the hemisphere is (r/R)^2 h/R, R² = h² + d².
+// Approximate the overlapping volumes with a weighted sum. Bake once
+// in horse space. Forward is positive at the top of the texture.
+export function barrelShade(forward:number,across:number){
+ const r2=across*across
+ const lobe=(x:number,h:number,r:number)=>{
+  const d2=(forward-x)**2+r2+h*h
+  return r*r*h/(d2*Math.sqrt(d2))
+ }
+ // Taper the residual energy smoothly before the edge of the mesh.
+ const fade=Math.max(0,Math.min(1,2-Math.max(Math.abs(forward)/2.9,Math.abs(across)/2.2)*2))
+ return (lobe(-.64,1.255,.42)+lobe(0,1.19,.41)+lobe(.58,1.29,.41)+lobe(1.06,1.76,.25))*
+  fade*fade*(3-2*fade)
+}
+export function barrelLight(rise:number,incident:number){
+ const scale=1+Math.max(-.15,rise)/1.22
+ // More of the light on the turf is diffuse under the roof. Limit the
+ // response at the sun boundary and spread the footprint in flight.
+ return {scale,opacity:Math.min(1,(.61+.32*Math.min(1,Math.max(0,(1-incident)*2)))/(scale*scale))}
+}
