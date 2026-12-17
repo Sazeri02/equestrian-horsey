@@ -53,7 +53,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.227** includes [sand under repeated traffic](sand-lines.md). Compare both renderers through a rollback and landing.
+The current build **0.10.228** includes [cloth draped over the Athens guardrail](rail-flags.md). Check it from the saddle and compare crowd lighting with the broadcast.
+
+Build **0.10.227** includes [sand under repeated traffic](sand-lines.md). Compare both renderers through a rollback and landing.
 
 Build **0.10.226** includes [matched views of three skylines](ridge-sun.md). Check a long pan along the open sides.
 

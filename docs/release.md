@@ -1,6 +1,10 @@
-# Development release · 0.10.227
+# Development release · 0.10.228
 
 ## Current build
+
+[Flags along the front row](rail-flags.md) shows a close comparison and the opening line. Manifest 8fa8494345970e1f lists 49 payloads totalling 15,693,094 bytes. Estimated gzip size is 12,094,187 bytes.
+
+## Previous build · 0.10.227
 
 [Rake lines after a few rounds](sand-lines.md) compares the changing sand on the Monaco approach. Manifest 5e33dbc509c14e0a lists 49 payloads totalling 15,691,510 bytes. Estimated gzip size is 12,093,626 bytes.
 

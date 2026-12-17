@@ -22,7 +22,7 @@ try{
   for(const low of [true,false]){
    view.prepare(schooling,0,low)
    const groups=view.scene.children.filter(o=>o.name==='Tier front')
-   const cloth=view.scene.getObjectByName('Tied perimeter panels'),flags=view.scene.getObjectByName('Crest flags')
+   const cloth=view.scene.getObjectByName('Tied perimeter panels'),flags=view.scene.getObjectByName('Crest flags'),railFlags=view.scene.getObjectByName('Rail flags')
    const hash=arrays=>{
     let value=2166136261
     for(const a of arrays)for(const n of new Uint8Array(a.buffer,a.byteOffset,a.byteLength))value=Math.imul(value^n,16777619)
@@ -33,7 +33,7 @@ try{
     const s=run.s
     view.land.update(s)
     const coords=m=>m.geometry.attributes.position.array
-    return {tick:t,penalty:s[27],rail:s[66],flags:hash([coords(flags)]),cloth:hash([coords(cloth)]),
+    return {tick:t,penalty:s[27],rail:s[66],drape:hash([coords(railFlags)]),flags:hash([coords(flags)]),cloth:hash([coords(cloth)]),
      blocks:groups.map(o=>hash([coords(o)])),actor:hash([s])}
    }
    const serie=[1270,1290,1310,1330,1350,1390,1430,1470,1570,1700,1350,1310,1270].map(compare)
@@ -69,6 +69,7 @@ try{
   assert.deepEqual(stats[11],stats[2])
   assert.deepEqual(stats[12],stats[0])
   assert.notEqual(stats[0].flags,stats[3].flags)
+  assert.notEqual(stats[0].drape,stats[3].drape)
   assert.notEqual(stats[0].cloth,stats[3].cloth)
  }
  for(const t of [1270,1341]){

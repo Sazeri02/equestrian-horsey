@@ -1,3 +1,4 @@
+import {seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
@@ -223,8 +224,64 @@ export function backlight(incidence:number){
  return 1+1.86*through/(.36+through)
 }
 
+// Small parties tie their colours over the front rail, below the hand flags.
+// Along each bank the aisles fall at odd multiples of 5.25 m.
+export const railParties=[
+ // side, centre along bank, flag atlas index, width
+ [3,-33.6,3,1.26],[3,-31.9,3,1.43],[3,-21,0,1.19],
+ [3,-3.1,14,1.44],[3,.18,14,1.22],[3,3.51,14,1.32],
+ [3,7,13,1.4],[3,18.7,9,1.45],[3,20.45,9,1.29],[3,30.2,4,1.21],
+ [1,-29.7,3,1.36],[1,-20.11,0,1.19],[1,-12.28,15,1.31],
+ [1,-2.87,14,1.45],[1,-1.15,14,1.23],[1,12.75,13,1.28],
+ [1,18.12,4,1.12],[1,22.9,4,1.42],[1,32,1,1.35]
+]
+export function hangingFold(u:number,v:number,phase:number,time:number){
+ // The header folds over the square rail. Below the bar, a breeze
+ // lifts the loose hem and travels obliquely through the pleats.
+ if(v<0)return {y:2.549,z:v===-2?-3.264:-3.189}
+ const pleat=sin(22*u+phase+v*.86)+.52*cos(41*u-phase-v)
+ const gust=.5+.5*sin(3.93*time+phase+4*u-2*v)
+ const curl=v*v*gust*(.6+.4*cos(8*u+phase))
+ const fall=.7+.044*sin(phase)+.027*(u-.5)*cos(phase*5)
+ return {y:2.546-v*fall+.012*v*pleat+.026*curl,
+  z:-3.189+v*(.032+.019*pleat)+.068*curl}
+}
+function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Vector3){
+ const cols=low?12:24,rows=low?3:6
+ const g=new T.BufferGeometry(),tri:number[]=[],uv:number[]=[],tint:number[]=[]
+ const p=new T.BufferAttribute(new Float32Array(railParties.length*(cols+1)*(rows+3)*3),3)
+ for(const [side,x,band] of railParties){
+  const light=night?terraceLight(side,x,0):seatLight('athens',side,x,0,sun,false)
+  for(let j=-2;j<=rows;j++)for(let i=0;i<=cols;i++){
+   const k=uv.length/2
+   uv.push(...flagUV(band,i/cols,j<0?1:.998*(1-j/rows)))
+   const l=(.45+.65*light)*(j<0?.88:1)
+   tint.push(l,l,l)
+   if(i&&j>-2)tri.push(k-cols-2,k-1,k,k,k-cols-1,k-cols-2)
+  }
+ }
+ g.setAttribute('position',p.setUsage(T.DynamicDrawUsage));g.setIndex(tri)
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+ const m=mesh(sc,g,new T.MeshLambertMaterial({map:atlas,vertexColors:true,side:T.DoubleSide}))
+ m.name='Rail flags';m.castShadow=m.receiveShadow=false
+ const pose=(time:number)=>{
+  let k=0
+  for(const [side,x,,width] of railParties){
+   const sign=side===1?1:-1
+   for(let j=-2;j<=rows;j++)for(let i=0;i<=cols;i++){
+    const u=i/cols,{y,z}=hangingFold(u,j<0?j:j/rows,x*2.42,time)
+    p.setXYZ(k++,sign*(z-45),y,-sign*(x+(u-.5)*width))
+   }
+  }
+  p.needsUpdate=true;g.computeVertexNormals()
+ }
+ pose(0);g.computeBoundingSphere();g.boundingSphere!.radius+=.1
+ return pose
+}
+
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
-function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean){
+function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
  const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?2:low?6:12):low?2:4
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
@@ -237,7 +294,7 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   if(i&&j)idx.push(t-cols-2,t-cols-1,t,t,t-1,t-cols-2)
  }
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx)
- const m=mesh(sc,g,flags?colours():branding(course,low))
+ const m=mesh(sc,g,atlas??branding(course,low))
  m.name=flags?'Crest flags':'Tied perimeter panels';m.castShadow=m.receiveShadow=false
  m.userData.pieces=panels.length
  const transmit=flags&&!course.night&&panels.some(a=>a.band>=16)
@@ -528,13 +585,15 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
- const fly=indoor?undefined:fabric(sc,course,flags,true,low),drape=fabric(sc,course,cloths,false,low)
+ const atlas=indoor?undefined:colours()
+ const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined
+ const fly=atlas?fabric(sc,course,flags,true,low,atlas):undefined,drape=fabric(sc,course,cloths,false,low)
  // The straps move just a few centimetres. Sample them at 24 Hz even
  // on faster machines, using the absolute tick so a seek restores the pose.
  let frame=-1
  return (tick:number)=>{
   fly?.(tick/120)
   const clothTick=Math.floor(tick/5)
-  if(frame!==clothTick){frame=clothTick;drape(frame/24)}
+  if(frame!==clothTick){frame=clothTick;drape(frame/24);rail?.(frame/24)}
  }
 }

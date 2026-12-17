@@ -108,3 +108,33 @@ for(const [cols,rows] of [[6,6],[10,12]]){
 }
 assert.equal(backlight(1),1)
 assert.ok(backlight(-1)>backlight(-.3)&&backlight(-.3)>backlight(0))
+
+import {railParties,hangingFold} from '../web/perimeter'
+// Header fixed, front face beyond the bar, hem above the advertising.
+let maxLift=0,minHem=3,maxMotion=0
+for(const [side,x,band,width] of railParties){
+ assert.ok(side===1||side===3)
+ assert.ok(band>=0&&band<16)
+ const bay=Math.round(x/10.5)
+ assert.ok(Math.abs(bay)<=3&&Math.abs(x-bay*10.5)+width/2<4.9)
+ for(const [other,z,,w] of railParties)if(side===other&&z!==x)
+  assert.ok(Math.abs(x-z)>(width+w)*.5+.05)
+ const phase=x*2.42
+ for(let i=0;i<=24;i++){
+  const u=i/24
+  for(const v of [-2,-1,0])assert.deepEqual(hangingFold(u,v,phase,0),hangingFold(u,v,phase,74))
+  for(let j=1;j<=6;j++){
+   let last=hangingFold(u,j/6,phase,0)
+   for(let frame=1;frame<=96;frame++){
+    const a=hangingFold(u,j/6,phase,frame/24)
+    maxMotion=Math.max(maxMotion,Math.hypot(a.z-last.z,a.y-last.y))
+    minHem=Math.min(a.y,minHem)
+    maxLift=Math.max(a.z+3.189,maxLift)
+    assert.ok(a.z>=-3.189&&a.z< -3.04)
+    last=a
+   }
+  }
+ }
+}
+assert.ok(minHem>1.75&&maxLift>.09&&maxMotion>.003&&maxMotion<.007)
+console.log('Front rail flags, height, lift and step',railParties.length,minHem,maxLift,maxMotion)
