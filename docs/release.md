@@ -1,6 +1,10 @@
-# Development release · 0.10.253
+# Development release · 0.10.254
 
 ## Current build
+
+[Helmet to collar](swept-hair.md) follows the hair from profile to rear view and checks the collar throughout 216 jumps. Manifest aa81365909badba1 lists 49 payloads totalling 15,713,274 bytes. Estimated gzip size is 12,103,268 bytes.
+
+## Previous build · 0.10.253
 
 [Helmet harness in profile](helmet-strap.md) checks the strap normals through the turn beneath the jaw. Manifest ab7dd40067ca626d lists 49 payloads totalling 15,712,602 bytes. Estimated gzip size is 12,103,094 bytes.
 

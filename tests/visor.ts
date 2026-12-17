@@ -6,6 +6,28 @@ import {withDetail} from '../web/mesh'
 for(const low of [false,true])for(const rider of [0,1,2]){
  const face=new Group()
  const express=withDetail(low,()=>portrait(face,rider,low,new MeshStandardMaterial(),false))
+ // Test the hair against its own triangle normals and the repeated
+ // texture seam where both sides meet behind the coil.
+ const hair=face.getObjectByName('Swept hair') as Mesh
+ const bun=face.getObjectByName('Coiled hair') as Mesh
+ assert.equal(hair.material,bun.material)
+ const {position:hp,normal:hn,uv:hu}=hair.geometry.attributes
+ const hi=hair.geometry.index!,row=low?13:27,half=hp.count/2
+ const ha=new Vector3(),hb=new Vector3(),hc=new Vector3(),centre=new Vector3(-.048,.012,0)
+ for(let j=0;j<hi.count;j+=3){
+  ha.fromBufferAttribute(hp,hi.getX(j))
+  hb.fromBufferAttribute(hp,hi.getX(j+1)).sub(ha)
+  hc.fromBufferAttribute(hp,hi.getX(j+2)).sub(ha)
+  const outward=hb.cross(hc)
+  assert(outward.length()>3e-7&&outward.dot(ha.sub(centre))>0)
+  outward.normalize()
+  for(let k=j;k<j+3;k++)assert(outward.dot(ha.fromBufferAttribute(hn,hi.getX(k)))>.8)
+ }
+ for(let i=half-row;i<half;i++){
+  for(const attr of [hp,hn])assert(ha.fromBufferAttribute(attr,i).distanceTo(hb.fromBufferAttribute(attr,i+half))<1e-7)
+  assert(Math.abs(hu.getX(i)-hu.getX(i+half))<1e-7)
+  assert.equal(hu.getY(i),hu.getY(i+half))
+ }
  const eyes=['Left eyelids','Right eyelids'].map(k=>(face.getObjectByName(k) as Mesh).geometry)
  const rows=low?12:24,cols=low?22:48
  const close=(Math.PI*2-1.41-rider)/1.327

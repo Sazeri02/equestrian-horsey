@@ -81,4 +81,52 @@ export function chignon(face:T.Group,hair:number,which:number,low:boolean){
  const map=strands(hair,which,low)
  const m=new T.MeshStandardMaterial({map,roughness:.6})
  mesh(face,g,m).name='Coiled hair'
+ swept(face,m,which,low)
+}
+
+// Continue the texture of the bun through the hair swept back above
+// the ears. Each row runs from the temple to the centre of the nape.
+// Each column carries one lock from inside the helmet into the coil.
+function swept(face:T.Group,m:T.MeshStandardMaterial,which:number,low:boolean){
+ const cols=low?28:74,rows=low?12:26
+ const pos:number[]=[],uv:number[]=[],index:number[]=[]
+ for(const side of [-1,1]){
+  const start=pos.length/3
+  for(let i=0;i<=cols;i++){
+   const u=i/cols
+   const a=u*PI/2,s=sin(a),c=cos(a)
+   const rib=.00049*sin(31*a+.74*sin(19*a+which))+.00028*sin(46*a)
+   const path=new T.CatmullRomCurve3([
+    V(.021-.142*s,.056,.075*c),
+    V(.012-.137*s,.024,(.084+rib)*c),
+    V(-.019-.105*s,-.009+.026*s,(.081+rib-.007*Math.exp(-94*u*u))*c),
+    V(-.037-.083*s,-.031+.041*s,(.072+rib)*c),
+    V(-.06-.059*s,-.041+.043*s,(.056+rib)*c),
+    V(-.084-.034*s,-.038+.033*s,(.035+rib)*c),
+    V(-.109-.007*s,-.028+.018*s,.014*c)
+   ])
+   for(let j=0;j<=rows;j++){
+    const t=j/rows,p=path.getPoint(t)
+    const clump=sin(PI*t)*sin(12*a+4*t+which)
+    pos.push(p.x+.00075*clump*c,p.y+.00045*clump*c,side*p.z)
+    uv.push(side*((.75+.05*which)*(u-1)+.003*sin(8*t+5*u)*c),t)
+    if(i&&j){
+     const k=start+i*(rows+1)+j,b=k-rows-1
+     if(side>0)index.push(b-1,k-1,k,b-1,k,b)
+     else index.push(b-1,k,k-1,b-1,b,k)
+    }
+   }
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setIndex(index);g.computeVertexNormals()
+ const n=g.attributes.normal
+ for(let j=0;j<=rows;j++){
+  const i=cols*(rows+1)+j,k=i+(cols+1)*(rows+1)
+  const mid=V().fromBufferAttribute(n,i).add(V().fromBufferAttribute(n,k)).normalize()
+  for(const index of [i,k])n.setXYZ(index,mid.x,mid.y,mid.z)
+ }
+ mesh(face,g,m).name='Swept hair'
 }

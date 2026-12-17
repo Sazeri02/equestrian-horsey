@@ -337,24 +337,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   mesh(hat,webbing(side,low,false),black)
   oval(hat,0x302c2c,.018,-.039,z(.075),.009,.009,.004)
   oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)
-  // A swept hairline from under the helmet to the nape. Embed both
-  // ends of each lock so the cut tips stay inside the hair mass.
-  const locks=low?12:34
-  const curl=rand(165+which)
-  for(let i=0;i<locks;i++){
-   const f=(i+curl()*.7)/locks
-   const x=.014-.04*f
-   const light=1.03+.76*curl()
-   const hue=new T.Color(hair).multiplyScalar(light).getHex()
-   const w=low?.00146:.00061+.00055*curl()
-   curve(hat,hue,[[x,.042,z(.074)],[x-.009,.022,z(.082)],
-    [-.008-.035*f,.003+.018*f,z(.082+.002*curl())],
-    [-.024-.028*f,-.016+.021*f,z(.081+.003*curl())],
-    [-.049-.019*f,-.032+.021*f,z(.074)],
-    [-.074,-.037+.015*f,z(.055)],[-.103,-.033,z(.016)]],w,12,4)
-  }
  }
- oval(hat,hair,-.048,.012,0,.073,.091,.084)
  chignon(face,hair,which,low)
  if(!low&&!field)shell(face)
  else{
