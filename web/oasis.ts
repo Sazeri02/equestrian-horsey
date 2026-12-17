@@ -23,7 +23,7 @@ function limestone(){
    const lum=Math.round(255*Math.min(1,Math.max(.16,value)))
    pixels[i++]=lum;pixels[i++]=lum;pixels[i++]=lum;pixels[i++]=255
   }
-  // Non-stone vertices share one white texel at the middle of the map.
+  // Untextured vertices share one white texel at the middle of the map.
   for(let y=127;y<=128;y++)pixels.fill(255,4*(size*y+127),4*(size*y+129))
   grain=pixels
  }
@@ -129,11 +129,39 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
    index.push(b,b+1,b+2,b+2,b+1,b+3,b+2,b+3,b+4,b+4,b+3,b+5)
   }
  }
+ // Alternate sprays of broad, arching leaves with the fine upright
+ // clumps. Sink them between the outer rocks and the palm roots.
+ const bed=rand(5873+site*91+g.num)
+ const bedStart=pos.length/3
+ for(const [x,,z] of tufts){
+  const center=x+Math.sign(x)*(.248+.117*bed())
+  const height=.356+.119*bed()
+  const count=low?10:17
+  for(let i=0;i<count;i++){
+   const a=i*2.4+z,dx=Math.cos(a),dz=Math.sin(a)
+   const span=.117+.166*bed(),wide=.023+.019*bed()
+   const y=height*(.83+.17*bed())
+   const tone=[0x597725,0x788e31,0x465e1e,0x95a448,0x355822][i%5]
+   const blade=(d:number,u:number,h:number,shade:number)=>
+    point(center+dx*d-dz*u,h,z+dz*d+dx*u,tone,shade)
+   const b=blade(0,0,.016,.18)
+   blade(.31*span,-wide,.88*y,.57)
+   blade(.39*span,0,y,1.28)
+   blade(.31*span,wide,.91*y,.77)
+   blade(span,0,y-.036-.157*bed(),1.09)
+   index.push(b,b+1,b+2,b,b+2,b+3,b+1,b+4,b+2,b+2,b+4,b+3)
+  }
+ }
+ const bedEnd=pos.length/3
  const rocks=index.length
  const bark=rand(8801+g.num)
  const flex:number[]=[],lift:number[]=[],lag:number[]=[]
  const [ax,az]=g.d
  const phase=.29*(g.p[0]+ax*g.l*.5)-.47*(g.p[1]+az*g.l*.5)
+ // Stems use a longer grain than the fracture planes. Project each
+ // in two dimensions without a cylindrical seam at the back.
+ const trunks:number[][]=[]
+ const fibre=rand(8007+g.num)
  // In Athens the crowns sit outside the water, in two pairs. Leave
  // space near crossing routes and reject trees beyond the boards.
  if(!site)for(const side of [-1,1])for(const end of [0,1]){
@@ -151,28 +179,34 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
     if(i)index.push(n-steps,n,m,m,m-steps,n-steps)
    }
   }
-  // Broken leaf bases spiral up the trunk. The exposed cuts are
-  // paler than the recesses where old leaf sheaths overlap.
-  for(let i=0;i<(low?36:103);i++){
-   const t=.066+.896*i/(low?36:103),a=i*2.39996+bark()*.24
+  // Old sheaths overlap in skewed courses. The lower diamonds
+  // weather to grey. Cuts near the crown retain a long split heel.
+  const rows=low?13:18
+  const phase0=fibre()*tau
+  for(let i=0;i<rows;i++)for(let j=0;j<6;j++){
+   const t=(i+.57+.21*fibre())/rows
+   const a=phase0+tau*(j+i*.46+.13*fibre())/6
    const radius=.118-.053*t,dx=Math.cos(a),dz=Math.sin(a)
-   const wide=(low?.064:.044)*(.81+.38*bark()),cut=.018+.025*bark()
-   const base=[0x785437,0x967252,0x84634d,0x634932][i%4]
+   const wide=radius*(.54+.19*fibre()),length=h/rows
+   const cut=.029+.021*fibre()+.065*t**9
+   const base=[0x765137,0x937658,0x93735b,0x604535][Math.floor(fibre()*4)]
+   const light=(.67+.59*fibre())*(1-.65*t**8)
    const scar=(u:number,v:number,d:number,col:number,shade:number)=>
-    point(x+dx*(radius+d)-dz*u,h*t+v,z+dz*(radius+d)+dx*u,col,shade)
-   const n=scar(0,-.086,-.013,base,.35)
-   scar(-wide,-.008,0,base,.76)
-   scar(wide,.008,0,base,.81)
-   scar(.006,.041,cut,0xbc996a,.82+.43*bark())
-   scar(0,.057,-.015,base,.53)
+    point(x+dx*(radius+d)-dz*u,h*t+length*v,z+dz*(radius+d)+dx*u,col,shade*light)
+   const n=scar(0,-.53,-.006,base,.29)
+   scar(-wide,.03,-.001,base,.54)
+   scar(wide,.14,-.001,base,.77)
+   scar(.009,.39,cut,0xcaa578,1.13)
+   scar(-.003,.58,.005,base,.31)
    index.push(n,n+3,n+1,n,n+2,n+3,n+1,n+3,n+4,n+4,n+3,n+2)
   }
+  trunks.push([start,pos.length/3])
   // Fan palm. Each blade folds at a central vein and bends down at
   // its tip. Older leaves hang below the crown on a longer stem.
   const fronds=low?16:25,fingers=low?8:13
   for(let i=0;i<fronds;i++){
-   const a=i*2.4+r()*.12,t=i/fronds,dx=Math.cos(a),dz=Math.sin(a)
-   const length=.587+.111*r()-.203*t,rise=.89*t-.13,drop=.35-.26*t
+   const a=phase0+i*2.4+r()*.12,t=i/fronds,dx=Math.cos(a),dz=Math.sin(a)
+   const length=.59+.14*r()-.203*t,rise=.89*t-.13+.16*(fibre()-.5),drop=.35-.26*t
    const col=t<.13&&i%2?0x836534:[0x294c26,0x71894a,0x496f26,0x94a34a][i%4]
    const twist=.26*Math.sin(3.3*a)+.18*(bark()-.5)
    const fan=(u:number,d:number,delta:number,shade:number)=>{
@@ -185,7 +219,7 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
     flex[id]=.043*d*d*(1-.21*t+.07*Math.cos(a))
     lift[id]=.038*tip*tip*Math.sin(roll)
     lag[id]=.038*tip*tip*Math.cos(roll)
-    return point(x+dx*reach-dz*u,h+d*(rise+.43)-d*d*(drop+.27)+delta+u*twist,z+dz*reach+dx*u,col,shade)
+    return point(x+dx*reach-dz*u,Math.max(.76,h+d*(rise+.43)-d*d*(drop+.27)+delta+u*twist),z+dz*reach+dx*u,col,shade)
    }
    const root=fan(0,0,-.035,.34),pivot=fan(0,.47,0,.52)
    fan(-.015,.47,0,.74);fan(.015,.47,0,1)
@@ -226,6 +260,13 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   uv[2*i]=(nx>nz?z:x)/.82
   uv[2*i+1]=(ny>Math.max(nx,nz)?(nx>nz?x:z):y)/.82
  }
+ for(const [start,end] of trunks)for(let i=start;i<end;i++){
+  const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2]
+  uv[2*i]=(x-.63*z+.035*y)/.265
+  uv[2*i+1]=(y+.29*z)/.76
+ }
+ geo.userData.trunks=trunks
+ geo.userData.bed=[bedStart,bedEnd]
  geo.setAttribute('uv',new T.BufferAttribute(uv,2))
  geo.userData.stoneVertices=stoneVertices
  geo.userData.liningEnd=liningEnd

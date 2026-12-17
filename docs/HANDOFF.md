@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.262** changes [the canter and recovery seat](light-seat.md). Profile compact rendering through the first combination and revisit the rider’s shoulders from behind.
+The current build **0.10.263** changes [the open water planting](palms.md). Check foreground fronds in Portrait and profile the video board during the opening combination.
+
+Build **0.10.262** changes [the canter and recovery seat](light-seat.md). Profile compact rendering through the first combination and revisit the rider’s shoulders from behind.
 
 Build **0.10.261** extends [the Athens canopy shadow](terrace-light.md) into the crowd. Check how the rider follows the horse between fences against horse1.mp4 around 5494–5496 seconds.
 

@@ -143,7 +143,27 @@ for(const low of [true,false]){
     const c=uv.getX(i+2)-uv.getX(i),d=uv.getY(i+2)-uv.getY(i)
     assert(Math.abs(a*d-b*c)>1e-10)
    }
+   const {trunks,bed}=geo.userData
+   const [first,last]=bed
+   assert(first>geo.userData.liningEnd&&last>first)
+   assert.equal((last-first)%(low?50:85),0)
+   let high=0
+   for(let i=first;i<last;i++)high=Math.max(high,p.getY(i))
+   assert(high>.32&&high<.48)
+   const textured=new Set<number>()
+   for(const [a,b] of trunks){
+    assert(a>=last&&b<=p.count&&b>a)
+    let min=Infinity,max=-Infinity
+    for(let i=a;i<b;i++){
+     textured.add(i)
+     min=Math.min(min,uv.getY(i))
+     max=Math.max(max,uv.getY(i))
+     assert(Number.isFinite(uv.getX(i)))
+    }
+    assert(max-min>1.6)
+   }
    for(let i=end;i<p.count;i++){
+    if(textured.has(i))continue
     assert.equal(uv.getX(i),.5)
     assert.equal(uv.getY(i),.5)
    }
@@ -173,6 +193,7 @@ for(const low of [true,false]){
    }
    update(true)
    const fixed=geo.drawRange.count
+   assert.equal(trunks.length>0,fixed<count)
    if(fixed<count){
     assert.equal(site,0);trees++
     const [across,along,wave,lag]=geo.morphAttributes.position

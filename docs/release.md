@@ -1,6 +1,10 @@
-# Development release · 0.10.262
+# Development release · 0.10.263
 
 ## Current build
+
+[Palms at open water](palms.md) includes a matched WebGL2 chase and a WebGPU Portrait sequence. Manifest 56cd498f4bfb05fc lists 49 payloads totalling 15,721,346 bytes. Estimated gzip size is 12,106,823 bytes.
+
+## Previous build · 0.10.262
 
 [The first stride away](light-seat.md) includes a side comparison, a Trackside pass and a WebGPU sand sequence. Manifest 920d21eef09d4d52 lists 49 payloads totalling 15,720,344 bytes. Estimated gzip size is 12,106,292 bytes.
 

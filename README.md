@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.262** lets [the rider follow the first stride away](docs/light-seat.md).
+**Development build 0.10.263** adds [layered palm bark and leaves along the water](docs/palms.md).
+
+Build 0.10.262 lets [the rider follow the first stride away](docs/light-seat.md).
 
 Build 0.10.261 projects [daylight through the Athens stands](docs/terrace-light.md).
 
