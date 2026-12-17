@@ -38,7 +38,7 @@ try{
    const probes=[horse,...(hairs?[hairs]:[])]
    const samples=[]
    for(const mesh of probes){
-    if(mesh.morphTargetInfluences?.length!==(small?10:11))throw Error('Unexpected breathing or neck target count')
+    if(mesh.morphTargetInfluences?.length!==(small?10:11)+(mesh===horse?1:0))throw Error('Unexpected breathing or neck target count')
     if(mesh.morphTargetInfluences[9]!==coatState.x)throw Error('Phase mismatch')
    }
    for(const breath of [-1,1,-1]){

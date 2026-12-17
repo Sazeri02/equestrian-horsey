@@ -1,6 +1,10 @@
-# Development release · 0.10.223
+# Development release · 0.10.224
 
 ## Current build
+
+[Taking contact after landing](bit-response.md) shows the change in the mouth over one second of replay. Manifest 9bdb0ce1a72466f7 lists 49 payloads totalling 15,689,059 bytes. Estimated gzip size is 12,092,462 bytes.
+
+## Previous build · 0.10.223
 
 [Lifting into the blue gate](hind-push.md) tracks the upward movement of horse and rider across 21 efforts. Manifest c1588353a4312182 lists 49 payloads totalling 15,686,094 bytes. Estimated gzip size is 12,091,369 bytes.
 

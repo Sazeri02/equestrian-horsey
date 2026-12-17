@@ -1,6 +1,6 @@
 import {softenWithers} from './withers'
 import {reinEnd} from './keeper'
-import {lips} from './lips'
+import {lips,chin,mouthing} from './lips'
 import {polish} from './polish'
 import {cervicalShape,extension} from './cervical'
 import {seatPanel} from './seat-panel'
@@ -195,7 +195,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   rod(details,steel,V(1.405,1.515,0),V(1.418,1.515,.112*side),.007)
   if(dress)hoop(details,steel,1.391,1.476,.111*side,.021,.004)
  }
- lips(details,horse.geometry,low)
+ const lip=lips(details,horse.geometry,low,mount)
+ const moveChin=chin(horse)
+ head.add(lip)
  headstall(details,low)
  const setForelock=forelock(head,low,dress,mount)
  bake(details)
@@ -456,6 +458,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const related=(field?.g[s[46]+1]?.part??0)>1
   const rebound=!air&&!xc&&kind===1?rebalance(landing,s[43],s[42],speed,col,related,mount):0
   const mouth=!air&&!xc&&kind===1?rebalance(landing-(related?.025:.05),s[43],s[42],speed,col,related,mount):0
+  const lipMotion=mouthing(t,mount,mouth,col)
+  moveChin(lipMotion)
+  lip.morphTargetInfluences![0]=lipMotion
   const neckM=spine.clone().multiply(turnNeck).multiply(pivot(.575,1.46,nod+.067*rebound+counter-.315*k-.172*stretch-.119*impact-.261*catchLoad+.071*col-.065*ease(clip((speed-6.6)/1.93))-extend))
   const headM=neckM.clone().multiply(pivot(1.08,1.969,.43*k+.112*stretch+.153*catchLoad-.17*col-.106*(dress?1:0)+jaw+.234*mouth-flexion))
   const twist=new T.Matrix4().makeRotationY(.045*sin(.79*t)*(1-active)-.094*bend)

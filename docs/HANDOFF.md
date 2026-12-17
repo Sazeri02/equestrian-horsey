@@ -2,15 +2,15 @@
 
 ## Resume here
 
-Development paused at the owner's request. The last playable commit is [4081fb9](https://github.com/Sazeri02/equestrian-horsey/commit/4081fb9ba2e3c832f502c38475a62fa50daf4919), version **0.10.223**, manifest `c1588353a4312182`. The handoff adds diagnostics and comparison images. Start from the latest main in a fresh checkout. No game change for 0.10.224 has been implemented. PS5-level realism in sustained gameplay remains the long-term target.
+Development has resumed. Start from the latest main and read the [build history](#build-history). The target is a photorealistic Grand Prix ride under changing light, judged in motion on console-class hardware. The software renders here establish a comparison point. Hardware review is still open.
 
 [Play the packaged build](#run-it) · [Review current priorities](#current-priorities) · [See the full backlog](#work-to-resume-in-priority-order) · [Watch the rise](../evidence/circuit/hind-push.mp4) · [Watch recovery](../evidence/circuit/rebalance.mp4)
 
-### First session back
+### Next checks
 
 1. **Get a hardware baseline.** Ride the first schooling fence, then Athens Challenge on grass with the bay. Save a chase view and a trackside angle through fence 11, near replay tick 13151 in the guided clear round. Repeat on sand. Check the rider's hands, the support of each hind hoof and the lift into the gate. Try an early aid, a late aid and a refusal. The [takeoff measurement](hind-push.md) covers clear efforts. Record native frame times and input response through an entire round on both graphics backends before increasing detail.
-2. **Resume the muzzle study.** The last investigation stopped after capturing the [right profile](../evidence/circuit/bit-223/0_35_1.jpg), [left profile](../evidence/circuit/bit-223/0_35_-1.jpg) and [rear three-quarter angle](../evidence/circuit/bit-223/0_745_-1.jpg). The crease reads like a cord across a closed muzzle. Watch the moving [reference excerpts](reference-ledger.md#takeoff-and-bit-contact) again. Aim for soft changes at the lip corners, a lower lip that shifts under the bit, and a subtle wet edge. Avoid a constant gape or a loop locked to every stride.
-3. **Trace the rig first.** In `web/pair.ts`, the poll carries the head. The existing jaw angle rotates the whole head. The lip crease from `web/lips.ts` is baked with static bridle details. Inspect the Jaw, Cheek and UpperLip drivers in `web/muscle.ts`, the poll weights in `web/skin.ts` and the nasal wings in `web/features.ts`. Separate the soft tissue from static tack if needed. Keep both bit rings, reins and whiskers seated. Check all six mounts, including the compact model, dressage tack, idle, full extension and a replay seek. If adding a morph, check the target counts in `tests/inhale.mjs` and shader cost on both renderers.
+2. **Check rein contact.** Compare the [old profile](../evidence/circuit/bit-223/0_35_1.jpg) with [the moving lip and chin](bit-response.md). Try oblique views from both sides and compare the amount of movement in collection and recovery.
+3. **Review the environment in motion.** Check sun and shade across the arena, distant hills against the skyline and material detail on the approach. Compare horse1.mp4 for broadcast lighting and horse2.mp4 for what remains readable behind the rider.
 4. **Return to the full ride.** Judge at normal speed and playing distance. Compare changes through a complete technical line, a rollback and a landing. Review grass wear, sand relief, crowd repetition, distant ridge lighting and the rider's eyes in shadow. Listen to the walk and canter in the full mix on speakers and headphones. Preserve the [four selected Suno sources](sound.md) and prior spending limits. This handoff authorizes no additional spending.
 
 ### Repeat the checks
@@ -38,7 +38,7 @@ TIMING=1 GL=0 OUT=../review/gpu node tests/present-ride.mjs
 
 The optional `BIT=1` camera includes the lower lip and bit ring. The default camera still tracks the nostril. `TIMING=1` instruments the Vite response for the test browser only. It requires the current display code in `web/main.ts`. Omit it for a packaged build. The metric counts game draw submissions per second during the ride. Browser animation callbacks can be much more frequent. Both automated paths use SwiftShader.
 
-### What was verified
+### Baseline at 0.10.223
 
 - The production build succeeded. The 21-effort rise test, 277 paired poses, 30 exact replay seeks, Cinematic rig checks and lip surface test passed. Both keyboard rides cleared fence 1 at 3.67 s and finished at 6.50 s with zero faults. Two software runs per backend measured 1.65–1.80 WebGL 2 and 0.70–0.92 WebGPU draw submissions per second at 720 × 405. The replay clip is sampled offline. Native GPU throughput remains unknown.
 - Run `npm test` and `npm run build` before shipping the next change. The full suite was last recorded at 0.10.219. The later work used focused checks. Run `node tools/quality.mjs` separately. All 49 payloads validate. Exit 1 still flags horse, feet, rider, tack, stadium, court and field for visual review.
@@ -48,7 +48,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.223** includes [a close view of takeoff](hind-push.md). Review late aids, refusals and muzzle contact.
+The current build **0.10.224** includes [the response to rein contact](bit-response.md). Inspect the muzzle from both sides, especially where the ring meets the lip.
+
+Build **0.10.223** includes [a close view of takeoff](hind-push.md). Review late aids, refusals and muzzle contact.
 
 Build **0.10.222** shows [the first stride away](rebalance.md). Check the abrupt vertical acceleration in takeoff from combinations.
 

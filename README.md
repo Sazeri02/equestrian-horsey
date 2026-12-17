@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.223** softens [the lift into a jump](docs/hind-push.md).
+**Development build 0.10.224** adds [lip and chin motion after landing](docs/bit-response.md).
+
+Build 0.10.223 softens [the lift into a jump](docs/hind-push.md).
 
 Build 0.10.222 varies [how the horse and rider recover after a fence](docs/rebalance.md).
 
