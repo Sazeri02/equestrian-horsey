@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.258** adds [translucent hoof spray](water-spray.md) in arenas and cross-country. Inspect the fold between the rump and gaskin on landing.
+The current build **0.10.259** refines [the fold above the gaskin](thigh-motion.md). Inspect the rider’s coat during flight near 5493.35 s of horse1.mp4, especially how the vent rises before landing.
+
+Build **0.10.258** adds [translucent hoof spray](water-spray.md) in arenas and cross-country. Inspect the fold between the rump and gaskin on landing.
 
 Build **0.10.257** moves [light across the pool floor](pool-light.md). Next address the heavy droplets visible after hoof contact.
 

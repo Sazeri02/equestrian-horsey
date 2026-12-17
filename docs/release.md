@@ -1,6 +1,10 @@
-# Development release · 0.10.258
+# Development release · 0.10.259
 
 ## Current build
+
+[Hindquarter motion](thigh-motion.md) checks the outer thigh on nine jumps in Athens, Rome and London. Manifest 242989b5940ea58d lists 49 payloads totalling 15,718,876 bytes. Estimated gzip size is 12,105,583 bytes.
+
+## Previous build · 0.10.258
 
 [Hoof spray](water-spray.md) tracks eight contacts across the first cross-country pond. Manifest 2bd95abfab08c043 lists 49 payloads totalling 15,718,868 bytes. Estimated gzip size is 12,105,566 bytes.
 

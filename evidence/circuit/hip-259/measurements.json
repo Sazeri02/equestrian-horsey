@@ -1,0 +1,262 @@
+{
+  "schoolBefore": {
+    "Cinematic": {
+      "samples": 132,
+      "allStretch": 26381,
+      "allCompress": 18876,
+      "tiny": 16,
+      "stifle": [
+        20824,
+        18049,
+        0.141022
+      ],
+      "hind": [
+        5557,
+        827,
+        0.156702
+      ],
+      "barrel": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    "Balanced": {
+      "samples": 132,
+      "allStretch": 4793,
+      "allCompress": 4252,
+      "tiny": 5,
+      "stifle": [
+        4305,
+        4103,
+        0.13791
+      ],
+      "hind": [
+        488,
+        149,
+        0.140382
+      ],
+      "barrel": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    "Performance": {
+      "samples": 132,
+      "allStretch": 1070,
+      "allCompress": 1216,
+      "tiny": 0,
+      "stifle": [
+        914,
+        1161,
+        0.138012
+      ],
+      "hind": [
+        156,
+        55,
+        0.175279
+      ],
+      "barrel": [
+        0,
+        0,
+        0.0
+      ]
+    }
+  },
+  "schoolAfter": {
+    "Cinematic": {
+      "samples": 132,
+      "allStretch": 26224,
+      "allCompress": 18376,
+      "tiny": 12,
+      "stifle": [
+        20667,
+        17549,
+        0.139509
+      ],
+      "hind": [
+        5557,
+        827,
+        0.156702
+      ],
+      "barrel": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    "Balanced": {
+      "samples": 132,
+      "allStretch": 4744,
+      "allCompress": 4154,
+      "tiny": 2,
+      "stifle": [
+        4256,
+        4005,
+        0.13639
+      ],
+      "hind": [
+        488,
+        149,
+        0.140382
+      ],
+      "barrel": [
+        0,
+        0,
+        0.0
+      ]
+    },
+    "Performance": {
+      "samples": 132,
+      "allStretch": 1063,
+      "allCompress": 1212,
+      "tiny": 0,
+      "stifle": [
+        907,
+        1157,
+        0.136464
+      ],
+      "hind": [
+        156,
+        55,
+        0.175279
+      ],
+      "barrel": [
+        0,
+        0,
+        0.0
+      ]
+    }
+  },
+  "challengeBefore": {
+    "Cinematic": {
+      "samples": 198,
+      "allStretch": 387484,
+      "allCompress": 71363,
+      "tiny": 34,
+      "stifle": [
+        230465,
+        69238,
+        0.172283
+      ],
+      "hind": [
+        30185,
+        1826,
+        0.083814
+      ],
+      "barrel": [
+        126834,
+        299,
+        0.116746
+      ]
+    },
+    "Balanced": {
+      "samples": 198,
+      "allStretch": 83111,
+      "allCompress": 15747,
+      "tiny": 6,
+      "stifle": [
+        51595,
+        15409,
+        0.167836
+      ],
+      "hind": [
+        3724,
+        338,
+        0.083843
+      ],
+      "barrel": [
+        27792,
+        0,
+        0.107665
+      ]
+    },
+    "Performance": {
+      "samples": 198,
+      "allStretch": 19179,
+      "allCompress": 4365,
+      "tiny": 3,
+      "stifle": [
+        11742,
+        4325,
+        0.168192
+      ],
+      "hind": [
+        957,
+        40,
+        0.092932
+      ],
+      "barrel": [
+        6480,
+        0,
+        0.107239
+      ]
+    }
+  },
+  "challengeAfter": {
+    "Cinematic": {
+      "samples": 198,
+      "allStretch": 387698,
+      "allCompress": 69399,
+      "tiny": 32,
+      "stifle": [
+        230679,
+        67274,
+        0.171305
+      ],
+      "hind": [
+        30185,
+        1826,
+        0.083814
+      ],
+      "barrel": [
+        126834,
+        299,
+        0.116746
+      ]
+    },
+    "Balanced": {
+      "samples": 198,
+      "allStretch": 83112,
+      "allCompress": 15390,
+      "tiny": 5,
+      "stifle": [
+        51596,
+        15052,
+        0.166842
+      ],
+      "hind": [
+        3724,
+        338,
+        0.083843
+      ],
+      "barrel": [
+        27792,
+        0,
+        0.107665
+      ]
+    },
+    "Performance": {
+      "samples": 198,
+      "allStretch": 19177,
+      "allCompress": 4334,
+      "tiny": 3,
+      "stifle": [
+        11740,
+        4294,
+        0.167172
+      ],
+      "hind": [
+        957,
+        40,
+        0.092932
+      ],
+      "barrel": [
+        6480,
+        0,
+        0.107239
+      ]
+    }
+  }
+}
