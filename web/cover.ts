@@ -1,4 +1,3 @@
-import {grassLight} from './sward'
 import {fenceLight} from './fence-light'
 import {mastShade} from './mast'
 import * as T from 'three'
@@ -8,8 +7,14 @@ import {clip} from './mesh'
 // Linear colour at full occlusion. The cool sky remains visible to
 // the sand, while blades also lose the warm transmission at their tips.
 export function coveredFloor(sand:boolean){
- return sand?[.375,.467,.652]:grassLight(1-1/1.94,1.94)
+ // Sky illumination already carries blue. Avoid adding another blue
+ // transmission lobe to the shaded turf once the key is suppressed.
+ return sand?[.375,.467,.652]:[.326,.469,.535]
 }
+
+// The ground colour handles skylight. Block the solar contribution
+// separately, including the crown of each instanced clump in Athens.
+export const canopySunLoss=.94
 
 // Looking towards the sun reveals light transmitted through the tips
 // of short leaves. Only the key light carries this warm grazing lobe.
@@ -110,6 +115,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
    return lights.replace('getDirectionalLightInfo( directionalLight, directLight );',`
     getDirectionalLightInfo( directionalLight, directLight );
     #if UNROLLED_LOOP_INDEX == 0
+     ${projected?`directLight.color*=1.-${canopySunLoss}*coverAmount;`:''}
      vec3 viewGrass=normalize(cameraPosition-canopyPoint);
      float facingGrass=max(0.,-dot(viewGrass.xz,canopySun)*inversesqrt(.04+dot(canopySun,canopySun)));
      float rimGrass=facingGrass*facingGrass*(1.-abs(viewGrass.y))*(1.-coverAmount)${height};
@@ -121,7 +127,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
  const blade=tips?.onBeforeCompile,bladeKey=tips?.customProgramCacheKey
  if(tips&&blade&&bladeKey){
   const base=bladeKey.call(tips)
-  tips.customProgramCacheKey=()=>base+'-blade-cover'+(warm?'-tips':'')
+  tips.customProgramCacheKey=()=>base+'-blade-cover'+(projected?'-roof':'')+(warm?'-tips':'')
   tips.onBeforeCompile=(shader,r)=>{
    blade.call(tips,shader,r)
    project(shader)

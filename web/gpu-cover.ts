@@ -2,7 +2,7 @@ import {fenceLight} from './fence-light'
 import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type DirectionalLight,type Scene,type Group} from 'three'
 import {NodeMaterial,type WebGPURenderer} from 'three/webgpu'
 import {cameraPosition,mix,output,smoothstep,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
-import {backlitGrass,coverMap,coveredFloor,exposedLeaf,tipLight} from './cover'
+import {canopySunLoss,backlitGrass,coverMap,coveredFloor,exposedLeaf,tipLight} from './cover'
 
 // Use the footprint already present in the ground colours. Project
 // moving points along the light ray so the edge reaches the rider and
@@ -31,7 +31,8 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
    const facing=eye.xz.dot(slope).negate().div(slope.dot(slope).add(.04).sqrt()).max(0)
    const rim=facing.mul(facing).mul(eye.y.abs().oneMinus()).mul(amount.oneMinus())
    const gain=blade?rim.mul(smoothstep(...exposedLeaf,positionWorld.y)):rim
-   return vec3(...tipLight).mul(gain).add(1)
+   const light=vec3(...tipLight).mul(gain).add(1)
+   return site===0?light.mul(amount.mul(canopySunLoss).oneMinus()):light
  }
  if(tips instanceof NodeMaterial){
   const light=warm?transmission(true):null

@@ -1,6 +1,10 @@
-# Development release · 0.10.277
+# Development release · 0.10.278
 
 ## Current build
+
+[Athens grandstand shade](roof-grass.md) checks the light transition against four broadcast samples and replays the first triple on both renderers. Manifest 6f612d70ae33f9f5 lists 49 payloads totalling 15,735,230 bytes. Estimated gzip size is 12,112,997 bytes.
+
+## Previous build · 0.10.277
 
 [Spectator optics](crowd-optics.md) compares the close banks at both detail levels and across renderers. Manifest 120e043e37862ead lists 49 payloads totalling 15,735,099 bytes. Estimated gzip size is 12,112,932 bytes.
 

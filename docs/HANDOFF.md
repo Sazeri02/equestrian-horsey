@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.277** gives [spectators with cameras](crowd-optics.md) solid arms and recessed glass. Inspect distant transitions during lateral tracking.
+The current build **0.10.278** blocks [sunlight under the grandstand](roof-grass.md) on daytime Athens grass. Review the darker edge from ground level on hardware.
+
+Build **0.10.277** gives [spectators with cameras](crowd-optics.md) solid arms and recessed glass. Inspect distant transitions during lateral tracking.
 
 Build **0.10.276** uses [palms in timber tubs](combination-palms.md) to mark Athens combinations. Review variation and shadows at riding distance.
 
