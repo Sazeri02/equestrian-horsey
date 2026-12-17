@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.274** carries [helmet shade across the rider’s jaw](docs/jaw-light.md).
+**Development build 0.10.275** fits the [rider’s stock and pin](docs/stock-fold.md) to the moving collar.
+
+Build 0.10.274 carries [helmet shade across the rider’s jaw](docs/jaw-light.md).
 
 Build 0.10.273 gives [grass and sand directional wear from previous rounds](docs/prior-strides.md).
 

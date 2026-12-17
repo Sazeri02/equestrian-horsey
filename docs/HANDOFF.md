@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.274** shares [helmet shade across the jaw](jaw-light.md). Inspect the collar under moving lights and in profile.
+The current build **0.10.275** adds a [folded stock](stock-fold.md) with a tucked pin. Check the shoulder and lapel in profile.
+
+Build **0.10.274** shares [helmet shade across the jaw](jaw-light.md). Inspect the collar under moving lights and in profile.
 
 Build **0.10.273** adds [prior hoof tracks at fences](prior-strides.md). Inspect spacing through short combinations and lighting in the shade.
 

@@ -13,8 +13,8 @@ export function tailoring(root:T.Group,silk:T.Material,ivory:T.Material,brass:T.
  loft(root,lining,[[.514,.071,.068,.016],[.493,.071,.07,.015],[.479,.057,.055,.014]],36)
  // The inner and outer edges of each band are sampled in the same
  // order up the chest. Tuck the return under its neighbour at the notch.
- function band(mat:T.Material,side:number,rows:number[][],roll:number,folds=0){
-  const n=low?6:12,position=[],uv=[],index=[]
+ function band(mat:T.Material,side:number,rows:number[][],roll:number,folds=0,n=low?10:22){
+  const position=[],uv=[],index=[]
   for(let j=0;j<rows.length;j++){
    const [x,y,z,X,Y,Z]=rows[j]
    for(let i=0;i<=n;i++){
@@ -49,14 +49,21 @@ export function tailoring(root:T.Group,silk:T.Material,ivory:T.Material,brass:T.
    [.148,.323,-.003,.143,.332,.034],
    [.144,.383,-.003,.13,.39,.062],
    [.133,.422,-.003,.111,.436,.068],
-   [.115,.462,-.002,.092,.47,.056],
-   [.096,.492,-.002,.085,.492,.043]
+   [.115,.462,-.002,.089,.464,.057],
+   [.098,.478,-.002,.075,.48,.046]
   ],.003,.0032)
+  // A folded wrap follows the collar, disappearing beneath the
+  // lapel on each side. Its lower edge returns into the shirt.
   panel(linen,[
-   [.12,.452,-.002,.1,.462,.053],
-   [.117,.466,-.002,.096,.476,.056],
-   [.101,.483,-.002,.088,.494,.04]
-  ],.004)
+   [.12,.45,0,.082,.463,.061],
+   [.127,.454,0,.087,.465,.063],
+   [.123,.461,0,.084,.47,.064],
+   [.114,.469,0,.08,.478,.061],
+   [.112,.474,0,.077,.484,.057],
+   [.104,.482,0,.072,.49,.055],
+   [.1,.484,0,.07,.492,.055],
+   [.091,.484,0,.063,.491,.055]
+  ],.008,.0007)
   if(xc)continue
   const lapel=[
    [.142,.286,.001,.14,.289,.009],
@@ -74,12 +81,32 @@ export function tailoring(root:T.Group,silk:T.Material,ivory:T.Material,brass:T.
    [.091,.477,.063,.041,.476,.103],
    [.062,.484,.073,-.01,.485,.088]
   ],.006)
-  curve(root,silk,lapel.map(([x,y,z])=>[x+.0008,y,z*s]),.00155,14,5)
+  // Bring the inside edge back down to the shirt. A turned edge
+  // has depth in profile even when the front face is edge-on.
+  band(inset,s,lapel.map(([x,y,z])=>[x-.011,y,z-.0004,x,y,z]),.0002,0,2)
+  curve(root,silk,lapel.map(([x,y,z])=>[x-.0003,y,(z+.0007)*s]),.00155,20,5)
   curve(root,inset,[[.084,.447,.1*s],[.11,.448,.083*s],[.119,.446,.063*s]],.0011,6,5)
  }
- // A folded knot sits above the horizontal stock pin.
- loft(root,linen,[[.439,.005,.012,.129+lift],[.449,.009,.023,.124+lift],[.467,.011,.029,.114+.58*lift],[.479,.007,.022,.101+.31*lift]],20)
- curve(root,brass,[[.148+lift,.402,-.029],[.15+lift,.402,0],[.148+lift,.402,.029]],.00175,8,5)
- oval(root,brass,.152+lift,.402,0,.004,.0058,.0061)
- oval(root,ivory,.155+lift,.402,0,.003,.0036,.0036)
+ // The rolled upper edge returns into the wrap. A narrow pleat
+ // running down one side keeps the silk from reading as a solid bead.
+ const fold=loft(root,linen,[
+  [.436,.005,.011,.123+lift],[.439,.01,.014,.125+lift],
+  [.442,.015,.016,.126+lift],[.451,.016,.019,.124+lift],
+  [.463,.015,.024,.12+.7*lift],[.473,.014,.026,.114+.46*lift],
+  [.48,.011,.024,.109+.28*lift],[.483,.008,.021,.106+.16*lift],
+  [.486,.007,.018,.106+.12*lift],[.483,.004,.017,.098+.12*lift]
+ ],48)
+ const knot=fold.geometry.attributes.position
+ for(let i=0;i<knot.count;i++){
+  const y=knot.getY(i),z=knot.getZ(i),t=(y-.437)/.047
+  const pleat=(z+.007-.004*t)/.0041
+  const grip=Math.max(0,Math.min(1,(knot.getX(i)-.129+.028*t-lift*(1-t))/.009))
+  knot.setXYZ(i,knot.getX(i)-grip*.0038*Math.exp(-pleat*pleat),
+   y+.091*z-.0016*Math.sin(z*151+t)*t,z+.002-.004*t)
+ }
+ fold.geometry.computeVertexNormals()
+ curve(root,brass,[[.132+lift,.402,-.029],[.139+lift,.402,-.025],[.141+lift,.402,0],
+  [.139+lift,.402,.025],[.132+lift,.402,.029]],.00165,16,5)
+ oval(root,brass,.143+lift,.402,0,.004,.0058,.0061)
+ oval(root,ivory,.146+lift,.402,0,.003,.0036,.0036)
 }

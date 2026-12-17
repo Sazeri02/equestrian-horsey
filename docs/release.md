@@ -1,6 +1,10 @@
-# Development release · 0.10.274
+# Development release · 0.10.275
 
 ## Current build
+
+[Rider stock](stock-fold.md) compares the knot and pin at replay zoom and the collar in motion. Manifest ee8bf555d4b92929 lists 49 payloads totalling 15,731,863 bytes. Estimated gzip size is 12,111,521 bytes.
+
+## Previous build · 0.10.274
 
 [Jaw lighting](jaw-light.md) compares the join on both paths and measures the edge across three head poses. Manifest 4c7d1bf10c491417 lists 49 payloads totalling 15,731,137 bytes. Estimated gzip size is 12,111,184 bytes.
 
