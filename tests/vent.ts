@@ -77,3 +77,40 @@ console.log('Coat vent, shoulder of seam, airflow, lift, compression and seeking
   }
  }
 }
+
+// With the rider folded over a fence, the vent lifts independently
+// of the side seams and settles before the landing wave.
+{
+ const jacket=new Group(),torso=new Group()
+ const update=skirt(jacket,new MeshStandardMaterial(),false,false)
+ const pos=(jacket.children[0] as Mesh).geometry.attributes.position
+ function sample(seconds:number,flow=1){
+  for(const side of [-1,1])update(-1,side,new Vector3(0,0,.092*side),new Vector3(.32,-.28,.24*side),torso,flow,.32,.7,1,0,undefined,seconds)
+  return Array.from(pos.array)
+ }
+ const still=sample(-1),lift=sample(-.4)
+ assert.deepEqual(sample(-.85),still)
+ assert.deepEqual(sample(-.4,0),sample(-1,0))
+ let prev=still
+ for(let tick=-102;tick<=-22;tick++){
+  const pose=sample(tick/120)
+  for(let i=0;i<pose.length;i++)assert(Math.abs(pose[i]-prev[i])<.011,'Sudden motion at '+tick)
+  prev=pose
+ }
+ assert.deepEqual(sample(-.4),lift)
+ for(const i of [0,pos.count/2]){
+  const start=3*i,end=start+3*15*31
+  assert.deepEqual(still.slice(start,start+93),lift.slice(start,start+93))
+  assert.ok(lift[end]<still[end]-.085)
+  assert.ok(lift[end+1]>still[end+1]+.035)
+  const spacing=(pose:number[],k:number,step:number)=>Math.hypot(pose[k]-pose[k-step],pose[k+1]-pose[k+1-step])
+  for(let k=start+93;k<=end;k+=93){
+   assert.ok(Math.abs(spacing(lift,k,93)-spacing(still,k,93))<1e-6,'Stretched vent')
+   for(let j=k;j<k+90;j+=3){
+    const edge=(a:number[])=>Math.hypot(spacing(a,j+3,3),a[j+5]-a[j+2])
+    assert.ok(edge(lift)<1.8*edge(still),'Overstretched crosswise seam')
+   }
+  }
+  assert.ok(Math.abs(lift[end+90]-still[end+90])<.0001)
+ }
+}

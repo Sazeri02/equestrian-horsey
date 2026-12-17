@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.259** refines [the fold above the gaskin](thigh-motion.md). Inspect the rider’s coat during flight near 5493.35 s of horse1.mp4, especially how the vent rises before landing.
+The current build **0.10.260** gives the rider [a moving split hem on descent](flying-coat.md). Check the sunlit grandstand and colour of spectators against horse1.mp4 around 5497–5500 seconds.
+
+Build **0.10.259** refines [the fold above the gaskin](thigh-motion.md). Inspect the rider’s coat during flight near 5493.35 s of horse1.mp4, especially how the vent rises before landing.
 
 Build **0.10.258** adds [translucent hoof spray](water-spray.md) in arenas and cross-country. Inspect the fold between the rump and gaskin on landing.
 

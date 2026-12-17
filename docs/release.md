@@ -1,6 +1,10 @@
-# Development release · 0.10.259
+# Development release · 0.10.260
 
 ## Current build
+
+[The rider over the fence](flying-coat.md) includes a half-speed cloth comparison and a Trackside replay at normal speed. Manifest cf908c0b3289900a lists 49 payloads totalling 15,719,380 bytes. Estimated gzip size is 12,105,770 bytes.
+
+## Previous build · 0.10.259
 
 [Hindquarter motion](thigh-motion.md) checks the outer thigh on nine jumps in Athens, Rome and London. Manifest 242989b5940ea58d lists 49 payloads totalling 15,718,876 bytes. Estimated gzip size is 12,105,583 bytes.
 

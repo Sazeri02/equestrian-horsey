@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.259** adjusts [skin compression during the hind-leg tuck](docs/thigh-motion.md).
+**Development build 0.10.260** lets [the riding coat rise in flight](docs/flying-coat.md).
+
+Build 0.10.259 adjusts [skin compression during the hind-leg tuck](docs/thigh-motion.md).
 
 Build 0.10.258 gives hoof strikes and edge touches [different water spray](docs/water-spray.md).
 

@@ -273,7 +273,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
  const geo=new T.BufferGeometry(),pos=[],indices=[],color=[],uv=[]
  const n=30
  const flutter=!dress&&!xc
- const panel=[] as {spine:number,gather:number,draw:number,free:number,seam:number,v:number,bend:number,s:number,c:number,r:number,q:number}[]
+ const panel=[] as {spine:number,gather:number,draw:number,free:number,sail:number,seam:number,v:number,bend:number,s:number,c:number,r:number,q:number}[]
  for(const side of [-1,1]){
   const offset=pos.length/3
   for(let row=0;row<16;row++)for(let j=0;j<=n;j++){
@@ -308,6 +308,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
    const f=.38*j-3.7*t,g=side-5*t-.36*j
    const anchor=flutter?clip((y-.078)/.124):0
    panel.push({spine:anchor*anchor*(3-2*anchor),gather,draw,free:flutter?t*t*t*Math.exp(-((j/9)**2)):0,
+    sail:.5*(1+Math.cos(Math.PI*clip(j/28)))*clip((t-.32)*2.14),
     seam:flutter?Math.exp(-((j/5.1)**2)):0,v:t,bend:clip((.11-y)*6.8),
     s:Math.sin(f),c:Math.cos(f),r:Math.sin(g),q:Math.cos(g)})
    const shade=(row===15?.57:row===14?1.088:1)*(1-.115*Math.cos(7*a+.57*t)*t)
@@ -333,6 +334,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
  const q=new T.Quaternion(),origin=V(),axis=V()
  hem.name='Coat panels'
  hem.frustumCulled=false
+ const flatX=new Float64Array(n+1),flatY=new Float64Array(n+1)
  const dynamic=live as T.BufferAttribute
  dynamic.setUsage(T.DynamicDrawUsage)
  return (fold:number,side:number,hip:T.Vector3,knee:T.Vector3,torso:T.Group,flow=0,phase=0,seconds=0,flight=0,landing=0,lumbar?:T.Matrix4,incoming=Infinity)=>{
@@ -351,6 +353,12 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
   const p=.41*Math.sin(seconds*19),h=.41*Math.cos(seconds*19)
   const reach=.032+.038*clip(-fold)
   const depth=side<0?.005:0
+  // As the rider rises out of the saddle the two free edges lift
+  // before the landing wave. Rotate each strip about the row above
+  // it to preserve length down the back of the cloth. Reconstruct
+  // from the waist each time, including on backwards seeks.
+  const sweep=flutter&&flight>0&&flow>0&&incoming>-.85&&incoming<0
+  let swing=0
   // As the seat descends the coat gets air under it. The free edge
   // follows the waist with a delay and a smaller second excursion as
   // the rider sits up. Use replay time, even when seeking backwards.
@@ -358,9 +366,13 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
   let ca=1,sa=0,lift=0
   for(let i=start;i<start+length;i++){
    const x=original.getX(i),y=original.getY(i),z=original.getZ(i)
-   const {spine,gather,draw,free,seam,v,bend,s,c,r:sr,q}=panel[i]
+   const {spine,gather,draw,free,sail,seam,v,bend,s,c,r:sr,q}=panel[i]
    if(i===start||bend!==panel[i-1].bend){
     ca=Math.cos(angle*bend);sa=Math.sin(angle*bend)
+   }
+   if(sweep&&(i-start)%(n+1)===0){
+    const t=clip(1-((incoming+.494-.105*v-.016*side*v*v)/.34)**2)
+    swing=flow*flight*t*t*(.94-.043*side*v*v)
    }
    if(catching&&(i-start)%(n+1)===0){
     const age=incoming-.086*v-.012*side
@@ -380,6 +392,18 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
     const x0=X
     X+=spine*(back[0]*X+back[4]*Y+back[12]-X)
     Y+=spine*(back[1]*x0+back[5]*Y+back[13]-Y)
+   }
+   if(sweep){
+    const column=(i-start)%(n+1),last=i-n-1
+    if(i>=start+n+1){
+     const dx=X-flatX[column],dy=Y-flatY[column]
+     flatX[column]=X;flatY[column]=Y
+     const arc=swing*sail,a=Math.cos(arc),b=Math.sin(arc)
+     X=live.getX(last)+a*dx+b*dy
+     Y=live.getY(last)+a*dy-b*dx
+    }else{
+     flatX[column]=X;flatY[column]=Y
+    }
    }
    const overlap=seam*(lap+.012*v-.011*free*open)
    const dx=X-origin.x,dy=Y-origin.y
