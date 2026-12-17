@@ -1,6 +1,10 @@
-# Development release · 0.10.236
+# Development release · 0.10.237
 
 ## Current build
+
+[Reading the Athens double](ionic-waves.md) compares the two elements in the follow camera and documents pole clearance. Manifest b8641633941cdc31 lists 49 payloads totalling 15,698,493 bytes. Estimated gzip size is 12,096,538 bytes.
+
+## Previous build · 0.10.236
 
 [Keeping the sky and crowd in view](sky-flag-view.md) compares fourteen lossless frame pairs and records triangle counts. Manifest 33f896c8708faee7 lists 49 payloads totalling 15,697,173 bytes. Estimated gzip size is 12,095,965 bytes.
 

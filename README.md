@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.236** skips [sky and flag geometry outside the camera](docs/sky-flag-view.md).
+**Development build 0.10.237** adds [two distinct wave panels at the Athens double](docs/ionic-waves.md).
+
+Build 0.10.236 skips [sky and flag geometry outside the camera](docs/sky-flag-view.md).
 
 Build 0.10.235 softens the [shadow under the horse](docs/body-light.md) as it rises.
 

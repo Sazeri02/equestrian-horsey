@@ -41,6 +41,8 @@ The optional `BIT=1` camera includes the lower lip and bit ring. The default cam
 
 ### Verification since restart
 
+The full `npm test` suite passed on 0.10.235. On 0.10.236 fourteen WebGL 2 comparisons matched pixel for pixel. On 0.10.237 the wings, pole release and Athens riding checks passed, including software renders on WebGL 2 and WebGPU. Recheck the full suite after the next change. There is still no hardware sign-off.
+
 The full `npm test` suite passed on 0.10.225. The ridge update passed the weather, visibility and sky lighting tests. For 0.10.227 the harrow, track wear, sward and sand checks passed along with four Monaco views in each of WebGL 2 and WebGPU. These are software renders. The [tail recovery check](tail-recovery.md) passed across 100 recorded landings. The historical peak check below still fails on 49 of them. Compare both before changing the flick. [Watch the landing](../evidence/circuit/tail-recovery.mp4).
 
 ### Baseline at 0.10.223
@@ -53,7 +55,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.236** reduces [off-screen sky and flag submissions](sky-flag-view.md). Check frame pacing on hardware, then review the blue and orange double in Athens.
+The current build **0.10.237** distinguishes [the first and second elements of the Athens double](ionic-waves.md). Check how the trackside camera pans past the flags and spectators, then measure frame pacing on a physical GPU.
+
+Build **0.10.236** reduces [off-screen sky and flag submissions](sky-flag-view.md). Check frame pacing on hardware, then review the blue and orange double in Athens.
 
 Build **0.10.235** models [diffuse shade beneath the horse](body-light.md). Review the full ride on hardware and check distant scenery cost on the chase camera.
 

@@ -554,7 +554,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    coping(rail,g.w+.162)
    bake(rail,true);parts.push(rail)
   }else{
-   filler(p,g,design)
+   filler(p,g,design,low)
    const cream=design==='lattice',wave=(design==='athens'||design==='ionic')&&h-(g.l?.11:0)>.9
    for(let j=0;j<(g.l?2:1);j++){
     let z=-j*g.l,level=h-(g.l&&!j?.11:0)
@@ -566,7 +566,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
      for(const side of [-1,1])cup(p,side,w,height,depth,low)
      const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
      pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>
-      design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
+      design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
      if(b===0){bake(rail,true);parts.push(rail)}
     }
    }

@@ -59,7 +59,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
     wings++
    }
    const bar=new T.Group()
-   filler(bar,g,style)
+   filler(bar,g,style,low)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
     assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-(style==='courtyard'?.09:.4),key+' rail clearance')
@@ -147,6 +147,39 @@ for(let site=1;site<10;site++){
   assert(!event.g.some(g=>wingStyle(event,g)==='ionic'))
  }
 }
+
+// The suspended frieze reaches the posts at both ends. The foot of
+// the separate wave panel sits on the ground. Check the moving pole
+// against each outline through impact, bounce and reset.
+let waves=0
+for(const course of coursesAt(0))for(const g of course.g){
+ if(wingStyle(course,g)!=='ionic'||g.part>2)continue
+ for(const low of [true,false]){
+  const piece=new T.Group()
+  filler(piece,g,'ionic',low)
+  const first=g.part===1,level=g.h
+  assert(piece.getObjectByName(first?'Hanging wave':'Ground wave'))
+  const bounds=new T.Box3().setFromObject(piece,true)
+  if(first){
+   assert(bounds.min.y>level-.74)
+   for(const side of [-1,1]){
+    const postX=(g.w/2+.061)*side
+    const bracket=new T.Vector3(postX,level-.497,.073)
+    assert(piece.children[0].children.some(m=>new T.Box3().setFromObject(m,true).containsPoint(bracket)))
+   }
+  }else assert(bounds.min.y>0&&bounds.min.y<.002)
+  assert(bounds.max.y<level-.4)
+  const motion=fall(g,0)
+  for(let tick=0;tick<=240;tick++){
+   const {y,slide,tilt}=polePose(motion,tick/240)
+   const end=y-Math.abs(Math.sin(tilt))*(g.w+.162)/2
+   assert(end-.051>bounds.max.y||.051-slide<bounds.min.z)
+  }
+  waves++
+ }
+}
+assert(waves>0)
+console.log(waves,'Athens wave panels clear the released rail')
 
 // The plaster wing has a through window on each side. A loose rail
 // must pass behind the fixed blue gate, even at maximum tilt.

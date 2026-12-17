@@ -4,19 +4,20 @@ import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const root=process.env.OUT||'../ionic'
 mkdirSync(root,{recursive:true})
-const rich=true
-const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+const rich=true, gpu=!!process.env.GPU
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']})
 try{
  const p=await b.newPage({viewport:{width:960,height:540}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
  await p.route('**/circuit.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
- await p.goto((process.env.BASE||'http://localhost:5330/')+'circuit.html?graphics=gl')
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'circuit.html?graphics='+(gpu?'gpu':'gl'))
  await p.evaluate(async ([rich,compact])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts')
   const canvas=document.querySelector('canvas'),view=await gameView(canvas)
+  if((location.search.includes("gpu"))!==(view.backend==="WebGPU"))throw Error(view.backend)
   const {paceSections,Pace}=await import('/content/pace.ts')
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
   let run
@@ -46,6 +47,7 @@ try{
   }
   window.frame=(tick,camera)=>{
    run.seek(tick)
+   if(view.actor.horse.skeleton.bones.length!==205)throw Error("Wrong horse detail")
    const s=run.s
    view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS','NEXT   '+s[24])
@@ -61,8 +63,9 @@ try{
    console.log('Lighting',view.r.info.render.calls,view.scene.environment?.name||'direct',view.scene.environmentIntensity,view.scene.environmentRotation.y)
    return canvas.toDataURL('image/jpeg',.95).split(',')[1]
   }
- },[rich,true])
- for(const [angle,frames] of [[0,[-120,-81,-60,-36,-12,20,60,112,150]],[3,[-12,16,44,110]],[8,[-84,-46,-26]]]){
+ },[rich,!process.env.FULL])
+ const shots=process.env.STAND?[[7,[-48,22]]]:process.env.QUICK?[[0,[-81,-36,20,112,140]]]:[[0,[-120,-81,-60,-36,-12,20,60,112,150]],[3,[-12,16,44,110]],[8,[-84,-46,-26]]]
+ for(const [angle,frames] of shots){
   const take=await p.evaluate(()=>window.prepare(0,0,false,6))
   console.log(angle,take)
   for(const tick of frames){

@@ -296,11 +296,63 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  else city(wing,style,y,stop.trim,stop.gold,n)
 }
 
-export function filler(p:T.Group,g:Gate,style:string){
+// A carved wave with a returning tip. Extrude a single profile so both
+// faces and the edge catch the sun. The moulding follows the same path.
+function breaker(p:T.Group,x:number,y:number,width:number,height:number,dir:number,high:boolean,low:boolean){
+ const curve=new T.CurvePath<T.Vector2>()
+ const v=(u:number,h:number)=>new T.Vector2(x+dir*width*u,y+height*h)
+ curve.add(new T.CubicBezierCurve(v(-.46,0),v(-.18,.03),v(-.32,.83),v(.065,.83)))
+ curve.add(new T.CubicBezierCurve(v(.065,.83),v(.445,.83),v(.445,.25),v(.117,.28)))
+ curve.add(new T.CubicBezierCurve(v(.117,.28),v(-.08,.30),v(-.018,.57),v(.116,.55)))
+ const steps=low?13:24,path=curve.getSpacedPoints(steps)
+ const outline=(scale:number)=>{
+  const a:number[][]=[],b:number[][]=[]
+  for(let j=0;j<=steps;j++){
+   const centre=path[j],t=path[Math.min(j+1,steps)].clone().sub(path[Math.max(0,j-1)]).normalize()
+   const r=scale*height*(.139-.082*j/steps)
+   a.push([centre.x-r*t.y,centre.y+r*t.x])
+   b.push([centre.x+r*t.y,centre.y-r*t.x])
+  }
+  return [...a,...b.reverse()]
+ }
+ slab(p,high?0xffc568:0x123988,outline(1),.118,.103)
+ const inlay=outline(high?.61:.76)
+ for(const side of [-1,1])slab(p,high?cobalt:0x2469c2,inlay,.118+.060*side,.02)
+}
+
+function wavePanel(p:T.Group,g:Gate,level:number,low:boolean){
+ // The first panel hangs below the lower pole. The second is a deeper
+ // blue ground line with the waves turned back towards the centre.
+ const high=g.part===1
+ const w=g.w-.042,tiles=Math.round(w/(high?.43:.60)),pitch=w/tiles
+ const base=high?level-.698:.086
+ const height=high?.246:Math.min(.483,level-.565)
+ const panel=group(p)
+ panel.name=high?'Hanging wave':'Ground wave'
+ box(panel,cobalt,0,base,.118,w,high?.055:.119,.162)
+ box(panel,high?amber:0x428eda,0,base+.016,.118,w,.027,.176)
+ for(let i=0;i<tiles;i++){
+  const dir=high?1:i<tiles/2?1:-1
+  breaker(panel,(i+.5-tiles/2)*pitch,base+.02,pitch,height,dir,high,low)
+ }
+ for(const side of [-1,1]){
+  const x=side*(w/2-.047)
+  if(high){
+   // Catch the panel at both ends on the fixed standards. The falling
+   // top rail moves away from these brackets towards negative Z.
+   box(panel,cobalt,x,base+.118,.118,.06,.252,.099)
+   box(panel,0x2455a1,x+.057*side,base+.201,.123,.138,.069,.098)
+   box(panel,0x8696a4,x+.110*side,base+.201,.089,.044,.095,.071)
+  }else box(panel,cobalt,x,.04,.118,.129,.078,.214)
+ }
+}
+
+export function filler(p:T.Group,g:Gate,style:string,low=false){
  const level=g.h-(g.l?.11:0)
  if(style==='courtyard')blueGate(p,g.w,level)
  if(style==='meander')meanderPanel(p,g.w,level)
- if(style==='ionic'&&level>.9){
+ if(style==='ionic'&&level>.9&&(g.part===1||g.part===2))wavePanel(p,g,level,low)
+ else if(style==='ionic'&&level>.9){
   const w=g.w-.05,count=Math.round(w/.435),dx=w/count
   box(p,cobalt,0,level-.641,.088,w,.054,.114)
   for(let i=0;i<count;i++){
