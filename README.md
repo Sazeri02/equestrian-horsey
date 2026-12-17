@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.256** continues the [Athens grandstand shadow](docs/running-rail.md) from the grass over the rail and press lane.
+**Development build 0.10.257** adds [moving light in the water jump](docs/pool-light.md).
+
+Build 0.10.256 continues the [Athens grandstand shadow](docs/running-rail.md) from the grass over the rail and press lane.
 
 Build 0.10.255 fits [the bit and cheek straps](docs/snaffle.md) around finer steel rings.
 

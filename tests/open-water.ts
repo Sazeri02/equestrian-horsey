@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {surface} from '../web/open-water'
+import {surface,caustics} from '../web/open-water'
 import {coursesAt,visit,stops} from '../content/circuit'
 
 let pools=0,peak=0
@@ -15,7 +15,7 @@ for(const [site,stop] of stops.entries())for(const course of coursesAt(site)){
   const pool=surface(geo,g)
   const frame=(t:number)=>{
    pool.draw(t)
-   return [p,n,geo.attributes.color].map(a=>a.array.slice())
+   return [p,n,geo.attributes.color,geo.attributes.uv].map(a=>a.array.slice())
   }
   const [a,b]=g.d,[x,v]=g.p
   const dry=frame(45)
@@ -50,3 +50,14 @@ for(const [site,stop] of stops.entries())for(const course of coursesAt(site)){
 }
 assert.ok(pools>=108)
 console.log({pools,peak})
+
+const a=caustics(),b=caustics()
+assert.notEqual(a,b)
+assert.equal(a.image.data,b.image.data)
+assert.equal(a.wrapS,T.RepeatWrapping)
+assert.equal(a.wrapT,T.RepeatWrapping)
+assert(a.generateMipmaps)
+const blue=a.image.data.filter((_,i)=>i%4===2)
+assert(Math.max(...blue)-Math.min(...blue)>30)
+assert(a.image.data.every((v,i,p)=>i%4!==0||v<p[i+2]))
+a.dispose();b.dispose()

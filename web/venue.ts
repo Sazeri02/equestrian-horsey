@@ -3,7 +3,7 @@ import {housing,results} from './lamps'
 import {bankYaw,bankPitch,bankHeight,daylightAxis,mastShade} from './mast'
 import {canopyStrength,grassLight} from './sward'
 import {verge} from './verge'
-import {surface} from './open-water'
+import {surface,caustics} from './open-water'
 import {banks as waterBanks} from './oasis'
 import {pole,cup} from './poles'
 import {pot} from './pelargonium'
@@ -599,11 +599,11 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    pond.geometry.rotateX(-pi/2);pond.position.z=-l*.5
    let pos=pond.geometry.getAttribute('position')
    const shades=[]
-   const ripple=canvasTexture(256,256,ctx=>{
+   const ripple=k===2?caustics():canvasTexture(256,256,ctx=>{
     const rnd=rand(67);ctx.fillStyle='#729b9b';ctx.fillRect(0,0,256,256)
     for(let j=0;j<2400;j++){ctx.fillStyle=rnd()<.5?'#cbf7fe28':'#163a511e';ctx.fillRect(rnd()*256,rnd()*256,rnd()*17+2,rnd()*.95+.45)}
    })
-   ripple.wrapS=ripple.wrapT=T.RepeatWrapping;ripple.repeat.set(2,3)
+   ripple.wrapS=ripple.wrapT=T.RepeatWrapping;if(k!==2)ripple.repeat.set(2,3)
    const waterMat=pond.material as T.MeshStandardMaterial
    waterMat.map=waterMat.bumpMap=ripple;waterMat.color.setHex(0xd0ffff);waterMat.bumpScale=.031;waterMat.vertexColors=true;waterMat.roughness=.32
    if(k!==2){pond.castShadow=false;pond.renderOrder=2;waterMat.depthWrite=false;waterMat.roughness=.23}
@@ -619,7 +619,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
     if(k===2){
      const edge=clip((u-.78)/.22),rim=clip((vEdge-.88)/.12)
      const light=1-.58*edge*edge-.17*rim
-     shades.push(.31*light,.81*light,1.28*light,.99)
+     shades.push(.072*light,.395*light,.94*light,.99)
     }
     else{
      const luma=.84+.077*sin(a*1.5+b*2)+.042*cos(7*a-b)
@@ -633,8 +633,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    else{
     pond.name='Open water'
     pond.castShadow=false
-    waterMat.roughness=.145
-    waterMat.bumpScale=.009
+    waterMat.roughness=.123
+    waterMat.bumpScale=.013
     pool=surface(pond.geometry as T.PlaneGeometry,g)
    }
   if(k===2)for(let z of [-g.l,0])box(p,white,0,.056,z,width,.053,.132)

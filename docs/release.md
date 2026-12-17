@@ -1,6 +1,10 @@
-# Development release · 0.10.256
+# Development release · 0.10.257
 
 ## Current build
+
+[Light in the water jump](pool-light.md) compares clean flight and controlled strikes. Manifest 36de19da140ba27b lists 49 payloads totalling 15,717,179 bytes. Estimated gzip size is 12,104,884 bytes.
+
+## Previous build · 0.10.256
 
 [Grandstand shadow at the finish](running-rail.md) checks the light across the turf, three boards, apron and paving. Manifest 15d5eabecd7fd3a1 lists 49 payloads totalling 15,715,988 bytes. Estimated gzip size is 12,104,375 bytes.
 

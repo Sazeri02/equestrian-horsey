@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.256** extends [the grandstand shadow](running-rail.md) to the perimeter. Inspect the water jump for flat colour and missing reflections.
+The current build **0.10.257** moves [light across the pool floor](pool-light.md). Next address the heavy droplets visible after hoof contact.
+
+Build **0.10.256** extends [the grandstand shadow](running-rail.md) to the perimeter. Inspect the water jump for flat colour and missing reflections.
 
 Build **0.10.255** refines [the bit](snaffle.md). Check how the bright perimeter rail meets the grandstand shadow after fence two on Aegean lines.
 

@@ -9,6 +9,8 @@ const clamp=(x:number)=>Math.max(0,Math.min(1,x))
 export function surface(geometry:T.PlaneGeometry,g:Gate){
  const {position:p,normal:n,color:c}=geometry.attributes
  const rgba=c.array.slice()
+ const uv=geometry.attributes.uv as T.BufferAttribute
+ uv.setUsage(T.DynamicDrawUsage)
  const base=new Float32Array(p.count),taper=new Float32Array(p.count)
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),z=p.getZ(i)
@@ -58,11 +60,62 @@ export function surface(geometry:T.PlaneGeometry,g:Gate){
    p.setY(i,base[i]+s*Math.max(-.041,Math.min(.066,y)))
    const inv=1/Math.sqrt(1+(dx*dx+dz*dz)*s*s)
    n.setXYZ(i,-dx*s*inv,inv,-dz*s*inv)
+   // Project onto a liner about 14 cm beneath the moving surface.
+   // A broad swell advects the smaller ripples against the crosswind.
+   uv.setXY(i,(x+.17*dx+.052*Math.sin(b*.37-time)+.034*Math.cos(.24*d)+.032*time)/1.84,
+    (z+.17*dz+.036*Math.cos(a*.29+time)-.039*time)/.97)
    const light=1+.63*s*Math.tanh(2.6*dz-1.2*dx+8*y)
    const spark=s*(.46*clamp((dz-.049)*20)**3+clamp(foam))
    c.setXYZW(i,rgba[i*4]*light+spark,rgba[i*4+1]*light+.83*spark,rgba[i*4+2]*light+.59*spark,.99)
   }
-  p.needsUpdate=n.needsUpdate=c.needsUpdate=true
+  uv.needsUpdate=p.needsUpdate=n.needsUpdate=c.needsUpdate=true
  }
  return {add,clear,draw}
+}
+
+// Focus refracted sunlight on the shallow blue liner. Accumulate a
+// periodic field of rays onto a lower resolution grid so a moving
+// highlight has width and does not break up in the distance.
+let liner:Uint8Array<ArrayBuffer>|undefined
+function focusRays(size:number){
+ const energy=new Float32Array(size*size),samples=size*3
+ const tau=2*Math.PI
+ // Interfere ripples of different directions, frequencies and phases.
+ // Use integer frequencies to keep the tile periodic on both axes.
+ const waves=[[4,7,.62],[8,-4,.78],[1,11,.39],[13,2,.24],[6,4,.44],[3,-7,.61],[13,-7,.21],[6,13,.25],[7,-9,.32],[2,4,.73]]
+ const sine=waves.map((_,k)=>Float32Array.from({length:samples},(_,n)=>Math.sin(tau*n/samples+3.74*k)))
+ const index=new Int32Array(waves.length)
+ for(let j=0;j<samples;j++)for(let i=0;i<samples;i++){
+  let px=(i+.5)/3,py=(j+.5)/3
+  for(let w=0;w<waves.length;w++){
+   const a=waves[w]
+   const f=sine[w][index[w]]*a[2]*.0021*size
+   px+=a[0]*f;py+=a[1]*f
+   index[w]+=a[0]
+   if(index[w]>=samples)index[w]-=samples
+   if(i===samples-1)index[w]=(index[w]+a[1]+samples)%samples
+  }
+  const k=Math.floor(px),l=Math.floor(py),s=px-k,t=py-l
+  const x0=(k+size)%size,x1=(x0+1)%size,y0=(l+size)%size,y1=(y0+1)%size
+  energy[y0*size+x0]+=(1-s)*(1-t)
+  energy[y0*size+x1]+=s*(1-t)
+  energy[y1*size+x0]+=(1-s)*t
+  energy[y1*size+x1]+=s*t
+ }
+ const pixels=new Uint8Array(energy.length*4)
+ for(let i=0;i<energy.length;i++){
+  const gain=1-Math.exp(-energy[i]/16)
+  pixels[4*i]=107+94*gain;pixels[4*i+1]=122+73*gain
+  pixels[4*i+2]=163+47*gain;pixels[4*i+3]=255
+ }
+ return pixels
+}
+export function caustics(){
+ const size=128
+ liner??=focusRays(size)
+ const texture=new T.DataTexture(liner,size,size)
+ texture.wrapS=texture.wrapT=T.RepeatWrapping
+ texture.magFilter=T.LinearFilter;texture.minFilter=T.LinearMipmapLinearFilter
+ texture.generateMipmaps=true;texture.anisotropy=4;texture.needsUpdate=true
+ return texture
 }
