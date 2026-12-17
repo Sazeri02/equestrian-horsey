@@ -30,7 +30,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
  const coat=backend==='WebGPU'?await import('./gpu-coat'):undefined
  const audience=backend==='WebGPU'?(await import('./gpu-terrace')).followPair:undefined
- const grain=backend==='WebGPU'?(await import('./gpu-soil')).grain:undefined
+ const soil=backend==='WebGPU'?await import('./gpu-soil'):undefined
  const shelter=backend==='WebGPU'?(await import('./gpu-cover')).shelter:undefined
  const lens=backend==='WebGPU'?(await import('./gpu-lens')).lens:undefined
  let optics:ReturnType<NonNullable<typeof lens>>|undefined
@@ -146,10 +146,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    coat?.guardLight(actor.root)
    coat?.groom(actor.horse,actor.coatState,perf,c.circuit?.mount??h)
    face?.(actor.face,land.key)
-   grain?.(sc,c)
+   soil?.grain(sc,c)
    if(shelter&&!(r instanceof T.WebGLRenderer)&&(c.mode===0||c.mode===3)&&!c.night)canopy=shelter(r,sc,actor.root,land.key,c.circuit?.site??0)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
-   if(backend==='WebGL 2'&&c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light)
+   if(c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light,soil?.bankLight)
    if(backend==='WebGL 2')peakShade(actor.face)
    if(smooth&&light)restoreSun=daylight(sc)
    // The WebGPU material graph requests normals even for the

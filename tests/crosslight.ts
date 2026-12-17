@@ -19,3 +19,30 @@ for(const x of [-45,-21,0,21,45])for(const z of [-60,-19,0,19,60]){
  }
 }
 console.log({taps,reach})
+
+// The WebGPU graph must retain the live world-space centre, including
+// after a seek, and give the previous fragment output back on release.
+import {MeshLambertNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
+import {CanvasTexture} from 'three'
+import {vec4} from 'three/tsl'
+import {bankLight} from '../web/gpu-soil'
+for(const material of [new MeshLambertNodeMaterial(),new MeshStandardNodeMaterial()]){
+ const mask=new CanvasTexture(),centre=new Vector2(31,29)
+ const base=material instanceof MeshStandardNodeMaterial?vec4(.4,.6,.1,1):null
+ material.outputNode=base
+ const release=bankLight(material,mask,centre)
+ const out=material.outputNode
+ assert(out&&out!==base)
+ const values=new Set()
+ out.traverse(node=>{
+  values.add(node)
+  if('value' in node)values.add(node.value)
+ })
+ centre.set(-21,-37)
+ assert(values.has(centre)&&values.has(mask))
+ if(base)assert(values.has(base))
+ release()
+ assert.equal(material.outputNode,base)
+ material.dispose()
+ mask.dispose()
+}

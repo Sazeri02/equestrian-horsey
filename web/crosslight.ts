@@ -13,15 +13,9 @@ export function projectBank(p:T.Vector3,light:T.Vector3,out:T.Vector2){
 }
 const banks=[V(-50,21,57),V(-50,21,-57),V(50,21,57)]
 const joints=Array.from({length:4},(_,i)=>landmarks(i))
-export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:boolean){
- const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.Material>
- const mat=floor.material,old=mat.onBeforeCompile,key=mat.customProgramCacheKey,id=key.call(mat)
- const size=compact?256:512,span=40,scale=size/span
- const canvas=()=>{const c=document.createElement('canvas');c.width=c.height=size;return c.getContext('2d')!}
- const mask=canvas(),sum=canvas()
- const tex=new T.CanvasTexture(sum.canvas)
- tex.name='Floodlight shadows';tex.flipY=false;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter
- const centre=new T.Vector2()
+export type BankBinder=(mat:T.Material,tex:T.CanvasTexture,centre:T.Vector2)=>()=>void
+const bindGL:BankBinder=(mat,tex,centre)=>{
+ const old=mat.onBeforeCompile,key=mat.customProgramCacheKey,id=key.call(mat)
  mat.customProgramCacheKey=()=>id+'-bank-shadows'
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
@@ -41,6 +35,18 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
    #include <opaque_fragment>
   `)
  }
+ return ()=>{mat.onBeforeCompile=old;mat.customProgramCacheKey=key}
+}
+export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:boolean,bind:BankBinder=bindGL){
+ const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.Material>
+ const mat=floor.material
+ const size=compact?256:512,span=40,scale=size/span
+ const canvas=()=>{const c=document.createElement('canvas');c.width=c.height=size;return c.getContext('2d')!}
+ const mask=canvas(),sum=canvas()
+ const tex=new T.CanvasTexture(sum.canvas)
+ tex.name='Floodlight shadows';tex.flipY=false;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter
+ const centre=new T.Vector2()
+ const unbind=bind(mat,tex,centre)
  // Each bank receives a single coverage mask. Joints meeting or crossing
  // beneath the horse cannot darken one another inside the same silhouette.
  const src=V(),p=V(),q=new T.Vector2(),light=V()
@@ -106,5 +112,5 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
    sum.drawImage(mask.canvas,0,0)
   }
   sum.restore();tex.needsUpdate=true
- },release(){mat.onBeforeCompile=old;mat.customProgramCacheKey=key;tex.dispose()}}
+ },release(){unbind();tex.dispose()}}
 }

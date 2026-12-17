@@ -1,6 +1,10 @@
-# Development release · 0.10.284
+# Development release · 0.10.285
 
 ## Current build
+
+[Shadows across the triple](banks.md) shows how three banks project the pair over turf and sand during takeoff, flight and landing. Manifest d7f67565cb494f98 lists 49 payloads totalling 15,741,815 bytes. Estimated gzip size is 12,115,599 bytes.
+
+## Previous build · 0.10.284
 
 [Ringside under floodlights](enamel.md) compares a moving inspection lens in the lane with the daylight roof shade in WebGPU. Manifest aa963a8c995d201c lists 49 payloads totalling 15,741,561 bytes. Estimated gzip size is 12,115,450 bytes.
 
