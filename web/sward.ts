@@ -18,10 +18,12 @@ export function turnScuff(dx:number,dv:number,nx:number,nv:number){
  const bend=2*(dx*nv-dv*nx)/(l*n*(l+n))
  return Math.sign(bend)*clip((Math.abs(bend)-.038)*9)
 }
-export function sward(c:Course){
+// Both competition surfaces inherit the same history of earlier rounds.
+// Keep the sand free of the grass-specific colour and drought field.
+export function groundTraffic(c:Course,grass=false){
  const site=c.circuit?.site??0
- const [red,green,blue,stress]=mixes[site]
- const field=noise(4431+site*187)
+ const stress=mixes[site][3]
+ const field=grass?noise(4431+site*187):undefined
  // Stamp a quarter-metre grid in floor coordinates. Arc points are
  // closer together than straight points, so weight by distance travelled.
  const w=361,h=481
@@ -76,6 +78,7 @@ export function sward(c:Course){
  }
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const x=i*.25-45,z=j*.25-60,k=j*w+i
+  if(!field){traffic[k]=Math.max(0,traffic[k]);continue}
   const moisture=field(.096*x-.058*z,.058*x+.096*z)
   const edge=Math.hypot(Math.max(Math.abs(x)-33,0),Math.max(Math.abs(z)-48,0))
   const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
@@ -86,6 +89,12 @@ export function sward(c:Course){
   const i=Math.floor(u),j=Math.floor(v),k=i+j*w,a=u-i,b=v-j
   return (traffic[k]*(1-a)+traffic[k+1]*a)*(1-b)+(traffic[k+w]*(1-a)+traffic[k+w+1]*a)*b
  }
+ return {wear,traffic,w,h}
+}
+export function sward(c:Course){
+ const site=c.circuit?.site??0
+ const [red,green,blue,stress]=mixes[site]
+ const {wear}=groundTraffic(c,true)
  return {red,green,blue,stress,wear,straw:summer(site),overcast:canopyStrength(site,c.night)}
 }
 

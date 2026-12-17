@@ -38,17 +38,23 @@ TIMING=1 GL=0 OUT=../review/gpu node tests/present-ride.mjs
 
 The optional `BIT=1` camera includes the lower lip and bit ring. The default camera still tracks the nostril. `TIMING=1` instruments the Vite response for the test browser only. It requires the current display code in `web/main.ts`. Omit it for a packaged build. The metric counts game draw submissions per second during the ride. Browser animation callbacks can be much more frequent. Both automated paths use SwiftShader.
 
+### Verification since restart
+
+The full `npm test` suite passed on 0.10.225. The ridge update passed the weather, visibility and sky lighting tests. For 0.10.227 the harrow, track wear, sward and sand checks passed along with four Monaco views in each of WebGL 2 and WebGPU. These are software renders. The optional historical landing check below remains separate from the main suite. Inspect the high tail in horse1.mp4 at 4813.3–4813.7 seconds and the grey settling at 5235.6–5236.6. Check the full arc and recovery before deciding whether a peak above the dock is an error.
+
 ### Baseline at 0.10.223
 
 - The production build succeeded. The 21-effort rise test, 277 paired poses, 30 exact replay seeks, Cinematic rig checks and lip surface test passed. Both keyboard rides cleared fence 1 at 3.67 s and finished at 6.50 s with zero faults. Two software runs per backend measured 1.65–1.80 WebGL 2 and 0.70–0.92 WebGPU draw submissions per second at 720 × 405. The replay clip is sampled offline. Native GPU throughput remains unknown.
-- Run `npm test` and `npm run build` before shipping the next change. The full suite was last recorded at 0.10.219. The later work used focused checks. Run `node tools/quality.mjs` separately. All 49 payloads validate. Exit 1 still flags horse, feet, rider, tack, stadium, court and field for visual review.
+- Run `npm test` and `npm run build` before shipping the next change. Run `node tools/quality.mjs` separately. All 49 payloads validate. Exit 1 still flags horse, feet, rider, tack, stadium, court and field for visual review.
 - **Known failure reproduced on 0.10.223.** Run `VERSION=baseline node tests/landings.mjs --check`. Across [100 recorded landings](../evidence/circuit/landing-223.json), 48 tail peaks exceeded the old trailing limit and eight occurred on tick 12, one tick earlier than allowed. The two groups overlap. In total 49 landings missed one or both limits. The highest tip rose 0.3445 m above the dock. Inspect the motion against horse1.mp4 at 4812.1–4814.1 and 5137.25–5137.75 before changing the animation or acceptance limits. The more expressive tail can rise in real footage. Its timing and range need a visual check.
 
 The earlier cloud workspace had under 300 MB free at handoff. Use a fresh workspace or verify free space before capturing video. The repository contains the playable build, source and selected evidence. Scratch copies, local caches and the two private reference files are excluded.
 
 ## Build history
 
-The current build **0.10.226** includes [matched views of three skylines](ridge-sun.md). Check a long pan along the open sides.
+The current build **0.10.227** includes [sand under repeated traffic](sand-lines.md). Compare both renderers through a rollback and landing.
+
+Build **0.10.226** includes [matched views of three skylines](ridge-sun.md). Check a long pan along the open sides.
 
 Build **0.10.225** includes [matched turf comparisons](managed-turf.md). Check the transition into canopy shade and scuffs on tight turns.
 

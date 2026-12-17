@@ -1,10 +1,10 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
-import {normalMap,materialNormal,cameraViewMatrix,vec4,normalLocal,transformNormalToView,varying,vertexColor,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
+import {positionLocal,normalMap,materialNormal,cameraViewMatrix,vec4,normalLocal,transformNormalToView,varying,vertexColor,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
 import type * as T from 'three'
 import {bends} from './footing-scans'
 import {harrow} from './harrow'
 import {rollPattern} from './mowing'
-import {fineLayer,soilScan} from './ring-soil'
+import {fineLayer,soilScan,rakedWear} from './ring-soil'
 import type {Course} from '../content/courses'
 
 // Both the base field and the inserted sand patches use arena UVs.
@@ -65,7 +65,11 @@ export function grain(scene:T.Scene,c:Course){
   const sample=texture(tex,vec2(a,y).mul(.108))
   const depth=float(1.15).sub(wear.mul(.84)).add(sample.r.sub(.55).mul(.64)).clamp(.14,1)
   const teeth=a.add(y.mul(3.7).add(x).sin().mul(.008)).mul(rake.frequency)
+  const historyUV=local.mul(4).add(vec2(180.5,240.5)).div(vec2(361,481))
+  const pressure=texture(rakedWear.get(source)!,historyUV).r
+  const imprint=smoothstep(.0003,.006,positionLocal.y.abs())
   const relief=smoothstep(.9,3.8,teeth.fwidth()).oneMinus().mul(depth)
+   .mul(pressure.mul(.94).oneMinus()).mul(imprint.oneMinus())
   // Same view-space rake slope as in ring-soil, on top of the scan
   // or the fallback bump surface when the offline pack is incomplete.
   const slope=teeth.cos().mul(.084).sub(teeth.mul(2).sin().mul(.043)).mul(relief)

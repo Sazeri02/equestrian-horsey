@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.226** adds [directional light and erosion detail to the distant hills](docs/ridge-sun.md).
+**Development build 0.10.227** breaks up [rake lines on worked sand](docs/sand-lines.md).
+
+Build 0.10.226 adds [directional light and erosion detail to the distant hills](docs/ridge-sun.md).
 
 Build 0.10.225 concentrates [grass wear on the competition line](docs/managed-turf.md).
 

@@ -3,7 +3,7 @@ import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
 import {arenaLight} from './arena-light'
 import {sward} from './sward'
-import {harrow} from './harrow'
+import {harrow,sandTraffic} from './harrow'
 import {scannedSoil} from './footing-scans'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
@@ -15,11 +15,20 @@ import type {Course} from '../content/courses'
 // A single map covers the 90 by 120 m arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
 export const fineLayer=new WeakMap<T.Material,T.Texture>()
+export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
 export const soilScan=new WeakMap<T.Material,T.Texture>()
 export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
  const grass=sand?undefined:sward(c)
+ const prior=sand?sandTraffic(c):undefined
+ if(prior){
+  const {pixels,w,h}=prior
+  const map=new T.DataTexture(pixels,w,h,T.RedFormat)
+  map.minFilter=map.magFilter=T.LinearFilter;map.needsUpdate=true
+  rakedWear.set(mat,map)
+  mat.addEventListener('dispose',()=>map.dispose())
+ }
  const mast=mastShade(c.circuit?.site??0,c.night)
  const incidence=arenaLight(c.circuit?.site??0,c.night)
  const fine=low?undefined:litterMap(sand)
@@ -51,9 +60,14 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     const rut=Math.sin(edge*4.97+.41*patch+clump)
     if(sand){
      const moisture=clip(rake.damp+patch*.81+.46*clump+.26*grain)
-     const ridges=rake.tracks(x,z,patch,clump,grain,rail)
-     const d=1.057+.87*(l-1)+ridges+.17*(r()-.5)-.062*boundary-.126*moisture+rail*(.054*rut-.091)
-     data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14)
+     // The darker layer below the dry surface breaks through in
+     // narrow clods where overlapping hoofprints cut into the bed.
+     const pressure=prior!.wear(x,z)
+     const churn=clip(pressure*(1+.67*clump+.82*grain))
+     const ridges=rake.tracks(x,z,patch,clump,grain,rail)*(1-.92*churn)
+     const d=1.027+.72*(l-1)+ridges+(.103+.16*churn)*(r()-.5)-.062*boundary
+       -.097*moisture+rail*(.054*rut-.091)-churn*(.094+.082*moisture)
+     data[n++]=d*(rake.red+dry*5);data[n++]=d*(rake.green+dry*9);data[n++]=d*(rake.blue+dry*14-9*churn)
     }else{
      const {wear,red,green,blue}=grass!
      const worn=rail*(.52-.31*rut+.24*grain)
@@ -155,7 +169,10 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    vec3 grains=texture2D(bumpMap,rake*.108).rgb;
    float wear=clamp(1.15-.84*rail+.64*(grains.r-.55),.14,1.);
    float tines=(rake.x+.008*sin(3.7*rake.y+track.x))*harrow.z;
-   float relief=(1.-smoothstep(.9,3.8,fwidth(tines)))*wear;
+   vec2 historyUV=(local*4.+vec2(180.5,240.5))/vec2(361.,481.);
+   float pressure=texture2D(sandHistory,historyUV).r;
+   float imprint=smoothstep(.0003,.006,abs(sandHeight));
+   float relief=(1.-smoothstep(.9,3.8,fwidth(tines)))*wear*(1.-.94*pressure)*(1.-imprint);
    float ridge=.043*sin(tines)+.019*cos(2.*tines);
    diffuseColor.rgb*=1.+relief*ridge;
    diffuseColor.rgb*=clamp(.24+.76*grains.g/.49,.59,1.43);
@@ -179,6 +196,9 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
   if(sand){
+   shader.uniforms.sandHistory={value:rakedWear.get(mat)}
+   shader.vertexShader='varying float sandHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n sandHeight=transformed.y;')
+   shader.fragmentShader='uniform sampler2D sandHistory; varying float sandHeight;\n'+shader.fragmentShader
    shader.uniforms.harrow={value:new T.Vector4(rake.x,rake.z,rake.frequency,rake.phase)}
    shader.fragmentShader='uniform vec4 harrow;\n'+shader.fragmentShader
    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
@@ -219,7 +239,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'harrowed-sand-4':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?'-loose':'')
+ mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?'-loose':'')
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass
 }

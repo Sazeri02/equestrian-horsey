@@ -52,3 +52,30 @@ for(const [tile,extent] of [[2.6,90],[3.35,120]]){
   assert(rms>.15&&rms<.29)
  }
 }
+
+import {sandTraffic} from '../web/harrow'
+import {coursesAt,visit} from '../content/circuit'
+for(let site=0;site<10;site++){
+ const course=visit(coursesAt(site)[3],site,0,true)
+ const {w,h,pixels,wear}=sandTraffic(course)
+ assert.deepEqual(pixels,sandTraffic(visit(coursesAt(site)[3],site,3,true)).pixels)
+ assert.equal(w,361)
+ assert.equal(h,481)
+ let disturbed=0,clear=0,count=0
+ for(const g of course.g){
+  if(!g.k)continue
+  const read=(u:number)=>wear(g.p[0]+g.d[0]*u,-g.p[1]-g.d[1]*u)
+  disturbed+=read(g.l+2.35)+read(-2)
+  clear+=read(.5*g.l)
+  count++
+ }
+ assert.ok(disturbed/(2*count)>.74&&clear/count<.28)
+ // World +z points down the data texture. The two ends of the ring
+ // must sample the same texels in the baked colour and both shaders.
+ for(let j=0;j<h-1;j+=17)for(let i=0;i<w-1;i+=19){
+  const x=i*.25-45,z=j*.25-60
+  const u=(4*x+180.5)/361,v=(4*z+240.5)/481
+  assert.ok(Math.abs(wear(x,z)-pixels[Math.floor(v*h)*w+Math.floor(u*w)]/255)<1e-6)
+ }
+ console.log(site,count,disturbed/(2*count),clear/count)
+}

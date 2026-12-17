@@ -1,3 +1,20 @@
+import {groundTraffic} from './sward'
+import type {Course} from '../content/courses'
+import {clip} from './mesh'
+
+// Keep the raked surface intact until tracks overlap. Quantise the
+// history once so baking and shading read exactly the same pressure.
+export function sandTraffic(c:Course){
+ const {wear,traffic,w,h}=groundTraffic(c)
+ const pixels=new Uint8Array(w*h)
+ for(let i=0;i<traffic.length;i++){
+  const t=clip((traffic[i]-.055)*1.24)
+  pixels[i]=Math.round(255*t*(2-t))
+  traffic[i]=pixels[i]/255
+ }
+ return {wear,pixels,w,h}
+}
+
 // Travel direction, working width (m), spacing between teeth (m),
 // surface moisture and base colour of the sand and fibre mixture.
 const rings=[
