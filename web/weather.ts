@@ -110,6 +110,7 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
  const uv=dome.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setY(i,Math.max(0,2*uv.getY(i)-1))
  const o=mesh(sky,dome,new T.MeshBasicMaterial({side:T.BackSide,map:tex,fog:false}))
+ o.userData.cloudDome=true
  o.name='Cloud layer';o.castShadow=o.receiveShadow=false;o.renderOrder=100
  const axis=light.sun.clone().normalize()
  const haze=new T.Color(light.fog),earth=new T.Color(),rock=new T.Color()

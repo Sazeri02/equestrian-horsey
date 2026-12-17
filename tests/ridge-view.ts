@@ -11,8 +11,8 @@ let cases=0,excluded=0,kept=0
 for(const low of [true,false]){
  sky.clear()
  atmosphere(sky,low?0:2,false,{sun:V(19,31,-16),late:false,soft:false,sky:0xfff4d9,mid:0x88bfe9,zenith:0x245a9a,key:0xffefd6,fog:0xdde4e5},low)
- const layers=sky.children.filter(m=>m.userData.meridian) as T.Mesh<T.BufferGeometry>[]
- assert.equal(layers.length,3)
+ const layers=sky.children.filter(m=>m.userData.meridian||m.userData.cloudDome) as T.Mesh<T.BufferGeometry>[]
+ assert.equal(layers.length,4)
  const originals=layers.map(m=>m.geometry)
  for(const aspect of [.54,1.777,2.4])for(const a of [0,.001,1.83,3.14,4.1,6.282,0]){
   sky.position.set(62*a,0,-219*a)
@@ -32,7 +32,7 @@ for(const low of [true,false]){
      }
      box.makeEmpty()
      for(let k=0;k<3;k++)box.expandByPoint(p.fromBufferAttribute(xyz,index.getX(j+k)).applyMatrix4(m.matrixWorld))
-     assert.ok(!frustum.intersectsBox(box),'Missing visible ridge triangle at '+j)
+     assert.ok(!frustum.intersectsBox(box),'Missing visible sky or ridge triangle at '+j)
      excluded++
     }
     if(m.visible)assert.equal(found,m.geometry.drawRange.count)
@@ -43,4 +43,4 @@ for(const low of [true,false]){
  }
 }
 assert.ok(excluded>kept*3&&kept>10000)
-console.log('Mountain visibility, triangle order and restoration', {cases,excluded,kept})
+console.log('Cloud and mountain visibility, triangle order and restoration', {cases,excluded,kept})

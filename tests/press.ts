@@ -39,6 +39,8 @@ for(const low of [true,false])withDetail(low,()=>{
   state[0]=tick;waving(state)
   let i=0
   for(const person of people){
+   const bounds=flags.geometry.userData.flagRuns[person.team!]
+   assert.equal(bounds.start,6*i/4)
    const grip=person.grip!
    assert.ok(grip)
    for(let j=0;j<8;j++){
@@ -57,7 +59,9 @@ for(const low of [true,false])withDetail(low,()=>{
      if(y)assert.deepEqual(read(j+k),read(j+k-2))
     }
    }
-   i+=8+cols*4*rows
+   const end=i+8+cols*4*rows
+   for(;i<end;i++)assert.ok(bounds.box.containsPoint(read(i)))
+   assert.equal(bounds.end,6*i/4)
   }
   assert.equal(p.count,i)
  }

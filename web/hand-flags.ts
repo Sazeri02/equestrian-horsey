@@ -32,6 +32,14 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(tri)
  // Diffuse light transmitted through the cloth on the roofed side.
  const flags=new T.Mesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}))
+ // Each cloth starts on a staff fixed to the spectator's hand. Every
+ // row adds at most its full arc length to the distance from that grip,
+ // including during a cheer. Keep this conservative bound across poses.
+ g.userData.flagRuns=fans.map(({grip,span,rows,width,start})=>{
+  const reach=.87+span
+  const box=new T.Box3(grip.clone().addScalar(-reach),grip.clone().addScalar(reach))
+  return {box,start:start/4*6,end:(start/4+2+rows*width)*6}
+ })
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
  const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity)=>{
   for(const {span,width,rows,start,grip,phase,s,c} of fans){

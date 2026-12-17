@@ -1,6 +1,10 @@
-# Development release · 0.10.235
+# Development release · 0.10.236
 
 ## Current build
+
+[Keeping the sky and crowd in view](sky-flag-view.md) compares fourteen lossless frame pairs and records triangle counts. Manifest 33f896c8708faee7 lists 49 payloads totalling 15,697,173 bytes. Estimated gzip size is 12,095,965 bytes.
+
+## Previous build · 0.10.235
 
 [Beneath the horse](body-light.md) compares the turn on both surfaces and checks the first draw on both renderers. Manifest 46e397ea1848ecf2 lists 49 payloads totalling 15,696,659 bytes. Estimated gzip size is 12,095,719 bytes.
 

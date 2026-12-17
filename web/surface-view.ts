@@ -3,6 +3,7 @@ import * as T from 'three'
 // Narrow the submitted index range without changing the ground used by
 // the riding model, survey cameras or ray tests. Ground meshes are direct
 // scene children. They receive shadows but do not cast them.
+type Run={box:T.Box3,start:number,end:number}
 function strips(source:T.BufferGeometry,court:boolean,step=60){
  const positions=source.attributes.position as T.BufferAttribute,order=source.index!
  const geometry=new T.BufferGeometry()
@@ -18,22 +19,28 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  // Keep the original triangle order even at the clipped edges of a ditch.
  // One run usually covers ten adjacent grid squares in a single row.
  // The horizon instead uses a strip of six neighbouring longitudes.
- const bounds:T.Box3[]=[],point=new T.Vector3(),world=new T.Box3()
- const visible=new Uint8Array(Math.ceil(order.count/step))
+ const flags=source.userData.flagRuns as Run[]|undefined
+ const runs:Run[]=flags??[],point=new T.Vector3(),world=new T.Box3()
+ const visible=new Uint8Array(flags?.length??Math.ceil(order.count/step))
  let lastPosition=-1,lastIndex=-1,lastCount=-1
  return (matrix:T.Matrix4,frustum:T.Frustum,sun?:T.Frustum)=>{
   const count=Math.min(order.count,source.drawRange.count)
   const edited=lastIndex!==order.version
-  const rebuild=(!court&&edited)||lastPosition!==positions.version||lastCount!==count
+  const rebuild=(!court&&edited)||(!flags&&lastPosition!==positions.version)||lastCount!==count
   if(rebuild){
    const reference=original??order.array
    const all=new T.Box3()
-   for(let i=0,j=0;i<count;i+=step,j++){
-    const b=bounds[j]??=new T.Box3()
+   if(flags)for(const run of flags)all.union(run.box)
+   else for(let i=0,j=0;i<count;i+=step,j++){
+    const end=Math.min(i+step,count)
+    const run=runs[j]??={start:i,end,box:new T.Box3()}
+    run.end=end
+    const b=run.box
     b.makeEmpty()
-    for(let n=i;n<Math.min(count,i+step);n++)b.expandByPoint(point.fromBufferAttribute(positions,reference[n]))
+    for(let n=i;n<end;n++)b.expandByPoint(point.fromBufferAttribute(positions,reference[n]))
     all.union(b)
    }
+   if(!flags)runs.length=Math.ceil(count/step)
    geometry.boundingBox=all
    geometry.boundingSphere=all.getBoundingSphere(new T.Sphere())
    lastPosition=positions.version;lastCount=count
@@ -49,18 +56,18 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
   if(!inside(geometry.boundingBox!))return null
   let changed=edited
   lastIndex=order.version
-  for(let i=0,j=0;i<count;i+=step,j++){
-   const keep=Number(inside(bounds[j]))
+  for(let j=0;j<runs.length;j++){
+   const keep=Number(inside(runs[j].box))
    if(visible[j]!==keep){visible[j]=keep;changed=true}
   }
   if(changed){
    // WebGPU promotes short indices at upload. Write through the
    // attribute so subsequent turns update the current array.
    let length=0
-   for(let i=0,j=0;i<count;i+=step,j++)if(visible[j]){
-    const end=Math.min(i+step,count)
-    index.array.set(order.array.subarray(i,end),length)
-    length+=end-i
+   for(let j=0;j<runs.length;j++)if(visible[j]){
+    const {start,end}=runs[j]
+    index.array.set(order.array.subarray(start,end),length)
+    length+=end-start
    }
    geometry.setDrawRange(0,length)
    if(length){
@@ -124,7 +131,12 @@ export function surfaceView(){
     for(const band of obj.children){
      if(band instanceof T.Mesh&&band.visible&&!band.castShadow&&band.userData.meridian)
       selectMesh(band,band.matrixWorld,6*band.userData.meridian)
+     else if(band instanceof T.Mesh&&band.visible&&!band.castShadow&&band.userData.cloudDome)
+      selectMesh(band,band.matrixWorld,48)
     }
+   }else if(obj instanceof T.Mesh&&!obj.castShadow&&obj.geometry.userData.flagRuns){
+    obj.updateMatrix()
+    selectMesh(obj,obj.matrix)
    }else if(ground&&obj instanceof T.Mesh&&!obj.castShadow&&obj.userData.groundGrid){
     obj.updateMatrix()
     selectMesh(obj,obj.matrix)

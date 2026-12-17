@@ -53,7 +53,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.235** models [diffuse shade beneath the horse](body-light.md). Review the full ride on hardware and check distant scenery cost on the chase camera.
+The current build **0.10.236** reduces [off-screen sky and flag submissions](sky-flag-view.md). Check frame pacing on hardware, then review the blue and orange double in Athens.
+
+Build **0.10.235** models [diffuse shade beneath the horse](body-light.md). Review the full ride on hardware and check distant scenery cost on the chase camera.
 
 Build **0.10.234** includes [canter rein contact](canter-contact.md). Check Mistral at speed and inspect how well the horse sits in the light as it crosses the grandstand shadow.
 
