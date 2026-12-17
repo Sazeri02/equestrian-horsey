@@ -29,7 +29,7 @@ export const ribExpansion=`
 `
 export const pigment=grain()
 export function coat(which:number,low:boolean){
- const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.493,sheen:.36,sheenColor:0xa57a5e,sheenRoughness:.67})
+ const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.493,ior:1.55,sheen:.36,sheenColor:0xa57a5e,sheenRoughness:.67})
  const state=new T.Vector3()
  m.color.setRGB(.59,.56,.54)
  if(which===1)m.color.setRGB(.081,.305,.705)
@@ -84,6 +84,28 @@ export function coat(which:number,low:boolean){
     #ifdef USE_SHEEN
      material.sheenColor*=1.+.57*sheenBand;
     #endif
+   `)
+  // A broad second reflection from tilted hair scales. Reuse the
+  // shadowed incident light so roof, rail and self-shadowing apply
+  // to the warm return. Keep the usual surface reflection as well.
+  if(!low)shader.fragmentShader=shader.fragmentShader
+   .replace('#include <lights_physical_pars_fragment>',`
+    #include <lights_physical_pars_fragment>
+    vec3 hairReturn(vec3 L,vec3 V,vec3 N,vec3 T,vec3 dye,float weight){
+     vec3 H=L+V;
+     H*=inversesqrt(max(dot(H,H),1.e-7));
+     float axis=dot(H,T)-.115;
+     float across=dot(H,cross(N,T));
+     float falloff=exp2(-29.*axis*axis-10.*across*across);
+     return sqrt(max(dye,vec3(0.)))*weight*falloff*max(0.,dot(N,L));
+    }
+   `)
+   .replace('#include <lights_fragment_begin>',`
+    #undef RE_Direct
+    #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R); R.directSpecular+=L.color*hairReturn(L.direction,V,N,along,M.diffuseColor,returnWeight)
+    float returnWeight=(1.-skin)*hideData.x*(.076+.168*sheenBand+.056*bloom);
+    #include <lights_fragment_begin>
+    #undef RE_Direct
    `)
   // Integrate a short tapered line in rest space. The second projection
   // keeps strands visible over the top of the crest and down the face.
@@ -161,7 +183,7 @@ export function coat(which:number,low:boolean){
    #include <opaque_fragment>
   `)
  }
- m.customProgramCacheKey=()=>low?'field-coat-10':'portrait-coat-11'
+ m.customProgramCacheKey=()=>low?'field-coat-10':'portrait-coat-12'
  return {m,state}
 }
 

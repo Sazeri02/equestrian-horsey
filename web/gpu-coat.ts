@@ -1,5 +1,5 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import {diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
 import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
@@ -15,6 +15,7 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
  m.color.copy(base.color)
  if(m instanceof MeshPhysicalNodeMaterial){
   const rich=base as MeshPhysicalMaterial
+  m.ior=rich.ior
   m.sheen=rich.sheen;m.sheenColor.copy(rich.sheenColor);m.sheenRoughness=rich.sheenRoughness
  }
  const h=positionGeometry,hide=attribute('_hide','vec4'),g=attribute('_groom','vec4')
@@ -99,6 +100,20 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
    m.setupLightingModel=()=>{
     const model=lighting()
     model.anisotropy=true
+    // Match hairReturn in the WebGL coat. Use the light colour
+    // after the shadow and canopy multipliers.
+    const direct=model.direct.bind(model)
+    model.direct=(light,builder)=>{
+     direct(light,builder)
+     const L=vec3(light.lightDirection),half=L.add(positionViewDirection)
+     const H=half.mul(half.dot(half).max(1e-7).inverseSqrt())
+     const longitudinal=H.dot(along).sub(.115),crosswise=H.dot(lateral)
+     const lobe=longitudinal.mul(longitudinal).mul(-29).sub(crosswise.mul(crosswise).mul(10)).exp2()
+     const weight=hide.w.oneMinus().mul(hide.x).mul(band.mul(.168).add(.076).add(bloom.mul(.056)))
+     const tint=diffuseColor.rgb.max(0).sqrt()
+     const specular=light.reflectedLight.directSpecular as typeof anisotropyT
+     specular.addAssign(vec3(light.lightColor).mul(tint).mul(weight).mul(lobe).mul(groomed.dot(L).max(0)))
+    }
     return model
    }
   }

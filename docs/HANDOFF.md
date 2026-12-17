@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.240** closes [the grass gaps under the water banks](liner.md). Compare the coat under a low backlight and at normal speed over Athens Challenge 7. Check frame times on a physical GPU.
+The current build **0.10.241** revises [the detailed coat under direct light](hair-light.md). Check the point at the back of the thigh during tuck on Athens Challenge 7, especially ticks 6845 and 6870. Measure local skin strain, verify the opposite lead and time the rendering on hardware.
+
+Build **0.10.240** closes [the grass gaps under the water banks](liner.md). Compare the coat under a low backlight and at normal speed over Athens Challenge 7. Check frame times on a physical GPU.
 
 Build **0.10.239** adds [shaded seams, surface relief and plants at the open water](limestone.md). Review the reflection of the banks and the white boards at speed. Check the backlit landing over the white arches and compare both renderers on hardware.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.240
+# Development release · 0.10.241
 
 ## Current build
+
+[Sunlight on brushed hair](hair-light.md) shows the moving bay from two sides at Athens Challenge 7. Manifest 2350671a2d78c167 lists 49 payloads totalling 15,703,429 bytes. Estimated gzip size is 12,098,783 bytes.
+
+## Previous build · 0.10.240
 
 [A continuous pool edge](liner.md) checks the liner and foliage on both rendering paths. Manifest aa94371ab5e7bfa9 lists 49 payloads totalling 15,702,117 bytes. Estimated gzip size is 12,098,281 bytes.
 

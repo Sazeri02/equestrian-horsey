@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.240** fits [a liner below the open water edges](docs/liner.md).
+**Development build 0.10.241** adds [moving sunlight on the coat](docs/hair-light.md).
+
+Build 0.10.240 fits [a liner below the open water edges](docs/liner.md).
 
 Build 0.10.239 adds [weathered limestone and low planting at the open water](docs/limestone.md).
 

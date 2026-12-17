@@ -1,19 +1,20 @@
-// Ride the Athens water or the first double after it.
+// Ride the Athens water, the first double after it or the red and white oxer.
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 const root=process.env.OUT||'../ionic'
 mkdirSync(root,{recursive:true})
-const rich=true, gpu=!!process.env.GPU, water=!!process.env.WATER
+const sunlit=!!process.env.SUNLIT
+const rich=true, gpu=!!process.env.GPU, water=!!process.env.WATER, oxer=sunlit||!!process.env.OXER
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']})
 try{
- const p=await b.newPage({viewport:water?{width:640,height:360}:{width:960,height:540}})
+ const p=await b.newPage({viewport:water||oxer?{width:640,height:360}:{width:960,height:540}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error(m.text())}})
  await p.route('**/circuit.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5330/')+'circuit.html?graphics='+(gpu?'gpu':'gl'))
- await p.evaluate(async ([rich,compact])=>{
+ await p.evaluate(async ([rich,compact,oxer,sunlit])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts')
   const canvas=document.querySelector('canvas'),view=await gameView(canvas)
@@ -24,7 +25,8 @@ try{
   window.prepare=(site,mount,sand,index)=>{
    const c=visit(coursesAt(site)[3],site,mount,sand)
    if(index<0){
-    index=c.g.findIndex(g=>g.k===2)
+    index=oxer?c.g.findIndex(g=>g.num===7&&!g.part&&g.k===1):c.g.findIndex(g=>g.k===2)
+    if(oxer&&!c.g[index]?.l)throw Error('Missing oxer')
     if(index<0)throw Error("No open water")
    }else if(c.g[index].num!==4||c.g[index].part!==1)throw Error("Wrong combination")
    const ride=new Run(wasm,c,mount%3,0)
@@ -39,7 +41,10 @@ try{
    if(rec.result.status!==1||rec.result.score!==0)throw Error('Expected a clear ride')
    run=new Run(wasm,c,mount%3,0,0,0,rec)
    view.prepare(c,mount%3,!rich,rich,!!compact)
-   view.reset();view.land.clear()
+   view.reset()
+   if(sunlit)view.rotate(2.94,-.18)
+   else if(oxer)view.rotate(-.59,-.87)
+   view.land.clear()
    const expected=site===0?'orlando_stadium':site===4?'stadium_01':site===5?'glass_vault':site===8?'light_bridges':undefined
    if(view.scene.environment?.name!==expected)throw Error('Wrong arena light')
    const ground=view.scene.getObjectByName('Competition surface').material
@@ -64,17 +69,20 @@ try{
     console.log('Grass',tick,count,cap,far.toFixed(3),count*grass.geometry.attributes.position.count/3)
    }
    console.log('Lighting',view.r.info.render.calls,view.scene.environment?.name||'direct',view.scene.environmentIntensity,view.scene.environmentRotation.y)
-   return canvas.toDataURL('image/jpeg',.95).split(',')[1]
+   return canvas.toDataURL(sunlit?'image/png':'image/jpeg',.95).split(',')[1]
   }
- },[rich,!process.env.FULL])
- const shots=water?[[0,[-92,-57,-21,5,24,49,75]]]:process.env.STAND?[[7,[-48,22]]]:process.env.QUICK?[[0,[-81,-36,20,112,140]]]:[[0,[-120,-81,-60,-36,-12,20,60,112,150]],[3,[-12,16,44,110]],[8,[-84,-46,-26]]]
+ },[rich,!process.env.FULL,oxer,sunlit])
+ const jump=process.env.AT?process.env.AT.split(',').map(Number):sunlit?Array.from({length:25},(_,i)=>36+i*5):[46,67,84,99,113,126,145]
+ const shots=oxer?[[3,jump]]:water?[[0,[-92,-57,-21,5,24,49,75]]]:process.env.STAND?[[7,[-48,22]]]:process.env.QUICK?[[0,[-81,-36,20,112,140]]]:[[0,[-120,-81,-60,-36,-12,20,60,112,150]],[3,[-12,16,44,110]],[8,[-84,-46,-26]]]
  for(const [angle,frames] of shots){
-  const take=await p.evaluate(i=>window.prepare(0,0,false,i),water?-1:6)
+  const take=await p.evaluate(i=>window.prepare(0,0,false,i),water||oxer?-1:6)
   console.log(angle,take)
   for(const tick of frames){
+   const start=performance.now()
    const jpg=await p.evaluate(args=>window.frame(...args),[take+tick,angle])
+   if(oxer)console.log(tick,Math.round(performance.now()-start))
    assert.deepEqual(errors,[])
-   writeFileSync(root+'/'+angle+'-'+tick+'.jpg',Buffer.from(jpg,'base64'))
+   writeFileSync(root+'/'+angle+'-'+tick+(sunlit?'.png':'.jpg'),Buffer.from(jpg,'base64'))
   }
  }
 }finally{await b.close()}
