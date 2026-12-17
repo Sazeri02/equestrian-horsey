@@ -1,6 +1,10 @@
-# Development release · 0.10.263
+# Development release · 0.10.264
 
 ## Current build
+
+[Video board geometry](video-board.md) includes matched small and large feeds and a count of the triangles submitted through the first combination. Manifest 6cf623dbff01b3a2 lists 49 payloads totalling 15,721,712 bytes. Estimated gzip size is 12,106,959 bytes.
+
+## Previous build · 0.10.263
 
 [Palms at open water](palms.md) includes a matched WebGL2 chase and a WebGPU Portrait sequence. Manifest 56cd498f4bfb05fc lists 49 payloads totalling 15,721,346 bytes. Estimated gzip size is 12,106,823 bytes.
 

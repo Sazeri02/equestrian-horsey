@@ -27,6 +27,22 @@ try{
    for(const b of new Uint8Array(a.buffer,a.byteOffset,a.byteLength))value=Math.imul(value^b,16777619)
    return value>>>0
   }
+  // Capture both cameras at submission time, including a simulated
+  // render failure on the panel. A failed update must be retryable.
+  const draw=view.r.render.bind(view.r)
+  let panel=0,main=0,fail=false
+  view.r.render=(scene,camera)=>{
+   const horse=view.actor.horse
+   if(scene.getObjectByName('Thalia')===horse){
+    const triangles=horse.geometry.index.count/3
+    if(scene===view.scene)main=triangles
+    else{
+     panel=triangles
+     if(fail)throw Error('Interrupted panel')
+    }
+   }
+   draw(scene,camera)
+  }
   window.prepare=(site,sand,night)=>{
    const c={...visit(schooling,site,sand?3:0,sand),night}
    view.prepare(c,0,!rich,rich);view.reset()
@@ -38,6 +54,7 @@ try{
    const s=run.s
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
    view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS','NEXT   '+s[24])
+   const full=view.actor.horse.geometry
    const t=performance.now()
    const cam=angle==='rider'?2:0
    view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s))
@@ -53,6 +70,13 @@ try{
    const {root,rider,horse}=view.actor
    const relay=view.land.relay
    const update=(n=tick)=>relay.update(view.r,root,rider,n,s[17],lens)
+   if(angle==='screen'){
+    fail=true
+    try{update(tick+30);throw Error('Panel missed')}
+    catch(e){if(e.message!=='Interrupted panel')throw e}
+    finally{fail=false}
+    if(horse.geometry!==full||root.parent!==view.scene||view.r.getRenderTarget())throw Error('Interrupted panel leaked')
+   }
    if(angle!=='play'){
     update()
     if(update(tick+1))throw Error('Refresh cap failed')
@@ -65,7 +89,9 @@ try{
    lens.position.set(1,3,40);lens.lookAt(1,3,60)
    if(update(tick+30))throw Error('Offscreen relay rendered')
    if((cam===2)===rider.visible||root.parent!==view.scene||view.r.getRenderTarget())throw Error('Main scene not restored')
-   return {tick,angle,bones:horse.skeleton.bones.length,ms:Math.round(performance.now()-t),image:hash(pixels),
+   if(horse.geometry!==full||main!==full.index.count/3)throw Error('Main geometry changed')
+   if(panel!==(rich?80000:main))throw Error('Unexpected panel '+panel+' / '+main)
+   return {tick,angle,panel,main,bones:horse.skeleton.bones.length,ms:Math.round(performance.now()-t),image:hash(pixels),
     colours:new Set(pixels).size,wind:hash(view.scene.getObjectByName('Crest flags').geometry.attributes.position.array),jpg}
   }
  },rich)

@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.263** changes [the open water planting](palms.md). Check foreground fronds in Portrait and profile the video board during the opening combination.
+The current build **0.10.264** uses [the original horse triangles on the arena video feed](video-board.md). Compare the small screen during turns and on hardware. Check the near palms on the way into water.
+
+Build **0.10.263** changes [the open water planting](palms.md). Check foreground fronds in Portrait and profile the video board during the opening combination.
 
 Build **0.10.262** changes [the canter and recovery seat](light-seat.md). Profile compact rendering through the first combination and revisit the rider’s shoulders from behind.
 

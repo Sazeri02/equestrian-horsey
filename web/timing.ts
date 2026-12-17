@@ -139,6 +139,17 @@ function relay(sc:T.Scene,c:Course,low:boolean){
  key.position.set(4,7,4);set.add(key,key.target,new T.HemisphereLight(0xebf3ff,0xd3c398,1.69))
  const frustum=new T.Frustum(),clip=new T.Matrix4()
  let last=-1,topOrigin=false
+ // Cinematic subdivision keeps the sculpt's vertices first. Use its
+ // original connectivity on the small video board. Share the posed
+ // attributes so muscle joints, the live coat and limb folds stay in sync.
+ let body:T.SkinnedMesh|undefined,proxy:T.BufferGeometry|undefined
+ function bind(horse:T.SkinnedMesh,source:T.BufferGeometry){
+  if(!source.index||horse.geometry.attributes.position.count<=source.attributes.position.count)return
+  body=horse
+  proxy=new T.BufferGeometry()
+  for(const [name,a] of Object.entries(horse.geometry.attributes))proxy.setAttribute(name,a)
+  proxy.setIndex(source.index.clone())
+ }
  function update(r:Renderer,actor:T.Group,rider:T.Group,tick:number,height:number,lens:T.PerspectiveCamera){
   if(last>=0&&tick>=last&&tick-last<10)return false
   lens.updateMatrixWorld();display.updateMatrixWorld()
@@ -153,7 +164,7 @@ function relay(sc:T.Scene,c:Course,low:boolean){
    for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
    uv.needsUpdate=true;topOrigin=flip
   }
-  const parent=actor.parent!,visible=rider.visible
+  const parent=actor.parent!,visible=rider.visible,full=body?.geometry
   set.position.copy(actor.position);set.quaternion.copy(actor.quaternion)
   camera.position.set(1.2,1.55+.55*height,6.28)
   camera.quaternion.setFromRotationMatrix(clip.lookAt(camera.position,V(.11,1.4+.63*height,0),camera.up))
@@ -164,18 +175,21 @@ function relay(sc:T.Scene,c:Course,low:boolean){
    // before this camera draws, even after a long or backwards seek.
    if(r instanceof T.WebGLRenderer)r.info.render.frame++
    rider.visible=true;feed.add(actor)
+   if(body&&proxy)body.geometry=proxy
    r.setRenderTarget(target);r.render(feed,camera)
    last=tick
   }finally{
+   if(body&&full)body.geometry=full
    parent.add(actor);rider.visible=visible;r.setRenderTarget(null)
   }
   return true
  }
  function dispose(){
+  proxy?.dispose()
   target.dispose()
   feed.traverse(o=>{if(o instanceof T.Mesh){o.geometry.dispose();o.material.map?.dispose();o.material.dispose()}})
  }
- return {update,dispose,display}
+ return {bind,update,dispose,display}
 }
 
 export function timingEnd(sc:T.Scene,c:Course,low:boolean){
