@@ -147,6 +147,18 @@ for(const low of [true,false]){
     assert.equal(uv.getX(i),.5)
     assert.equal(uv.getY(i),.5)
    }
+   const lining=geo.userData.liningEnd
+   const strips=Math.ceil(g.l/.16)+1
+   assert.equal(lining-end,8*strips)
+   for(let i=end;i<lining;i+=4){
+    const clearance=Math.abs(p.getX(i))-g.w/2
+    assert(clearance>.00099&&clearance<.00101)
+    assert(Math.abs(p.getY(i+1)-.064)<.00001)
+    assert(Math.abs(p.getX(i+3))>g.w/2+.44)
+    const t=((i-end)/4)%strips
+    assert(Math.abs(p.getZ(i)+.012+(g.l-.024)*t/(strips-1))<1e-5)
+    for(let j=i;j<i+4;j++)assert(p.getY(j)<.068)
+   }
    const count=geo.index!.count
    assert.ok(geo.index!.array.every(i=>i<p.count))
    assert.ok(count/3<(low?8000:16000))
@@ -157,7 +169,7 @@ for(const low of [true,false]){
     assert.ok(y>=-.012&&y<3.65)
     assert.ok(z<=.6&&z>=-g.l-.6)
     assert.ok(Math.hypot(n.getX(i),n.getY(i),n.getZ(i))>.999)
-    worst=Math.min(worst,Math.abs(x)-g.w/2)
+    if(i<end||i>=lining)worst=Math.min(worst,Math.abs(x)-g.w/2)
    }
    update(true)
    const fixed=geo.drawRange.count
@@ -174,7 +186,7 @@ for(const low of [true,false]){
      travel=Math.max(travel,max)
      const gap=Math.abs(p.getX(i))-max-g.w/2
      assert(gap>0)
-     worst=Math.min(worst,gap)
+     if(i<end||i>=lining)worst=Math.min(worst,gap)
      assert(p.getZ(i)+max<=.6&&p.getZ(i)-max>=-g.l-.6)
     }
     const pose=(tick:number)=>{

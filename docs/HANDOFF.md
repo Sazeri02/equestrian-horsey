@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Development has resumed. Start from the latest main and read the [build history](#build-history). The target is a photorealistic Grand Prix ride under changing light, judged in motion on console-class hardware. The software renders here establish a comparison point. Hardware review is still open.
+Continue autonomous development from the latest verified main. At each checkpoint, choose the next improvement using the two uploaded videos, compare moving gameplay, test the change and push verified work. See the [build history](#build-history). The target is a photorealistic Grand Prix ride under changing light, judged in motion on console-class hardware. The software renders here establish a comparison point. Hardware review is still open.
 
 [Play the packaged build](#run-it) · [Review current priorities](#current-priorities) · [See the full backlog](#work-to-resume-in-priority-order) · [Watch the rise](../evidence/circuit/hind-push.mp4) · [Watch recovery](../evidence/circuit/rebalance.mp4)
 
@@ -41,6 +41,8 @@ The optional `BIT=1` camera includes the lower lip and bit ring. The default cam
 
 ### Verification since restart
 
+Builds 0.10.238 through 0.10.240 passed the planting tests and water views on both rendering paths. On 0.10.240 the liner starts 1 mm outside the marked width. The 14.8 mm minimum applies to the other bank geometry. See [the low angle](liner.md) for remaining issues.
+
 The full `npm test` suite passed on 0.10.235. On 0.10.236 fourteen WebGL 2 comparisons matched pixel for pixel. On 0.10.237 the wings, pole release and Athens riding checks passed, including software renders on WebGL 2 and WebGPU. Recheck the full suite after the next change. There is still no hardware sign-off.
 
 The full `npm test` suite passed on 0.10.225. The ridge update passed the weather, visibility and sky lighting tests. For 0.10.227 the harrow, track wear, sward and sand checks passed along with four Monaco views in each of WebGL 2 and WebGPU. These are software renders. The [tail recovery check](tail-recovery.md) passed across 100 recorded landings. The historical peak check below still fails on 49 of them. Compare both before changing the flick. [Watch the landing](../evidence/circuit/tail-recovery.mp4).
@@ -55,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.239** adds [shaded seams, surface relief and plants at the open water](limestone.md). Review the reflection of the banks and the white boards at speed. Check the backlit landing over the white arches and compare both renderers on hardware.
+The current build **0.10.240** closes [the grass gaps under the water banks](liner.md). Compare the coat under a low backlight and at normal speed over Athens Challenge 7. Check frame times on a physical GPU.
+
+Build **0.10.239** adds [shaded seams, surface relief and plants at the open water](limestone.md). Review the reflection of the banks and the white boards at speed. Check the backlit landing over the white arches and compare both renderers on hardware.
 
 Build **0.10.238** adds [leaf movement and trunk detail at the Athens water jump](palm-wind.md). Check the bank stones and wet seams under direct sun. Review flag detail during a pan and measure frame pacing on hardware.
 

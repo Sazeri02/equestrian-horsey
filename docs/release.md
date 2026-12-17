@@ -1,6 +1,10 @@
-# Development release · 0.10.239
+# Development release · 0.10.240
 
 ## Current build
+
+[A continuous pool edge](liner.md) checks the liner and foliage on both rendering paths. Manifest aa94371ab5e7bfa9 lists 49 payloads totalling 15,702,117 bytes. Estimated gzip size is 12,098,281 bytes.
+
+## Previous build · 0.10.239
 
 [Limestone at the water jump](limestone.md) compares the same flight with the old and new banks and checks the marked riding width. Manifest 1da9aaa45ee16d91 lists 49 payloads totalling 15,701,557 bytes. Estimated gzip size is 12,098,015 bytes.
 

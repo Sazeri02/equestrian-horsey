@@ -16,10 +16,10 @@ function limestone(){
   for(let j=0,i=0;j<size;j++)for(let k=0;k<size;k++){
    const u=k/size,v=j/size
    const patch=coarse(8*u,8*v),grit=fine(128*u,128*v)
-   const chip=mid(32*u,32*v),grain=pore()-.5
+   const chip=mid(32*u,32*v),speck=pore()-.5
    const split=Math.abs(coarse(8*v+chip*.48,8*u+grit*.21+3.7))
    const seam=Math.max(0,1-split*15)
-   const value=.77+.42*patch+.48*chip+.46*grit+.30*grain-.43*seam
+   const value=.77+.42*patch+.48*chip+.46*grit+.30*speck-.43*seam
    const lum=Math.round(255*Math.min(1,Math.max(.16,value)))
    pixels[i++]=lum;pixels[i++]=lum;pixels[i++]=lum;pixels[i++]=255
   }
@@ -88,6 +88,24 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   rgb.push(tints[id*3],tints[id*3+1],tints[id*3+2])
  }
  const stoneVertices=pos.length/3
+ // Carry the pool liner under the stones at the long edges. Its top
+ // sits just below the water surface. End inside the two white boards.
+ const lip=rand(999+site)
+ const segments=Math.ceil(g.l/.16)
+ for(const side of [-1,1]){
+  for(let j=0;j<=segments;j++){
+   const z=-.012-(g.l-.024)*j/segments,x=side*(w+.001)
+   const b=point(x,.001,z,0x263530,.34)
+   point(x,.064,z,0x34565b,.71+.29*lip())
+   point(x+side*(.18+.096*lip()),.046+.018*lip(),z,0x293939,.44+.36*lip())
+   point(x+side*.44,.002,z,0x352d25,.42)
+   if(j)for(let k=b;k<b+3;k++){
+    if(side===1)index.push(k-4,k,k-3,k-3,k,k+1)
+    else index.push(k-4,k-3,k,k-3,k+1,k)
+   }
+  }
+ }
+ const liningEnd=pos.length/3
  // Low clumps in the crack between the rows, safely behind the flags.
  // Leave the palms on their original independent random stream.
  const leaf=rand(114+site*91+g.num)
@@ -96,14 +114,19 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   for(let i=0;i<count;i++){
    const a=2.4*i+z,dx=Math.cos(a),dz=Math.sin(a)
    const span=.052+.15*leaf(),rise=.093+.163*leaf()
-   const width=.011+.021*leaf(),top=Math.min(y+rise,.473)
+   const width=.006+.010*leaf(),top=Math.min(y+rise,.473)
    const tone=[0x5c722e,0x324f24,0x789342,0x7f8535][i%4]
    const b=point(x,.053,z,tone,.18)
-   const u=x+span*dx*.59,v=z+span*dz*.59
-   point(u-width*dz,top*.92,v+width*dx,tone,.94)
-   point(u+width*dz,top*.87,v-width*dx,tone,.66)
-   point(x+dx*span,top-.075*leaf(),z+dz*span,tone,1.28)
-   index.push(b,b+1,b+2,b+2,b+1,b+3)
+   const u=x+span*dx*.46,v=z+span*dz*.46
+   const curl=.057*leaf()
+   const upper=top-.086*leaf()
+   point(u-width*dz,top*.79,v+width*dx,tone,.94)
+   point(u+width*dz,top*.77,v-width*dx,tone,.66)
+   const m=x+span*dx*.77,n=z+span*dz*.77
+   point(m-width*.72*dz,top,n+width*.72*dx,tone,1.24)
+   point(m+width*.72*dz,top-.008,n-width*.72*dx,tone,.83)
+   point(x+dx*(span+curl),upper,z+dz*(span+curl),tone,1.04)
+   index.push(b,b+1,b+2,b+2,b+1,b+3,b+2,b+3,b+4,b+4,b+3,b+5)
   }
  }
  const rocks=index.length
@@ -205,6 +228,7 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
  }
  geo.setAttribute('uv',new T.BufferAttribute(uv,2))
  geo.userData.stoneVertices=stoneVertices
+ geo.userData.liningEnd=liningEnd
  const map=limestone()
  const o=mesh(local,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92,map,
   bumpMap:low?null:map,bumpScale:.0048}))
