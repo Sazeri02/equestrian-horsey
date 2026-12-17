@@ -1,9 +1,11 @@
 import {mastShade,bankHeight,daylightAxis} from '../web/mast'
 import {arenaLight} from '../web/arena-light'
-import {coverMap,coveredFloor} from '../web/cover'
+import {backlitGrass,coverMap,coveredFloor,tipLight} from '../web/cover'
 import {stops} from '../content/circuit'
 import assert from 'node:assert/strict'
 for(const [site,place] of stops.entries()){
+ assert.equal(backlitGrass(site,true),false)
+ assert.equal(backlitGrass(site,false),!['glass','hall','crescent'].includes(place.scene))
  if(['hall','crescent'].includes(place.scene))continue
  const {pixels,width,height}=coverMap(site,false)
  assert.equal(width*4,height*3)
@@ -83,4 +85,22 @@ for(const [i,venue] of stops.entries()){
   const [r,g,b]=coveredFloor(sand)
   assert.ok(r>.28&&r<g&&g<.55&&g<b&&b<1)
  }
+}
+
+
+// The sun slope can be zero in a hall. For every outdoor inclination
+// verify the angular response and bound the direct RGB multiplier.
+for(let site=0;site<stops.length;site++){
+ if(!backlitGrass(site,false))continue
+ const {x,y,z}=daylightAxis(site)
+ const d=Math.hypot(x,z)
+ function rim(yaw:number,pitch:number,roof:number){
+  const facing=Math.max(0,Math.cos(yaw)*Math.cos(pitch)*d/Math.sqrt(.04*y*y+d*d))
+  return facing*facing*(1-Math.sin(pitch))*(1-roof)
+ }
+ assert(rim(0,.1,0)>.68)
+ assert(rim(Math.PI,.1,0)===0&&rim(0,.1,1)===0)
+ assert(rim(0,Math.PI/2,0)===0)
+ assert(rim(0,.1,0)>rim(0,.5,0))
+ for(const channel of tipLight)assert(channel>0&&1+rim(0,0,0)*channel<1.5)
 }

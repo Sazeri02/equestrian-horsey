@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.247** refines [faces, eyewear and caps in the stands](docs/crowd-faces.md).
+**Development build 0.10.248** adds [warm light through the grass](docs/sunlit-grass.md) when riding into the sun.
+
+Build 0.10.247 refines [faces, eyewear and caps in the stands](docs/crowd-faces.md).
 
 Build 0.10.246 adds [handheld and shared flags in the Athens crowd](docs/danish-flags.md).
 

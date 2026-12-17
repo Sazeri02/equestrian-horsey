@@ -1,8 +1,8 @@
 import {fenceLight} from './fence-light'
 import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type DirectionalLight,type Scene,type Group} from 'three'
 import {NodeMaterial,type WebGPURenderer} from 'three/webgpu'
-import {mix,output,smoothstep,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
-import {coverMap,coveredFloor} from './cover'
+import {cameraPosition,mix,output,smoothstep,positionWorld,texture,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {backlitGrass,coverMap,coveredFloor,tipLight} from './cover'
 
 // Use the footprint already present in the ground colours. Project
 // moving points along the light ray so the edge reaches the rider and
@@ -31,14 +31,25 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
    floor.material.colorNode=colour.mul(mix(vec3(1),vec3(r,g,b),amount))
   }
   // The cast shadow fades as the roof takes away the direct sun.
+  const lit=vec3(1)
+  let receive=(incoming=lit)=>mix(incoming,lit,amount.mul(.86))
   if(shade){
    const p=vec3(positionWorld.xz,1)
    const a=uniform(shade.frame.right).xyz.dot(p).abs()
    const b=uniform(shade.frame.up).xyz.dot(p).abs()
    const transition=smoothstep(.76,.98,a.max(b))
    const far=texture(shade.map,positionWorld.xz.div(vec2(90,120)).add(.5)).r.oneMinus()
-   floor.material.receivedShadowNode=(incoming=vec3(1))=>mix(mix(incoming,vec3(far),transition),vec3(1),amount.mul(.86))
-  }else floor.material.receivedShadowNode=(incoming=vec3(1))=>mix(incoming,vec3(1),amount.mul(.86))
+   receive=(incoming=lit)=>mix(mix(incoming,vec3(far),transition),lit,amount.mul(.86))
+  }
+  if(floor.userData.groundGrid!=='court'&&backlitGrass(site,false)){
+   // The received shadow multiplies direct irradiance. As in WebGL,
+   // the key's existing shadow term gates the light through the tips.
+   const eye=cameraPosition.sub(positionWorld).normalize()
+   const facing=eye.xz.dot(slope).negate().div(slope.dot(slope).add(.04).sqrt()).max(0)
+   const rim=facing.mul(facing).mul(eye.y.abs().oneMinus()).mul(amount.oneMinus())
+   const light=vec3(...tipLight).mul(rim).add(1)
+   floor.material.receivedShadowNode=(incoming=lit)=>receive(incoming).mul(light)
+  }else floor.material.receivedShadowNode=receive
  }
  const adapted=new Map<MeshStandardMaterial|MeshLambertMaterial|NodeMaterial,NodeMaterial>()
  for(const target of scene.children){

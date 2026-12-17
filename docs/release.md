@@ -1,6 +1,10 @@
-# Development release · 0.10.247
+# Development release · 0.10.248
 
 ## Current build
+
+[Riding into the sun](sunlit-grass.md) compares the same strip of grass looking toward and away from the light in both renderers. Manifest 9c4d6444f9750b02 lists 49 payloads totalling 15,709,363 bytes. Estimated gzip size is 12,101,678 bytes.
+
+## Previous build · 0.10.247
 
 [A closer view of the supporters](crowd-faces.md) checks head tracking, scene reloads and the cost in gameplay. Manifest 2e9e825624b3e6a6 lists 49 payloads totalling 15,708,467 bytes. Estimated gzip size is 12,101,356 bytes.
 
