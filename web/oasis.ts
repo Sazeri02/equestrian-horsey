@@ -1,7 +1,41 @@
 import * as T from 'three'
 import {bend,breeze} from './borders'
+import {noise} from './weather'
 import {mesh,rand} from './mesh'
 import type {Course,Gate} from '../content/courses'
+
+// A repeatable 82 cm field of fractured limestone. The fine pits share
+// a height and colour map so the dark seams also catch raking light.
+let grain:Uint8Array<ArrayBuffer>|undefined
+function limestone(){
+ const size=256
+ if(!grain){
+  const pixels=new Uint8Array(size*size*4)
+  const coarse=noise(90217,8,8),mid=noise(614,32,32),fine=noise(8322,128,128)
+  const pore=rand(117)
+  for(let j=0,i=0;j<size;j++)for(let k=0;k<size;k++){
+   const u=k/size,v=j/size
+   const patch=coarse(8*u,8*v),grit=fine(128*u,128*v)
+   const chip=mid(32*u,32*v),grain=pore()-.5
+   const split=Math.abs(coarse(8*v+chip*.48,8*u+grit*.21+3.7))
+   const seam=Math.max(0,1-split*15)
+   const value=.77+.42*patch+.48*chip+.46*grit+.30*grain-.43*seam
+   const lum=Math.round(255*Math.min(1,Math.max(.16,value)))
+   pixels[i++]=lum;pixels[i++]=lum;pixels[i++]=lum;pixels[i++]=255
+  }
+  // Non-stone vertices share one white texel at the middle of the map.
+  for(let y=127;y<=128;y++)pixels.fill(255,4*(size*y+127),4*(size*y+129))
+  grain=pixels
+ }
+ const map=new T.DataTexture(grain,size,size)
+ map.wrapS=map.wrapT=T.RepeatWrapping
+ map.generateMipmaps=true
+ map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter
+ map.anisotropy=4
+ map.name='Fractured limestone'
+ map.needsUpdate=true
+ return map
+}
 
 // Place stones only on the long sides. Leave the white takeoff and
 // landing strips, measuring flags and the entire riding width visible.
@@ -17,7 +51,8 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
  }
  // Several kinds of limestone, with a darker waterline and a chalky
  // fracture on the upper face. Each ring shares the outline below.
- const stone=[0x94735d,0xbba290,0x998475,0xd7c1a8,0x796963,0xddc8ac]
+ const stone=[0x907865,0xbda696,0x908886,0xbebbb2,0x756f6d,0xd0bea5]
+ const tufts:number[][]=[]
  const tau=2*Math.PI,w=g.w/2
  for(const side of [-1,1]){
   for(let row=0;row<2;row++){
@@ -29,12 +64,13 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
     const height=.153+.231*r()+.094*row
     const steps=low?6:9,angle=r()*tau,light=.77+.32*r()
     const n=pos.length/3
+    if(row&&j%3!==1)tufts.push([side*(w+.413),height*.65,z])
     for(let i=0;i<steps;i++){
      const a=angle+tau*i/steps,dx=width*Math.cos(a),dz=depth*Math.sin(a)
-     const rim=.52+.48*r(),b=light*(.73+.44*r())
-     point(x+dx*.92,-.011,z+dz*.89,stone[k],b*.15)
-     point(x+dx,.08+r()*.041,z+dz,stone[k],b*.34)
-     point(x+dx*rim,height*(.61+.36*r()),z+dz*rim,stone[k],b*1.09)
+     const rim=.56+.42*r(),b=light*(.58+.72*r())
+     point(x+dx*.92,-.011,z+dz*.89,0x525559,b*.16)
+     point(x+dx,.08+r()*.041,z+dz,0x655f5a,b*.52)
+     point(x+dx*rim,height*(.61+.36*r()),z+dz*rim,stone[k],b*.93)
      const m=n+3*i,l=n+3*((i+1)%steps)
      index.push(m,m+1,l,l,m+1,l+1,m+1,m+2,l+1,l+1,m+2,l+2,n+steps*3,l+2,m+2)
     }
@@ -50,6 +86,25 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   index.push(index.length)
   pos.push(coords[id*3],coords[id*3+1],coords[id*3+2])
   rgb.push(tints[id*3],tints[id*3+1],tints[id*3+2])
+ }
+ const stoneVertices=pos.length/3
+ // Low clumps in the crack between the rows, safely behind the flags.
+ // Leave the palms on their original independent random stream.
+ const leaf=rand(114+site*91+g.num)
+ for(const [x,y,z] of tufts){
+  const count=low?12:26
+  for(let i=0;i<count;i++){
+   const a=2.4*i+z,dx=Math.cos(a),dz=Math.sin(a)
+   const span=.052+.15*leaf(),rise=.093+.163*leaf()
+   const width=.011+.021*leaf(),top=Math.min(y+rise,.473)
+   const tone=[0x5c722e,0x324f24,0x789342,0x7f8535][i%4]
+   const b=point(x,.053,z,tone,.18)
+   const u=x+span*dx*.59,v=z+span*dz*.59
+   point(u-width*dz,top*.92,v+width*dx,tone,.94)
+   point(u+width*dz,top*.87,v-width*dx,tone,.66)
+   point(x+dx*span,top-.075*leaf(),z+dz*span,tone,1.28)
+   index.push(b,b+1,b+2,b+2,b+1,b+3)
+  }
  }
  const rocks=index.length
  const bark=rand(8801+g.num)
@@ -130,7 +185,7 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
  geo.setIndex(index);geo.computeVertexNormals()
  if(flex.length){
   const keys=Array.from({length:4},()=>new T.BufferAttribute(new Float32Array(pos.length),3))
-  for(let i=rocks;i<flex.length;i++)if(flex[i]){
+  for(let i=stoneVertices;i<flex.length;i++)if(flex[i]){
    const gap=Math.abs(pos[3*i])-w
    const travel=Math.min(flex[i],gap*.76)
    keys[0].setX(i,travel);keys[1].setZ(i,travel)
@@ -139,7 +194,20 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   geo.morphTargetsRelative=true
   geo.morphAttributes.position=keys
  }
- const o=mesh(local,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92}))
+ // Project each broken face along its dominant normal. The duplicated
+ // corners allow different orientations on adjoining fractures.
+ const uv=new Float32Array(pos.length/3*2).fill(.5),normal=geo.attributes.normal
+ for(let i=0;i<stoneVertices;i++){
+  const nx=Math.abs(normal.getX(i)),ny=Math.abs(normal.getY(i)),nz=Math.abs(normal.getZ(i))
+  const x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2]
+  uv[2*i]=(nx>nz?z:x)/.82
+  uv[2*i+1]=(ny>Math.max(nx,nz)?(nx>nz?x:z):y)/.82
+ }
+ geo.setAttribute('uv',new T.BufferAttribute(uv,2))
+ geo.userData.stoneVertices=stoneVertices
+ const map=limestone()
+ const o=mesh(local,geo,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.92,map,
+  bumpMap:low?null:map,bumpScale:.0048}))
  o.name='Water banks'
  const rotation=-Math.atan2(ax,az)
  return (side:boolean,tick=0)=>{

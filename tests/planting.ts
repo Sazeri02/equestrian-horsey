@@ -128,6 +128,25 @@ for(const low of [true,false]){
    const o=parent.children[0] as T.Mesh<T.BufferGeometry>
    const geo=o.geometry
    const {position:p,normal:n}=geo.attributes
+   // Every fracture has a real projection, even for near-vertical
+   // faces. Keep the foliage on a neutral texel in the same batch.
+   const mat=o.material as T.MeshStandardMaterial
+   const map=mat.map as T.DataTexture
+   assert(map?.isDataTexture&&map.generateMipmaps)
+   assert.equal(mat.bumpMap,low?null:map)
+   const uv=geo.attributes.uv
+   assert.equal(uv.count,p.count)
+   const end=geo.userData.stoneVertices
+   assert(end>0&&end%3===0&&end<p.count)
+   for(let i=0;i<end;i+=3){
+    const a=uv.getX(i+1)-uv.getX(i),b=uv.getY(i+1)-uv.getY(i)
+    const c=uv.getX(i+2)-uv.getX(i),d=uv.getY(i+2)-uv.getY(i)
+    assert(Math.abs(a*d-b*c)>1e-10)
+   }
+   for(let i=end;i<p.count;i++){
+    assert.equal(uv.getX(i),.5)
+    assert.equal(uv.getY(i),.5)
+   }
    const count=geo.index!.count
    assert.ok(geo.index!.array.every(i=>i<p.count))
    assert.ok(count/3<(low?8000:16000))

@@ -36,14 +36,14 @@ try{
     kind='detail'
    }
    const lens=new T.PerspectiveCamera(32,16/9,.04,1800)
-   const close=kind==='detail',side=kind==='side'
-   lens.position.copy(close?point(-.67,1.61,1.23):side?point(11.7,4.38,-.42):point(.49,3.37,8.82))
-   lens.lookAt(close?point(-3.06,1.22,-1.24):point(0,.71,-g.l/2))
+   const bank=kind==='bank',close=kind==='detail',side=kind==='side'
+   lens.position.copy(bank?point(-g.w*.5+1.12,.61,.57):close?point(-.67,1.61,1.23):side?point(11.7,4.38,-.42):point(.49,3.37,8.82))
+   lens.lookAt(bank?point(-g.w*.5-.29,.16,-1.47):close?point(-3.06,1.22,-1.24):point(0,.71,-g.l/2))
    view.r.render(view.scene,lens)
    return {backend:view.backend,jpg:canvas.toDataURL('image/jpeg',.96).split(',')[1]}
   }
  },[rich,Number(process.env.SITE||0),!!process.env.SAND])
- const frames=motion?Array.from({length:19},(_,i)=>6*i):['approach','side','detail']
+ const frames=process.env.BANK?['bank']:motion?Array.from({length:19},(_,i)=>6*i):['approach','side','detail']
  for(const k of frames){
   const {backend,jpg}=await p.evaluate(g=>window.frame(g),k)
   assert.equal(backend,process.env.GPU?'WebGPU':'WebGL 2')

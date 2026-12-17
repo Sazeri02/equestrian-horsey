@@ -1,6 +1,10 @@
-# Development release · 0.10.238
+# Development release · 0.10.239
 
 ## Current build
+
+[Limestone at the water jump](limestone.md) compares the same flight with the old and new banks and checks the marked riding width. Manifest 1da9aaa45ee16d91 lists 49 payloads totalling 15,701,557 bytes. Estimated gzip size is 12,098,015 bytes.
+
+## Previous build · 0.10.238
 
 [Wind at the water jump](palm-wind.md) checks clearance through the wind cycle and compares the approach on both renderers. Manifest aa8698f494a37df4 lists 49 payloads totalling 15,699,960 bytes. Estimated gzip size is 12,097,223 bytes.
 

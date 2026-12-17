@@ -55,7 +55,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.238** adds [leaf movement and trunk detail at the Athens water jump](palm-wind.md). Check the bank stones and wet seams under direct sun. Review flag detail during a pan and measure frame pacing on hardware.
+The current build **0.10.239** adds [shaded seams, surface relief and plants at the open water](limestone.md). Review the reflection of the banks and the white boards at speed. Check the backlit landing over the white arches and compare both renderers on hardware.
+
+Build **0.10.238** adds [leaf movement and trunk detail at the Athens water jump](palm-wind.md). Check the bank stones and wet seams under direct sun. Review flag detail during a pan and measure frame pacing on hardware.
 
 Build **0.10.237** distinguishes [the first and second elements of the Athens double](ionic-waves.md). Check how the trackside camera pans past the flags and spectators, then measure frame pacing on a physical GPU.
 

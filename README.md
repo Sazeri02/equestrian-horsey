@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.238** moves [the palms at the Athens water jump](docs/palm-wind.md) with the wind.
+**Development build 0.10.239** adds [weathered limestone and low planting at the open water](docs/limestone.md).
+
+Build 0.10.238 moves [the palms at the Athens water jump](docs/palm-wind.md) with the wind.
 
 Build 0.10.237 adds [two distinct wave panels at the Athens double](docs/ionic-waves.md).
 
