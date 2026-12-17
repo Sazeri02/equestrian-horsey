@@ -1,6 +1,10 @@
-# Development release · 0.10.246
+# Development release · 0.10.247
 
 ## Current build
+
+[A closer view of the supporters](crowd-faces.md) checks head tracking, scene reloads and the cost in gameplay. Manifest 2e9e825624b3e6a6 lists 49 payloads totalling 15,708,467 bytes. Estimated gzip size is 12,101,356 bytes.
+
+## Previous build · 0.10.246
 
 [The Athens supporters](danish-flags.md) shows the stand from the infield and checks moving cloth. Manifest 671e141947ca758e lists 49 payloads totalling 15,707,152 bytes. Estimated gzip size is 12,100,871 bytes.
 

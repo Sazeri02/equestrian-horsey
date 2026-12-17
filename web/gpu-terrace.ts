@@ -1,12 +1,11 @@
-import {Mesh,type Scene} from 'three'
+import {Mesh,type Scene,type Vector3} from 'three'
 import {MeshLambertNodeMaterial} from 'three/webgpu'
 import {attribute,cos,sin,normalGeometry,positionGeometry,transformNormalToView,uniform,varying,vec2,vec3} from 'three/tsl'
-import {viewerTarget} from './terrace'
 
 // WebGPU does not run onBeforeCompile. Use the same signed byte pivot
 // and the same target vector updated by the replay as the GL material.
 export function followPair(scene:Scene){
- const point=viewerTarget.get(scene)
+ const point=scene.userData.terraceTarget as Vector3|undefined
  if(!point)return
  const target=uniform(point)
  const pivot=attribute('attention','vec4')

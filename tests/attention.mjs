@@ -10,7 +10,9 @@ try{
  await p.route('**/watch.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5330/')+'watch.html')
  const result=await p.evaluate(async gpu=>{
-  const {terraces}=await import('/web/terrace.ts')
+  // Exercise the dynamic GPU adapter with a fresh terrace module, as
+  // happens after Vite reloads one of the crowd source files.
+  const {terraces}=await import('/web/terrace.ts?stand-test')
   const {schooling}=await import('/content/courses.ts')
   const T=await import('/tests/audience-camera.ts')
   const canvas=document.querySelector('canvas')
@@ -33,7 +35,9 @@ try{
     shirt:i%3,phase:i*.75,lean:.08,shade:1,row:7,team:i===5?0:undefined}))
    const update=terraces(scene,schooling,low,[{x:0,z:0,people}])
    if(gpu)(await import('/web/gpu-terrace.ts')).followPair(scene)
-   const g=scene.getObjectByName('Tier rear').geometry
+   const tier=scene.getObjectByName('Tier rear')
+   if(gpu&&!tier.material.isNodeMaterial)throw Error('Missing spectator node material')
+   const g=tier.geometry
    const {attention:a,position:v}=g.attributes
    if(a.count!==v.count)throw Error('Incomplete pivot data')
    for(let i=0;i<a.count;i++){

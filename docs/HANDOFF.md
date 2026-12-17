@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.246** adds [Danish supporters in Athens](danish-flags.md). Review the upper tier at a long focal length. Improve the square faces and cap brims while keeping the head pivots, arm silhouettes and seat counts intact.
+The current build **0.10.247** refines [spectators at replay zoom](crowd-faces.md). Compare the grass at a low angle with the sun to the side and in front of the rider around 5422–5426 seconds in horse1.mp4. Watch for excess light inside the covered strip.
+
+Build **0.10.246** adds [Danish supporters in Athens](danish-flags.md). Review the upper tier at a long focal length. Improve the square faces and cap brims while keeping the head pivots, arm silhouettes and seat counts intact.
 
 Build **0.10.245** changes [how the tail spreads at landing](free-locks.md). Watch the Danish spectators around 5403–5407 seconds in horse1.mp4 and compare against the Athens supporters. Review the pointed locks against bright rails.
 

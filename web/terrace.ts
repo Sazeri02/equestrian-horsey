@@ -34,6 +34,9 @@ function fabric(phase:number,out:T.Color){
 // A cheek plane flanked by two temples, and three facets around the
 // back. The centre of the front edge sits at z = 0.766 * depth.
 const outline=[50,130,185,240,300,355].map(deg=>[cos(deg*Math.PI/180),sin(deg*Math.PI/180)])
+// A narrower front plane gives room for the cheekbones. The temples
+// slope away from the eyes without adding edges to the body or legs.
+const skull=[[.43,.903],[-.43,.903],[-.881,.498],[-.981,-.319],[-.46,-.926],[.46,-.926],[.981,-.319],[.881,.498]]
 // The same seats are occupied at every detail level. The upper rows
 // use one indexed mesh per section. Each person still has solid depth.
 function distant(rows:Patron[],low:boolean,upper:boolean){
@@ -45,7 +48,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  const dye=new T.Color(),wash=new T.Color(),compact=low&&upper
  for(const a of rows){
   ends.push(pos.length/3)
-  const k=a.kind,phase=a.phase,n=outline.length
+  const k=a.kind,phase=a.phase
   fabric(phase,wash)
   const turn=a.yaw+.105*sin(phase*3)
   const c=cos(turn),s=sin(turn),rock=.041*sin(phase*1.85),slant=.091*cos(phase*5)
@@ -68,7 +71,8 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    if(color===cloth&&!a.supporter)dye.multiply(wash)
    rgb.push(dye.r,dye.g,dye.b)
   }
-  function form(color:number,rings:number[][],torso=false){
+  function form(color:number,rings:number[][],torso=false,section=outline){
+   const n=section.length
    // Below eight pixels per metre, span the intermediate rings with
    // the same front and side vertices. Keep the original colour,
    // normals, seating pattern and head pivots across the switch.
@@ -98,7 +102,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    for(let i=0;i<rings.length;i++){
     const [h,w,d,z,light=1]=rings[i],first=pos.length/3
     for(let j=0;j<n;j++){
-     const [u,v]=outline[j]
+     const [u,v]=section[j]
      vertex(w*u,h,z+d*v,color,light*(v<0?.78:1))
      if(i){
       const p=first+j,q=first+(j+1)%n
@@ -148,41 +152,90 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    patch(0,1.413,.013,.051,.177,a.shirt===1?0x38425a:0xfffaf3,0,-.016)
   }
   const neckStart=pos.length/3
-  form(skin[k],[[chin-.072,.065,.082,.035,.46],[chin+.003,.06,.107,.051,.51],
-    [chin+.077,.101,.151,.05,1.08],[chin+.203,.112,.153,.043,cap?.63:1.08]])
-  const rim=cap?brim?.195:.125:.117
-  form(crown,[[chin+.172,rim,cap?.162:.151,cap?.074:.037,.66],
-   [chin+.228,.123,.154,.035,1.05],[chin+.279,.077,.1,.034,1.28],[chin+.301,.002,.002,.028,1.24]])
-  if(cap)patch(0,chin+.179,brim?.167:.113,.013,.211,crown,roll*.42,-.038)
+  const contour=low?outline:skull
+  const shape=.974+.077*sin(phase*10.9),jaw=.067+.012*cos(phase*6.2)
+  const face=(d:number)=>d/contour[0][1]
+  // Keep the eyes and jaw on the face at either resolution. Along
+  // the centreline the four levels project to 98, 143, 164 and 156 mm.
+  form(skin[k],[[chin-.072,.065,face(.063),.035,.42],[chin+.003,jaw,face(.086),.057,.61],
+    [chin+.079,.099*shape,face(.118),.046,1.23],
+    [chin+.204,.104*shape,face(.119),.037,cap?.61:1.1]],false,contour)
+  const rim=brim?.171:.115
+  form(crown,[[chin+.171,rim,face(brim?.166:.131),.035,.68],
+   [chin+.224,.114,face(.127),.033,1.04],[chin+.264,.082,face(.096),.03,1.32],
+   [chin+.284,.016,.02,.029,1.27]],false,contour)
+  if(cap&&!brim){
+   // Build the front of the peak along the actual curved lip.
+   // A separate normal at the rolled edge avoids a shiny seam.
+   const f=pos.length/3
+   for(const side of [-1,0,1]){
+    const rise=side?-.014:0
+    vertex(.097*side,chin+.187+rise,.103,crown,.75)
+    vertex(.087*side,chin+.175+rise,side?.205:.241,crown,1.27)
+   }
+   for(const b of [f,f+2])tri.push(b,b+1,b+3,b,b+3,b+2)
+   const lip=pos.length/3
+   for(const side of [-1,0,1]){
+    const h=chin+.175-(side?.014:0),v=side?.205:.241
+    vertex(.087*side,h-.008,v-.002,crown,.71)
+    vertex(.087*side,h,v,crown,1.12)
+   }
+   for(const b of [lip,lip+2])tri.push(b,b+2,b+1,b+1,b+2,b+3)
+  }
   // Hair behind ears and beneath cap. Avoid a straight horizontal
   // hairline from temple to temple in profile.
   for(const j of [-1,1]){
    const f=pos.length/3
    vertex(j*.081,chin+.19,.146,style.hair,.86)
-   vertex(j*.116,chin+.205,.021,style.hair,1.07)
-   vertex(j*.099,chin+.117,.085,style.hair,.74)
+   vertex(j*.111,chin+.205,.021,style.hair,1.07)
+   vertex(j*.095,chin+.117,.085,style.hair,.74)
    vertex(j*.099,chin+(style.long?-.067:.059),-.048,style.hair,.63)
    vertex(j*.053,chin+.151,-.096,style.hair,.89)
    if(j>0)tri.push(f,f+1,f+2,f+2,f+1,f+3,f+1,f+4,f+3)
    else tri.push(f,f+2,f+1,f+2,f+3,f+1,f+1,f+3,f+4)
-   patch(j*.103,chin+.105,.014,.036,.064,skin[k],.006*j,.012)
+   patch(j*.098*shape,chin+.104,.012,.029,.064,skin[k],.006*j,.012)
   }
-  if(style.beard)patch(0,chin+.031,.057,.029,.152,style.hair,0,.013)
+  if(style.beard){
+   const f=pos.length/3
+   for(const j of [-1,1]){
+    vertex(j*.03,chin-.007,.146,style.hair,.53)
+    vertex(j*.055,chin+.039,.161,style.hair,.83)
+    vertex(j*.081,chin+.081,.131,style.hair,.74)
+   }
+   tri.push(f,f+3,f+4,f,f+4,f+1,f+1,f+4,f+2,f+2,f+4,f+5)
+  }
+  const eye=chin+.124+.004*sin(phase*7)
   if(glasses){
-   for(const j of [-1,1])patch(j*.043,chin+.128,.038,.021,.17,0x172436,.003*j,-.005)
-   patch(0,chin+.135,.013,.005,.171,0x302b23)
+   for(const j of [-1,1]){
+    const f=pos.length/3
+    // Tilt the temples inwards. The sky catches the top of the lens.
+    for(const [x,y,v,l] of [[.011,-.015,.177,.41],[.064,-.014,.17,.52],
+     [.006,.018,.176,1.36],[.076,.014,.162,1.92],[.103,.011,.047,.47]]){
+     vertex(j*x,eye+y,v,0x253344,l)
+    }
+    if(j>0)tri.push(f,f+1,f+2,f+2,f+1,f+3,f+1,f+4,f+3)
+    else tri.push(f,f+2,f+1,f+2,f+3,f+1,f+1,f+3,f+4)
+   }
+   patch(0,eye+.008,.011,.004,.179,0x3b3028)
   }else if(!camera)for(const j of [-1,1]){
-   patch(.041*j,chin+.128,.012,.006,.166,0x291e1a)
-   patch(.042*j,chin+.15,.024,.005,.165,style.hair,-.004*j)
+   if(!low)patch(.035*j,eye,.016,.004,.165,0xd8bba5,.001*j)
+   patch(.034*j,eye,.007,.005,.167,0x34251f)
+   patch(.035*j,eye+.018,.021,.004,.165,style.hair,-.003*j)
   }
   if(!camera){
-   patch(0,chin+.052,.026,.005,.16,0x703c36)
-   const f=pos.length/3
-   vertex(-.018,chin+.079,.164,skin[k],.68)
-   vertex(.018,chin+.079,.164,skin[k],.78)
-   vertex(0,chin+.087,.197,skin[k],1.29)
-   vertex(0,chin+.135,.164,skin[k],.88)
-   tri.push(f,f+2,f+3,f+2,f+1,f+3,f,f+1,f+2)
+   const grin=.002+.0035*cos(phase*4),f=pos.length/3
+   for(const j of [-1,0,1]){
+    const h=chin+.047+(j?grin:0)
+    vertex(.026*j,h-(j?.002:.006),.16,0x834c42,.71)
+    vertex(.026*j,h+.003,.161,0x723b34,.94)
+   }
+   tri.push(f,f+2,f+1,f+1,f+2,f+3,f+2,f+4,f+3,f+3,f+4,f+5)
+   const nose=pos.length/3
+   vertex(-.016,chin+.078,.164,skin[k],.65)
+   vertex(.016,chin+.078,.164,skin[k],.77)
+   vertex(0,chin+.084,.19+.005*cos(phase),skin[k],1.42)
+   vertex(0,eye+.013,.162,skin[k],1.11)
+   tri.push(nose,nose+2,nose+3,nose+2,nose+1,nose+3,nose,nose+1,nose+2)
   }
   // Store the offsets from the base of the skull at bind time.
   // Only head vertices move. Cameras stay against their operators'
@@ -192,8 +245,8 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    const X=(rock+head*clip((h-1.51)*5))*a.width,Z=(.039+push*(h-.926))*a.width
    const x=a.x+c*X+s*Z,z=a.z+c*Z-s*X
    const yaw=Math.round(Math.atan2(s,c)*127/Math.PI),timing=1+Math.round(126*(phase/(2*Math.PI)%1))
-   while(gaze.length<4*(neckStart+n))gaze.push(0)
-   for(let i=neckStart+n;i<pos.length/3;i++){
+   while(gaze.length<4*(neckStart+contour.length))gaze.push(0)
+   for(let i=neckStart+contour.length;i<pos.length/3;i++){
     gaze.push(Math.round(317*(pos[3*i]-x)),Math.round(317*(pos[3*i+2]-z)),yaw,timing)
    }
   }
@@ -352,14 +405,15 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  return g
 }
 
-export const viewerTarget=new WeakMap<T.Scene,T.Vector3>()
 export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patron[]=[]){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  // A shared clock taken from the replay drives the two static tiers.
  // Four signed bytes per vertex avoid streaming every spectator each
  // frame. The plain material remains usable on the WebGPU renderer.
  const watch=mat.clone(),target={value:new T.Vector3()}
- viewerTarget.set(sc,target.value)
+ // The GPU adapter can load independently of this module. A scene
+ // owns its live target even across development module replacements.
+ sc.userData.terraceTarget=target.value
  watch.customProgramCacheKey=()=>'terrace-attention'
  watch.onBeforeCompile=shader=>{
   shader.uniforms.competitor=target
