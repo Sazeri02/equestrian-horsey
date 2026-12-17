@@ -1,3 +1,4 @@
+import {divots} from './divots'
 import {litterMap} from './litter'
 import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
@@ -78,7 +79,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      // soil where the roots have already been worked loose.
      const use=clip((stress-grass!.stress-.045)*1.79)
      const thin=clip(stress+.24*patch+.35*clump+.29*grain)
-     const bare=use*clip((thin-.57)*2.25+clump*.43+grain*.91)
+     const bare=.62*use*clip((thin-.57)*2.25+clump*.43+grain*.91)
      // Bright leaf edges and roller tracks lose contrast in the
      // diffuse light under the covered stand.
      const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
@@ -96,6 +97,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     data[n++]=255
    }
   }
+  divots(data,w,h,c,seed,sand,sun)
   ctx.putImageData(buffer,0,0)
   ctx.scale(density,density);ctx.translate(45,60)
   trackWear(ctx,c,seed,sand)
@@ -141,17 +143,6 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      shadow(x+b*d+a*m,-v+a*d-b*m,.62,.48,.52,angle)
     }
    }
-   if(!g.k)continue
-   // Previous competitors leave broken lines of divots in the takeoff
-   // and reception zones. Keep a clear gap over the fence itself.
-   ctx.save();ctx.translate(x,-v);ctx.rotate(angle)
-   for(let j=0;j<148;j++){
-    const side=(r()+r()+r()-1.5)*1.4
-    const y=(j%2?-1:1)*(1.65+r()*1.8+(r()-.5)*1.4)-(j%2?g.l:0)
-    ctx.fillStyle=sand?(j%3?'#5a38202e':'#ffedca4a'):(j%4?'#3a27152d':'#cda4694d')
-    ctx.beginPath();ctx.ellipse(side,y,.05+r()*.103,.065+r()*.19,r()-.5,0,2*Math.PI);ctx.fill()
-   }
-   ctx.restore()
   }
  })
  map.anisotropy=low?2:8

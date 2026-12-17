@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.272** adds [a scrape behind a lifting shoe](docs/heel-release.md) on sand.
+**Development build 0.10.273** gives [grass and sand directional wear from previous rounds](docs/prior-strides.md).
+
+Build 0.10.272 adds [a scrape behind a lifting shoe](docs/heel-release.md) on sand.
 
 Build 0.10.271 opens [the hind legs in flight](docs/flight-hocks.md) while keeping the shoes on the same path.
 

@@ -98,6 +98,7 @@ npx --no-install tsx tests/mowing.ts
 npx --no-install tsx tests/sward.ts
 npx --no-install tsx tests/summer.ts
 npx --no-install tsx tests/track-wear.ts
+npx --no-install tsx tests/divots.ts
 npx --no-install tsx tests/impacts.ts
 npx --no-install tsx tests/field-audio.ts
 npx --no-install tsx tests/verge-audio.ts

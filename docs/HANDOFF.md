@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.272** links [the heel mark to the spray](heel-release.md). Check visibility in the riding cameras and CPU time at the end of long rounds.
+The current build **0.10.273** adds [prior hoof tracks at fences](prior-strides.md). Inspect spacing through short combinations and lighting in the shade.
+
+Build **0.10.272** links [the heel mark to the spray](heel-release.md). Check visibility in the riding cameras and CPU time at the end of long rounds.
 
 Build **0.10.271** adjusts [the bend at the hock](flight-hocks.md) over rails. Check the crease in the outer thigh on the grey during the fold.
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.272
+# Development release · 0.10.273
 
 ## Current build
+
+[Earlier rounds](prior-strides.md) shows the ground after landing in WebGL 2 and WebGPU and records preparation cost. Manifest c68e4ab3242ab880 lists 49 payloads totalling 15,729,977 bytes. Estimated gzip size is 12,110,769 bytes.
+
+## Previous build · 0.10.272
 
 [Sand at breakover](heel-release.md) shows the release in both rendering paths and checks live versus restored patches. Manifest 7464ca0cd9d5a9b3 lists 49 payloads totalling 15,728,860 bytes. Estimated gzip size is 12,110,205 bytes.
 
