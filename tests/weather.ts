@@ -53,3 +53,25 @@ for(const site of [0,2,6,7]){
  tex.dispose()
 }
 console.log('Ridge seams and relief at multiple scales verified')
+
+// Check the angular gradient across the whole azimuth. A single
+// camera can miss a large bank of white cloud on the opposite side.
+for(const w of [512,1536]){
+ const pixels=skyPixels(0,false,{sun:V(19,31,-16),late:false,soft:false,sky:0xfff4d9,mid:0x88bfe9,zenith:0x245a9a,key:0xffefd6,fog:0xdde4e5},w)
+ function band(degrees:number){
+  let clear=0,red=0,blue=0
+  const start=Math.floor(degrees*w/360)*4*w
+  for(let i=start;i<start+4*w;i+=4){
+   if(pixels[i+2]-pixels[i]>70)clear++
+   red+=pixels[i]
+   blue+=pixels[i+2]
+   assert.equal(pixels[i+3],255)
+  }
+  return {clear:clear/w,red:red/w,blue:blue/w}
+ }
+ const horizon=band(0),flags=band(15),upper=band(40)
+ assert(horizon.red>horizon.blue&&flags.red<horizon.red-70)
+ assert(flags.clear>.92&&flags.blue>218)
+ assert(upper.blue<flags.blue-20&&upper.red<flags.red-10)
+ console.log('Attica skyline',w,horizon,flags,upper)
+}

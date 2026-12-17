@@ -1,6 +1,10 @@
-# Development release · 0.10.243
+# Development release · 0.10.244
 
 ## Current build
+
+[Above the stands in Attica](attica-sky.md) compares moving Trackside views of the same grass oxer. Manifest d9b43d350827dec7 lists 49 payloads totalling 15,704,883 bytes. Estimated gzip size is 12,099,804 bytes.
+
+## Previous build · 0.10.243
 
 [The coat through landing](jacket-motion.md) includes a half speed comparison and an Athens Trackside clip. Manifest 234fe95d3949ab33 lists 49 payloads totalling 15,704,542 bytes. Estimated gzip size is 12,099,580 bytes.
 

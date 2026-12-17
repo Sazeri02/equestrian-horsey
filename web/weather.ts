@@ -36,7 +36,16 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
  const height=width/4,rgba=new Uint8Array(width*height*4)
  const f=cloudField(6742+site*182),axis=light.sun.clone().normalize()
  const {late,soft}=light
+ // Hot, dry Attica. Faint streaks of high ice cloud run across the
+ // blue, above the sparse cumulus. Both layers meet at the wrap.
+ const clear=site===0&&!night&&!soft&&!late
+ const streak=clear?noise(41302):null
  const horizon=new T.Color(light.sky),mid=new T.Color(light.mid),deep=new T.Color(light.zenith)
+ if(clear){
+  horizon.setHex(0xe7e2d5)
+  mid.setHex(0x508ff6)
+  deep.setHex(0x1c438d)
+ }
  const base=new T.Color(),c=new T.Color(),cloud=new T.Color()
  const bright=new T.Color(night?0xa58a95:late?0xffecd2:0xfffdfa)
  const shade=new T.Color(night?0x262942:late?0xb77c77:soft?0x77879d:0x899db1)
@@ -50,17 +59,28 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
   const angle=(j+.5)*PI/(2*height),y=sin(angle),r=cos(angle)
   const plane=2.75*r/(y+.057),haze=smooth((y-.006)/.14)
   base.copy(horizon).lerp(mid,clip(y*3.65)**.68).lerp(deep,clip(y*1.42)**.87)
+  if(clear){
+   // Long slant paths lose contrast to dust near the horizon.
+   base.copy(horizon).lerp(mid,1-Math.exp(-9.8*y)).lerp(deep,1-Math.exp(-2.11*y*y))
+  }
   for(let i=0;i<width;i++){
    const dot=clip(r*(dx[i]*axis.x+dz[i]*axis.z)+axis.y*y)
    const x=dx[i]*plane,z=dz[i]*plane*.73
    const density=f(x,z)
-   const cover=smooth((density+(soft?.245:late?.045:night?.012:-.034))/.32)
+   const cover=smooth((density+(clear?-.273:soft?.245:late?.045:night?.012:-.034))/.32)
    c.copy(base).lerp(sun,(night?.03:late?.48:.2)*dot**8)
+   if(streak){
+    const a=.29*x+.12*z,b=.74*z-.37*x
+    const shear=b+.47*streak(a,b*.22)
+    const thin=smooth((streak(.65*a,shear)+.33*streak(1.8*a,4*shear)+.06)/.53)
+    const aerosol=.102*dot**3+.026*(1-y)*(1-dot)
+    c.lerp(bright,aerosol+.076*thin*haze)
+   }
    if(cover>0){
     const facing=density-f(x+.15*axis.x,z+.15*axis.z)
     const lightness=clip((night?.11:soft?.54:.69)+facing*.92-.61*density+.36*dot**9)
     cloud.copy(shade).lerp(bright,lightness)
-    c.lerp(cloud,cover*haze*(night?.41:.93))
+    c.lerp(cloud,cover*haze*(clear?.6:night?.41:.93))
    }
    if(!night)c.lerp(sun,(soft?.18:.59)*dot**46)
    c.convertLinearToSRGB()

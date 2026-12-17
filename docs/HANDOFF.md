@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.243** adds [a landing response to the jacket](jacket-motion.md). Check the sky over the Athens grass at 5390–5396 seconds in horse1.mp4 and inspect how the tail separates against it. Keep testing horse and rider contact in close shots.
+The current build **0.10.244** adjusts [daylight above the Athens stands](attica-sky.md). The raised tail reads as hard parallel streaks against the new sky. Compare to the bay at the shaded combination, 5396–5399 seconds of horse1.mp4. Check preparation cost on real hardware.
+
+Build **0.10.243** adds [a landing response to the jacket](jacket-motion.md). Check the sky over the Athens grass at 5390–5396 seconds in horse1.mp4 and inspect how the tail separates against it. Keep testing horse and rider contact in close shots.
 
 Build **0.10.242** revises [the outer hamstrings in flight](outer-thigh.md). Check the coat tails of the rider through landing against horse1.mp4 around 5388–5391 s. Inspect front and rear lighting on the other mounts and measure hardware performance.
 
