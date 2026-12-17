@@ -45,13 +45,32 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
    for(let j=k;j<k+3;j++)assert(Math.abs(strip.getY(j)-(k-i*step)/(step-3))<1e-6)
   }
  }
- assert.equal(core.drawRange.count,(low?34*13:81*21)*6*3)
- assert.equal(outer.index!.count,(low?14*13:35*21)*6*3)
+ const dense=low?34:81,join=low?10:16
+ assert.equal(core.drawRange.count,dense*join*6*3)
+ assert.equal(outer.index!.count,(hair.ends.length*(step/3-1)-dense*join)*6*3)
+ // Every link in every lock occurs exactly once across both draws.
+ const seen=new Set<number>()
+ for(let j=0;j<core.index!.count;j+=18){
+  const a=core.index!.getX(j),root=Math.floor(a/step),section=(a%step)/3
+  assert.equal(j<core.drawRange.count,root<dense&&section<join)
+  assert(!seen.has(a));seen.add(a)
+ }
+ const alpha=outer.attributes.color
+ for(let i=0;i<dense;i++){
+  let w=alpha.getW(i*step+3*join)
+  assert(w>.95)
+  for(let k=join+1;k<step/3;k++){
+   const next=alpha.getW(i*step+3*k)
+   assert(next<w)
+   w=next
+  }
+  assert.equal(w,0)
+ }
  assert.deepEqual(outer.index!.array,core.index!.array.slice(core.drawRange.count))
  for(const field of ['position','normal','uv'])assert.equal(outer.attributes[field],core.attributes[field])
  const {color,position,normal}=outer.attributes
  let min=1,max=0
- for(let i=0;i<color.count;i++){
+ for(let i=dense*step;i<color.count;i++){
   min=Math.min(min,color.getW(i));max=Math.max(max,color.getW(i))
  }
  assert.ok(min>.12&&max<.6)

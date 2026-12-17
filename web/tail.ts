@@ -17,6 +17,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  // Keep a dense, shadow-casting core. Wider translucent flyaways
  // remain visible when their physical diameter falls below a pixel.
  const solidCount=low?34:Math.floor(.69*count)+1
+ // A subpixel opaque lock leaves disconnected black dots at the
+ // end of a sweep. Transfer the final segments to the same pass as
+ // the guard hairs. Keep adjoining sections coincident at the join.
+ const fadeStart=low?10:16
  const uv:number[]=[],filament:number[]=[],wash:number[]=[],shell:number[]=[]
  const locks=Array.from({length:count},(_,i)=>{
   const phi=i*2.39996323,dist=Math.sqrt(i/count),outer=i>count*.69
@@ -39,7 +43,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const blend=(.62+random()*.47)*(.62+.43*dist)
   for(let j=0;j<=n;j++)for(let side=0;side<3;side++){
    const k=3*(i*(n+1)+j),a=k+side,b=k+(side+1)%3
-   if(j)(i<solidCount?indices:shell).push(a-3,a,b,b,b-3,a-3)
+   if(j)(i<solidCount&&j<=fadeStart?indices:shell).push(a-3,a,b,b,b-3,a-3)
    const c=blend*(.66+.52*j/n+.1*Math.sin(8*j/n+phi))*(side===1?.8:1)
    // Sun-bleached guard hairs are palest at the ends and outside the plume.
    // Selene has a darker dock. Pale cover hairs run down the sides
@@ -57,13 +61,18 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const face=(side+i)%3
    filament.push(face===1?.5+.047*Math.sin(13*f+phi):.5*face,f)
    const opacity=(low?.39+.195*(1-dist):.304+.22*(1-dist))*(1-.32*(j/n)**3)
-   wash.push(tone*hair.r,tone*hair.g,tone*hair.b,opacity*(silver?1+.33*dist:1))
+   const end=clip((j-fadeStart)/(n-fadeStart))
+   // The two sides of a lock overlap. Begin with dense coverage,
+   // then let the background show between separated ends.
+   const alpha=outer?opacity*(silver?1+.33*dist:1):.98*(1-end**1.12)
+   wash.push(tone*hair.r,tone*hair.g,tone*hair.b,alpha)
   }
   // The rest length and taper are fixed, including the small amount
   // of extrapolation at the tip of a long lock.
   const sections=Array.from({length:n+1},(_,j)=>{
    const f=j/n,end=clip((f-.642)/.358),split=end*end*(3-2*end)
    const h=f*reach-cut*split,s=h*n,index=Math.min(n-1,Math.floor(s))
+   const feather=clip((j-fadeStart)/(n-fadeStart))
    const core=low && dist<.48 ? 1+.25*Math.sin(Math.PI*f) : 1
    const r=core*(1-.31*dist*f*f)*width*(.7+.3*clip(h*5))*Math.pow(1-f,.39+.34*dist**3)
    // Keep the base tight. The longer undercoat carries the volume
@@ -75,7 +84,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    // A denser skirt below the dock. Keep the bone guide, anchored
    // roots and the taper to a point at every tip.
    const skirt=silver?1+(outer?.56:.21)*clip((f-.29)*3.8):1
-   return {f,h,index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
+   return {f,h,index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1+.94*feather**2:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
     curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })
   return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}

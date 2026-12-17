@@ -1,6 +1,10 @@
-# Development release · 0.10.267
+# Development release · 0.10.268
 
 ## Current build
+
+[Tail ends after landing](tail-tips.md) shows the bay and grey through the first Athens combination. It includes the compact scenery comparison and clearance checks. Manifest 94aa842d9add7024 lists 49 payloads totalling 15,725,925 bytes. Estimated gzip size is 12,108,882 bytes.
+
+## Previous build · 0.10.267
 
 [Ground beneath the relay horse](relay-floor.md) shows the same canter and jump on both surfaces, with a comparison against the static oval. Manifest 90844eb2c88ac398 lists 49 payloads totalling 15,725,839 bytes. Estimated gzip size is 12,108,822 bytes.
 
