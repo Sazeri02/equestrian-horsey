@@ -1,6 +1,10 @@
-# Development release · 0.10.355
+# Development release · 0.10.356
 
 ## Current build
+
+[The lower hamstrings](sweep.md) follow the swing of each hind leg, reducing heavy compression on both detailed meshes. Manifest f32d894acd556134 lists 49 payloads totalling 15,791,556 bytes. Estimated gzip size is 12,137,413 bytes.
+
+## Previous build · 0.10.355
 
 [The night bay](umber.md) retains warm pigment through takeoff. Both live software rides finished clear. Manifest c732676abad9d01d lists 49 payloads totalling 15,790,813 bytes. Estimated gzip size is 12,137,111 bytes.
 

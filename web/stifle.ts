@@ -61,6 +61,15 @@ const tuck=[
  [-0.812,0.858,0.151,3.4,-3.4,-3.4],
  [-0.791,0.88,0.141,-2.043,-3.4,-3.4],
 ]
+// The skin over the back of the thigh travels with the hock.
+// Millimetres per unit of signed fold at two longitudinal stations,
+// each with four heights and two depths. Fitted to both detailed meshes.
+const sweep=[
+ 6.0,0.359,2.172,1.632,2.637,-0.068,4.798,-3.017,0.156,0.612,2.36,-2.716,
+ 0.917,-2.354,2.477,1.204,1.661,-1.542,0.332,-1.046,0.742,2.963,-0.911,-1.621,
+ 4.834,6.0,-4.061,-0.477,4.243,0.874,6.0,0.752,1.082,-0.231,3.243,-1.8,
+ 3.146,-1.41,0.63,-0.632,3.568,-0.621,0.236,-0.483,-0.238,0.806,0.441,-0.518,
+]
 const ease=(u:number)=>{const t=clip(u);return t*t*(3-2*t)}
 function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
  const a=Math.abs(z)
@@ -122,6 +131,22 @@ function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
   for(const [cx,cy,cz,u,v,w] of tuck){
    const f=weight*Math.exp(-(((x-cx)/.026)**2+((y-cy)/.026)**2+((a-cz)/.026)**2))
    dx+=f*u;dy+=f*v;dz+=f*w
+  }
+ }
+ if(!low&&x<-.823&&y>.825&&y<1.239&&a>.06&&a<.343){
+  const lip=ease((x+1.05)/.039)*ease((-.823-x)/.093)*ease((y-.825)/.104)*ease((1.239-y)/.116)
+   *ease((a-.06)/.073)*ease((.343-a)/.076)
+  const near=Math.exp(-(((a-.139)/.114)**2)),far=Math.exp(-(((a-.237)/.114)**2))
+  k=0
+  for(const cx of [-1.01,-.915]){
+   const row=lip*Math.exp(-(((x-cx)/.096)**2))
+   for(const cy of [.883,.966,1.067,1.16]){
+    const f=row*Math.exp(-(((y-cy)/.105)**2))
+    dx+=f*(near*sweep[k]+far*sweep[k+3])
+    dy+=f*(near*sweep[k+1]+far*sweep[k+4])
+    dz+=f*(near*sweep[k+2]+far*sweep[k+5])
+    k+=6
+   }
   }
  }
  return v.set(dx,dy,Math.sign(z)*dz).multiplyScalar(.001)

@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.355** restores [warmth in the night bay](umber.md). Check the line of the hindquarters during collection.
+The current build **0.10.356** moves [the lower hamstrings with the hock](sweep.md). Check hind support in profile.
+
+Build **0.10.355** restores [warmth in the night bay](umber.md). Check the line of the hindquarters during collection.
 
 Build **0.10.354** projects [the horse and rider under the secondary banks](beam.md). Compare dark bay pigment on a turn.
 
