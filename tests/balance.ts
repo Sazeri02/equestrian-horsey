@@ -2,6 +2,7 @@ import * as T from 'three'
 import {gameView} from '../web/scene'
 import {Sim,empty} from '../web/sim'
 import {xc,schooling,terrain} from '../content/courses'
+import {bearingToe,heelRoll} from '../web/hoof'
 import {V} from '../web/mesh'
 const base=document.createElement('base');base.href='/';document.head.append(base)
 const view=await gameView(document.getElementById('arena') as HTMLCanvasElement)
@@ -101,8 +102,21 @@ function survey(hill:boolean,left:boolean){
      else anchors[j][i]=world
     }
    }else anchors[j].length=0
-   const p=V(j%2?.699:-.71,0,j<2?-.167:.167).applyMatrix4(actor.bones[6+j*4].matrix)
-   update('sole',p.distanceTo(V(s[48+j*4],s[49+j*4],s[50+j*4]))*1000)
+   // Loading bends the pastern at the coronet. Its skin anchor must
+   // follow the rigid hoof, while the shoe tracks the simulation.
+   const fore=j%2===1,sole=actor.feet[j].matrix
+   const pivot=V(fore?.669:-.739,.078,j<2?-.167:.167)
+   const local=pivot.clone().sub(V(fore?.699:-.71,0,pivot.z))
+   update('coronet',1000*pivot.applyMatrix4(actor.bones[6+j*4].matrix).distanceTo(local.applyMatrix4(sole)))
+   const target=V().fromArray(s,48+j*4),shoe=V().setFromMatrixPosition(sole)
+   if(hill&&fore){
+    // In the rotated shoe frame the original flat support lies
+    // behind the raised centre. Compare at the fixed toe instead.
+    const angle=heelRoll(target.x,s[51+j*4],s[4])
+    const delta=V(bearingToe*(Math.cos(angle)-1),bearingToe*Math.sin(angle),0)
+    target.add(delta.applyMatrix4(sole).sub(shoe))
+   }
+   update('sole',shoe.distanceTo(target)*1000)
   }
   if([250,458,1045].includes(tick))snap.set(tick,[...body.toArray(),...seat.toArray(),...grip.toArray(),...poll.toArray()])
  }

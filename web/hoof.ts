@@ -16,7 +16,32 @@ function striae(t:number,a:number){
  const wave=49*t+1.12*Math.sin(12*t+1.2*Math.cos(a))+.53*Math.sin(4*a+t)
  return Math.sin(wave)*(.51+.29*Math.cos(26*t+a)+.19*Math.sin(5*a))
 }
-const hornFinish=new T.MeshStandardMaterial({vertexColors:true,roughness:.61})
+// Fine vertical horn tubules cross much wider growth rings. Map the
+// two quarters in opposite directions, meeting at the toe and heel.
+// The first column is neutral for the sole, fasteners and fringe.
+function growth(){
+ const w=512,h=192,rgba=new Uint8Array(w*h*4)
+ const r=rand(7181),pi=Math.PI
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const a=i*pi/w,t=j/h
+  const rise=t+.03*Math.sin(3*a)+.012*Math.cos(6*a)+.007*Math.sin(11*a+5*t)
+  const line=rise*52+.62*Math.sin(14*rise)
+  const grain=a*263+1.57*Math.sin(22*a)+1.18*Math.sin(6*t+3*a)
+  const fibre=.48*Math.sin(grain)+.35*Math.cos(grain*.63)+.17*Math.cos(58*a+3*t)
+  const ring=.48*Math.sin(line)+.32*Math.sin(2*line+.2)+.2*Math.cos(3*line)
+  const edge=clip(Math.min(i,w-1-i)/14)
+  const k=4*(j*w+i)
+  const tone=edge*(23*fibre+24*ring+9*(r()-.5))
+  rgba[k]=rgba[k+1]=rgba[k+2]=Math.round(204+tone)
+  rgba[k+3]=255
+ }
+ const map=new T.DataTexture(rgba,w,h)
+ map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter
+ map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return map
+}
+const rings=growth()
+const hornFinish=new T.MeshStandardMaterial({vertexColors:true,map:rings,bumpMap:rings,bumpScale:.00081,roughnessMap:rings,roughness:.81,color:new T.Color(1.25,1.25,1.25)})
 const iron=new T.MeshStandardMaterial({color:0x968c81,roughness:.33,metalness:.65})
 export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  const groupFoot=group(root),wall=group(groupFoot)
@@ -85,7 +110,7 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  // A flat clinch follows the horn at the exact surface triangle.
  // A point sampled from the underside misses the slope of the wall.
  const fasteners=wall.children.reduce((sum,o)=>sum+(o as T.Mesh).geometry.attributes.position.count,0)
- if(!low){
+ {
   const base=V(),toward=V(),up=V(),out=V(),rot=new T.Matrix4()
   for(const side of [-1,1])for(const [angle,h] of [[.71,.032],[1.021,.029],[1.356,.025]]){
    const j=Math.round((1+side*angle/(Math.PI*2))*detail)%detail
@@ -99,11 +124,15 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
    out.crossVectors(up,toward).normalize()
    toward.crossVectors(out,up)
    rot.makeBasis(out,up,toward)
-   for(const [rise,height,width,depth,col] of [
+   const clinch=low?[
+    [0,.006,.0058,.0014,0x211915],
+    [.00072,.0046,.0041,.0016,sock?0x887a66:0x736b5e]
+   ]:[
     [0,.0057,.0054,.0013,0x211915],
     [.00072,.0046,.0041,.0016,sock?0x887a66:0x736b5e],
     [.00125,.0012,.0038,.0011,0xbba88f]
-   ]){
+   ]
+   for(const [rise,height,width,depth,col] of clinch){
     const at=base.clone().addScaledVector(out,rise)
     if(height<.002)at.addScaledVector(up,.00155)
     const stud=mesh(wall,new T.BoxGeometry(depth,height,width),col,at.x,at.y,at.z)
@@ -155,12 +184,15 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  capsule.material=hornFinish
  const geometryWall=capsule.geometry
  const pigment=geometryWall.getAttribute('color'),xyz=geometryWall.getAttribute('position')
+ const uv=new T.BufferAttribute(new Float32Array(xyz.count*2),2)
+ geometryWall.setAttribute('uv',uv)
  for(let i=0;i<firstHair;i++){
   const h=xyz.getY(i),angle=Math.atan2(xyz.getZ(i),xyz.getX(i)+.3*h)
   let light=.76+Math.min(.31,h*4)+.065*Math.sin(21*angle)+.043*Math.cos(43*angle+24*h)
   if(i<vertices.count){
    const t=clip((Math.floor(i/detail)-1)/count)
    const a=i%detail/detail*2*Math.PI
+   uv.setXY(i,1-Math.abs(a/Math.PI-1),.018+.967*t)
    const grain=low?.095*Math.sin(13*a+2*t)+.067*Math.cos(9*a-1.7*t):.12*Math.sin(33*a+2*t)+.084*Math.cos(45*a-1.7*t)
    const ring=.038*striae(t,a)
    const seam=t-.897-.019*Math.sin(7*a)-.012*Math.sin(15*a)

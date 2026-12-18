@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.342** checks [worn grass at hoof height](turf-roots.md). Inspect the pastern and shoe in Footwork.
+The current build **0.10.343** checks [hoof texture and shoe contact](horn-growth.md). Inspect blade silhouette and the edge of the coronet.
+
+Build **0.10.342** checks [worn grass at hoof height](turf-roots.md). Inspect the pastern and shoe in Footwork.
 
 Build **0.10.341** compares [floodlights from the saddle](mast-haze.md). Match live grass length to the worn patches.
 

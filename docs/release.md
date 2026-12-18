@@ -1,6 +1,10 @@
-# Development release · 0.10.342
+# Development release · 0.10.343
 
 ## Current build
+
+[Hoof walls](horn-growth.md) show horn fibres across the broader rings. The turn test now checks the shoe anchor and the bending pastern separately. Manifest 98f60d1c542e4a85 lists 49 payloads totalling 15,780,936 bytes. Estimated gzip size is 12,132,675 bytes.
+
+## Previous build · 0.10.342
 
 [Earlier rounds](turf-roots.md) leave shorter blades or exposed earth in the centre of the deeper hoofprints. Manifest 32dc4ab130fb5b71 lists 49 payloads totalling 15,780,023 bytes. Estimated gzip size is 12,132,289 bytes.
 

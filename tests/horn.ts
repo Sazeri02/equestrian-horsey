@@ -23,8 +23,25 @@ for(const [parent,low] of [[true,true],[false,false],[true,false],[false,true]])
  const detail=low?36:96
  const v=new T.Vector3(),u=v.clone(),d=v.clone()
  const {fasteners,shellVertices}=wall.userData
- assert.equal(firstHair-fasteners,low?0:6*72)
- for(let k=fasteners;k<firstHair;k+=72){
+ const uv=wall.geometry.attributes.uv
+ const finish=wall.material as T.MeshStandardMaterial
+ assert.ok(finish.map&&finish.map.generateMipmaps)
+ assert.equal(finish.map,finish.bumpMap)
+ assert.equal(finish.map,finish.roughnessMap)
+ for(let i=0;i<q.count;i++){
+  if(i>=shellVertices+detail){
+   assert.equal(uv.getX(i),0)
+   assert.equal(uv.getY(i),0)
+   continue
+  }
+  const j=i%detail
+  const next=j===detail-1?i-j:i+1
+  assert.ok(Math.abs(uv.getX(next)-uv.getX(i))<2.01/detail)
+  if(i>=detail)assert.ok(uv.getY(i)>=uv.getY(i-detail))
+ }
+ const stride=low?48:72
+ assert.equal(firstHair-fasteners,6*stride)
+ for(let k=fasteners;k<firstHair;k+=stride){
   const centre=new T.Vector3()
   for(let j=k;j<k+24;j++)centre.add(v.fromBufferAttribute(q,j))
   centre.multiplyScalar(1/24)
@@ -37,8 +54,8 @@ for(const [parent,low] of [[true,true],[false,false],[true,false],[false,true]])
   assert.ok(gap<1e-6)
   d.fromBufferAttribute(normal,k)
   assert.ok(d.dot(centre)>.045)
-  const depth=Array.from({length:72},(_,j)=>v.fromBufferAttribute(q,k+j).sub(centre).dot(d))
-  assert.ok(Math.min(...depth)<-.0006&&Math.abs(Math.max(...depth)-.0018)<.00001)
+  const depth=Array.from({length:stride},(_,j)=>v.fromBufferAttribute(q,k+j).sub(centre).dot(d))
+  assert.ok(Math.min(...depth)<-.0006&&Math.abs(Math.max(...depth)-(low?.00152:.0018))<.00001)
  }
  for(let j=0;j<detail;j++){
   const lip=soleStart+5*detail+j

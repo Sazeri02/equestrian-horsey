@@ -19,7 +19,7 @@ try{
   assert.equal(out.wrong,0,'Outside lean on '+(hill?'hillside':'flat')+' '+(left?'left':'right'))
   assert.ok(out.bank>5&&out.bank<11&&out.rider>2&&out.rider<out.bank,'Unbalanced rider')
   assert.ok(out.poll>32&&out.poll<90,'Neck must follow the turn')
-  for(const k of ['arm','thigh','sleeve','shin','wrist','sole','rein'])assert.ok(out.peak[k].value<.01,k+' diverged at '+out.peak[k].tick)
+  for(const k of ['arm','thigh','sleeve','shin','wrist','coronet','sole','rein'])assert.ok(out.peak[k].value<.01,k+' diverged at '+out.peak[k].tick)
   assert.ok(out.peak.kneeOffset.value<15&&out.peak.elbowOffset.value<20,'Lateral saddle alignment')
   assert.ok(out.peak.rimShift.value<20,'Shoe moved more than 20 mm')
   assert.ok(out.peak.rimError.value<.1&&out.contactCount>1500,'Bearing surface missed the terrain')
