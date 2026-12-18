@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.341** extends the [glow around the floodlights](docs/mast-haze.md) above the stands.
+**Development build 0.10.342** thins the [grass blades](docs/turf-roots.md) where older hooves cut the surface.
+
+Build 0.10.341 extends the [glow around the floodlights](docs/mast-haze.md) above the stands.
 
 Build 0.10.340 exposes [torn grass](docs/torn-grass.md) near the rails and across older canter lines.
 

@@ -101,7 +101,7 @@ function bladeSamples(source:string,stage:'vertex'|'fragment'){
  return source
 }
 
-export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean,light:(x:number,z:number)=>number,grass?:Sward){
+export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number)=>boolean,light:(x:number,z:number)=>number,grass?:Sward&{torn?:(x:number,z:number)=>number}){
  const records:Impression[]=[],grid=new Map<number,Impression[]>()
  const patches=new Map<number,Float32Array>()
  // Longest-lived clumps form a sparse outer layer. The first N clumps
@@ -176,10 +176,15 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
     const lit=Math.fround(light(x,-v))
     if(!lit)continue
     const canopy=clip((grass?.overcast??0)*(1-lit)),shade=variation*lit
+    // Roots stay in place. A torn tuft is either missing or
+    // reduced to stubble. Use the existing random phase so the
+    // next crown is identical with or without the old tracks.
+    const cut=grass?.torn?.(x,-v)??0
+    if(cut&&(dir*11.97-floor(dir*11.97))<.79*cut*cut)continue
     a[n]=x;a[n+1]=v;a[n+2]=cos(dir);a[n+3]=sin(dir)
-    a[n+4]=length*(1-.48*wear)*(1-.18*hay)
-    a[n+5]=shade*(red+.24*wear+.65*hay)*(1-.28*canopy)
-    a[n+6]=shade*(green-.11*wear+.07*hay)*(1-.032*canopy)
+    a[n+4]=length*(1-.48*wear)*(1-.18*hay)*(1-.82*cut)
+    a[n+5]=shade*(red+.24*wear+.65*hay+.49*cut)*(1-.28*canopy)
+    a[n+6]=shade*(green-.11*wear+.07*hay-.23*cut)*(1-.032*canopy)
     a[n+7]=shade*(blue+.24*wear+.38*hay)*(1+.64*canopy)
    }
    patches.set(k,a)

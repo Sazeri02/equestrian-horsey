@@ -242,3 +242,48 @@ for(const joined of [false,true]){
  assert.equal(mat.onBeforeCompile,compile)
  assert.equal(mat.customProgramCacheKey,key)
 }
+
+// Check the blades against the actual turf stamp in floor coordinates.
+// Restoring or recycling a cell must not grow back the cut crowns.
+import {divots,rootWear} from '../web/divots'
+import {sward} from '../web/sward'
+for(const low of [true,false]){
+ const d=low?12:20,w=90*d,h=120*d
+ const data=new Uint8ClampedArray(w*h*4).fill(117),roots=rootWear(d)
+ const sun={x:26,y:13,z:31},grass=sward(schooling,low)
+ divots(data,w,h,schooling,21337,false,sun,roots)
+ assert.ok(roots.bytes>0&&roots.bytes<w*h*.2)
+ const base=turf(new T.Scene(),low,false,()=>false,()=>1,grass)
+ const worn=turf(new T.Scene(),low,false,()=>false,()=>1,{...grass,torn:roots.at})
+ const g=schooling.g.find(g=>g.k)!
+ const s=new Float32Array(60)
+ s[1]=g.p[0]-2*g.d[0];s[2]=g.p[1]-2*g.d[1]
+ base.update(s);worn.update(s)
+ let bare=0,cut=0,intact=0
+ for(const [key,a] of base.patches){
+  const b=worn.patches.get(key)!
+  for(let i=0;i<a.length;i+=8){
+   if(!a[i+4])continue
+   const x=a[i],z=-a[i+1],loss=roots.at(x,z)
+   if(!loss){
+    intact++
+    for(let j=i;j<i+8;j++)assert.equal(a[j],b[j])
+   }else if(!b[i+4])bare++
+   else{
+    cut++
+    assert.ok(b[i+4]<a[i+4]&&b[i+5]>a[i+5]&&b[i+6]<a[i+6])
+    for(let j=i;j<i+4;j++)assert.equal(a[j],b[j])
+   }
+  }
+ }
+ assert.ok(bare>10&&cut>10&&intact>bare+cut)
+ const n=worn.clumps.count,before=worn.clumps.instanceMatrix.array.slice(0,n*16)
+ const far=new Float32Array(60)
+ for(const x of [-33,33])for(const v of [-38,38]){
+  far[1]=x;far[2]=v;worn.update(far)
+ }
+ worn.clear();worn.update(s)
+ assert.equal(worn.clumps.count,n)
+ assert.deepEqual(worn.clumps.instanceMatrix.array.slice(0,n*16),before)
+ console.log('Previous turf wear',{low,bare,cut,intact,bytes:roots.bytes,original:base.clumps.count,n})
+}

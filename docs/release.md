@@ -1,6 +1,10 @@
-# Development release · 0.10.341
+# Development release · 0.10.342
 
 ## Current build
+
+[Earlier rounds](turf-roots.md) leave shorter blades or exposed earth in the centre of the deeper hoofprints. Manifest 32dc4ab130fb5b71 lists 49 payloads totalling 15,780,023 bytes. Estimated gzip size is 12,132,289 bytes.
+
+## Previous build · 0.10.341
 
 [The night sky](mast-haze.md) picks up a soft halo around the banks even as the lamps move out of frame. Manifest 6431864e5c8f3e2f lists 49 payloads totalling 15,779,367 bytes. Estimated gzip size is 12,131,998 bytes.
 

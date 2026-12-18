@@ -85,7 +85,34 @@ export function canterTracks(course:Course,seed:number,print:Print){
 // Stamp a crushed sole, two quarters and a lip of displaced material.
 // The cut edge faces opposite ways under braking and propulsion.
 // Filter in the existing field map so the marks recede with its mips.
-export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,seed:number,sand:boolean,sun:{x:number,y:number,z:number}){
+// One square metre per occupied tile. Store only turf struck by
+// older hooves. Sampling happens when a patch first enters the view.
+export function rootWear(density:number){
+ const tiles:(Uint8Array|undefined)[]=new Array(90*120)
+ let size=0
+ function tear(i:number,j:number,power:number){
+  if(power<.025)return
+  const a=Math.floor(i/density),b=Math.floor(j/density)
+  const k=b*90+a
+  let tile=tiles[k]
+  if(!tile){
+   tile=tiles[k]=new Uint8Array(density*density)
+   size+=tile.length
+  }
+  const u=(j-b*density)*density+i-a*density
+  tile[u]+=Math.round((255-tile[u])*Math.min(1,power))
+ }
+ function at(x:number,z:number){
+  const u=x+45,v=z+60
+  if(u<0||u>=90||v<0||v>=120)return 0
+  const a=Math.floor(u),b=Math.floor(v),tile=tiles[b*90+a]
+  if(!tile)return 0
+  return tile[Math.floor((v-b)*density)*density+Math.floor((u-a)*density)]/255
+ }
+ return {at,tear,get bytes(){return size}}
+}
+
+export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,seed:number,sand:boolean,sun:{x:number,y:number,z:number},roots?:ReturnType<typeof rootWear>){
  const density=w/90,scale=1/density
  const gain=(course.night?.26:1)/Math.hypot(sun.x,sun.y,sun.z)
  // The damp layer under disturbed sand can only be uncovered once.
@@ -135,6 +162,9 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
     const capacity=change>0?green-.55*base:1.32*base-green
     const d=1-clip(1.86*change,-1,1)*Math.max(0,capacity)/green
     const soil=clip(lightness*(fibre*1.73+rim*.52))
+    // Drive the living crowns from the same core. Leave the raised
+    // rim intact even where its pale edge resembles exposed soil.
+    roots?.tear(i,j,lightness*(fibre*1.82+core*press*.56))
     // Less green remains to tear out of a patch worked repeatedly.
     const warmth=soil*clip((data[k+1]-data[k]+55)/75)
     data[k]=data[k]*d+warmth*58

@@ -1,5 +1,5 @@
 import {bankFooting} from './fence-light'
-import {divots} from './divots'
+import {divots,rootWear} from './divots'
 import {litterMap} from './litter'
 import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
@@ -47,6 +47,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const {tone,cut,gain}=rollPattern(c.circuit?.site??0,!!c.night)
  const field=noise(seed),density=low?12:20
  const w=90*density,h=120*density
+ const roots=grass?rootWear(density):undefined
  const map=canvasTexture(w,h,ctx=>{
   const buffer=ctx.createImageData(w,h),data=buffer.data
   for(let j=0,n=0;j<h;j++){
@@ -99,7 +100,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     data[n++]=255
    }
   }
-  divots(data,w,h,c,seed,sand,sun)
+  divots(data,w,h,c,seed,sand,sun,roots)
   ctx.putImageData(buffer,0,0)
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   ctx.scale(density,density);ctx.translate(45,60)
@@ -246,5 +247,5 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  }
  mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?'-loose':'')
  mat.addEventListener('dispose',()=>detail.dispose())
- return grass
+ return grass&&{...grass,torn:roots?.at}
 }

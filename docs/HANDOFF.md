@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.341** compares [floodlights from the saddle](mast-haze.md). Match live grass length to the worn patches.
+The current build **0.10.342** checks [worn grass at hoof height](turf-roots.md). Inspect the pastern and shoe in Footwork.
+
+Build **0.10.341** compares [floodlights from the saddle](mast-haze.md). Match live grass length to the worn patches.
 
 Build **0.10.340** compares [grass through takeoff](torn-grass.md). Review the light around the far floodlights.
 
