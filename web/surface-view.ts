@@ -99,8 +99,8 @@ export function surfaceView(){
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem)
   for(const obj of scene.children){
    if(!obj.visible)continue
-   // The WebGPU path also skips off-camera sky and waving flags in
-   // Performance. Keep its shadow casters and architectural meshes intact.
+   // Both paths skip off-camera sky and waving flags at all detail
+   // levels. Keep WebGPU shadow casters and architectural meshes intact.
    if(gpu&&!obj.userData.groundGrid&&!obj.userData.horizon&&
      !(obj instanceof T.Mesh&&obj.geometry.userData.flagRuns))continue
    if(obj.userData.gallerySeats){

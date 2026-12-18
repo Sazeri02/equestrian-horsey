@@ -1,6 +1,10 @@
-# Development release · 0.10.318
+# Development release · 0.10.319
 
 ## Current build
+
+[WebGPU](azimuth.md) submits fewer triangles at full detail. All 14 Cinematic landing frames matched the previous release. Manifest 0fd84f53dafb5e22 lists 49 payloads totalling 15,762,517 bytes. Estimated gzip size is 12,124,552 bytes.
+
+## Previous build · 0.10.318
 
 [The rider](exhale.md) parts the lips on the first stride away. Manifest ebe33e9a8597317b lists 49 payloads totalling 15,762,537 bytes. Estimated gzip size is 12,124,546 bytes.
 

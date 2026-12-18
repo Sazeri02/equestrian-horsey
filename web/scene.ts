@@ -306,7 +306,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   }else{
    const gl=r instanceof T.WebGLRenderer
    try{
-    if(gl||compactVenue)surface.begin(sc,camera,compactVenue,!gl)
+    surface.begin(sc,camera,compactVenue,!gl)
     if((cam===8||pan)&&occlusion&&!comfort)occlusion(sc,camera,cam===8?pos.distanceTo(target):0,pan)
     else if(occlusion)occlusion(sc,camera)
     else if(lens&&!gl&&cinematic){
@@ -315,7 +315,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     }
     else if(compactVenue&&smooth)smooth(sc,camera)
     else r.render(sc,camera)
-   }finally{if(gl||compactVenue)surface.end()}
+   }finally{surface.end()}
   }
  }
  return {backend,gpu,software,r,listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
