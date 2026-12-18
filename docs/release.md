@@ -1,6 +1,10 @@
-# Development release · 0.10.335
+# Development release · 0.10.336
 
 ## Current build
+
+[The night stands](tier-fill.md) pick up the second diagonal of lamps and the colour of the riding surface. Manifest 2a7a96e000fc6681 lists 49 payloads totalling 15,774,495 bytes. Estimated gzip size is 12,129,533 bytes.
+
+## Previous build · 0.10.335
 
 [The Athens crowd](brazil-stand.md) now includes a green and gold section with a printed cloth that swings from both hands. Manifest 74729d83321ff299 lists 49 payloads totalling 15,773,230 bytes. Estimated gzip size is 12,129,134 bytes.
 

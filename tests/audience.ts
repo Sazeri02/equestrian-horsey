@@ -120,3 +120,29 @@ for(const low of [true,false]){
  for(let i=277;i<=479;i++)sample(i)
  assert.deepEqual(sample(480),rest)
 }
+
+// Only the Athens night arena needs the second diagonal on the
+// Lambert tier batches. Keep the two surfaces distinct as in the probe.
+for(const low of [false,true]){
+ const sample=(night:boolean,mode:number,site:number,sand:boolean)=>{
+  const sc=new Scene()
+  const c={...schooling,night,mode,circuit:{site,mount:0,sand}}
+  terraces(sc,c,low,[{people:[],x:22,z:2}])
+  const m=sc.getObjectByName('Tier rear') as Mesh
+  const material=m.material as import('three').MeshLambertMaterial
+  const fill=sc.userData.terraceFill as import('../web/terrace').TerraceFill
+  assert.equal(material.customProgramCacheKey(),fill?'terrace-banks':'terrace-attention')
+  return fill
+ }
+ for(const mode of [0,3]){
+  const grass=sample(true,mode,0,false)!,sand=sample(true,mode,0,true)!
+  assert.equal(sample(false,mode,0,false),undefined)
+  for(const site of [5,7,8])assert.equal(sample(true,mode,site,true),undefined)
+  assert(grass.ground.y>grass.ground.x&&sand.ground.x>sand.ground.y)
+  assert(grass.axis.distanceTo(new Vector3(31,21,32).normalize())<1e-6)
+  assert(grass.cool.z>grass.cool.x&&grass.warm.x>grass.warm.z)
+  assert.deepEqual(grass.cool,sand.cool)
+  assert.deepEqual(grass.warm,sand.warm)
+ }
+ for(const mode of [1,2])assert.equal(sample(true,mode,0,false),undefined)
+}

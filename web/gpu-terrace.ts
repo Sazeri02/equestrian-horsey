@@ -1,6 +1,7 @@
 import {Mesh,type Scene,type Vector3} from 'three'
 import {MeshLambertNodeMaterial} from 'three/webgpu'
-import {Fn,If,attribute,cos,sin,float,mix,smoothstep,normalGeometry,positionGeometry,transformNormalToView,uniform,varying,vec2,vec3} from 'three/tsl'
+import type {TerraceFill} from './terrace'
+import {Fn,If,vertexColor,attribute,cos,sin,float,mix,smoothstep,normalGeometry,positionGeometry,transformNormalToView,uniform,varying,vec2,vec3} from 'three/tsl'
 
 // WebGPU does not run onBeforeCompile. Use the same signed byte pivot
 // and the same target vector updated by the replay as the GL material.
@@ -44,6 +45,15 @@ export function followPair(scene:Scene){
  ))
  const n=normalGeometry
  const normal=vec3(c.mul(n.x).add(s.mul(n.z)),n.y,c.mul(n.z).sub(s.mul(n.x)))
+ const fill=scene.userData.terraceFill as TerraceFill
+ if(fill){
+  const axis=uniform(fill.axis)
+  const lateral=normal.xz.dot(axis.xz),rise=normal.y.mul(axis.y).add(.09)
+  const spill=uniform(fill.cool).mul(rise.add(lateral).max(0))
+   .add(uniform(fill.warm).mul(rise.sub(lateral).max(0)))
+   .add(uniform(fill.ground).mul(float(.83).sub(normal.y.mul(.67))))
+  Object.assign(m,{emissiveNode:vertexColor().rgb.mul(varying(spill))})
+ }
  m.normalNode=varying(transformNormalToView(normal)).normalize()
  for(const o of scene.children)if(o instanceof Mesh&&o.geometry.hasAttribute('attention'))o.material=m
 }

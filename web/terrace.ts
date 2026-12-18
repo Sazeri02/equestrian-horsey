@@ -1,3 +1,5 @@
+import {stops} from '../content/circuit'
+import {bankAxis} from './floodlights'
 import {deckParty} from './deck-party'
 import {appearance,headStyle} from './spectator'
 import * as T from 'three'
@@ -511,6 +513,18 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  return g
 }
 
+// The Lambert crowd does not sample the arena environment map.
+// Add the other two groups of lamps and diffuse ground reflection
+// to the two existing directional lights. Scale in linear colour.
+function terraceFill(c:Course){
+ if(!c.night||(c.mode!==0&&c.mode!==3)||stops[c.circuit?.site??0].scene!=='athens')return
+ return {
+  axis:bankAxis(1,1).normalize(),
+  cool:V(.26,.312,.38),warm:V(.413,.361,.273),
+  ground:c.circuit?.sand?V(.236,.177,.117):V(.124,.166,.078)
+ }
+}
+export type TerraceFill=ReturnType<typeof terraceFill>
 export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patron[]=[]){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  // A shared clock taken from the replay drives the two static tiers.
@@ -522,7 +536,9 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
  sc.userData.terraceTarget=target.value
  const finish={value:V()}
  sc.userData.terraceFinish=finish.value
- watch.customProgramCacheKey=()=>'terrace-attention'
+ const fill=terraceFill(c)
+ sc.userData.terraceFill=fill
+ watch.customProgramCacheKey=()=>fill?'terrace-banks':'terrace-attention'
  watch.onBeforeCompile=shader=>{
   shader.uniforms.competitor=target;shader.uniforms.applause=finish
   shader.vertexShader='attribute vec4 attention; uniform vec3 competitor, applause;\n'+shader.vertexShader
@@ -563,6 +579,23 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
      transformed+=lift*vec3(dot(d.xz,vec2(cos(yaw),sin(yaw))),d.y,d.z*cos(yaw)-d.x*sin(yaw));
     }
    `)
+  if(fill){
+   shader.uniforms.bankAxis={value:fill.axis};shader.uniforms.cool={value:fill.cool}
+   shader.uniforms.warm={value:fill.warm};shader.uniforms.bounce={value:fill.ground}
+   shader.vertexShader='uniform vec3 bankAxis,cool,warm,bounce; varying vec3 spill;\n'+shader.vertexShader
+    .replace('#include <defaultnormal_vertex>',`
+     #include <defaultnormal_vertex>
+     float lateral=dot(objectNormal.xz,bankAxis.xz);
+     float rise=objectNormal.y*bankAxis.y+.09;
+     spill=cool*max(0.,rise+lateral)+warm*max(0.,rise-lateral)
+          +bounce*(.83-.67*objectNormal.y);
+    `)
+   shader.fragmentShader='varying vec3 spill;\n'+shader.fragmentShader
+    .replace('#include <color_fragment>',`
+     #include <color_fragment>
+     totalEmissiveRadiance+=diffuseColor.rgb*spill;
+    `)
+  }
  }
  const group=(p:Patron[],name:string)=>{
   const m=new T.Mesh(distant(p,low,name==='rear'),watch)

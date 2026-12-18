@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.335** shows [two supporters carrying a flag](brazil-stand.md). Compare the light on the spectators with the competition cutaway.
+The current build **0.10.336** compares [terrace lighting](tier-fill.md) in the stands and on a mounted pass. Inspect sand through the second Schooling bend.
+
+Build **0.10.335** shows [two supporters carrying a flag](brazil-stand.md). Compare the light on the spectators with the competition cutaway.
 
 Build **0.10.334** compares [the rolled visor](compact-peak.md). Check the stands and supporters at the finish.
 
