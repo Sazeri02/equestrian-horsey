@@ -1,6 +1,10 @@
-# Development release · 0.10.288
+# Development release · 0.10.289
 
 ## Current build
+
+[The comparison](crest.md) follows the tail curling up behind the quarters at Athens Challenge 12. Manifest ffe5486bc3a73900 lists 49 payloads totalling 15,744,864 bytes. Estimated gzip size is 12,116,629 bytes.
+
+## Previous build · 0.10.288
 
 [The night approach](gables.md) shows the blue poles and stepped village from the saddle line and the trackside camera. Manifest d150dfa8f7b27e15 lists 49 payloads totalling 15,744,718 bytes. Estimated gzip size is 12,116,594 bytes.
 

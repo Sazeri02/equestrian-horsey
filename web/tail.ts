@@ -138,7 +138,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // In a one-stride double the old recovery clock disappears at
   // the next launch. Ease the remaining motion out as the new aid
   // gathers the horse, including the sideways sweep and settling arc.
-  const quiet=touch>0?clip(prepare)*clip((touch-.16)/.19):0
+  const quiet=touch>0?clip(prepare)*clip((touch-.16)/.24):0
   const release=1-quiet*quiet*(3-2*quiet)
   const effort=clip((flight-.803)/.151)
   const carriage=[1,.84,.94,.76,1.08,.89][which]
@@ -147,6 +147,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // Let the long hair stream behind at contact. Ease the
   // impulse out sooner so the ends fall with the first canter stride.
   const flick=.72*kick*release*envelope*envelope*(3-2*envelope)
+  // The rider can gather again during a one-stride combination.
+  // Let the free ends coast down independently of that changing aid.
+  const coast=clip((.421-touch)/.259)
+  const momentum=.72*kick*coast*coast*(3-2*coast)*clip((touch+.52)/.14)
   for(const {guide:path,lag} of bundles){
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
@@ -157,6 +161,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const lift=release*energy*pulse(age-.037,.238),settle=release*pulse(age-.399,.205)
     const crest=touch+.073-.244*f-.047*delay
     const stroke=flick*(.71+.44*f)*pulse(crest,.217+.035*f)
+    // As the quarters drop on a bigger jump the distal hair keeps
+    // travelling upwards. Start at the middle, then fold the ends
+    // over the crest as the first foreleg takes the load.
+    const curlTime=touch-.109-.161*f-.023*delay
+    const carry=momentum*f*(1.48+.31*f)*pulse(curlTime,.159)
     // The loose bundles see different drag. Let their tips separate
     // as speed builds, then gather again for the landing flick.
     const stream=drive*drive*(1-clip(1.6*lift+k))
@@ -167,7 +176,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // Treat the air and the downward pull of gravity in the ground frame.
     const desired=-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
        +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
-       +(.68+.73*f)*lift+stroke-.105*settle+backPitch*(1-Math.exp(-5*f))
+       +(.68+.73*f)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +lead*(.56*lift-.34*settle)*f
@@ -194,7 +203,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    a.binormal.crossVectors(tangent,a.normal)
    // Successive groups of locks ride the pressure wave at slightly
    // different times. Use the same impulse on every seek and on both LODs.
-   const gust=.049*release*pulse(age+.042,.153)
+   const gust=.049*release*pulse(age+.042,.153)+.033*momentum*pulse(age-.056,.129)
    a.burst=f*gust*drive
    a.fan=f*(.022*drive*f+gust)
    a.drift=.010*drive*f*f*waveAt(4.2*f)
