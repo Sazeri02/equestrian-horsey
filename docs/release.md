@@ -1,6 +1,10 @@
-# Development release · 0.10.351
+# Development release · 0.10.352
 
 ## Current build
+
+[The contact shadows](bearing.md) follow the front and hind shoes through planted turns and lift. Manifest 6bb89d3ac9e9c0db lists 49 payloads totalling 15,789,038 bytes. Estimated gzip size is 12,136,378 bytes.
+
+## Previous build · 0.10.351
 
 [The jump standards](standards.md) have chamfered edges, adjustment channels and extended brackets. Manifest 93fa2e31aa132a19 lists 49 payloads totalling 15,787,754 bytes. Estimated gzip size is 12,135,822 bytes.
 

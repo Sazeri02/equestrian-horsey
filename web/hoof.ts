@@ -1,13 +1,14 @@
+import {bearing} from './bearing'
 import * as T from 'three'
 import {bake,clip,group,loft,mesh,oval,V,withDetail,rand} from './mesh'
 
 // All dimensions are in the local shoe frame. The centre of the bearing
 // surface is the contact point in the WebAssembly state.
 export function outline(fore:boolean){
- const length=fore?.081:.085,width=fore?.073:.066
+ const {length,width,taper}=bearing(fore)
  const point=(t:number,inset=0,y=0)=>{
   const c=Math.cos(t),s=Math.sin(t)
-  return V((length-inset)*c,y,(width-inset)*s*(1+(fore?.045:-.11)*c))
+  return V((length-inset)*c,y,(width-inset)*s*(1+taper*c))
  }
  return {length,width,point,toe:point(0),heels:[point(-2.61),point(2.61)]}
 }

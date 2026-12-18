@@ -71,3 +71,33 @@ for(const incident of [.49,.7,1,1.2]){
 }
 assert.ok(barrelLight(0,.49).opacity>barrelLight(0,1).opacity)
 console.log('Body shade falls off at all edges and spreads as the horse rises. Peak at origin',centre)
+
+import {soleShade,soleLight,soleSpan} from '../web/sun'
+import {outline} from '../web/hoof'
+for(const fore of [false,true]){
+ const {length,width}=outline(fore)
+ assert.ok(soleShade(fore,0,0)>.92)
+ assert.ok(soleShade(fore,0,width)>.57)
+ assert.ok(soleShade(fore,-length,0)<soleShade(fore,length,0))
+ for(let i=-60;i<=60;i++)for(let j=0;j<=60;j++){
+  const x=soleSpan.length*i/120,z=soleSpan.width*j/120
+  const a=soleShade(fore,x,z)
+  assert.ok(a>=0&&a<=1)
+  assert.equal(a,soleShade(fore,x,-z))
+  if(Math.abs(i)===60||j===60)assert.ok(a<1e-12)
+ }
+ for(const pitch of [0,.07,.41,.9,1.25]){
+  let last=1,spread=0
+  for(let mm=0;mm<=190;mm++){
+   const light=soleLight(fore,mm/1000,pitch)
+   assert.ok(light.opacity<=last&&light.opacity>=0)
+   if(mm>=165)assert.equal(light.opacity,0)
+   assert.ok(light.across>=spread&&light.across>=light.along&&light.along>0)
+   assert.ok(light.offset>=0&&light.offset<length)
+   assert.ok(light.offset===-soleLight(fore,mm/1000,-pitch).offset)
+   last=light.opacity;spread=light.across
+  }
+ }
+ assert.ok(soleLight(fore,.081,.343).opacity>contactShade(.081))
+}
+console.log('Foreground shoe shadow stays within the map and rolls toward the bearing edge')

@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.351** fits [adjustable posts and cups](docs/standards.md) to the jump rails.
+**Development build 0.10.352** follows [hoof contact and toe lift](docs/bearing.md) under the arena lights.
+
+Build 0.10.351 fits [adjustable posts and cups](docs/standards.md) to the jump rails.
 
 Build 0.10.350 adds [contact shading to the fixed parts of each jump](docs/contact-shade.md).
 

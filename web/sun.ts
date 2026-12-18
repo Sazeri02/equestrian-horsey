@@ -1,3 +1,4 @@
+import {bearing} from './bearing'
 import * as T from 'three'
 
 // Translate the light and its target together in its own image plane.
@@ -74,4 +75,33 @@ export function barrelLight(rise:number,incident:number){
  // More of the light on the turf is diffuse under the roof. Limit the
  // response at the sun boundary and spread the footprint in flight.
  return {scale,opacity:Math.min(1,(.61+.32*Math.min(1,Math.max(0,(1-incident)*2)))/(scale*scale))}
+}
+
+// Local sky occlusion from horn, iron and the lower pastern. The narrow
+// contact band widens into a softer halo around the shoe. Leave a small
+// gap between the heel bulbs and fade out before the texture boundary.
+export const soleSpan={width:.42,length:.48}
+export function soleShade(fore:boolean,forward:number,across:number){
+ const {length,width,taper}=bearing(fore)
+ const x=forward/length,z=across/(width*(1+taper*Math.max(-1,Math.min(1,x))))
+ const cleft=.15*Math.exp(-((x+.96)**2*12+z*z*15))
+ const edge=Math.max(0,Math.hypot(x,z)+cleft-.82)
+ const contact=.67*Math.exp(-9*edge*edge)
+ const bulb=.29*Math.exp(-.55*((x+.23)**2+z*z))
+ const border=Math.max(Math.abs(forward)/soleSpan.length,Math.abs(across)/soleSpan.width)
+ const fade=Math.max(0,Math.min(1,(.5-border)*8))
+ return (contact+bulb)*fade*fade*(3-2*fade)
+}
+
+// Follow the lower edge through breakover. Raise and soften the penumbra
+// as the foot lifts, keeping the same clearance cutoff as contactShade.
+export function soleLight(fore:boolean,height:number,pitch:number){
+ const {length}=bearing(fore)
+ const tilt=Math.sin(pitch),roll=Math.min(1,Math.abs(tilt)*2.6)
+ const gap=Math.max(0,height-length*Math.abs(tilt))
+ const offset=.64*length*Math.sign(tilt)*roll*Math.cos(pitch)
+ const spread=1+Math.min(.165,gap)*6
+ const fade=Math.min(1,Math.max(0,(.165-height)/.08))
+ return {offset,across:spread*(1-.12*roll),along:spread*(1-.47*roll),
+  opacity:contactShade(gap)*fade*fade*(3-2*fade)}
 }
