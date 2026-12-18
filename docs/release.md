@@ -1,6 +1,10 @@
-# Development release · 0.10.325
+# Development release · 0.10.326
 
 ## Current build
+
+[Compact horses](compact-shape.md) have more definition around the flank, shoulder and quarters. Manifest 991cac85fcc0d08e lists 49 payloads totalling 15,764,891 bytes. Estimated gzip size is 12,125,653 bytes.
+
+## Previous build · 0.10.325
 
 [Performance coat lighting](sleek.md) varies the sheen with the shape of each horse. Manifest 3b1dbbe684a5fb72 lists 49 payloads totalling 15,764,839 bytes. Estimated gzip size is 12,125,592 bytes.
 

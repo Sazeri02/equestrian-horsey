@@ -22,7 +22,7 @@ const run=async(name:string,arm=false)=>{
   for(const [mount] of mounts.entries()){
    const g=horse.geometry=mountBody(source.clone(),mount)
    if(arm)tendons(g)
-   if(name==='thalia')definition(g)
+   definition(g,name==='thalia-lite')
    const swivel=hinge(horse),slide=blades(horse),set=arm?elbow(horse):slide
    const base=arm?5:3
    const angle=new T.Vector3(.017,-.02,.006)

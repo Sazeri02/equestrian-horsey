@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.325** brings [the shoulder and haunch highlights](docs/sleek.md) to Performance mode.
+**Development build 0.10.326** adds [muscle relief](docs/compact-shape.md) in Performance.
+
+Build 0.10.325 brings [the shoulder and haunch highlights](docs/sleek.md) to Performance mode.
 
 Build 0.10.324 skips [hidden parts of the grandstand](docs/shell.md) in WebGPU.
 

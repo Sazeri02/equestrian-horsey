@@ -141,6 +141,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  if(!mount&&field?.night&&(mode===0||mode===3)&&(field.circuit?.site??0)===0)floodBay(horse.geometry,coatMat)
  forehead(horse.geometry,low)
  tendons(horse.geometry)
+ horse.geometry=definition(horse.geometry,low)
  if(low)softenWithers(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]
@@ -157,7 +158,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   if(!low)necks.push(cervicalShape(mesh))
  }
  if(!low){
-  horse.geometry=definition(horse.geometry)
   if(horse.skeleton.bones.length===205)articulate(guard(horse,coatMat.color,coatState).hair)
  }
  polish(horse.geometry)

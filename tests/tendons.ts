@@ -19,7 +19,8 @@ for(const name of ['thalia-lite','thalia']){
   for(const [mount] of mounts.entries()){
    const rest=mountBody(source.clone(),mount),g=rest.clone()
    tendons(g)
-   if(name==='thalia'){definition(g);definition(rest)}
+   definition(g,name==='thalia-lite')
+   definition(rest,name==='thalia-lite')
    for(const attr of ['skinIndex','skinWeight'])assert.deepEqual(rest.attributes[attr].array,g.attributes[attr].array)
    const a=new T.Vector3(),b=a.clone(),c=a.clone(),one=a.clone(),two=a.clone()
    const p=g.attributes.position,q=rest.attributes.position,tri=g.index!.array

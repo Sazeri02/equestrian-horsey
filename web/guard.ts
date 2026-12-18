@@ -4,12 +4,16 @@ import {ribExpansion} from './coat'
 
 // Shape the lateral muscle boundaries in the bind pose. Work transversely
 // so the poll, saddle, lower limbs, dock and bit keep their rig landmarks.
-export function definition(g:T.BufferGeometry){
+export function definition(g:T.BufferGeometry,compact=false){
+ // Wider facets on the light mesh need shallower relief. Keep the
+ // lower muzzle clear of the edge of the pectoral field.
+ const scale=compact?.68:1
  const p=g.attributes.position,c=g.attributes.color
  const band=(d:number,w:number)=>Math.exp(-((d/w)**2))
  const edge=(t:number)=>{const u=clip(t);return u*u*(3-2*u)}
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),side=Math.abs(z)
+  if(compact&&x>=1.14)continue
   // The caudal ribs run down and forward from behind the saddle.
   // Hollow the paralumbar fossa, then turn the oblique muscle back
   // into the soft fold in front of the stifle. Keep the girth clear.
@@ -22,9 +26,9 @@ export function definition(g:T.BufferGeometry){
    const line=y-1.008+.596*(x+.297)
    const oblique=band(x+.319,.174)*band(line,.065)
    const fold=band(x+.418+.18*(y-1.049),.044)*band(y-1.065,.126)
-   const width=limit*(.008*arch-.018*flank+.008*oblique-.009*fold)
+   const width=scale*limit*(.008*arch-.018*flank+.008*oblique-.009*fold)
    p.setZ(i,z+Math.sign(z)*width)
-   const tone=1+limit*(.024*arch-.136*flank+.034*oblique-.113*fold)
+   const tone=1+scale*limit*(.024*arch-.136*flank+.034*oblique-.113*fold)
    c.setXYZ(i,c.getX(i)*tone,c.getY(i)*tone,c.getZ(i)*tone)
   }
   // Superficial pectorals fan out from the sternum towards the
@@ -37,9 +41,9 @@ export function definition(g:T.BufferGeometry){
    const belly=band(y-1.106,.152)*(band(z-span,.079)+band(z+span,.079))
    const groove=band(y-1.185,.157)*band(side-.189-.48*(y-1.16),.039)
    const cleft=band(y-1.078,.19)*band(z,.046)
-   const rise=taper*(.016*belly-.008*groove-.016*cleft)
+   const rise=scale*taper*(.016*belly-.008*groove-.016*cleft)
    p.setX(i,x+rise)
-   const tint=1+taper*(.052*belly-.122*groove-.242*cleft)
+   const tint=1+scale*taper*(.052*belly-.122*groove-.242*cleft)
    c.setXYZ(i,c.getX(i)*tint,c.getY(i)*tint,c.getZ(i)*tint)
   }
   // From behind, the long hamstrings flank the root of the tail
@@ -52,9 +56,9 @@ export function definition(g:T.BufferGeometry){
    const split=band(y-1.169,.203)*band(side-.258-.064*(y-1.14),.037)
    const crown=band(y-1.461,.105)*band(side-.197,.108)
    const groove=band(y-1.346-.26*(side-.18),.04)*band(side-.196,.099)
-   const dx=blend*(.019*ridge-.005*split+.014*crown-.005*groove)
+   const dx=scale*blend*(.019*ridge-.005*split+.014*crown-.005*groove)
    p.setX(i,x-dx)
-   const tone=1+blend*(.061*ridge-.141*split+.062*crown-.136*groove)
+   const tone=1+scale*blend*(.061*ridge-.141*split+.062*crown-.136*groove)
    c.setXYZ(i,c.getX(i)*tone,c.getY(i)*tone,c.getZ(i)*tone)
   }
   if(y<.69||y>1.96||x>1.14||Math.abs(x)<.36||side<.058)continue
@@ -88,7 +92,7 @@ export function definition(g:T.BufferGeometry){
    d*=1-band(x+.838,.11)*band(y-1.057,.084)
    d*=edge((-x-.36)/.175)*edge((1.61-y)/.146)
   }
-  d*=edge((y-.69)/.234)*edge((side-.058)/.116)
+  d*=scale*edge((y-.69)/.234)*edge((side-.058)/.116)
   p.setZ(i,p.getZ(i)+Math.sign(z)*d)
   const tint=1+Math.min(0,11*d)
   c.setXYZ(i,c.getX(i)*tint,c.getY(i)*tint,c.getZ(i)*tint)

@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.325** compares [the bay coat in daylight](sleek.md) through takeoff and landing. Look for a broad, uniform shine on the chest.
+The current build **0.10.326** checks [the flank and shoulder](compact-shape.md) on six horses. Review the moving silhouette from behind.
+
+Build **0.10.325** compares [the bay coat in daylight](sleek.md) through takeoff and landing. Look for a broad, uniform shine on the chest.
 
 Build **0.10.324** compares [gallery visibility](shell.md) with independent browser frames. Use the same timing for any new seek tests.
 
