@@ -1,6 +1,10 @@
-# Development release · 0.10.296
+# Development release · 0.10.297
 
 ## Current build
+
+[The grey mare](flax.md) carries a fuller fan of warm hair through the canter. Manifest 3ca5fc0cf0d998ee lists 49 payloads totalling 15,753,112 bytes. Estimated gzip size is 12,120,502 bytes.
+
+## Previous build · 0.10.296
 
 [Selene](canter-tail.md) lifts her tail in the bend after the water. Manifest 8c35da5bf5d5f04d lists 49 payloads totalling 15,752,971 bytes. Estimated gzip size is 12,120,396 bytes.
 

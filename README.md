@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.296** gives [Selene a higher tail carriage through a driving turn](docs/canter-tail.md).
+**Development build 0.10.297** gives [Selene a denser pale tail](docs/flax.md).
+
+Build 0.10.296 gives [Selene a higher tail carriage through a driving turn](docs/canter-tail.md).
 
 Build 0.10.295 refines [cheeks, eyes and expressions in the stands](docs/faces.md).
 

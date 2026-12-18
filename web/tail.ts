@@ -52,8 +52,14 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const bleach=silver?(.10+.34*dist+.16*f+.29*f*dist+.08*Math.cos(3*phi+2*f))
      : .19*(.24+.76*dist)*f**1.9
    hair.copy(tint).lerp(sun,bleach)
-   const tone=c*(low?(outer?1.26:1):1.33)
-   colors.push(tone*hair.r,tone*hair.g,tone*hair.b)
+   // The pale undercoat scatters light into its own shadow. Ease
+   // the contrast between adjacent locks as they leave the dock,
+   // retaining darker roots and a warmer, flaxen outer layer.
+   const scatter=silver?clip((f-.06)*3)*(.64+.36*dist):0
+   if(scatter)hair.lerp(sun,.31*scatter)
+   const tone=(c+scatter*(.98-c)*.68)*(low?(outer?1.26:1):1.33)
+   const red=tone*hair.r*(1+.084*scatter),green=tone*hair.g*(1+.029*scatter),blue=tone*hair.b*(1-.143*scatter)
+   colors.push(red,green,blue)
    uv.push(.93*dist+.016*side,.98*j/n)
    // On the three faces of the outer locks, the cross section spans
    // half, half and all of a feathered fibre strip. Vary the starting
@@ -64,8 +70,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    const end=clip((j-fadeStart)/(n-fadeStart))
    // The two sides of a lock overlap. Begin with dense coverage,
    // then let the background show between separated ends.
-   const alpha=outer?opacity*(silver?1+.33*dist:1):.98*(1-end**1.12)
-   wash.push(tone*hair.r,tone*hair.g,tone*hair.b,alpha)
+   const alpha=outer?opacity*(silver?1+.58*dist:1):.98*(1-end**1.12)
+   wash.push(red,green,blue,alpha)
   }
   // The rest length and taper are fixed, including the small amount
   // of extrapolation at the tip of a long lock.
@@ -83,7 +89,8 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     split*(i===0?0:outer?.046:.032)*Math.sin(phi*13.33+f*5.12)
    // A denser skirt below the dock. Keep the bone guide, anchored
    // roots and the taper to a point at every tip.
-   const skirt=silver?1+(outer?.56:.21)*clip((f-.29)*3.8):1
+   const skirt=silver?1+(outer?.56:.21)*clip((f-.29)*3.8)+
+    (outer?.53:.36)*clip((f-.41)*3.6):1
    return {f,h,index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1+.94*feather**2:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
     curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })

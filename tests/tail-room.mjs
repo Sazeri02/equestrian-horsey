@@ -7,7 +7,8 @@ try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
- const data=await p.evaluate(async()=>{
+ const turning=process.argv.includes('--turn')
+ const data=await p.evaluate(async turning=>{
   const {pair}=await import('/web/pair.ts'),{Run}=await import('/web/run.ts')
   const {GLTFLoader}=await import('/tests/hem-model.ts')
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts')
@@ -19,16 +20,17 @@ try{
   const rich=cinematicModel(model)
   for(const [mode,asset] of [['Compact',(await new GLTFLoader().loadAsync('/thalia-lite.glb')).scene],['Regular',model],['Cinematic',rich]]){
    const low=mode==='Compact'
-   const c=visit(coursesAt(0)[3],0,0,false,true)
+   const c=visit(coursesAt(0)[3],0,turning?3:0,false,true)
    const run=new Run(wasm,c,0,0)
    const actor=pair(asset,0,c.mode,low,c)
    const {tail,bones}=actor,p=tail.mesh.geometry.attributes.position
    const v=V(),u=V(),w=V(),dir=V()
-   for(let i=1;i<=925;i++){
+   const first=turning?2016:400,last=turning?2328:925
+   for(let i=1;i<=last;i++){
     const cmd=empty();cmd[6]=0
     if(i<=3)cmd[5]=1
     run.step(cmd)
-    if(i<400)continue
+    if(i<first)continue
     const s=run.s
     actor.pose(s,i/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),run.lookAt())
     const back=bones[0].matrix.clone().invert()
@@ -64,7 +66,7 @@ try{
    }
   }
   return results
- })
+ },turning)
  for(const mode of ['Compact','Regular','Cinematic']){
   const rows=data.filter(r=>r.mode===mode)
   const keys=['0-0','0-1','0-2','1-0','1-1','1-2']
@@ -72,7 +74,7 @@ try{
   const closest=Math.min(...rows.flatMap(r=>keys.map(k=>r[k][0])))
   const touched=rows.filter(r=>keys.some(k=>r[k][2])).length
   console.log(JSON.stringify({mode,frames:rows.length,touched,closest,inside}))
-  assert.equal(rows.length,526)
+  assert.equal(rows.length,turning?313:526)
   if(!process.argv.includes('--baseline')){
    assert.equal(inside,0)
    assert.equal(touched,0)
