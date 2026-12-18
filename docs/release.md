@@ -1,6 +1,10 @@
-# Development release · 0.10.294
+# Development release · 0.10.295
 
 ## Current build
+
+[The seats](faces.md) show a range of expressions through the last landing. Manifest 8c357484dd79e995 lists 49 payloads totalling 15,752,679 bytes. Estimated gzip size is 12,120,276 bytes.
+
+## Previous build · 0.10.294
 
 [The last fence](applause.md) starts a ripple of applause in the upper seats. Manifest d8ab66be784e7b1d lists 49 payloads totalling 15,751,994 bytes. Estimated gzip size is 12,120,005 bytes.
 

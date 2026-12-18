@@ -72,7 +72,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    if(color===cloth&&!a.supporter)dye.multiply(wash)
    rgb.push(dye.r,dye.g,dye.b)
   }
-  function form(color:number,rings:number[][],torso=false,section=outline){
+  function form(color:number,rings:number[][],torso=false,section=outline,portrait=false,locks=false){
    const n=section.length
    // Below eight pixels per metre, span the intermediate rings with
    // the same front and side vertices. Keep the original colour,
@@ -104,7 +104,12 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     const [h,w,d,z,light=1]=rings[i],first=pos.length/3
     for(let j=0;j<n;j++){
      const [u,v]=section[j]
-     vertex(w*u,h,z+d*v,color,light*(v<0?.78:1))
+     // Tuck the back of the jaw up towards the ears. The centre
+     // of the chin sits forward of the neck, catching less light.
+     const temple=portrait&&i===1?Math.min(1,Math.max(0,1-v/section[0][1]))*.027:0
+     const fringe=locks&&i===0?.022*(u*sin(phase*5)+v-.64):0
+     const plane=portrait&&i===2&&v>0?(Math.abs(u)>.8?.82:1.09):1
+     vertex(w*u,h+temple+fringe,z+d*v,color,light*plane*(v<0?.78:1))
      if(i){
       const p=first+j,q=first+(j+1)%n
       tri.push(p-n,p,q,q,q-n,p-n)
@@ -154,17 +159,17 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   }
   const neckStart=pos.length/3
   const contour=low?outline:skull
-  const shape=.974+.077*sin(phase*10.9),jaw=.067+.012*cos(phase*6.2)
+  const shape=.974+.077*sin(phase*10.9),jaw=.059+.009*cos(phase*6.2)
   const face=(d:number)=>d/contour[0][1]
   // Keep the eyes and jaw on the face at either resolution. Along
-  // the centreline the four levels project to 98, 143, 164 and 156 mm.
-  form(skin[k],[[chin-.072,.065,face(.063),.035,.42],[chin+.003,jaw,face(.086),.057,.61],
-    [chin+.079,.099*shape,face(.118),.046,1.23],
-    [chin+.204,.104*shape,face(.119),.037,cap?.61:1.1]],false,contour)
+  // the centreline the four levels project to 90, 149, 164 and 156 mm.
+  form(skin[k],[[chin-.072,.07,face(.064),.026,.38],[chin+.003,jaw,face(.099),.05,.77],
+    [chin+.079,.101*shape,face(.118),.046,1.19],
+    [chin+.204,.104*shape,face(.119),.037,cap?.55:1.02]],false,contour,true)
   const rim=brim?.171:.115
   form(crown,[[chin+.171,rim,face(brim?.166:.131),.035,.68],
    [chin+.224,.114,face(.127),.033,1.04],[chin+.264,.082,face(.096),.03,1.32],
-   [chin+.284,.016,.02,.029,1.27]],false,contour)
+   [chin+.284,.016,.02,.029,1.27]],false,contour,false,!cap)
   if(cap&&!brim){
    // Build the front of the peak along the actual curved lip.
    // A separate normal at the rolled edge avoids a shiny seam.
@@ -219,22 +224,42 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    }
    patch(0,eye+.008,.011,.004,.179,0x3b3028)
   }else if(!camera)for(const j of [-1,1]){
-   if(!low)patch(.035*j,eye,.016,.004,.165,0xd8bba5,.001*j)
-   patch(.034*j,eye,.007,.005,.167,0x34251f)
-   patch(.035*j,eye+.018,.021,.004,.165,style.hair,-.003*j)
+   // Let both corners taper into the skin instead of stamping
+   // a white rectangle behind a dark pupil. Shade the upper lid.
+   const mid=.034+.003*sin(phase*5.1),tilt=.002*sin(phase*3.7)
+   const f=pos.length/3
+   for(const [x,y,d,col,gain] of [
+    [mid-.020,-.001,.165,skin[k],.6],[mid,-.007,.167,0x755044,.88],
+    [mid+.020,tilt,.162,skin[k],.62],[mid,.007,.167,0x432b21,.66],
+    [mid-.001,.0005,.17,0x301e18,.65]]){
+    vertex(j*x,eye+y,d,col,gain)
+   }
+   for(let i=0;i<4;i++){
+    const m=f+i,n=f+(i+1)%4
+    if(j>0)tri.push(m,n,f+4)
+    else tri.push(n,m,f+4)
+   }
+   const brow=pos.length/3
+   vertex(j*(mid-.020),eye+.015,.164,style.hair,.97)
+   vertex(j*(mid+.006),eye+.024,.164,style.hair,1.24)
+   vertex(j*(mid+.024),eye+.015+tilt,.158,style.hair,1.5)
+   vertex(j*mid,eye+.015,.166,style.hair,.9)
+   if(j>0)tri.push(brow,brow+3,brow+1,brow+3,brow+2,brow+1)
+   else tri.push(brow,brow+1,brow+3,brow+3,brow+1,brow+2)
   }
   if(!camera){
-   const grin=.002+.0035*cos(phase*4),f=pos.length/3
+   const grin=.005+.0065*cos(phase*4),f=pos.length/3
+   const gap=.005+.008*Math.max(0,sin(phase*8))
    for(const j of [-1,0,1]){
-    const h=chin+.047+(j?grin:0)
-    vertex(.026*j,h-(j?.002:.006),.16,0x834c42,.71)
-    vertex(.026*j,h+.003,.161,0x723b34,.94)
+    const h=chin+.046+(j?grin:0)
+    vertex(.028*j,h-(j?.001:gap),j?.161:.166,0xa55c50,.92)
+    vertex(.028*j,h+(j?.002:.004),j?.162:.165,0x673028,.86)
    }
    tri.push(f,f+2,f+1,f+1,f+2,f+3,f+2,f+4,f+3,f+3,f+4,f+5)
    const nose=pos.length/3
    vertex(-.016,chin+.078,.164,skin[k],.65)
    vertex(.016,chin+.078,.164,skin[k],.77)
-   vertex(0,chin+.084,.19+.005*cos(phase),skin[k],1.42)
+   vertex(0,chin+.084,.187+.005*cos(phase),skin[k],1.58)
    vertex(0,eye+.013,.162,skin[k],1.11)
    tri.push(nose,nose+2,nose+3,nose+2,nose+1,nose+3,nose,nose+1,nose+2)
   }

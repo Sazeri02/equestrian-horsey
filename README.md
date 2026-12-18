@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.294** adds [staggered applause after the last landing](docs/applause.md).
+**Development build 0.10.295** refines [cheeks, eyes and expressions in the stands](docs/faces.md).
+
+Build 0.10.294 adds [staggered applause after the last landing](docs/applause.md).
 
 Build 0.10.293 adds a [darker woven riding helmet and shortened peak](docs/hat.md).
 
