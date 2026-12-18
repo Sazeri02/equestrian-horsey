@@ -235,7 +235,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17,shoes?:number[]){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=18,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
   strap(breath)

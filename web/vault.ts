@@ -48,7 +48,7 @@ function sameGates(c:Course,saved:Course){
 }
 function validateRide(r:Ride){
  let c=(r.c.circuit?coursesAt(r.c.circuit.site):known).find(q=>q.id===r.c.id)
- assert(c&&[4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(r.version)&&r.hash===hash(r.c)&&sameGates(c,r.c),'Ride version or course mismatch')
+ assert(c&&[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(r.version)&&r.hash===hash(r.c)&&sameGates(c,r.c),'Ride version or course mismatch')
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")

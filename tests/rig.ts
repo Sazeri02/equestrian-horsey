@@ -88,7 +88,10 @@ async function inspect(id:string,low=false){
     }
     prev[k]=pts[j];directions[k]=q
    }
-   const foot=V(fore?.699:-.71,0,z).applyMatrix4(m[3])
+   // The last skin bone flexes at the pastern under load. Measure
+   // contact on the rigid shoe, in its own local coordinates.
+   const shoe=actor.feet[i].matrix
+   const foot=V().applyMatrix4(shoe)
    const flat=V(s[48+4*i],s[49+4*i],s[50+4*i])
    if(fore&&course.mode===2&&s[4]>6.6&&flat.x<.56&&s[51+4*i]<.79){
     // During breakover compare the outer toe to the pre-roll terrain
@@ -100,7 +103,7 @@ async function inspect(id:string,low=false){
     const pitch=Math.atan2(h(x+.084,side)-h(x-.084,side),.168)*influence-s[51+4*i]
     const bank=Math.atan2(h(x,side-.07)-h(x,side+.07),.14)*influence
     const expected=V(.078,0,0).applyAxisAngle(V(0,0,1),pitch).applyAxisAngle(V(1,0,0),bank).add(flat)
-    const point=V(.699+.078,0,z).applyMatrix4(m[3])
+    const point=V(.078,0,0).applyMatrix4(shoe)
     take('sole',point.distanceTo(expected),i)
    }else take('sole',foot.distanceTo(flat),i)
    snapshot.push(pts.flatMap(p=>p.toArray()))

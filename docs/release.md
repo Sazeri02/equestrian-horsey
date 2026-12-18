@@ -1,6 +1,10 @@
-# Development release · 0.10.356
+# Development release · 0.10.357
 
 ## Current build
+
+[Hind support](hind-support.md) sits five centimetres farther back on the ground. Revisions 5 through 17 reproduced their archived states. Manifest 27d8e6f4f7c3bd8b lists 49 payloads totalling 15,792,064 bytes. Estimated gzip size is 12,137,553 bytes.
+
+## Previous build · 0.10.356
 
 [The lower hamstrings](sweep.md) follow the swing of each hind leg, reducing heavy compression on both detailed meshes. Manifest f32d894acd556134 lists 49 payloads totalling 15,791,556 bytes. Estimated gzip size is 12,137,413 bytes.
 

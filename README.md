@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.356** reduces [compression along the back of the thigh](docs/sweep.md).
+**Development build 0.10.357** sets [the hind feet five centimetres farther back](docs/hind-support.md) in new rides and keeps older recordings compatible.
+
+Build 0.10.356 reduces [compression along the back of the thigh](docs/sweep.md).
 
 Build 0.10.355 restores [the warm bay shoulder and quarters under the Athens lights](docs/umber.md).
 
@@ -1088,7 +1090,7 @@ The first three programs need Playwright and Chromium. Set CHROME to the local e
 
 More tests of balance and contact are listed in [the study](docs/balance.md). npm ci installs the pinned glTF validator used by npm test.
 
-New rides use revision 8. The current module also runs revision 5, 6 and 7 inputs. A separate version 4 module and its source handle older saved input. The game still uses the current Three.js renderer to pose those earlier rides. Both WebAssembly modules use the same version 4 input and state layout. Snapshots belong to their creating module and are rebuilt from inputs on load.
+New rides use revision 18. The current module also runs inputs from revisions 5 through 17. A separate version 4 module and its source handle older saved input. The game still uses the current Three.js renderer to pose those earlier rides. Both WebAssembly modules use the same version 4 input and state layout. Snapshots belong to their creating module and are rebuilt from inputs on load.
 
 ## Visual release review
 

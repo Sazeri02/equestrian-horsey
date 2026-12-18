@@ -186,6 +186,10 @@ void feet(){
   if(q<0)q+=1;
   if(q>=1)q-=1;
   float home=fore?.699f:-.71f, z=side*.167f;
+  // Shift the hind support behind the pelvis. Use the same target for
+  // swing, touchdown, the world anchor and footfall events. The flight
+  // join starts from the actual departure and keeps its existing arc.
+  if(world.revision>=18&&!fore&&s.air<0)home-=.05f;
   float reach=clamp(s.speed/max(.4f,s.rate)*duty,.0,1.21f);
   if(world.backing)reach=-.545f;
   if(s.spec==3)reach*=fore?1.75f:.23f;
@@ -413,10 +417,10 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13&&settings[9]!=14&&settings[9]!=15&&settings[9]!=16&&settings[9]!=17)return 0;
+ if(settings[9]!=0&&settings[9]!=5&&settings[9]!=6&&settings[9]!=7&&settings[9]!=8&&settings[9]!=9&&settings[9]!=10&&settings[9]!=11&&settings[9]!=12&&settings[9]!=13&&settings[9]!=14&&settings[9]!=15&&settings[9]!=16&&settings[9]!=17&&settings[9]!=18)return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
- world.revision=settings[9]?int(settings[9]):17;
+ world.revision=settings[9]?int(settings[9]):18;
  s.u=settings[0];s.v=settings[1];s.yaw=settings[2];s.gait=s.target=settings[3];s.mode=settings[4];s.limit=settings[5];s.fatigue=settings[7];world.courseHash=settings[8];
  if(settings[3]==1&&(s.mode==0||s.mode==3)){s.u=gates[0].u;s.v=-74;s.yaw=0;}
  s.speed=std::array<float,5>{0,1.5f,3.3f,6,9.5f}[int(s.gait)];

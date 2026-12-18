@@ -61,6 +61,16 @@ const tuck=[
  [-0.812,0.858,0.151,3.4,-3.4,-3.4],
  [-0.791,0.88,0.141,-2.043,-3.4,-3.4],
 ]
+// Under the forward edge of the thigh, the skin meets the flank
+// as the hind hoof travels back. Keep this local to the two detailed
+// meshes. These samples use the same units and falloff as tuck.
+const flank=[
+ [-0.419,0.826,0.118,3.5,-3.5,-3.5],
+ [-0.405,0.822,0.133,2.892,-1.5,1.605],
+ [-0.43,0.83,0.148,3.1,-3.5,-3.5],
+ [-0.408,0.848,0.12,-3.5,2.545,3.5],
+ [-0.439,0.842,0.105,2.207,-3.5,-3.5],
+]
 // The skin over the back of the thigh travels with the hock.
 // Millimetres per unit of signed fold at two longitudinal stations,
 // each with four heights and two depths. Fitted to both detailed meshes.
@@ -129,6 +139,14 @@ function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
   const weight=ease((x+1)/.08)*ease((-.43-x)/.08)*ease((y-.81)/.025)*ease((1.04-y)/.09)
    *ease((a-.03)/.046)*ease((.27-a)/.044)
   for(const [cx,cy,cz,u,v,w] of tuck){
+   const f=weight*Math.exp(-(((x-cx)/.026)**2+((y-cy)/.026)**2+((a-cz)/.026)**2))
+   dx+=f*u;dy+=f*v;dz+=f*w
+  }
+ }
+ if(!low&&x>-.506&&x<-.306&&y>.785&&y<.926&&a>.035&&a<.223){
+  const weight=ease((x+.506)/.054)*ease((-.306-x)/.066)*ease((y-.785)/.029)*ease((.926-y)/.054)
+   *ease((a-.035)/.052)*ease((.223-a)/.051)
+  for(const [cx,cy,cz,u,v,w] of flank){
    const f=weight*Math.exp(-(((x-cx)/.026)**2+((y-cy)/.026)**2+((a-cz)/.026)**2))
    dx+=f*u;dy+=f*v;dz+=f*w
   }
