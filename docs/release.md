@@ -1,6 +1,10 @@
-# Development release · 0.10.357
+# Development release · 0.10.358
 
 ## Current build
+
+[The outer thigh](thigh-line.md) has a softer transition into the gaskin. Both detailed meshes use revised skin corrections around the fold. Manifest 71963935730301b8 lists 49 payloads totalling 15,793,075 bytes. Estimated gzip size is 12,137,885 bytes.
+
+## Previous build · 0.10.357
 
 [Hind support](hind-support.md) sits five centimetres farther back on the ground. Revisions 5 through 17 reproduced their archived states. Manifest 27d8e6f4f7c3bd8b lists 49 payloads totalling 15,792,064 bytes. Estimated gzip size is 12,137,553 bytes.
 

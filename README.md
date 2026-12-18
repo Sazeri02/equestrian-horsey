@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.357** sets [the hind feet five centimetres farther back](docs/hind-support.md) in new rides and keeps older recordings compatible.
+**Development build 0.10.358** softens [the crease across the outer thigh](docs/thigh-line.md) as each hind leg swings.
+
+Build 0.10.357 sets [the hind feet five centimetres farther back](docs/hind-support.md) in new rides and keeps older recordings compatible.
 
 Build 0.10.356 reduces [compression along the back of the thigh](docs/sweep.md).
 

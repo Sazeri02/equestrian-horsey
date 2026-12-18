@@ -101,8 +101,34 @@ export function definition(g:T.BufferGeometry,compact=false){
   const tint=1+Math.min(0,11*d)
   c.setXYZ(i,c.getX(i)*tint,c.getY(i)*tint,c.getZ(i)*tint)
  }
- g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
+ g.computeVertexNormals()
+ thigh(g)
+ g.computeBoundingBox();g.computeBoundingSphere()
  return g
+}
+
+// The outer sheet of muscle runs over the junction of thigh and
+// gaskin. Carry its normals across the deep crease, fading out before
+// the inner seam and the contour. Preserve the heel cord and hock.
+function thigh(g:T.BufferGeometry){
+ const {position:p,normal:n,_hide:hide}=g.attributes
+ const edge=(t:number)=>{const u=clip(t);return u*u*(3-2*u)}
+ const a=V(),b=V()
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  if(x<-.955||x>-.4||y<.71||y>1.22||Math.abs(z)<.164)continue
+  const patch=edge((x+.955)/.164)*edge((-.4-x)/.121)*edge((y-.71)/.153)*edge((1.22-y)/.198)
+   *edge((Math.abs(z)-.164)/.105)
+  const ridge=x+.75-.52*(y-.944)
+  const w=patch*Math.exp(-((ridge/.244)**2))
+  a.fromBufferAttribute(n,i)
+  b.set(2.64*ridge,-.38+1.16*(y-.91),Math.sign(z)).normalize()
+  const amount=w*edge((a.dot(b)+.07)/.55)
+  if(!amount)continue
+  a.lerp(b,.68*amount).normalize()
+  n.setXYZ(i,a.x,a.y,a.z)
+  hide.setX(i,hide.getX(i)+.63*amount*(1-hide.getX(i)))
+ }
 }
 
 // A sparse outer coat breaks up the silhouette at grazing angles. Sample

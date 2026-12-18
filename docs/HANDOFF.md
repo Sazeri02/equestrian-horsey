@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.357** moves [hind support back by 50 mm](hind-support.md) in revision 18. Check hock angles in motion on the other mounts.
+The current build **0.10.358** blends [the thigh into the gaskin](thigh-line.md). Review the outline of the hindquarters on the grey and chestnut in a full jump.
+
+Build **0.10.357** moves [hind support back by 50 mm](hind-support.md) in revision 18. Check hock angles in motion on the other mounts.
 
 Build **0.10.356** moves [the lower hamstrings with the hock](sweep.md). Check hind support in profile.
 

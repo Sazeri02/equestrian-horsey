@@ -121,6 +121,7 @@ npx --no-install tsx tests/lock-shading.ts
 npx --no-install tsx tests/forelock.ts
 npx --no-install tsx tests/conformation.ts
 npx --no-install tsx tests/guard.ts
+npx --no-install tsx tests/thigh.ts
 npx --no-install tsx tests/ribcage.ts
 npx --no-install tsx tests/girth.ts
 npx --no-install tsx tests/tread.ts
