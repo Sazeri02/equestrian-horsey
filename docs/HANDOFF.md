@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.340** compares [grass through takeoff](torn-grass.md). Review the light around the far floodlights.
+The current build **0.10.341** compares [floodlights from the saddle](mast-haze.md). Match live grass length to the worn patches.
+
+Build **0.10.340** compares [grass through takeoff](torn-grass.md). Review the light around the far floodlights.
 
 Build **0.10.339** compares [Sienna’s bonnet](fly-bonnet.md) from the saddle and above the brow. Check the grass below the takeoff.
 

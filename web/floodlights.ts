@@ -72,18 +72,22 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
  bake(bulbs);bulbs.name='Floodlights'
  bulbs.children[0].castShadow=false
  const tex=canvasTexture(256,256,ctx=>{
-  ctx.scale(2,2)
-  const g=ctx.createRadialGradient(64,64,0,64,64,64)
-  g.addColorStop(0,'#ffffffef');g.addColorStop(.17,'#ffffffab');g.addColorStop(.32,'#ffffff49')
-  g.addColorStop(.56,'#ffffff0c');g.addColorStop(1,'#ffffff00')
-  ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
+  // A compact core from the reflector faces, then a much wider
+  // blue-grey skirt from light scattered above the far stand. Fall
+  // off gradually even when the bank itself is outside the frame.
+  ctx.translate(128,128)
+  const fog=ctx.createRadialGradient(0,0,0,0,0,128)
+  for(const [r,ink] of [[0,'#ffffffff'],[.045,'#fffffff3'],[.088,'#ffffffab'],
+   [.138,'#e7efff60'],[.226,'#c4d9ff40'],[.366,'#afceff29'],[.56,'#a6caff16'],
+   [.76,'#87b8ff08'],[1,'#82baff00']] as const)fog.addColorStop(r,ink)
+  ctx.fillStyle=fog;ctx.fillRect(-128,-128,256,256)
   // The six rays from a hexagonal aperture stay level in the
   // camera frame. Undo the 25 by 17 sprite aspect before rotating
   // so the diagonals keep their angles on the screen.
-  ctx.translate(64,64);ctx.scale(17/25,1)
+  ctx.scale(17/25,1)
   for(const angle of [0,Math.PI/3,-Math.PI/3]){
    ctx.save();ctx.rotate(angle)
-   for(const [radius,width,peak,tail] of [[61,.066,.46,.14],[56,.024,.78,.31]]){
+   for(const [radius,width,peak,tail] of [[76,.054,.41,.12],[66,.021,.83,.36]]){
     ctx.save();ctx.scale(1,width)
     const wash=ctx.createRadialGradient(0,0,0,0,0,radius)
     wash.addColorStop(0,'white')
@@ -96,8 +100,8 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
   }
  })
  const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:warm?0xffefcd:0xd4ecff,blending:T.AdditiveBlending,opacity:.76,transparent:true,depthWrite:false}))
- flare.name='Bank glow';flare.scale.set(25,17,1)
- flare.position.copy(frame.localToWorld(V(0,0,2.29)))
+ flare.name='Bank glow';flare.scale.set(65,44.2,1)
+ flare.position.copy(frame.localToWorld(V(0,0,1.49)))
  scene.add(flare)
 }
 

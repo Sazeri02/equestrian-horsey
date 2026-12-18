@@ -1,6 +1,10 @@
-# Development release · 0.10.340
+# Development release · 0.10.341
 
 ## Current build
+
+[The night sky](mast-haze.md) picks up a soft halo around the banks even as the lamps move out of frame. Manifest 6431864e5c8f3e2f lists 49 payloads totalling 15,779,367 bytes. Estimated gzip size is 12,131,998 bytes.
+
+## Previous build · 0.10.340
 
 [Worked turf](torn-grass.md) shows pale torn roots and fewer dark spots where hoofprints overlap. Manifest f8325f0ecd553ddf lists 49 payloads totalling 15,779,328 bytes. Estimated gzip size is 12,131,944 bytes.
 
