@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.307** plants [potted myrtles](docs/myrtle.md) at the cream Athens towers.
+**Development build 0.10.308** reduces the [animation cost of waving cloth](docs/cloth.md).
+
+Build 0.10.307 plants [potted myrtles](docs/myrtle.md) at the cream Athens towers.
 
 Build 0.10.306 carves [a second spiral into the Athens double](docs/volute.md).
 

@@ -1,6 +1,10 @@
-# Development release · 0.10.307
+# Development release · 0.10.308
 
 ## Current build
+
+[The moving flags and banners](cloth.md) share the calculation along each diagonal. Manifest 7be788f23033f1b7 lists 49 payloads totalling 15,757,756 bytes. Estimated gzip size is 12,122,693 bytes.
+
+## Previous build · 0.10.307
 
 [The Athens lattice fences](myrtle.md) gain fluted pots and individually branching foliage at the foot of each tower. Manifest 06fe32fdede77258 lists 49 payloads totalling 15,757,121 bytes. Estimated gzip size is 12,122,447 bytes.
 

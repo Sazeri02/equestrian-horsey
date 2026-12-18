@@ -6,6 +6,14 @@ import {handFlags} from '../web/hand-flags'
 import {terraces,type Patron} from '../web/terrace'
 import {schooling} from '../content/courses'
 
+function checkNormals(g:T.BufferGeometry){
+ const ref=new T.BufferGeometry().setIndex(g.index).setAttribute('position',g.attributes.position)
+ ref.computeVertexNormals()
+ const expected=ref.attributes.normal.array,actual=g.attributes.normal.array
+ assert.equal(actual.length,expected.length)
+ assert(actual.every((v,i)=>v===expected[i]))
+}
+
 for(const low of [true,false])withDetail(low,()=>{
  const sc=new T.Scene(),update=photographers(sc)
  const lenses=sc.children.filter(m=>m.name==='Long lens')
@@ -37,6 +45,7 @@ for(const low of [true,false])withDetail(low,()=>{
  const p=flags.geometry.attributes.position
  for(const tick of [0,123,531,750,2000,0]){
   state[0]=tick;waving(state)
+  checkNormals(flags.geometry)
   let i=0
   for(const person of people){
    const bounds=flags.geometry.userData.flagRuns[person.team!]
@@ -97,6 +106,7 @@ for(const low of [true,false])withDetail(low,()=>{
  const rest=p.array.slice()
  for(let t=0;t<=240;t+=6){
   tick[0]=t;wave(tick)
+  checkNormals(flags.geometry)
   assert(at(0).distanceTo(a)<.00001)
   assert(at(36*28*4+1).distanceTo(b)<.00001)
   for(let x=0;x<37;x++)for(let y=0;y<28;y++){

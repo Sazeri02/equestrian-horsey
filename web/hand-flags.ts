@@ -2,6 +2,26 @@ import * as T from 'three'
 import {response,type Bay} from './terrace'
 import type {Course} from '../content/courses'
 
+// The flag, its staff and the banner use independent quads with a
+// single diagonal. Only that diagonal shares normals. Keep the same
+// Float32 rounding as the two indexed triangles in computeVertexNormals.
+function shadeQuads(p:Float32Array,n:Float32Array){
+ const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),d=new T.Vector3()
+ const left=new T.Vector3(),right=new T.Vector3(),edge=new T.Vector3(),middle=new T.Vector3()
+ for(let k=0;k<p.length;k+=12){
+  a.fromArray(p,k);b.fromArray(p,k+3);c.fromArray(p,k+6);d.fromArray(p,k+9)
+  left.subVectors(c,b).cross(edge.subVectors(a,b))
+  right.subVectors(c,d).cross(edge.subVectors(b,d))
+  left.toArray(n,k)
+  middle.fromArray(n,k).add(right).toArray(n,k+3)
+  right.toArray(n,k+9)
+  left.fromArray(n,k).normalize().toArray(n,k)
+  middle.fromArray(n,k+3).normalize()
+  middle.toArray(n,k+3);middle.toArray(n,k+6)
+  right.fromArray(n,k+9).normalize().toArray(n,k+9)
+ }
+}
+
 const blue=0x1663b7,white=0xfffbf1
 const stripes=[[0x141626,0xd11920,0xffc61a],[0xb71d38,white,0x194894]]
 // A positive v runs down from the top. The Greek canton spans five stripes.
@@ -47,6 +67,8 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  })
  if(!fans.length&&!banners.length)return
  const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array(colors.length),3)
+ const normal=new T.BufferAttribute(new Float32Array(colors.length),3).setUsage(T.DynamicDrawUsage)
+ g.setAttribute('normal',normal)
  g.setAttribute('position',p.setUsage(T.DynamicDrawUsage))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(tri)
  // Diffuse light transmitted through the cloth on the roofed side.
@@ -96,6 +118,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
       if(x<width){i=corner-2;place(a,h,z)}
       if(x){i=corner-4*rows-1;place(a,h,z)}
      }
+     if(x===width)break
      const f=(x+.5)/width,lag=t-5.62*f+.55*q
      const curl=(.23+.46*f+.46*amplitude)*Math.sin(lag)+.26*Math.sin(2.12*lag+q)
      const drop=.34*f+.24*Math.sin(lag+q)+.44*amplitude*Math.cos(t-4*f)
@@ -123,13 +146,15 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
       if(x<37)p.setXYZ(k-2,X,h,Z)
       if(x)p.setXYZ(k-113,X,h,Z)
      }
+     if(y===28)break
      const q=y/28,roll=.14+.23*Math.sin(t-4*q-8*f)+.19*Math.sin(25*f-1.7*q+.45*t)
      h-=depth/28*Math.cos(roll)
      z+=depth/28*Math.sin(roll)
     }
    }
   }
-  p.needsUpdate=true;g.computeVertexNormals()
+  shadeQuads(p.array as Float32Array,normal.array as Float32Array)
+  p.needsUpdate=true;normal.needsUpdate=true
  }
  update(0,0)
  g.computeBoundingSphere();g.boundingSphere!.radius+=2
