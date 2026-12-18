@@ -1,6 +1,10 @@
-# Development release · 0.10.332
+# Development release · 0.10.333
 
 ## Current build
+
+[Riding colours](helmet-silks.md) follow the crown above the peak on both helmet models. Manifest e0b7ce8d2c32f95e lists 49 payloads totalling 15,770,950 bytes. Estimated gzip size is 12,128,226 bytes.
+
+## Previous build · 0.10.332
 
 [Tracking cameras](trackside-pan.md) integrate the movement of distant scenery on all three detail settings. Manifest 7eb0295d227aec96 lists 49 payloads totalling 15,770,438 bytes. Estimated gzip size is 12,128,056 bytes.
 

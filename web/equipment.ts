@@ -114,10 +114,10 @@ function twill(){
  return t
 }
 
-// A woven ribbon over the front panel of Bell's hat. Follow the
+// A separate woven ribbon for each rider's hat. Follow the
 // meridian up from the peak and turn the tape under the top button.
 // The outer piping and the gold share the existing trim material.
-export function helmetRibbon(trim:T.Group,rings:number[][]){
+export function helmetRibbon(trim:T.Group,rings:number[][],rider=1){
  const pos=[],dye=[],idx=[]
  // End inside the button on both the faceted and the smooth shell.
  const last=rings.findIndex(([y,a])=>y>.168&&a<=.012)
@@ -125,7 +125,18 @@ export function helmetRibbon(trim:T.Group,rings:number[][]){
  const t=(prev[1]-.010)/(prev[1]-next[1])
  const end=prev.map((v,k)=>v+(next[k]-v)*t)
  const profile=[...rings.slice(0,last),end,next]
- const band=[[-1,.00025,0x671727],[-.84,.0013,0xc14238],[-.70,.0010,0x9d2832],
+ // Bind the edges in a darker thread. Keep the crown visible on
+ // either side of the tape and taper all three colours at the button.
+ const band=rider===0?
+  [[-1,.00025,0x152945],[-.92,.001,0xb0bfd2],[-.81,.0012,0xf7f2e3],
+   [-.72,.00136,0x164386],[-.27,.00155,0x146abe],[-.21,.00162,0xe2e1d8],
+   [0,.00168,0xfff8ea],[.21,.00162,0xe2e1d8],[.27,.00155,0x146abe],
+   [.72,.00136,0x164386],[.81,.0012,0xf7f2e3],[.92,.001,0xb0bfd2],[1,.00025,0x152945]]:
+  rider===2?
+  [[-1,.00025,0x113435],[-.93,.001,0x116048],[-.42,.0014,0x189a6b],
+   [-.34,.00155,0xe1e2cf],[0,.00165,0xfff8ea],[.34,.00155,0xe1e2cf],
+   [.42,.0014,0xcf2939],[.93,.001,0xa71725],[1,.00025,0x631a29]]:
+  [[-1,.00025,0x671727],[-.84,.0013,0xc14238],[-.70,.0010,0x9d2832],
              [-.68,.0013,0xf0ae32],[0,.00165,0xffde73],[.68,.0013,0xf0ae32],
              [.70,.0010,0x9d2832],[.84,.0013,0xc14238],[1,.00025,0x671727]]
  const width=band.length
@@ -136,7 +147,7 @@ export function helmetRibbon(trim:T.Group,rings:number[][]){
   const normal=V(y1-y0,a0+x0-a1-x1,0).normalize()
   for(let j=0;j<width;j++){
    const [lateral,height,colour]=band[j]
-   const z=lateral*Math.min(.009,b*.165)
+   const z=lateral*Math.min(rider===1?.009:.0148,b*.165)
    const v=V(x+a*Math.sqrt(1-(z/b)**2),y,z).addScaledVector(normal,height)
    pos.push(v.x,v.y,v.z)
    dye.push(...new T.Color(colour).toArray())
@@ -155,7 +166,7 @@ export function helmetRibbon(trim:T.Group,rings:number[][]){
 
 // Interpolate six panels over the riding helmet. Two recessed ventilation
 // strips flank the centre panel. The peak curls down toward the temples.
-export function shell(face:T.Group,bell=false){
+export function shell(face:T.Group,rider:number){
  const frame=group(face)
  const cloth=twill()
  const crown=new T.MeshPhysicalMaterial({color:0x0e1422,map:cloth,vertexColors:true,
@@ -164,7 +175,7 @@ export function shell(face:T.Group,bell=false){
  const rim=0x0b0b12,metal=0x554f48
  const rings=helmetProfile()
  mesh(face,cap(rings),crown).name='Woven crown'
- if(bell)helmetRibbon(frame,rings)
+ helmetRibbon(frame,rings,rider)
  const path=(a:number,offset:number)=>rings.map(([h,rx,rz,x])=>[x+(rx+offset)*Math.cos(a),h+offset*.5,(rz+offset)*Math.sin(a)])
  for(const sign of [-1,1]){
   for(const a of [1.4,2.49])curve(frame,0x171b28,path(sign*a,.00046),.00103,32,5)

@@ -234,3 +234,37 @@ for(const low of [true,false])for(const who of [0,1,2]){
  assert.deepEqual(pose(.17,7.2),braced)
  console.log({who,low,braced,peak})
 }
+
+// The front tapes are merged with the other trim. Inspect each rider's
+// coloured piping on the final mesh, including its normals and winding.
+for(const low of [false,true])for(const rider of [0,2])for(const field of [false,true]){
+ const face=new Group()
+ withDetail(low,()=>portrait(face,rider,low,new MeshStandardMaterial(),field))
+ const blue=new Vector3().setFromColor(new Color(0x146abe))
+ const green=new Vector3().setFromColor(new Color(0x189a6b))
+ const red=new Vector3().setFromColor(new Color(0xcf2939))
+ const v=new Vector3(),first=new Vector3(),other=new Vector3()
+ let pairs=0
+ face.traverse(part=>{
+  if(!(part instanceof Mesh))return
+  const {position:p,color:c,normal:n}=part.geometry.attributes
+  if(!c)return
+  for(let i=0;i<p.count;i++){
+   v.fromBufferAttribute(c,i)
+   if(v.distanceTo(blue)>1e-6&&v.distanceTo(green)>1e-6)continue
+   first.fromBufferAttribute(p,i)
+   if(first.z>=0)continue
+   assert(v.distanceTo(rider===0?blue:green)<1e-6)
+   const j=i+4
+   assert(v.fromBufferAttribute(c,j).distanceTo(rider===0?blue:red)<1e-6)
+   other.fromBufferAttribute(p,j)
+   assert(Math.abs(first.z+other.z)<1e-7&&other.z<.007)
+   assert(Math.abs(first.y-other.y)<1e-7&&first.x<.122)
+   for(const k of [i,j])assert(n.getX(k)+n.getY(k)>.55)
+   if(!pairs)assert(Math.abs(first.y-.04)<.001)
+   pairs++
+  }
+ })
+ assert.equal(pairs,field?0:low?7:28)
+ if(pairs)assert(first.y>.171&&first.x<-.004)
+}
