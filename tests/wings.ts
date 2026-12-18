@@ -423,3 +423,24 @@ for(const [site] of stops.entries())for(const course of coursesAt(site)){
 }
 assert.deepEqual(runs,['masters0/12','gp0s/6','challenge0/2','a/3','b/2','off/2'])
 console.log('Timber oxers',runs)
+// The small spiral has an opening in its centre and a return across
+// the lower half. Probe both faces after the supports have been baked.
+for(const low of [false,true])for(const side of [-1,1]){
+ const c=coursesAt(0)[3],g=c.g.find(g=>wingStyle(c,g)==='ionic')!
+ const root=new T.Group(),h=g.h+.44
+ decorateWing(root,root,c,g,side,h,low)
+ bake(root,true)
+ root.updateMatrixWorld()
+ const piece=root.children[0] as T.Mesh
+ const shoot=(x:number,y:number,z:number)=>{
+  const origin=new T.Vector3(side*(g.w/2+x),.109+(h-.135)*y/1.81,z)
+  return new T.Raycaster(origin,new T.Vector3(0,0,-z)).intersectObject(piece)
+ }
+ for(const z of [-1,1]){
+  assert.equal(shoot(.373,.338,z).length,0)
+  for(const [x,y] of [[.117,.338],[.373,.555],[.373,.199],[.551,.338]]){
+   const [hit]=shoot(x,y,z)
+   assert.ok(hit&&hit.point.z*z>.107,'Missing inlay at '+[x,y,z,side,low])
+  }
+ }
+}

@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.305** reduces [off-camera geometry in Performance WebGPU](docs/horizon.md).
+**Development build 0.10.306** carves [a second spiral into the Athens double](docs/volute.md).
+
+Build 0.10.305 reduces [off-camera geometry in Performance WebGPU](docs/horizon.md).
 
 Build 0.10.304 adds [a gold ribbon to Marcus Bell’s helmet](docs/ribbon.md).
 

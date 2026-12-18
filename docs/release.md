@@ -1,6 +1,10 @@
-# Development release · 0.10.305
+# Development release · 0.10.306
 
 ## Current build
+
+[The Ionic wings](volute.md) now have a smaller return and a deeper orange finish. Manifest d5fcf64e22013bc0 lists 49 payloads totalling 15,755,148 bytes. Estimated gzip size is 12,121,541 bytes.
+
+## Previous build · 0.10.305
 
 [WebGPU Performance](horizon.md) skips off-camera sections of the ridges, clouds and flags. Manifest 64db3b4bfe0533eb lists 49 payloads totalling 15,754,950 bytes. Estimated gzip size is 12,121,388 bytes.
 

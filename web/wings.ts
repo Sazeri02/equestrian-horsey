@@ -100,22 +100,33 @@ function volute(p:T.Group,y:number,n:number){
  const s=(y-.135)/1.81
  const post=group(p,0,.109,0)
  post.scale.y=s
- const outline=(scale:number,depth:number,z:number,col:number)=>{
-  const curve=new T.CurvePath<T.Vector2>()
-  const pt=(x:number,y:number)=>new T.Vector2(x,y)
-  // Join the stem to the outer turn at its leftmost tangent.
-  curve.add(new T.CubicBezierCurve(pt(.95,.01),pt(.96,.36),pt(.251,.693),pt(.251,1.23)))
-  const centre=pt(.677,1.23)
-  const count=n*3
-  const path=curve.getSpacedPoints(n)
+ const pt=(x:number,y:number)=>new T.Vector2(x,y)
+ // Continue each tangent into a shrinking spiral. The small return
+ // lies along the foot and has an open eye above the plinth.
+ function scroll(foot:boolean){
+  const stem=foot
+   ?new T.CubicBezierCurve(pt(.948,.082),pt(.63,.082),pt(.117,.021),pt(.117,.338))
+   :new T.CubicBezierCurve(pt(.95,.01),pt(.96,.36),pt(.251,.693),pt(.251,1.23))
+  const centre=foot?pt(.373,.338):pt(.677,1.23)
+  const count=foot?n*2:n*3
+  const path=stem.getSpacedPoints(n)
   for(let i=1;i<=count;i++){
-   const u=i/count,t=PI-2.82*PI*u
-   path.push(pt(centre.x+(.426-.349*u)*cos(t),centre.y+(.426-.349*u)*sin(t)))
+   const u=i/count,t=PI-(foot?2.64:2.82)*PI*u
+   const r=foot?.256-.206*u:.426-.349*u
+   path.push(pt(centre.x+r*cos(t),centre.y+r*sin(t)))
   }
-  const left:number[][]=[],right:number[][]=[]
-  for(const [i,v] of path.entries()){
+  return path.map((v,i)=>{
    const tangent=path[Math.min(i+1,path.length-1)].clone().sub(path[Math.max(0,i-1)]).normalize()
-   const radius=scale*(i<n?.114+.028*(1-i/n):.114-.062*(i-n)/count)
+   const r=foot?.073-.039*Math.max(0,i-n)/count:
+    i<n?.114+.028*(1-i/n):.114-.062*(i-n)/count
+   return {v,tangent,r}
+  })
+ }
+ const head=scroll(false),foot=scroll(true)
+ const outline=(path:typeof head,scale:number,depth:number,z:number,col:number)=>{
+  const left:number[][]=[],right:number[][]=[]
+  for(const {v,tangent,r} of path){
+   const radius=scale*r
    for(const side of [1,-1]){
     const x=v.x-side*tangent.y*radius,h=v.y+side*tangent.x*radius
     ;(side>0?left:right).push([x,h])
@@ -123,15 +134,16 @@ function volute(p:T.Group,y:number,n:number){
   }
   slab(post,col,[...left,...right.reverse()],z,depth)
  }
- outline(1,.214,0,cobalt)
+ outline(head,1,.214,0,cobalt)
+ outline(foot,1,.192,0,cobalt)
  box(p,cobalt,.609,.069,0,1.046,.138,.47)
  box(p,amber,.609,.112,0,1.054,.022,.484)
- // Smaller counter-scroll against the foot, with a pierced centre.
+ // Inlays on both faces sit just above the cobalt relief.
  for(const side of [-1,1]){
-  outline(.68,.021,.114*side,amber)
-  outline(.46,.012,.129*side,0xffb64d)
-  vault(post,cobalt,.393,.016,.296,.432,.068*side,.127,.104,n)
-  vault(post,amber,.393,.016,.263,.399,.13*side,.062,.023,n)
+  outline(head,.73,.021,.114*side,0xf88719)
+  outline(head,.48,.012,.129*side,0xff9c29)
+  outline(foot,.72,.016,.101*side,0xf88719)
+  if(n>10)outline(foot,.45,.009,.113*side,0xff9c29)
  }
 }
 
