@@ -116,7 +116,22 @@ for(const low of [false,true]){
   assert(mat.map?.generateMipmaps)
   assert.equal(mat.map,mat.roughnessMap)
   assert.equal(mat.map,mat.bumpMap)
-  if(part!==crown)continue
+  if(part!==crown){
+   assert.equal(mat.vertexColors,false)
+   // The centre of the peak meets the shadow approximation within
+   // one millimetre. Check the crown end and lip at the centre line.
+   const first=28*11,last=first+10
+   assert(Math.abs(p.getX(last)-.181)<.001)
+   assert(Math.abs(p.getY(last)-.027)<.0011)
+   assert(p.getY(first)>p.getY(last)+.012)
+   for(let i=first+1;i<=last;i++)assert(p.getY(i)<p.getY(i-1))
+   continue
+  }
+  const dye=part.geometry.attributes.color
+  assert.equal(dye.count,p.count)
+  assert(mat.vertexColors&&dye.array.every(v=>v>.15&&v<=1))
+  for(let k=0;k<p.count;k+=129)assert.equal(dye.getX(k),dye.getX(k+128))
+  assert(dye.getX(12*129+64)>dye.getX(64)*1.4)
   assert(p.count<5000)
   const w=129
   for(let k=0;k<p.count;k++){

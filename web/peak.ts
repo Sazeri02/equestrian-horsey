@@ -4,6 +4,7 @@ import * as T from 'three'
 // centimetres between helmet and eyelids in head space as in gpu-face.
 // Keep the existing shadow lookup, including directional light visibility.
 export function peakShade(face:T.Group){
+ const bound=!!face.getObjectByName('Bound peak')
  const seen=new Set<T.Material>()
  for(const name of ['Complexion','Left eyelids','Right eyelids','Rider neck']){
   const neck=name==='Rider neck'
@@ -14,7 +15,7 @@ export function peakShade(face:T.Group){
   if(seen.has(mat))continue
   seen.add(mat)
   const old=mat.onBeforeCompile,id=mat.customProgramCacheKey()
-  mat.customProgramCacheKey=()=>id+(neck?'-neck-peak':'-peak')
+  mat.customProgramCacheKey=()=>id+(neck?'-neck-peak':'-peak')+(bound?'-bound':'')
   mat.onBeforeCompile=(shader,r)=>{
    old.call(mat,shader,r)
    // Cover may already have expanded the light loop. Leave its shadow
@@ -33,11 +34,11 @@ export function peakShade(face:T.Group){
     float peakLight(vec3 direction,float incoming){
      vec3 ray=normalize(direction*mat3(viewMatrix)*mat3(modelMatrix));
      ${neck?'ray=mat3(toHead)*ray;':''}
-     float h=max(0.,.032-peakPoint.y);
+     float h=max(0.,${bound?'.027':'.032'}-peakPoint.y);
      vec2 hit=peakPoint.xz+ray.xz*(h/max(.035,ray.y));
-     float brim=length((hit-vec2(.077,0.))/vec2(.112,.114));
+     float brim=length((hit-${bound?'vec2(.066,0.)':'vec2(.077,0.)'})/${bound?'vec2(.115,.107)':'vec2(.112,.114)'});
      float crown=length((hit+vec2(.012,0.))/vec2(.124,.106));
-     float border=h*1.36+.047;
+     float border=${bound?'h*1.87+.062':'h*1.36+.047'};
      float shade=(1.-smoothstep(1.-border,1.+border,min(brim,crown)))*smoothstep(.008,.146,ray.y);
      return mix(incoming,1.-.8*shade,.84${neck?'*smoothstep(-.141,-.093,peakPoint.y)':''});
     }

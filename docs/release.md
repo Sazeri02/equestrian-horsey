@@ -1,6 +1,10 @@
-# Development release · 0.10.292
+# Development release · 0.10.293
 
 ## Current build
+
+[The close view](hat.md) tracks the highlights on the crown through takeoff and recovery. Manifest 3601385412174ae1 lists 49 payloads totalling 15,750,051 bytes. Estimated gzip size is 12,119,182 bytes.
+
+## Previous build · 0.10.292
 
 [The oxer comparison](pergola.md) covers a floodlit takeoff on grass and a side view on sand. Manifest b3d2aff2dd562c62 lists 49 payloads totalling 15,749,566 bytes. Estimated gzip size is 12,118,961 bytes.
 

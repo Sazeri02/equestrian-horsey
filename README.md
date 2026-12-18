@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.292** adds [timber and vine oxers](docs/pergola.md) to six Athens courses.
+**Development build 0.10.293** adds a [darker woven riding helmet and shortened peak](docs/hat.md).
+
+Build 0.10.292 adds [timber and vine oxers](docs/pergola.md) to six Athens courses.
 
 Build 0.10.291 reshapes the [cypresses beside the bank](docs/spire.md) and beyond the grandstands.
 

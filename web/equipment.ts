@@ -63,7 +63,7 @@ function helmetProfile(){
 // Split the rear seam for UV interpolation, then weld its normals.
 // The last two millimetres at the pole are covered by the top button.
 function cap(rings:number[][]){
- const n=128,w=n+1,p=[],uv=[],idx=[]
+ const n=128,w=n+1,p=[],uv=[],idx=[],dye=[]
  let distance=0
  for(let i=0;i<rings.length;i++){
   const [y,x,z,c]=rings[i]
@@ -75,12 +75,21 @@ function cap(rings:number[][]){
    const a=(j%n/n-.5)*Math.PI*2,k=i*w+j
    p.push(c+x*Math.cos(a),y,z*Math.sin(a))
    uv.push(6*j/n,distance/.12)
+   // Each strip catches the light differently where the nap changes
+   // direction. Sink the colour inside the seams and above the binding.
+   const t=Math.abs(a)
+   const seam=Math.min(...[.243,1.4,2.49].map(b=>Math.abs(b-t)))
+   const join=1-.46*Math.exp(-((seam/.042)**2))
+   const lower=1-.41*Math.exp(-((y-.026)**2)/.00010)
+   const velvet=(.91+.087*Math.cos(5*a+.7))*lower*join
+   dye.push(velvet,velvet,velvet)
    if(i&&j)idx.push(k-w-1,k-1,k,k,k-w,k-w-1)
   }
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setAttribute('color',new T.Float32BufferAttribute(dye,3))
  g.setIndex(idx);g.computeVertexNormals()
  const normal=g.attributes.normal
  for(let i=0;i<rings.length;i++){
@@ -110,15 +119,15 @@ function twill(){
 export function shell(face:T.Group){
  const frame=group(face)
  const cloth=twill()
- const crown=new T.MeshPhysicalMaterial({color:0x162440,map:cloth,
-  sheen:.54,sheenColor:0x6a7996,sheenRoughness:.71,roughness:.84,roughnessMap:cloth,
-  bumpMap:cloth,bumpScale:.000104,clearcoat:.052,clearcoatRoughness:.48})
- const rim=0x171821,metal=0xa8977b
+ const crown=new T.MeshPhysicalMaterial({color:0x0e1422,map:cloth,vertexColors:true,
+  sheen:.47,sheenColor:0x49526a,sheenRoughness:.75,roughness:.955,roughnessMap:cloth,
+  bumpMap:cloth,bumpScale:.000104,clearcoat:.012,clearcoatRoughness:.67})
+ const rim=0x0b0b12,metal=0x554f48
  const rings=helmetProfile()
  mesh(face,cap(rings),crown).name='Woven crown'
  const path=(a:number,offset:number)=>rings.map(([h,rx,rz,x])=>[x+(rx+offset)*Math.cos(a),h+offset*.5,(rz+offset)*Math.sin(a)])
  for(const sign of [-1,1]){
-  for(const a of [1.4,2.49])curve(frame,0x25324a,path(sign*a,.00046),.00103,32,5)
+  for(const a of [1.4,2.49])curve(frame,0x171b28,path(sign*a,.00046),.00103,32,5)
   curve(frame,0x080a0f,path(sign*.243,-.0026).slice(4,-2),.005,44,9)
   curve(frame,metal,path(sign*.304,.00078).slice(8,-3),.00094,48,6)
   for(let j=0;j<7;j++){
@@ -138,7 +147,7 @@ export function shell(face:T.Group){
  curve(frame,rim,band,.0028,80,7)
  const edge=(a:number,r:number)=>{
   const t=Math.cos(a)
-  return V(-.012+(.127+r*.074*t)*t,.04-.013*(1-t)-r*(.012-.005*t)+.006*Math.sin(Math.PI*r),(.107+r*.015*t)*Math.sin(a))
+  return V(-.012+(.127+r*.066*t)*t,.04-.013*(1-t)-r*(.013+.001*t)+.0032*Math.sin(Math.PI*r),(.107+r*.012*t)*Math.sin(a))
  }
  const p=[],index=[],lip=[],uv=[]
  for(let i=0;i<=56;i++){
@@ -155,8 +164,8 @@ export function shell(face:T.Group){
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  const peak=crown.clone()
- peak.side=T.DoubleSide;peak.color.set(0x141c2b);peak.sheen=.23
- peak.roughness=.76;peak.clearcoat=.13;peak.bumpScale=.000068
+ peak.vertexColors=false;peak.side=T.DoubleSide;peak.color.set(0x0e1220);peak.sheen=.17
+ peak.roughness=.94;peak.clearcoat=.026;peak.bumpScale=.000068
  mesh(face,g,peak).name='Bound peak'
  curve(frame,rim,lip,.0025,64,8)
  curve(frame,metal,lip.map(([x,y,z])=>[x+.0023,y,z]),.00056,64,5)
