@@ -2,9 +2,46 @@
 
 ## Resume here
 
-Continue autonomous development from the latest verified main. At each checkpoint, choose the next improvement using the two uploaded videos, compare moving gameplay, test the change and push verified work. See the [build history](#build-history). The target is a photorealistic Grand Prix ride under changing light, judged in motion on console-class hardware. The software renders here establish a comparison point. Hardware review is still open.
+Development paused at the owner's request. The playable build is **0.10.358** on `main`, game commit [3452a30](https://github.com/Sazeri02/equestrian-horsey/commit/3452a30e7394ca329ae1afd74cf1277dd7f0e6fb), manifest `71963935730301b8`. The handoff adds diagnostics and evidence without changing the game. Start from the tip of `main` when the owner asks to resume. The target of sustained photorealism on console-class hardware remains open.
 
-[Play the packaged build](#run-it) · [Review current priorities](#current-priorities) · [See the full backlog](#work-to-resume-in-priority-order) · [Watch the rise](../evidence/circuit/hind-push.mp4) · [Watch recovery](../evidence/circuit/rebalance.mp4)
+[Play the packaged build](#run-it) · [Standing comparison](../evidence/circuit/thigh-line-358/stance.jpg) · [Both rendering paths](thigh-line.md) · [Build history](#build-history) · [Full backlog](#work-to-resume-in-priority-order)
+
+### First ride after resuming
+
+1. Start a **new** Athens Challenge with Thalia on grass. Watch fence 12 from Trackside and behind the saddle. In the reference clear ride at 120 simulation ticks per second, tick 14947 is on approach, 15060 is near the apex, 15120 is immediately before landing and 15180 is recovery. Other runs can have different timing.
+2. Repeat with **Sienna** (chestnut, mount 2) and **Selene** (dapple grey, mount 3), then sand under floodlights. Follow the line from the tail root through the thigh to the hock. Check both leads, the trailing leg and the moment weight transfers forward. The six [standing views](../evidence/circuit/hind-support-357/herd.jpg) cover the revised stance. Close motion comparisons in 358 cover Thalia. The next unresolved question is whether the underside of the rump still looks too round in a deep tuck on the other builds.
+3. Compare with the original uploads, which remain outside Git. In `horse1.mp4`, watch 6051.55–6057.55 s for the chestnut, 6157.55–6161.85 s for the bay landing, and 6174.12–6180.62 s for the turn and extension. In `horse2.mp4`, use 49.55–58.55 s for hind-leg separation behind the rider and 75.55–79.65 s for weight transfer. For the next arena and rider review, `horse1.mp4` at 6181–6194 s shows visor shadow and supporters lifting a flag, followed by a moving rider close-up around 6199–6202 s.
+
+### What to preserve
+
+- [Build 357](hind-support.md) moved the mean ground target of the hind feet from 710 to 760 mm behind the body origin. This was a visual judgement. The standing hocks moved 34–35 mm and the stifles 21–24 mm through IK. Keep the five-centimetre adjustment and segment lengths as the baseline. New rides use simulation revision 18. Archived inputs from 5–17 retain their own revisions and version 4 has a separate module. Old rides can show the earlier stance.
+- [Build 358](thigh-line.md) softened the dark crease in `web/guard.ts` and refined the skin fold in `web/stifle.ts`. Moving the resting mesh up under the rump increased compression. The stronger correction also increased stretching in motion. Start with a pose-dependent change to the skin if the outline still needs work. Keep the shoe anchored and compare both extreme compression and stretch against the [358 table](thigh-line.md#checks). Those poses informed the fit, so use other mounts and efforts for independent checks.
+- Recheck the 205-joint Cinematic horse, the lighter models, rein and saddle contact, hoofprint and sound timing, and saved rides. Keep the Athens competition, Grand Prix and other modes playable. The broader priorities below include the ten venues, lighting, surface detail, audio, input, performance and save durability.
+
+### Verification at pause
+
+- The 358 production build succeeded. The 49 packaged files passed size and hash checks. `node tests/pack.mjs` rejected truncated and corrupted downloads, verified a healthy copy and restarted offline in Chromium. `node tools/quality.mjs` still exits 1 for horse, feet, rider, tack, stadium, court and field. Keep this visual review open.
+- On 357, the revision comparison covered 526,095 ticks and 648 efforts. The six archived rig runs passed after measuring the rigid shoe separately from pastern flex. [Ten-course measurements](../evidence/circuit/hind-support-357/gaskin18.json) cover 32,274 airborne hind-leg samples. The original `tests/gaskin.mjs` pins revision 17. The recorded run used the same script with its version constant set to 18.
+- On 358, eleven targeted anatomy and coat checks passed. The strain checks covered 132 Schooling, 198 Challenge and 616 additional poses per detail level. The straight support check passed across five gaits from halt to gallop. Run the full `npm test` suite on resumption. The final checkpoint used focused tests.
+- [Capture data](../evidence/circuit/thigh-line-358/captures.json) contains the 15 matched side samples and two 15-frame Trackside passes on grass by day and sand at night. The 357 and 358 comparisons matched heading, score, draw calls and triangles. Repeating the side capture from the 358 checkout reproduced all 15 PNG files byte for byte on the same software renderer. These software renders establish a visual baseline. They cannot establish real-time frame pacing or console quality.
+
+### Repeat the hind-leg checks
+
+Use the source server and environment variables in [Repeat the checks](#repeat-the-checks). Run these from the repository root. The inspection camera in `tests/hind-profile.mjs` uses Balanced detail with reduced scenery. It writes 15 PNGs and `draw.json` for the bay on grass. Adding `GPU=1` switches to WebGPU and floodlit sand. The two Trackside films in the evidence folder use the gameplay camera.
+
+```sh
+mkdir -p ../review
+node_modules/.bin/tsx tests/hind-support.ts
+node_modules/.bin/tsx tests/thigh.ts
+OUT=../review/hind-profile node tests/hind-profile.mjs
+node tests/extension-shoes.mjs
+HAUNCH=1 node tests/strain.mjs > ../review/school.json
+node tests/haunch.mjs > ../review/challenge.json
+node tests/haunch-check.mjs ../review/school.json ../review/challenge.json
+DETAILED=1 OTHER_VENUES=1 node tests/haunch.mjs > ../review/other.json
+```
+
+For a different horse, use the second argument to `window.prepare` in the inspection script. Find that ride's water effort from its event index and compare equivalent phases of flight before reusing any fixed ticks. The source server is unnecessary for `node tests/pack.mjs`, which starts a disposable server for `dist/`.
 
 ### Next checks
 
@@ -39,7 +76,7 @@ TIMING=1 GL=0 OUT=../review/gpu node tests/present-ride.mjs
 
 The optional `BIT=1` camera includes the lower lip and bit ring. The default camera still tracks the nostril. `TIMING=1` instruments the Vite response for the test browser only. It requires the current display code in `web/main.ts`. Omit it for a packaged build. The metric counts game draw submissions per second during the ride. Browser animation callbacks can be much more frequent. Both automated paths use SwiftShader.
 
-### Verification since restart
+### Earlier verification notes
 
 Builds 0.10.238 through 0.10.240 passed the planting tests and water views on both rendering paths. On 0.10.240 the liner starts 1 mm outside the marked width. The 14.8 mm minimum applies to the other bank geometry. See [the low angle](liner.md) for remaining issues.
 

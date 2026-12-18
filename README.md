@@ -2,7 +2,7 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-[Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
+[Development paused at 0.10.358 · handoff and next checks](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
 **Development build 0.10.358** softens [the crease across the outer thigh](docs/thigh-line.md) as each hind leg swings.
 
@@ -881,7 +881,7 @@ Open **review/compare.html#expertRide** to step through the same request in both
 
 ## Changes in 0.9.23
 
-Thalia now adjusts the rhythm earlier on a cross-country bend. Choose **Training → Cross-country school → Western banks → Fence 20**. In Guided, press **C** three times for the side view and tap **W** four times for gallop. New rides use simulation revision 9. Earlier saved rides keep their original timing.
+Thalia now adjusts the rhythm earlier on a cross-country bend. Choose **Training → Cross-country school → Western banks → Fence 20**. In Guided, press **C** three times for the side view and tap **W** four times for gallop. This update introduced simulation revision 9. Earlier saved rides keep their original timing.
 
 In **review/compare.html#hindPush** choose **Hind hooves** and step between **First hind** and **Takeoff**. The [stride study](docs/stride.md) compares terrain clearance across two simulation revisions. Under **#fieldRide923** the practice ride plays in real time with game audio. The Expert setting still permits an unsupported departure on some approaches.
 
