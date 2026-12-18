@@ -1,6 +1,10 @@
-# Development release · 0.10.303
+# Development release · 0.10.304
 
 ## Current build
+
+[Marcus Bell’s helmet](ribbon.md) carries a narrow gold ribbon over the front panel. Manifest cb22ab0629caf8f6 lists 49 payloads totalling 15,754,879 bytes. Estimated gzip size is 12,121,375 bytes.
+
+## Previous build · 0.10.303
 
 [The tail](lock-work.md) retains the lock profile and shares the normal buffer across its two passes. Manifest 3eb67aeeb7da6a45 lists 49 payloads totalling 15,753,905 bytes. Estimated gzip size is 12,120,872 bytes.
 

@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.303** checks [the cost of shaping the tail](lock-work.md) against the previous motion.
+The current build **0.10.304** follows [the helmet trim](ribbon.md) through takeoff and recovery. Check the front of the shell against the peak at long range.
+
+Build **0.10.303** checks [the cost of shaping the tail](lock-work.md) against the previous motion.
 
 Build **0.10.302** checks [the reaction of the first rows](lean.md). Scrub from impact to recovery and back.
 

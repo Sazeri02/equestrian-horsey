@@ -6,7 +6,7 @@ import {ramp} from './grip'
 import {shape as head} from './mandible'
 import {browMap} from './brows'
 import {auricles} from './auricle'
-import {shell} from './equipment'
+import {shell,helmetRibbon} from './equipment'
 import {sculptExpression,expressionAt,cornea} from './expression'
 import * as T from 'three'
 import {V,mesh,oval,curve,loft,material,group,bake,clip,rand} from './mesh'
@@ -339,13 +339,16 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)
  }
  chignon(face,hair,which,low)
- if(!low&&!field)shell(face)
+ const ribbon=which===1&&!field
+ if(!low&&!field)shell(face,ribbon)
  else{
-  loft(hat,helmet,[[.026,.123,.104,-.012],[.04,.13,.108,-.012],[.076,.13,.109,-.013],[.111,.12,.102,-.017],[.136,.102,.084,-.019],[.155,.073,.062,-.018],[.168,.04,.037,-.018],[.173,.002,.002,-.016]],36)
+  const rings=[[.026,.123,.104,-.012],[.04,.13,.108,-.012],[.076,.13,.109,-.013],[.111,.12,.102,-.017],[.136,.102,.084,-.019],[.155,.073,.062,-.018],[.168,.04,.037,-.018],[.173,.002,.002,-.016]]
+  loft(hat,helmet,rings,36)
+  if(ribbon)helmetRibbon(hat,rings)
   oval(hat,helmet,.087,.043,0,.099,.007,.114).rotation.z=-.072
   oval(hat,black,.081,.039,0,.102,.006,.113).rotation.z=-.073
   oval(hat,0x554839,-.018,.174,0,.012,.005,.012)
-  for(let i=0;i<6;i++){
+  for(let i=ribbon?1:0;i<6;i++){
    const a=PI*i/3
    curve(hat,field?0x284467:0x213049,[[-.018,.172,0],[.064*cos(a)-.018,.16,.057*sin(a)],[.111*cos(a)-.018,.124,.095*sin(a)],[.13*cos(a)-.013,.076,.109*sin(a)],[.127*cos(a)-.012,.039,.107*sin(a)]],.0015,15,4)
   }

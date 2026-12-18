@@ -1,5 +1,5 @@
 import {webbing} from '../web/webbing'
-import {Vector3,Group,Mesh,MeshStandardMaterial} from 'three'
+import {Color,Vector3,Group,Mesh,MeshStandardMaterial} from 'three'
 import assert from 'node:assert/strict'
 import {portrait} from '../web/portrait'
 import {withDetail} from '../web/mesh'
@@ -171,4 +171,32 @@ for(const low of [true,false])for(const side of [-1,1])for(const keeper of [fals
  }
  assert(minimum>.32)
  console.log({low,side,keeper,triangles:idx.count/3,minimum})
+}
+
+// Bell's gold centre thread belongs to the existing baked helmet trim.
+// Check the final geometry, including the compact crown and field cover.
+for(const low of [true,false])for(const rider of [0,1,2])for(const field of [true,false]){
+ const face=new Group()
+ withDetail(low,()=>portrait(face,rider,low,new MeshStandardMaterial(),field))
+ let samples=0
+ face.traverse(o=>{
+  if(!(o instanceof Mesh))return
+  const {color,position,normal}=o.geometry.attributes
+  if(!color||!normal)return
+  const gold=new Vector3().setFromColor(new Color(0xffde73))
+  const here=new Vector3(),prior=new Vector3()
+  for(let i=0;i<color.count;i++){
+   if(here.fromBufferAttribute(color,i).distanceTo(gold)>1e-6)continue
+   here.fromBufferAttribute(position,i)
+   assert.ok(here.x>-.01&&here.x<.122&&Math.abs(here.z)<1e-7)
+   assert.ok(normal.getX(i)*.6+normal.getY(i)>.4)
+   assert.ok(position.getZ(i-4)<-.001&&position.getZ(i+4)>.001)
+   if(!samples)assert.ok(Math.abs(here.y-.04)<.001)
+   else assert.ok(here.y>prior.y&&prior.distanceTo(here)<.044)
+   prior.copy(here)
+   samples++
+  }
+  if(prior.y)assert.ok(prior.y>.171&&prior.x<-.004)
+ })
+ assert.equal(samples,rider===1&&!field?(low?7:28):0)
 }
