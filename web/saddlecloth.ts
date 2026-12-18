@@ -161,3 +161,38 @@ export function flap(tack:T.Group,side:number,hide:T.Material,low:boolean){
   oval(tack,0xb68b51,x+.012,y,z+.004*side,.008,.007,.005)
  }
 }
+
+// Sky visibility sampled on the bare sculpt misses both
+// the pad and the tail. Estimate the extra shelter in the rest pose.
+// The bottom of the quilt moves with the ribs and has a looser falloff.
+function padLoss(x:number,y:number,z:number){
+ let square=Infinity
+ for(let i=1;i<rows.length;i++){
+  const [a,b,l,r]=rows[i-1],[c,d,u,v]=rows[i]
+  const dy=c-a,dz=d-b
+  const f=Math.min(1,Math.max(0,((y-a)*dy+(z-b)*dz)/(dy*dy+dz*dz)))
+  const gap=Math.max(0,mix(l,u,f)-x,x-mix(r,v,f))
+  const dist=(a+dy*f-y)**2+(b+dz*f-z)**2+gap*gap
+  square=Math.min(square,dist)
+ }
+ return (.46+.31*ramp(y,1.22,1.48))*Math.exp(-square/.0031)
+}
+
+// Change only the indirect light and hair scattering. Keep a live
+// highlight on the gluteals when the sun reaches under the tail.
+export function shelterCoat(g:T.BufferGeometry){
+ const {position:p,_hide:hide}=g.attributes
+ for(let i=0;i<p.count;i++){
+  const y=p.getY(i)
+  if(y<1.04)continue
+  const x=p.getX(i),z=Math.abs(p.getZ(i))
+  let loss=0
+  if(x<-.75&&z<.28){
+   const anchor=ramp(-x,.75,.915)*ramp(y,1.04,1.42)
+   const radius=.094+.047*ramp(1.49-y,0,.27)
+   const drop=Math.max(0,y-1.481)
+   loss=.85*anchor*Math.exp(-((z/radius)**2+(drop/.073)**2))
+  }else if(x>-.55&&x<.51&&y>1.05&&y<1.8)loss=padLoss(x,y,z)
+  if(loss>0)hide.setX(i,hide.getX(i)*(1-loss))
+ }
+}

@@ -1,6 +1,10 @@
-# Development release · 0.10.329
+# Development release · 0.10.330
 
 ## Current build
+
+[Horse lighting](shelter-coat.md) accounts for the saddle pad and tail root on all six horses. Manifest 0c91d8ab8c628bf0 lists 49 payloads totalling 15,769,730 bytes. Estimated gzip size is 12,127,674 bytes.
+
+## Previous build · 0.10.329
 
 [Floodlit Athens jumps](bank-footing.md) cast overlapping shadows from three secondary banks onto both surfaces. Manifest d6d25c16faa0ff2d lists 49 payloads totalling 15,769,001 bytes. Estimated gzip size is 12,127,360 bytes.
 

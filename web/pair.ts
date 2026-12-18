@@ -16,7 +16,7 @@ import {attention,pinna} from './attention'
 import {tailoring} from './stock'
 import {pairs} from './competition'
 import {habit,coatButtons,tailPattern} from './habit'
-import {saddlecloth,flap} from './saddlecloth'
+import {shelterCoat,saddlecloth,flap} from './saddlecloth'
 import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
 import {carriageHeight,carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
@@ -143,6 +143,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  tendons(horse.geometry)
  horse.geometry=definition(horse.geometry,low)
  if(low)softenWithers(horse.geometry)
+ shelterCoat(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]
  const elbows:ReturnType<typeof elbow>[]=[]

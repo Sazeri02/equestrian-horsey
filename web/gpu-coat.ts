@@ -63,6 +63,7 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
  m.colorNode=mix(hair,vec3(.64,.61,.53).mul(grain.add(1)),mask)
  m.roughnessNode=float(base.roughness).add(muzzle.mul(.065)).sub(sweat.mul(.105)).add(grain.mul(.08))
   .sub(bloom.mul(.064)).sub(hide.w.oneMinus().mul(.024)).sub(band.mul(.094)).clamp(.29,.65)
+ let coatNormal:NonNullable<typeof m.normalNode>=normalViewGeometry
  if(!low){
   // Pull the comb direction into the current view using the two
   // surface differentials. No UV tangent or second skinning pass.
@@ -73,6 +74,7 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
   const t=stroke.sub(n.mul(n.dot(stroke)))
   const along=t.div(t.length().max(1e-18))
   const groomed=n.add(n.cross(along).mul(grain.mul(.265))).add(along.mul(pore.mul(.052))).normalize()
+  coatNormal=groomed
   m.normalNode=groomed
   // A clipped coat returns more light at grazing angles across the
   // lay of the hair. Tint diffuse only, leaving the specular lobe alone.
@@ -118,9 +120,10 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
     return model
    }
   }
-  const sky=cameraWorldMatrix.mul(vec4(groomed,0)).y
-  m.aoNode=mix(.23,1,hide.x).mul(mix(.69,1,smoothstep(-.6,.6,sky)))
  }
+ // Compact horses carry the same visibility bake on their vertices.
+ const sky=cameraWorldMatrix.mul(vec4(coatNormal,0)).y
+ m.aoNode=mix(.23,1,hide.x).mul(mix(.69,1,smoothstep(-.6,.6,sky)))
  horse.material=m
  base.dispose()
 }
