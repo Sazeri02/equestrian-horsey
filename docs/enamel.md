@@ -1,11 +1,15 @@
-# Ringside under floodlights
+# A rail leaves the cups · 0.10.349
 
-The camera beside the press lane in horse1.mp4 at 1:34:50–1:34:52 looks along three rounded rails, with a line of light over each and a narrow drain under the posts. From behind the horse at 42–44 seconds in horse2.mp4 the boundary recedes in front of the coloured banners.
+The strike in horse1.mp4 at 5882.2–5884.25 s shows the orange rail coming away from the standards. Compare the rear view over the yellow bars at 58.55–60.05 s in horse2.mp4. Keep the stripes legible from the saddle as the pole passes beneath the horse. The finer surface treatment is an interpretation for close replay shots.
 
-[Before and after](../evidence/circuit/enamel-284/posts.jpg) · [Along the lane](../evidence/circuit/enamel-284/run.mp4) · [Under the roof](../evidence/circuit/enamel-284/sun.jpg)
+One linear texture per jumping venue supplies lengthwise grain, 164 scuffs concentrated at the ends and a slight loss of paint where the pole sits. Different fence numbers and planes rotate the pattern. Balanced and Cinematic use a 1024 × 96 texture for both colour and relief. Performance uses colour only at 512 × 48. Including mipmaps this takes about 512 KiB or 128 KiB respectively. The texture follows the moving mesh. Fixed lower bars and imitation stone coping retain their previous finish.
 
-Athens now uses gently tapered posts with a flared collar overlapping the ball above and the upright below. The rails keep their heights and shadow footprint. Their top surfaces catch the light and the undersides have less bounce. A flush strip of gravel with contact marks replaces the flat grey footing below the fence. The painted strip ends at the collecting gate.
+## Checks
 
-The night clip steps through ten Athens Schooling poses from tick 585 at intervals of 16 ticks, played at 7.5 fps. This is an inspection camera moving outside the field with Performance detail. Both versions submitted 165, 165 and 163 WebGL 2 draws over the first three poses. The new fence adds 2,212 triangles each time. The WebGPU daylight sample shows the roof shade crossing the posts at the first pose. Both renderers used SwiftShader. The inspection camera can see a blank video screen because relay visibility follows the riding camera.
+[WebGL2 in daylight](../evidence/circuit/enamel-349/ridegl.mp4) · [WebGPU under floodlights](../evidence/circuit/enamel-349/ridegpu.mp4)
 
-TypeScript, perimeter, rail shadows, collecting ring and batch checks passed. These cover overlap, roof penumbra, width, height and the gate gap. Check the silhouette at full resolution. Close caps remain visibly faceted in Performance detail. Other venues retain square timber rails.
+Previous build left, current build right. A close inspection camera follows the back rail of Athens Schooling fence 2. These software captures use the contact replay with Thalia, Balanced by day and Performance at night. Each clip samples ticks 1259–1343 at six tick intervals and plays at 20 fps. The strike at 1271 and the four faults agree. Position, rotation, heading, score, source tick, draw count and triangle count matched in every pair of frames.
+
+Type checking, the wing geometry tests and the browser pole release tests passed. The added texture seam duplicates vertices. The tests compare position, normal and paint at every indexed triangle corner and bound the texture span across the wrap. The browser checks covered 70 assemblies and 102 independent drops with reverse seeks.
+
+The improvement is mostly visible at close range. At night the compact profile still shows flat segments. Check shimmer in motion, shadow stability and the cost of the shared material on physical hardware. Software replay timings give no frame rate guarantee.

@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.348** eases [compression around the stifle](tuck.md). Check the joint under side lighting and through combinations on other horses.
+The current build **0.10.349** adds [wear on the falling poles](enamel.md). Check depth at panel joins, the foot of the wings and under fixed rails.
+
+Build **0.10.348** eases [compression around the stifle](tuck.md). Check the joint under side lighting and through combinations on other horses.
 
 Build **0.10.347** adds [fine grass detail at hoof level](short-cuttings.md). Check compression where the upper hind leg folds into the body.
 

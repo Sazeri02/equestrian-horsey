@@ -1,3 +1,4 @@
+import {railFinish} from '../web/rail-finish'
 import {cup,pole} from "../web/poles"
 import assert from 'node:assert/strict'
 import * as T from 'three'
@@ -338,6 +339,24 @@ console.log(bridges,'Athens aqueducts clear the falling coping on both details')
 // Check the paint fields and the whole cup surface as the end of the
 // longest pole tilts away. The segment test is conservative at the cap.
 for(const low of [true,false])withDetail(low,()=>{
+ const finish=railFinish(low)
+ const map=finish.map!
+ assert.equal(map.wrapT,T.RepeatWrapping)
+ assert.equal(map.generateMipmaps,true)
+ assert.equal(finish.bumpMap,low?null:map)
+ const pixels=map.image.data as Uint8Array
+ assert.deepEqual(pixels,railFinish(low).map!.image.data)
+ const average=(edge:boolean)=>{
+  let sum=0,count=0
+  for(let i=0;i<pixels.length;i+=4){
+   const x=(i/4%map.image.width+.5)/map.image.width
+   if((Math.min(x,1-x)<.02)!==edge)continue
+   assert(pixels[i]>=pixels[i+1]&&pixels[i+1]>=pixels[i+2])
+   sum+=pixels[i+1];count++
+  }
+  return sum/count
+ }
+ assert(average(true)+10<average(false))
  const w=2.15,r=.051
  for(let style=-1;style<=6;style++){
   const p=new T.Group()
@@ -345,6 +364,24 @@ for(const low of [true,false])withDetail(low,()=>{
   bake(p,true)
   const g=(p.children[0] as T.Mesh).geometry
   assert.ok(g.index.count/3<=(low?330:650))
+  const loose=new T.Group()
+  pole(loose,2*w+.162,0,0,style,low,i=>i%2?0xffffff:0x3388aa,finish,.39)
+  const shaft=loose.children[0] as T.Mesh
+  assert.equal(shaft.material,finish)
+  const painted=shaft.geometry,uv=painted.attributes.uv
+  assert.equal(painted.index!.count,g.index.count)
+  for(let j=0;j<g.index.count;j++){
+   const before=g.index.getX(j),after=painted.index!.getX(j)
+   for(const k of ['position','normal','color']){
+    const A=g.attributes[k],B=painted.attributes[k]
+    assert(A.getX(before)===B.getX(after)&&A.getY(before)===B.getY(after)&&A.getZ(before)===B.getZ(after))
+   }
+   assert(uv.getX(after)>=0&&uv.getX(after)<=1)
+   if(painted.attributes.normal.getX(after)===0){
+    const next=painted.index!.getX(j%3===2?j-2:j+1)
+    assert(Math.abs(uv.getY(after)-uv.getY(next))<=(low?.101:.051))
+   }
+  }
   const {position:a,normal:n}=g.attributes
   const bounds=new T.Box3().setFromBufferAttribute(a)
   assert.ok(Math.abs(bounds.max.x-w-.081)<1e-6&&Math.abs(bounds.min.x+w+.081)<1e-6)

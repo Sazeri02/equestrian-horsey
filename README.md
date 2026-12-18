@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.348** eases [compression behind the saddle](docs/tuck.md) when the hind legs tuck.
+**Development build 0.10.349** adds [grain and cup wear to the loose poles](docs/enamel.md) on jumping fences.
+
+Build 0.10.348 eases [compression behind the saddle](docs/tuck.md) when the hind legs tuck.
 
 Build 0.10.347 adds [short grass cuttings](docs/short-cuttings.md) between clumps in Performance.
 

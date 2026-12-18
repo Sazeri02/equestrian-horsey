@@ -1,6 +1,10 @@
-# Development release · 0.10.348
+# Development release · 0.10.349
 
 ## Current build
+
+[The painted top rail](enamel.md) carries its grain and scratches from the cups to the turf. Manifest 0e4113b62ec194d7 lists 49 payloads totalling 15,784,410 bytes. Estimated gzip size is 12,134,268 bytes.
+
+## Previous build · 0.10.348
 
 [A change to the upper hind leg](tuck.md) spreads the fold across more of the thigh in Balanced and Cinematic. Manifest 1dbb15122deacecf lists 49 payloads totalling 15,782,971 bytes. Estimated gzip size is 12,133,643 bytes.
 

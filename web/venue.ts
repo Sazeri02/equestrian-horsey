@@ -13,6 +13,7 @@ import {verge} from './verge'
 import {surface,caustics} from './open-water'
 import {banks as waterBanks} from './oasis'
 import {pole,cup} from './poles'
+import {railFinish} from './rail-finish'
 import {pot} from './pelargonium'
 import {timePost} from './line-post'
 import {aqueductPanel,coping} from './aqueduct'
@@ -530,7 +531,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  return {seating,weather,board:drawBoard,relay}
 }
-export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material){
+export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material,enamel?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.userData.fence=true
  local.rotation.y=-Math.atan2(...g.d)
@@ -632,9 +633,12 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
      const height=level-b*.305,depth=z+.045*b
      for(const side of [-1,1])cup(p,side,w,height,depth,low)
      const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
+     // The loose pole is already a single coloured mesh. Keep its UVs
+     // outside the static wing batch so the wear follows the fall.
+     const finish=b?undefined:enamel??railFinish(low)
      pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>
-      fan?(a%2?0xffdb86:ochre):design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
-     if(b===0){bake(rail,true);parts.push(rail)}
+      fan?(a%2?0xffdb86:ochre):design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim,finish,(.381966*i+.5437*j)%1)
+     if(b===0)parts.push(rail)
     }
    }
   }
@@ -774,7 +778,8 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
  const wood=c.mode===2?cypress(performanceMode):undefined
- const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood))
+ const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(performanceMode):undefined
+ const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
  const light=illumination(c)
  const grass=border?ringSoil(sc,c,performanceMode,light.sun):undefined

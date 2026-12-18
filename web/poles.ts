@@ -38,16 +38,20 @@ const patterns=[
  [.075,.15,.44,.51,.79,.86,1],
  [.19,.26,.31,.64,.69,.76,1]
 ]
-export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:boolean,paint:(i:number)=>number){
- const pos:number[]=[],normal:number[]=[],color:number[]=[],idx:number[]=[]
+export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:boolean,paint:(i:number)=>number,finish?:T.Material,phase=0){
+ const uv:number[]=[],pos:number[]=[],normal:number[]=[],color:number[]=[],idx:number[]=[]
  const count=low?10:20,h=length/2,pigment=new T.Color()
  // Keep the original nine fields on the two-tone and night designs.
  const breaks=style<0?[1/9,3/9,5/9,7/9,1]:patterns[style%patterns.length]
  const edges=[...breaks].reverse().map(t=>-t).concat(breaks)
  function ring(x:number,tint:number,shade:number,cap=0){
   const base=pos.length/3
-  for(let i=0;i<count;i++){
-   const a=2*Math.PI*i/count,c=Math.cos(a),s=Math.sin(a)
+  // Split only the UV seam. The final corner shares the exact position
+  // and normal of the first. No triangle interpolates across the wrap.
+  const seam=!!finish&&!cap
+  for(let i=0;i<count+Number(seam);i++){
+   const a=2*Math.PI*(i%count)/count,c=Math.cos(a),s=Math.sin(a)
+   if(finish)uv.push(cap?.5+.012*c:x/length+.5,phase+(cap?.5+.17*s:i/count))
    pos.push(x,.051*c,.051*s)
    normal.push(cap,cap?0:c,cap?0:s)
    const grain=.976+.018*Math.cos(7*a+x)+.013*Math.sin(9*a-2*x)
@@ -60,7 +64,7 @@ export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:
   const left=ring(h*u,tint,u===-1?.49:1)
   const right=ring(h*v,tint,v===1?.49:1)
   for(let i=0;i<count;i++){
-   const next=(i+1)%count
+   const next=finish?i+1:(i+1)%count
    idx.push(left+i,left+next,right+i,right+i,left+next,right+next)
   }
  }
@@ -74,5 +78,6 @@ export function pole(p:T.Group,length:number,y:number,z:number,style:number,low:
  const g=new T.BufferGeometry()
  for(const [key,data] of Object.entries({position:pos,normal,color}))g.setAttribute(key,new T.Float32BufferAttribute(data,3))
  g.setIndex(idx);g.userData.preserveTint=true
- mesh(p,g,0xffffff,0,y,z)
+ if(finish)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ mesh(p,g,finish??0xffffff,0,y,z)
 }
