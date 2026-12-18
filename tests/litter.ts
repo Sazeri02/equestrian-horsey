@@ -24,3 +24,17 @@ for(const sand of [false,true]){
  assert(seam>.68&&seam<1.32)
  map.dispose();copy.dispose()
 }
+
+const fine=litterMap(false),short=litterMap(false,true)
+assert.equal(short.image.width,256)
+assert.equal(short.image.height,256)
+assert.equal(short.image.data,litterMap(false,true).image.data)
+assert.equal(short.anisotropy,1)
+assert.equal(short.minFilter,LinearMipmapLinearFilter)
+assert.ok(short.generateMipmaps)
+const a=fine.image.data as Uint8Array,b=short.image.data as Uint8Array
+for(let i=0;i<b.length;i++){
+ const k=2*(i%256+512*Math.floor(i/256))
+ assert.equal(b[i],Math.round((a[k]+a[k+1]+a[k+512]+a[k+513])/4))
+}
+fine.dispose();short.dispose()

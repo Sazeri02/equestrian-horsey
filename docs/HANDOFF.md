@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.346** checks [the join at the hoof wall](hoof-fringe.md). Review the flat patches between nearby grass clumps.
+The current build **0.10.347** adds [fine grass detail at hoof level](short-cuttings.md). Check compression where the upper hind leg folds into the body.
+
+Build **0.10.346** checks [the join at the hoof wall](hoof-fringe.md). Review the flat patches between nearby grass clumps.
 
 Build **0.10.345** checks [shoe contact through a turn](turn-support.md). Inspect the join between the pastern and the hoof.
 

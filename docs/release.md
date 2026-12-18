@@ -1,6 +1,10 @@
-# Development release · 0.10.346
+# Development release · 0.10.347
 
 ## Current build
+
+[The Performance turf](short-cuttings.md) uses a filtered layer of loose cuttings. The colour difference fades as the camera pulls back. Manifest 588fd1025190c93f lists 49 payloads totalling 15,782,327 bytes. Estimated gzip size is 12,133,316 bytes.
+
+## Previous build · 0.10.346
 
 [The coronary band](hoof-fringe.md) has a longer, tapered fringe on both hoof models. The hair follows the shoe during a turn. Manifest b22166414bddf59e lists 49 payloads totalling 15,782,133 bytes. Estimated gzip size is 12,133,262 bytes.
 

@@ -34,7 +34,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  // In Athens the projected shadow includes the lattice and pole.
  const mast=c.circuit?.site?mastShade(c.circuit.site,c.night):undefined
  const incidence=arenaLight(c.circuit?.site??0,c.night)
- const fine=low?undefined:litterMap(sand)
+ const fine=low&&sand?undefined:litterMap(sand,low)
  if(fine){
   fineLayer.set(mat,fine)
   mat.addEventListener('dispose',()=>fine.dispose())

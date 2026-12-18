@@ -40,11 +40,24 @@ export function litterTile(sand:boolean){
  const avg=height.reduce((a,b)=>a+b,0)/height.length
  return Uint8Array.from(height,k=>Math.round(128+122*Math.tanh(1.72*(k-avg))))
 }
-export function litterMap(sand:boolean){
+// The compact grass pass starts at mip 1. Filter each 2 × 2
+// footprint once in linear light before uploading the smaller chain.
+let shortGrass:Uint8Array|undefined
+export function litterMap(sand:boolean,compact=false){
  if(!tiles.has(sand))tiles.set(sand,litterTile(sand))
- const tile=new T.DataTexture(tiles.get(sand)!,size,size,T.RedFormat)
+ const source=tiles.get(sand)!
+ const cut=compact&&!sand
+ const side=cut?size/2:size
+ if(cut&&!shortGrass){
+  shortGrass=new Uint8Array(side*side)
+  for(let y=0;y<side;y++)for(let x=0;x<side;x++){
+   const i=2*(x+y*size)
+   shortGrass[x+y*side]=(source[i]+source[i+1]+source[i+size]+source[i+size+1]+2)>>2
+  }
+ }
+ const tile=new T.DataTexture(cut?shortGrass!:source,side,side,T.RedFormat)
  tile.wrapS=tile.wrapT=T.RepeatWrapping
  tile.minFilter=T.LinearMipmapLinearFilter;tile.magFilter=T.LinearFilter
- tile.anisotropy=4;tile.generateMipmaps=true;tile.needsUpdate=true
+ tile.anisotropy=cut?1:4;tile.generateMipmaps=true;tile.needsUpdate=true
  return tile
 }

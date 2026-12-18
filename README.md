@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.346** curves the [coat over the top of each hoof](docs/hoof-fringe.md).
+**Development build 0.10.347** adds [short grass cuttings](docs/short-cuttings.md) between clumps in Performance.
+
+Build 0.10.346 curves the [coat over the top of each hoof](docs/hoof-fringe.md).
 
 Build 0.10.345 keeps the [shoe aimed along its touchdown heading](docs/turn-support.md) through tight turns.
 
