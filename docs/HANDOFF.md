@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.297** checks [the grey tail against the night stands](flax.md). Compare its outline against the rails and sky.
+The current build **0.10.298** checks [the panning cameras under lights](shutter.md). Look for separation between the horse and the far side of the ring.
+
+Build **0.10.297** checks [the grey tail against the night stands](flax.md). Compare its outline against the rails and sky.
 
 Build **0.10.296** changes [the grey mare’s tail in the canter](canter-tail.md). Watch the delay from the dock to the ends.
 

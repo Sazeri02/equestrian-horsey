@@ -22,18 +22,21 @@ try{
   }
   panel(6.6,-1);panel(39,1)
   for(const cam of [-1,0,1,2,3,4,5,6,7,8]){
-   const pan=(c,s)=>exposure(cam,c,s,0,0,1,6.4)
+   const pan=(c,s,night=false)=>exposure(cam,c,s,0,0,1,6.4,night)
+   const day=pan(false,6),night=pan(false,6,true)
+   if(pan(true,6,true)||pan(false,0,true)||!!day!==!!night)throw Error('Night exposure '+cam)
+   if(day&&(night.x!==day.x||Math.abs(night.y/day.y-94/52)>1e-6))throw Error('Shutter '+cam)
    if(pan(false,0)||pan(true,6)||!!pan(false,6)!==[3,5,6,7].includes(cam))throw Error('Unexpected exposure '+cam)
   }
   const rows=[]
   for(const compact of [true,false]){
    const pass=edgePass(r,true,compact)
-   for(const h of [256,448,256]){
+   for(const night of [false,true])for(const h of [256,448,256]){
     const w=h*1.5
     r.setSize(w,h)
     eye.setViewOffset(w,h,0,.1*h,w,h)
     function take(speed,x=0,z=1){
-     pass(world,eye,0,exposure(3,false,speed,0,x,z,6.4))
+     pass(world,eye,0,exposure(3,false,speed,0,x,z,6.4,night))
      const pixels=new Uint8Array(w*h*4)
      gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
      if(gl.getError())throw Error('Readback failed')
@@ -51,7 +54,7 @@ try{
      }
      difference=Math.max(difference,Math.abs(again[i]-off[i]),Math.abs(repeat[i]-on[i]))
     }
-    rows.push({compact,h,foreground,difference,bleed,ratio:remaining/contrast})
+    rows.push({compact,night,h,foreground,difference,bleed,ratio:remaining/contrast})
    }
    pass.dispose()
   }

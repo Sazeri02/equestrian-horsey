@@ -1,6 +1,10 @@
-# Development release · 0.10.297
+# Development release · 0.10.298
 
 ## Current build
+
+[At night the camera](shutter.md) holds the horse in focus as the distant seats streak past. Manifest 07a21fe4f7233ae8 lists 49 payloads totalling 15,753,132 bytes. Estimated gzip size is 12,120,511 bytes.
+
+## Previous build · 0.10.297
 
 [The grey mare](flax.md) carries a fuller fan of warm hair through the canter. Manifest 3ca5fc0cf0d998ee lists 49 payloads totalling 15,753,112 bytes. Estimated gzip size is 12,120,502 bytes.
 
