@@ -1,6 +1,10 @@
-# Development release · 0.10.331
+# Development release · 0.10.332
 
 ## Current build
+
+[Tracking cameras](trackside-pan.md) integrate the movement of distant scenery on all three detail settings. Manifest 7eb0295d227aec96 lists 49 payloads totalling 15,770,438 bytes. Estimated gzip size is 12,128,056 bytes.
+
+## Previous build · 0.10.331
 
 [Hind leg motion](hind-fold.md) keeps the compact thigh above the collapse threshold on the two standard tracks. Manifest e306dd9c4a9d23e2 lists 49 payloads totalling 15,770,270 bytes. Estimated gzip size is 12,127,908 bytes.
 

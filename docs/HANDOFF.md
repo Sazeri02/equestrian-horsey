@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.331** checks the [inside of the thigh](hind-fold.md) across ten venues. Watch the background pan from Trackside next.
+The current build **0.10.332** checks [motion in the stands](trackside-pan.md). Review the helmet and its shadow in Close-up.
+
+Build **0.10.331** checks the [inside of the thigh](hind-fold.md) across ten venues. Watch the background pan from Trackside next.
 
 Build **0.10.330** compares [the grey over an oxer](shelter-coat.md). Check the transition between thigh and gaskin, especially in profile.
 

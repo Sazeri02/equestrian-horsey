@@ -25,33 +25,37 @@ try{
   }
   panel(1,-1);panel(24,1)
   const rows=[]
-  const pass=lens(r,world,eye)
-  for(const portrait of [true,false,true]){
-   for(const h of [256,448,256]){
-    const w=h*1.5
-    r.setSize(w,h);canvas.width=w;canvas.height=h
-    eye.setViewOffset(w,h,0,.1*h,w,h)
-    function take(focus){
-     if(focus)pass.render(focus,portrait?undefined:new T.Vector2(2.1,.091))
-     else r.render(world,eye)
-     ctx.drawImage(r.domElement,0,0)
-     return ctx.getImageData(0,0,w,h).data
-    }
-    const off=take(0),on=take(1.04),again=take(),repeat=take(1.04)
-    let foreground=0,difference=0,bleed=0,contrast=0,remaining=0
-    for(let y=8;y<h-8;y++)for(let x=5;x<w-5;x++){
-     const i=4*(y*w+x)
-     if(x<w/2)foreground=Math.max(foreground,Math.abs(on[i]-off[i]))
-     if(x>=w/2+1)bleed=Math.max(bleed,Math.abs(on[i]-on[i+1]))
-     if(x===w-12){
-      contrast+=Math.abs(off[i]-off[i+4])
-      remaining+=Math.abs(on[i]-on[i+4])
+  for(const light of [true,false]){
+   const pass=lens(r,world,eye,light)
+   for(const portrait of light?[false]:[true,false,true]){
+    for(const h of [256,448,256]){
+     const w=h*1.5
+     r.setSize(w,h);canvas.width=w;canvas.height=h
+     eye.setViewOffset(w,h,0,.1*h,w,h)
+     function take(focus){
+      if(focus)pass.render(focus,portrait?undefined:new T.Vector2(2.1,.091))
+      else r.render(world,eye)
+      ctx.drawImage(r.domElement,0,0)
+      return ctx.getImageData(0,0,w,h).data
      }
-     difference=Math.max(difference,Math.abs(again[i]-off[i]),Math.abs(repeat[i]-on[i]))
+     const off=take(0),on=take(1.04),again=take(),repeat=take(1.04)
+     let foreground=0,difference=0,bleed=0,contrast=0,remaining=0
+     for(let y=8;y<h-8;y++)for(let x=5;x<w-5;x++){
+      const i=4*(y*w+x)
+      if(x<w/2)foreground=Math.max(foreground,Math.abs(on[i]-off[i]))
+      if(x>=w/2+1)bleed=Math.max(bleed,Math.abs(on[i]-on[i+1]))
+      if(x===w-12){
+       contrast+=Math.abs(off[i]-off[i+4])
+       remaining+=Math.abs(on[i]-on[i+4])
+      }
+      difference=Math.max(difference,Math.abs(again[i]-off[i]),Math.abs(repeat[i]-on[i]))
+     }
+     rows.push({light,portrait,h,foreground,difference,bleed,ratio:remaining/contrast})
     }
-    rows.push({portrait,h,foreground,difference,bleed,ratio:remaining/contrast})
    }
+   pass.dispose()
   }
+  const pass=lens(r,world,eye)
   // Point the same three live lenses at a uniform radiance chart.
   // Read back sRGB after the final output conversion.
   world.clear()

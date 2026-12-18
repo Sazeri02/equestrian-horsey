@@ -36,6 +36,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let optics:ReturnType<NonNullable<typeof lens>>|undefined
  const smooth=software&&r instanceof T.WebGLRenderer?edgePass(r):undefined
  let occlusion:ReturnType<typeof edgePass>|undefined
+ let tracking:ReturnType<typeof edgePass>|undefined
  const surface=surfaceView()
  const backdrop=document.createElement('canvas');canvas.before(backdrop);backdrop.id='behind';backdrop.hidden=true
  let saved=false
@@ -98,6 +99,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(course===c&&h===horse&&low===perf&&rich===cinematic&&light===compactVenue){land.clear();return}
   optics?.dispose();optics=undefined
   if(cinematic!==rich||light!==compactVenue){
+   tracking?.dispose();tracking=undefined
    occlusion?.dispose()
    occlusion=undefined
   }
@@ -276,7 +278,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.border?.select(camera,canvas.height)
-  const pan=(occlusion||lens&&cinematic)?exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target),course.night):undefined
+  const pan=exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target),course.night)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   backdrop.hidden=!home
   if(home){
@@ -309,8 +311,12 @@ export async function gameView(canvas:HTMLCanvasElement){
     surface.begin(sc,camera,compactVenue,!gl)
     if((cam===8||pan)&&occlusion&&!comfort)occlusion(sc,camera,cam===8?pos.distanceTo(target):0,pan)
     else if(occlusion)occlusion(sc,camera)
-    else if(lens&&!gl&&cinematic){
-     optics??=lens(r,sc,camera)
+    else if(pan&&pan.y>0&&gl){
+     tracking??=edgePass(r,false,!!smooth,true)
+     tracking(sc,camera,0,pan)
+    }
+    else if(lens&&!gl&&(cinematic||pan&&pan.y>0)){
+     optics??=lens(r,sc,camera,!cinematic)
      optics.render(cam===8&&!comfort?pos.distanceTo(target):0,comfort?undefined:pan)
     }
     else if(compactVenue&&smooth)smooth(sc,camera)

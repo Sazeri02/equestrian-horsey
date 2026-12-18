@@ -2,8 +2,10 @@
 // light. Sample in camera-space metres so a camera cut does not change
 // the size of the contact shadows. No previous frame or random seed.
 import * as T from 'three'
-export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
- const z=contacts?new T.DepthTexture(1,1,T.UnsignedIntType):null
+export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,panOnly=false){
+ // The light tracking pass reuses the compact edge filter on software
+ // GL. Hardware keeps multisampling. Neither needs the contact spiral.
+ const z=contacts||panOnly?new T.DepthTexture(1,1,T.UnsignedIntType):null
  // Save overbright glints for the final pass. Some WebGL 2 drivers
  // expose half-float colour buffers without a matching MSAA mode.
  // Keep the original eight-bit path if either attachment is unsupported.
@@ -18,14 +20,14 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
  geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
  const scene=new T.Scene(),cam=new T.Camera()
  const shader=new T.ShaderMaterial({
-  depthTest:false,depthWrite:false,defines:{RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
+  depthTest:false,depthWrite:false,defines:{TRACK:Number(contacts||panOnly),RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
   uniforms:{pan:{value:new T.Vector2()},focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
    uniform sampler2D src;
    uniform vec2 pixel;
    float luma(vec3 v){ return dot(v,vec3(.22,.69,.09)); }
-   #if CONTACTS
+   #if TRACK
    uniform vec2 pan;
    uniform float focus;
    uniform sampler2D depthMap;
@@ -34,6 +36,8 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     float z=projection[3][2]/(texture2D(depthMap,uv).x*2.-1.+projection[2][2]);
     return vec3((uv*2.-1.+projection[2].xy)*z/vec2(projection[0][0],projection[1][1]),-z);
    }
+   #endif
+   #if CONTACTS
    vec3 tangentAt(vec3 p,vec2 uv,vec2 stepUV){
     vec3 a=positionAt(uv+stepUV)-p;
     vec3 b=p-positionAt(uv-stepUV);
@@ -89,7 +93,7 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     #endif
     return c;
    }
-   #if CONTACTS
+   #if TRACK
    // Integrate the horizontal motion of the far side of the ring.
    // Outside the field in focus the apparent angular velocity falls
    // with inverse distance. Reject foreground silhouettes at every tap.
@@ -115,6 +119,8 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     }
     return mix(centre,sum/weight,smoothstep(.56,1.44,radius));
    }
+   #endif
+   #if CONTACTS
    // In the dedicated rider study, keep the helmet, face, jacket and
    // hands in the focal region. Reject these depths when gathering light
    // on the far side of the silhouette. No temporal noise or history.
@@ -165,6 +171,8 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true){
     c*=contact(uv);
     if(focus>0.)c=riderLens(uv,c);
     else if(pan.y>0.)c=panningLens(uv,c);
+    #elif TRACK
+    if(pan.y>0.)c=panningLens(uv,c);
     #endif
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>

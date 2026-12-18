@@ -29,8 +29,8 @@ try{
    if(pan(false,0)||pan(true,6)||!!pan(false,6)!==[3,5,6,7].includes(cam))throw Error('Unexpected exposure '+cam)
   }
   const rows=[]
-  for(const compact of [true,false]){
-   const pass=edgePass(r,true,compact)
+  for(const compact of [true,false])for(const light of [false,true]){
+   const pass=edgePass(r,!light,compact,light)
    for(const night of [false,true])for(const h of [256,448,256]){
     const w=h*1.5
     r.setSize(w,h)
@@ -54,7 +54,7 @@ try{
      }
      difference=Math.max(difference,Math.abs(again[i]-off[i]),Math.abs(repeat[i]-on[i]))
     }
-    rows.push({compact,night,h,foreground,difference,bleed,ratio:remaining/contrast})
+    rows.push({compact,light,night,h,foreground,difference,bleed,ratio:remaining/contrast})
    }
    pass.dispose()
   }

@@ -3,7 +3,7 @@ import {Fn,If,float,mix,pass,screenCoordinate,screenSize,smoothstep,uniform,vec2
 import {Vector2,type PerspectiveCamera,type Scene} from 'three'
 
 // Share one multisampled colour and depth capture between cameras.
-export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamera){
+export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamera,panOnly=false){
  const capture=pass(scene,camera,{samples:4})
  // A seek, resize or camera change can require two draws in one RAF.
  capture.updateBeforeType=NodeUpdateType.RENDER
@@ -20,7 +20,7 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
    const centre=colour.load(at).rgb.toVar()
    const range=distance(at).toVar()
    const visibility=float(1).toVar()
-   If(range.lessThan(46).and(at.x.min(at.y).greaterThan(0)).and(screenSize.x.sub(at.x).min(screenSize.y.sub(at.y)).greaterThan(1)),()=>{
+   if(!panOnly)If(range.lessThan(46).and(at.x.min(at.y).greaterThan(0)).and(screenSize.x.sub(at.x).min(screenSize.y.sub(at.y)).greaterThan(1)),()=>{
     const slope=at.add(.5).mul(stride).add(origin).toVar()
     // Measure each ray relative to the centre. Subtract depths before
     // multiplying by slope to retain precision at distance.
@@ -64,7 +64,9 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
     })
     return vec4(c,1)
    }
-   centre.mulAssign(visibility)
+   // Performance and Balanced otherwise present the scene directly.
+   // Bypass Cinematic contact shading and highlight compression here.
+   if(!panOnly)centre.mulAssign(visibility)
    if(mode==='ride')return display(centre)
    const result=centre.mul(1).toVar()
    const radius=plane.div(range).oneMinus().mul(scale).clamp(0,portrait?5.6:5).toVar()
@@ -90,7 +92,7 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
     }
     result.assign(mix(centre,sum.div(weight),smoothstep(.5,1.65,radius)))
    })
-   return display(result)
+   return panOnly?vec4(result,1):display(result)
   })
   return new PostProcessing(renderer,shade())
  }
