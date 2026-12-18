@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.322** checks [a rail down](timber.md) with sound on both renderers. Check it again with full stadium ambience.
+The current build **0.10.323** checks [the west stand](eaves.md) through a rail strike on both renderers. Check the bracing in the night replay and the seats at low sun.
+
+Build **0.10.322** checks [a rail down](timber.md) with sound on both renderers. Check it again with full stadium ambience.
 
 Build **0.10.321** compares [the eyes under the visor](eyelids.md) in the landing sequence. Check the transition to the next blink in daylight.
 

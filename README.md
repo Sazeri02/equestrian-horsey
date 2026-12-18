@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.322** gives [the falling rail](docs/timber.md) a shorter cup rattle and a separate wood impact.
+**Development build 0.10.323** moves [the Athens canopy supports](docs/eaves.md) clear of the last two rows.
+
+Build 0.10.322 gives [the falling rail](docs/timber.md) a shorter cup rattle and a separate wood impact.
 
 Build 0.10.321 animates [the rider’s lower eyelids](docs/eyelids.md) at speed and through landing.
 

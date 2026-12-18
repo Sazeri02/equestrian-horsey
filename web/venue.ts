@@ -1,3 +1,4 @@
+import {eaves} from './eaves'
 import {walnut} from './pergola'
 import {lagoon} from './island'
 import {gunwale} from './caique'
@@ -433,13 +434,14 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     for(const offset of [-2.9,-5.1,-7.4,-9.7,-12,-14.4])
      box(st,0x868680,x,y+3.373+.066*(offset+10),offset,10.49,.117,.089)
     box(st,0x354758,x,y+3.67,-3.63,10.48,.113,.147)
-    for(let X of [x-5,x]){
+    if(!dress)eaves(st,x,y,b===2,b===nBay-3)
+    for(let X of [x-(dress?5:5.25),x]){
      box(st,metal,X,y+3.1,-14,.439,.194,.585)
      for(let j=0;j<6;j++){
       const t=j/6,z=-14+10.28*t
       rod(st,white,V(X,y+2.3+1.64*t,z),V(X,y+3.39+.608*(t+1/6),z+1.71),.049)
      }
-     rod(st,white,V(X,1,-14),V(X,y+3.43,-14),.18)
+     if(dress)rod(st,white,V(X,1,-14),V(X,y+3.43,-14),.18)
      rod(st,metal,V(X,y+2.3,-14),V(X,y+3.94,-3.72),.11)
      rod(st,metal,V(X,y+3.39,-14),V(X,y+3.998,-3.72),.11)
     }

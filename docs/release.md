@@ -1,6 +1,10 @@
-# Development release · 0.10.322
+# Development release · 0.10.323
 
 ## Current build
+
+[The Athens west stand](eaves.md) has recessed panels, a ventilation gap and braced columns behind the crowd. Manifest 86396c8a4c4272bf lists 49 payloads totalling 15,764,814 bytes. Estimated gzip size is 12,125,610 bytes.
+
+## Previous build · 0.10.322
 
 [The second fence](timber.md) has a quieter retaining cup and a distinct ground impact on a fault. Manifest 6b3d411cc2015341 lists 49 payloads totalling 15,763,949 bytes. Estimated gzip size is 12,125,246 bytes.
 
