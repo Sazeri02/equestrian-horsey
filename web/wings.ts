@@ -386,7 +386,7 @@ function wavePanel(p:T.Group,g:Gate,level:number,low:boolean){
    // top rail moves away from these brackets towards negative Z.
    box(panel,cobalt,x,base+.118,.118,.06,.252,.099)
    box(panel,0x2455a1,x+.057*side,base+.201,.123,.138,.069,.098)
-   box(panel,0x8696a4,x+.110*side,base+.201,.089,.044,.095,.071)
+   box(panel,0x8696a4,x+.132*side,base+.201,.089,.088,.095,.071)
   }else box(panel,cobalt,x,.04,.118,.129,.078,.214)
  }
 }

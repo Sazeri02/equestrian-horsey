@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.350** adds [contact shading at the fence](contact-shade.md). Inspect the clearance between painted poles and uprights.
+The current build **0.10.351** adds [adjustable standards](standards.md). Check ground contact under the horse and distant slot cost.
+
+Build **0.10.350** adds [contact shading at the fence](contact-shade.md). Inspect the clearance between painted poles and uprights.
 
 Build **0.10.349** adds [wear on the falling poles](enamel.md). Check depth at panel joins, the foot of the wings and under fixed rails.
 

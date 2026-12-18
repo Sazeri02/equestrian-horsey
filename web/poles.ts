@@ -4,10 +4,13 @@ import {box,mesh,rod,V} from './mesh'
 const nickel=0x9daab2,shadow=0x3a4851
 // The shallow shelf is open in the direction the top rail releases.
 // The front lip follows the 51 mm radius up to the retaining edge.
-export function cup(p:T.Group,side:number,w:number,y:number,z:number,low:boolean){
+export function cup(p:T.Group,side:number,w:number,y:number,z:number,low:boolean,row=0){
  const x=(w+.027)*side
  box(p,shadow,x,y-.061,z+.029,.071,.018,.052)
- box(p,nickel,side*(w+.059),y-.081,z+.03,.022,.024,.058)
+ box(p,nickel,side*(w+.071),y-.081,z+.03,.046,.024,.058)
+ // Lower rails stagger towards the approach. Return their mounting
+ // tab to the same socket line as the top rail.
+ if(row)box(p,nickel,side*(w+.092),y-.081,z+.03-row*.0225,.012,.024,.032+.045*row)
  if(low){
   box(p,nickel,x,y-.051,z+.052,.071,.044,.014)
   return

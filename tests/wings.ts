@@ -1,3 +1,4 @@
+import {standard} from '../web/standard'
 import {railFinish} from '../web/rail-finish'
 import {cup,pole} from "../web/poles"
 import assert from 'node:assert/strict'
@@ -63,7 +64,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
    filler(bar,g,style,low)
    const top=g.h-(g.l?.11:0)
    const n=check(bar,(x,y)=>{
-    assert.ok(Math.abs(x)<g.w/2+.066&&y>0&&y<top-(style==='courtyard'?.09:style==='caique'?.20:.4),key+' rail clearance')
+    assert.ok(Math.abs(x)<g.w/2+(style==='ionic'?.109:.066)&&y>0&&y<top-(style==='courtyard'?.09:style==='caique'?.20:.4),key+' rail clearance')
    })
    assert.equal(n>0,style==='caique'||style==='courtyard'||style==='meander'||style==='lattice'||((style==='athens'||style==='ionic')&&top>.9))
    if(n)panels++
@@ -231,8 +232,8 @@ for(const course of coursesAt(0))for(const g of course.g){
   if(first){
    assert(bounds.min.y>level-.74)
    for(const side of [-1,1]){
-    const postX=(g.w/2+.061)*side
-    const bracket=new T.Vector3(postX,level-.497,.073)
+    const postX=(g.w/2+.098)*side
+    const bracket=new T.Vector3(postX,level-.497,.065)
     assert(piece.children[0].children.some(m=>new T.Box3().setFromObject(m,true).containsPoint(bracket)))
    }
   }else assert(bounds.min.y>0&&bounds.min.y<.002)
@@ -512,4 +513,39 @@ for(const low of [true,false])withDetail(low,()=>{
  }
  console.log({low,triangles,fanClearance:gap})
  assert(gap>.04)
+})
+
+// Test both orientations after the static merge. The support, cap,
+// shoe and height channel must all clear every tilted rail end.
+for(const low of [true,false])withDetail(low,()=>{
+ const w=2,corner=Math.hypot(w+.081,.051)
+ for(const side of [-1,1])for(const z of [0,-1.1]){
+  const p=new T.Group()
+  standard(p,side,w,z,z?1.64:1.94,1.5,0xffeedd,0x295178,true,true,low)
+  bake(p,true)
+  assert.equal(p.children.length,1)
+  check(p,x=>assert(x*side>corner+.003))
+  const mesh=p.children[0] as T.Mesh
+  const {index,attributes}=mesh.geometry
+  const a=new T.Vector3(),b=a.clone(),c=a.clone()
+  for(let i=0;i<index!.count;i+=3){
+   const first=index!.getX(i)
+   a.fromBufferAttribute(attributes.position,first)
+   b.fromBufferAttribute(attributes.position,index!.getX(i+1)).sub(a)
+   c.fromBufferAttribute(attributes.position,index!.getX(i+2)).sub(a)
+   assert(b.cross(c).dot(a.fromBufferAttribute(attributes.normal,first))>0)
+  }
+  for(let j=0;j<3;j++){
+   const y=1.5-.305*j-.081
+   const ray=new T.Raycaster(new T.Vector3(w*side,y,z+.03),new T.Vector3(side,0,0))
+   const hit=ray.intersectObject(p,true)[0]
+   assert(hit&&Math.abs(hit.distance-.087)<1e-5)
+   const piece=new T.Group()
+   cup(piece,side,w,y+.081,z+.045*j,low,j)
+   piece.updateMatrixWorld()
+   const sockets=ray.intersectObject(piece,true)
+   assert(sockets.some(h=>h.distance<hit.distance&&h.distance>.04))
+   assert(new T.Box3().setFromObject(piece).intersectsBox(new T.Box3().setFromObject(mesh)))
+  }
+ }
 })

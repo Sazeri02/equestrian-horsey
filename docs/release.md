@@ -1,6 +1,10 @@
-# Development release · 0.10.350
+# Development release · 0.10.351
 
 ## Current build
+
+[The jump standards](standards.md) have chamfered edges, adjustment channels and extended brackets. Manifest 93fa2e31aa132a19 lists 49 payloads totalling 15,787,754 bytes. Estimated gzip size is 12,135,822 bytes.
+
+## Previous build · 0.10.350
 
 [The fixed fence panels](contact-shade.md) pick up local shade from adjacent rails and trim. Manifest 76c865af8f12bfa7 lists 49 payloads totalling 15,786,283 bytes. Estimated gzip size is 12,135,183 bytes.
 

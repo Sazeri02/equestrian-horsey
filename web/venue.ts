@@ -1,3 +1,4 @@
+import {standard} from './standard'
 import {fenceDepth} from './fence-depth'
 import {numberBlock} from './number-block'
 import {ochre} from './anthemion'
@@ -573,9 +574,6 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   }
   const X=x+.365*side
   const foot=design==='span'?0x467624:design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
-  box(p,fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:design==='meander'?foot:white,x,y/2,0,.161,y,.16);box(p,foot,x,.082,0,.266,.164,1.1)
-  box(p,foot,x,y-.042,0,.201,.076,.202)
-  for(let n=0;n<9;n++)box(p,navy,x,.45+n*.093,.083,.022,.028,.008)
   if(design)decorateWing(local,p,c,g,side,y,low)
   else{
    box(p,white,X+.307*side,y*.432,0,.104,y*.86,.106)
@@ -595,11 +593,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   }
   for(let j=0;j<(g.l?2:1);j++){
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
-   if(j===1){
-    const rear=design==='span'?level+.14:y
-    box(p,fan?ochre:design==='pergola'?walnut:white,x,.5*rear,z,.138,rear,.16)
-    if(design==='span')box(p,foot,x,rear,z,.168,.054,.19)
-   }
+   const span=design==='span',top=j&&span?level+.14:y
+   const paint=fan?ochre:design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:!j&&design==='meander'?foot:white
+   standard(p,side,w,z,top,level,paint,foot,!j||span,design!=='aqueduct',low)
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style,low)
@@ -632,7 +628,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
      if(!j&&b===2&&(wave||cream||design==='meander'))continue
      const rail=b===0?group(local,0,level,z):p
      const height=level-b*.305,depth=z+.045*b
-     for(const side of [-1,1])cup(p,side,w,height,depth,low)
+     for(const side of [-1,1])cup(p,side,w,height,depth,low,b)
      const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
      // The loose pole is already a single coloured mesh. Keep its UVs
      // outside the static wing batch so the wear follows the fall.
