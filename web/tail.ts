@@ -125,6 +125,22 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const veil=mesh(o,g,cover)
   veil.castShadow=false;veil.frustumCulled=false;veil.name='Tail guard hairs'
  }
+ // Light can pass through pale hair to the far side of a lock.
+ // Average part of the direct diffuse response around the fibre,
+ // after shadowing. Retain the darker dock and the surface glint.
+ if(silver)for(const part of [o,o.children[0] as T.Mesh]){
+  const mat=part.material as T.MeshStandardMaterial
+  mat.userData.paleLock=true
+  mat.onBeforeCompile=shader=>{
+   shader.fragmentShader=shader.fragmentShader.replace('#include <lights_fragment_begin>',`
+    #undef RE_Direct
+    #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R); R.directDiffuse+=L.color*BRDF_Lambert(M.diffuseColor)*lockScatter*(.415-max(0.,dot(N,L.direction)))
+    float lockScatter=.76*smoothstep(.025,.395,vColor.r);
+    #include <lights_fragment_begin>
+    #undef RE_Direct
+   `)
+  }
+ }
  const ends=locks.map(()=>V())
  const {leg,constrain}=hindClearance()
 

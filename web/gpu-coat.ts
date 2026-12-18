@@ -1,5 +1,5 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import {diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalView,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
 import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
@@ -167,6 +167,34 @@ export function corneas(head:Group){
   const light=vec3(.43,.54,.67).mul(shine.add(sky.mul(.105)))
   eye.outputNode=vec4(output.rgb.add(light).mul(hood),output.a)
   lens.material=eye
+  base.dispose()
+ }
+}
+
+// Share the shadowed direct diffuse term across pale fibres, as in
+// the WebGL lock material. Let the original specular term pass through.
+export function paleLocks(tail:Mesh){
+ for(const part of [tail,tail.children[0] as Mesh]){
+  const base=part.material as MeshStandardMaterial
+  if(!base.userData.paleLock)continue
+  const m=new MeshStandardNodeMaterial()
+  m.vertexColors=true;m.map=base.map;m.roughness=base.roughness
+  m.side=base.side;m.transparent=base.transparent;m.depthWrite=base.depthWrite
+  m.alphaMap=base.alphaMap;m.forceSinglePass=base.forceSinglePass
+  const scatter=smoothstep(.025,.395,vertexColor().r).mul(.76/Math.PI)
+  const lighting=m.setupLightingModel.bind(m)
+  m.setupLightingModel=()=>{
+   const model=lighting(),direct=model.direct.bind(model)
+   model.direct=(light,builder)=>{
+    direct(light,builder)
+    const lambert=normalView.dot(vec3(light.lightDirection)).clamp()
+    const delta=vec3(light.lightColor).mul(diffuseColor.rgb).mul(scatter).mul(float(.415).sub(lambert))
+    const term=light.reflectedLight.directDiffuse as typeof anisotropyT
+    term.addAssign(delta)
+   }
+   return model
+  }
+  part.material=m
   base.dispose()
  }
 }

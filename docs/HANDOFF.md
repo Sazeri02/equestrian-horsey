@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.310** checks [the jaw and upper lip](stubble.md) under the helmet. Inspect the chin strap as Marcus looks down.
+The current build **0.10.311** checks [the grey under floodlights](light-locks.md). Look for dark streaks during the bend and bright edges against the sky.
+
+Build **0.10.310** checks [the jaw and upper lip](stubble.md) under the helmet. Inspect the chin strap as Marcus looks down.
 
 Build **0.10.309** checks [the feet of the pots](pot-contact.md) beside 10A on sand. Inspect the right tower on the turn away.
 

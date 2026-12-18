@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
+import {paleLocks} from '../web/gpu-coat'
+import {MeshStandardNodeMaterial} from 'three/webgpu'
 import {plume} from '../web/tail'
 import {fibres,fringeTexture} from '../web/mane'
 import {V} from '../web/mesh'
@@ -190,4 +192,22 @@ for(const low of [false,true]){
  assert(raised>.19&&raised<.24&&raised>before+.034&&raised>after+.034)
  assert.equal(spread(.15),raised)
  console.log('Tail fan at 86% length',{low,before,raised,after})
+}
+
+// Pale strands keep their fibre maps, coverage and sorting when the
+// node renderer installs its additional diffuse response.
+for(const mount of [0,1,2,3,4,5])for(const low of [false,true]){
+ const tail=plume(new T.Group(),low,mount).mesh
+ const parts=[tail,tail.children[0] as T.Mesh]
+ const before=parts.map(o=>o.material as T.MeshStandardMaterial)
+ for(const m of before)assert.equal(!!m.userData.paleLock,mount===3)
+ paleLocks(tail)
+ for(const [i,part] of parts.entries()){
+  const a=before[i],b=part.material
+  if(mount!==3){assert.equal(a,b);continue}
+  assert(b instanceof MeshStandardNodeMaterial)
+  for(const k of ['map','alphaMap','roughness','side','depthWrite','transparent','forceSinglePass','vertexColors'] as const)
+   assert.equal(b[k],a[k])
+  assert.equal(typeof b.setupLightingModel().direct,'function')
+ }
 }

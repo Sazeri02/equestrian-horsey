@@ -1,6 +1,10 @@
-# Development release · 0.10.310
+# Development release · 0.10.311
 
 ## Current build
+
+[Selene’s tail](light-locks.md) shares more light across a pale lock. Manifest b0d034f64d249c00 lists 49 payloads totalling 15,759,600 bytes. Estimated gzip size is 12,123,412 bytes.
+
+## Previous build · 0.10.310
 
 [Marcus Bell](stubble.md) has subtle beard shadow and individual follicles in the existing face texture. Manifest 18d8d622e07d7db9 lists 49 payloads totalling 15,758,423 bytes. Estimated gzip size is 12,123,000 bytes.
 

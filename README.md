@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.310** adds [a close shave for Marcus Bell](docs/stubble.md).
+**Development build 0.10.311** softens [the shadowed strands of Selene’s tail](docs/light-locks.md).
+
+Build 0.10.310 adds [a close shave for Marcus Bell](docs/stubble.md).
 
 Build 0.10.309 adds [contact shading under the myrtles](docs/pot-contact.md) and more foliage in compact scenery.
 

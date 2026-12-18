@@ -144,6 +144,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    trackHorn=pickup&&marks?tick=>pickup(marks,tick):undefined
    coat?.corneas(actor.head)
    coat?.guardLight(actor.root)
+   coat?.paleLocks(actor.tail.mesh)
    coat?.groom(actor.horse,actor.coatState,perf,c.circuit?.mount??h)
    face?.(actor.face,land.key)
    soil?.grain(sc,c)
