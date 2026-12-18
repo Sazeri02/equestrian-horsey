@@ -1,6 +1,10 @@
-# Development release · 0.10.304
+# Development release · 0.10.305
 
 ## Current build
+
+[WebGPU Performance](horizon.md) skips off-camera sections of the ridges, clouds and flags. Manifest 64db3b4bfe0533eb lists 49 payloads totalling 15,754,950 bytes. Estimated gzip size is 12,121,388 bytes.
+
+## Previous build · 0.10.304
 
 [Marcus Bell’s helmet](ribbon.md) carries a narrow gold ribbon over the front panel. Manifest cb22ab0629caf8f6 lists 49 payloads totalling 15,754,879 bytes. Estimated gzip size is 12,121,375 bytes.
 

@@ -94,12 +94,15 @@ export function surfaceView(){
   if(active)mesh.geometry=active
   else mesh.visible=false
  }
- function begin(scene:T.Scene,camera:T.PerspectiveCamera,ground=true,terrainOnly=false){
+ function begin(scene:T.Scene,camera:T.PerspectiveCamera,ground=true,gpu=false){
   camera.updateMatrixWorld()
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem)
   for(const obj of scene.children){
    if(!obj.visible)continue
-   if(terrainOnly&&!obj.userData.groundGrid)continue
+   // The WebGPU path also skips off-camera sky and waving flags in
+   // Performance. Keep its shadow casters and architectural meshes intact.
+   if(gpu&&!obj.userData.groundGrid&&!obj.userData.horizon&&
+     !(obj instanceof T.Mesh&&obj.geometry.userData.flagRuns))continue
    if(obj.userData.gallerySeats){
     // The roof trusses can cast onto the track even when the roof
     // itself lies outside the lens. Retain the union of both views.
