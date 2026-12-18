@@ -40,5 +40,9 @@ export function eyeline(t:number,who:number,turn:number,effort:number,contact:nu
  // and bring it up again as the rider opens above the landing.
  const vertical=.001*(free*1.29*fixation(t,who+6)-1.04*effort
   -.36*committed+.58*ramp(contact,-.25,-.015)*(1-ramp(contact,.03,.31)))
- return {closed,horizontal,vertical}
+ // The lower lid lifts in the wind. Keep the cheek engaged briefly
+ // while the brow relaxes after a landing. Independent of the blink.
+ const hold=ramp(contact,-.20,-.055)*(1-ramp(contact,.19,.52))
+ const narrow=ramp(pace,1.7,7.2)*(.58+.42*hold)
+ return {closed,horizontal,vertical,narrow}
 }

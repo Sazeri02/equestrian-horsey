@@ -192,7 +192,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const skinMesh=mesh(face,surface,complexion)
  skinMesh.name='Complexion'
  skinMesh.userData.opening=opening
- const blinkers:((amount:number,turn:number,effort:number,elevation:number)=>void)[]=[]
+ const blinkers:((amount:number,turn:number,effort:number,elevation:number,narrow:number)=>void)[]=[]
  for(const side of [-1,1]){
   const z=(v:number)=>side*v
   const cols=low?22:48,rows=low?12:24,stride=rows+1
@@ -230,12 +230,12 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     return color.clone().multiplyScalar(tone)
    })
   })
-  let last=-1,gaze=0,lift=0,pitch=0
-  function lid(amount:number,turn:number,effort:number,elevation=0){
+  let last=-1,gaze=0,lift=0,pitch=0,tension=0
+  function lid(amount:number,turn:number,effort:number,elevation=0,narrow=0){
    const direction=clip(turn,-1,1)
    const focus=clip(effort)
-   if(last===amount&&gaze===direction&&focus===lift&&pitch===elevation)return
-   last=amount;gaze=direction;lift=focus;pitch=elevation
+   if(last===amount&&gaze===direction&&focus===lift&&pitch===elevation&&tension===narrow)return
+   last=amount;gaze=direction;lift=focus;pitch=elevation;tension=narrow
    for(let i=0;i<=cols;i++){
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
     // Soften the corners and allow the lower lid to flatten centrally.
@@ -244,8 +244,12 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     // towards the outer corner. Keep the top of the arch in place.
     const y0=-.00032+.00108*u-.00352*opening+.00022*u*arch+.00021*arch*arch
     const aperture=[.00814,.00802,.0082][which]*(1-.117*u)*(1-.149*focus)
-    const bottom=y0+arch*(.00241*amount+.00052*focus+.19*pitch)
-    const top=bottom+opening*((aperture+.00134+.36*pitch)*(1-amount)+.00038)
+    // Draw the lower rim upward below the pupil, tapering toward
+    // both corners. Let the upper margin take up less of the motion.
+    // At full closure the two lids still meet on the old seam.
+    const brace=tension*(1-amount)*(1+.095*side)*(.76+.24*arch)
+    const bottom=y0+arch*(.00241*amount+.00052*focus+.19*pitch+.00117*brace)
+    const top=bottom+opening*((aperture+.00134+.36*pitch)*(1-amount)+.00038-.00182*brace)
     const irisCentre=.03145+side*.00253*gaze
     for(let j=0;j<=rows;j++){
      // Continuous skin strips track both sides of a curved eye opening.
@@ -370,6 +374,6 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   skinMesh.morphTargetInfluences![1]=exhale
   opening.x=ramp(exhale,0,1)
   const eyes=eyeline(t,which,turn,effort,contact,pace,prepared)
-  for(const blink of blinkers)blink(eyes.closed,eyes.horizontal,focus,eyes.vertical)
+  for(const blink of blinkers)blink(eyes.closed,eyes.horizontal,focus,eyes.vertical,eyes.narrow)
  }
 }

@@ -200,3 +200,37 @@ for(const low of [true,false])for(const rider of [0,1,2])for(const field of [tru
  })
  assert.equal(samples,rider===1&&!field?(low?7:28):0)
 }
+
+// Measure the two margins independently of a blink and of the iris.
+// A rising cheek should do most of the work through the landing.
+for(const low of [true,false])for(const who of [0,1,2]){
+ const face=new Group()
+ const express=withDetail(low,()=>portrait(face,who,low,new MeshStandardMaterial(),false))
+ const rows=low?12:24,mid=(low?11:24)*(rows+1)
+ const eyes=['Left eyelids','Right eyelids'].map(k=>(face.getObjectByName(k) as Mesh).geometry.attributes.position)
+ const pose=(t:number,pace:number)=>{
+  express(6+t,0,0,t,pace,.85)
+  return eyes.map(p=>{
+   const lower=1000*p.getY(mid+rows/6),upper=1000*p.getY(mid+2*rows/3)
+   return {lower,upper,gap:upper-lower}
+  })
+ }
+ const idle=pose(.17,0),braced=pose(.17,7.2)
+ for(const [i,lid] of braced.entries()){
+  const raise=lid.lower-idle[i].lower,drop=idle[i].upper-lid.upper
+  assert(raise>1&&raise<1.5&&drop>.5&&drop<raise)
+  assert(lid.gap>6.7&&lid.gap<8.3)
+ }
+ let last=pose(-.25,7.2),peak=0
+ for(let i=-29;i<=78;i++){
+  const now=pose(i/120,7.2)
+  for(const [j,lid] of now.entries()){
+   assert(lid.gap>6&&lid.gap<9.3)
+   peak=Math.max(peak,Math.abs(lid.gap-last[j].gap))
+  }
+  last=now
+ }
+ assert(peak<.2)
+ assert.deepEqual(pose(.17,7.2),braced)
+ console.log({who,low,braced,peak})
+}
