@@ -1,6 +1,10 @@
-# Development release · 0.10.343
+# Development release · 0.10.344
 
 ## Current build
+
+[Grass tufts](grass-shoots.md) now carry two younger shoots and a curved leading leaf. Patch density still varies visibly. Manifest 63ea9d1198971ce5 lists 49 payloads totalling 15,781,167 bytes. Estimated gzip size is 12,132,786 bytes.
+
+## Previous build · 0.10.343
 
 [Hoof walls](horn-growth.md) show horn fibres across the broader rings. The turn test now checks the shoe anchor and the bending pastern separately. Manifest 98f60d1c542e4a85 lists 49 payloads totalling 15,780,936 bytes. Estimated gzip size is 12,132,675 bytes.
 

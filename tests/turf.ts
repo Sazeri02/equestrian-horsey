@@ -63,11 +63,11 @@ for(const low of [true,false]){
  const {position,normal,color}=patch.clumps.geometry.attributes
  const a=new T.Vector3(),b=a.clone(),c=a.clone()
  let folds=0
- assert.equal(position.count,low?18:72)
+ assert.equal(position.count,low?30:72)
  for(let j=0;j<position.count;j++){
   const y=position.getY(j)
-  if(!low&&j%15===8){
-   // One curved leaf followed by two short single triangles.
+  if(low?j===8:j%15===8){
+   // The tip bends away from the crown.
    const knee=position.getY(j-2)
    assert(knee>.004&&knee<y*.65)
    assert(normal.getY(j)<normal.getY(j-2))
@@ -80,7 +80,15 @@ for(const low of [true,false]){
    assert(b.sub(a).cross(c.sub(a)).length()>1e-6)
   }
  }
- assert.equal(folds,low?0:5)
+ assert.equal(folds,low?1:5)
+ if(low)for(const j of [9,21]){
+  // Forks leave from the same crown and lean in opposite directions.
+  const root=a.fromBufferAttribute(position,j).lerp(b.fromBufferAttribute(position,j+1),.5)
+  const tip=b.fromBufferAttribute(position,j+2),tall=c.fromBufferAttribute(position,j+5)
+  assert(tip.y<tall.y&&tip.y>tall.y*.68)
+  tip.sub(root);tall.sub(root)
+  assert(tip.x*tall.x+tip.z*tall.z<0)
+ }
  // Include metre boundaries in a moving disc around the horse. Count
  // distance to a crown centre in mm, independent of blade direction.
  const state=new Float32Array(60)

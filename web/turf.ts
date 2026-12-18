@@ -39,7 +39,18 @@ function fan(low:boolean){
   // Mix young, blue-green blades with straw-coloured ends. Keep each
   // crown stable when moving between detail bands or rewinding a ride.
   const straw=.5+.5*sin(j*2.724+1.43)
-  if(!low&&j%3===0){
+  if(low&&(j===1||j===4)){
+   // A short leaf forks off near the base of the mature blade. It
+   // shares the same root, so a shoe folds both leaves together.
+   const sx=sin(a),sz=-cos(a)
+   v.push(x-.71*nx,-.001,z-.71*nz,x+.92*nx,-.001,z+.92*nz,
+    x-.68*lean*sx+2.4*nx,y*.73,z-.68*lean*sz+2.4*nz)
+   for(const f of [.78,.96,1.54]){
+    norm.push(-.48*sx,.877,-.48*sz)
+    rgb.push(l*f*.227,l*f*.372,l*f*.076)
+   }
+  }
+  if(low?j===0:j%3===0){
    // The broader leaves have a fold across the blade and a curved
    // profile. Keep the remaining fine shoots thin at riding distance.
    const wx=nx*1.13,wz=nz*1.13,bend=.22+.08*sin(j*2.41)
@@ -62,7 +73,7 @@ function fan(low:boolean){
    continue
   }
   v.push(x-nx,-.002,z-nz,x+nx,-.002,z+nz,x+lean*sin(a),y,z-lean*cos(a))
-  for(const f of low?[.84,.93,1.1]:[.62,.75,1.31]){
+  for(const f of low?[.72,.96,1.44]:[.62,.75,1.31]){
    norm.push(.37*sin(a),.916,-.37*cos(a))
    rgb.push(l*f*(.146+straw*.083),l*f*(.297+straw*.049),l*f*(.077-straw*.026))
   }
@@ -127,7 +138,7 @@ export function turf(sc:T.Scene,low:boolean,night:boolean,wet:(x:number,v:number
  // Soft transmission on the reverse face of a blade.
  grassMat.emissive.setHex(night?0x222509:0x24280f)
  // A subpixel blade should contribute close to the average grass colour.
- if(low){grassMat.emissive.setHex(night?0x24250d:0x2b2e12);grassMat.color.setScalar(.83)}
+ if(low){grassMat.emissive.setHex(night?0x24250d:0x2b2e12);grassMat.color.setScalar(.96)}
  // Lamp spill already boosts the root tint. Match the average floor
  // radiance at night and keep some transmission in the shaded stems.
  if(night){

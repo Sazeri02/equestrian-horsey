@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.343** adds [growth rings and six nail clinches](docs/horn-growth.md) to the Performance hooves.
+**Development build 0.10.344** adds [curved and forked grass shoots](docs/grass-shoots.md) on Performance.
+
+Build 0.10.343 adds [growth rings and six nail clinches](docs/horn-growth.md) to the Performance hooves.
 
 Build 0.10.342 thins the [grass blades](docs/turf-roots.md) where older hooves cut the surface.
 
