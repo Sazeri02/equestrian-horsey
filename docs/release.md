@@ -1,6 +1,10 @@
-# Development release · 0.10.306
+# Development release · 0.10.307
 
 ## Current build
+
+[The Athens lattice fences](myrtle.md) gain fluted pots and individually branching foliage at the foot of each tower. Manifest 06fe32fdede77258 lists 49 payloads totalling 15,757,121 bytes. Estimated gzip size is 12,122,447 bytes.
+
+## Previous build · 0.10.306
 
 [The Ionic wings](volute.md) now have a smaller return and a deeper orange finish. Manifest d5fcf64e22013bc0 lists 49 payloads totalling 15,755,148 bytes. Estimated gzip size is 12,121,541 bytes.
 

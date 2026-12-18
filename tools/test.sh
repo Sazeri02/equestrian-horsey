@@ -62,6 +62,7 @@ npx --no-install tsx tests/fence-light.ts
 npx --no-install tsx tests/floodlights.ts
 npx --no-install tsx tests/crosslight.ts
 npx --no-install tsx tests/wings.ts
+npx --no-install tsx tests/myrtle.ts
 npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/gallery-shade.ts
 npx --no-install tsx tests/planting.ts

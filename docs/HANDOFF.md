@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.306** checks the [returning spiral](volute.md) on the approach to 4A and 4B. Inspect the foot in deep shadow.
+The current build **0.10.307** follows the [cream double](myrtle.md) from the Follow camera. Inspect colour and leaf shimmer in daylight.
+
+Build **0.10.306** checks the [returning spiral](volute.md) on the approach to 4A and 4B. Inspect the foot in deep shadow.
 
 Build **0.10.305** checks [visibility on WebGPU](horizon.md) as the camera turns. Time the full round and the cost of index uploads on hardware.
 

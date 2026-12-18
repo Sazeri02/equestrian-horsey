@@ -1,3 +1,4 @@
+import {myrtle} from "./myrtle"
 import {pergola} from './pergola'
 import {island} from './island'
 import {caique,planks} from './caique'
@@ -322,7 +323,10 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  else if(style==='ionic')volute(wing,y,n)
  else if(style==='athens')wave(wing,y,n)
  else if(style==='drachma')coins(wing,local,w,y,g.l,side,low)
- else if(style==='lattice')tower(wing,y)
+ else if(style==='lattice'){
+  tower(wing,y)
+  if(!c.circuit?.site&&g.h>=1.1)myrtle(wing,y,side,low,3*g.num+g.part)
+ }
  else city(wing,style,y,stop.trim,stop.gold,n)
 }
 
