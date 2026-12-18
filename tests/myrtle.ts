@@ -15,6 +15,19 @@ for(const site of [0,1,2,3,4,5,6,7,8,9])for(const track of coursesAt(site)){
    const geom=(parent.children[0] as T.Mesh).geometry
    const {position:p,color,normal:n}=geom.attributes
    const expected=!site&&g.h>=1.1
+   const feet:T.Vector3[]=parent.userData.planters??[]
+   assert.equal(feet.length,Number(expected))
+   if(expected){
+    const [centre]=feet
+    assert(centre.distanceTo(new T.Vector3(side*(g.w/2+.765),0,.59))<1e-6)
+    // A complete circular foot remains coincident with the stamp.
+    let ring=0
+    for(let i=0;i<p.count;i++){
+     if(p.getY(i)>.002)continue
+     if(Math.abs(Math.hypot(p.getX(i)-centre.x,p.getZ(i)-centre.z)-.108)<.00001)ring++
+    }
+    assert.equal(ring,low?17:41)
+   }
    let tips=0,base=0
    for(let i=0;i<p.count;i++){
     const z=p.getZ(i)

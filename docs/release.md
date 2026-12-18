@@ -1,6 +1,10 @@
-# Development release · 0.10.308
+# Development release · 0.10.309
 
 ## Current build
+
+[The cream towers](roots.md) now register the base of each pot on the ground map. Manifest 7bf8d3e2d065a7e4 lists 49 payloads totalling 15,757,965 bytes. Estimated gzip size is 12,122,771 bytes.
+
+## Previous build · 0.10.308
 
 [The moving flags and banners](cloth.md) share the calculation along each diagonal. Manifest 7be788f23033f1b7 lists 49 payloads totalling 15,757,756 bytes. Estimated gzip size is 12,122,693 bytes.
 

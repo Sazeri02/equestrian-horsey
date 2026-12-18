@@ -1,4 +1,4 @@
-import {myrtle} from "./myrtle"
+import {myrtle} from './myrtle'
 import {pergola} from './pergola'
 import {island} from './island'
 import {caique,planks} from './caique'
@@ -325,7 +325,14 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  else if(style==='drachma')coins(wing,local,w,y,g.l,side,low)
  else if(style==='lattice'){
   tower(wing,y)
-  if(!c.circuit?.site&&g.h>=1.1)myrtle(wing,y,side,low,3*g.num+g.part)
+  if(!c.circuit?.site&&g.h>=1.1){
+   // The tower disappears into the baked fence. Record the foot
+   // in the surviving batch, including the left tower's half turn.
+   const foot=myrtle(wing,y,side,low,3*g.num+g.part)
+   wing.updateMatrix()
+   const bases:T.Vector3[]=p.userData.planters??=[]
+   bases.push(foot.applyMatrix4(wing.matrix))
+  }
  }
  else city(wing,style,y,stop.trim,stop.gold,n)
 }

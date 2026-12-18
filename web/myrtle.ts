@@ -28,18 +28,18 @@ export function myrtle(p:T.Group,top:number,side:number,low:boolean,seed:number)
  rod(p,bark,V(x,.321,z),V(x,height-.085,z),.026,.007,low?5:8)
  const pos:number[]=[],dye:number[]=[],index:number[]=[]
  const leaves=[0x283e1b,0x465824,0x6f802f,0x405216,0x869348,0x627334]
- const stems=low?10:17
+ const stems=low?12:17
  for(let i=0;i<stems;i++){
   const t=i/stems,theta=2.4*i+random()*.29
   const u=Math.sin(theta),v=Math.cos(theta),l=(.164+.076*random())*(1-.58*t**3)
   const start=V(x,.405+t*(height-.695),z)
   const end=V(x+u*l,height-(1-t)*(.49+.16*random()),z+v*l*.56)
   rod(p,bark,start,end,.009,.0026,low?3:5)
-  const count=low?12:26
+  const count=low?14:26
   for(let j=0;j<count;j++){
    const s=.32+.68*j/count,base=start.clone().lerp(end,s)
    const angle=theta+j*2.4+.35*random(),dx=Math.sin(angle),dz=Math.cos(angle)
-   const length=.069+.061*random(),w=(low?.038:.026)*(.77+.42*random())
+   const length=(low?.086:.069)+.061*random(),w=(low?.044:.026)*(.77+.42*random())
    const up=.089*random()-.025+.063*t
    const tone=(.41+.55*s+.17*t)*(.75+.35*random())
    tint.setHex(leaves[Math.floor(random()*leaves.length)]).multiplyScalar(tone)
@@ -62,4 +62,5 @@ export function myrtle(p:T.Group,top:number,side:number,low:boolean,seed:number)
  leaf.userData.preserveTint=true
  leaf.computeVertexNormals()
  mesh(p,leaf,0xffffff)
+ return V(x,0,z)
 }
