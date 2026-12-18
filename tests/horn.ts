@@ -63,13 +63,17 @@ for(const [parent,low] of [[true,true],[false,false],[true,false],[false,true]])
   assert.ok(normal.getY(lip)<-.92&&q.getY(lip)>.008)
   assert.ok(q.getY(soleStart+j)>q.getY(lip)+.008)
  }
- assert.equal(q.count-firstHair,3*(low?84:266))
- for(let i=firstHair;i<q.count;i+=3){
+ assert.equal(q.count-firstHair,5*(low?84:266))
+ for(let i=firstHair;i<q.count;i+=5){
   v.fromBufferAttribute(q,i).lerp(u.fromBufferAttribute(q,i+1),.5)
-  assert.ok(v.y>.069&&v.y<.107)
-  const length=u.fromBufferAttribute(q,i+2).distanceTo(v)
-  assert.ok(length>.004&&length<.024)
-  assert.ok(d.fromBufferAttribute(normal,i).dot(v.set(v.x+.028,0,v.z).normalize())>.15)
+  assert.ok(v.y>.078&&v.y<.114)
+  const mid=u.fromBufferAttribute(q,i+2).lerp(d.fromBufferAttribute(q,i+3),.5)
+  const tip=d.fromBufferAttribute(q,i+4)
+  assert.ok(v.y>mid.y&&mid.y>tip.y)
+  const reach=tip.distanceTo(v)
+  assert.ok(reach>.011&&reach<.034)
+  v.set(v.x+.028,0,v.z).normalize()
+  for(let k=i;k<i+5;k++)assert.ok(d.fromBufferAttribute(normal,k).dot(v)>.1)
  }
  wall.geometry.computeBoundingBox()
  const box=wall.geometry.boundingBox!

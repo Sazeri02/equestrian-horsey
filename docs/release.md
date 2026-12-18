@@ -1,6 +1,10 @@
-# Development release · 0.10.345
+# Development release · 0.10.346
 
 ## Current build
+
+[The coronary band](hoof-fringe.md) has a longer, tapered fringe on both hoof models. The hair follows the shoe during a turn. Manifest b22166414bddf59e lists 49 payloads totalling 15,782,133 bytes. Estimated gzip size is 12,133,262 bytes.
+
+## Previous build · 0.10.345
 
 [Planted shoes](turn-support.md) counter the turn under load, then realign as they lift. Very tight pivots can reach the joint limit. Manifest 2527d570247cb2b1 lists 49 payloads totalling 15,781,927 bytes. Estimated gzip size is 12,133,172 bytes.
 

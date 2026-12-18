@@ -140,13 +140,13 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
    }
   }
  }
- // Short, uneven tufts follow the sloping edge of the horn. Embed
- // their roots in the top ring and brush the tips toward the heel.
+ // Short, uneven tufts follow the sloping edge of the horn. Bend
+ // over the lip from further up the pastern, tapering toward the heel.
  // Include them in the existing draw but keep them out of the dirt mask.
  const firstHair=wall.children.reduce((sum,o)=>sum+(o as T.Mesh).geometry.attributes.position.count,0)
  const rng=rand((fore?1113:1401)+(sock?31:0)),tufts=low?84:266
- const fringe=new T.BufferGeometry(),points:number[]=[],tones:number[]=[]
- const colour=new T.Color(sock?0xc4b8a5:0x281c17)
+ const fringe=new T.BufferGeometry(),points:number[]=[],tones:number[]=[],hairIndex:number[]=[]
+ const colour=new T.Color(sock?0xc4b8a5:0x1d1511)
  const normal=V(),across=V(),strand=V(),base=V(),dir=V()
  for(let i=0;i<tufts;i++){
   const u=(i+rng()*.83)*detail/tufts,j=Math.floor(u),v=u-j
@@ -159,17 +159,23 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
   const a=u/detail*2*Math.PI,dx=Math.cos(a),dz=Math.sin(a)
   normal.set(dx,.38,dz).normalize()
   across.set(-dz,0,dx)
-  const width=(low?.0038:.0018)*(.55+.73*rng()),length=.005+.010*rng()+.003*(1-dx)
+  const width=(low?.0038:.0018)*(.55+.73*rng()),length=.009+.009*rng()+.002*(1-dx)
   const slip=.003*dz+.0017*Math.sin(7*a)+.001*rng()
   const tint=(.62+.65*rng())*(sock?.52:1)
   function point(w:number,t:number,h:number,light:number){
    const vertex=base.clone().addScaledVector(normal,h).addScaledVector(across,w+t*slip).addScaledVector(strand,length*t)
+   if(t===0)vertex.y+=rise
    vertex.toArray(points,points.length)
    colour.clone().multiplyScalar(tint*light).toArray(tones,tones.length)
   }
   // Angular direction cross downward tangent faces outwards.
-  point(-width,0,-.00032,.62);point(width,0,-.00032,.78);point(0,1,.0026,1.17)
+  const rise=.005+.004*rng(),edge=.0021+.0013*rng(),k=points.length/3
+  point(-width,0,-.0038,.55);point(width,0,-.0038,.63)
+  point(-width*.77,.31,edge,.74);point(width*.77,.31,edge,.83)
+  point(0,1,edge+.0007,1.04)
+  hairIndex.push(k,k+1,k+2,k+2,k+1,k+3,k+2,k+3,k+4)
  }
+ fringe.setIndex(hairIndex)
  fringe.setAttribute('position',new T.Float32BufferAttribute(points,3))
  fringe.setAttribute('color',new T.Float32BufferAttribute(tones,3))
  fringe.computeVertexNormals();fringe.userData.preserveTint=true
