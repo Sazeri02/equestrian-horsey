@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.295** refines [spectators in the upper banks](faces.md). Check the face at the base of the cap.
+The current build **0.10.296** changes [the grey mare’s tail in the canter](canter-tail.md). Watch the delay from the dock to the ends.
+
+Build **0.10.295** refines [spectators in the upper banks](faces.md). Check the face at the base of the cap.
 
 Build **0.10.294** adds [a response to the last landing](applause.md). Watch the hands in the upper seats.
 

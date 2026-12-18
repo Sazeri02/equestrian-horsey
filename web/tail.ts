@@ -151,6 +151,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // Let the free ends coast down independently of that changing aid.
   const coast=clip((.421-touch)/.259)
   const momentum=.72*kick*coast*coast*(3-2*coast)*clip((touch+.52)/.14)
+  // Selene flags her tail on a driving turn. Fade the gesture
+  // through the approach and keep it out of the landing flick.
+  // Use the smoothed steering aid and continuous canter phase.
+  const ramp=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+  const turn=silver?ramp((Math.abs(bend)-.32)/.415)*ramp((speed-4.4)/1.59)
+   *ramp((touch-.49)/.51)*(1-ramp(prepare*1.51))*(1-k)
+   *(.72+.28*Math.cos(2.32*t+2.7*Math.sin(t*.73))):0
   for(const {guide:path,lag} of bundles){
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
@@ -174,7 +181,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
       +stream*f*lag*(.31+.14*ripple)
     // Cancel most of the rotation of the back towards the free ends.
     // Treat the air and the downward pull of gravity in the ground frame.
-    const desired=-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
+    // Carry a wave out from the dock. The tuft opens once the
+    // heavier first half has lifted, then falls back into the stream.
+    const sweep=turn?turn*(.66+.64*f)*(.77+.69*Math.cos(phase-2.68*f-.51*delay)):0
+    const desired=sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
        +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
        +(.68+.73*f)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
@@ -204,8 +214,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    // Successive groups of locks ride the pressure wave at slightly
    // different times. Use the same impulse on every seek and on both LODs.
    const gust=.049*release*pulse(age+.042,.153)+.033*momentum*pulse(age-.056,.129)
-   a.burst=f*gust*drive
-   a.fan=f*(.022*drive*f+gust)
+   const flare=turn?.063*turn*(1+Math.cos(phase-2.71*f)):0
+   a.burst=f*(gust+flare*.65)*drive
+   a.fan=f*(.022*drive*f+gust+flare)
    a.drift=.010*drive*f*f*waveAt(4.2*f)
   }
   let v=0

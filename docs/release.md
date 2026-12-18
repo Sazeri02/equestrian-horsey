@@ -1,6 +1,10 @@
-# Development release · 0.10.295
+# Development release · 0.10.296
 
 ## Current build
+
+[Selene](canter-tail.md) lifts her tail in the bend after the water. Manifest 8c35da5bf5d5f04d lists 49 payloads totalling 15,752,971 bytes. Estimated gzip size is 12,120,396 bytes.
+
+## Previous build · 0.10.295
 
 [The seats](faces.md) show a range of expressions through the last landing. Manifest 8c357484dd79e995 lists 49 payloads totalling 15,752,679 bytes. Estimated gzip size is 12,120,276 bytes.
 
