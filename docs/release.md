@@ -1,6 +1,10 @@
-# Development release · 0.10.291
+# Development release · 0.10.292
 
 ## Current build
+
+[The oxer comparison](pergola.md) covers a floodlit takeoff on grass and a side view on sand. Manifest b3d2aff2dd562c62 lists 49 payloads totalling 15,749,566 bytes. Estimated gzip size is 12,118,961 bytes.
+
+## Previous build · 0.10.291
 
 [The bank view](spire.md) compares cypresses from across the water at Attica 11. Manifest 4e678ccfc6b206ee lists 49 payloads totalling 15,746,938 bytes. Estimated gzip size is 12,117,741 bytes.
 

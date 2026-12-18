@@ -1,3 +1,4 @@
+import {walnut} from './pergola'
 import {lagoon} from './island'
 import {gunwale} from './caique'
 import {droplets} from './droplets'
@@ -512,7 +513,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  local.rotation.y=-Math.atan2(...g.d)
  const w=g.w*.5,h=g.h,k=g.k,style=g.style,ink=c.circuit?.site&&style%3===1?stops[c.circuit.site].trim:[navy,blue,0x2b80bc,0xae4528,0x406247,0x167b85,0x8e2635][style]
  const design=wingStyle(c,g)
- const trim=design==='island'?lagoon:design==='caique'?gunwale:design==='courtyard'?ultramarine:design==='pegasus'?0x183747:design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
+ const trim=design==='pergola'?walnut:design==='island'?lagoon:design==='caique'?gunwale:design==='courtyard'?ultramarine:design==='pegasus'?0x183747:design==='ionic'?0xf09829:design==='lattice'?0xe7dabc:design&&c.circuit?.site?stops[c.circuit.site].trim:ink
  const parts:T.Group[]=[]
  for(let side of [-1,1]){
   let x=(w+.14)*side,y=design==='aqueduct'?h+.095:k?Math.max(1.55,h+.44):2.08
@@ -546,7 +547,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   }
   const X=x+.365*side
   const foot=design==='span'?0x467624:design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
-  box(p,design==='aqueduct'?0xa6b5a3:design==='meander'?foot:white,x,y/2,0,.161,y,.16);box(p,foot,x,.082,0,.266,.164,1.1)
+  box(p,design==='pergola'?walnut:design==='aqueduct'?0xa6b5a3:design==='meander'?foot:white,x,y/2,0,.161,y,.16);box(p,foot,x,.082,0,.266,.164,1.1)
   box(p,foot,x,y-.042,0,.201,.076,.202)
   for(let n=0;n<9;n++)box(p,navy,x,.45+n*.093,.083,.022,.028,.008)
   if(design)decorateWing(local,p,c,g,side,y,low)
@@ -570,7 +571,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    let z=-j*g.l,level=h-(g.l&&!j?.11:0)
    if(j===1){
     const rear=design==='span'?level+.14:y
-    box(p,white,x,.5*rear,z,.138,rear,.16)
+    box(p,design==='pergola'?walnut:white,x,.5*rear,z,.138,rear,.16)
     if(design==='span')box(p,foot,x,rear,z,.168,.054,.19)
    }
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
@@ -607,7 +608,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
      for(const side of [-1,1])cup(p,side,w,height,depth,low)
      const layout=design==='meander'||(style===0&&c.night)?-1:style+(c.circuit?.site??0)
      pole(rail,g.w+.162,b?height:0,b?depth:0,layout,low,a=>
-      design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
+      design==='pergola'?(Math.abs(a-4)===2?0xffebbb:a%2?0xa46439:walnut):design==='island'?(a%2?0x9fdcf3:0x3b8ac5):design==='caique'?white:design==='ionic'?(Math.abs(a-4)===3?0x164898:0xf38c23):design==='courtyard'?ultramarine:design==='span'?(a===4||Math.abs(a-4)===3?white:0xcd251e):design==='pegasus'?(a%2?0xe5a83b:0xffda75):design==='meander'?(a===4?white:meanderColour(a-4)):a%2||(!b&&style===0&&c.night)?white:trim)
      if(b===0){bake(rail,true);parts.push(rail)}
     }
    }

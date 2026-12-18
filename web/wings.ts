@@ -1,3 +1,4 @@
+import {pergola} from './pergola'
 import {island} from './island'
 import {caique,planks} from './caique'
 import {courtyard,blueGate} from './courtyard'
@@ -38,6 +39,7 @@ function standard(c:Course,g:Gate){
 export function wingStyle(c:Course,g:Gate){
  const style=standard(c,g)
  if(style||c.mode===2||c.circuit?.site)return style
+ if(g.k===1&&g.num>1&&!g.part&&g.l>=1&&g.h>=1.05)return 'pergola'
  const single=(a:Gate)=>a.k===1&&a.num>1&&!a.l&&!a.part&&a.h>=1.1&&(a.style===3||a.style===6)
  return single(g)&&!c.g.some(a=>a.num>g.num&&single(a)&&!standard(c,a))?'island':''
 }
@@ -298,6 +300,7 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  wing.rotation.y=side<0?PI:0
  const n=low?10:24,stop=stops[c.circuit?.site??0]
  if(style==='aqueduct')aqueductWing(wing,low)
+ else if(style==='pergola')pergola(wing,y,g.l,side,low)
  else if(style==='island')island(wing,y,low)
  else if(style==='caique')caique(wing,y,low)
  else if(style==='courtyard')courtyard(wing,y,side,low)

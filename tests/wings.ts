@@ -70,7 +70,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,20)
+assert.equal(kinds.size,21)
 const islands:string[]=[]
 for(const [site] of stops.entries())for(const course of coursesAt(site)){
  const c=visit(course,site,0,false)
@@ -388,3 +388,38 @@ for(const low of [true,false])withDetail(low,()=>{
  console.log(low?'Performance':'Full','minimum release clearance in mm',(min-r)*1000)
  assert.ok(min>r)
 })
+
+// The side frames link two standards. The coloured foliage must stay
+// clear of both pole ends even as the rail tilts on the way down.
+const runs:string[]=[]
+for(const [site] of stops.entries())for(const course of coursesAt(site)){
+ const c=visit(course,site,0,false)
+ for(const g of c.g.filter(g=>wingStyle(c,g)==='pergola')){
+  runs.push(c.id+'/'+g.num)
+  assert(!site&&!g.part&&g.l>=1)
+  for(const low of [true,false])withDetail(low,()=>{
+   const p=new T.Group(),h=Math.max(1.55,g.h+.44)
+   for(const side of [-1,1])decorateWing(p,p,c,g,side,h,low)
+   bake(p,true)
+   assert.equal(p.children.length,1)
+   const geo=(p.children[0] as T.Mesh).geometry
+   assert(geo.index!.count/3<(low?8100:13000))
+   assert(geo.attributes.color.array.every(Number.isFinite))
+   let edge=Infinity
+   check(p,x=>{edge=Math.min(edge,Math.abs(x))})
+   for(const j of [0,1]){
+    const f=fall(g,j)
+    for(let i=0;i<=240;i++){
+     const {tilt}=polePose(f,i/240)
+     assert(Math.cos(tilt)*(g.w/2+.081)+.051*Math.abs(Math.sin(tilt))<edge)
+    }
+    for(const s of [-1,1]){
+     const ray=new T.Raycaster(new T.Vector3(s*(g.w/2+.949),.64,.9),new T.Vector3(0,0,-1))
+     assert(ray.intersectObject(p,true).some(hit=>Math.abs(hit.point.z+j*g.l)<.07))
+    }
+   }
+  })
+ }
+}
+assert.deepEqual(runs,['masters0/12','gp0s/6','challenge0/2','a/3','b/2','off/2'])
+console.log('Timber oxers',runs)

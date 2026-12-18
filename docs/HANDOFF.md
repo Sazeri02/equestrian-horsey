@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.291** adds [shorter cypress branches](spire.md). Inspect thin foliage at a distance and on the skyline in the outdoor parks.
+The current build **0.10.292** adds the [pergola oxer](pergola.md). Inspect the leaves in motion at higher resolutions and check the pots from the return line.
+
+Build **0.10.291** adds [shorter cypress branches](spire.md). Inspect thin foliage at a distance and on the skyline in the outdoor parks.
 
 Build **0.10.290** adds [local reflections at the water crossings](ford.md). Check the bank at grazing angles and the shift in highlights during a turn.
 
