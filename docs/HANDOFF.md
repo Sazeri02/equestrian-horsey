@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.334** compares [the rolled visor](compact-peak.md). Check the stands and supporters at the finish.
+The current build **0.10.335** shows [two supporters carrying a flag](brazil-stand.md). Compare the light on the spectators with the competition cutaway.
+
+Build **0.10.334** compares [the rolled visor](compact-peak.md). Check the stands and supporters at the finish.
 
 Build **0.10.333** checks [the helmet binding](helmet-silks.md). Review the curved peak on the compact model.
 

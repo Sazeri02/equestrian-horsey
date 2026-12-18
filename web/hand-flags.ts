@@ -31,6 +31,37 @@ function dye(team:number,x:number,y:number){
  if(team===2)return x<5&&y<5?(x===2||y===2?white:blue):(y%2?white:blue)
  return stripes[team][y]
 }
+// Use a printed surface so the diagonals and curved band can cross
+// folds freely. Keep one white corner for all the vertex-dyed flags.
+function brazil(){
+ const width=320,height=224,pixels=new Uint8Array(width*height*4)
+ // Small bright points in the globe, including the Southern Cross.
+ const stars=[
+  [124,97],[131,113],[137,108],[130,125],[127,118],[119,121],[135,131],
+  [144,121],[148,116],[151,112],[165,96],[164,104],[160,118],[154,122],
+  [165,122],[162,125],[160,129],[160,145],[177,121],[181,127],[185,122],
+  [190,119],[188,128],[182,133],[176,135],[171,134],[172,129]
+ ]
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const u=(x+.5)/width-.5,v=(y+.5)/width-.35
+  let ink=0x009352
+  if(x<8&&y<8)ink=0xffffff
+  else if(Math.abs(u)/.415+Math.abs(v)/.265<=1){
+   ink=0xffd331
+   if(u*u+v*v<=.175**2){
+    const band=Math.abs(v+.031-.28*u-.94*u*u)
+    ink=band<.012||stars.some(([a,b])=>(x-a)**2+(y-b)**2<=1)?white:0x173687
+   }
+  }
+  const k=(y*width+x)*4
+  pixels[k]=ink>>16;pixels[k+1]=ink>>8;pixels[k+2]=ink;pixels[k+3]=255
+ }
+ const print=new T.DataTexture(pixels,width,height)
+ print.colorSpace=T.SRGBColorSpace
+ print.magFilter=T.LinearFilter;print.minFilter=T.LinearMipmapLinearFilter
+ print.generateMipmaps=true;print.needsUpdate=true
+ return print
+}
 export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const colors:number[]=[],tri:number[]=[],rgb=new T.Color()
  const fans=bays.flatMap(b=>b.people).flatMap(({team,grip,yaw,phase,shade})=>{
@@ -53,17 +84,18 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   const left=people.find(p=>p.corner===-1),right=people.find(p=>p.corner===1)
   if(!left?.grip||!right?.grip)return []
   const start=colors.length/3,a=left.grip,b=right.grip
-  const span=a.distanceTo(b),depth=span*28/37
+  const visiting=!!left.brazil
+  const span=a.distanceTo(b),depth=span*(visiting?.7:28/37)
   const s=Math.sin(left.yaw),c=Math.cos(left.yaw)
   for(let x=0;x<37;x++)for(let y=0;y<28;y++){
    const k=colors.length/3
-   rgb.set(x>=12&&x<16||y>=12&&y<16?white:0xd51533)
+   rgb.set(visiting?0xffffff:x>=12&&x<16||y>=12&&y<16?white:0xd51533)
    rgb.multiplyScalar((.28+.48*(left.shade+right.shade))*(1-.21*y/28))
    for(let j=0;j<4;j++)colors.push(rgb.r,rgb.g,rgb.b)
    tri.push(k,k+1,k+2,k+1,k+3,k+2)
   }
   const box=new T.Box3().setFromPoints([a,b]).expandByScalar(depth+.55)
-  return [{a,b,depth,s,c,start,box}]
+  return [{a,b,depth,s,c,start,box,visiting}]
  })
  if(!fans.length&&!banners.length)return
  const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array(colors.length),3)
@@ -72,7 +104,14 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  g.setAttribute('position',p.setUsage(T.DynamicDrawUsage))
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(tri)
  // Diffuse light transmitted through the cloth on the roofed side.
- const flags=new T.Mesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}))
+ const cloth=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
+ for(const {start,visiting} of banners)if(visiting){
+  const uv=new T.BufferAttribute(new Float32Array(p.count*2),2)
+  for(let x=0;x<37;x++)for(let y=0;y<28;y++)for(let j=0;j<4;j++)
+   uv.setXY(start+4*(28*x+y)+j,(x+j%2)/37,(y+(j>>1))/28)
+  g.setAttribute('uv',uv);cloth.map=brazil()
+ }
+ const flags=new T.Mesh(g,cloth)
  // Each cloth starts on a staff fixed to the spectator's hand. Every
  // row adds at most its full arc length to the distance from that grip,
  // including during a cheer. Keep this conservative bound across poses.
@@ -127,15 +166,17 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     }
    }
   }
-  for(const {a,b,depth,s,c,start} of banners){
+  for(const {a,b,depth,s,c,start,visiting} of banners){
    // Keep the top corners fixed in the hands. Carry the sag across
    // the top edge and integrate the folds down each hanging strip.
-   const t=seconds*3.78
+   const t=visiting?seconds*4.41+1.89:seconds*3.78
+   const sway=visiting?.18*Math.sin(2.34*seconds+.51):0
+   const down=Math.cos(sway),along=Math.sin(sway)
    for(let x=0;x<=37;x++){
     const f=x/37,slack=4*f*(1-f)
     let h=a.y+(b.y-a.y)*f-slack*(.102+.036*Math.sin(t))
     let z=slack*(.117+.043*Math.cos(t-8*f))
-    const u=a.x+(b.x-a.x)*f,v=a.z+(b.z-a.z)*f
+    let u=a.x+(b.x-a.x)*f,v=a.z+(b.z-a.z)*f
     for(let y=0;y<=28;y++){
      const k=start+4*(28*x+y),X=u+s*z,Z=v+c*z
      if(y<28){
@@ -148,7 +189,11 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
      }
      if(y===28)break
      const q=y/28,roll=.14+.23*Math.sin(t-4*q-8*f)+.19*Math.sin(25*f-1.7*q+.45*t)
-     h-=depth/28*Math.cos(roll)
+     // Let the free hem swing along the row. Preserve the strip
+     // length and the two fixed grips throughout the gesture.
+     const drift=depth/28*Math.cos(roll)
+     h-=drift*down
+     if(visiting){u+=drift*c*along;v-=drift*s*along}
      z+=depth/28*Math.sin(roll)
     }
    }

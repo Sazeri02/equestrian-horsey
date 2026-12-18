@@ -126,3 +126,58 @@ for(const low of [true,false])withDetail(low,()=>{
  assert.deepEqual(p.array,rest)
  console.log('Shared flag corners, colour boundaries, drop, bounds and scrubbing passed',{low})
 })
+
+// Sample both banners together. The visiting group has a slightly
+// shallower cloth and a lateral swing independent of the red cross.
+for(const low of [false,true])withDetail(low,()=>{
+ const scene=new T.Scene(),bays=[true,false].map((brazil,i)=>{
+  const people:Patron[]=[-1,1].map((corner,j)=>({
+   x:58,y:5.7,z:10*i+corner*.614,yaw:1.5*Math.PI,size:.92+j*.055,width:.98,kind:j+3,
+   shirt:1,phase:j+1,lean:.058,shade:.94,row:11,rise:.407,brazil,corner:j?1:-1
+  }))
+  return {x:58,z:10*i,people}
+ })
+ terraces(scene,schooling,low,bays)
+ const update=handFlags(scene,bays,schooling)!
+ const flags=scene.getObjectByName('Hand flags') as T.Mesh
+ assert.equal(flags.userData.banners,2)
+ const g=flags.geometry,{position:p,uv}=g.attributes
+ const [one,two]=g.userData.flagRuns
+ assert.equal(one.end,two.start)
+ assert.equal(two.end,g.index!.count)
+ const [a,b]=bays[0].people.map(q=>q.grip!),step=a.distanceTo(b)*.7/28
+ const at=(k:number)=>new T.Vector3().fromBufferAttribute(p,k)
+ const k=(x:number,y:number)=>4*(28*x+y)
+ const tick=new Float32Array(100),start=p.array.slice()
+ const tex=(flags.material as T.MeshLambertMaterial).map!.image as {width:number,height:number,data:Uint8Array}
+ const paint=(x:number,y:number)=>Array.from(tex.data.slice(4*(x+y*tex.width),4*(x+y*tex.width)+3))
+ assert.deepEqual(paint(0,0),[255,255,255])
+ assert.deepEqual(paint(18,18),[0,147,82])
+ assert.deepEqual(paint(80,112),[255,211,49])
+ assert.deepEqual(paint(160,114),[23,54,135])
+ assert.deepEqual(paint(160,102),[255,251,241])
+ for(let i=0;i<p.count;i++){
+  const j=i>>2,x=Math.floor(j/28),y=j%28
+  assert.equal(uv.getX(i),x>=37?0:Math.fround((x+(i%2))/37))
+  assert.equal(uv.getY(i),x>=37?0:Math.fround((y+((i>>1)%2))/28))
+ }
+ const hem=[]
+ for(let t=0;t<=360;t+=12){
+  tick[0]=t;update(tick)
+  checkNormals(g)
+  assert(at(0).distanceTo(a)<.00001&&at(k(36,0)+1).distanceTo(b)<.00001)
+  hem.push(at(k(18,27)+2).z)
+  for(let x=0;x<37;x++)for(let y=0;y<28;y++){
+   const i=k(x,y)
+   for(let j=0;j<2;j++){
+    if(x)assert(at(i+2*j).equals(at(i+2*j-111)))
+    if(y)assert(at(i+j).equals(at(i+j-2)))
+    assert(Math.abs(at(i+j+2).distanceTo(at(i+j))-step)<.00001)
+    assert(one.box.containsPoint(at(i+j))&&one.box.containsPoint(at(i+j+2)))
+   }
+  }
+ }
+ assert(Math.max(...hem)-Math.min(...hem)>.28)
+ tick[0]=0;update(tick)
+ assert.deepEqual(p.array,start)
+})

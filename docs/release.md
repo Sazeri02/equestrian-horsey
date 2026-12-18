@@ -1,6 +1,10 @@
-# Development release · 0.10.334
+# Development release · 0.10.335
 
 ## Current build
+
+[The Athens crowd](brazil-stand.md) now includes a green and gold section with a printed cloth that swings from both hands. Manifest 74729d83321ff299 lists 49 payloads totalling 15,773,230 bytes. Estimated gzip size is 12,129,134 bytes.
+
+## Previous build · 0.10.334
 
 [The compact visor](compact-peak.md) rolls down at both temples and uses the same shadow model as the detailed helmet. Manifest f3c245c7c2db0f02 lists 49 payloads totalling 15,771,691 bytes. Estimated gzip size is 12,128,495 bytes.
 

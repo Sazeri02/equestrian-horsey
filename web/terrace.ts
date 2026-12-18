@@ -22,7 +22,7 @@ export function response(age:number,metres:number,phase:number){
  return strength*clip(t/.19)*clip((1.76-t)/1.3)**2
 }
 const skin=[0xcb8c60,0x985b39,0xd99873,0xb47750,0xe4ac81,0x8a5236,0xd49869,0xc28a64]
-export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,supporter?:boolean,team?:number,corner?:-1|1,grip?:T.Vector3}
+export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,brazil?:boolean,supporter?:boolean,team?:number,corner?:-1|1,grip?:T.Vector3}
 export type Bay={x:number,z:number,people:Patron[]}
 
 // A warm or cool dye lot and a value variation shared by the two
@@ -139,7 +139,8 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   }
   const style=headStyle(k,appearance(phase)),{cap,glasses,brim}=style
   const crown=cap?style.hat:style.hair
-  const cloth=a.corner||a.team===4?(phase<3.9?0xde2432:0xfff6e6):
+  const cloth=a.brazil?(phase<1.95?0x176748:phase<4.21?0xf4c13e:0xfff8e7):
+    a.corner||a.team===4?(phase<3.9?0xde2432:0xfff6e6):
     a.team===3?(phase<2.3?0x147755:phase<4.8?0xf8f4e8:0x278355):a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
   const camera=!a.corner&&a.team===undefined&&(k===0||k===6),paper=!a.corner&&a.team===undefined&&(k===2||k===5)
   const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]

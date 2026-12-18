@@ -364,11 +364,17 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    }
    const places=reservation(tierRows,cols,bay.people.length,side*31+b)
    const visiting=!dress&&stop.scene==='athens'&&side===3&&b===7
+   const brazilian=!dress&&stop.scene==='athens'&&side===3&&b===4
    const danish=!dress&&stop.scene==='athens'&&side===3&&b===6
    const pressSide=!dress&&!c.night&&stop.scene==='athens'&&side===3&&b>=2&&b<=8
-   if(visiting||pressSide||danish){
+   if(visiting||pressSide||danish||brazilian){
     const guests=rand(visiting?1437:4127+121*b)
     const extra=visiting?visitors(places):pressSide?lowerTier(places,b):[]
+    if(brazilian){
+     for(const col of [6,8]){
+      if(!places.concat(extra).some(p=>p.row===11&&p.col===col))extra.push({row:11,col,score:0})
+     }
+    }
     if(danish){
      // Keep the same party and the same two cloth corners after dusk.
      const reserved=places.concat(extra)
@@ -403,6 +409,13 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     if(!dress&&long&&[2,5,7].includes(b)&&row>=5&&row<=12&&col>=3&&col<=11){
      const team=(b===7?1:b===5?2:0)
      if((col+row*3+side)%9===0)p.team=team
+    }
+    if(brazilian&&row>=10&&col>=4&&col<=11){
+     p.brazil=true
+     if(row===11&&(col===6||col===8)){
+      p.corner=col===6?-1:1
+      p.rise=.407;p.lean=.058;p.yaw=ang
+     }
     }
     if(danish&&row>=9&&col>=3&&col<=11){
      if(row===10&&(col===6||col===8)){
