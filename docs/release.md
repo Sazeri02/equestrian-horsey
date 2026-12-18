@@ -1,6 +1,10 @@
-# Development release · 0.10.324
+# Development release · 0.10.325
 
 ## Current build
+
+[Performance coat lighting](sleek.md) varies the sheen with the shape of each horse. Manifest 3b1dbbe684a5fb72 lists 49 payloads totalling 15,764,839 bytes. Estimated gzip size is 12,125,592 bytes.
+
+## Previous build · 0.10.324
 
 [WebGPU gallery selection](shell.md) keeps the camera and shadow views while skipping unseen parts of the stands. Manifest 610ac64c8fe6b7c0 lists 49 payloads totalling 15,764,866 bytes. Estimated gzip size is 12,125,600 bytes.
 

@@ -29,7 +29,7 @@ export const ribExpansion=`
 `
 export const pigment=grain()
 export function coat(which:number,low:boolean){
- const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.51}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.493,ior:1.55,sheen:.36,sheenColor:0xa57a5e,sheenRoughness:.67})
+ const m=low?new T.MeshStandardMaterial({vertexColors:true,roughness:.539}):new T.MeshPhysicalMaterial({vertexColors:true,roughness:.493,ior:1.55,sheen:.36,sheenColor:0xa57a5e,sheenRoughness:.67})
  const state=new T.Vector3()
  m.color.setRGB(.59,.56,.54)
  if(which===1)m.color.setRGB(.081,.305,.705)
@@ -51,7 +51,7 @@ export function coat(which:number,low:boolean){
   shader.uniforms.hideMount={value:which}
   shader.uniforms.hideMotion={value:state}
   const shared='varying float sleek; varying vec3 hideP, brushed; varying vec4 hideData, hideComb;\nuniform vec3 hideMotion;\n'
-  shader.vertexShader=shared+(low?'':'attribute float polish;')+'attribute vec4 _groom, _hide;\n'+shader.vertexShader.replace('#include <skinnormal_vertex>',`
+  shader.vertexShader=shared+'attribute float polish; attribute vec4 _groom, _hide;\n'+shader.vertexShader.replace('#include <skinnormal_vertex>',`
    #include <skinnormal_vertex>
    hideComb=vec4(_groom.xyz*2.-1.,_groom.w);
    hideData=_hide;
@@ -62,7 +62,7 @@ export function coat(which:number,low:boolean){
    brushed=mat3(modelViewMatrix)*stroke;
   `).replace('#include <begin_vertex>',`
    #include <begin_vertex>
-   sleek=${low?'0.':'polish'};
+   sleek=polish;
    hideP=position;
    ${ribExpansion}
   `)
@@ -195,7 +195,7 @@ export function coat(which:number,low:boolean){
    #include <opaque_fragment>
   `)
  }
- m.customProgramCacheKey=()=>low?'field-coat-11':'portrait-coat-13'
+ m.customProgramCacheKey=()=>low?'field-coat-12':'portrait-coat-13'
  return {m,state}
 }
 

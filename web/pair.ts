@@ -158,9 +158,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  }
  if(!low){
   horse.geometry=definition(horse.geometry)
-  polish(horse.geometry)
   if(horse.skeleton.bones.length===205)articulate(guard(horse,coatMat.color,coatState).hair)
  }
+ polish(horse.geometry)
  articulate(horse)
  const slots=['Spine','Neck','Poll',...['LH','LF','RH','RF'].flatMap(l=>['Upper','Lower','Cannon','Foot'].map(j=>l+j)),'LFCarpus','RFCarpus']
  const bones=slots.map(name=>{
