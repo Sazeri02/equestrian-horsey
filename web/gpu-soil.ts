@@ -1,4 +1,4 @@
-import {MeshLambertNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
+import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
 import type {BankBinder} from './crosslight'
 import {positionWorld,output,uniform,positionLocal,normalMap,materialNormal,cameraViewMatrix,vec4,normalLocal,transformNormalToView,varying,vertexColor,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
 import type * as T from 'three'
@@ -31,7 +31,9 @@ export function grain(scene:T.Scene,c:Course){
  }
  const floor=scene.getObjectByName('Competition surface') as T.Mesh
  const source=floor.material as T.MeshStandardMaterial|T.MeshLambertMaterial
- const m=(source as T.MeshStandardMaterial).isMeshStandardMaterial?new MeshStandardNodeMaterial():new MeshLambertNodeMaterial()
+ const m=(source as T.MeshPhysicalMaterial).isMeshPhysicalMaterial?new MeshPhysicalNodeMaterial():
+  (source as T.MeshStandardMaterial).isMeshStandardMaterial?new MeshStandardNodeMaterial():new MeshLambertNodeMaterial()
+ if(m instanceof MeshPhysicalNodeMaterial)m.specularIntensity=(source as T.MeshPhysicalMaterial).specularIntensity
  m.vertexColors=true
  m.color.copy(source.color)
  m.map=source.map

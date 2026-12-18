@@ -97,7 +97,7 @@ export function sward(c:Course,compact=false){
  // to the four banks. Match their grass and cut ends in Athens.
  const night=site===0&&c.night&&(c.mode===0||c.mode===3)&&!c.circuit?.sand
  const [red,green,blue,stress]=night?
-  (compact?[101,131,33,.21]:[79,113,24,.21]):mixes[site]
+  (compact?[101,131,33,.21]:[89,122,24,.21]):mixes[site]
  const {wear}=groundTraffic(c,true)
  return {red,green,blue,stress,wear,straw:summer(site),overcast:canopyStrength(site,c.night)}
 }

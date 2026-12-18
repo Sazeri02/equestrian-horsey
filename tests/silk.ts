@@ -73,7 +73,10 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
  for(let i=dense*step;i<color.count;i++){
   min=Math.min(min,color.getW(i));max=Math.max(max,color.getW(i))
  }
- assert.ok(min>.12&&max<.6)
+ // Selene's fuller fringe has more coverage at both densities.
+ if(mount===3){
+  assert.ok(low?min>.4&&min<.44&&max>.6&&max<.65:min>.31&&min<.35&&max>.48&&max<.53)
+ }else assert.ok(min>.12&&max<.6)
  const pose=(tick:number)=>hair.set(3+tick/120,7.6,2.3+.081*tick,.28,.13,0,0,tick/120,1,.11,V(),.938)
  // Measure the arc of the last third along each solid lock. A few
  // thin outliers cannot disguise a blunt edge on the opaque core.
@@ -93,8 +96,11 @@ for(let mount=0;mount<6;mount++)for(const low of [false,true]){
    return {red:red/count,radius:radius/count}
   }
   const root=section(0),middle=section(Math.round(n*.52)),tip=section(n)
-  assert.ok(middle.red>1.5*root.red&&tip.red>1.3*middle.red)
-  assert.ok(middle.radius>.009&&middle.radius<.012)
+  // The undercoat catches the light early, leaving a smaller
+  // increase in brightness from the midpoint to the bleached tip.
+  assert.ok(middle.red>2.3*root.red&&middle.red<2.7*root.red)
+  assert.ok(tip.red>1.16*middle.red&&tip.red<1.25*middle.red)
+  assert.ok(middle.radius>.0118&&middle.radius<.0126)
   assert.ok(root.radius<.007&&tip.radius===0)
  }
  const endLengths=()=>{

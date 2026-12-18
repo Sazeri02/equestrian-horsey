@@ -162,7 +162,13 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  geo.computeVertexNormals();geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  let tex=soil(dress,xc);if(performanceMode)tex.anisotropy=1;tex.repeat.set(w/3.83,l/3.41)
- const ground=mesh(sc,geo,performanceMode?new T.MeshLambertMaterial({map:tex,vertexColors:true}):new T.MeshStandardMaterial({map:tex,bumpMap:tex,bumpScale:.003,roughness:.94,vertexColors:true}))
+ // A dense, dry bed of overlapping grass leaves reflects less of
+ // the four lamp banks toward the observer than a smooth dielectric.
+ // Keep the normal scan and grazing response in the lighting pass.
+ const bed={map:tex,bumpMap:tex,bumpScale:.003,roughness:.94,vertexColors:true}
+ const matte=c.night&&!c.circuit?.site&&(c.mode===0||c.mode===3)
+ const ground=mesh(sc,geo,performanceMode?new T.MeshLambertMaterial({map:tex,vertexColors:true}):
+  matte?new T.MeshPhysicalMaterial({...bed,specularIntensity:.17}):new T.MeshStandardMaterial(bed))
  if(ground.material instanceof T.MeshLambertMaterial)grassShadow(ground.material)
  ground.name='Competition surface';ground.castShadow=false
  ground.userData.groundGrid=true

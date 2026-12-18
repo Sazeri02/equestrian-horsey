@@ -1,6 +1,10 @@
-# Development release · 0.10.300
+# Development release · 0.10.301
 
 ## Current build
+
+[The full turf](leaves.md) reflects less of the white banks under the night sky. Manifest d9eab61cf2a56088 lists 49 payloads totalling 15,753,645 bytes. Estimated gzip size is 12,120,723 bytes.
+
+## Previous build · 0.10.300
 
 [The night grass](olive.md) has a warmer olive colour on both scenery settings. Manifest dd9e9a8fac584062 lists 49 payloads totalling 15,753,422 bytes. Estimated gzip size is 12,120,613 bytes.
 
