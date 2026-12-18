@@ -1,6 +1,10 @@
-# Development release · 0.10.314
+# Development release · 0.10.315
 
 ## Current build
+
+[The sand around each fence](ochre.md) keeps some of its original colour when several sets of hoofprints overlap. Manifest da4af67203030990 lists 49 payloads totalling 15,761,058 bytes. Estimated gzip size is 12,124,027 bytes.
+
+## Previous build · 0.10.314
 
 [The secondary floodlights](beam.md) follow the curve of the tail during takeoff and landing. Manifest 50607667601ece52 lists 49 payloads totalling 15,760,823 bytes. Estimated gzip size is 12,123,891 bytes.
 

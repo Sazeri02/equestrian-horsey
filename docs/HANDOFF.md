@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.314** compares [the Athens shadow masks](beam.md) through 1B. Check the full-resolution mask in a low side view.
+The current build **0.10.315** checks [the worked line through 1B](ochre.md). Check the sand again in direct sunlight and time course loading.
+
+Build **0.10.314** compares [the Athens shadow masks](beam.md) through 1B. Check the full-resolution mask in a low side view.
 
 Build **0.10.313** compares [Selene in a turn](pearl.md) on both renderers. Check the neck and shoulder in hard daylight next.
 

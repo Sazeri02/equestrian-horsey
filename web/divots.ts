@@ -39,6 +39,10 @@ export function priorStrides(course:Course,seed:number,print:Print){
 export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,seed:number,sand:boolean,sun:{x:number,y:number,z:number}){
  const density=w/90,scale=1/density
  const gain=(course.night?.26:1)/Math.hypot(sun.x,sun.y,sun.z)
+ // The damp layer under disturbed sand can only be uncovered once.
+ // Remember the undisturbed brightness just under the marks. Repeated
+ // stamps use up the remaining contrast instead of multiplying to black.
+ const bed=sand?new Uint8Array(w*h):undefined
  priorStrides(course,seed,(x,z,fx,fz,landing,depth,drag)=>{
   const cx=(x+45)*density,cz=(z+60)*density
   const sign=landing?1:-1
@@ -65,13 +69,24 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
     const edge=.52+.48*clip(sign*t)
     const shade=.87*press*(core*.23+cut*toe*(.52-.41*light)-lip*edge*(.19+.74*light))
     const k=4*(j*w+i)
+    if(bed){shadeSand(data,bed,k,shade);continue}
     // Expose soil progressively. Bound the tint by the remaining
     // green so that overlapping passes cannot drive it to black.
-    const soil=sand?0:press*core*clip((data[k+1]-28)/72)
+    const soil=press*core*clip((data[k+1]-28)/72)
     data[k]=data[k]*(1-shade)+soil*14
     data[k+1]=data[k+1]*(1-shade)-soil*13
     data[k+2]=data[k+2]*(1-shade)-soil*4
    }
   }
  })
+}
+
+function shadeSand(data:Uint8ClampedArray,bed:Uint8Array,k:number,shade:number){
+ const index=k>>>2,current=data[k+1]
+ if(!current)return
+ if(!bed[index])bed[index]=current
+ const base=bed[index]
+ const remaining=shade>0?current-.56*base:1.34*base-current
+ const factor=1-clip(shade*1.56,-1,1)*Math.max(0,remaining)/current
+ data[k]*=factor;data[k+1]*=factor;data[k+2]*=factor
 }

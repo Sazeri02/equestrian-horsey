@@ -44,5 +44,9 @@ for(const sand of [true,false])for(const density of [12,20]){
  }
  console.log({sand,density,changed,directional,low,high})
  assert.ok(changed>300*density&&changed<.025*w*h&&directional>.52*changed)
+ if(sand){
+  // Even overlapping cuts stay above damp sand and below a dry rim.
+  assert.ok(low>=Math.round(.56*117)&&high<=Math.round(1.34*117))
+ }
  assert.ok(low<87&&high>132)
 }
