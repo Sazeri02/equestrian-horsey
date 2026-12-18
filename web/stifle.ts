@@ -38,6 +38,14 @@ const slide=[
  -30.458,8.045,6.389,-11.620,11.210,8.092,1.400,-19.742,5.419,1.413,14.515,9.400,
  4.553,-0.395,-10.116,2.321,13.515,-19.707,3.022,1.317,-5.439,6.294,2.823,-13.654,
 ]
+// Compact inside thigh in mm per unit of signed IK response.
+// Four longitudinal stations, each with three heights, mirrored across Z.
+const seam=[
+ -0.207,-2.961,-7.0,-7.0,1.453,2.44,-0.14,0.007,0.414,
+ -4.215,5.476,0.088,-6.325,-3.294,-1.703,0.049,-0.841,-1.018,
+ -7.0,-7.0,7.0,0.178,2.752,-0.842,0.19,-0.064,-0.857,
+ -0.903,-0.156,2.361,7.0,7.0,-7.0,0.582,0.789,-0.778,
+]
 const ease=(u:number)=>{const t=clip(u);return t*t*(3-2*t)}
 function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
  const a=Math.abs(z)
@@ -80,6 +88,17 @@ function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
     dy+=w*(near*slide[k+1]+far*slide[k+4])
     dz+=w*(near*slide[k+2]+far*slide[k+5])
     k+=6
+   }
+  }
+ }
+ if(low){
+  const blend=ease((x+1)/.14)*ease((-.435-x)/.12)*ease((y-.803)/.044)*ease((1.11-y)/.13)
+   *ease((a-.03)/.078)*ease((.264-a)/.086)
+  if(blend){
+   k=0
+   for(const cx of [-.842,-.743,-.644,-.545])for(const cy of [.836,.921,1.015]){
+    const f=blend*Math.exp(-(((x-cx)/.085)**2+((y-cy)/.066)**2))
+    dx+=f*seam[k++];dy+=f*seam[k++];dz+=f*seam[k++]
    }
   }
  }

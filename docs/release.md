@@ -1,6 +1,10 @@
-# Development release · 0.10.330
+# Development release · 0.10.331
 
 ## Current build
+
+[Hind leg motion](hind-fold.md) keeps the compact thigh above the collapse threshold on the two standard tracks. Manifest e306dd9c4a9d23e2 lists 49 payloads totalling 15,770,270 bytes. Estimated gzip size is 12,127,908 bytes.
+
+## Previous build · 0.10.330
 
 [Horse lighting](shelter-coat.md) accounts for the saddle pad and tail root on all six horses. Manifest 0c91d8ab8c628bf0 lists 49 payloads totalling 15,769,730 bytes. Estimated gzip size is 12,127,674 bytes.
 

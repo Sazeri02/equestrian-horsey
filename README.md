@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.330** adds [contact shading at the saddle pad and tail](docs/shelter-coat.md) and restores indirect shading on WebGPU Performance horses.
+**Development build 0.10.331** adjusts [how the hind legs fold](docs/hind-fold.md) on the Performance horse.
+
+Build 0.10.330 adds [contact shading at the saddle pad and tail](docs/shelter-coat.md) and restores indirect shading on WebGPU Performance horses.
 
 Build 0.10.329 adds [crossing shadows](docs/bank-footing.md) to the Athens fences under floodlights.
 

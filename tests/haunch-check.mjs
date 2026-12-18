@@ -22,6 +22,7 @@ for(const [index,name] of reports.entries()){
   for(const [i,value] of thigh.entries())assert.ok(value<prior.stifle[i],mode+' stifle '+i)
   assert.ok(leg[0]<=prior.hind[0]&&leg[1]<=prior.hind[1]&&leg[2]<=prior.hind[2]+.00000051,mode+' lower hind leg')
   assert.ok(tiny<=prior.tiny,mode+' compressed below 10%')
+  if(mode==='Performance')assert.equal(tiny,0,'Compact thigh collapsed during fold')
   console.log(index?'Challenge':'Schooling',mode,thigh,tiny)
  }
 }

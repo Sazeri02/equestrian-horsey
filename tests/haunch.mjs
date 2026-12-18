@@ -7,7 +7,8 @@ try{
  const p=await b.newPage()
  await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
- const data=await p.evaluate(async ()=>{
+ const other=!!process.env.OTHER_VENUES
+ const data=await p.evaluate(async other=>{
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts'),{paceSections,Pace}=await import('/content/pace.ts')
   const {pair}=await import('/web/pair.ts'),{schooling}=await import('/content/courses.ts')
   const {Run}=await import('/web/run.ts'),{cinematicModel}=await import('/web/detail.ts')
@@ -18,6 +19,7 @@ try{
   const results=[]
   for(const [mode,asset] of [['Cinematic',cinematicModel(model)],['Balanced',model],['Performance',lite]]){
    const low=mode==='Performance'
+   if(other&&!low)continue
    // Measure stretch against the sculpted rest shape used by this mount.
    const g=withDetail(low,()=>pair(asset,0,schooling.mode,low,schooling)).horse.geometry
    const samples=[],idx=g.index.array,{position:pos}=g.attributes
@@ -39,8 +41,9 @@ try{
    }
    const list=new Float64Array(edges)
    const vertices=Array.from(used)
-   for(const site of [0,4,7]){
-    const id=site,c=visit(coursesAt(site)[3],site,0,site!==0)
+   // Shift the sample grid by half a step on the other seven courses.
+   for(const site of other?[1,2,3,5,6,8,9]:[0,4,7]){
+    const id=site,c=visit(coursesAt(site)[3],site,0,other?site>4:site!==0)
     const ride=new Run(wasm,c,0,0),zones=paceSections(c)
     while(!ride.finished&&ride.s[0]<120*c.limit){
      const cmd=empty();cmd[6]=0;cmd[2]=Number(zones[ride.j]===Pace.Extend)
@@ -52,7 +55,7 @@ try{
     const actor=withDetail(low,()=>pair(asset,0,c.mode,low,c)),horse=actor.horse
     const run=new Run(wasm,c,0,0,0,0,rec)
     const events=rec.events.filter(e=>e.type===3)
-    for(const n of [1,6,12])for(let dt=-40;dt<=170;dt+=10){
+    for(const n of other?[0,4,9,13]:[1,6,12])for(let dt=other?-35:-40;dt<=175;dt+=10){
      const tick=events[n].tick+dt
      run.seek(tick)
      const s=run.s
@@ -76,10 +79,11 @@ try{
    results.push({mode,names,totals,samples})
   }
   return results
- })
+ },other)
  console.log(JSON.stringify(data))
  for(const r of data){
-  assert.equal(r.samples.length,198)
+  assert.equal(r.samples.length,other?616:198)
+  if(other)assert(r.samples.reduce((n,s)=>n+s.tiny,0)<=3,'Collapse in other venues')
   assert(r.totals.slice(6,8).every(n=>n>0))
   for(const s of r.samples)assert(s.rms.every(Number.isFinite))
  }

@@ -89,6 +89,10 @@ export function definition(g:T.BufferGeometry,compact=false){
    const u=x+.809+.094*Math.sin((y-1.02)*7)
    d+=band(y-1.154,.242)*(.014*band(u-.106,.127)-.009*band(u,.043)+.008*band(u+.093,.085))
    d+=band(x+.66,.189)*(.012*band(y-1.432,.114)-.007*band(y-1.317-.25*(x+.69),.046))
+   // The wider triangles between the hamstring and the gaskin
+   // fold very close together in a deep jump. Preserve the inner
+   // seam of the original compact sculpt below the muscle belly.
+   if(compact)d*=1-edge((.232-side)/.082)*edge((1.064-y)/.137)*edge((-.55-x)/.159)
    d*=1-band(x+.838,.11)*band(y-1.057,.084)
    d*=edge((-x-.36)/.175)*edge((1.61-y)/.146)
   }
