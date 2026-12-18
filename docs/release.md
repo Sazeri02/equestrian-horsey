@@ -1,6 +1,10 @@
-# Development release · 0.10.287
+# Development release · 0.10.288
 
 ## Current build
+
+[The night approach](gables.md) shows the blue poles and stepped village from the saddle line and the trackside camera. Manifest d150dfa8f7b27e15 lists 49 payloads totalling 15,744,718 bytes. Estimated gzip size is 12,116,594 bytes.
+
+## Previous build · 0.10.287
 
 [The mounted view](pinna.md) shows the two ears flex independently as the horse approaches a rail. Manifest ac504b6732c8d723 lists 49 payloads totalling 15,743,188 bytes. Estimated gzip size is 12,116,050 bytes.
 

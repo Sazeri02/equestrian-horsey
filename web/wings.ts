@@ -1,3 +1,4 @@
+import {island} from './island'
 import {caique,planks} from './caique'
 import {courtyard,blueGate} from './courtyard'
 import {span} from './span'
@@ -14,7 +15,7 @@ const ivory=0xfff8df,stone=0xe5d7b7,slate=0x253848,blue=0x106cc3,sea=0x54cafe
 const {cos,sin,PI}=Math
 // Coordinates on a wing run outwards from the inside edge of the jump.
 // A half turn preserves triangle winding when baking the opposite wing.
-export function wingStyle(c:Course,g:Gate){
+function standard(c:Course,g:Gate){
  if(g.k!==1||c.mode===2)return ''
  const site=c.circuit?.site??0
  if(site&&(g.num===1||g.style===1))return stops[site].scene
@@ -30,6 +31,15 @@ export function wingStyle(c:Course,g:Gate){
  if(!site&&g.style===0)return 'drachma'
  if(g.style===2)return 'lattice'
  return g.style===1?'athens':''
+}
+
+// Use the last undecorated tall vertical in these two colour families.
+// Keep original combination wings and the earlier named designs.
+export function wingStyle(c:Course,g:Gate){
+ const style=standard(c,g)
+ if(style||c.mode===2||c.circuit?.site)return style
+ const single=(a:Gate)=>a.k===1&&a.num>1&&!a.l&&!a.part&&a.h>=1.1&&(a.style===3||a.style===6)
+ return single(g)&&!c.g.some(a=>a.num>g.num&&single(a)&&!standard(c,a))?'island':''
 }
 
 function beam(p:T.Group,col:number,x:number,y:number,u:number,v:number,z:number,t:number,d:number){
@@ -288,6 +298,7 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  wing.rotation.y=side<0?PI:0
  const n=low?10:24,stop=stops[c.circuit?.site??0]
  if(style==='aqueduct')aqueductWing(wing,low)
+ else if(style==='island')island(wing,y,low)
  else if(style==='caique')caique(wing,y,low)
  else if(style==='courtyard')courtyard(wing,y,side,low)
  else if(style==='span')span(wing,y,g.l,side,low)

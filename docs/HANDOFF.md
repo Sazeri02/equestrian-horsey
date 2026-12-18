@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.287** adds [directional ear hair](pinna.md) in the mounted camera. Check high resolution filtering on hardware.
+The current build **0.10.288** adds the [village vertical](gables.md) with stepped shutters and blue poles. Inspect distant roof edges in motion on hardware.
+
+Build **0.10.287** adds [directional ear hair](pinna.md) in the mounted camera. Check high resolution filtering on hardware.
 
 Build **0.10.286** separates [dark hair from shoulder highlights](sable.md) on Thalia under the Athens banks. Check the same horse on a calibrated HDR display.
 

@@ -70,7 +70,40 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,19)
+assert.equal(kinds.size,20)
+const islands:string[]=[]
+for(const [site] of stops.entries())for(const course of coursesAt(site)){
+ const c=visit(course,site,0,false)
+ const village=c.g.filter(g=>wingStyle(c,g)==='island')
+ assert(village.length<=(site?0:1))
+ for(const g of village){
+  assert(!g.part&&!g.l&&g.h>=1.1)
+  islands.push(course.id+'/'+g.num)
+  for(const low of [true,false])withDetail(low,()=>{
+   const houses=new T.Group(),h=g.h+.44
+   for(const side of [-1,1])decorateWing(houses,houses,c,g,side,h,low)
+   bake(houses,true)
+   let edge=Infinity
+   check(houses,x=>{edge=Math.min(edge,Math.abs(x))})
+   // Include the end cap and the horizontal component of the tilted pole.
+   for(let i=0;i<=240;i++){
+    const {tilt}=polePose(fall(g,0),i/240)
+    assert(Math.cos(tilt)*(g.w/2+.081)+.051*Math.abs(Math.sin(tilt))<edge)
+   }
+   for(const face of [-1,1])for(const side of [-1,1]){
+    let depth=Infinity
+    for(const [x,y] of [[.912,.31],[.682,h*.56],[.684,h-.112]]){
+     const ray=new T.Raycaster(new T.Vector3(side*(g.w/2+x),y,face),new T.Vector3(0,0,-face))
+     const hit=ray.intersectObject(houses,true)[0]
+     assert(hit&&hit.point.z*face>.08&&hit.point.z*face<depth)
+     depth=hit.point.z*face
+    }
+   }
+  })
+ }
+}
+assert.deepEqual(islands,['gp0s/3','challenge0/12','a/2','b/8','c/10','d/2','e/12'])
+console.log('Village verticals',islands)
 const boats=[]
 for(const [site] of stops.entries())for(const course of coursesAt(site)){
  const c=visit(course,site,0,false)

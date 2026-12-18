@@ -52,7 +52,7 @@ try{
   return report
  })
  assert.deepEqual(errors,[])
- const expected=['athens','cable','alpine','iron','villa','glass','harbour','crescent','hall','royal','aqueduct','ionic','lattice','meander','drachma','pegasus','span','courtyard','caique']
+ const expected=['athens','cable','alpine','iron','villa','glass','harbour','crescent','hall','royal','aqueduct','ionic','lattice','meander','drachma','pegasus','span','courtyard','caique','island']
  for(const detail of ['compact','full']){
   const keys=Object.keys(results).filter(s=>s.split('/')[1]===detail)
   assert.deepEqual(new Set(keys.map(s=>s.split('/')[0])),new Set(expected))

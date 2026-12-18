@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.287** adds [short directional hair to the ears](docs/pinna.md) of all six horses.
+**Development build 0.10.288** adds a [pastel village vertical](docs/gables.md) to seven Athens courses.
+
+Build 0.10.287 adds [short directional hair to the ears](docs/pinna.md) of all six horses.
 
 Build 0.10.286 deepens [Thalia’s bay coat](docs/sable.md) in the Athens night rounds.
 
