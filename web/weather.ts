@@ -47,6 +47,11 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
   mid.setHex(0x508ff6)
   deep.setHex(0x1c438d)
  }
+ if(athensNight){
+  horizon.setHex(0x354359)
+  mid.setHex(0x101d2d)
+  deep.setHex(0x040913)
+ }
  const base=new T.Color(),c=new T.Color(),cloud=new T.Color()
  const bright=new T.Color(night?0xa58a95:late?0xffecd2:0xfffdfa)
  const shade=new T.Color(night?0x262942:late?0xb77c77:soft?0x77879d:0x899db1)
@@ -61,8 +66,9 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
   const plane=2.75*r/(y+.057),haze=smooth((y-.006)/.14)
   base.copy(horizon).lerp(mid,clip(y*3.65)**.68).lerp(deep,clip(y*1.42)**.87)
   if(athensNight){
-   // Haze above the floodlit tiers. Keep the sky dark overhead.
-   base.lerp(bright,.043*Math.exp(-2.1*y))
+   // Aerosols above the lit tiers give way to clear air over the
+   // ring. Leave the bright cores and their rays on the moving lamps.
+   base.copy(horizon).lerp(mid,1-Math.exp(-10.2*y)).lerp(deep,1-Math.exp(-3.6*y*y))
   }
   if(clear){
    // Long slant paths lose contrast to dust near the horizon.
@@ -73,7 +79,8 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
    const x=dx[i]*plane,z=dz[i]*plane*.73
    const density=f(x,z)
    const cover=smooth((density+(clear?-.273:soft?.245:late?.045:night?.012:-.034))/.32)
-   c.copy(base).lerp(sun,(night?.03:late?.48:.2)*dot**8)
+   if(athensNight)c.copy(base)
+   else c.copy(base).lerp(sun,(night?.03:late?.48:.2)*dot**8)
    if(streak){
     const a=.29*x+.12*z,b=.74*z-.37*x
     const shear=b+.47*streak(a,b*.22)
@@ -81,11 +88,15 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
     const aerosol=.102*dot**3+.026*(1-y)*(1-dot)
     c.lerp(bright,aerosol+.076*thin*haze)
    }
-   if(cover>0){
+   if(athensNight){
+    // The sun vector represents a single shadow bank at night.
+    // Diffuse uplight under the clouds comes from the whole field.
+    c.lerp(shade,cover*haze*.31*(1-y)**2)
+   }else if(cover>0){
     const facing=density-f(x+.15*axis.x,z+.15*axis.z)
     const lightness=clip((night?.11:soft?.54:.69)+facing*.92-.61*density+.36*dot**9)
     cloud.copy(shade).lerp(bright,lightness)
-    c.lerp(cloud,cover*haze*(clear?.6:athensNight?.19:night?.41:.93))
+    c.lerp(cloud,cover*haze*(clear?.6:night?.41:.93))
    }
    if(!night)c.lerp(sun,(soft?.18:.59)*dot**46)
    c.convertLinearToSRGB()

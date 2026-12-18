@@ -100,3 +100,23 @@ const diameter=2*Math.atan(moon.geometry.parameters.width/8/moon.position.length
 assert.ok(diameter>.5&&diameter<.75)
 console.log('Gibbous phase, transparent margins and apparent diameter',diameter)
 map.dispose();moon.material.dispose();moon.geometry.dispose()
+
+// The four banks have separate glare sprites. A change to the shadow
+// direction should never paint a fifth source across the cloud layer.
+for(const w of [512,1536]){
+ const bake=(x:number)=>skyPixels(0,true,{sun:V(x,21,-32),late:false,soft:false,sky:0x303960,mid:0x121e3b,zenith:0x050a1b,key:0xe6f1ff,fog:0x1b2538},w)
+ const sky=bake(31)
+ assert.deepEqual(sky,bake(-31))
+ const band=(angle:number)=>{
+  const p=Math.floor(angle*w/360)*4*w
+  return [0,1,2].map(k=>{
+   const values=Array.from({length:w},(_,i)=>sky[p+4*i+k])
+   assert.ok(Math.abs(values[0]-values[w-1])<=3)
+   return values.reduce((a,b)=>a+b,0)/w
+  })
+ }
+ const flags=band(15),overhead=band(64)
+ assert.ok(flags[1]-flags[0]>8&&flags[2]-flags[1]>12)
+ assert.ok(overhead[2]<flags[2]-20&&overhead[0]<8)
+ console.log('Athens night sky',w,flags,overhead)
+}

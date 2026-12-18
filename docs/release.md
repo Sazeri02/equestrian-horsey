@@ -1,6 +1,10 @@
-# Development release · 0.10.316
+# Development release · 0.10.317
 
 ## Current build
+
+[Athens at night](dusk.md) has cooler haze above the flags and less pink in the clouds. Manifest ac6ae71841b3f279 lists 49 payloads totalling 15,761,412 bytes. Estimated gzip size is 12,124,161 bytes.
+
+## Previous build · 0.10.316
 
 [The cantering horse](corner.md) carries its head higher through tight turns. Manifest 0caaadc69f53b57f lists 49 payloads totalling 15,761,276 bytes. Estimated gzip size is 12,124,112 bytes.
 
