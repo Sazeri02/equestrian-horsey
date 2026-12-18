@@ -1,23 +1,23 @@
+import {timber} from './timber'
 import {footfall,type Footing} from './footfalls'
 import type {Timbre} from './impacts'
 // Original modal/noise synthesis. One short mono buffer per variant, cached
 // on first use. No network audio, sampled broadcasts or external libraries.
 export const rate=24000
 // seconds, primary resonance, upper resonance, dry attack, friction, body
-const model:Record<Exclude<Timbre,Footing>,number[]>={
+const model:Record<Exclude<Timbre,Footing|'wood'|'pole'|'cup'>,number[]>={
  breath:[.38,112,223,.004,.9,.035],
  water:[.395,148,218,.72,.87,.54],
- wood:[.116,562,1413,.76,.14,.8],cup:[.285,2190,3711,.44,.08,.54],
- pole:[.36,147,392,.45,.22,.97],
  leather:[.203,284,463,.02,.53,.24],buckle:[.123,2684,4198,.63,.06,.44]
 }
 export function voice(kind:Timbre,variant:number){
  if(kind==='grass'||kind==='earth'||kind==='sand'||kind==='scuff')return footfall(kind,variant,rate)
+ if(kind==='wood'||kind==='cup'||kind==='pole')return timber(kind,variant,rate)
  const [length,base,upper,attack,friction,body]=model[kind]
  const out=new Float32Array(Math.ceil(rate*length))
  let seed=(variant+2)*31+base
  const noise=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/2147483648-1}
- const {sin,exp,PI}=Math,metal=kind==='cup'||kind==='buckle'
+ const {sin,exp,PI}=Math,metal=kind==='buckle'
  const shift=1+noise()*.082,k=2*PI*shift,high=upper*(1+.076*noise())
  const onset=kind==='breath'?.058:metal?.009:kind==='leather'?.045:.002
  let lp=0,lo=0,peak=.00001

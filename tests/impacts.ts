@@ -164,3 +164,27 @@ for(const [name,c] of [['school',schooling],['contact',schooling],['c',ring[2]],
   assert.notEqual(strike(limb,0).rate,strike(limb,0,1).rate)
  }
 }
+
+// Each chip of the rail has a short, quieter bracket rattle underneath
+// the wood. Check every take without depending on a particular noise seed.
+for(const kind of ['cup','wood','pole'] as const)for(let i=0;i<6;i++){
+ const samples=voice(kind,i)
+ const energy=(a:number,b:number)=>{
+  let e=0
+  for(const v of samples.subarray(a,b))e+=v*v
+  return e
+ }
+ const early=energy(0,960),late=energy(960,1920)
+ assert(early>0&&Math.abs(samples.at(-1)!)<1e-6)
+ if(kind==='cup'){
+  assert(samples.length<=2400&&late<early*.006)
+  assert(early<energyOfWood(i)*.17)
+ }else{
+  assert(late>early*.005&&late<early*.23)
+  const rough=samples.reduce((s,x,j)=>s+(x-(samples[j-1]??0))**2,0)
+  assert(rough/early<(kind==='pole'?.10:.22))
+ }
+}
+function energyOfWood(i:number){
+ return voice('wood',i).subarray(0,960).reduce((e,v)=>e+v*v,0)
+}

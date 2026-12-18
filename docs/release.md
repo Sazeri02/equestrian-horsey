@@ -1,6 +1,10 @@
-# Development release · 0.10.321
+# Development release · 0.10.322
 
 ## Current build
+
+[The second fence](timber.md) has a quieter retaining cup and a distinct ground impact on a fault. Manifest 6b3d411cc2015341 lists 49 payloads totalling 15,763,949 bytes. Estimated gzip size is 12,125,246 bytes.
+
+## Previous build · 0.10.321
 
 [The rider](eyelids.md) narrows the eyes at speed and releases the tension over the first stride away. Manifest e6f46f374dfcb4b3 lists 49 payloads totalling 15,762,882 bytes. Estimated gzip size is 12,124,749 bytes.
 
