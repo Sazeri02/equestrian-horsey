@@ -4,6 +4,13 @@ import {ramp} from './grip'
 
 const bell=(x:number,w:number)=>Math.exp(-(x*x)/(w*w))
 
+// Signed height above the meeting line of the resting lips, in metres.
+// Keep the shading and the displacement on the same asymmetric curve.
+export function lipSeam(y:number,z:number){
+ const a=Math.abs(z)
+ return y+.053+.00076*bell(a-.011,.006)-.00029*bell(a-.023,.005)+.00034*Math.sin(z*157)-.00041*bell(a,.0037)
+}
+
 // The two displacements share the original vertex order. Derive normals
 // from the displaced surfaces once. Only the mix changes during a replay.
 export function sculptExpression(g:T.BufferGeometry){
@@ -17,7 +24,7 @@ export function sculptExpression(g:T.BufferGeometry){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(z)
    if(x<.023||y>.034||y<-.099)continue
    const front=ramp(x,.023,.066)
-   const line=y+.053+.0006*bell(a-.012,.006)-.00065*bell(a-.022,.004)+.00053*Math.sin(z*174)
+   const line=lipSeam(y,z)
    const lips=bell(a,.021)*bell(line,.01)
    const cheek=bell(a-.042,.017)*bell(y+.025,.014)
    const corner=bell(a-.022,.007)*bell(line,.009)
@@ -25,9 +32,12 @@ export function sculptExpression(g:T.BufferGeometry){
    // Leave the sockets and the edge against the chin strap seated.
    const jaw=ramp(-y,.042,.069)*(1-ramp(-y,.079,.099))*bell(z,.04)
    const mm=.001*front
-   const dx=focus?.72*cheek+.63*brow-.78*lips:-.94*jaw+.32*lips
+   // Pull the meeting line back between the two moving rolls. The
+   // corners stay anchored as the centre opens on the landing breath.
+   const inset=bell(line,.0017)*bell(z,.014)
+   const dx=focus?.72*cheek+.63*brow-.78*lips:-.94*jaw+.32*lips-1.32*inset
    const dy=focus?1.26*cheek-1.51*brow-.72*corner-.87*lips*Math.tanh(line/.004):
-    -2.12*jaw+1.93*lips*Math.tanh(line/.00185)-.52*lips-.59*corner
+    -2.12*jaw+2.19*lips*Math.tanh(line/.00185)-.52*lips-.59*corner
    const dz=focus?.96*corner+.42*cheek-.78*brow:-.46*corner
    d.setXYZ(i,x+mm*dx,y+mm*dy,z+mm*dz*Math.sign(z))
   }

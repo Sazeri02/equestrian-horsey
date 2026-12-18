@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.317** compares [the sky over the first fence](dusk.md) in the saddle view. Check the dark gradient for banding on a physical display.
+The current build **0.10.318** compares [the landing breath](exhale.md) in the close camera. Inspect the moving chin strap from below.
+
+Build **0.10.317** compares [the sky over the first fence](dusk.md) in the saddle view. Check the dark gradient for banding on a physical display.
 
 Build **0.10.316** compares [Selene in a tight turn](corner.md) on both renderers. Inspect the hands with stronger collection aids.
 

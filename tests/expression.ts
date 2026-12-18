@@ -77,7 +77,7 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  const hair=()=>lashes?.geometry.attributes.position.array.slice()
  const a=new Vector3(),b=a.clone(),c=a.clone(),v=a.clone(),w=a.clone(),point=a.clone()
  const positions=new Float32Array(p.count*3)
- const record=()=>[...skin.morphTargetInfluences!,
+ const record=()=>[...skin.morphTargetInfluences!,skin.userData.opening.x,
   ...Object.values(eye.geometry.attributes).flatMap(t=>Array.from(t.array))]
  let minCos=1,peak=0
  const shapes=[]
@@ -85,6 +85,14 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   express(7.5+Math.min(1,contact),.45,0,contact,6)
   assert.deepEqual(uv.array,restUV)
   const data=record(),tips=hair()
+  if(contact===-.02)assert(skin.userData.opening.x<.005)
+  if(contact===.2)assert(skin.userData.opening.x>.99)
+  // Compare the gap across the centreline from matching skin vertices.
+  const at=(height:number)=>centre.reduce((j,k)=>Math.abs(p.getY(k)-height)<Math.abs(p.getY(j)-height)?k:j)
+  const above=at(-.051),below=at(-.055)
+  const increase=(skin.getVertexPosition(above,v).y-skin.getVertexPosition(below,w).y)-(p.getY(above)-p.getY(below))
+  if(contact===.2)assert(increase>.002&&increase<.005)
+  if(contact===-.02)assert(increase<0)
   const delta=[0,0,0,0]
   for(let i=0;i<p.count;i++){
    skin.getVertexPosition(i,v).toArray(positions,i*3)

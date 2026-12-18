@@ -7,7 +7,7 @@ import {shape as head} from './mandible'
 import {browMap} from './brows'
 import {auricles} from './auricle'
 import {shell,helmetRibbon} from './equipment'
-import {sculptExpression,expressionAt,cornea} from './expression'
+import {lipSeam,sculptExpression,expressionAt,cornea} from './expression'
 import * as T from 'three'
 import {V,mesh,oval,curve,loft,material,group,bake,clip,rand} from './mesh'
 const {abs,sqrt,cos,sin,PI,exp}=Math
@@ -40,7 +40,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const trough=bell(a-.03,.015)*bell(y+.008-.002*bell(a-.016,.007),.0035)
   const jaw=bell(a-.043,.021)*bell(y+.047,.018)
   const philtrum=bell(a-.004,.0026)*bell(y+.042,.006)
-  const seam=y+.053+.00076*bell(a-.011,.006)-.00029*bell(a-.023,.005)+.00034*sin(z*157)-.00041*bell(a,.0037)
+  const seam=lipSeam(y,z)
   const lipVolume=[1,1.17,.89][which]
   // Narrow the lower roll towards the corners. The upper border
   // rises on either side of the philtrum and dips at the centre.
@@ -108,13 +108,15 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const surface=new T.BufferGeometry()
  surface.setAttribute('position',new T.Float32BufferAttribute(pos,3));surface.setAttribute('color',new T.Float32BufferAttribute(co,3));surface.setIndex(idx);surface.computeVertexNormals()
  sculptExpression(surface)
+ const opening=new T.Vector2()
  const complexion=new T.MeshStandardMaterial({vertexColors:true,roughness:.61,map:browMap(surface,which,hair,low)})
  // The warm bounce from the cheeks remains subtle in helmet shadow.
  // Fine grain is evaluated in head space so a seek cannot cause crawling.
  complexion.onBeforeCompile=shader=>{
   shader.vertexShader='varying vec3 facePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n facePoint=position;')
+  shader.uniforms.lipOpening={value:opening}
   shader.uniforms.grainMap={value:grainMap}
-  shader.fragmentShader='uniform sampler2D grainMap; varying vec3 facePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='uniform vec2 lipOpening; uniform sampler2D grainMap; varying vec3 facePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec3 cell=facePoint*742.;
    float fade=1.-smoothstep(.35,1.35,length(fwidth(cell)));
@@ -177,11 +179,19 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    vec3 skyReflection=reflect(-normalize(vViewPosition),normal);
    float skyFalloff=smoothstep(-.05,.9,inverseTransformDirection(skyReflection,viewMatrix).y);
    outgoingLight+=face*vec3(.84,.91,1.)*skyFalloff*(.016*cheekbone+.027*nose+.024*lip)*(1.-visor);
+   // Approximate occlusion inside the parted lips, including specular
+   // light. Fade before the new shadow becomes smaller than one pixel.
+   float seam=facePoint.y+.053+.00076*exp(-pow(abs(az-.011)/.006,2.))-.00029*exp(-pow(abs(az-.023)/.005,2.))
+    +.00034*sin(facePoint.z*157.)-.00041*exp(-pow(az/.0037,2.));
+   float gap=1.-smoothstep(.00058,.00162,abs(seam));
+   float occlusion=face*gap*(1.-smoothstep(.008,.019,az))*lipOpening.x*(1.-smoothstep(.0016,.0045,fwidth(seam)));
+   outgoingLight*=1.-vec3(.85,.916,.89)*occlusion;
    #include <opaque_fragment>
   `)
  }
  const skinMesh=mesh(face,surface,complexion)
  skinMesh.name='Complexion'
+ skinMesh.userData.opening=opening
  const blinkers:((amount:number,turn:number,effort:number,elevation:number)=>void)[]=[]
  for(const side of [-1,1]){
   const z=(v:number)=>side*v
@@ -358,6 +368,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const {focus,exhale}=expressionAt(t,which,effort,contact,pace)
   skinMesh.morphTargetInfluences![0]=focus
   skinMesh.morphTargetInfluences![1]=exhale
+  opening.x=ramp(exhale,0,1)
   const eyes=eyeline(t,which,turn,effort,contact,pace,prepared)
   for(const blink of blinkers)blink(eyes.closed,eyes.horizontal,focus,eyes.vertical)
  }

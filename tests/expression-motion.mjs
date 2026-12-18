@@ -30,13 +30,13 @@ try{
     function pose(){
      const s=run.s
      actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),run.lookAt(s))
-     return [...skin.morphTargetInfluences,...actor.face.position.toArray(),...actor.face.quaternion.toArray(),...first.fromBufferAttribute(p,0).toArray(),...last.fromBufferAttribute(p,p.count-1).toArray()]
+     return [...skin.morphTargetInfluences,skin.userData.opening.x,...actor.face.position.toArray(),...actor.face.quaternion.toArray(),...first.fromBufferAttribute(p,0).toArray(),...last.fromBufferAttribute(p,p.count-1).toArray()]
     }
     run.seek(start)
     for(let tick=start;tick<=end;tick++){
      if(run.s[0]!==tick)throw Error('Pose outside replay')
      const data=pose()
-     if(tracks.length)for(let i=0;i<2;i++)maxStep=Math.max(maxStep,Math.abs(data[i]-tracks.at(-1)[i]))
+     if(tracks.length)for(let i=0;i<3;i++)maxStep=Math.max(maxStep,Math.abs(data[i]-tracks.at(-1)[i]))
      if(lesson&&[746,803,833,860,875,894,910,940].includes(tick))landmarks.push([tick,data[0],data[1]])
      tracks.push(data)
      for(let i=0;i<idx.length;i+=3){

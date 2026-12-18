@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.317** darkens [the sky above the Athens floodlights](docs/dusk.md).
+**Development build 0.10.318** refines [the rider’s expression on landing](docs/exhale.md).
+
+Build 0.10.317 darkens [the sky above the Athens floodlights](docs/dusk.md).
 
 Build 0.10.316 lifts [the poll through tight canter turns](docs/corner.md).
 

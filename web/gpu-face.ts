@@ -1,7 +1,7 @@
 import {pigment as grainMap} from './coat'
 import {MeshStandardNodeMaterial} from 'three/webgpu'
-import {uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
-import type {Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
+import {output,uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
+import type {Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
 
 // WebGPU does not execute the WebGL onBeforeCompile hook. Sample the
 // same bind-space fields so that pigment follows the expression morphs.
@@ -39,6 +39,14 @@ export function complexion(face:Group,key:DirectionalLight){
  const corner=h.y.add(.053).abs().mul(255).pow(2).add(az.sub(.022).abs().mul(272).pow(2)).negate().exp()
  const red=h.y.add(.055).abs().mul(152).pow(2).add(az.mul(46).pow(4)).negate().exp()
  const line=h.z.mul(2880).add(h.y.mul(212).sin().mul(3)).sin().mul(fade).mul(red)
+ // The mouth darkens as the lower roll drops away from the upper.
+ const opening=uniform(skin.userData.opening as Vector2).x
+ const seam=h.y.add(.053).add(az.sub(.011).abs().div(.006).pow(2).negate().exp().mul(.00076))
+  .sub(az.sub(.023).abs().div(.005).pow(2).negate().exp().mul(.00029))
+  .add(h.z.mul(157).sin().mul(.00034)).sub(az.div(.0037).pow(2).negate().exp().mul(.00041))
+ const gap=smoothstep(.00058,.00162,seam.abs()).oneMinus()
+ const inside=mask.mul(gap).mul(smoothstep(.008,.019,az).oneMinus()).mul(opening)
+  .mul(smoothstep(.0016,.0045,fwidth(seam)).oneMinus())
  m.colorNode=materialColor.rgb.mul(vec3(.05,.084,.102).mul(pigment).add(1))
   .mul(hollow.mul(.157).add(cleft.mul(.24)).add(corner.mul(.33)).add(line.mul(.063)).mul(mask).oneMinus())
   .mul(mix(vec3(1),vec3(1.074,.884,.888),red.mul(mask)))
@@ -46,6 +54,7 @@ export function complexion(face:Group,key:DirectionalLight){
   .mul(vec3(.074,.125,.083).mul(socket).mul(mask).oneMinus())
   .mul(temple.mul(.135).add(visor.mul(.215)).add(shade.mul(.104)).sub(fade.mul(pore).mul(.102)).oneMinus())
   .mul(vec3(.76,1,.91).mul(crease.mul(.24).add(under.mul(.12))).mul(mask).oneMinus())
+ m.outputNode=output.mul(vec4(vec3(.85,.916,.89).mul(inside).oneMinus(),1))
  m.roughnessNode=float(base.roughness).sub(mask.mul(n.mul(.17).add(c.mul(.115)).add(lip.mul(.209)).sub(fade.mul(pore).mul(.061))))
  const dx=dFdx(positionView),dy=dFdy(positionView),normal=normalViewGeometry
  const tx=dy.cross(normal),ty=normal.cross(dx),area=dx.dot(tx)

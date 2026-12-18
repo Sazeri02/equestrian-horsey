@@ -1,6 +1,10 @@
-# Development release · 0.10.317
+# Development release · 0.10.318
 
 ## Current build
+
+[The rider](exhale.md) parts the lips on the first stride away. Manifest ebe33e9a8597317b lists 49 payloads totalling 15,762,537 bytes. Estimated gzip size is 12,124,546 bytes.
+
+## Previous build · 0.10.317
 
 [Athens at night](dusk.md) has cooler haze above the flags and less pink in the clouds. Manifest ac6ae71841b3f279 lists 49 payloads totalling 15,761,412 bytes. Estimated gzip size is 12,124,161 bytes.
 
