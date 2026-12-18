@@ -1,6 +1,10 @@
-# Development release · 0.10.327
+# Development release · 0.10.328
 
 ## Current build
+
+[Athens course markers](number-blocks.md) show the number and combination letter on all four sides. Manifest 896a4a928955f8c7 lists 49 payloads totalling 15,768,346 bytes. Estimated gzip size is 12,127,130 bytes.
+
+## Previous build · 0.10.327
 
 [Athens Schooling fence 2](anthemion.md) has four carved ochre wings and a clear lower rail. Manifest 50a01e5f0d2a9f05 lists 49 payloads totalling 15,766,609 bytes. Estimated gzip size is 12,126,364 bytes.
 

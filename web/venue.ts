@@ -1,3 +1,4 @@
+import {numberBlock} from './number-block'
 import {ochre} from './anthemion'
 import {eaves} from './eaves'
 import {walnut} from './pergola'
@@ -587,7 +588,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    if(design==='aqueduct')box(p,metal,side*(w+.039),level-.075,z,.155,.048,.18)
   }
   if(!design)pot(p,X,.43,style,low)
-  if(side===1){
+  if(side===1&&!c.circuit?.site&&c.mode!==2)numberBlock(local,label(g),X+.36,1.133)
+  else if(side===1){
    const z=design?.968:.85
    plaque(local,label(g),X+.36,.28,z,.52);box(p,navy,X+.36,.28,z-.035,.654,.559,.058)
    if(design){

@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.327** adds [four carved fan standards](docs/anthemion.md) to the Athens Schooling oxer.
+**Development build 0.10.328** adds [tapered number blocks](docs/number-blocks.md) beside the Athens jumps.
+
+Build 0.10.327 adds [four carved fan standards](docs/anthemion.md) to the Athens Schooling oxer.
 
 Build 0.10.326 adds [muscle relief](docs/compact-shape.md) in Performance.
 

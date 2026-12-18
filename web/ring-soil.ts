@@ -116,6 +116,11 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   // outside the live shadow camera. Leave the diffuse core at night.
   const base=new T.Vector3()
   scene.traverse(o=>{
+   if(o.userData.numberFoot){
+    o.updateWorldMatrix(true,false)
+    const {x,z}=base.copy(o.userData.numberFoot).applyMatrix4(o.matrixWorld)
+    shadow(x,z,.638,.638,.76)
+   }
    if(!o.userData.planters)return
    o.updateWorldMatrix(true,false)
    for(const local of o.userData.planters){
