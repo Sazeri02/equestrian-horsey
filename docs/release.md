@@ -1,6 +1,10 @@
-# Development release · 0.10.333
+# Development release · 0.10.334
 
 ## Current build
+
+[The compact visor](compact-peak.md) rolls down at both temples and uses the same shadow model as the detailed helmet. Manifest f3c245c7c2db0f02 lists 49 payloads totalling 15,771,691 bytes. Estimated gzip size is 12,128,495 bytes.
+
+## Previous build · 0.10.333
 
 [Riding colours](helmet-silks.md) follow the crown above the peak on both helmet models. Manifest e0b7ce8d2c32f95e lists 49 payloads totalling 15,770,950 bytes. Estimated gzip size is 12,128,226 bytes.
 

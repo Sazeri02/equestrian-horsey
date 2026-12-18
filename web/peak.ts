@@ -4,7 +4,7 @@ import * as T from 'three'
 // centimetres between helmet and eyelids in head space as in gpu-face.
 // Keep the existing shadow lookup, including directional light visibility.
 export function peakShade(face:T.Group){
- const bound=!!face.getObjectByName('Bound peak')
+ const bound=face.userData.boundPeak===true||!!face.getObjectByName('Bound peak')
  const seen=new Set<T.Material>()
  for(const name of ['Complexion','Left eyelids','Right eyelids','Rider neck']){
   const neck=name==='Rider neck'

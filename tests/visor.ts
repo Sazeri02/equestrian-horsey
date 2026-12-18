@@ -1,3 +1,4 @@
+import {compactPeak} from '../web/equipment'
 import {webbing} from '../web/webbing'
 import {Color,Vector3,Group,Mesh,MeshStandardMaterial} from 'three'
 import assert from 'node:assert/strict'
@@ -178,6 +179,7 @@ for(const low of [true,false])for(const side of [-1,1])for(const keeper of [fals
 for(const low of [true,false])for(const rider of [0,1,2])for(const field of [true,false]){
  const face=new Group()
  withDetail(low,()=>portrait(face,rider,low,new MeshStandardMaterial(),field))
+ assert.equal(face.userData.boundPeak===true,low&&!field)
  let samples=0
  face.traverse(o=>{
   if(!(o instanceof Mesh))return
@@ -267,4 +269,32 @@ for(const low of [false,true])for(const rider of [0,2])for(const field of [false
  })
  assert.equal(pairs,field?0:low?7:28)
  if(pairs)assert(first.y>.171&&first.x<-.004)
+}
+
+// Top, binding, underside. Check the peak radius and both temple ends.
+{
+ const g=compactPeak(),{position:p,normal:n,color:c}=g.attributes
+ const row=11,half=14*row
+ assert.equal(p.count,29*row)
+ assert.equal(g.index!.count,28*10*6)
+ assert(g.userData.preserveTint&&c.count===p.count)
+ for(let i=0;i<=28;i++){
+  const k=row*i
+  // The outer four sections roll down beside each temple.
+  const up=Math.abs(i-14)>10?.28:.82
+  assert(n.getY(k)>up&&n.getY(k+10)<-up)
+  if(Math.abs(i-14)===14)assert(n.getY(k)<.5&&n.getY(k+10)>-.5)
+  assert(Math.abs(p.getY(k+5)-p.getY(k+6)-.00142)<1e-6)
+  for(let j=0;j<row;j++){
+   const u=k+j,v=(28-i)*row+j
+   assert(Math.abs(p.getZ(u)+p.getZ(v))<1e-7)
+   assert(Math.abs(p.getX(u)-p.getX(v))<1e-7)
+  }
+ }
+ assert(Math.abs(p.getX(half+5)-.181)<1e-6)
+ assert(Math.abs((p.getY(half+5)+p.getY(half+6))/2-.026)<.0002)
+ for(let i=0;i<g.index!.count;i+=3){
+  const [a,b,c]=[i,i+1,i+2].map(k=>new Vector3().fromBufferAttribute(p,g.index!.getX(k)))
+  assert(b.sub(a).cross(c.sub(a)).length()>1e-7)
+ }
 }

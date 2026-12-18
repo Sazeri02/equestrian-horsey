@@ -71,7 +71,7 @@ export function complexion(face:Group,key:DirectionalLight){
  // visor and brow. Intersect a head-local sun ray with the underside
  // of the peak and the crown. Retain a little of the scene shadow.
  const ray=modelWorldMatrixInverse.mul(vec4(lightPosition(key).sub(lightTargetPosition(key)),0)).xyz.normalize()
- const bound=!!face.getObjectByName('Bound peak')
+ const bound=face.userData.boundPeak===true||!!face.getObjectByName('Bound peak')
  function occlusion(point:typeof positionLocal,ray:typeof positionLocal){
   const height=point.y.negate().add(bound?.027:.032).max(0)
   const hit=point.xz.add(ray.xz.mul(height.div(ray.y.max(.035))))

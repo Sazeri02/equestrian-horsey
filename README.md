@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.333** gives each rider [individual helmet colours](docs/helmet-silks.md) in the ring.
+**Development build 0.10.334** curves the [Performance visor](docs/compact-peak.md) and adjusts its shadow across the face.
+
+Build 0.10.333 gives each rider [individual helmet colours](docs/helmet-silks.md) in the ring.
 
 Build 0.10.332 adds [lateral camera motion](docs/trackside-pan.md) to the Performance and Balanced tracking cameras.
 

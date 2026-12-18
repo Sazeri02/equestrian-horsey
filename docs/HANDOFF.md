@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.333** checks [the helmet binding](helmet-silks.md). Review the curved peak on the compact model.
+The current build **0.10.334** compares [the rolled visor](compact-peak.md). Check the stands and supporters at the finish.
+
+Build **0.10.333** checks [the helmet binding](helmet-silks.md). Review the curved peak on the compact model.
 
 Build **0.10.332** checks [motion in the stands](trackside-pan.md). Review the helmet and its shadow in Close-up.
 

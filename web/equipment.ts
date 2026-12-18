@@ -164,6 +164,42 @@ export function helmetRibbon(trim:T.Group,rings:number[][],rider=1){
  mesh(trim,g,0xffffff)
 }
 
+function peakEdge(a:number,r:number){
+ const t=Math.cos(a)
+ return V(-.012+(.127+r*.066*t)*t,.04-.013*(1-t)-r*(.013+.001*t)+.0032*Math.sin(Math.PI*r),(.107+r*.012*t)*Math.sin(a))
+}
+
+// The folded peak shares the crown's draw on Performance. Follow
+// the same template above the eyes as the full model. Each section
+// rolls over the lip, then returns along the darker underside.
+export function compactPeak(){
+ const position=[],color=[],index=[]
+ const profile=[
+  [0,.0016,0x0d1120],[.39,.0017,0x181f2f],[.78,.0017,0x161c2e],
+  [.966,.0018,0x10141c],[.99,.0016,0x464558],[1,.00065,0x282939],
+  [1,-.00077,0x0d0e15],[.98,-.00174,0x090a10],[.68,-.0017,0x10111a],
+  [.32,-.00165,0x10111a],[0,-.0016,0x090a10]
+ ]
+ const n=profile.length
+ for(let i=0;i<=28;i++){
+  const a=(i/28-.5)*2.89
+  for(let j=0;j<n;j++){
+   const [r,offset,tone]=profile[j],v=peakEdge(a,r)
+   position.push(v.x,v.y+offset,v.z)
+   color.push(...new T.Color(tone).toArray())
+   const k=i*n+j
+   if(i&&j)index.push(k-n-1,k-1,k,k,k-n,k-n-1)
+  }
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(position,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(color,3))
+ g.userData.preserveTint=true
+ g.setIndex(index)
+ g.computeVertexNormals()
+ return g
+}
+
 // Interpolate six panels over the riding helmet. Two recessed ventilation
 // strips flank the centre panel. The peak curls down toward the temples.
 export function shell(face:T.Group,rider:number){
@@ -196,20 +232,16 @@ export function shell(face:T.Group,rider:number){
  }
  const band=Array.from({length:81},(_,i)=>[-.012+.124*Math.cos(i*Math.PI/40),.0265,.105*Math.sin(i*Math.PI/40)])
  curve(frame,rim,band,.0028,80,7)
- const edge=(a:number,r:number)=>{
-  const t=Math.cos(a)
-  return V(-.012+(.127+r*.066*t)*t,.04-.013*(1-t)-r*(.013+.001*t)+.0032*Math.sin(Math.PI*r),(.107+r*.012*t)*Math.sin(a))
- }
  const p=[],index=[],lip=[],uv=[]
  for(let i=0;i<=56;i++){
   const a=(i/56-.5)*2.89
   for(let j=0;j<=10;j++){
    const k=i*11+j
-   const v=edge(a,j/10)
+   const v=peakEdge(a,j/10)
    p.push(...v.toArray());uv.push(v.x/.12,v.z/.12)
    if(i&&j)index.push(k-12,k-1,k,k,k-11,k-12)
   }
-  lip.push(edge(a,1).toArray())
+  lip.push(peakEdge(a,1).toArray())
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
