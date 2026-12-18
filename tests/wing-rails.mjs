@@ -10,6 +10,7 @@ try{
  await page.route('**/wing-rails.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html lang="en"><body></body></html>'}))
  await page.goto((process.env.BASE||'http://localhost:5173/')+'wing-rails.html')
  const results=await page.evaluate(async()=>{
+  const {fenceDepth}=await import('/web/fence-depth.ts')
   const {obstacle}=await import('/web/venue.ts')
   const {wingStyle}=await import('/web/wings.ts')
   const {stops,coursesAt,visit}=await import('/content/circuit.ts')
@@ -25,6 +26,28 @@ try{
     if(report[key])continue
     const o=withDetail(low,()=>obstacle(new Scene(),c,g,i,low))
     if(o.parts.length!==(g.l?2:1))throw Error(key+' pole count')
+    // The first child holds the merged, rigid obstacle parts. Check
+    // occlusion separately from moving rails and from the venue lighting.
+    const geo=o.local.children[0].children[0].geometry.clone()
+    const sample=geo.attributes.color.array
+    const positions=geo.attributes.position.array.slice(),normals=geo.attributes.normal.array.slice()
+    sample.fill(1)
+    fenceDepth(geo)
+    let contact=0,open=0
+    for(let j=0;j<sample.length;j+=3){
+     const r=sample[j],b=sample[j+2]
+     if(!(r>.29&&r<=sample[j+1]&&sample[j+1]<=b&&b<=1))throw Error(key+' invalid tint')
+     if(r<.8)contact++
+     if(r===1)open++
+    }
+    if(!contact||!open)throw Error(key+' uniform occlusion')
+    const before=sample.slice()
+    sample.fill(1)
+    fenceDepth(geo)
+    if(!sample.every((v,j)=>v===before[j])||
+       !positions.every((v,j)=>v===geo.attributes.position.array[j])||
+       !normals.every((v,j)=>v===geo.attributes.normal.array[j]))throw Error(key+' static geometry changed')
+    geo.dispose()
     const state=new Float32Array(64+c.g.length)
     const stable=()=>o.local.children.filter(p=>!o.parts.includes(p)).map(p=>p.matrixWorld.elements.join(',')).join('|')
     o.local.updateMatrixWorld(true)

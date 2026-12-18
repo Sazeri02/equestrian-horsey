@@ -1,3 +1,4 @@
+import {fenceDepth} from './fence-depth'
 import {numberBlock} from './number-block'
 import {ochre} from './anthemion'
 import {eaves} from './eaves'
@@ -703,6 +704,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  const edge=k===2?waterBanks(local,c,g,low):undefined
  const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low)):undefined
  bake(p,true)
+ if(k===1)for(const o of p.children)if(o instanceof T.Mesh)fenceDepth(o.geometry)
  for(const rail of parts)rail.userData.jumpingPole=true
  const drops=parts.map((_,j)=>fall(g,j))
  return {local,parts,pool,ford,update:(s:Float32Array,cam=0)=>{

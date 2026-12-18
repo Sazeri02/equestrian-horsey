@@ -1,6 +1,10 @@
-# Development release · 0.10.349
+# Development release · 0.10.350
 
 ## Current build
+
+[The fixed fence panels](contact-shade.md) pick up local shade from adjacent rails and trim. Manifest 76c865af8f12bfa7 lists 49 payloads totalling 15,786,283 bytes. Estimated gzip size is 12,135,183 bytes.
+
+## Previous build · 0.10.349
 
 [The painted top rail](enamel.md) carries its grain and scratches from the cups to the turf. Manifest 0e4113b62ec194d7 lists 49 payloads totalling 15,784,410 bytes. Estimated gzip size is 12,134,268 bytes.
 

@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.349** adds [wear on the falling poles](enamel.md). Check depth at panel joins, the foot of the wings and under fixed rails.
+The current build **0.10.350** adds [contact shading at the fence](contact-shade.md). Inspect the clearance between painted poles and uprights.
+
+Build **0.10.349** adds [wear on the falling poles](enamel.md). Check depth at panel joins, the foot of the wings and under fixed rails.
 
 Build **0.10.348** eases [compression around the stifle](tuck.md). Check the joint under side lighting and through combinations on other horses.
 
