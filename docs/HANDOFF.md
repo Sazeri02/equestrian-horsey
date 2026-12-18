@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.298** checks [the panning cameras under lights](shutter.md). Look for separation between the horse and the far side of the ring.
+The current build **0.10.299** checks [the night floodlight rays](rays.md). Watch the rider pass in front of the centre of the glow.
+
+Build **0.10.298** checks [the panning cameras under lights](shutter.md). Look for separation between the horse and the far side of the ring.
 
 Build **0.10.297** checks [the grey tail against the night stands](flax.md). Compare its outline against the rails and sky.
 

@@ -71,19 +71,28 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
  }
  bake(bulbs);bulbs.name='Floodlights'
  bulbs.children[0].castShadow=false
- const tex=canvasTexture(128,128,ctx=>{
+ const tex=canvasTexture(256,256,ctx=>{
+  ctx.scale(2,2)
   const g=ctx.createRadialGradient(64,64,0,64,64,64)
-  g.addColorStop(0,'#ffffffba');g.addColorStop(.18,'#ffffff7f');g.addColorStop(.32,'#ffffff30')
+  g.addColorStop(0,'#ffffffef');g.addColorStop(.17,'#ffffffab');g.addColorStop(.32,'#ffffff49')
   g.addColorStop(.56,'#ffffff0c');g.addColorStop(1,'#ffffff00')
   ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
-  // A subtle diffraction streak follows the brightest group. Its
-  // energy tapers before the edge of the existing glow sprite.
-  ctx.translate(64,64)
-  for(const a of [.08,-.08]){
-   ctx.save();ctx.rotate(a);ctx.scale(1,.06)
-   const wash=ctx.createRadialGradient(0,0,0,0,0,62)
-   wash.addColorStop(0,'#ffffff48');wash.addColorStop(.48,'#ffffff16');wash.addColorStop(1,'#ffffff00')
-   ctx.fillStyle=wash;ctx.fillRect(-62,-62,124,124);ctx.restore()
+  // The six rays from a hexagonal aperture stay level in the
+  // camera frame. Undo the 25 by 17 sprite aspect before rotating
+  // so the diagonals keep their angles on the screen.
+  ctx.translate(64,64);ctx.scale(17/25,1)
+  for(const angle of [0,Math.PI/3,-Math.PI/3]){
+   ctx.save();ctx.rotate(angle)
+   for(const [radius,width,peak,tail] of [[61,.066,.46,.14],[56,.024,.78,.31]]){
+    ctx.save();ctx.scale(1,width)
+    const wash=ctx.createRadialGradient(0,0,0,0,0,radius)
+    wash.addColorStop(0,'white')
+    wash.addColorStop(.26,'rgba(255,255,255,'+peak+')')
+    wash.addColorStop(.55,'rgba(255,255,255,'+tail+')')
+    wash.addColorStop(1,'rgba(255,255,255,0)')
+    ctx.fillStyle=wash;ctx.fillRect(-radius,-radius,2*radius,2*radius);ctx.restore()
+   }
+   ctx.restore()
   }
  })
  const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:warm?0xffefcd:0xd4ecff,blending:T.AdditiveBlending,opacity:.76,transparent:true,depthWrite:false}))
