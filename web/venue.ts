@@ -1,4 +1,4 @@
-import {standard} from './standard'
+import {standard,sortSockets,socketRange} from './standard'
 import {fenceDepth} from './fence-depth'
 import {numberBlock} from './number-block'
 import {ochre} from './anthemion'
@@ -699,11 +699,16 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  }
  const edge=k===2?waterBanks(local,c,g,low):undefined
  const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low)):undefined
+ const sockets=k===1?sortSockets(p):0
  bake(p,true)
- if(k===1)for(const o of p.children)if(o instanceof T.Mesh)fenceDepth(o.geometry)
+ let range:ReturnType<typeof socketRange>|undefined
+ if(k===1)for(const o of p.children)if(o instanceof T.Mesh){
+  fenceDepth(o.geometry)
+  if(sockets)range=socketRange(o.geometry,sockets)
+ }
  for(const rail of parts)rail.userData.jumpingPole=true
  const drops=parts.map((_,j)=>fall(g,j))
- return {local,parts,pool,ford,update:(s:Float32Array,cam=0)=>{
+ return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0)=>{
   edge?.(cam===3,s[0])
   pool?.draw(s[0])
   wind?.(s[0])
@@ -873,7 +878,11 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   pool.add(px,pv,s[0])
   mist?.strike(px,field(c,px,-pv)+.068,-pv,s[3],s[0],limb,s[4],true)
  }
- return {key:main,border,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ function selectSockets(camera:T.PerspectiveCamera,height:number){
+  const focal=.5*height*camera.projectionMatrix.elements[5]
+  for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
+ }
+ return {key:main,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
    waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return

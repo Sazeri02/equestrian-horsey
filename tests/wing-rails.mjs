@@ -28,7 +28,30 @@ try{
     if(o.parts.length!==(g.l?2:1))throw Error(key+' pole count')
     // The first child holds the merged, rigid obstacle parts. Check
     // occlusion separately from moving rails and from the venue lighting.
-    const geo=o.local.children[0].children[0].geometry.clone()
+    const batch=o.local.children[0].children[0].geometry
+    const geo=batch.clone()
+    if(design==='aqueduct'){
+     if(o.range)throw Error(key+' separate stone supports')
+    }else{
+     if(!o.range)throw Error(key+' missing hardware')
+     o.range(4,420)
+     const all=batch.index.count
+     if(batch.drawRange.count!==all)throw Error(key+' missing sockets')
+     o.range(70,420)
+     const far=batch.drawRange.count
+     if(far<=0||far>=all||(all-far)%(low?6:90))throw Error(key+' invalid range')
+     const pos=batch.attributes.position
+     for(let j=far;j<all;j++){
+      const k=batch.index.getX(j),offset=Math.abs(pos.getX(k))-g.w/2
+      const z=pos.getZ(k)
+      if(offset<.08599||offset>.08701||Math.min(Math.abs(z-.03),Math.abs(z+g.l-.03))>.016)throw Error(key+' non-slot culled')
+     }
+     o.range(70,4100)
+     if(batch.drawRange.count!==all)throw Error(key+' zoom did not restore slots')
+     o.range(70,420)
+     if(batch.drawRange.count!==far)throw Error(key+' unstable range')
+     o.range(4,420)
+    }
     const sample=geo.attributes.color.array
     const positions=geo.attributes.position.array.slice(),normals=geo.attributes.normal.array.slice()
     sample.fill(1)

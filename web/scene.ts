@@ -278,6 +278,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   camera.fov=fov;camera.position.copy(pos);camera.lookAt(target);camera.updateProjectionMatrix()
   camera.updateMatrix()
   land.border?.select(camera,canvas.height)
+  land.selectSockets(camera,canvas.height)
   const pan=exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target),course.night)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
   backdrop.hidden=!home

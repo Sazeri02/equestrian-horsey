@@ -34,6 +34,17 @@ export function standard(p:T.Group,side:number,w:number,z:number,top:number,leve
  timber(.153,.058,.08,.008,[0,.164,.255,top-.145,top],paint)
  if(front)timber(.184,.095,.55,.018,[0,.164],trim)
  if(cap)timber(.153,.064,.101,.011,front?[top-.08,top-.004]:[top-.027,top+.027],trim)
+ function emit(slots:boolean){
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(tint,3))
+  geo.setIndex(index);geo.computeVertexNormals()
+  geo.userData.preserveTint=true
+  const piece=mesh(p,geo,0xffffff)
+  if(slots)piece.userData.sockets=true
+  pos.length=tint.length=index.length=0
+ }
+ emit(false)
  if(track){
   // The three rails sit five pitches apart. Hide the stamped channel
   // below the bottom socket and terminate just under the cap.
@@ -60,11 +71,30 @@ export function standard(p:T.Group,side:number,w:number,z:number,top:number,leve
     face(ids[i],hub+1+i,hub+1+j);face(ids[i],hub+1+j,ids[j])
    }
   }
+  if(index.length)emit(true)
  }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
- geo.setAttribute('color',new T.Float32BufferAttribute(tint,3))
- geo.setIndex(index);geo.computeVertexNormals()
- geo.userData.preserveTint=true
- mesh(p,geo,0xffffff)
+}
+
+// Move only the stamped faces to the tail of the single indexed batch.
+// They still participate in the contact bake, even when out of view.
+export function sortSockets(p:T.Group){
+ let count=0
+ for(const part of p.children.slice()){
+  if(!(part instanceof T.Mesh)||!part.userData.sockets)continue
+  count+=part.geometry.index.count
+  p.add(part)
+ }
+ return count
+}
+
+export function socketRange(geometry:T.BufferGeometry,count:number){
+ const total=geometry.index!.count
+ geometry.computeBoundingSphere()
+ const radius=geometry.boundingSphere!.radius+geometry.boundingSphere!.center.length()
+ // Keep the relief until the 22 mm opening subtends about one pixel.
+ // The conservative sphere includes the far post of a spread.
+ return (distance:number,focal:number)=>{
+  const near=distance-radius<=Math.max(9,.023*focal)
+  geometry.setDrawRange(0,near?total:total-count)
+ }
 }

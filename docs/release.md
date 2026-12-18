@@ -1,6 +1,10 @@
-# Development release · 0.10.352
+# Development release · 0.10.353
 
 ## Current build
+
+[The full-detail chase camera](sockets.md) saves 18,540–19,980 triangles on the tested approach. Manifest d986a706c4b79cde lists 49 payloads totalling 15,789,739 bytes. Estimated gzip size is 12,136,671 bytes.
+
+## Previous build · 0.10.352
 
 [The contact shadows](bearing.md) follow the front and hind shoes through planted turns and lift. Manifest 6bb89d3ac9e9c0db lists 49 payloads totalling 15,789,038 bytes. Estimated gzip size is 12,136,378 bytes.
 
