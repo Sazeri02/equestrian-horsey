@@ -1,6 +1,10 @@
-# Development release · 0.10.302
+# Development release · 0.10.303
 
 ## Current build
+
+[The tail](lock-work.md) retains the lock profile and shares the normal buffer across its two passes. Manifest 3eb67aeeb7da6a45 lists 49 payloads totalling 15,753,905 bytes. Estimated gzip size is 12,120,872 bytes.
+
+## Previous build · 0.10.302
 
 [The front rows](lean.md) reuse the seat direction when reacting to a fallen pole. Manifest 753e0e3fa7155497 lists 49 payloads totalling 15,753,734 bytes. Estimated gzip size is 12,120,748 bytes.
 

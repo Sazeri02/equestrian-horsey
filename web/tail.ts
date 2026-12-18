@@ -91,7 +91,13 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    // roots and the taper to a point at every tip.
    const skirt=silver?1+(outer?.56:.21)*clip((f-.29)*3.8)+
     (outer?.53:.36)*clip((f-.41)*3.6):1
-   return {f,h,index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1+.94*feather**2:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
+   // These profile terms depend on the groom, never the gait.
+   const joint=clip(1-h/.218),crown=joint*joint*(3-2*joint)
+   const spread=.41+.43*clip(h*5.3)+.17*f*f+.31*crown
+   const flare=clip((h-.40)/.47),sprayGain=flare*flare*(3-2*flare)*dist
+   const edgeGain=dist*dist*clip((h-.21)*2.3)
+   return {f,h,crown,spread,sprayGain,edgeGain,
+    loftWave:Math.sin(2.65*f),puffWave:Math.sin(2.18*f),index,a:s-index,r:r*skirt*volume*(1-.32*split)*(i<solidCount?1+.94*feather**2:low?1.18+.22*f:1.71+.44*f),frame:Math.min(n,Math.round(s)),
     curlX:crimp*Math.cos(angle),curlZ:crimp*Math.sin(angle)}
   })
   return {offsets,group,dist,sections,x:radius*Math.cos(phi),z:radius*Math.sin(phi),wave:random()*6.28}
@@ -227,14 +233,15 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    a.drift=.010*drive*f*f*waveAt(4.2*f)
   }
   let v=0
-  for(const [i,lock] of locks.entries()){
+  for(let i=0;i<count;i++){
+   const lock=locks[i]
    const {x,z,sections,dist,wave,group,offsets}=lock
    const liftBias=2.16*Math.sin(wave*6.4),sideBias=Math.sin(wave*7)
-   const lag=.15+.68*dist**2,path=bundles[group].guide
+   const outside=dist**3,lag=.15+.68*dist**2,path=bundles[group].guide
    for(let j=0;j<=n;j++){
     // Shorter hairs finish earlier along the same bend. Scaling
     // a whole curve about the dock pulled its inside apart in a flick.
-    const {f,h,index:section,a,r,frame,curlX,curlZ}=sections[j]
+    const {f,h,index:section,a,r,frame,curlX,curlZ,crown,spread,sprayGain,edgeGain,loftWave,puffWave}=sections[j]
     axis.lerpVectors(guide[section],guide[section+1],a)
     edge.lerpVectors(path[section],path[section+1],a)
     axis.lerp(edge,lag)
@@ -242,28 +249,24 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     const {normal:u,binormal:b,fan,drift,burst}=frames[frame]
     // The main locks bend in groups. Finer strands at the margins
     // separate under load, with the largest spread near the free ends.
-    const wisp=dist*dist*clip((h-.21)*2.3)*(.008+.014*f*drive+.18*fan)*
+    const wisp=edgeGain*(.008+.014*f*drive+.18*fan)*
      Math.sin(13*h+wave*3.4-t*2.9)
     // Open the tips after the dock lifts. Preserve the initial bend
     // between the legs. Each group follows its own path on landing.
-    const flare=clip((h-.40)/.47)
-    const spray=flare*flare*(3-2*flare)*dist*burst
+    const spray=sprayGain*burst
     const plumeLift=spray*(liftBias+.87*curl)
     const twist=.019*dist*curl*f
-    const loft=clip(4*h)*(.24+.26*drive+.52*fan)*Math.sin(2.65*f)
+    const loft=clip(4*h)*(.24+.26*drive+.52*fan)*loftWave
     const fibre=loft*dist*(.55+.45*dist)
     // The dock has a firm core. Keep its crest rounded when
     // the shaft turns nearly horizontal at forefoot contact.
-    const joint=clip(1-h/.218)
-    const crown=joint*joint*(3-2*joint)
-    const spread=.41+.43*clip(h*5.3)+.17*f*f+.31*crown
     // Break the outline with small, phase-delayed strands, keeping
     // the base and the first half of the lock packed at the dock.
-    const air=drive*drive*dist**3*f*f*clip((h-.26)*2.6)
+    const air=drive*drive*outside*f*f*clip((h-.26)*2.6)
     const tuft=air*(.042*Math.sin(wave-3.6*h+4.2*t)+.012*Math.sin(10*t-13*h+wave))
     // Broader locks lift in groups under wind pressure. Give the fine
     // tips a smaller delayed flutter of their own as the tail streams.
-    const puff=drive*clip((h-.12)*2.7)*Math.sin(2.18*f)*(.81+.19*k)
+    const puff=drive*clip((h-.12)*2.7)*puffWave*(.81+.19*k)
     const loose=puff*(x*(.48+.66*dist)+dist*(.022*Math.sin(3.8*t-5.5*h+group)+.009*curl))
     const waveLift=loose+tuft+fan*dist*(.42*curl+.35*Math.sin(wave-1.9*f))
     const q=x*spread*(.69+.16*f+.15*loft+.24*crown)+twist+waveLift+curlX+wisp+plumeLift
@@ -281,10 +284,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // index. Fade from zero at the anchor before drawing the locks in.
     const trail=clip((k-.03)*2.4)*clip(h*5.5)*clip((.79-h)*4.3)
     const across=j===0?w:axis.z+q*u.z+w*b.z
-    const free=dock.z+across+trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z))
+    const free=dock.z+across+(trail?trail*(.016*Math.tanh(axis.z/.016)-axis.z-.24*(across-axis.z)):0)
     const c=constrain(ax,by,free,r)
-    for(const [ca,sa] of offsets){
-     const du=r*ca,dv=r*sa
+    for(let side=0;side<3;side++){
+     const du=r*offsets[side][0],dv=r*offsets[side][1]
      pos.setXYZ(v++,ax+du*u.x+dv*b.x,by+du*u.y+dv*b.y,c+du*u.z+dv*b.z)
     }
     if(j===n)ends[i].set(ax,by,c)

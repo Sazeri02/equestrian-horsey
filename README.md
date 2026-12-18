@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.302** reduces [crowd update work on a fallen rail](docs/lean.md).
+**Development build 0.10.303** reduces [the CPU time spent moving the tail](docs/lock-work.md).
+
+Build 0.10.302 reduces [crowd update work on a fallen rail](docs/lean.md).
 
 Build 0.10.301 reduces [cool glare on the full Athens turf](docs/leaves.md).
 
