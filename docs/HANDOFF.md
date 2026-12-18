@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.336** compares [terrace lighting](tier-fill.md) in the stands and on a mounted pass. Inspect sand through the second Schooling bend.
+The current build **0.10.337** compares [sand tracks](canter-marks.md) in Follow on both renderers. Inspect the coat as the rider folds.
+
+Build **0.10.336** compares [terrace lighting](tier-fill.md) in the stands and on a mounted pass. Inspect sand through the second Schooling bend.
 
 Build **0.10.335** shows [two supporters carrying a flag](brazil-stand.md). Compare the light on the spectators with the competition cutaway.
 

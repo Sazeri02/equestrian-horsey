@@ -33,6 +33,55 @@ export function priorStrides(course:Course,seed:number,print:Print){
  }
 }
 
+// Older canter tracks between obstacles. Measure the route in metres
+// so the tighter spacing of the guide points on arcs cannot bunch up
+// the steps. The local right direction in floor coordinates is (-z,x).
+export function canterTracks(course:Course,seed:number,print:Print){
+ const r=rand(seed^395121),path=course.route
+ const gates=course.g.filter(g=>g.k)
+ for(let rider=0;rider<14;rider++){
+  const phase=6.283*r(),bias=(r()+r()-1)*1.46,stride=3.21+.83*r()
+  const strength=.43+.51*r()
+  let station=0,next=1+r()*stride,lead=r()<.5?1:-1
+  for(let i=1;i<path.length;i++){
+   const [x,v]=path[i-1],[u,w]=path[i]
+   const d=Math.hypot(u-x,v-w)
+   if(d<1e-5)continue
+   const a=(u-x)/d,b=(v-w)/d
+   while(next<station+d){
+    const s=next-station
+    const [nx,nv]=path[i+1]??path[i]
+    const nd=Math.hypot(nx-u,nv-w)
+    const bend=nd<1e-5?0:clip(26*(a*(w-nv)-b*(nx-u))/(nd*(d+nd)),-1,1)
+    const turn=Math.abs(bend)
+    if(turn>.36)lead=Math.sign(bend)
+    const offset=bias+.62*Math.sin(.19*next+phase)+.38*Math.cos(.31*next-phase)
+    const line=x+a*s-b*offset,z=-v+b*s+a*offset
+    next+=stride*(.93+.14*r()-.127*turn)
+    // Hind push and fore braking. The outside pair slip farther
+    // through loose footing as the horse changes direction.
+    for(let leg=0;leg<4;leg++){
+     const fore=leg>=2,side=lead*(leg%2?1:-1)
+     const along=[-1.11,-.42,.24,1.05][leg]*(1-.17*turn)+.22*(r()-.5)
+     const lateral=side*(.115+.077*r())+.038*bend*along*along
+     const px=line+a*along-b*lateral,pz=z+b*along+a*lateral
+     if(Math.abs(px)>44.7||Math.abs(pz)>59.7)continue
+     // Take-off and landing already have separate, heavier prints.
+     if(gates.some(({p,d,l,w})=>{
+      const dx=px-p[0],dz=pz+p[1],at=dx*d[0]-dz*d[1]
+      return at> -4.8&&at<l+4.8&&Math.abs(dx*d[1]+dz*d[0])<w*.5+1
+     }))continue
+     const yaw=.29*(r()-.5)+.076*bend*along
+     const c=Math.cos(yaw),t=Math.sin(yaw),outside=Math.max(0,-side*bend)
+     const depth=strength*(.39+.46*r()+.15*outside)
+     print(px,pz,a*c-b*t,b*c+a*t,fore,depth,.032+.069*r()+.12*outside)
+    }
+   }
+   station+=d
+  }
+ }
+}
+
 // Stamp a crushed sole, two quarters and a lip of displaced material.
 // The cut edge faces opposite ways under braking and propulsion.
 // Filter in the existing field map so the marks recede with its mips.
@@ -43,7 +92,7 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
  // Remember the undisturbed brightness just under the marks. Repeated
  // stamps use up the remaining contrast instead of multiplying to black.
  const bed=sand?new Uint8Array(w*h):undefined
- priorStrides(course,seed,(x,z,fx,fz,landing,depth,drag)=>{
+ const stamp:Print=(x,z,fx,fz,landing,depth,drag)=>{
   const cx=(x+45)*density,cz=(z+60)*density
   const sign=landing?1:-1
   const reach=(.134+drag)*density
@@ -78,7 +127,9 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
     data[k+2]=data[k+2]*(1-shade)-soil*4
    }
   }
- })
+ }
+ priorStrides(course,seed,stamp)
+ if(sand)canterTracks(course,seed,stamp)
 }
 
 function shadeSand(data:Uint8ClampedArray,bed:Uint8Array,k:number,shade:number){

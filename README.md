@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.336** adds [cross-light and ground reflection](docs/tier-fill.md) to the Athens crowd at night.
+**Development build 0.10.337** adds [older canter tracks](docs/canter-marks.md) through sand turns.
+
+Build 0.10.336 adds [cross-light and ground reflection](docs/tier-fill.md) to the Athens crowd at night.
 
 Build 0.10.335 adds a [Brazilian supporter group](docs/brazil-stand.md) to the Athens jumping stands.
 

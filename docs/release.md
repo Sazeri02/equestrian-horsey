@@ -1,6 +1,10 @@
-# Development release · 0.10.336
+# Development release · 0.10.337
 
 ## Current build
+
+[Older tracks in sand](canter-marks.md) follow earlier riders through turns and deepen under their outside feet. Manifest ac77add766e9bad8 lists 49 payloads totalling 15,775,587 bytes. Estimated gzip size is 12,130,100 bytes.
+
+## Previous build · 0.10.336
 
 [The night stands](tier-fill.md) pick up the second diagonal of lamps and the colour of the riding surface. Manifest 2a7a96e000fc6681 lists 49 payloads totalling 15,774,495 bytes. Estimated gzip size is 12,129,533 bytes.
 

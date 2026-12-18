@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {priorStrides,divots} from '../web/divots'
+import {priorStrides,divots,canterTracks} from '../web/divots'
 import {coursesAt,visit} from '../content/circuit'
 import {schooling} from '../content/courses'
 
@@ -50,3 +50,45 @@ for(const sand of [true,false])for(const density of [12,20]){
  }
  assert.ok(low<87&&high>132)
 }
+
+// A constant-radius bend in the x,z plane. On a clockwise arc the
+// two longer outside slides should be on the larger circle, including
+// when the guide points are closer together.
+for(const dir of [-1,1])for(const n of [55,213]){
+ const r=14
+ const route=Array.from({length:n+1},(_,i):[number,number]=>{
+  const t=Math.PI*i/n
+  return [r*Math.cos(t),-dir*r*Math.sin(t)]
+ })
+ const slides:number[][]=[[],[]]
+ canterTracks({...schooling,route,g:[]},21337,(x,z,a,b,fore,depth,drag)=>{
+  const d=Math.hypot(x,z)
+  assert.ok(Math.abs(d-r)<3)
+  assert.ok(dir*(x*b-z*a)/d>.94)
+  slides[Number(d>r)].push(drag)
+ })
+ const mean=(a:number[])=>a.reduce((s,t)=>s+t,0)/a.length
+ const total=slides.flat().length
+ console.log({dir,n,total,inner:mean(slides[0]),outer:mean(slides[1])})
+ assert(total>680&&total<880&&mean(slides[1])>mean(slides[0])+.006)
+}
+
+let tracks=0
+for(let site=0;site<10;site++){
+ const c=visit(coursesAt(site)[3],site,0,true)
+ let count=0
+ canterTracks(c,21337+211*site,(x,z,a,b,fore,depth,drag)=>{
+  assert.ok(Math.abs(x)<=44.7&&Math.abs(z)<=59.7)
+  assert.ok(Math.abs(Math.hypot(a,b)-1)<1e-6)
+  assert.ok(drag>.03&&drag<.222&&depth>0&&depth<1)
+  for(const g of c.g)if(g.k){
+   const dx=x-g.p[0],dz=z+g.p[1]
+   const along=dx*g.d[0]-dz*g.d[1],side=dx*g.d[1]+dz*g.d[0]
+   assert.ok(along<=-4.8||along>=g.l+4.8||Math.abs(side)>=g.w/2+1)
+  }
+  count++
+ })
+ assert(count>1500)
+ tracks+=count
+}
+console.log('Canter tracks away from fences',tracks)
