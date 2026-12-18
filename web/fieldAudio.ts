@@ -56,6 +56,10 @@ export function fieldAudio(data:ArrayBuffer){
    // before it falls. Vary the texture of that release across takes.
    const liftAt=rate*(.011+.0037*((sample*5+1)%6))
    const give=[.72,1.08,.63,.85,.56,1.02][sample]
+   // A planted toe straightens the blades gradually. Separate
+   // the quiet heel lift from a driving push through longer turf.
+   const flex=rate*(.009+.0016*grain+(light?.006:0))
+   const pull=[.54,1.03,.79,.43,.89,.68][sample]*(light?.75:1)
    let lo=0,roll=0,tail=0
    const brush=new Float32Array(Math.max(out.length,grit.length))
    for(let i=0;i<brush.length;i++){
@@ -64,12 +68,19 @@ export function fieldAudio(data:ArrayBuffer){
     const raw=.87*(.42*(out[i]||0)+.58*roll)
     tail+=.13*(raw-tail)
     const u=i/liftAt
-    const y=leaves?raw:give*(.55*raw+.45*tail)*(.39+.66*u*Math.exp(1-u))
+    const spring=i/flex
+    const sweep=leaves?pull*(.28*raw+.72*tail)*spring*Math.exp(1-spring):0
+    const y=leaves?sweep:give*(.55*raw+.45*tail)*(.39+.66*u*Math.exp(1-u))
     brush[i]=y/Math.sqrt(1+1.2*y*y)*Math.min(1,(brush.length-1-i)/128)
    }
    return brush
   }
   const impact=clip(0,4800,sample)
+  // These recordings include 23–37 ms of lead-in before the
+  // largest impact. Align that peak with the forming pressure
+  // pulse on turf. Fade the exposed edge to avoid a trim click.
+  const peak=[25,23,23,26,30,33,31,28,36,29,32,29,25,27,37,29][sample]
+  const advance=turf?Math.round(rate*.001*(peak-(light?16:12)-grain*.56)):0
   // The displaced turf was a second hard tap behind the heel.
   // Let the grass move with the shoe, with a slower onset for the
   // fine rustle. In the sand the displaced grit should slide under the
@@ -112,7 +123,11 @@ export function fieldAudio(data:ArrayBuffer){
   const dragAt=.005+.002*((grain*3+sample)%11)
   const slump=rate*(.031+.004*((sample*5)%8)+(fore?.008:0))
   const fold=rate*(.014+.0031*((sample*5+grain)%8)+(fore?0:.006))
-  let blades=0
+  // Local give varies with the recorded take. Blend the leading
+  // edge into a displaced layer of turf over the first few ms.
+  const give=.16+.21*((sample*7+grain)%11)/10
+  const flatten=rate*(.008+.0017*grain+(fore?.003:0))
+  let blades=0,bed=0,press=0
   let turfLow=0,turfBody=0,sink=0
   let pad=0,under=0,grainBody=0,grainAir=0
   let fibre=0,silt=0,mid=0,base=0,roll=0
@@ -120,7 +135,7 @@ export function fieldAudio(data:ArrayBuffer){
   for(let i=0;i<pcm.length;i++){
    grainLow+=softness*((grit[i-lag]||0)/32768-grainLow)
    rounded+=softness*(grainLow-rounded)
-   const raw=(impact[i]||0)/32768
+   const raw=(impact[i+advance]||0)/32768*(turf?Math.min(1,i/112):1)
    shoe+=cushion*(raw-shoe)
    sole+=cushion*(shoe-sole)
    const load=sole/Math.sqrt(1+5.3*sole*sole)
@@ -182,6 +197,11 @@ export function fieldAudio(data:ArrayBuffer){
     shaped=(direct*shaped+(.86-direct)*turfLow+.19*turfBody)*(.39+.71*heel)
      +(.083+.008*grain)*heel*(mid-base)
      +(.019+.0028*grain)*brushTime*Math.exp(1-brushTime)*blades
+    bed+=.054*(shaped-bed)
+    const yieldAt=1/(1+(i/flatten)**2)
+    shaped+=give*yieldAt*(bed-.72*shaped)
+    press+=(.136+.009*grain)*(shaped-press)
+    shaped+=(light?.55:.49)*cover*(press-.97*shaped)
    }
    if(sand){
     // Sand under a loaded diagonal gives gradually, followed by a

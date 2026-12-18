@@ -142,7 +142,7 @@ export class Impacts{
    if(force>.09){
     const sand=c.mode===1||c.circuit?.sand
     const mix=pasture(c,e.u,e.v)
-    this.add('scuff',s,e.u,e.v,force*(sand?.059:.031),i,sand?.78:1.08,!sand&&(c.mode===0||mix===1))
+    this.add('scuff',s,e.u,e.v,force*(sand?.059:.031),i,sand?.78:1.08,!sand&&(c.mode===0||c.mode===3||mix===1))
     if(!sand&&mix>0&&mix<1)this.hits[this.hits.length-1].grassMix=mix
    }
   }

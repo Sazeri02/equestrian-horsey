@@ -1,6 +1,10 @@
-# Development release · 0.10.311
+# Development release · 0.10.312
 
 ## Current build
+
+[Grass jump-offs](grass-steps.md) now use the same grass release as the regular rounds. Manifest 8f08dcc63395642b lists 49 payloads totalling 15,760,070 bytes. Estimated gzip size is 12,123,600 bytes.
+
+## Previous build · 0.10.311
 
 [Selene’s tail](light-locks.md) shares more light across a pale lock. Manifest b0d034f64d249c00 lists 49 payloads totalling 15,759,600 bytes. Estimated gzip size is 12,123,412 bytes.
 

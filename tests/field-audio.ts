@@ -5,7 +5,7 @@ import {fieldAudio} from '../web/fieldAudio'
 import {Impacts,type Hit} from '../web/impacts'
 import {voice} from '../web/voices'
 import {breathing} from '../web/coat'
-import {visit} from '../content/circuit'
+import {visit,coursesAt} from '../content/circuit'
 import {schooling} from '../content/courses'
 import {empty,Sim} from '../web/sim'
 import {Run} from '../web/run'
@@ -121,3 +121,22 @@ for(const sand of [false,true]){
 }
 assert.deepEqual(runs[0],runs[1])
 assert.ok(poles[1].level<poles[0].level&&poles[1].rate<poles[0].rate)
+
+// A grass jump-off shares its course surface with the first round.
+// Scuffs follow the actual loss of support.
+for(const mode of [0,3])for(const sand of [false,true]){
+ const c=visit(mode===3?coursesAt(0).find(track=>track.mode===3)!:schooling,0,0,sand),s=new Float32Array(160),fx=new Impacts()
+ s[0]=200;s[4]=6;s[15]=1
+ fx.event({tick:200,type:1,limb:0,index:0,value:6,plane:0,u:0,v:0},c,s)
+ s[15]=0;s[0]+=17
+ fx.step(c,s)
+ const scuff=fx.hits.find(h=>h.kind==='scuff')!
+ assert(scuff&&scuff.tick===217&&scuff.turf===!sand)
+ for(const light of [false,true])for(let sample=0;sample<6;sample++){
+  const a=bank({...scuff,light,sample})
+  if(sand)continue
+  const power=energy(a)
+  assert(power>.1&&power<3)
+  assert(energy(a.subarray(1200))/power<(light?.22:.12))
+ }
+}
