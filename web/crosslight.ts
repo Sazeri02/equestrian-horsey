@@ -11,6 +11,17 @@ export function projectBank(p:T.Vector3,light:T.Vector3,out:T.Vector2){
  const k=h/Math.max(1,light.y-h)
  return out.set(p.x+(p.x-light.x)*k,p.z+(p.z-light.z)*k)
 }
+// Project the cone tangent to a sphere onto the horizontal ground.
+// Distances in metres. A low, distant bank stretches only the radial
+// axis. This preserves the actual width across the ray.
+export function bankEllipse(p:T.Vector3,light:T.Vector3,r:number,out:T.Vector2){
+ const dx=p.x-light.x,dz=p.z-light.z,h=light.y-p.y
+ const d2=dx*dx+dz*dz,k=h*h-r*r
+ const centre=light.y*h/k
+ out.set(light.x+dx*centre,light.z+dz*centre)
+ const minor=light.y*r/Math.sqrt(k)
+ return {major:minor*Math.sqrt(1+d2/k),minor,angle:Math.atan2(dz,dx)}
+}
 // Follow the centre of the untrimmed core lock after the collision pass.
 // Its three edge vertices rotate around the shaft on a turn. Averaging
 // them keeps the shadow from twisting with the triangular cross section.
@@ -90,16 +101,47 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
   mask.lineTo(q.x,q.y)
  }
  function stroke(r:number){mask.lineWidth=2*r*scale;mask.stroke()}
+ const tip=V()
+ function volume(x:number,y:number,z:number,r:number,m?:T.Matrix4){
+  p.set(x,y,z)
+  if(m)p.applyMatrix4(m)
+  p.applyQuaternion(root.quaternion)
+  p.y+=root.position.y
+  const {major,minor,angle}=bankEllipse(p,light,r,q)
+  mask.beginPath()
+  mask.ellipse(size*.5+scale*q.x,size*.5+scale*q.y,scale*major,scale*minor,angle,0,2*Math.PI)
+  mask.fill()
+ }
  function paint(hair:ReturnType<typeof trace>){
   const spine=bones[0].matrix,neck=bones[1].matrix,head=bones[2].matrix
-  start(-.74,1.24,0,spine);to(.54,1.23,0,spine);stroke(.365)
-  start(-.47,1.01,0,spine);to(.42,1.021,0,spine);stroke(.275)
-  start(.47,1.37,0,spine);to(.87,1.764,0,neck);stroke(.22)
-  start(.84,1.74,0,neck);to(1.092,1.97,0,head);stroke(.151)
-  start(1.115,1.93,0,head);to(1.267,1.748,0,head);stroke(.143)
-  start(1.241,1.776,0,head);to(1.404,1.492,0,head);stroke(.104)
+  // The long axis follows the bank, independent of the heading of
+  // the horse. Overlapping volumes form one silhouette per bank.
+  volume(-.65,1.277,0,.351,spine)
+  volume(-.34,1.232,0,.361,spine)
+  volume(.035,1.21,0,.365,spine)
+  volume(.396,1.248,0,.341,spine)
+  volume(.59,1.31,0,.294,spine)
+  volume(.676,1.493,0,.237,neck)
+  volume(.816,1.674,0,.201,neck)
+  volume(.966,1.835,0,.169,neck)
+  volume(1.1,1.887,0,.154,head)
+  volume(1.213,1.737,0,.124,head)
+  volume(1.348,1.554,0,.104,head)
+  start(1.217,1.737,0,head);to(1.406,1.49,0,head);stroke(.091)
+  for(const ear of actor.ears){
+   tip.set(0,.158,0).applyQuaternion(ear.quaternion).add(ear.position)
+   start(ear.position.x,ear.position.y,ear.position.z,head)
+   to(tip.x,tip.y,tip.z,head);stroke(.036)
+  }
   const hip=torso.position,hat=face.position
-  start(hip.x,hip.y,hip.z);to(hat.x,hat.y,hat.z);stroke(.148)
+  start(hip.x,hip.y,hip.z);to(hat.x,hat.y,hat.z);stroke(.103)
+  volume(hip.x,hip.y,hip.z,.163)
+  for(const u of [.33,.61]){
+   tip.lerpVectors(hip,hat,u)
+   volume(tip.x,tip.y,tip.z,.151)
+  }
+  tip.set(-.013,.061,0).applyQuaternion(face.quaternion).add(hat)
+  volume(tip.x,tip.y,tip.z,.121)
   for(const {arm,sleeve,hand,thigh,shin,shoe} of actor.limbs){
    const a=arm.position,b=sleeve.position,c=hand.position
    start(a.x,a.y,a.z);to(b.x,b.y,b.z);to(c.x,c.y,c.z);stroke(.061)

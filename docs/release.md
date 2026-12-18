@@ -1,6 +1,10 @@
-# Development release · 0.10.353
+# Development release · 0.10.354
 
 ## Current build
+
+[The Athens floodlights](beam.md) project volumes through the moving body, head, shoulders and helmet. Manifest fc837617b6f96c98 lists 49 payloads totalling 15,790,537 bytes. Estimated gzip size is 12,137,002 bytes.
+
+## Previous build · 0.10.353
 
 [The full-detail chase camera](sockets.md) saves 18,540–19,980 triangles on the tested approach. Manifest d986a706c4b79cde lists 49 payloads totalling 15,789,739 bytes. Estimated gzip size is 12,136,671 bytes.
 

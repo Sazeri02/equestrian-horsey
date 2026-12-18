@@ -75,3 +75,26 @@ for(const low of [false,true])for(let mount=0;mount<6;mount++){
  assert.deepEqual(sample(.125),crest)
  console.log({low,mount,maxError})
 }
+
+// Every point on the projected ellipse has a ray tangent to the
+// sphere. Verify across both directions and the field extremities.
+import {bankEllipse} from '../web/crosslight'
+let tangentError=0,edges=0
+for(const x of [-95,-32,0,95])for(const z of [-117,0,48,117]){
+ const bank=new Vector3(x,21,z)
+ for(const height of [1.2,2.3,3.5])for(const r of [.104,.17,.36]){
+  const centre=new Vector3(.16,height,-.31)
+  const {major,minor,angle}=bankEllipse(centre,bank,r,q)
+  assert.ok(major>=minor&&minor>=r)
+  for(let i=0;i<32;i++){
+   const a=2*Math.PI*i/32,u=major*Math.cos(a),v=minor*Math.sin(a)
+   const point=new Vector3(q.x+Math.cos(angle)*u-Math.sin(angle)*v,0,q.y+Math.sin(angle)*u+Math.cos(angle)*v)
+   const ray=point.sub(bank).normalize()
+   const gap=centre.clone().sub(bank).cross(ray).length()
+   tangentError=Math.max(Math.abs(gap-r),tangentError)
+   edges++
+  }
+ }
+}
+assert.ok(tangentError<1e-11)
+console.log({edges,tangentError})
