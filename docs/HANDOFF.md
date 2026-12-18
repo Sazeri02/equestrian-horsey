@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.319** checks [the full WebGPU scenery](azimuth.md) in motion. Time the main pass and index updates on hardware.
+The current build **0.10.320** compares [the turf from the saddle and the side](floodlit-grass.md). Inspect the takeoff patches at full resolution.
+
+Build **0.10.319** checks [the full WebGPU scenery](azimuth.md) in motion. Time the main pass and index updates on hardware.
 
 Build **0.10.318** compares [the landing breath](exhale.md) in the close camera. Inspect the moving chin strap from below.
 

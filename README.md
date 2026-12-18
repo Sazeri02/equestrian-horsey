@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.319** skips [off-camera hills, clouds and flags](docs/azimuth.md) at full WebGPU detail.
+**Development build 0.10.320** softens [the grass under the Athens floodlights](docs/floodlit-grass.md).
+
+Build 0.10.319 skips [off-camera hills, clouds and flags](docs/azimuth.md) at full WebGPU detail.
 
 Build 0.10.318 refines [the rider’s expression on landing](docs/exhale.md).
 

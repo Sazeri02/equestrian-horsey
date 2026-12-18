@@ -1,6 +1,10 @@
-# Development release · 0.10.319
+# Development release · 0.10.320
 
 ## Current build
+
+[Grass under floodlights](floodlit-grass.md) shows less contrast between tufts under the four lamp banks. Manifest 1c07c3f847e44be4 lists 49 payloads totalling 15,762,731 bytes. Estimated gzip size is 12,124,684 bytes.
+
+## Previous build · 0.10.319
 
 [WebGPU](azimuth.md) submits fewer triangles at full detail. All 14 Cinematic landing frames matched the previous release. Manifest 0fd84f53dafb5e22 lists 49 payloads totalling 15,762,517 bytes. Estimated gzip size is 12,124,552 bytes.
 

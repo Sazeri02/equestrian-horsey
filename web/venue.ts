@@ -5,7 +5,7 @@ import {droplets} from './droplets'
 import {ultramarine} from './courtyard'
 import {housing,results} from './lamps'
 import {bankYaw,bankPitch,bankHeight,daylightAxis,mastShade} from './mast'
-import {canopyStrength,grassLight} from './sward'
+import {canopyStrength,grassLight,grassBanks} from './sward'
 import {verge} from './verge'
 import {surface,caustics} from './open-water'
 import {banks as waterBanks} from './oasis'
@@ -166,7 +166,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  // the four lamp banks toward the observer than a smooth dielectric.
  // Keep the normal scan and grazing response in the lighting pass.
  const bed={map:tex,bumpMap:tex,bumpScale:.003,roughness:.94,vertexColors:true}
- const matte=c.night&&!c.circuit?.site&&(c.mode===0||c.mode===3)
+ const matte=grassBanks(c)
  const ground=mesh(sc,geo,performanceMode?new T.MeshLambertMaterial({map:tex,vertexColors:true}):
   matte?new T.MeshPhysicalMaterial({...bed,specularIntensity:.17}):new T.MeshStandardMaterial(bed))
  if(ground.material instanceof T.MeshLambertMaterial)grassShadow(ground.material)

@@ -91,13 +91,19 @@ export function groundTraffic(c:Course,grass=false){
  }
  return {wear,traffic,w,h}
 }
+// A scan contains shadows between tufts from its capture. At night
+// in Athens the other lamp banks fill those gaps. Preserve the normal
+// field, the short fibres and the relief under the moving shoes.
+export function grassBanks(c:Course){
+ return !c.circuit?.site&&c.night&&(c.mode===0||c.mode===3)&&!c.circuit?.sand
+}
 export function sward(c:Course,compact=false){
  const site=c.circuit?.site??0
  // The scanned bed and diffuse fallback have different responses
  // to the four banks. Match their grass and cut ends in Athens.
- const night=site===0&&c.night&&(c.mode===0||c.mode===3)&&!c.circuit?.sand
+ const night=grassBanks(c)
  const [red,green,blue,stress]=night?
-  (compact?[101,131,33,.21]:[89,122,24,.21]):mixes[site]
+  (compact?[108,134,42,.21]:[93,124,26,.21]):mixes[site]
  const {wear}=groundTraffic(c,true)
  return {red,green,blue,stress,wear,straw:summer(site),overcast:canopyStrength(site,c.night)}
 }

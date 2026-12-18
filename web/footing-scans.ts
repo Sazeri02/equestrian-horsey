@@ -30,7 +30,10 @@ const distortion=bends.map(({x,y,u,v,amount})=>
  `+${amount}*sin(mat2(${x},${u},${y},${v})*scanUV)`
 ).join('')
 
-export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,sand:boolean,low:boolean){
+export function tuftContrast(banks:boolean){
+ return banks?{scan:.68,clump:.53}:{scan:1.12,clump:1}
+}
+export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,sand:boolean,low:boolean,banks:boolean){
  const name=sand?'dense_sand':'grass_ground'
  const colour=images.get(name+'_diff'),relief=images.get(name+'_nor_gl')
  if(!colour||!relief)return
@@ -59,7 +62,7 @@ export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,san
    vec3 turf=sampled/vec3(.158,.117,.048);
    float cover=dot(turf,vec3(.40,.50,.10));
    float drySpot=clamp(1.09*(turf.r-turf.g),-.43,.49);
-   diffuseColor.rgb*=clamp(1.+1.12*(cover-1.),.36,1.85)
+   diffuseColor.rgb*=clamp(1.+${tuftContrast(banks).scan}*(cover-1.),.36,1.85)
      *(1.+drySpot*vec3(.34,-.09,.06));
  `
  return {albedo,fragment:`

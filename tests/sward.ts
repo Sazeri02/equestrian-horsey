@@ -99,3 +99,24 @@ for(let site=0;site<10;site++){
   assert.equal(d.wear(x,-v),a.wear(x,-v))
  }
 }
+
+// Lighting fills part of the shadow already present in the turf scan.
+// Site, time, discipline and surface all have to match.
+import {grassBanks} from '../web/sward'
+import {tuftContrast} from '../web/footing-scans'
+for(let site=0;site<10;site++){
+ const c=visit(coursesAt(site)[3],site,0,false)
+ for(const mode of [0,1,2,3] as const)for(const night of [false,true])for(const sand of [false,true]){
+  const lit=grassBanks({...c,mode,night,circuit:{...c.circuit!,sand}})
+  assert.equal(lit,site===0&&night&&!sand&&(mode===0||mode===3))
+  const {scan,clump}=tuftContrast(lit)
+  if(lit){
+   assert(scan>.55&&scan<.85&&clump>.42&&clump<.7)
+   for(const cover of [.32,.65,1,1.34,1.88]){
+    const value=1+scan*(cover-1)
+    assert(value>.36&&value<1.85)
+    assert(Math.abs(value-1)<=Math.abs(cover-1))
+   }
+  }else assert.deepEqual({scan,clump},{scan:1.12,clump:1})
+ }
+}

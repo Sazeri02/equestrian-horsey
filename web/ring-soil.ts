@@ -3,9 +3,9 @@ import {litterMap} from './litter'
 import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
 import {arenaLight} from './arena-light'
-import {sward} from './sward'
+import {sward,grassBanks} from './sward'
 import {harrow,sandTraffic} from './harrow'
-import {scannedSoil} from './footing-scans'
+import {scannedSoil,tuftContrast} from './footing-scans'
 import * as T from 'three'
 import {clip,rand,canvasTexture} from './mesh'
 import {trackWear} from './track-wear'
@@ -38,7 +38,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   fineLayer.set(mat,fine)
   mat.addEventListener('dispose',()=>fine.dispose())
  }
- const scan=scannedSoil(mat,sand,low)
+ const banks=grassBanks(c)
+ const scan=scannedSoil(mat,sand,low,banks)
  if(scan)soilScan.set(mat,scan.albedo)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const rake=harrow(c.circuit?.site??0)
@@ -83,7 +84,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      // Bright leaf edges and roller tracks lose contrast in the
      // diffuse light under the covered stand.
      const shadow=grass!.overcast?clip((1-incidence(x,z))*grass!.overcast):0
-     const d=l+tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+.019*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
+     const d=l+tone(x,z,rail,thin,patch)*(1-.54*shadow)-.038*patch+(banks?-.021:.019)*clump-.066*rail+.032*rut*rail+.045*(thin-.25)-.074*bare
      data[n++]=(red+dry*5+thin*12+bare*27+worn*9+hay*28-5*shadow)*d
      data[n++]=(green+dry*4+thin*3-bare*24-worn*6+hay*6)*d
      data[n++]=(blue+dry*3+thin*4+bare*5-worn*3+hay*14+3*shadow)*d
@@ -187,7 +188,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    vec2 crossCut=mat2(.147,.109,-.109,.147)*vBumpMapUv;
    vec3 blades=texture2D(bumpMap,crossCut).rgb;
    float tuft=clamp(blades.g/.258-.97,-.42,.57);
-   diffuseColor.rgb*=1.+tuft*vec3(.49,.46,.36);
+   diffuseColor.rgb*=1.+tuft*${tuftContrast(banks).clump.toFixed(2)}*vec3(.49,.46,.36);
   `
  const old=mat.onBeforeCompile
  mat.onBeforeCompile=(shader,renderer)=>{
@@ -236,7 +237,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?'-loose':'')
+ mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?'-loose':'')
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass
 }

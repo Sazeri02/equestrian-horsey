@@ -2,7 +2,8 @@ import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMateria
 import type {BankBinder} from './crosslight'
 import {positionWorld,output,uniform,positionLocal,normalMap,materialNormal,cameraViewMatrix,vec4,normalLocal,transformNormalToView,varying,vertexColor,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
 import type * as T from 'three'
-import {bends} from './footing-scans'
+import {grassBanks} from './sward'
+import {bends,tuftContrast} from './footing-scans'
 import {harrow} from './harrow'
 import {rollPattern} from './mowing'
 import {fineLayer,soilScan,rakedWear} from './ring-soil'
@@ -44,6 +45,7 @@ export function grain(scene:T.Scene,c:Course){
  if(m instanceof MeshStandardNodeMaterial)m.roughness=(source as T.MeshStandardMaterial).roughness
  const tex=source.bumpMap!,coord=uv(),st=coord.mul(vec2(tex.repeat.x,tex.repeat.y))
  const sand=!!c.circuit?.sand,site=c.circuit?.site??0
+ const contrast=tuftContrast(grassBanks(c))
  const local=coord.sub(.5).mul(vec2(90,-120))
  const wear=smoothstep(4,8,local.abs().sub(vec2(33,48)).max(0).length())
  let shade=materialColor.rgb.mul(1)
@@ -88,7 +90,7 @@ export function grain(scene:T.Scene,c:Course){
   const shine=lay.mul(eye.xy.dot(vec2(cut.x,cut.z))).mul(cut.strength*gain).mul(wear.mul(.87).oneMinus())
   const cutUV=vec2(st.dot(vec2(.147,-.109)),st.dot(vec2(.109,.147)))
   const tuft=texture(tex,cutUV).g.div(.258).sub(.97).clamp(-.42,.57)
-  shade=shade.mul(vec3(1.06,1,1.16).mul(shine).add(1)).mul(vec3(.49,.46,.36).mul(tuft).add(1))
+  shade=shade.mul(vec3(1.06,1,1.16).mul(shine).add(1)).mul(vec3(.49,.46,.36).mul(tuft.mul(contrast.clump)).add(1))
  }
  const fine=fineLayer.get(source)
  if(fine){
@@ -109,7 +111,7 @@ export function grain(scene:T.Scene,c:Course){
    const turf=map.div(vec3(.158,.117,.048))
    const cover=turf.dot(vec3(.4,.5,.1))
    const dry=turf.r.sub(turf.g).mul(1.09).clamp(-.43,.49)
-   shade=shade.mul(cover.sub(1).mul(1.12).add(1).clamp(.36,1.85)).mul(vec3(.34,-.09,.06).mul(dry).add(1))
+   shade=shade.mul(cover.sub(1).mul(contrast.scan).add(1).clamp(.36,1.85)).mul(vec3(.34,-.09,.06).mul(dry).add(1))
   }
  }
  const fibre=texture(tex,st).rgb.dot(vec3(.25,.65,.1)).div(sand?.514:.221)
