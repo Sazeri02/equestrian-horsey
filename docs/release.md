@@ -1,6 +1,10 @@
-# Development release · 0.10.354
+# Development release · 0.10.355
 
 ## Current build
+
+[The night bay](umber.md) retains warm pigment through takeoff. Both live software rides finished clear. Manifest c732676abad9d01d lists 49 payloads totalling 15,790,813 bytes. Estimated gzip size is 12,137,111 bytes.
+
+## Previous build · 0.10.354
 
 [The Athens floodlights](beam.md) project volumes through the moving body, head, shoulders and helmet. Manifest fc837617b6f96c98 lists 49 payloads totalling 15,790,537 bytes. Estimated gzip size is 12,137,002 bytes.
 

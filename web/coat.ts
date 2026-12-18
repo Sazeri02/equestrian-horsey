@@ -264,8 +264,17 @@ export function floodBay(g:T.BufferGeometry,m:T.MeshStandardMaterial){
   const hip=bell((x+.735-.42*(y-1.257))/.112,(y-1.257)/.197)
   const arch=bell((x-.813-.64*(y-1.685))/.091,(y-1.685)/.235)
   const glint=(blade+hip+arch)*ramp((Math.abs(z)-.043)/.109)
-  const depth=.36+.18*glint+.056*dapple(x,y,z)
-  c.setXYZ(i,r*(1-hair*(1-depth)),a*(1-hair*(.32-.24*glint)),b*(1-hair*(.35-.18*glint)))
+  // Shorter, redder hairs over the broad muscles read through the
+  // cool bank reflections. Keep the central rib cage and the long
+  // hair below the knee dark. Follow the slope of the gaskin and
+  // the shoulder rather than tinting a horizontal strip.
+  const quarter=bell((x+.739-.18*(y-1.27))/.287,(y-1.29)/.356)
+  const shoulder=bell((x-.572+.174*(y-1.265))/.225,(y-1.284)/.303)
+  const crest=bell((x-.872)/.311,(y-1.668-.726*(x-.872))/.219)
+  const gaskin=bell((x+.694-.79*(y-.835))/.129,(y-.838)/.23)
+  const warmth=Math.min(1,quarter+shoulder+.86*crest+.59*gaskin)*ramp((Math.abs(z)-.028)/.143)
+  const depth=.36+.18*glint+.056*dapple(x,y,z)+.244*warmth
+  c.setXYZ(i,r*(1-hair*(1-depth)),a*(1-hair*Math.max(0,.32-.24*glint-.064*warmth)),b*(1-hair*(.35-.18*glint+.035*warmth)))
  }
  m.roughness-=.049
  if(m instanceof T.MeshPhysicalMaterial){

@@ -155,10 +155,16 @@ for(const [low,path] of [[true,'public/thalia-lite.glb'],[false,'public/thalia.g
  floodBay(g,mat)
  assert(mat.roughness<r0&&mat.roughness>.4)
  let white=0,barrel=0,changed=0
+ const regions=[[-.74,1.29],[.574,1.27],[.872,1.668],[0,1.22]].map(([x,y])=>({x,y,n:0,sum:0}))
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i)
   const r=before.getX(i),a=before.getY(i)
   const pale=a>.28
+  if(Math.abs(p.getZ(i))>.168&&r-a>.06&&a<.145){
+   for(const region of regions)if(Math.abs(x-region.x)<.104&&Math.abs(y-region.y)<.084){
+    region.sum+=c.getX(i)/r;region.n++
+   }
+  }
   if(pale)white++
   for(let j=0;j<3;j++){
    const prev=before.getComponent(i,j),next=c.getComponent(i,j)
@@ -170,6 +176,9 @@ for(const [low,path] of [[true,'public/thalia-lite.glb'],[false,'public/thalia.g
    if(c.getX(i)<r*.55&&c.getY(i)>a*.62)changed++
   }
  }
- console.log({path,white,barrel,changed})
+ const tones=regions.map(region=>region.sum/region.n)
+ console.log({path,white,barrel,changed,tones})
+ assert.ok(tones[3]<.49)
+ for(const warm of tones.slice(0,3))assert.ok(warm>tones[3]+.116&&warm<.88)
  assert(white>0&&barrel>15&&changed>barrel*.86)
 }

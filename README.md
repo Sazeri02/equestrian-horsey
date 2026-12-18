@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.354** projects [the horse and rider under three secondary lights](docs/beam.md) in Athens.
+**Development build 0.10.355** restores [the warm bay shoulder and quarters under the Athens lights](docs/umber.md).
+
+Build 0.10.354 projects [the horse and rider under three secondary lights](docs/beam.md) in Athens.
 
 Build 0.10.353 skips [distant post slots](docs/sockets.md) when riding.
 

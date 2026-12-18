@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.354** projects [the horse and rider under the secondary banks](beam.md). Compare dark bay pigment on a turn.
+The current build **0.10.355** restores [warmth in the night bay](umber.md). Check the line of the hindquarters during collection.
+
+Build **0.10.354** projects [the horse and rider under the secondary banks](beam.md). Compare dark bay pigment on a turn.
 
 Build **0.10.353** adds [camera-dependent slot detail](sockets.md). Review lighting from the secondary masts in Athens.
 
