@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.301** updates [the full night grass material](leaves.md). Check the track where the blades end and the scanned bed begins.
+The current build **0.10.302** checks [the reaction of the first rows](lean.md). Scrub from impact to recovery and back.
+
+Build **0.10.301** updates [the full night grass material](leaves.md). Check the track where the blades end and the scanned bed begins.
 
 Build **0.10.300** adjusts [grass colour in Athens under lights](olive.md). Compare the ground at the far rail and under the horse.
 

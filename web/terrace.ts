@@ -659,20 +659,26 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
    if(b.mesh.visible){
     // Lean the first rows toward a falling rail, measured from their
     // fixed seat. Always start from the original positions on a seek.
-    if(b.moved||distance<66){
+    // Only copy the rest buffer when releasing an earlier lean.
+    // A first reaction already starts with those positions. Skip
+    // untouched banks during the delay and after the response.
+    const active=distance<66&&age>.124+distance*.0073&&age<1.76+.278+distance*.0073
+    if(b.moved||active){
      const p=b.mesh.geometry.getAttribute('position') as T.BufferAttribute
      const ends=b.mesh.geometry.userData.ends as number[]
      let changed=false
-     p.array.set(b.atRest)
-     if(distance<66)for(let j=0;j<b.people.length;j++){
+     if(b.moved)p.array.set(b.atRest)
+     if(active)for(let j=0;j<b.people.length;j++){
       const a=b.people[j],lean=response(age,distance,a.phase)
       if(lean<=0)continue
       changed=true
+      const dx=.132*sin(a.yaw),dz=.132*cos(a.yaw)
       for(let h=ends[j];h<ends[j+1];h++){
        const k=3*h,weight=clip((b.atRest[k+1]-a.y-.46)*1.3)*lean
-       p.array[k]+=.132*sin(a.yaw)*weight
+       if(weight===0)continue
+       p.array[k]+=dx*weight
        p.array[k+1]-=.038*weight
-       p.array[k+2]+=.132*cos(a.yaw)*weight
+       p.array[k+2]+=dz*weight
       }
      }
      if(changed||b.moved)p.needsUpdate=true

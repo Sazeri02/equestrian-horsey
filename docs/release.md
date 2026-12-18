@@ -1,6 +1,10 @@
-# Development release · 0.10.301
+# Development release · 0.10.302
 
 ## Current build
+
+[The front rows](lean.md) reuse the seat direction when reacting to a fallen pole. Manifest 753e0e3fa7155497 lists 49 payloads totalling 15,753,734 bytes. Estimated gzip size is 12,120,748 bytes.
+
+## Previous build · 0.10.301
 
 [The full turf](leaves.md) reflects less of the white banks under the night sky. Manifest d9eab61cf2a56088 lists 49 payloads totalling 15,753,645 bytes. Estimated gzip size is 12,120,723 bytes.
 

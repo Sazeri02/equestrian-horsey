@@ -91,3 +91,32 @@ for(const low of [false,true])for(const mode of [0,1,3] as const){
  s[24]++;animate(s);assert.equal(finish.x,0)
  animate(s,.83);assert.equal(finish.x,mode===1?0:.83)
 }
+
+// Move a reacting bank in and out of the articulated range. Include
+// a direct seek past the reaction as well as the ticking recovery.
+for(const low of [true,false]){
+ const sc=new Scene(),s=new Float32Array(256)
+ const [x,v]=schooling.g[1].p
+ const people:Patron[]=Array.from({length:8},(_,k)=>({
+  x:x+6+.63*k,y:1,z:-v+9,kind:k,shirt:k%3,phase:.7*k,
+  size:1,width:1,shade:1,yaw:k*.63,lean:.13,row:0
+ }))
+ const pose=terraces(sc,schooling,low,[{x:x+6,z:9-v,people}])
+ const mesh=sc.getObjectByName('Tier front') as Mesh
+ const positions=mesh.geometry.getAttribute('position')
+ const sample=(tick:number,near=false)=>{
+  s[0]=tick;s[65]=-210;s[1]=near?x+6:x-35;s[2]=v-9;pose(s)
+  assert.equal(mesh.visible,!near)
+  return positions.array.slice()
+ }
+ const rest=sample(181),react=sample(276)
+ assert.notDeepEqual(react,rest)
+ assert.deepEqual(sample(211),rest)
+ assert.deepEqual(sample(276),react)
+ assert.deepEqual(sample(288,true),rest)
+ assert.deepEqual(sample(276),react)
+ assert.deepEqual(sample(468),rest)
+ assert.deepEqual(sample(276),react)
+ for(let i=277;i<=479;i++)sample(i)
+ assert.deepEqual(sample(480),rest)
+}
