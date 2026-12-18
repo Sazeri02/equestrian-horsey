@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.315** softens [overlapping hoof marks in sand](docs/ochre.md).
+**Development build 0.10.316** lifts [the poll through tight canter turns](docs/corner.md).
+
+Build 0.10.315 softens [overlapping hoof marks in sand](docs/ochre.md).
 
 Build 0.10.314 follows [the moving tail in the night shadows](docs/beam.md).
 

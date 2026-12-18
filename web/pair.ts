@@ -19,7 +19,7 @@ import {habit,coatButtons,tailPattern} from './habit'
 import {saddlecloth,flap} from './saddlecloth'
 import {frontPanel} from './equipment'
 import {definition,guard} from './guard'
-import {carriageHeight,carriageOffset,flightJaw,rebalance} from './carriage'
+import {carriageHeight,carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {mountBody} from './conformation'
 import {throat} from './throat'
 import {crest,height as crestHeight} from './mane'
@@ -433,10 +433,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
   const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle*(1-.41*gallop),bend,arc,landing)
   const baseAngle=mix(baseNod,lift,carriage)
-  const nod=baseAngle+offset.nod+loadBlend*(.019*walk*sin(2*phase-.49)+.027*runWeight*sin(phase-.81))
+  const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
+  const nod=baseAngle+offset.nod+pollLift+loadBlend*(.019*walk*sin(2*phase-.49)+.027*runWeight*sin(phase-.81))
   // Keep a soft jaw as the base of the neck pivots. Let the bit
   // travel with the crest instead of swinging out on the up beat.
-  const jaw=mix(baseAngle*.31,-.276+.193*gallop-.79*(lift+rocking),carriage)+offset.jaw
+  const jaw=mix(baseAngle*.31,-.276+.193*gallop-.79*(lift+rocking),carriage)+offset.jaw-.68*pollLift
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))

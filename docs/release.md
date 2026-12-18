@@ -1,6 +1,10 @@
-# Development release · 0.10.315
+# Development release · 0.10.316
 
 ## Current build
+
+[The cantering horse](corner.md) carries its head higher through tight turns. Manifest 0caaadc69f53b57f lists 49 payloads totalling 15,761,276 bytes. Estimated gzip size is 12,124,112 bytes.
+
+## Previous build · 0.10.315
 
 [The sand around each fence](ochre.md) keeps some of its original colour when several sets of hoofprints overlap. Manifest da4af67203030990 lists 49 payloads totalling 15,761,058 bytes. Estimated gzip size is 12,124,027 bytes.
 

@@ -55,3 +55,16 @@ export function flightJaw(arc:number,mount:number,spread:number){
  const settle=smooth((arc-.517)/.328)
  return ((reach[mount]??reach[0])+.045*smooth((spread-.32)/1.32))*open*(1-settle)
 }
+
+// On a tight turn the poll settles less deeply onto leading fore support.
+// Ease the lift at the top of the nod and at speed. The caller supplies
+// the canter and jump envelope already used for the stride.
+export function turnLift(bend:number,beat:number,gallop:number,collection:number,carriage:number,mount:number){
+ const support=.5-.5*beat
+ const weight=smooth((Math.abs(bend)-.22)/.56)*carriage
+ // A quiet canter has less nod to take up. Keep the average lift
+ // while leaving room for the poll to follow the leading forefoot.
+ const range=styles[mount]?.range??0
+ const amplitude=Math.max(.016,.066+Math.min(0,1.2*range))
+ return weight*(.074+amplitude*(support-.5))*(1-.63*gallop)*(1-.58*collection)
+}

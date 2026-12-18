@@ -112,7 +112,8 @@ try{
  assert.ok(results.turn>.6)
  for(const m of results.stats){
   assert.ok(m.step<.006)
-  assert.ok(m.contact<1e-6&&m.apex===0)
+  // Composed rotations about the poll preserve the pivot to floating-point precision.
+  assert.ok(m.contact<1e-6&&m.apex<1e-12)
  }
  for(const measure of [m=>m.max-m.min,m=>m.inside]){
   assert.equal(new Set(results.stats.map(m=>measure(m).toFixed(3))).size,6)

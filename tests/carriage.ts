@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {mounts} from '../content/circuit'
-import {carriageOffset,flightJaw,rebalance} from '../web/carriage'
+import {carriageOffset,flightJaw,rebalance,turnLift} from '../web/carriage'
 
 const tau=2*Math.PI,zero={nod:0,jaw:0,yaw:0}
 const signatures=new Set<string>(),bends=new Set<number>()
@@ -73,3 +73,28 @@ for(const [i] of mounts.entries()){
 }
 assert.equal(folds.size,mounts.length)
 console.log('Smooth poll rotation on both sides of the crest across',folds.size,'mounts')
+
+// Both reins should see the same lift on mirrored bends. The trough of
+// the stride rises more than the crest. Leave straight reaches alone.
+for(let i=0;i<=120;i++){
+ const beat=Math.cos(i*tau/120)
+ const lift=(bend:number,speed=0,collect=0,cycle=1)=>turnLift(bend,beat,speed,collect,cycle,0)
+ assert.equal(lift(0),0)
+ assert.equal(lift(.22),0)
+ assert.equal(lift(.8,0,0,0),0)
+ assert.ok(lift(.8,1)<lift(.8)&&lift(.8,0,1)<lift(.8))
+ for(let j=1;j<=100;j++){
+  const a=lift(j/100),b=lift((j-1)/100)
+  assert.equal(a,lift(-j/100))
+  assert.ok(a>=b&&a-b<.003&&a<=.10701)
+ }
+}
+assert.ok(turnLift(.78,-1,0,0,1,0)>2*turnLift(.78,1,0,0,1,0))
+
+// Preserve the mean lift on Selene, with a smaller correction to her nod.
+const turn=(mount:number,beat:number)=>turnLift(.8,beat,0,0,1,mount)
+assert.ok(turn(3,-1)-turn(3,1)<.02)
+for(const [i] of mounts.entries()){
+ assert.ok(turn(i,-1)>turn(i,1))
+ assert.ok(Math.abs(turn(i,-1)+turn(i,1)-.148)<1e-12)
+}
