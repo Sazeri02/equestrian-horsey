@@ -80,3 +80,46 @@ for(const low of [true,false])for(const dress of [false,true])for(const side of 
  assert.equal(root.children.reduce((n,o)=>n+(o as Mesh).geometry.index!.count/3,0),triangles)
  console.log({low,dress,side,triangles,batches:mats.size})
 }
+
+import {MeshBasicMaterial,DoubleSide,Raycaster} from 'three'
+import {bonnetShape} from '../web/bonnet'
+for(const low of [true,false]){
+ const {g,hem}=bonnetShape(low)
+ const cloth=new Mesh(g,new MeshBasicMaterial({side:DoubleSide}))
+ const p=g.attributes.position,n=g.attributes.normal
+ const axis=new Vector3(1.13,1.91,0)
+ let alignment=1
+ for(let i=0;i<p.count;i++){
+  const a=new Vector3().fromBufferAttribute(p,i).sub(axis).normalize()
+  alignment=Math.min(alignment,a.dot(new Vector3().fromBufferAttribute(n,i)))
+ }
+ console.log({low,alignment})
+ assert.ok(alignment>.8)
+ const idx=g.index!
+ for(let i=0;i<idx.count;i+=3){
+  const [a,b,c]=[0,1,2].map(k=>new Vector3().fromBufferAttribute(p,idx.getX(i+k)))
+  const normal=b.sub(a).cross(c.sub(a)).normalize()
+  assert.ok(normal.dot(a.sub(axis).normalize())>.75,"Folded temple panel")
+ }
+ for(let i=0;i<hem.length;i++){
+  const [x,y,z]=hem[i],[u,v,w]=hem[hem.length-1-i]
+  assert.ok(Math.hypot(x-u,y-v,z+w)<1e-6)
+  assert.ok(y>1.965)
+ }
+ // Above the exposed lower edge the leather must sit under the knit.
+ const root=new Group()
+ headstall(root,low)
+ const edge=(root.getObjectByName('Browband') as Mesh).geometry.attributes.position
+ const ray=new Raycaster()
+ let hits=0,min=1
+ for(let i=0;i<edge.count;i++){
+  const v=new Vector3().fromBufferAttribute(edge,i)
+  const normal=v.clone().sub(axis).normalize()
+  ray.set(v.addScaledVector(normal,.1),normal.negate())
+  const q=ray.intersectObject(cloth)[0]
+  if(!q)continue
+  min=Math.min(min,.1-q.distance);hits++
+ }
+ console.log({low,hits,min})
+ assert.ok(hits>.36*edge.count&&min>.0005)
+}

@@ -1,3 +1,4 @@
+import {bonnet,cotton} from './bonnet'
 import {snaffle} from './snaffle'
 import {softenWithers} from './withers'
 import {reinEnd} from './keeper'
@@ -187,10 +188,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  oval(tack,hide,.232,1.658,0,.092,.044,.144).rotation.z=.28
  bake(tack)
  const nostrils:((value:number)=>void)[]=[]
+ const cover=field?.circuit&&mount===2&&!xc&&!dress?cotton(low,true):undefined
  const ears:T.Group[]=[],eyes:((blink:number)=>void)[]=[],nose:T.Group[]=[],feet:T.Group[]=[]
  // Head, noseband, cheekpieces, browband, two bit rings and a separate mouth line
  for(const side of sx){
-  ears.push(earUnit(head,side,low,mount))
+  ears.push(earUnit(head,side,low,mount,cover))
   eyes.push(eyeUnit(head,side,low,mount))
   const wing=muzzle(head,side,low,mount)
   nose.push(wing.nose);nostrils.push(wing.set)
@@ -200,7 +202,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const moveChin=chin(horse)
  head.add(lip)
  headstall(details,low)
- const setForelock=forelock(head,low,dress,mount)
+ if(cover)bonnet(details,low)
+ const setForelock=cover?undefined:forelock(head,low,dress,mount)
  bake(details)
  const {mane,set:setMane}=crest(root,horse,dress,low,mount,mode===0)
  if(mane.getObjectByName('Button plaits'))shadeCrest(horse.geometry,crestHeight)
@@ -547,7 +550,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   deform?.(breath,k,bend,active,t,phase,air?1-ease(clip(arc/.17)):ease(clip(landing/.26)),focus.close)
   const touch=air?(arc-1)*s[43]:landing
   setMane(t,speed,sway,touch)
-  setForelock(t,speed,sway,touch)
+  setForelock?.(t,speed,sway,touch)
   tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36])
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
   const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)

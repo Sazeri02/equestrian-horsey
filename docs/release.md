@@ -1,6 +1,10 @@
-# Development release · 0.10.338
+# Development release · 0.10.339
 
 ## Current build
+
+[Sienna’s green bonnet](fly-bonnet.md) covers the forelock and flexes with each ear in Grand Prix jumping. Manifest 056e8b260db4b416 lists 49 payloads totalling 15,778,954 bytes. Estimated gzip size is 12,131,718 bytes.
+
+## Previous build · 0.10.338
 
 [The riding coat](jacket-gathers.md) gathers across the lower back and flattens on each side as the rider reaches. Manifest 445b31c284b5b6dd lists 49 payloads totalling 15,776,956 bytes. Estimated gzip size is 12,130,730 bytes.
 

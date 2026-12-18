@@ -219,7 +219,7 @@ export function earFlex(g:T.BufferGeometry,side:number){
  g.morphAttributes.normal=[new T.BufferAttribute(dn,3)]
 }
 
-export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
+export function earUnit(parent:T.Group,side:number,low:boolean,mount=0,cover?:T.MeshStandardMaterial){
  const pigment=grooming[mount]
  const ear=group(parent,1.067,2.021,.073*side)
  const n=low?18:36,rows=low?12:23
@@ -231,6 +231,15 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
  function shell(angle:number,b:number):[T.Vector3,T.Color]{
   const q=cos(angle),s=sin(angle)*side,swell=sin(pi*b)
   const w=(.028+.029*sin(pi*b**.83))*Math.pow(1-b,.53)+.0009
+  if(cover){
+   // A fitted elastic sleeve bridges the opening of the ear.
+   // Preserve the pinna pivot, flexible tip and ear-specific yaw.
+   const r=w+.003*(1-b**4)
+   const v=V(r*(q*.91-.17)+.027*b-.012*swell,.193*b,
+    side*(r*s+.017*swell-.005*b**3))
+   const k=.59+.56*swell+.14*cos(6*angle+4*b)
+   return [v,new T.Color(k,k,k)]
+  }
   const lip=Math.exp(-34*(q-.49+.076*s)**2)
   const cup=Math.pow(Math.max(0,q),1.58)*clip(b*5.7)
   const back=Math.max(0,-q),fold=Math.exp(-32*(s+.36-.42*b)**2)*back
@@ -257,11 +266,15 @@ export function earUnit(parent:T.Group,side:number,low:boolean,mount=0){
   const i=j*(n+1),a=V().fromBufferAttribute(normal,i).add(V().fromBufferAttribute(normal,i+n)).normalize()
   for(const k of [i,i+n])normal.setXYZ(k,a.x,a.y,a.z)
  }
+ earFlex(skin,side)
+ if(cover){
+  mesh(ear,skin,cover).name='Ear sleeve'
+  return ear
+ }
  const nap=naps[side<0?0:1]
  const coat=soft(.68)
  coat.map=nap
  if(!low){coat.bumpMap=nap;coat.bumpScale=.00055}
- earFlex(skin,side)
  mesh(ear,skin,coat).name='Ear shell'
  if(!low){
   // Roots follow the actual cup and turn into it. A smaller fringe
