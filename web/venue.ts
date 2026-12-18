@@ -465,7 +465,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  const crowd=terraces(sc,c,performanceMode,bays,guests)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)
- const seating=(s:Float32Array)=>{crowd(s);press?.(s);flags?.(s)}
+ const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s)}
  if(performanceMode){
   cells(sc,seat(false),seats,26)
   cells(sc,seat(true),backs,26)
@@ -849,11 +849,11 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   if(footing){footing.stepAt(mark||{x,v,dir,tick,limb,speed});return}
   tracks.setMatrixAt(trackn++%800,new T.Matrix4().makeRotationY(-dir).setPosition(x,field(c,x,-v)+(c.mode===2?.054:.006),-v))
   tracks.count=Math.min(trackn,800);tracks.instanceMatrix.needsUpdate=true
- },update:(s:Float32Array,cam=0)=>{
+ },update:(s:Float32Array,cam=0,touchdown=Infinity)=>{
   border?.(cam===3,s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){
-   arena?.seating(s);arena?.weather?.(s[0]);attend?.(s);peopleFrame=s[0]
+   arena?.seating(s,touchdown);arena?.weather?.(s[0]);attend?.(s);peopleFrame=s[0]
   }
   if(level<2||s[0]<treeFrame||s[0]-treeFrame>=8){
    grove?.(s);treeFrame=s[0]

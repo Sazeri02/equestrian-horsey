@@ -291,6 +291,21 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     if(low&&r!==0)far.push(f+r,f+r+1,f+r+5,f+r,f+r+5,f+r+4)
    }
   }
+  // In the upper seats, reserve negative attention phases for a pair
+  // of free hands. Encode the move from lap to chest in the same bytes
+  // used for head pivots. Leave flags, programmes and cameras alone.
+  const free=upper&&!camera&&!paper&&!a.corner&&a.team===undefined&&k!==7
+  const pulse=1+Math.round(126*(.5+.5*sin(phase*13.71)))
+  function applause(first:number,count:number,side:number,weight:number,elbow=false){
+   if(!free)return
+   while(gaze.length<first*4)gaze.push(0)
+   for(let i=0;i<count;i++){
+    const y=(elbow?.059:.29-.032*side)*a.size
+    // Store the seated yaw, signed arm side and weight. The vertical
+    // component also distinguishes elbow (below 0.1 m) from palm.
+    gaze.push(Math.round(Math.atan2(s,c)*127/Math.PI),side*Math.round(127*weight),Math.round(y*254),-pulse)
+   }
+  }
   // Creased triangles run around the outside of each forearm. They
   // terminate at the lap, a programme or the two eyepieces. Fingers
   // and raised cameras use separate volumes in the close-range model.
@@ -303,7 +318,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    const x=j*(waving?.221:camera?.103:paper?.159:k===7?.16:.06)
    const reach=holding?.433:waving?.35-.29*high:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
-   if(!low||waving||camera){
+   if(!low||waving||camera||free){
     const armStart=tri.length
     // Keep the forearm solid in oblique views. Build its sections
     // normal to the long axis and carry a smaller hand past the wrist.
@@ -316,8 +331,8 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
      const sides=low&&!camera?3:4
      // A camera at eye level bends the elbow sharply. Share one
      // cross-section at the bend, perpendicular to the bisector.
-     const continuation=camera&&a===joint
-     const bisect=camera&&b===joint?V().subVectors(palm,joint).normalize().add(axis).normalize():axis
+     const continuation=(camera||free)&&a===joint
+     const bisect=(camera||free)&&b===joint?V().subVectors(palm,joint).normalize().add(axis).normalize():axis
      for(let k=continuation?1:0;k<layers.length;k++){
       const direction=k===layers.length-1?bisect:axis
       side.set(1,0,0).cross(direction).normalize()
@@ -325,6 +340,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
       const [along,radius,scale,col,light]=layers[k]
       const u=a.x+(b.x-a.x)*along,v=a.y+(b.y-a.y)*along,w=a.z+(b.z-a.z)*along
       const first=pos.length/3
+      applause(first,sides,j,clip(along),a!==joint)
       for(let i=0;i<sides;i++){
        const angle=2*Math.PI*(i+.5)/sides,dx=radius*cos(angle),dy=radius*sin(angle)*scale
        vertex(u+side.x*dx+up.x*dy,v+side.y*dx+up.y*dy,w+side.z*dx+up.z*dy,col,light)
@@ -337,13 +353,13 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     }
     ring(shoulder,joint,[
      [-.1,.087,1.18,cloth,1.1],[.56,.084,1.06,cloth,.99],
-     [.59,.069,1,skin[k],.59],[camera?1:1.1,camera?.079:.064,camera?.85:.98,skin[k],.81]
+     [.59,.069,1,skin[k],.59],[camera||free?1:1.1,camera?.079:.064,camera?.85:.98,skin[k],.81]
     ])
     ring(joint,palm,[
      [-.08,.065,1,skin[k],.91],
-     ...(camera?[[.24,.066,1,skin[k],.92]]:[]),
+     ...(camera||free?[[.24,.066,1,skin[k],.92]]:[]),
      [.76,.04,1,skin[k],.79],
-     [1,.049,1.21,skin[k],1.03],[1.17,.009,1,skin[k],.83]
+     [1,free?.064:.049,1.21,skin[k],1.03],[1.17,free?.026:.009,1,skin[k],.83]
     ])
     if(waving)place(x,hand,reach,a.grip=V())
     // A raised arm has a narrow silhouette and a flag at its tip.
@@ -393,7 +409,15 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     vertex(e,elbow-.034,z-.051,skin[k],.52)
     t(0,9,2);t(2,9,4);t(1,3,10);t(0,1,10)
    }
-   if(camera)proxy.push(...tri.splice(cheap))
+   if(free){
+    applause(f,1,j,0,true)
+    applause(f+1,2,j,1,true)
+    applause(f+3,2,j,1)
+    applause(f+5,2,j,0,true)
+    applause(f+7,2,j,.6,true)
+    applause(f+9,pos.length/3-f-9,j,1,true)
+   }
+   if(camera||free)proxy.push(...tri.splice(cheap))
   }
   // Preserve the raised sleeve, hand or programme in silhouette.
   if(paper)patch(0,1.207,.136,.088,.36,0xeee7d8,.025*sin(phase),-.043)
@@ -470,10 +494,12 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
  // The GPU adapter can load independently of this module. A scene
  // owns its live target even across development module replacements.
  sc.userData.terraceTarget=target.value
+ const finish={value:V()}
+ sc.userData.terraceFinish=finish.value
  watch.customProgramCacheKey=()=>'terrace-attention'
  watch.onBeforeCompile=shader=>{
-  shader.uniforms.competitor=target
-  shader.vertexShader='attribute vec4 attention; uniform vec3 competitor;\n'+shader.vertexShader
+  shader.uniforms.competitor=target;shader.uniforms.applause=finish
+  shader.vertexShader='attribute vec4 attention; uniform vec3 competitor, applause;\n'+shader.vertexShader
    .replace('#include <beginnormal_vertex>',`
     #include <beginnormal_vertex>
     vec2 offsetXZ=attention.xy*.4;
@@ -495,6 +521,21 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
     #include <begin_vertex>
     transformed.xz+=turnHead*offsetXZ-offsetXZ;
     transformed.y+=nod;
+    if(attention.w<0.&&applause.x>0.){
+     float id=-attention.w;
+     float age=applause.x-.13-.39*id;
+     float lift=smoothstep(0.,.31,age);
+     float cycle=max(0.,age-.24)*(2.12+1.29*id);
+     float close=pow(abs(sin(3.141593*cycle)),3.);
+     float amount=abs(attention.y);
+     float palm=step(.2,attention.z);
+     float yaw=attention.x*3.141593;
+     vec3 joint=vec3(.012,.061,.015);
+     vec3 hand=vec3(.082-.099*close,.5*attention.z+.016*close,-.031);
+     vec3 d=mix(joint*mix(amount,1.,palm),hand,palm*amount);
+     d.x*=sign(attention.y);
+     transformed+=lift*vec3(dot(d.xz,vec2(cos(yaw),sin(yaw))),d.y,d.z*cos(yaw)-d.x*sin(yaw));
+    }
    `)
  }
  const group=(p:Patron[],name:string)=>{
@@ -568,7 +609,8 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
  })
  const anchor=new T.Matrix4(),pivot=new T.Matrix4(),body=new T.Matrix4(),head=new T.Matrix4()
  const scale=V(),tint=new T.Color(),rotation=new T.Euler(0,0,0,'YXZ')
- return (s:Float32Array)=>{
+ return (s:Float32Array,touchdown=Infinity)=>{
+  finish.value.x=(c.mode===0||c.mode===3)&&s[19]<0&&s[24]===c.g.length-1&&Number.isFinite(touchdown)?touchdown:0
   const time=s[0]/120,x=s[1],z=-s[2]
   target.value.set(x,time,z)
   guestsAt?.(x,z,time)

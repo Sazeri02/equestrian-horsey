@@ -60,3 +60,34 @@ for(const low of [false,true])for(const kind of [0,6]){
  }
  assert.equal(barrels.size,(kind===0?1:2)*(2*(low?6:8)+1))
 }
+
+// Only pairs with two empty hands in the upper rows can applaud. The
+// reaction begins at the last landing in both jumping formats. Rewind
+// before that fence and leave earlier landings and dressage quiet.
+for(const low of [false,true])for(const mode of [0,1,3] as const){
+ const sc=new Scene()
+ const people:Patron[]=Array.from({length:8},(_,kind)=>({
+  kind,x:kind*1.5,y:3,z:-2,yaw:.7,width:1,size:1,shirt:0,
+  row:7,phase:kind*.8,lean:.14,shade:1
+ }))
+ const c={...schooling,mode}
+ const animate=terraces(sc,c,low,[{x:0,z:0,people}])
+ const mesh=sc.getObjectByName('Tier rear') as Mesh
+ const {attention,position}=mesh.geometry.attributes
+ const hands=new Set<number>(),clocks=new Set<number>()
+ for(let i=0;i<position.count;i++){
+  if(attention.getW(i)>=0||attention.getZ(i)<.2)continue
+  const who=Math.round(position.getX(i)/1.5)
+  hands.add(Math.sign(attention.getY(i))*(who+1))
+  clocks.add(attention.getW(i))
+ }
+ assert.deepEqual([...hands].sort((a,b)=>a-b),[-5,-4,-2,2,4,5])
+ assert.equal(clocks.size,3)
+ const s=new Float32Array(192),finish=sc.userData.terraceFinish
+ s[24]=c.g.length-1;s[19]=.69
+ animate(s,1.7);assert.equal(finish.x,0)
+ s[19]=-1;animate(s,.83);assert.equal(finish.x,mode===1?0:.83)
+ s[24]--;animate(s,1.1);assert.equal(finish.x,0)
+ s[24]++;animate(s);assert.equal(finish.x,0)
+ animate(s,.83);assert.equal(finish.x,mode===1?0:.83)
+}

@@ -1,6 +1,10 @@
-# Development release · 0.10.293
+# Development release · 0.10.294
 
 ## Current build
+
+[The last fence](applause.md) starts a ripple of applause in the upper seats. Manifest d8ab66be784e7b1d lists 49 payloads totalling 15,751,994 bytes. Estimated gzip size is 12,120,005 bytes.
+
+## Previous build · 0.10.293
 
 [The close view](hat.md) tracks the highlights on the crown through takeoff and recovery. Manifest 3601385412174ae1 lists 49 payloads totalling 15,750,051 bytes. Estimated gzip size is 12,119,182 bytes.
 

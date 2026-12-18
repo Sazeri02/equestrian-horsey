@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.293** adjusts [the helmet and the shadow on the rider](hat.md). Check the shade over the eyelids in side light.
+The current build **0.10.294** adds [a response to the last landing](applause.md). Watch the hands in the upper seats.
+
+Build **0.10.293** adjusts [the helmet and the shadow on the rider](hat.md). Check the shade over the eyelids in side light.
 
 Build **0.10.292** adds the [pergola oxer](pergola.md). Inspect the leaves in motion at higher resolutions and check the pots from the return line.
 
