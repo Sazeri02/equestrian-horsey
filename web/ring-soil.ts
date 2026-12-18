@@ -1,3 +1,4 @@
+import {bankFooting} from './fence-light'
 import {divots} from './divots'
 import {litterMap} from './litter'
 import {mastShade} from './mast'
@@ -100,6 +101,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   }
   divots(data,w,h,c,seed,sand,sun)
   ctx.putImageData(buffer,0,0)
+  if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   ctx.scale(density,density);ctx.translate(45,60)
   trackWear(ctx,c,seed,sand)
   railShade(ctx,c,sun)

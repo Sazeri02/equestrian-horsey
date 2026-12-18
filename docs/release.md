@@ -1,6 +1,10 @@
-# Development release · 0.10.328
+# Development release · 0.10.329
 
 ## Current build
+
+[Floodlit Athens jumps](bank-footing.md) cast overlapping shadows from three secondary banks onto both surfaces. Manifest d6d25c16faa0ff2d lists 49 payloads totalling 15,769,001 bytes. Estimated gzip size is 12,127,360 bytes.
+
+## Previous build · 0.10.328
 
 [Athens course markers](number-blocks.md) show the number and combination letter on all four sides. Manifest 896a4a928955f8c7 lists 49 payloads totalling 15,768,346 bytes. Estimated gzip size is 12,127,130 bytes.
 

@@ -68,3 +68,37 @@ assert.equal(fenceLight(scene,key,7),undefined)
 assert.equal(fenceLight(scene,key,8),undefined)
 assert.equal(upright.position.x,-2)
 console.log('3360 shadow windows, raised and fallen rails, static support, rewind and indoor exclusions passed')
+
+import {fixedBank} from '../web/fence-light'
+import {secondaryBanks} from '../web/crosslight'
+// A narrow block at known height, seen from the three real masts.
+// The centre ray hits the floor beyond the block, even off centre.
+// The moving rail must leave no shadow in this static texture.
+const trial=new T.Scene(),fixture=group(trial,17,0,23)
+fixture.userData.fence=true
+fixture.rotation.y=.71
+const sign=box(fixture,0xffffff,1.2,1.42,0,.51,.032,.34)
+const pole=group(fixture,0,1.9,0)
+pole.userData.jumpingPole=true
+box(pole,0xffffff,0,0,0,4,.102,.102)
+const centre=sign.getWorldPosition(V()),occupied=new Set<number>()
+assert.equal(secondaryBanks.length,3)
+for(const light of secondaryBanks){
+ fixedBank(trial,light,pixels,width)
+ const q=centre.clone().sub(light).multiplyScalar(light.y/(light.y-centre.y)).add(light)
+ const k=sample(q.x,q.z)
+ occupied.add(k)
+ assert.equal(pixels[k],255)
+ assert.equal(pixels[sample(centre.x,centre.z)],0)
+ const first=pixels.slice()
+ pole.position.y=.055
+ fixedBank(trial,light,pixels,width)
+ assert.deepEqual(pixels,first)
+ pole.position.y=1.9
+ sign.visible=false
+ fixedBank(trial,light,pixels,width)
+ assert(!pixels.some(Boolean))
+ sign.visible=true
+}
+assert.equal(occupied.size,3)
+console.log('Three finite light positions, fixed geometry, dropped rail exclusion and mask reuse passed')

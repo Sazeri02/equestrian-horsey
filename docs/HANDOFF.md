@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.328** checks [fence numbers](number-blocks.md) on both surfaces. Review shadows around the wings on floodlit sand.
+The current build **0.10.329** checks [the floodlit ring](bank-footing.md) in guided rounds. Profile arena setup and measure input latency on a physical GPU.
+
+Build **0.10.328** checks [fence numbers](number-blocks.md) on both surfaces. Review shadows around the wings on floodlit sand.
 
 Build **0.10.327** checks the [orange spread](anthemion.md) against the competition footage. Review the number board on both surfaces.
 

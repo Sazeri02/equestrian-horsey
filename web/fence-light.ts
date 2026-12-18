@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {projectBank,secondaryBanks} from './crosslight'
 import {daylightAxis} from './mast'
 
 // Map the ground onto the stabilised shadow camera. Only X and Z vary
@@ -20,10 +21,10 @@ export function sunWindow(sun:T.DirectionalLight){
 // Rasterise the union of the actual fence triangles along the sunlight
 // onto the level riding surface. Positive Z increases down the texture.
 // Scanline spans include the lower bound only, even on shared diagonals.
-export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object3D){
+export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object3D,finite=false){
  const density=width/90,height=data.length/width
  const sx=sun.x/sun.y,sz=sun.z/sun.y
- const p=new T.Vector3()
+ const p=new T.Vector3(),q=new T.Vector2()
  root.updateWorldMatrix(true,true)
  root.traverseVisible(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow||o instanceof T.InstancedMesh)return
@@ -31,8 +32,10 @@ export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object
   const X=new Float32Array(v.count),Y=new Float32Array(v.count)
   for(let i=0;i<v.count;i++){
    p.fromBufferAttribute(v,i).applyMatrix4(o.matrixWorld)
-   X[i]=(p.x-sx*p.y+45)*density-.5
-   Y[i]=(p.z-sz*p.y+60)*density-.5
+   if(finite)projectBank(p,sun,q)
+   else q.set(p.x-sx*p.y,p.z-sz*p.y)
+   X[i]=(q.x+45)*density-.5
+   Y[i]=(q.y+60)*density-.5
   }
   const end=Math.min(index?index.count:v.count,g.drawRange.start+g.drawRange.count)
   for(let i=g.drawRange.start;i<end;i+=3){
@@ -97,4 +100,36 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
   }
   if(changed)refresh()
  }}
+}
+
+// Reuse one coverage buffer for the three secondary banks. Moving
+// poles stay in the live shadow map. A fixed pole that crosses a wing
+// darkens it only once for each source, even on complex cutouts.
+export function fixedBank(scene:T.Scene,light:T.Vector3,data:Uint8Array,width:number){
+ data.fill(0)
+ for(const fence of scene.children)if(fence.visible&&fence.userData.fence){
+  for(const part of fence.children)if(!part.userData.jumpingPole)imprint(data,width,light,part,true)
+ }
+}
+
+// Burn the diffuse loss into the shared footing once at assembly.
+// The colour map is sRGB. A 10% reduction here removes around 20%
+// of the reflected light on bright sand. Feather the occupancy
+// before applying it so small holes do not alias at a distance.
+export function bankFooting(scene:T.Scene,ctx:CanvasRenderingContext2D){
+ const width=1080,height=1440,data=new Uint8Array(width*height)
+ const scratch=document.createElement('canvas')
+ scratch.width=width;scratch.height=height
+ const mask=scratch.getContext('2d')!
+ const pixels=mask.createImageData(width,height)
+ ctx.save()
+ ctx.filter='blur('+(ctx.canvas.width/900)+'px)'
+ for(const [i,light] of secondaryBanks.entries()){
+  fixedBank(scene,light,data,width)
+  for(let k=0;k<data.length;k++)pixels.data[4*k+3]=data[k]
+  mask.putImageData(pixels,0,0)
+  ctx.globalAlpha=i===0?.133:.094
+  ctx.drawImage(scratch,0,0,ctx.canvas.width,ctx.canvas.height)
+ }
+ ctx.restore()
 }

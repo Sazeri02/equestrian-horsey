@@ -30,7 +30,7 @@ export function tailTrace(tail:ReturnType<typeof pair>['tail']){
   return samples
  }
 }
-const banks=[V(-50,21,57),V(-50,21,-57),V(50,21,57)]
+export const secondaryBanks=[V(-50,21,57),V(-50,21,-57),V(50,21,57)]
 const joints=Array.from({length:4},(_,i)=>landmarks(i))
 export type BankBinder=(mat:T.Material,tex:T.CanvasTexture,centre:T.Vector2)=>()=>void
 const bindGL:BankBinder=(mat,tex,centre)=>{
@@ -130,8 +130,8 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
   const hair=trace()
   sum.save()
   sum.filter='blur('+(size/390)+'px)'
-  for(let i=0;i<banks.length;i++){
-   light.copy(banks[i]);light.x-=centre.x;light.z-=centre.y
+  for(let i=0;i<secondaryBanks.length;i++){
+   light.copy(secondaryBanks[i]);light.x-=centre.x;light.z-=centre.y
    mask.clearRect(0,0,size,size);paint(hair)
    const weight=clip(1.26-Math.hypot(light.x,light.z)/170,.44,1)
    sum.globalAlpha=(i===0?.274:.186)*weight
