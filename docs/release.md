@@ -1,6 +1,10 @@
-# Development release · 0.10.323
+# Development release · 0.10.324
 
 ## Current build
+
+[WebGPU gallery selection](shell.md) keeps the camera and shadow views while skipping unseen parts of the stands. Manifest 610ac64c8fe6b7c0 lists 49 payloads totalling 15,764,866 bytes. Estimated gzip size is 12,125,600 bytes.
+
+## Previous build · 0.10.323
 
 [The Athens west stand](eaves.md) has recessed panels, a ventilation gap and braced columns behind the crowd. Manifest 86396c8a4c4272bf lists 49 payloads totalling 15,764,814 bytes. Estimated gzip size is 12,125,610 bytes.
 

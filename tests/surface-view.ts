@@ -68,7 +68,7 @@ console.log('Surface visibility and restoration passed', {cases,excluded,kept})
 
 // Look away from a shadow caster. Keep the light's view, then move
 // the light out and back while holding the eye still.
-{
+for(const gpu of [false,true]){
  const scene=new T.Scene(),view=surfaceView(),group=new T.Group()
  group.userData.gallerySeats=true
  const slab=new T.Mesh(new T.BoxGeometry(2,2,2))
@@ -78,11 +78,15 @@ console.log('Surface visibility and restoration passed', {cases,excluded,kept})
  const sun=new T.DirectionalLight()
  sun.castShadow=true
  const cam=new T.PerspectiveCamera(40,1,.05,100)
+ if(gpu)for(const lens of [cam,sun.shadow.camera]){
+  lens.coordinateSystem=T.WebGPUCoordinateSystem
+  lens.updateProjectionMatrix()
+ }
  scene.add(sun,sun.target,group)
  const aim=(z:number)=>{
   sun.position.set(0,15,z+4)
   sun.target.position.set(0,0,z)
-  view.begin(scene,cam)
+  view.begin(scene,cam,true,gpu)
   const visible=slab.visible&&slab.geometry.drawRange.count>0
   view.end()
   assert(slab.visible&&slab.geometry===source)

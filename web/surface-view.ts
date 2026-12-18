@@ -100,8 +100,8 @@ export function surfaceView(){
   for(const obj of scene.children){
    if(!obj.visible)continue
    // Both paths skip off-camera sky and waving flags at all detail
-   // levels. Keep WebGPU shadow casters and architectural meshes intact.
-   if(gpu&&!obj.userData.groundGrid&&!obj.userData.horizon&&
+   // levels. Keep the light view for the gallery shadows below.
+   if(gpu&&!obj.userData.gallerySeats&&!obj.userData.galleryShell&&!obj.userData.groundGrid&&!obj.userData.horizon&&
      !(obj instanceof T.Mesh&&obj.geometry.userData.flagRuns))continue
    if(obj.userData.gallerySeats){
     // The roof trusses can cast onto the track even when the roof

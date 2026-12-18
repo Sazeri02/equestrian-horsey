@@ -36,7 +36,8 @@ try{
    for(const [tick,cam] of [[525,0],[1745,0],[678,3],[960,1],[840,7],[840,8],[525,0]]){
     sim.seek(tick)
     const s=sim.s
-    function shot(cut){
+    async function shot(cut){
+     await new Promise(resolve=>requestAnimationFrame(resolve))
      if(gpu)sky.userData.horizon=cut
      else dome.userData.cloudDome=cut
      flags.geometry.userData.flagRuns=cut?runs:undefined
@@ -46,8 +47,8 @@ try{
      if(layers.some((m,i)=>!m.visible||m.geometry!==geometry[i]))throw Error('Layer not restored')
      return {png:canvas.toDataURL(),tri:r.info.render.triangles,calls:gpu?r.info.render.drawCalls:r.info.render.calls}
     }
-    shot(false)
-    const a=shot(false),b=shot(true)
+    await shot(false)
+    const a=await shot(false),b=await shot(true)
     if(a.png!==b.png)throw Error('Frame differs at '+[low,tick,cam])
     if(a.tri<=b.tri||a.calls<b.calls)throw Error('Unexpected cost at '+[low,tick,cam])
     console.log(JSON.stringify({low,tick,cam,full:a.tri,cut:b.tri}))
