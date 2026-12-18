@@ -753,8 +753,8 @@ function action(a:string){
  else if(a==='padstart')action(screen==='pause'?'continue':'enter')
  else if(a==='back'){
   if(screen==='home')return
-  if(screen==='walk'&&guideFrom==='pause'){view.draw(run.s,0,run.s[0]/120,cam,true,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt())}
-  if(screen==='replay'&&backPage==='results'){seek(run.rec.ticks);view.draw(run.s,0,run.s[0]/120,3,true,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt())}
+  if(screen==='walk'&&guideFrom==='pause'){view.draw(run.s,0,run.s[0]/120,cam,true,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())}
+  if(screen==='replay'&&backPage==='results'){seek(run.rec.ticks);view.draw(run.s,0,run.s[0]/120,3,true,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())}
   go(backPage)
  }
  else if(a==='reload')location.reload()
@@ -1140,7 +1140,7 @@ function loop(now:number){
   advanceRide(live)
   if(screen!=='riding'&&screen!=='replay'){requestAnimationFrame(loop);return}
   if(rep&&(s[0]>=run.rec.ticks||run.finished)&&play)actionStop()
-  if(live&&run.finished){updateHud();view.draw(s,dt,s[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt());endRide();requestAnimationFrame(loop);return}
+  if(live&&run.finished){updateHud();view.draw(s,dt,s[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,0,0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt());endRide();requestAnimationFrame(loop);return}
   if(startWait||!lastView||((!rep||play)&&now-lastView>=(cfg.cap?32:0)&&canDraw())){
    discardDraw()
    if(live&&ghost){
@@ -1159,7 +1159,7 @@ function loop(now:number){
    const salute=run.judge?saluteAt(pose[0],run.judge.saluteTick,run.judge.done):0
    const guide=live&&hud&&cfg.cues&&cfg.help===0&&run.follow&&(course.mode===0||course.mode===3)
    view.land.guide?.(guide?run.path:undefined,run.j)
-   view.draw(pose,dt,pose[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.sinceTouchdown(pose),rep&&(run.rec.id==='push'||run.rec.id==='stance'||run.rec.id==='extension'),rep&&run.rec.id==='rise-old',run.prepared,run.leanAt(pose),run.lookAt(pose),run.rec.version,run.travelAt(pose))
+   view.draw(pose,dt,pose[0]/120,cam,cfg.reduced,cfg.dist,cfg.fov,salute,rep?bottomInset:0,run.sinceTouchdown(pose),rep&&(run.rec.id==='push'||run.rec.id==='stance'||run.rec.id==='extension'),rep&&run.rec.id==='rise-old',run.prepared,run.leanAt(pose),run.lookAt(pose),run.rec.version,run.travelAt(pose),run.shoesAt(pose))
    if(rep&&(run.rec.id==='rise'||run.rec.id==='rise-old')){
     const t=s[0],step=t<721?'Canter':t<781?'Approach':t===781?'Takeoff':t<800?'Fold':t<828?'Rein release':t<849?'Crest':t<875?'Descent':'Landing'
     el('moment').textContent=t+' · '+step
@@ -1192,7 +1192,7 @@ function loop(now:number){
   if(elapsed>=1.65)results()
   else if(!lastView||now-lastView>(view.software?110:16)){
    const t=run.s[0]
-   view.draw(run.s,dt,t/120+elapsed,cam,true,cfg.dist,cfg.fov,saluteAt(t+elapsed*120,t),0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt())
+   view.draw(run.s,dt,t/120+elapsed,cam,true,cfg.dist,cfg.fov,saluteAt(t+elapsed*120,t),0,run.sinceTouchdown(),false,false,run.prepared,run.leanAt(),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
    lastView=now
   }
  }else if(screen==='salute'){

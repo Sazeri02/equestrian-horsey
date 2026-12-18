@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.344** checks [blade shape in motion](grass-shoots.md). Inspect shoe rotation during tight turns.
+The current build **0.10.345** checks [shoe contact through a turn](turn-support.md). Inspect the join between the pastern and the hoof.
+
+Build **0.10.344** checks [blade shape in motion](grass-shoots.md). Inspect shoe rotation during tight turns.
 
 Build **0.10.343** checks [hoof texture and shoe contact](horn-growth.md). Inspect blade silhouette and the edge of the coronet.
 

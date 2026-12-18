@@ -1,6 +1,10 @@
-# Development release · 0.10.344
+# Development release · 0.10.345
 
 ## Current build
+
+[Planted shoes](turn-support.md) counter the turn under load, then realign as they lift. Very tight pivots can reach the joint limit. Manifest 2527d570247cb2b1 lists 49 payloads totalling 15,781,927 bytes. Estimated gzip size is 12,133,172 bytes.
+
+## Previous build · 0.10.344
 
 [Grass tufts](grass-shoots.md) now carry two younger shoots and a curved leading leaf. Patch density still varies visibly. Manifest 63ea9d1198971ce5 lists 49 payloads totalling 15,781,167 bytes. Estimated gzip size is 12,132,786 bytes.
 

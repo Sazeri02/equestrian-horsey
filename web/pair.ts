@@ -235,7 +235,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=17,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
   strap(breath)
@@ -502,7 +502,14 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0
    const slope=groundWeight?Math.atan2(localHeight(toe.x+.084,toe.z)-localHeight(toe.x-.084,toe.z),.168)*groundWeight:0
    const bank=groundWeight?Math.atan2(localHeight(toe.x,toe.z-.07)-localHeight(toe.x,toe.z+.07),.14)*groundWeight:0
-   const sole=new T.Matrix4().makeRotationZ(slope-flex)
+   // Turn about the terrain normal, then flex in the shoe frame.
+   // The entire distal chain follows this transform, including IK.
+   const yaw=shoes?.[i]??0
+   const sole=new T.Matrix4().makeRotationZ(yaw?slope:slope-flex)
+   if(yaw){
+    sole.multiply(new T.Matrix4().makeRotationY(yaw))
+    if(flex)sole.multiply(new T.Matrix4().makeRotationZ(-flex))
+   }
    if(bank)sole.premultiply(new T.Matrix4().makeRotationX(bank))
    sole.setPosition(toe)
    // Keep the forward edge of the bearing surface fixed as the heel

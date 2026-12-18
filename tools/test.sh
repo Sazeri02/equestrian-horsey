@@ -90,6 +90,7 @@ npx --no-install tsx tests/expression.ts
 npx --no-install tsx tests/eyeline.ts
 npx --no-install tsx tests/steward.ts
 npx --no-install tsx tests/settle.ts
+npx --no-install tsx tests/plant.ts
 npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/entries.ts
 npx --no-install tsx tests/turf.ts

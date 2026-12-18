@@ -1,3 +1,4 @@
+import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import type {Impression} from './footing'
 import {Course,suggested} from '../content/courses'
@@ -6,7 +7,7 @@ import {Judge} from './dressage'
 import {Ride} from './vault'
 import {clip} from './mesh'
 import {eventKey,reduceSheet} from './judging'
-export type Snapshot={travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
+export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,move:number,judge?:object,prepared:number,lean:[number,number,number],sight:Sight}
 export class Run{
  line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride){
@@ -25,6 +26,8 @@ export class Run{
  // Two short responses at the 120 Hz simulation cadence. The horse's
  // lean follows the turn without changing the actual path or foot anchors.
  // Save both stages and the prior output so seeking can also interpolate.
+ private plant=newPlant()
+ shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
  private demand=0
  private tilt=0
  private previousTilt=0
@@ -79,12 +82,13 @@ export class Run{
   const state=this.sim.snapshot(),move=this.replaying?this.cursor:this.rec.steps.length
   let judge
   if(this.judge){let {moves,...rest}=this.judge;judge=structuredClone(rest)}
-  this.snaps[this.s[0]/240]={travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight]}
+  this.snaps[this.s[0]/240]={plant:structuredClone(this.plant),travel:this.travel,advance:this.advance,state,move,judge,prepared:this.prepared,lean:[this.demand,this.tilt,this.previousTilt],sight:[...this.sight]}
  }
  seek(tick:number){
   tick=clip(Math.round(tick),0,this.rec.ticks)
   let k=Math.floor(tick/240);while(!this.snaps[k]&&k>0)k--
   const item=this.snaps[k]
+  this.plant=structuredClone(item.plant)
   this.travel=item.travel;this.advance=item.advance
   this.sim.restore(item.state);this.cursor=item.move;this.prepared=item.prepared
   ;[this.demand,this.tilt,this.previousTilt]=item.lean
@@ -108,7 +112,7 @@ export class Run{
    if(!prev||cmd.some((v,j)=>v!==prev.input[j]))rec.steps.push({tick:s[0]+1,input:[...cmd]})
    if(this.follow)rec.follow=true
   }
-  const x=s[1],v=s[2]
+  const x=s[1],v=s[2],mask=s[15],heading=s[3]
   this.sim.step(cmd,e=>{
    if(e.type===1&&this.course.mode!==2){
     judge?.onStep(e.limb,e.tick,s[10])
@@ -143,6 +147,7 @@ export class Run{
    }
    onEvent?.(e)
   })
+  plantStep(this.plant,mask,s[15],s[3]-heading)
   this.advance=(s[1]-x)*Math.sin(s[3])+(s[2]-v)*Math.cos(s[3])
   this.travel+=this.advance
   trackSight(this.sight,aim(this.course,s))

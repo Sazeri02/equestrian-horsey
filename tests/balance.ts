@@ -2,6 +2,7 @@ import * as T from 'three'
 import {gameView} from '../web/scene'
 import {Sim,empty} from '../web/sim'
 import {xc,schooling,terrain} from '../content/courses'
+import {newPlant,plantStep,plantAt} from '../web/plant'
 import {bearingToe,heelRoll} from '../web/hoof'
 import {V} from '../web/mesh'
 const base=document.createElement('base');base.href='/';document.head.append(base)
@@ -34,6 +35,7 @@ function prepare(hill:boolean){
 function survey(hill:boolean,left:boolean){
  prepare(hill)
  const actor=view.actor,states=series(hill,left)
+ const plant=newPlant(),shoes:number[][]=[]
  const peak:Record<string,{value:number,tick:number}>={}
  let tick=0,bank=0,shoulder=0,bend=0,samples=0,wrong=0,yaw=0
  const update=(name:string,v:number)=>{
@@ -54,7 +56,10 @@ function survey(hill:boolean,left:boolean){
  const prior:T.Vector3[]=[]
  const snap=new Map<number,number[]>()
  for(const s of states){
-  tick=s[0];actor.pose(s)
+  tick=s[0]
+  if(tick)plantStep(plant,states[tick-1][15],s[15],s[3]-states[tick-1][3])
+  shoes[tick]=plantAt(plant,0)
+  actor.pose(s,undefined,0,Infinity,false,1,s[32],undefined,17,shoes[tick])
   if(s[29])throw Error('Ride stopped at tick '+tick)
   const body=actor.bones[0].matrix
   const bankDeg=roll(V(0,1,0).transformDirection(body)),riderDeg=roll(axis.clone().applyQuaternion(actor.torso.quaternion))
@@ -121,7 +126,7 @@ function survey(hill:boolean,left:boolean){
   if([250,458,1045].includes(tick))snap.set(tick,[...body.toArray(),...seat.toArray(),...grip.toArray(),...poll.toArray()])
  }
  for(const [t,record] of [...snap].reverse()){
-  actor.pose(states[t])
+  actor.pose(states[t],undefined,0,Infinity,false,1,states[t][32],undefined,17,shoes[t])
   const poll=V(1.075,1.977,0).applyMatrix4(actor.head.matrix)
   const now=[...actor.bones[0].matrix.toArray(),...actor.torso.position.toArray(),...actor.limbs[0].hand.position.toArray(),...poll.toArray()]
   if(now.some((v,i)=>v!==record[i]))throw Error('Pose depends on seek order at '+t)
@@ -130,9 +135,10 @@ function survey(hill:boolean,left:boolean){
 }
 function still(hill:boolean,left:boolean,t:number,angle:number){
  prepare(hill)
- const s=series(hill,left)[t]
+ const states=series(hill,left),s=states[t],plant=newPlant()
+ for(let i=1;i<=t;i++)plantStep(plant,states[i-1][15],states[i][15],states[i][3]-states[i-1][3])
  const actor=view.actor
- actor.pose(s);view.land.update(s);actor.root.updateMatrixWorld(true)
+ actor.pose(s,undefined,0,Infinity,false,1,s[32],undefined,17,plant.angle);view.land.update(s);actor.root.updateMatrixWorld(true)
  const local=(x:number,y:number,z:number)=>V(x,y,z).applyMatrix4(actor.root.matrixWorld)
  const c=new T.PerspectiveCamera(30,16/9,.04,1500)
  c.position.copy(local(...([[ -5.98,1.57,0],[5.97,1.61,0],[4.88,1.82,-4.76],[-4.88,1.7,4.42]][angle] as [number,number,number])))

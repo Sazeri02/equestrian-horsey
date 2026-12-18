@@ -21,7 +21,7 @@ try{
   assert.ok(out.poll>32&&out.poll<90,'Neck must follow the turn')
   for(const k of ['arm','thigh','sleeve','shin','wrist','coronet','sole','rein'])assert.ok(out.peak[k].value<.01,k+' diverged at '+out.peak[k].tick)
   assert.ok(out.peak.kneeOffset.value<15&&out.peak.elbowOffset.value<20,'Lateral saddle alignment')
-  assert.ok(out.peak.rimShift.value<20,'Shoe moved more than 20 mm')
+  assert.ok(out.peak.rimShift.value<.1,'Shoe moved 0.1 mm or more')
   assert.ok(out.peak.rimError.value<.1&&out.contactCount>1500,'Bearing surface missed the terrain')
   if(hill)assert.ok(out.peak.crossSlope.value>3,'Insufficient crossfall for slope check')
   console.log(hill?'field':'flat',left?'left':'right',out.bank.toFixed(3),out.rider.toFixed(3),out.poll.toFixed(3),out.wrong,out.turns.toFixed(2),JSON.stringify(Object.fromEntries(Object.entries(out.peak).map(([k,v])=>[k,+v.value.toFixed(3)]))))
