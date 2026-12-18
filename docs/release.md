@@ -1,6 +1,10 @@
-# Development release · 0.10.326
+# Development release · 0.10.327
 
 ## Current build
+
+[Athens Schooling fence 2](anthemion.md) has four carved ochre wings and a clear lower rail. Manifest 50a01e5f0d2a9f05 lists 49 payloads totalling 15,766,609 bytes. Estimated gzip size is 12,126,364 bytes.
+
+## Previous build · 0.10.326
 
 [Compact horses](compact-shape.md) have more definition around the flank, shoulder and quarters. Manifest 991cac85fcc0d08e lists 49 payloads totalling 15,764,891 bytes. Estimated gzip size is 12,125,653 bytes.
 

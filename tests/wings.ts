@@ -70,7 +70,7 @@ for(const [site,stop] of stops.entries())for(const track of coursesAt(site))for(
  }
  assert.equal(JSON.stringify(c),source)
 }
-assert.equal(kinds.size,21)
+assert.equal(kinds.size,22)
 const islands:string[]=[]
 for(const [site] of stops.entries())for(const course of coursesAt(site)){
  const c=visit(course,site,0,false)
@@ -444,3 +444,35 @@ for(const low of [false,true])for(const side of [-1,1]){
   }
  }
 }
+
+// Both fan standards must clear the entire tilted pole, including its
+// end grain. Check for relief on both sides of each plane after baking.
+for(const low of [true,false])withDetail(low,()=>{
+ const course=coursesAt(0).find(c=>c.id==='school')!
+ const g=course.g[2]
+ assert.equal(wingStyle(course,g),'anthemion')
+ assert.equal(wingStyle(visit(course,0,0,true,true),g),'anthemion')
+ const p=new T.Group()
+ for(const side of [-1,1])decorateWing(p,p,course,g,side,1.55,low)
+ bake(p,true)
+ const geo=(p.children[0] as T.Mesh).geometry
+ const triangles=geo.index!.count/3
+ assert(triangles<(low?4700:18000))
+ let edge=Infinity
+ check(p,x=>{edge=Math.min(edge,Math.abs(x)-g.w/2)})
+ let gap=Infinity
+ for(const j of [0,1]){
+  const f=fall(g,j)
+  for(let i=0;i<=240;i++){
+   const {tilt}=polePose(f,i/240)
+   gap=Math.min(gap,edge+g.w/2-Math.cos(tilt)*(g.w/2+.081)-.051*Math.abs(Math.sin(tilt)))
+  }
+  for(const face of [-1,1])for(const side of [-1,1]){
+   const ray=new T.Raycaster(new T.Vector3(side*(g.w/2+.48),.89,-j*g.l+.28*face),new T.Vector3(0,0,-face))
+   const [hit]=ray.intersectObject(p,true)
+   assert(hit&&(hit.point.z+j*g.l)*face>.04)
+  }
+ }
+ console.log({low,triangles,fanClearance:gap})
+ assert(gap>.04)
+})
