@@ -1,6 +1,10 @@
-# Development release · 0.10.289
+# Development release · 0.10.290
 
 ## Current build
+
+[The comparison](ford.md) covers both crossings and a low view beside the first bank. Manifest f39ac6072fe540c1 lists 49 payloads totalling 15,746,802 bytes. Estimated gzip size is 12,117,658 bytes.
+
+## Previous build · 0.10.289
 
 [The comparison](crest.md) follows the tail curling up behind the quarters at Athens Challenge 12. Manifest ffe5486bc3a73900 lists 49 payloads totalling 15,744,864 bytes. Estimated gzip size is 12,116,629 bytes.
 

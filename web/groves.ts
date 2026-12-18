@@ -268,8 +268,9 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
 }
 
 let layout:Plant[]|undefined
+export function fieldTrees():readonly Plant[]{return layout??=planting()}
 export function groves(sc:T.Scene,low:boolean){
- const plan=layout??=planting()
+ const plan=fieldTrees()
  const foliageMat=new T.MeshBasicMaterial({map:foliage(low),vertexColors:true,alphaTest:.34,side:T.DoubleSide})
  const start=plan.map((p,i)=>{
   const {x,y,z,w,h,yaw,tint,kind}=p

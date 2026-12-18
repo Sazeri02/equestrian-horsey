@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.289** tunes [the curve of the tail over bigger fences](crest.md). Inspect loose hair and motion through changes of lead.
+The current build **0.10.290** adds [local reflections at the water crossings](ford.md). Check the bank at grazing angles and the shift in highlights during a turn.
+
+Build **0.10.289** tunes [the curve of the tail over bigger fences](crest.md). Inspect loose hair and motion through changes of lead.
 
 Build **0.10.288** adds the [village vertical](gables.md) with stepped shutters and blue poles. Inspect distant roof edges in motion on hardware.
 

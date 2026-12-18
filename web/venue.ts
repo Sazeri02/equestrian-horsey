@@ -43,7 +43,8 @@ import {borders} from './borders'
 import {lane} from './lane'
 import {terraces,Bay,Patron} from './terrace'
 import {shore,wakes} from './shallows'
-import {groves} from './groves'
+import {fordLight,shimmer} from './ford'
+import {fieldTrees,groves} from './groves'
 import {fieldAudience,audience} from './banks'
 import * as T from 'three'
 import {fieldMargin} from './dressing'
@@ -613,7 +614,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   }
   if(!design&&(style===4||style===3))for(let j=0;j<16;j++)box(p,style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.13,g.w/16-.024,.32,.119).rotation.z=j%2?.27:-.27
  }
- let pool:ReturnType<typeof surface>|undefined
+ let wind:ReturnType<typeof shimmer>|undefined
+ let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined
  if(k===2||water(g,c)){
   let l=water(g,c)?14:g.l,width=g.w+(water(g,c)?6:0)
    let pond=mesh(local,new T.PlaneGeometry(width,l,k===2?(low?32:60):low?32:52,k===2?(low?24:46):low?46:72),new T.MeshStandardMaterial({color:0x368d99,transparent:true,opacity:.83,roughness:.18,metalness:.18,side:T.DoubleSide}))
@@ -650,7 +652,14 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    }
    pond.geometry.setAttribute('color',new T.Float32BufferAttribute(shades,4))
    pond.geometry.computeVertexNormals()
-   if(k!==2)shore(local,g,low)
+   if(k!==2){
+    shore(local,g,low)
+    pond.name='Crossing '+g.num
+    wind=shimmer(pond.geometry)
+    ford=waterMat
+    ford.roughness=.079;ford.bumpScale=.014;ford.metalness=.19
+    ford.color.setHex(0x87ae94);ford.envMapIntensity=1.17
+   }
    else{
     pond.name='Open water'
     pond.castShadow=false
@@ -665,9 +674,10 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  bake(p,true)
  for(const rail of parts)rail.userData.jumpingPole=true
  const drops=parts.map((_,j)=>fall(g,j))
- return {local,parts,pool,update:(s:Float32Array,cam=0)=>{
+ return {local,parts,pool,ford,update:(s:Float32Array,cam=0)=>{
   edge?.(cam===3,s[0])
   pool?.draw(s[0])
+  wind?.(s[0])
   cloth?.(s[0])
   const tick=s[64+i]
   parts.forEach((rail,j)=>{
@@ -751,6 +761,15 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
  sc.add(rim)
  fieldLight(sc,c,light.sun)
+ if(c.mode===2&&sc.environment instanceof T.DataTexture){
+  const daylight=sc.environment
+  obs.forEach(({ford},i)=>{
+   if(!ford)return
+   const reflected=fordLight(daylight,c.g[i],fieldTrees())
+   ford.envMap=reflected
+   ford.addEventListener('dispose',()=>reflected.dispose())
+  })
+ }
  sc.fog=new T.FogExp2(noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
