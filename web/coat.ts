@@ -35,6 +35,15 @@ export function coat(which:number,low:boolean){
  if(which===1)m.color.setRGB(.081,.305,.705)
  if(which===2)m.color.setRGB(1.79,1.22,.72)
  if(which>=3)m.color.setRGB(1,1,1)
+ // Selene's winter grey has a softer highlight than the clipped bays.
+ if(which===3){
+  m.roughness+=.068
+  if(m instanceof T.MeshPhysicalMaterial){
+   m.ior=1.46
+   m.sheen=.25
+   m.sheenColor.setHex(0xb5aa93)
+  }
+ }
  // The WebGPU path installs its node material in scene preparation.
  // The following shader hooks are specific to WebGL 2.
  m.onBeforeCompile=shader=>{
@@ -103,7 +112,7 @@ export function coat(which:number,low:boolean){
    .replace('#include <lights_fragment_begin>',`
     #undef RE_Direct
     #define RE_Direct(L,P,N,V,C,M,R) RE_Direct_Physical(L,P,N,V,C,M,R); R.directSpecular+=L.color*hairReturn(L.direction,V,N,along,M.diffuseColor,returnWeight)
-    float returnWeight=(1.-skin)*hideData.x*(.076+.168*sheenBand+.056*bloom);
+    float returnWeight=polishGain*(1.-skin)*hideData.x*(.076+.168*sheenBand+.056*bloom);
     #include <lights_fragment_begin>
     #undef RE_Direct
    `)
@@ -138,7 +147,10 @@ export function coat(which:number,low:boolean){
    float grain=mix(.21*coarse+.84*fine*(1.-sweat*.35),.32*pore,skin);
    float fleck=texture2D(hideNoise,h.xy*.126+h.z*.08).r-.5;
    float bloom=(.72*shoulder+.38*bowl+.2*neck)*(1.-skin);
-   float sheenBand=sleek*(1.-skin)*(.93+.32*fleck);
+   // Pale hairs scatter through the whole shaft. Keep the darker
+   // roots, muzzle and wet areas distinct from the broad sheen.
+   float polishGain=hideMount==3.?.42:1.;
+   float sheenBand=sleek*(1.-skin)*(.93+.32*fleck)*polishGain;
    float relief=.12*(hideData.y-.59);
    diffuseColor.rgb*=clamp(1.+grain+.13*fleck+.088*bloom+.117*sheenBand-.33*sweat+relief,.41,1.58);
    diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.77,.87),muzzle);
@@ -183,7 +195,7 @@ export function coat(which:number,low:boolean){
    #include <opaque_fragment>
   `)
  }
- m.customProgramCacheKey=()=>low?'field-coat-10':'portrait-coat-12'
+ m.customProgramCacheKey=()=>low?'field-coat-11':'portrait-coat-13'
  return {m,state}
 }
 
@@ -316,10 +328,10 @@ export function pigmentFor(source:T.BufferGeometry,mount:number){
    const rear=ease((.18-x+.08*cloud)/.86)
    const depth=(.34+.66*rear)*(1-neck)*ease((y-.69)/.37)
    const patch=depth>0?dapple(x+.023*cloud,y,z):0
-   const silver=.458+.28*r+.025*neck+.014*cloud
-    +depth*(.137*patch-.079+.032*cloud+.012*wave)
+   const silver=.477+.19*r+.022*neck+.006*cloud
+    +depth*(.069*patch-.058+.014*cloud+.007*wave)
    const fill=body*ease((y-.676)/.224)
-   r+=(silver-r)*fill;a+=(silver*.981-a)*fill;b+=(silver*.931-b)*fill
+   r+=(silver-r)*fill;a+=(silver*.958-a)*fill;b+=(silver*.826-b)*fill
   }else if(mount===4){
    const gold=body*point
    r*=.34+2.12*gold;a=a*.35+.55*r*gold;b=b*.38+.19*r*gold

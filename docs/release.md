@@ -1,6 +1,10 @@
-# Development release · 0.10.312
+# Development release · 0.10.313
 
 ## Current build
+
+[Selene’s coat](pearl.md) has a warmer grey base and softer light across the shoulder. Manifest 6e066dc4dfabc6f4 lists 49 payloads totalling 15,760,414 bytes. Estimated gzip size is 12,123,778 bytes.
+
+## Previous build · 0.10.312
 
 [Grass jump-offs](grass-steps.md) now use the same grass release as the regular rounds. Manifest 8f08dcc63395642b lists 49 payloads totalling 15,760,070 bytes. Estimated gzip size is 12,123,600 bytes.
 

@@ -113,6 +113,22 @@ for(const path of ['public/thalia.glb','public/thalia-lite.glb']){
  }
  const neck=sample(.87,1.65,.15,.1),rear=sample(-.73,1.32,.21,.2)
  const shoulder=sample(.47,1.21,.15,.13)
+ // A broad, warm grey with visible dappling in the haunch, even
+ // on the reduced mesh. Retain the gradual lightening at the crest.
+ assert.ok(rear.sd>.017&&rear.sd<.024&&shoulder.sd<.01)
+ assert.ok(rear.mean>.46&&rear.mean<.49)
+ for(let i=0;i<p.count;i++){
+  if(Math.abs(p.getX(i)+.73)>.21||Math.abs(p.getY(i)-1.32)>.2)continue
+  const red=rgb.getX(i)
+  assert.ok(rgb.getY(i)>.93*red&&rgb.getY(i)<red)
+  assert.ok(rgb.getZ(i)>.80*red&&rgb.getZ(i)<.88*red)
+ }
+ const greyMat=coat(3,path.includes('lite')).m,bayMat=coat(0,path.includes('lite')).m
+ assert.ok(greyMat.roughness>bayMat.roughness)
+ if(greyMat instanceof T.MeshPhysicalMaterial&&bayMat instanceof T.MeshPhysicalMaterial){
+  assert.ok(greyMat.ior<bayMat.ior&&greyMat.sheen<bayMat.sheen)
+ }
+ greyMat.dispose();bayMat.dispose()
  assert.ok(rear.sd>shoulder.sd*1.5&&shoulder.sd>neck.sd*1.5)
  assert.ok(neck.mean>rear.mean+.03&&sample(1.48,1.55,.05,.049).mean<.13)
  let below=0

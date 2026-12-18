@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.312** softens [hoof strikes and releases on grass](docs/grass-steps.md).
+**Development build 0.10.313** softens [Selene’s dapples and coat reflections](docs/pearl.md).
+
+Build 0.10.312 softens [hoof strikes and releases on grass](docs/grass-steps.md).
 
 Build 0.10.311 softens [the shadowed strands of Selene’s tail](docs/light-locks.md).
 
