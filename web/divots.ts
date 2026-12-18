@@ -91,7 +91,8 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
  // The damp layer under disturbed sand can only be uncovered once.
  // Remember the undisturbed brightness just under the marks. Repeated
  // stamps use up the remaining contrast instead of multiplying to black.
- const bed=sand?new Uint8Array(w*h):undefined
+ const bed=new Uint8Array(w*h)
+ let onLine=false
  const stamp:Print=(x,z,fx,fz,landing,depth,drag)=>{
   const cx=(x+45)*density,cz=(z+60)*density
   const sign=landing?1:-1
@@ -118,18 +119,39 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
     const edge=.52+.48*clip(sign*t)
     const shade=.87*press*(core*.23+cut*toe*(.52-.41*light)-lip*edge*(.19+.74*light))
     const k=4*(j*w+i)
-    if(bed){shadeSand(data,bed,k,shade);continue}
-    // Expose soil progressively. Bound the tint by the remaining
-    // green so that overlapping passes cannot drive it to black.
-    const soil=press*core*clip((data[k+1]-28)/72)
-    data[k]=data[k]*(1-shade)+soil*14
-    data[k+1]=data[k+1]*(1-shade)-soil*13
-    data[k+2]=data[k+2]*(1-shade)-soil*4
+    if(sand){shadeSand(data,bed,k,shade);continue}
+    // Older grass marks lose their raised rims. A deep drag lifts
+    // a ragged tongue of turf with a warm fringe of broken roots.
+    const torn=clip((drag-.056)*7)*clip(.54+.78*slide/drag)
+    const grain=((Math.imul(i,139721)+Math.imul(j,74251))&65535)/65535
+    const fibre=core*press*clip(torn+.78*grain-.22)
+    const lightness=onLine?.56:1
+    const rim=lip*press*edge*(.34+.63*grain)
+    const ix=k>>>2,green=data[k+1]
+    if(!green)continue
+    if(!bed[ix])bed[ix]=green
+    const base=bed[ix]
+    const change=lightness*(shade+fibre*.27-rim*.14)
+    const capacity=change>0?green-.55*base:1.32*base-green
+    const d=1-clip(1.86*change,-1,1)*Math.max(0,capacity)/green
+    const soil=clip(lightness*(fibre*1.73+rim*.52))
+    // Less green remains to tear out of a patch worked repeatedly.
+    const warmth=soil*clip((data[k+1]-data[k]+55)/75)
+    data[k]=data[k]*d+warmth*58
+    data[k+1]=green*d
+    data[k+2]=data[k+2]*d+warmth*12
    }
   }
  }
  priorStrides(course,seed,stamp)
  if(sand)canterTracks(course,seed,stamp)
+ else{
+  // Only the stronger slides still read between fences.
+  onLine=true
+  canterTracks(course,seed,(x,z,u,v,fore,depth,drag)=>{
+   if(depth>.42&&drag>.076)stamp(x,z,u,v,fore,depth,drag)
+  })
+ }
 }
 
 function shadeSand(data:Uint8ClampedArray,bed:Uint8Array,k:number,shade:number){

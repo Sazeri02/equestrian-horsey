@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.339** compares [Sienna’s bonnet](fly-bonnet.md) from the saddle and above the brow. Check the grass below the takeoff.
+The current build **0.10.340** compares [grass through takeoff](torn-grass.md). Review the light around the far floodlights.
+
+Build **0.10.339** compares [Sienna’s bonnet](fly-bonnet.md) from the saddle and above the brow. Check the grass below the takeoff.
 
 Build **0.10.338** compares [the jacket in flight](jacket-gathers.md) over the first fence. Fit the chestnut’s ear covers and brow.
 

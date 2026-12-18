@@ -1,6 +1,10 @@
-# Development release · 0.10.339
+# Development release · 0.10.340
 
 ## Current build
+
+[Worked turf](torn-grass.md) shows pale torn roots and fewer dark spots where hoofprints overlap. Manifest f8325f0ecd553ddf lists 49 payloads totalling 15,779,328 bytes. Estimated gzip size is 12,131,944 bytes.
+
+## Previous build · 0.10.339
 
 [Sienna’s green bonnet](fly-bonnet.md) covers the forelock and flexes with each ear in Grand Prix jumping. Manifest 056e8b260db4b416 lists 49 payloads totalling 15,778,954 bytes. Estimated gzip size is 12,131,718 bytes.
 

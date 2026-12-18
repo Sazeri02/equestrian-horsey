@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.339** fits [Sienna’s fly bonnet](docs/fly-bonnet.md) to the brow and moving ears.
+**Development build 0.10.340** exposes [torn grass](docs/torn-grass.md) near the rails and across older canter lines.
+
+Build 0.10.339 fits [Sienna’s fly bonnet](docs/fly-bonnet.md) to the brow and moving ears.
 
 Build 0.10.338 shapes the [riding coat](docs/jacket-gathers.md) as each shoulder reaches forward.
 

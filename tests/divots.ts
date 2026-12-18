@@ -92,3 +92,28 @@ for(let site=0;site<10;site++){
  tracks+=count
 }
 console.log('Canter tracks away from fences',tracks)
+
+// Repeat the same fence line until the old grass marks overlap heavily.
+// Compacted ground still receives light. Broken roots warm the edge.
+for(const density of [12,20]){
+ const w=90*density,h=120*density
+ const c=visit(schooling,0,0,false)
+ const g=c.g.find(g=>g.k)!
+ const repeated={...c,g:Array.from({length:16},()=>g),route:[]}
+ const a=new Uint8ClampedArray(w*h*4)
+ for(let i=0;i<a.length;i+=4){
+  a[i]=93;a[i+1]=124;a[i+2]=26;a[i+3]=255
+ }
+ divots(a,w,h,repeated,21337,false,{x:34,y:13,z:32})
+ let yellow=0,green=0,min=255,max=0
+ for(let i=0;i<a.length;i+=4){
+  const v=a[i+1]
+  if(v===124&&a[i]===93)continue
+  assert.equal(a[i+3],255)
+  if(a[i]>v+8)yellow++
+  if(a[i]<v)green++
+  min=Math.min(min,v);max=Math.max(max,v)
+ }
+ console.log('Repeated turf',{density,min,max,yellow,green})
+ assert.ok(min>=68&&max<=164&&yellow>density&&green>density)
+}
