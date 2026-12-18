@@ -28,18 +28,18 @@ export function habitShape(xc:boolean,low:boolean){
  let row=0
  for(let i=1;i<rows.length;i++){
   const start=rows[i-1],end=rows[i]
-  const steps=Math.ceil((end[0]-start[0])/(low?.049:.019))
+  const pitch=!xc&&start[0]>=.195&&start[0]<.414?(low?.017:.011):(low?.049:.019)
+  const steps=Math.ceil((end[0]-start[0])/pitch)
   for(let l=i===1?0:1;l<=steps;l++,row++){
    const [h,rx,rz,cx]=start.map((a,j)=>mix(a,end[j],l/steps))
    for(let j=0;j<=n;j++){
     const a=j/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a)
     const gauss=(x:number)=>Math.exp(-x*x)
-    // Broad diagonal tension lines meet the waist darts. Suppress
-    // relief at the shirt front, lapels, collar and hem attachment.
-    const rear=Math.max(0,-c)
-    const t=h-.228-.032*Math.abs(s)+.01*s
-    const fold=.0031*Math.sin(113*t)*gauss(t/.052)*rear+
-     .0029*gauss((h-.366)/.061)*Math.sin(19*s+14*h)*rear*s*s
+    // The upper back curves over two shoulder blades. A shallow
+    // hollow follows the centre seam between them.
+    const rear=Math.max(0,-c),z=rz*s
+    const blade=gauss((h-.368-.13*Math.abs(z))/.067)
+    const fold=blade*rear*(.0115*gauss((Math.abs(z)-.081)/.047)-.004*gauss(z/.038))
     const d=xc?0:fold
     const inset=rear*Math.max(0,(.041-h)/.132)
     // The lower jacket tucks into the waistband under the moving hem.
@@ -105,6 +105,32 @@ export function habit(root:T.Group,silk:T.Material,xc:boolean,low:boolean,number
    c.strokeStyle='rgba(239,221,181,.32)';c.lineWidth=.85
    for(let j=-44;j<=44;j+=2.7)c.stroke(new Path2D('M'+j+' -25 l20 50'))
    c.restore()
+   // Diffuse occlusion in the centre seam and under the armholes.
+   // Keep it in the existing cloth map so it filters with the stitches.
+   function shade(x:number,y:number,w:number,h:number,angle:number,strength:number,light=false){
+    c.save();c.translate(x,y);c.rotate(angle);c.scale(w,h)
+    const g=c.createRadialGradient(0,0,0,0,0,1)
+    const ink=light?'203,219,245':'1,3,11'
+    g.addColorStop(0,'rgba('+ink+','+strength+')')
+    g.addColorStop(.5,'rgba('+ink+','+.42*strength+')')
+    g.addColorStop(1,'rgba('+ink+',0)')
+    c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+   }
+   shade(512,30,139,46,0,.49)
+   shade(512,142,35,153,0,.23)
+   shade(512,305,222,44,0,.43)
+   for(const side of [-1,1]){
+    const at=(x:number,y:number,w:number,h:number,a:number,k:number,lit=false)=>
+     shade(512+side*x,y,w,h,side*a,k,lit)
+    at(76,96,62,86,.31,.063,true)
+    at(197,152,71,159,.26,.58)
+    at(132,179,81,14,-.64,.37)
+    at(132,168,77,11,-.64,.052,true)
+    at(145,208,80,13,-.54,.31)
+    at(144,199,66,13,-.54,.047,true)
+    at(83,283,81,16,-.27,.27)
+    at(75,273,80,11,-.27,.047,true)
+   }
    seam(new Path2D('M512 0 L512 365'))
    // The wrap crosses the centre-front UV join. Repeat the fastenings
    // on both ends of the texture so they meet under the domes.

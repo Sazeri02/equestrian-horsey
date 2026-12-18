@@ -30,6 +30,19 @@ export function backAngles(x:number,incoming:number,xc:boolean,close:number,carr
  return {lumbar:curve+.69*receive,thoracic:-1.38*curve+.31*receive}
 }
 
+// Slack gathers above the waist. The two crests run up toward the
+// armholes. Model a displacement along -X in the cloth rest frame,
+// with slopes for the corresponding inverse-transpose normal.
+function gather(y:number,z:number){
+ const a=Math.abs(z)
+ if(y<.195||y>.414||a>.154)return 0
+ const t=y-.242-.32*a+.048*z
+ const bell=(v:number)=>Math.exp(-v*v)
+ const mask=ramp(y,.195,.227)*(1-ramp(y,.345,.414))*(1-ramp(a,.106,.154))
+ return mask*(.0065*bell(t/.021)-.004*bell((t-.026)/.015)+
+  .0047*bell((t-.049)/.019)*ramp(a,0,.089))
+}
+
 // Skin the coat, number, neck and collar with the same two pivots as
 // the arm and head targets. The skirt has its own thigh constraints.
 export function riderBack(jacket:T.Group){
@@ -38,6 +51,8 @@ export function riderBack(jacket:T.Group){
  const parts=jacket.children.map(child=>{
   const g=(child as T.Mesh).geometry as T.BufferGeometry
   const p=g.getAttribute('position') as T.BufferAttribute,n=g.getAttribute('normal') as T.BufferAttribute
+  const coat=(child as T.Mesh<T.BufferGeometry,T.Material>).material.name==='Competition coat'
+  const folds=coat?new Float32Array(p.count*3):undefined
   const bind=p.clone(),norm=n.clone()
   p.setUsage(T.DynamicDrawUsage);n.setUsage(T.DynamicDrawUsage)
   const weights=new Float32Array(p.count*5)
@@ -52,6 +67,11 @@ export function riderBack(jacket:T.Group){
    // Pin the sternum, collar and number. The outside of the coat
    // travels with the shoulder underneath the sleeve cap.
    const z=p.getZ(i)
+   if(folds&&p.getX(i)<-.02){
+    folds[3*i]=gather(h,z)
+    folds[3*i+1]=(gather(h+.001,z)-gather(h-.001,z))*500
+    folds[3*i+2]=(gather(h,z+.001)-gather(h,z-.001))*500
+   }
    const lateral=ramp(Math.abs(z),.116,.179),upper=ramp(h,.26,.414)
    weights[5*i+2]=Math.sign(z)*lateral*upper
    weights[5*i+3]=lateral*slope(h,.26,.414)
@@ -59,7 +79,7 @@ export function riderBack(jacket:T.Group){
   }
   g.computeBoundingSphere()
   g.boundingSphere!.radius+=.12
-  return {p,n,bind,norm,weights}
+  return {p,n,bind,norm,weights,folds}
  })
  function rotate(m:T.Matrix4,h:number,a:number){
   m.makeRotationZ(a).setPosition(h*Math.sin(a),h*(1-Math.cos(a)),0)
@@ -71,7 +91,11 @@ export function riderBack(jacket:T.Group){
  }
  function dress(left?:T.Vector3,right?:T.Vector3){
   const l=lumbar.elements,r=thoracic.elements
-  for(const {p,n,bind,norm,weights} of parts){
+  // Reaching forward draws the cloth taut, independently on each
+  // side. Preserve the neutral bind when the rig is reset.
+  const ease=(d?:T.Vector3)=>d?clip(.92-3.6*l[1]-14*d.x+5*d.y,.18,1.18):0
+  const slackL=ease(left),slackR=ease(right)
+  for(const {p,n,bind,norm,weights,folds} of parts){
    for(let i=0;i<p.count;i++){
     const u=weights[5*i],v=weights[5*i+1]
     if(!u)continue
@@ -86,9 +110,16 @@ export function riderBack(jacket:T.Group){
      Y+=k*(r[1]*delta.x+r[5]*delta.y)
      Z+=k*delta.z
     }
-    p.setXYZ(i,X,Y,Z)
     const nx=norm.getX(i)
     let ny=norm.getY(i),nz=norm.getZ(i)
+    if(folds&&folds[3*i]){
+     const slack=mix(slackL,slackR,clip(.5+Z*6))
+     const tuck=slack*folds[3*i]
+     X-=c*tuck;Y-=s*tuck
+     ny+=nx*slack*folds[3*i+1]
+     nz+=nx*(slack*folds[3*i+2]+(Math.abs(Z)<1/12?6*(slackR-slackL)*folds[3*i]:0))
+    }
+    p.setXYZ(i,X,Y,Z)
     if(delta&&w){
      // Inverse transpose of the local weighted translation. Preserve
      // cloth highlights as the sleeve rolls around the clavicle.

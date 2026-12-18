@@ -52,7 +52,9 @@ for(const low of [false,true]){
  }
  for(const xc of [true,false]){
   const g=habitShape(xc,low),root=new Group()
-  root.add(new Mesh(g,new MeshStandardMaterial()))
+  const material=new MeshStandardMaterial()
+  material.name=xc?"Numbered vest":"Competition coat"
+  root.add(new Mesh(g,material))
   const back=riderBack(root)
   const {position:p,uv}=g.attributes
   const bind=p.array.slice()
@@ -68,6 +70,39 @@ for(const low of [false,true]){
   }
   back.pose(0,0)
   for(let i=0;i<bind.length;i++)assert.ok(Math.abs(bind[i]-p.array[i])<1e-7)
+  // Compare the same pose without gathers. Each shoulder draws only its
+  // own side taut. Account for the existing clavicle translation first.
+  if(!xc){
+   const flat=g.clone(),other=new Group()
+   other.add(new Mesh(flat,new MeshStandardMaterial()))
+   const reference=riderBack(other),base=flat.attributes.position
+   const samples=(a:number,b:number)=>{
+    back.align(0,0);reference.align(0,0)
+    const l=new Vector3(a,0,0),r=new Vector3(b,0,0)
+    back.dress(l,r);reference.dress(l,r)
+    let left=0,right=0
+    for(let i=0;i<p.count;i++){
+     const crease=base.getX(i)-p.getX(i)
+     if(bind[i*3]>0||bind[i*3+1]<.195||bind[i*3+1]>.414)assert.equal(crease,0)
+     assert.ok(Math.abs(crease)<.008)
+     if(bind[i*3+2]<-.084)left=Math.max(left,crease)
+     if(bind[i*3+2]>.084)right=Math.max(right,crease)
+    }
+    check(g)
+    return [left,right]
+   }
+   const rest=samples(0,0),still=p.array.slice(),norm=g.attributes.normal.array.slice()
+   const left=samples(.034,0),right=samples(0,.034)
+   for(let i=0;i<2;i++){
+    assert.ok(rest[i]>.004)
+    assert.ok([left,right][i][i]<.55*rest[i])
+    assert.equal([right,left][i][i],rest[i])
+   }
+   console.log({low,rest,left,right})
+   samples(0,0)
+   assert.deepEqual(p.array,still)
+   assert.deepEqual(g.attributes.normal.array,norm)
+  }
  }
 }
 console.log('Coat, vest and saddlecloth triangles checked',count,'minimum normal alignment',min)

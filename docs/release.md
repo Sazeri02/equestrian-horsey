@@ -1,6 +1,10 @@
-# Development release · 0.10.337
+# Development release · 0.10.338
 
 ## Current build
+
+[The riding coat](jacket-gathers.md) gathers across the lower back and flattens on each side as the rider reaches. Manifest 445b31c284b5b6dd lists 49 payloads totalling 15,776,956 bytes. Estimated gzip size is 12,130,730 bytes.
+
+## Previous build · 0.10.337
 
 [Older tracks in sand](canter-marks.md) follow earlier riders through turns and deepen under their outside feet. Manifest ac77add766e9bad8 lists 49 payloads totalling 15,775,587 bytes. Estimated gzip size is 12,130,100 bytes.
 
