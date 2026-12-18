@@ -123,3 +123,21 @@ for(const [num,end] of [[11,21488],[26,53144]]){
  assert.equal(exit.points[0].length,0)
  console.log('WebAssembly fence',num,'contact ticks',exit.steps.map(e=>e[0]).join(', '),'and reconstruction at',end,'matched')
 }
+for(const low of [true,false])for(const park of [true,false]){
+ const {geo,wind}=treeShape('cypress',low,park?4:0,park)
+ const p=geo.attributes.position
+ assert(geo.index!.count/3<=(low?92:162))
+ for(const tick of [0,75,600,9831]){
+  wind(tick)
+  // Keep the upper leader tapered from all directions. Check the broadest
+  // foliage against the same clearance envelope as the planting survey.
+  let tip=0,mid=0,wide=0
+  for(let i=0;i<p.count;i++){
+   const d=Math.hypot(p.getX(i),p.getZ(i))
+   if(p.getY(i)>.91)tip=Math.max(d,tip)
+   if(p.getY(i)>.35&&p.getY(i)<.7)mid=Math.max(d,mid)
+   wide=Math.max(d,wide)
+  }
+  assert(tip>0&&tip<mid*.78&&mid>.55&&wide<1.32,[tip,mid,wide].join())
+ }
+}

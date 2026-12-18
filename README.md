@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.290** adds [wind ripples and reflected trees](docs/ford.md) to the two Attica crossings.
+**Development build 0.10.291** reshapes the [cypresses beside the bank](docs/spire.md) and beyond the grandstands.
+
+Build 0.10.290 adds [wind ripples and reflected trees](docs/ford.md) to the two Attica crossings.
 
 Build 0.10.289 adds a [delayed lift in the tail](docs/crest.md) as the horse lands.
 

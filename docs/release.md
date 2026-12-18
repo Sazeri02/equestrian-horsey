@@ -1,6 +1,10 @@
-# Development release · 0.10.290
+# Development release · 0.10.291
 
 ## Current build
+
+[The bank view](spire.md) compares cypresses from across the water at Attica 11. Manifest 4e678ccfc6b206ee lists 49 payloads totalling 15,746,938 bytes. Estimated gzip size is 12,117,741 bytes.
+
+## Previous build · 0.10.290
 
 [The comparison](ford.md) covers both crossings and a low view beside the first bank. Manifest f39ac6072fe540c1 lists 49 payloads totalling 15,746,802 bytes. Estimated gzip size is 12,117,658 bytes.
 

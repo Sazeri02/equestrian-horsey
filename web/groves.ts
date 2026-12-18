@@ -194,12 +194,27 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
   idx.push(start,start+1,start+2,start+2,start+1,start+3)
  }
  if(c){
-  stem(V(0,-.07,0),V(.08,.66,0),.126,.062,4)
-  for(let i=0;i<(low?3:5);i++){
-   const t=i*2.399
-   spray(.05,.358,0,1.81,.694,t,.45,.91+r()*.27)
-   spray(.054,.639,.02,1.38,.569,t+1.3,.39,.94+r()*.22)
-   spray(.084,.854,.04,.84,.342,t,.22,.98+r()*.25)
+  // A dark, continuous leader behind much shorter upward sprays. Distribute
+  // the outer boughs around the trunk so they overlap from oblique views.
+  stem(V(0,-.07,0),V(.035,.76,0),.112,.032,4)
+  const bend=.13*r()-.055
+  for(let i=0;i<3;i++){
+   const t=i*PI/3
+   spray(0,.355,0,1.29,.62,t,.13,.52)
+   spray(bend*.55,.72,0,.84,.51,t+.4,.17,.63)
+   spray(bend,.93,0,.36,.20,t,.07,.9)
+  }
+  const shoots=low?33:68
+  for(let i=0;i<shoots;i++){
+   const t=2.39996*i+.57*r(),k=(i+r())/shoots
+   const y=.139+.82*k
+   const size=(1-.46*k-.45*k**4)*(.85+.30*r())
+   const radius=size*(.47+.21*r())
+   const u=cos(t),v=sin(t)
+   const x=bend*k*k+u*radius,z=v*radius
+   const h=(low?.36:.26)*(1-.53*k)*(.82+r()*.44)
+   const light=(.79+.35*k+.26*r())*(.83+.37*cos(t+.7))
+   spray(x,y,z,(low?1.3:1.05)*size,h,t+PI/2+.82*r()-.41,1.8*r()-.5,light)
   }
  }else{
   const base=V(.073,p?.44:.217,.036),joint=V(.016,p?.615:.325,-.032)
@@ -226,12 +241,6 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
    if(!low)spray(end.x*1.24,h+.015,end.z*1.24,w*.67,a*.72,t+1.54,.92,.94+r()*.2)
   }
   for(let i=0;i<(low?3:5);i++)spray(.09*cos(i),p?.871:b?.555:.776,.13*sin(i),1.34+r()*.36,p?.34:.587,2.4*i,.61,1.11+r()*.21)
- }
- if(park&&c){
-  for(let i=0;i<(low?11:24);i++){
-   const t=2.4*i,h=.16+.78*r(),u=(1-h)*.49+.07
-   spray(u*cos(t),h,u*sin(t),.46+.21*r(),.13+.16*r(),t+1.04,.75,.66+.43*r())
-  }
  }
  if(park&&!c&&!b){
   // Loose outer sprays open the perimeter of each crown. Each spray
