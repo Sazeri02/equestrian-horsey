@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
-import {Vector3,Vector2} from 'three'
-import {projectBank} from '../web/crosslight'
+import {Vector3,Vector2,Group} from 'three'
+import {projectBank,tailTrace} from '../web/crosslight'
 const q=new Vector2()
 let taps=0,reach=0
 for(const x of [-45,-21,0,21,45])for(const z of [-60,-19,0,19,60]){
@@ -45,4 +45,33 @@ for(const material of [new MeshLambertNodeMaterial(),new MeshStandardNodeMateria
  assert.equal(material.outputNode,base)
  material.dispose()
  mask.dispose()
+}
+
+// The tail is posed in spine coordinates. Check the live dock, tip,
+// curvature and replay seeking independently of the floor texture.
+import {plume} from '../web/tail'
+for(const low of [false,true])for(let mount=0;mount<6;mount++){
+ const hair=plume(new Group(),low,mount),trace=tailTrace(hair)
+ const dock=new Vector3(.026,.043,-.018)
+ function sample(t:number){
+  hair.set(7+t,8,1.7+9*t,.14,.46,0,0,t,1,-.23,dock,.94)
+  const samples=trace()
+  assert.equal(samples.length,8)
+  assert.ok(samples[7].centre.distanceTo(hair.ends[0])<1e-6)
+  assert.ok(samples[0].centre.distanceTo(dock.clone().add(new Vector3(-.904,1.506,0)))<1e-6)
+  return samples.map(s=>s.centre.clone())
+ }
+ const crest=sample(.125)
+ let maxError=0
+ for(let k=-12;k<24;k++){
+  const points=sample(k/40)
+  for(let i=1;i<7;i++){
+   const along=points[7].clone().sub(points[0]).normalize()
+   const miss=points[i].clone().sub(points[0]).cross(along).length()
+   maxError=Math.max(maxError,miss)
+  }
+ }
+ assert.ok(maxError>.12)
+ assert.deepEqual(sample(.125),crest)
+ console.log({low,mount,maxError})
 }

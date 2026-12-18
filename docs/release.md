@@ -1,6 +1,10 @@
-# Development release · 0.10.313
+# Development release · 0.10.314
 
 ## Current build
+
+[The secondary floodlights](beam.md) follow the curve of the tail during takeoff and landing. Manifest 50607667601ece52 lists 49 payloads totalling 15,760,823 bytes. Estimated gzip size is 12,123,891 bytes.
+
+## Previous build · 0.10.313
 
 [Selene’s coat](pearl.md) has a warmer grey base and softer light across the shoulder. Manifest 6e066dc4dfabc6f4 lists 49 payloads totalling 15,760,414 bytes. Estimated gzip size is 12,123,778 bytes.
 

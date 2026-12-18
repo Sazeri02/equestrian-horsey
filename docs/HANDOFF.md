@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.313** compares [Selene in a turn](pearl.md) on both renderers. Check the neck and shoulder in hard daylight next.
+The current build **0.10.314** compares [the Athens shadow masks](beam.md) through 1B. Check the full-resolution mask in a low side view.
+
+Build **0.10.313** compares [Selene in a turn](pearl.md) on both renderers. Check the neck and shoulder in hard daylight next.
 
 Build **0.10.312** checks [grass contacts and toe releases](grass-steps.md) on the walk and canter. Listen with crowd ambience and effects mixed together.
 

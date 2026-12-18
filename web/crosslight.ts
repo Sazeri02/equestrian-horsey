@@ -11,6 +11,25 @@ export function projectBank(p:T.Vector3,light:T.Vector3,out:T.Vector2){
  const k=h/Math.max(1,light.y-h)
  return out.set(p.x+(p.x-light.x)*k,p.z+(p.z-light.z)*k)
 }
+// Follow the centre of the untrimmed core lock after the collision pass.
+// Its three edge vertices rotate around the shaft on a turn. Averaging
+// them keeps the shadow from twisting with the triangular cross section.
+export function tailTrace(tail:ReturnType<typeof pair>['tail']){
+ const pos=tail.mesh.geometry.attributes.position
+ const steps=pos.count/(3*tail.ends.length)-1
+ const samples=Array.from({length:8},(_,i)=>({
+  first:3*Math.round(steps*i/7),centre:V()
+ }))
+ const edge=V()
+ return ()=>{
+  for(const {first,centre} of samples){
+   centre.fromBufferAttribute(pos,first)
+    .add(edge.fromBufferAttribute(pos,first+1))
+    .add(edge.fromBufferAttribute(pos,first+2)).multiplyScalar(1/3)
+  }
+  return samples
+ }
+}
 const banks=[V(-50,21,57),V(-50,21,-57),V(50,21,57)]
 const joints=Array.from({length:4},(_,i)=>landmarks(i))
 export type BankBinder=(mat:T.Material,tex:T.CanvasTexture,centre:T.Vector2)=>()=>void
@@ -53,6 +72,7 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
  mask.fillStyle=mask.strokeStyle='white'
  mask.lineCap='round';mask.lineJoin='round'
  const {bones,root,face,torso}=actor
+ const trace=tailTrace(actor.tail)
  function point(a:T.Vector3,m?:T.Matrix4){
   p.copy(a)
   if(m)p.applyMatrix4(m)
@@ -70,7 +90,7 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
   mask.lineTo(q.x,q.y)
  }
  function stroke(r:number){mask.lineWidth=2*r*scale;mask.stroke()}
- function paint(){
+ function paint(hair:ReturnType<typeof trace>){
   const spine=bones[0].matrix,neck=bones[1].matrix,head=bones[2].matrix
   start(-.74,1.24,0,spine);to(.54,1.23,0,spine);stroke(.365)
   start(-.47,1.01,0,spine);to(.42,1.021,0,spine);stroke(.275)
@@ -86,8 +106,13 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
    const d=thigh.position,e=shin.position,f=shoe.position
    start(d.x,d.y,d.z);to(e.x,e.y,e.z);to(f.x,f.y,f.z);stroke(.078)
   }
-  const tip=actor.tail.ends[0]
-  start(-.91,1.497,0,spine);to(tip.x,tip.y,tip.z,spine);stroke(.068)
+  mask.beginPath()
+  for(let i=0;i<hair.length;i++){
+   point(hair[i].centre,spine)
+   if(i===0)mask.moveTo(q.x,q.y)
+   else mask.lineTo(q.x,q.y)
+  }
+  stroke(.068)
   for(let i=0;i<4;i++){
    const j=joints[i],a=bones[3+i*4].matrix
    start(j[0].x,j[0].y,j[0].z,a);to(j[1].x,j[1].y,j[1].z,a);stroke(i%2?.111:.152)
@@ -102,11 +127,12 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
   centre.set(root.position.x,root.position.z)
   sum.fillStyle='black';sum.fillRect(0,0,size,size)
   if(!root.visible){tex.needsUpdate=true;return}
+  const hair=trace()
   sum.save()
   sum.filter='blur('+(size/390)+'px)'
   for(let i=0;i<banks.length;i++){
    light.copy(banks[i]);light.x-=centre.x;light.z-=centre.y
-   mask.clearRect(0,0,size,size);paint()
+   mask.clearRect(0,0,size,size);paint(hair)
    const weight=clip(1.26-Math.hypot(light.x,light.z)/170,.44,1)
    sum.globalAlpha=(i===0?.274:.186)*weight
    sum.drawImage(mask.canvas,0,0)
