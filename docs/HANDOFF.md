@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.309** checks [the feet of the pots](roots.md) beside 10A on sand. Inspect the right tower on the turn away.
+The current build **0.10.310** checks [the jaw and upper lip](stubble.md) under the helmet. Inspect the chin strap as Marcus looks down.
+
+Build **0.10.309** checks [the feet of the pots](pot-contact.md) beside 10A on sand. Inspect the right tower on the turn away.
 
 Build **0.10.308** checks [the crowd’s flags](cloth.md) on both renderers. Profile CPU cloth work in the busiest stands on hardware.
 

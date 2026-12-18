@@ -1,0 +1,7 @@
+# Contact at the cream towers · 0.10.309
+
+At 5802.3 seconds in horse1.mp4, each of the plant pots stands out against the grass. The [first pass](myrtle.md) left very little shade under the foot and a sparse crown at lower detail. Each plant now supplies its own base point to the ground map, transformed through the wing before the static batch absorbs it. This preserves the mirrored tower and gives the feet a soft contact in shade and under the floodlights. The compact crown carries 168 leaves in place of 120.
+
+[WebGL2](../evidence/circuit/roots-309/gl.mp4) and [WebGPU](../evidence/circuit/roots-309/gpu.mp4) follow Thalia into 10A on sand at the edge of the canopy shadow. The clips play at half speed and use the Cinematic horse with compact and full scenery respectively. The sand scan and pressed relief were present. The two pot centres read 50 and 48 in the green channel of the compact ground texture, against 165 and 158 at a distance of 47 cm towards the camera. Full detail gave 43 and 39 against 168 and 167. Those figures describe the base texture before lighting and filtering.
+
+TypeScript, the wing suite and the browser rail drops passed. The planter test checks the complete lower ring on each pot against its stored centre across 60 cases. The shade remains an approximation. The right number board hides most of its pot from the Follow view. Check the foliage at native resolution and the base in raking light.

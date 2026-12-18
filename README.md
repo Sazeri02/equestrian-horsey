@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.309** adds [contact shading under the myrtles](docs/roots.md) and more foliage in compact scenery.
+**Development build 0.10.310** adds [a close shave for Marcus Bell](docs/stubble.md).
+
+Build 0.10.309 adds [contact shading under the myrtles](docs/pot-contact.md) and more foliage in compact scenery.
 
 Build 0.10.308 reduces the [animation cost of waving cloth](docs/cloth.md).
 

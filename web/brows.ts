@@ -95,6 +95,29 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
    if(i%4===0)stain(z+a*.82,y+a*(shear+.28),.77*a,.5*a,-shear,.32*depth,.53*depth,.65*depth)
   }
  }
+ // Marcus has a close shave. Follow the jaw back towards the ear,
+ // breaking up the edge near the cheek and leaving the lips clear.
+ // Work in the same millimetres as the eyebrows so a mip contains
+ // the local coverage of the hair roots even in a moving profile.
+ if(which===1){
+  const shave=rand(71024)
+  for(const side of [-1,1])for(let i=0;i<4300;i++){
+   const a=shave()*63,y=-34-shave()*62
+   const lip=1-ramp(Math.hypot(a/24,(y+53)/7.9),1,1.22)
+   const jaw=ramp(-y,67-.45*a,76-.54*a)
+   const cheek=ramp(a,23,40)*ramp(-y,64-.5*a,70-.48*a)
+   const upper=ramp(-y,36,42)*(1-ramp(-y,46,52))*(1-ramp(a,14,27))
+   const chin=bell(a/9)*bell((y+65)/6)
+   const density=Math.max(jaw,cheek*.77,upper*.84,chin)*(1-lip)
+   if(shave()>density)continue
+   const z=side*a
+   const slope=-side*(.43+shave()*.62)
+   const tint=.13+.17*shave()
+   stain(z,y,.32,.43,slope,tint,tint*.85,tint*.73)
+   const core=.28+.48*shave()
+   stain(z,y,.118,.18,slope,core,core*.96,core*.9)
+  }
+ }
  // The soft line between the lips follows their asymmetric rest contour.
  for(let i=-88;i<=88;i++){
   const z=i*.25,a=Math.abs(z)

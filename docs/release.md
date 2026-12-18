@@ -1,8 +1,12 @@
-# Development release · 0.10.309
+# Development release · 0.10.310
 
 ## Current build
 
-[The cream towers](roots.md) now register the base of each pot on the ground map. Manifest 7bf8d3e2d065a7e4 lists 49 payloads totalling 15,757,965 bytes. Estimated gzip size is 12,122,771 bytes.
+[Marcus Bell](stubble.md) has subtle beard shadow and individual follicles in the existing face texture. Manifest 18d8d622e07d7db9 lists 49 payloads totalling 15,758,423 bytes. Estimated gzip size is 12,123,000 bytes.
+
+## Previous build · 0.10.309
+
+[The cream towers](pot-contact.md) now register the base of each pot on the ground map. Manifest 7bf8d3e2d065a7e4 lists 49 payloads totalling 15,757,965 bytes. Estimated gzip size is 12,122,771 bytes.
 
 ## Previous build · 0.10.308
 

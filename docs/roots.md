@@ -1,7 +1,18 @@
-# Contact at the cream towers · 0.10.309
+# Closing the gap under the mane · 0.10.143
 
-At 5802.3 seconds in horse1.mp4, each of the plant pots stands out against the grass. The [first pass](myrtle.md) left very little shade under the foot and a sparse crown at lower detail. Each plant now supplies its own base point to the ground map, transformed through the wing before the static batch absorbs it. This preserves the mirrored tower and gives the feet a soft contact in shade and under the floodlights. The compact crown carries 168 leaves in place of 120.
+[See both versions through the same jump](../evidence/circuit/roots.mp4)
 
-[WebGL2](../evidence/circuit/roots-309/gl.mp4) and [WebGPU](../evidence/circuit/roots-309/gpu.mp4) follow Thalia into 10A on sand at the edge of the canopy shadow. The clips play at half speed and use the Cinematic horse with compact and full scenery respectively. The sand scan and pressed relief were present. The two pot centres read 50 and 48 in the green channel of the compact ground texture, against 165 and 158 at a distance of 47 cm towards the camera. Full detail gave 43 and 39 against 168 and 167. Those figures describe the base texture before lighting and filtering.
+The [neck study](cervical.md) exposed a strip of sky below the loose mane during approach and takeoff. Compare the previous build on the left with the new fit on the right. The camera travels with the neck in an isolated WebGL 2 scene over 17 samples of the Athens round. I checked six further poses from the opposite side and the Portrait and Grandstand views on WebGPU. All checks used software graphics.
 
-TypeScript, the wing suite and the browser rail drops passed. The planter test checks the complete lower ring on each pot against its stored centre across 60 cases. The shade remains an approximation. The right number board hides most of its pot from the Follow view. Check the foliage at native resolution and the base in raking light.
+The new cross section follows the slope away from the crest. The main layer is visible from underneath, and the sweep pulls the ends back and down along the neck. The thin outer locks can still lift. Braided dressage hair is unchanged.
+
+## Clearance above the coat
+
+The mane test casts vertical rays at the rest mesh under the solid sheet, between 34% and 63% down a lock, away from the two ends of the crest. These are vertical distances in millimetres. They include the thickness of the hair.
+
+| Geometry | Samples | Previous median | New median | Previous maximum | New maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Compact | 58 | 45.38 | 16.23 | 73.22 | 25.23 |
+| Full | 161 | 43.20 | 15.46 | 75.22 | 26.33 |
+
+The test also checks that the shape targets leave the roots fixed and that the replayed movement repeats. The clearance bounds apply to the source geometry at rest. Individual strands can still enter the coat during large bends. Check the ends near the withers in strong backlight and on the other five builds.

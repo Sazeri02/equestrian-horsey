@@ -31,7 +31,7 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  assert(map.generateMipmaps&&data.length===width*height*4)
  for(const start of [0,width/2]){
   // The hair mask occupies the top 18 mm of the 144 mm atlas.
-  let count=0,patches=0,centres=0
+  let count=0,patches=0,centres=0,jaw=0,area=0,roots=0
   const browHeight=height/8
   for(let y=0;y<height;y++)for(let x=start;x<start+width/2;x++){
    const value=data[4*(y*width+x)]
@@ -42,11 +42,20 @@ for(const low of [false,true])for(const rider of [0,1,2]){
     const k=4*(y*width+x)+1,a=data[k]
     if(a<214&&a<data[k-4]&&a<data[k+4]&&a<data[k-4*width]&&a<data[k+4*width])centres++
    }
+   if(cheek<31&&elevation< -73&&elevation> -89){
+    const k=4*(y*width+x)
+    area++;jaw+=value
+    if(value<165&&[-4,4,-4*width,4*width].every(j=>data[k+j]>value))roots++
+   }
    if(y>=height-browHeight&&value<175)count++
    if(y>height*.57&&y<height*.76&&value<220)patches++
    assert.equal(data[4*(y*width+x)+3],255)
    if(y===0||y===height-1||!x||x===width-1)assert.equal(value,255)
   }
+  if(rider===1){
+   assert(jaw/area>220&&jaw/area<235)
+   assert(roots>(low?240:490))
+  }else assert(jaw/area>248&&roots===0)
   assert(count>width*browHeight*.02)
   assert(centres>(low?130:165)&&centres<325)
   assert(patches>width*height*.0004)
