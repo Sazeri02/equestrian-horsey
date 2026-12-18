@@ -21,7 +21,7 @@ export const soilScan=new WeakMap<T.Material,T.Texture>()
 export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
  const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
- const grass=sand?undefined:sward(c)
+ const grass=sand?undefined:sward(c,low)
  const prior=sand?sandTraffic(c):undefined
  if(prior){
   const {pixels,w,h}=prior

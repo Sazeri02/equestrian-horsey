@@ -78,3 +78,24 @@ const field=(route:P[])=>sward({...course,route,g:[]})
 const left=field(bend),straight=field(bend.map((_,j)=>[0,(j-20)*.48]))
 assert.ok(left.wear(.45,0)>straight.wear(.45,0)+.09)
 assert.ok(left.wear(-1.5,0)<straight.wear(-1.5,0)+.04)
+
+// The floodlight correction affects the two Athens grass materials.
+// It must not alter wear, other venues, daylight or sand.
+for(let site=0;site<10;site++){
+ const day=visit(coursesAt(site)[3],site,3,false)
+ const night={...day,night:true}
+ const a=sward(day),b=sward(night),d=sward(night,true)
+ const rgb=(f:typeof a)=>[f.red,f.green,f.blue]
+ assert.deepEqual(rgb(sward(day,true)),rgb(a))
+ assert.deepEqual(rgb(sward({...night,circuit:{...night.circuit!,sand:true}},true)),rgb(a))
+ if(site===0){
+  assert(d.green>a.green&&d.red>a.red&&b.blue<d.blue&&d.blue<a.blue)
+ }else{
+  assert.deepEqual(rgb(a),rgb(b))
+  assert.deepEqual(rgb(b),rgb(d))
+ }
+ for(const [x,v] of day.route.slice(0,40)){
+  assert.equal(b.wear(x,-v),a.wear(x,-v))
+  assert.equal(d.wear(x,-v),a.wear(x,-v))
+ }
+}

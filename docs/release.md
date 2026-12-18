@@ -1,6 +1,10 @@
-# Development release · 0.10.299
+# Development release · 0.10.300
 
 ## Current build
+
+[The night grass](olive.md) has a warmer olive colour on both scenery settings. Manifest dd9e9a8fac584062 lists 49 payloads totalling 15,753,422 bytes. Estimated gzip size is 12,120,613 bytes.
+
+## Previous build · 0.10.299
 
 [The outdoor night banks](rays.md) carry a six-ray highlight across each camera pan. Manifest 3ed42ad1af243cb9 lists 49 payloads totalling 15,753,317 bytes. Estimated gzip size is 12,120,576 bytes.
 

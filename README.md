@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Resume development from the handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.299** shapes [the glow around the night floodlights](docs/rays.md).
+**Development build 0.10.300** brings [the Athens night turf closer to the competition footage](docs/olive.md).
+
+Build 0.10.299 shapes [the glow around the night floodlights](docs/rays.md).
 
 Build 0.10.298 lengthens [the night exposure on tracking shots](docs/shutter.md).
 
