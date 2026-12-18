@@ -57,7 +57,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.347** adds [fine grass detail at hoof level](short-cuttings.md). Check compression where the upper hind leg folds into the body.
+The current build **0.10.348** eases [compression around the stifle](tuck.md). Check the joint under side lighting and through combinations on other horses.
+
+Build **0.10.347** adds [fine grass detail at hoof level](short-cuttings.md). Check compression where the upper hind leg folds into the body.
 
 Build **0.10.346** checks [the join at the hoof wall](hoof-fringe.md). Review the flat patches between nearby grass clumps.
 

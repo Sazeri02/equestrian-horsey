@@ -46,6 +46,21 @@ const seam=[
  -7.0,-7.0,7.0,0.178,2.752,-0.842,0.19,-0.064,-0.857,
  -0.903,-0.156,2.361,7.0,7.0,-7.0,0.582,0.789,-0.778,
 ]
+// Detailed hind leg. Rest positions in metres, then local movement
+// in millimetres per unit of signed fold. Mirror across the midline.
+const tuck=[
+ [-0.818,0.85,0.155,3.4,0.346,0.268],
+ [-0.785,0.87,0.14,-2.108,-0.84,-3.4],
+ [-0.812,0.875,0.19,1.597,-3.4,0.074],
+ [-0.856,0.88,0.185,0.6,3.4,2.263],
+ [-0.798,0.814,0.15,3.4,-3.25,-2.979],
+ [-0.801,0.856,0.143,-2.141,2.568,-3.4],
+ [-0.834,0.837,0.158,-0.034,3.4,3.4],
+ [-0.542,0.825,0.105,-1.378,3.4,-0.271],
+ [-0.576,0.875,0.083,-0.906,2.337,1.732],
+ [-0.812,0.858,0.151,3.4,-3.4,-3.4],
+ [-0.791,0.88,0.141,-2.043,-3.4,-3.4],
+]
 const ease=(u:number)=>{const t=clip(u);return t*t*(3-2*t)}
 function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
  const a=Math.abs(z)
@@ -100,6 +115,13 @@ function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
     const f=blend*Math.exp(-(((x-cx)/.085)**2+((y-cy)/.066)**2))
     dx+=f*seam[k++];dy+=f*seam[k++];dz+=f*seam[k++]
    }
+  }
+ }else if(x>-1&&x<-.43&&y>.81&&y<1.04&&a<.27){
+  const weight=ease((x+1)/.08)*ease((-.43-x)/.08)*ease((y-.81)/.025)*ease((1.04-y)/.09)
+   *ease((a-.03)/.046)*ease((.27-a)/.044)
+  for(const [cx,cy,cz,u,v,w] of tuck){
+   const f=weight*Math.exp(-(((x-cx)/.026)**2+((y-cy)/.026)**2+((a-cz)/.026)**2))
+   dx+=f*u;dy+=f*v;dz+=f*w
   }
  }
  return v.set(dx,dy,Math.sign(z)*dz).multiplyScalar(.001)

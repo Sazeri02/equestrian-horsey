@@ -1,5 +1,7 @@
 // Inspect every undirected edge once. All dimensions in local horse space.
 // Use nine Challenge jumps at three levels of detail.
+// OTHER_VENUES=1 adds a separate grid of 28 efforts on the other
+// seven courses. Add DETAILED=1 for all profiles and live shoe yaw.
 import {chromium} from 'playwright'
 import assert from 'node:assert/strict'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
@@ -8,7 +10,8 @@ try{
  await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
  await p.waitForFunction(()=>!!window.inspect)
  const other=!!process.env.OTHER_VENUES
- const data=await p.evaluate(async other=>{
+ const detail=other&&!!process.env.DETAILED
+ const data=await p.evaluate(async ([other,detail])=>{
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts'),{paceSections,Pace}=await import('/content/pace.ts')
   const {pair}=await import('/web/pair.ts'),{schooling}=await import('/content/courses.ts')
   const {Run}=await import('/web/run.ts'),{cinematicModel}=await import('/web/detail.ts')
@@ -19,7 +22,7 @@ try{
   const results=[]
   for(const [mode,asset] of [['Cinematic',cinematicModel(model)],['Balanced',model],['Performance',lite]]){
    const low=mode==='Performance'
-   if(other&&!low)continue
+   if(other&&!detail&&!low)continue
    // Measure stretch against the sculpted rest shape used by this mount.
    const g=withDetail(low,()=>pair(asset,0,schooling.mode,low,schooling)).horse.geometry
    const samples=[],idx=g.index.array,{position:pos}=g.attributes
@@ -59,7 +62,7 @@ try{
      const tick=events[n].tick+dt
      run.seek(tick)
      const s=run.s
-     actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s))
+     actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s),run.lookAt(s),run.rec.version,detail?run.shoesAt(s):undefined)
      actor.root.updateMatrixWorld(true)
      for(const j of vertices)horse.getVertexPosition(j,v).toArray(points,j*3)
      const stretch=totals.map(()=>0),compress=totals.map(()=>0),rms=totals.map(()=>0)
@@ -79,11 +82,15 @@ try{
    results.push({mode,names,totals,samples})
   }
   return results
- },other)
+ },[other,detail])
  console.log(JSON.stringify(data))
  for(const r of data){
   assert.equal(r.samples.length,other?616:198)
-  if(other)assert(r.samples.reduce((n,s)=>n+s.tiny,0)<=3,'Collapse in other venues')
+  if(other){
+   const limit={Cinematic:90,Balanced:16,Performance:3}[r.mode]
+   const tiny=r.samples.reduce((n,s)=>n+s.tiny,0)
+   assert(tiny<=limit,r.mode+' rear edges below 10% of rest length: '+tiny+' > '+limit)
+  }
   assert(r.totals.slice(6,8).every(n=>n>0))
   for(const s of r.samples)assert(s.rms.every(Number.isFinite))
  }

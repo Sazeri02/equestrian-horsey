@@ -1,6 +1,10 @@
-# Development release · 0.10.347
+# Development release · 0.10.348
 
 ## Current build
+
+[A change to the upper hind leg](tuck.md) spreads the fold across more of the thigh in Balanced and Cinematic. Manifest 1dbb15122deacecf lists 49 payloads totalling 15,782,971 bytes. Estimated gzip size is 12,133,643 bytes.
+
+## Previous build · 0.10.347
 
 [The Performance turf](short-cuttings.md) uses a filtered layer of loose cuttings. The colour difference fades as the camera pulls back. Manifest 588fd1025190c93f lists 49 payloads totalling 15,782,327 bytes. Estimated gzip size is 12,133,316 bytes.
 
