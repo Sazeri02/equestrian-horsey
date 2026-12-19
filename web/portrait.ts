@@ -7,7 +7,7 @@ import {shape as head} from './mandible'
 import {browMap} from './brows'
 import {auricles} from './auricle'
 import {shell,helmetRibbon,compactPeak} from './equipment'
-import {lipSeam,sculptExpression,expressionAt,cornea} from './expression'
+import {lipSeam,sculptExpression,expressionAt,cornea,globeRadius} from './expression'
 import * as T from 'three'
 import {V,mesh,oval,curve,loft,withDetail,material,group,bake,clip,rand} from './mesh'
 const {abs,sqrt,cos,sin,PI,exp}=Math
@@ -214,7 +214,9 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const stroma=new T.BufferAttribute(new Float32Array(v.length/3*4),4)
   geometry.setAttribute('stroma',stroma)
   geometry.setAttribute('uv',uv);geometry.setAttribute('wetness',wet)
-  const eye=mesh(face,geometry,cornea())
+  const axis=new T.Vector2()
+  const eye=mesh(face,geometry,cornea(axis))
+  eye.userData.eyeAxis=axis
   eye.name=side>0?'Right eyelids':'Left eyelids'
   eye.castShadow=false
   // The eye moves over a fixed surface. Cache the socket in half-millimetre
@@ -236,6 +238,11 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    const focus=clip(effort)
    if(last===amount&&gaze===direction&&focus===lift&&pitch===elevation&&tension===narrow)return
    last=amount;gaze=direction;lift=focus;pitch=elevation;tension=narrow
+   // The axis is shared by the iris and the corneal reflection. Store
+   // its vertical and lateral components in head space for both eyes.
+   const rise=pitch-.00041*focus,shift=.00253*gaze
+   axis.set(rise,shift).divideScalar(globeRadius)
+   const irisCentre=.03145+side*shift
    for(let i=0;i<=cols;i++){
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
     // Soften the corners and allow the lower lid to flatten centrally.
@@ -250,14 +257,13 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     const brace=tension*(1-amount)*(1+.095*side)*(.76+.24*arch)
     const bottom=y0+arch*(.00241*amount+.00052*focus+.19*pitch+.00117*brace)
     const top=bottom+opening*((aperture+.00134+.36*pitch)*(1-amount)+.00038-.00182*brace)
-    const irisCentre=.03145+side*.00253*gaze
     for(let j=0;j<=rows;j++){
      // Continuous skin strips track both sides of a curved eye opening.
      // The iris stays still in the socket as the upper lid passes over it.
      const b=j/rows,edge=b<1/6?6*b-1:b>2/3?3*b-2:0
      const fraction=clip((b-1/6)*2)
      const y=bottom+(top-bottom)*fraction+opening*edge*(edge<0?.0063:.0067)
-     const k=i*stride+j,dy=y-.00162+.00041*focus-pitch,dx=a-irisCentre,r=Math.hypot(dx,dy)
+     const k=i*stride+j,dy=y-.00162-rise,dx=a-irisCentre,r=Math.hypot(dx,dy)
      // The top lid occludes the iris as well as the sclera. Stretch
      // the shadow across the aperture so it follows the moving lid.
      const irisFade=clip((.00633-r)/.00075)
@@ -273,7 +279,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      // projected radius stays fixed as the lid moves over the pupil.
      const visible=edge===0?clip(fraction*10)*clip((.94-fraction)*9)*(1-ramp(amount,.31,.96)):0
      stroma.setXYZW(k,iris.r*overhead,iris.g*overhead,iris.b*overhead,visible)
-     uv.setXY(k,dy/.0119,side*dx/.0119)
+     uv.setXY(k,dy/globeRadius,side*dx/globeRadius)
      wet.setX(k,edge===0?(1-amount)*clip(fraction*8)*clip((1-fraction)*7):0)
      shade.lerp(pink,clip((-u-.68)*4.7))
      const crease=bell(edge-.67,.171)

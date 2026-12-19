@@ -24,8 +24,34 @@ export function response(age:number,metres:number,phase:number){
  return strength*clip(t/.19)*clip((1.76-t)/1.3)**2
 }
 const skin=[0xcb8c60,0x985b39,0xd99873,0xb47750,0xe4ac81,0x8a5236,0xd49869,0xc28a64]
-export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,brazil?:boolean,supporter?:boolean,team?:number,corner?:-1|1,grip?:T.Vector3}
-export type Bay={x:number,z:number,people:Patron[]}
+export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,brazil?:boolean,sweden?:boolean,supporter?:boolean,team?:number,corner?:-1|1,grip?:T.Vector3}
+export type Bay={x:number,z:number,people:Patron[],raise?:(left:number,right:number)=>void}
+
+type Arm={person:Patron,shoulder:T.Vector3,start:number,end:number}
+// Lift a bent arm at the shoulder. Transform the palm and the cuff from
+// the same bind pose on every seek. Upload only the two arm ranges.
+function bindArms(g:T.BufferGeometry,arms:Arm[]){
+ const p=g.getAttribute('position') as T.BufferAttribute,n=g.getAttribute('normal') as T.BufferAttribute
+ const rest=arms.map(({person,shoulder,start,end})=>({
+  shoulder,start,side:person.corner,axis:V(cos(person.yaw),0,-sin(person.yaw)),
+  grip:person.grip!,palm:person.grip!.clone().sub(shoulder),
+  vertices:p.array.slice(start,end),normals:n.array.slice(start,end)
+ }))
+ const rotation=new T.Matrix4(),v=V()
+ return (left:number,right:number)=>{
+  p.clearUpdateRanges();n.clearUpdateRanges()
+  for(const {shoulder,start,side,axis,grip,palm,vertices,normals} of rest){
+   rotation.makeRotationAxis(axis,side===-1?-left:-right)
+   grip.copy(palm).applyMatrix4(rotation).add(shoulder)
+   for(let j=0;j<vertices.length;j+=3){
+    v.fromArray(vertices,j).sub(shoulder).applyMatrix4(rotation).add(shoulder).toArray(p.array,start+j)
+    v.fromArray(normals,j).applyMatrix4(rotation).toArray(n.array,start+j)
+   }
+   p.addUpdateRange(start,vertices.length);n.addUpdateRange(start,normals.length)
+  }
+  p.needsUpdate=true;n.needsUpdate=true
+ }
+}
 
 // A warm or cool dye lot and a value variation shared by the two
 // representations. Keep the skin and printed programmes neutral.
@@ -41,8 +67,9 @@ const outline=[50,130,185,240,300,355].map(deg=>[cos(deg*Math.PI/180),sin(deg*Ma
 const skull=[[.43,.903],[-.43,.903],[-.881,.498],[-.981,-.319],[-.46,-.926],[.46,-.926],[.981,-.319],[.881,.498]]
 // The same seats are occupied at every detail level. The upper rows
 // use one indexed mesh per section. Each person still has solid depth.
-function distant(rows:Patron[],low:boolean,upper:boolean){
+function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
  const rgb:number[]=[],pos:number[]=[],tri:number[]=[],ends:number[]=[]
+ const arms:Arm[]=[]
  // On the compact tier, reuse the same vertices, shading and seat
  // assignments in the distance. The second range contains the front
  // and flanks of the figure. Keep the original range for close views.
@@ -141,7 +168,8 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   }
   const style=headStyle(k,appearance(phase)),{cap,glasses,brim}=style
   const crown=cap?style.hat:style.hair
-  const cloth=a.brazil?(phase<1.95?0x176748:phase<4.21?0xf4c13e:0xfff8e7):
+  const cloth=a.sweden?(phase<1.32?0x14538e:phase<2.24?0x1477ad:phase<4.57?0xffd52e:0xf2b924):
+    a.brazil?(phase<1.95?0x176748:phase<4.21?0xf4c13e:0xfff8e7):
     a.corner||a.team===4?(phase<3.9?0xde2432:0xfff6e6):
     a.team===3?(phase<2.3?0x147755:phase<4.8?0xf8f4e8:0x278355):a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
   const camera=!a.corner&&a.team===undefined&&(k===0||k===6),paper=!a.corner&&a.team===undefined&&(k===2||k===5)
@@ -338,7 +366,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
   // terminate at the lap, a programme or the two eyepieces. Fingers
   // and raised cameras use separate volumes in the close-range model.
   for(const j of [-1,1]){
-   const holding=a.corner===j
+   const holding=a.corner===j,raising=holding&&a.sweden
    const waving=holding||a.team!==undefined&&j===1
    const high=holding?.057:standing&&waving?.31+.074*sin(phase):0
    const elbow=waving?1.262+.79*high:camera?1.345:1.135+.05*sin(phase+2*j)
@@ -347,20 +375,21 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
    const reach=holding?.433:waving?.35-.29*high:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
    if(!low||waving||camera||free){
-    const armStart=tri.length
+    const armStart=tri.length,start=pos.length
     // Keep the forearm solid in oblique views. Build its sections
     // normal to the long axis and carry a smaller hand past the wrist.
     const shoulder=V(j*(chest-.052),1.406,.037)
-    const joint=V(j*(chest-.004),elbow,camera?.234:.111)
-    const palm=V(x,hand,reach)
+    const joint=raising?V(j*.312,1.59,.244):V(j*(chest-.004),elbow,camera?.234:.111)
+    const palm=raising?V(j*.202,1.899,.357):V(x,hand,reach)
+    const bent=camera||free||raising
     const axis=V(),side=V(),up=V()
     const ring=(a:T.Vector3,b:T.Vector3,layers:number[][])=>{
      axis.subVectors(b,a).normalize()
-     const sides=low&&!camera?3:4
+     const sides=raising?6:low&&!camera?3:4
      // A camera at eye level bends the elbow sharply. Share one
      // cross-section at the bend, perpendicular to the bisector.
-     const continuation=(camera||free)&&a===joint
-     const bisect=(camera||free)&&b===joint?V().subVectors(palm,joint).normalize().add(axis).normalize():axis
+     const continuation=bent&&a===joint
+     const bisect=bent&&b===joint?V().subVectors(palm,joint).normalize().add(axis).normalize():axis
      for(let k=continuation?1:0;k<layers.length;k++){
       const direction=k===layers.length-1?bisect:axis
       side.set(1,0,0).cross(direction).normalize()
@@ -381,15 +410,22 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
     }
     ring(shoulder,joint,[
      [-.1,.087,1.18,cloth,1.1],[.56,.084,1.06,cloth,.99],
-     [.59,.069,1,skin[k],.59],[camera||free?1:1.1,camera?.079:.064,camera?.85:.98,skin[k],.81]
+     [.59,.069,1,skin[k],.59],[bent?1:1.1,camera?.079:.064,camera?.85:.98,skin[k],.81]
     ])
     ring(joint,palm,[
      [-.08,.065,1,skin[k],.91],
-     ...(camera||free?[[.24,.066,1,skin[k],.92]]:[]),
+     ...(bent?[[.24,.066,1,skin[k],.92]]:[]),
      [.76,.04,1,skin[k],.79],
-     [1,free?.064:.049,1.21,skin[k],1.03],[1.17,free?.026:.009,1,skin[k],.83]
+     [1,free?.064:.049,1.21,skin[k],1.03],
+     ...(raising?[[1.1,.045,1,skin[k],1.12]]:[]),
+     [1.17,free?.026:.009,1,skin[k],.83]
     ])
-    if(waving)place(x,hand,reach,a.grip=V())
+    if(waving)place(palm.x,palm.y,palm.z,a.grip=V())
+    if(raising){
+     const pivot=V()
+     place(shoulder.x,shoulder.y,shoulder.z,pivot)
+     arms.push({person:a,shoulder:pivot,start,end:pos.length})
+    }
     // A raised arm has a narrow silhouette and a flag at its tip.
     // Retain it even at a grazing angle or it can vanish behind a
     // single back-facing triangle, leaving the staff floating.
@@ -502,6 +538,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean){
  // Compute normals for the distance-only silhouettes as well as
  // the near arms and glass. They have separate vertices.
  g.setIndex(low?tri.concat(proxy):tri);g.computeVertexNormals()
+ if(bay&&arms.length)bay.raise=bindArms(g,arms)
  if(low){
   g.setIndex([...tri,...far,...tiny,...profile]);g.setDrawRange(0,tri.length)
   g.userData.near=tri.length
@@ -597,8 +634,8 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
     `)
   }
  }
- const group=(p:Patron[],name:string)=>{
-  const m=new T.Mesh(distant(p,low,name==='rear'),watch)
+ const group=(p:Patron[],name:string,bay?:Bay)=>{
+  const m=new T.Mesh(distant(p,low,name==='rear',bay),watch)
   m.name='Tier '+name;m.userData.patrons=p.length
   if(low){
    const g=m.geometry
@@ -637,7 +674,7 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
  const front=bays.map(b=>{
   const depth=low?3:4
   const people=b.people.filter(p=>p.row<depth)
-  group(b.people.filter(p=>p.row>=depth),'rear')
+  group(b.people.filter(p=>p.row>=depth),'rear',b)
   const mesh=group(people,'front')
   const p=mesh.geometry.getAttribute('position') as T.BufferAttribute
   p.setUsage(T.DynamicDrawUsage)

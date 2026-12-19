@@ -178,30 +178,39 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const flick=.72*kick*release*envelope*envelope*(3-2*envelope)
   // The rider can gather again during a one-stride combination.
   // Let the free ends coast down independently of that changing aid.
-  const coast=clip((.421-touch)/.259)
-  const momentum=.72*kick*coast*coast*(3-2*coast)*clip((touch+.52)/.14)
+  const coast=(time:number)=>{
+   const u=clip((.421-time)/.259)
+   return .72*kick*u*u*(3-2*u)*clip((touch+.52)/.14)
+  }
+  const momentum=coast(touch)
+  // The heavy locks turn down first. Let the lighter locks ride the
+  // crest through first hind support. Stretch only the falling part of
+  // the wave and gather the ends before a second takeoff.
+  const ramp=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+  const hang=.108*drive*(2-drive)*ramp((touch-.15)/.22)*ramp((.52-touch)/.17)
   // Selene flags her tail on a driving turn. Fade the gesture
   // through the approach and keep it out of the landing flick.
   // Use the smoothed steering aid and continuous canter phase.
-  const ramp=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
   const turn=silver?ramp((Math.abs(bend)-.32)/.415)*ramp((speed-4.4)/1.59)
    *ramp((touch-.49)/.51)*(1-ramp(prepare*1.51))*(1-k)
    *(.72+.28*Math.cos(2.32*t+2.7*Math.sin(t*.73))):0
   for(const {guide:path,lag} of bundles){
+   const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
    for(let j=1;j<=n;j++){
     const f=(j-.5)/n,delay=lag*f*f
     // The heavier base turns over first. A shallower, slower lift
     // reaches the ends after the forefeet have taken the load.
-    const age=touch-.236*f-.045*delay
+    const time=touch-drag*f
+    const age=time-.236*f-.045*delay
     const lift=release*energy*pulse(age-.037,.238),settle=release*pulse(age-.399,.205)
-    const crest=touch+.073-.244*f-.047*delay
+    const crest=time+.073-.244*f-.047*delay
     const stroke=flick*(.71+.44*f)*pulse(crest,.217+.035*f)
     // As the quarters drop on a bigger jump the distal hair keeps
     // travelling upwards. Start at the middle, then fold the ends
     // over the crest as the first foreleg takes the load.
-    const curlTime=touch-.109-.161*f-.023*delay
-    const carry=momentum*f*(1.48+.31*f)*pulse(curlTime,.159)
+    const curlTime=time-.109-.161*f-.023*delay
+    const carry=(drag?coast(time):momentum)*f*(1.48+.31*f)*pulse(curlTime,.159)
     // The loose bundles see different drag. Let their tips separate
     // as speed builds, then gather again for the landing flick.
     const stream=drive*drive*(1-clip(1.6*lift+k))

@@ -127,8 +127,8 @@ for(const low of [true,false])withDetail(low,()=>{
  console.log('Shared flag corners, colour boundaries, drop, bounds and scrubbing passed',{low})
 })
 
-// Sample both banners together. The visiting group has a slightly
-// shallower cloth and a lateral swing independent of the red cross.
+// All three banners share the draw and the first two retain their
+// motion while the Swedish supporters raise their arms.
 for(const low of [false,true])withDetail(low,()=>{
  const scene=new T.Scene(),bays=[true,false].map((brazil,i)=>{
   const people:Patron[]=[-1,1].map((corner,j)=>({
@@ -137,14 +137,28 @@ for(const low of [false,true])withDetail(low,()=>{
   }))
   return {x:58,z:10*i,people}
  })
+ const holders:Patron[]=[-1,1].map((side,i)=>({
+  x:58.26,y:5.836,z:31.5+side*.921,yaw:1.5*Math.PI,size:.988+i*.02,width:.97,kind:i+2,
+  shirt:0,phase:1.24+2*i,lean:.046,shade:1,row:11,rise:.433,sweden:true,corner:i?1:-1
+ }))
+ bays.push({x:58.26,z:31.5,people:holders})
  terraces(scene,schooling,low,bays)
+ const [left,right]=holders.map(q=>q.grip!)
+ const swedishStep=left.distanceTo(right)/48
  const update=handFlags(scene,bays,schooling)!
  const flags=scene.getObjectByName('Hand flags') as T.Mesh
- assert.equal(flags.userData.banners,2)
- const g=flags.geometry,{position:p,uv}=g.attributes
- const [one,two]=g.userData.flagRuns
+ assert.equal(scene.children.filter(o=>o.name==='Hand flags').length,1)
+ assert.equal(flags.userData.banners,3)
+ const g=flags.geometry,{position:p,uv,color}=g.attributes
+ const [one,two,three]=g.userData.flagRuns
  assert.equal(one.end,two.start)
- assert.equal(two.end,g.index!.count)
+ assert.equal(two.end,three.start)
+ assert.equal(three.end,g.index!.count)
+ const first=three.start*4/6
+ assert.equal(p.count-first,48*30*4)
+ const rear=scene.children.filter(o=>o.name==='Tier rear').at(-1) as T.Mesh
+ const arms=rear.geometry.getAttribute('position') as T.BufferAttribute
+ const restArms=arms.array.slice(),restNormals=rear.geometry.attributes.normal.array.slice()
  const [a,b]=bays[0].people.map(q=>q.grip!),step=a.distanceTo(b)*.7/28
  const at=(k:number)=>new T.Vector3().fromBufferAttribute(p,k)
  const k=(x:number,y:number)=>4*(28*x+y)
@@ -161,12 +175,47 @@ for(const low of [false,true])withDetail(low,()=>{
   assert.equal(uv.getX(i),x>=37?0:Math.fround((x+(i%2))/37))
   assert.equal(uv.getY(i),x>=37?0:Math.fround((y+((i>>1)%2))/28))
  }
- const hem=[]
+ const hem=[],swing=[],height=[]
+ const swede=(x:number,y:number)=>first+4*(x*30+y)
+ for(let x=0;x<48;x++)for(let y=0;y<30;y++){
+  const expected=new T.Color(x>=15&&x<21||y>=12&&y<18?0xfecc02:0x006aa7)
+   .multiplyScalar(1.24*(1-.21*y/30))
+  for(let j=0;j<4;j++){
+   const v=new T.Color().fromBufferAttribute(color as T.BufferAttribute,swede(x,y)+j)
+   assert.deepEqual(v.toArray(),expected.toArray().map(Math.fround))
+  }
+ }
  for(let t=0;t<=360;t+=12){
   tick[0]=t;update(tick)
   checkNormals(g)
   assert(at(0).distanceTo(a)<.00001&&at(k(36,0)+1).distanceTo(b)<.00001)
   hem.push(at(k(18,27)+2).z)
+  swing.push(at(swede(24,29)+2).z)
+  height.push(left.y)
+  assert(at(first).distanceTo(left)<.00001&&at(swede(47,0)+1).distanceTo(right)<.00001)
+  assert.equal(arms.updateRanges.length,2)
+  // The centre of each six-sided palm ring stays on its cloth corner.
+  for(const [i,{start,count}] of arms.updateRanges.entries()){
+   const palm=new T.Vector3()
+   for(let j=0;j<6;j++)palm.add(new T.Vector3().fromBufferAttribute(arms,(start+count)/3-18+j))
+   assert(palm.divideScalar(6).distanceTo(i?right:left)<.00001)
+  }
+  for(let x=0;x<48;x++)for(let y=0;y<30;y++){
+   const i=swede(x,y)
+   for(let j=0;j<2;j++){
+    const v=at(i+j),w=at(i+j+2)
+    const across=at(i+2*j).distanceTo(at(i+2*j+1))/swedishStep
+    assert(across>.9&&across<1.17)
+    if(x)assert(at(i+2*j).equals(at(i+2*j-119)))
+    if(y)assert(v.equals(at(i+j-2)))
+    assert(Math.abs(v.distanceTo(w)-swedishStep)<.00001)
+    assert(three.box.containsPoint(v)&&three.box.containsPoint(w))
+    for(const point of [v,w]){
+     const reach=holders[0].x-point.x
+     assert(reach>.26&&reach<.54,'Swedish cloth left the aisle')
+    }
+   }
+  }
   for(let x=0;x<37;x++)for(let y=0;y<28;y++){
    const i=k(x,y)
    for(let j=0;j<2;j++){
@@ -178,6 +227,22 @@ for(const low of [false,true])withDetail(low,()=>{
   }
  }
  assert(Math.max(...hem)-Math.min(...hem)>.28)
- tick[0]=0;update(tick)
+ assert(Math.max(...swing)-Math.min(...swing)>.2)
+ assert(Math.max(...height)-Math.min(...height)>.07)
+ const quiet=p.array.slice(),hands=arms.array.slice()
+ tick[65]=-240;update(tick)
+ assert.deepEqual(p.array.slice(0,first*3),quiet.slice(0,first*3))
+ assert.notDeepEqual(p.array,quiet)
+ assert.notDeepEqual(arms.array,hands)
+ tick[65]=0;update(tick)
+ assert.deepEqual(p.array,quiet)
+ tick[1]=44;tick[2]=-31.5;tick[17]=1;update(tick)
+ assert.deepEqual(p.array.slice(0,first*3),quiet.slice(0,first*3))
+ assert.notDeepEqual(arms.array,hands)
+ tick.fill(0)
+ update(tick)
  assert.deepEqual(p.array,start)
+ assert.deepEqual(arms.array,restArms)
+ assert.deepEqual(rear.geometry.attributes.normal.array,restNormals)
+ console.log('Three banners in one mesh, Swedish grips, dye, strip lengths, reaction and rewind passed',{low})
 })

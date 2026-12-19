@@ -105,11 +105,30 @@ export function skyPixels(site:number,night:boolean,light:Light,width:number){
  }
  return rgba
 }
+// A narrow piece of the existing tile holds the tree line on the near
+// Attica ridge. Overlap broad pine crowns with a few pencil cypresses.
+// Wrap the crowns across both edges and keep room for filtered tips.
+const hillSize=512,treeTop=hillSize-12
+function treeLine(){
+ const r=rand(60502),line=new Float32Array(hillSize).fill(treeTop-27)
+ for(let j=0;j<126;j++){
+  const u=hillSize*r(),slim=r()<.10
+  const w=slim?1.8+r():3+8*r(),h=slim?17+8*r():4+10*r()
+  for(let i=Math.ceil(u-w);i<=u+w;i++){
+   const t=1-((i-u)/w)**2
+   const tip=treeTop-27+h*(slim?t:Math.sqrt(t))+2*(r()-.5)
+   const x=(i+hillSize)%hillSize
+   line[x]=Math.max(line[x],tip)
+  }
+ }
+ return line
+}
 // One tile for all three ridges. Sampling in world coordinates keeps the
 // ochre streaks, exposed rock and small patches of scrub continuous in azimuth.
 export function hillside(site:number){
- const w=512,f=noise(3917+site*151),pixels=new Uint8Array(w*w*4)
+ const w=hillSize,f=noise(3917+site*151),pixels=new Uint8Array(w*w*4)
  const fold=noise(23793+site,8,4),rock=noise(634+site,32,8),trees=noise(85013+site,64,32)
+ const pines=site===0?treeLine():null
  for(let j=0,n=0;j<w;j++)for(let i=0;i<w;i++){
   // Follow the drainage down the slopes. Warp the finer layers with
   // the wider folds, preserving a whole number of cycles in both axes.
@@ -121,18 +140,67 @@ export function hillside(site:number){
   const brush=smooth(.43+1.62*canopy-1.38*stratum+.67*grain)
   const ledge=trees(x*2+1.7*channel,y*4+stratum)
   const cleft=abs(ledge+.13*grain)
-  const shade=.757+.103*bank+.157*stratum-.116*(channel-.58)-.093*(brush-.5)+.32*grain
+  let shade=.757+.103*bank+.157*stratum-.116*(channel-.58)-.093*(brush-.5)+.32*grain
     -.069*smooth((.08-cleft)*14)+.055*smooth((ledge-.06)*19)
+  if(pines){
+   // Broken courses of limestone emerge in the gaps in the scrub.
+   const beds=fold(8*u+bank,32*v+1.7*bank+.38*stratum+.08*grain)
+   const seam=smooth((.09-abs(beds))*14)*(1-brush)
+   shade+=.19*seam-.134*brush+.11*ledge-.11*smooth((.09-abs(beds+.13))*15)
+   const needles=smooth((j-pines[i]+36+19*canopy)/22)*smooth((w-j)/10)
+   shade*=1-needles*(.42+.45*grain)
+  }
   pixels[n++]=255*clip(shade+.046*(.5-brush))
   pixels[n++]=255*clip(shade+.013*brush)
   pixels[n++]=255*clip(shade-.066*stratum)
-  pixels[n++]=255
+  pixels[n++]=pines&&j<w-2?255*clip(pines[i]-j+.5):255
  }
  const tex=new T.DataTexture(pixels,w,w)
  tex.wrapS=tex.wrapT=T.RepeatWrapping
  tex.minFilter=T.LinearMipmapLinearFilter;tex.magFilter=T.LinearFilter
  tex.generateMipmaps=true;tex.needsUpdate=true
  return tex
+}
+
+// Carry the shape of the crest downhill. Sampling the divide at two
+// widths keeps rock faces and the broader spur in the same light even
+// where the mesh is coarse. This runs once, when entering Attica.
+function attica(k:number,night:boolean,sun:T.Vector3,key:T.Color,f:ReturnType<typeof noise>,profile:(a:number,t:number)=>number){
+ const n=2048,step=2*PI/n
+ const crest=Float32Array.from({length:n},(_,i)=>profile(i*step,1))
+ function height(i:number){
+  const a=Math.floor(i),u=i-a
+  return crest[a&(n-1)]*(1-u)+crest[(a+1)&(n-1)]*u
+ }
+ const rock=new T.Color(night?0x182336:0xc6ab86)
+ const scrub=new T.Color(night?0x09121e:0x485437)
+ const air=new T.Color(night?0x354359:0xa2b4d5)
+ const depth=[.39,.177,.044][k]
+ return (earth:T.Color,a:number,t:number,x:number,z:number,h:number)=>{
+  const bend=f(12*x+1.7*t,12*z-2.5*t)
+  const brush=f(41*x+t*7,41*z-t*11)+.42*f(159*x+t*17,159*z+t*25)
+  const i=(a+(1-t)*(.066+.21*bend)+.007*brush)/step
+  const left=height(i-9),right=height(i+9)
+  const gully=smooth(.43+((left+right)*.5-height(i))*107-.26*brush)
+  const slope=.65*(right-left)/(18*step)+.35*(height(i+2)-height(i-2))/(4*step)
+  const lime=smooth(.2-k*.08+(t*h-.091)*13+.45*abs(slope)+.54*brush+.36*bend-.38*gully)
+  earth.copy(scrub).lerp(rock,lime*(k===2?.47:.91))
+  if(!night){
+   const grade=.55+2.8*h+.4*bend
+   const tilt=2.31*slope+.29*brush
+   const light=sun.y-grade*(x*sun.x+z*sun.z)-tilt*(z*sun.x-x*sun.z)
+   const direct=smooth(light*1.44/Math.sqrt(1+grade*grade+tilt*tilt)-.22*gully+.05)
+   earth.r*=.26+1.46*key.r*direct
+   earth.g*=.37+1.38*key.g*direct
+   earth.b*=.64+1.23*key.b*direct
+  }
+  earth.multiplyScalar((1+.23*brush)*(1-.34*gully))
+  // Let more light into the valleys. The floodlight vector describes
+  // one stadium mast and must never cast a sunlit face at night.
+  const glint=night?0:Math.max(0,x*sun.x+z*sun.z)**4
+  const path=depth+.25*(1-t)**2+.47*glint
+  earth.lerp(air,clip(path)).multiplyScalar(night?.705:1.34)
+ }
 }
 
 // Gibbous moon above the open end of the Athens ring. Paint the lit
@@ -186,6 +254,10 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
  const o=mesh(sky,dome,new T.MeshBasicMaterial({side:T.BackSide,map:tex,fog:false}))
  o.userData.cloudDome=true
  o.name='Cloud layer';o.castShadow=o.receiveShadow=false;o.renderOrder=100
+ ridges(sky,site,night,light,low)
+}
+
+export function ridges(sky:T.Group,site:number,night:boolean,light:Light,low:boolean){
  const axis=light.sun.clone().normalize()
  const haze=new T.Color(light.fog),earth=new T.Color(),rock=new T.Color()
  const cool=new T.Color(light.late?0x697bab:0x749ac3)
@@ -211,16 +283,8 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
    const edge=(peaks?.024:site===0?.009:.006)*(1-.21*k)
    return Math.max(.006,h+.015*f(x*6,z*6)+edge*(ridge-.56)+edge*.22*f(x*134,z*134))*strength
   }
-  for(let i=0;i<=step;i++){
-   const a=i/step*2*PI,x=sin(a),z=cos(a)
-   for(let j=0;j<=rows;j++){
-    const t=j/rows,d=radius*(.79+.21*t),h=profile(a,t)
-    const y=-24*(1-t)+radius*t*h
-    pts.push(d*x,y,d*z)
-    // Cylindrical coordinates avoid stretched diagonal veins where
-    // the face of the ridge slopes away from the camera. Integer
-    // repeats make the first and last longitude share their texels.
-    surface.push(i/step*(18-4*k)+.025*f(23*x,t*8+23*z),y/218+t*.29+.04*f(x*26+7*t,z*26))
+  const shade=site===0?attica(k,night,axis,direct,f,profile):
+   (earth:T.Color,a:number,t:number,x:number,z:number,h:number)=>{
     const slope=(profile(a+.004,t)-profile(a-.004,t))/.008
     const incline=(profile(a,t+.015)-profile(a,t-.015))/.03
     const rise=(24/radius+h+incline*t)/.21
@@ -258,6 +322,23 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
     const depth=(night?.33:.408)-.139*k+.24*(1-t)**2+.055*(1-flank)+.16*glint
     earth.lerp(mist,clip(depth)).lerp(haze,.12*glint)
     earth.multiplyScalar(1.28)
+   }
+  const wooded=site===0&&k===2
+  for(let i=0;i<=step;i++){
+   const a=i/step*2*PI,x=sin(a),z=cos(a)
+   for(let j=0;j<=rows;j++){
+    const t=j/rows,d=radius*(.79+.21*t),h=profile(a,t)
+    const y=-24*(1-t)+radius*t*h
+    pts.push(d*x,y,d*z)
+    // Cylindrical coordinates avoid stretched diagonal veins where
+    // the face of the ridge slopes away from the camera. Integer
+    // repeats make the first and last longitude share their texels.
+    const warp=.04*f(x*26+7*t,z*26),v=y/218+t*.29+warp
+    // Only the near face reaches the tree line. Fade the warp there
+    // to keep the top margin clear of filtered tips.
+    const latitude=wooded?treeTop/hillSize-.615*(1-t)+warp*smooth((1-t)*8):site===0?.122+.84*v:v
+    surface.push(i/step*(18-4*k)+.025*f(23*x,t*8+23*z),latitude)
+    shade(earth,a,t,x,z,h)
     co.push(earth.r,earth.g,earth.b)
     if(i&&j){
      const v=i*(rows+1)+j,u=v-rows-1
@@ -269,7 +350,7 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
   g.setAttribute('position',new T.Float32BufferAttribute(pts,3))
   g.setAttribute('uv',new T.Float32BufferAttribute(surface,2))
   g.setAttribute('color',new T.Float32BufferAttribute(co,3));g.setIndex(idx)
-  const ridge=mesh(sky,g,new T.MeshBasicMaterial({side:T.DoubleSide,map:tile,vertexColors:true,fog:false}))
+  const ridge=mesh(sky,g,new T.MeshBasicMaterial({side:T.DoubleSide,map:tile,vertexColors:true,fog:false,alphaTest:wooded?.42:0}))
   ridge.userData.meridian=rows*6
   ridge.name='Distant ridge '+k;ridge.castShadow=ridge.receiveShadow=false
  }

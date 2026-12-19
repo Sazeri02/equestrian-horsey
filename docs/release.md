@@ -1,6 +1,10 @@
-# Development release · 0.10.361
+# Development release · 0.10.362
 
 ## Current build
+
+[The rider and horse on landing](landing-light.md) show changes at the eye, mouth and tail. The Athens spectators lift a Swedish flag against a new ridge silhouette. The sound of contact is softer on both surfaces. Manifest 2345a0c2ba4c66ca lists 49 payloads totalling 15,800,954 bytes. Estimated gzip size is 12,141,271 bytes.
+
+## Previous build · 0.10.361
 
 [Loose grass and sand](grain-relief.md) catch the light as the camera crosses individual cuttings and grains. Performance keeps its smaller grass texture. Manifest b4d0c1c1ae9d604a lists 49 payloads totalling 15,795,647 bytes. Estimated gzip size is 12,138,541 bytes.
 

@@ -65,12 +65,13 @@ export function expressionAt(t:number,which:number,effort:number,contact:number,
  return {focus,exhale}
 }
 
-// In the WebGL renderer the glint is the reflection of an opening above
-// the stadium. Use the view ray in head space, independent of the iris
-// pigment, and mask the reflection at the lid margins.
-export function cornea(){
+// The iris coordinates are in globe radii. The steeper corneal cap
+// turns with the eye, so its centre moves less than the pupil does.
+export const globeRadius=.0119,corneaRadius=.0078,glintVariance=.0045
+export function cornea(axis:T.Vector2){
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.43,transparent:true,depthWrite:false})
  material.onBeforeCompile=shader=>{
+  shader.uniforms.eyeAxis={value:axis}
   const common='varying vec4 eyeIris; varying vec3 eyeRay; varying vec2 eyeUV; varying float eyeWet;\n'
   shader.vertexShader='attribute vec4 stroma; attribute float wetness;\n'+common+shader.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
@@ -78,7 +79,7 @@ export function cornea(){
    eyeUV=uv;
    eyeWet=wetness;eyeIris=stroma;
   `)
-  shader.fragmentShader=common+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='uniform vec2 eyeAxis;\n'+common+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    // Evaluate the pupil on the same surface as the catchlight. Reduce
    // radial detail before it becomes smaller than a display pixel.
@@ -95,14 +96,16 @@ export function cornea(){
    vec3 sphere=normalize(vec3(sqrt(max(.03,1.-dot(eyeUV,eyeUV))),eyeUV));
    vec3 opening=normalize(vec3(.92,.205,-.31));
    vec3 halfRay=normalize(view+opening);
-   float d=length(halfRay-sphere);
-   float blur=max(.021,.47*fwidth(d));
-   float gloss=(1.-smoothstep(.065-blur,.065+blur,d))*min(1.,.066/blur);
+   // One reflected opening. Filter the spot in both axes before it
+   // drops below a pixel, reducing its peak as the footprint grows.
+   vec2 deltaEye=eyeUV*${globeRadius/corneaRadius}+eyeAxis-halfRay.yz;
+   vec2 dxEye=dFdx(deltaEye),dyEye=dFdy(deltaEye);
+   vec2 varianceEye=${glintVariance}+(dxEye*dxEye+dyEye*dyEye)/12.;
+   float gloss=exp(-.5*dot(deltaEye,deltaEye/varianceEye))*${glintVariance}/sqrt(varianceEye.x*varianceEye.y);
+   gloss*=1.-smoothstep(.43,.54,radiusEye);
    float sky=max(0.,reflect(-view,sphere).y);
    float wet=smoothstep(-.11,.24,view.x)*eyeWet;
-   float windowEdge=length(eyeUV-vec2(.109,.109*view.z-.108));
-   float sideGlint=(1.-smoothstep(.045,.147+blur*.3,windowEdge))*smoothstep(.44,.94,abs(view.z));
-   outgoingLight+=vec3(.89,.95,1.)*(.74*gloss+.32*sideGlint+.117*sky*sky)*wet;
+   outgoingLight+=vec3(.89,.95,1.)*(.82*gloss+.117*sky*sky)*wet;
    #include <opaque_fragment>
   `)
  }

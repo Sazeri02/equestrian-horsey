@@ -69,13 +69,25 @@ export function mouthing(time:number,mount:number,contact:number,collection:numb
  return clip(.045+(.18+.1*collection)*chew+.88*contact)
 }
 
-// The dark central fold has a softer highlight than the wet lower rim.
+// A broken film of moisture collects beside the bit. Keep the occluded
+// crease dry in the specular map even where the lips catch the light.
 function lipMaterial(){
- const levels=[.8,.7,.64,.56,.41,.33,.63,1,.66,.42,.52,.67,.76]
- const data=new Uint8Array(4*levels.length)
- levels.forEach((level,i)=>data.set([255,Math.round(255*level),255,i===7?4:140],4*i))
- const tex=new T.DataTexture(data,1,levels.length)
- tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true
+ const levels=[.8,.7,.64,.56,.44,.39,.63,1,.66,.42,.52,.67,.76]
+ const rim=[0,0,0,.13,.7,1,.45,0,.31,.86,.51,.12,0]
+ const width=128,noise=rand(521)
+ const data=new Uint8Array(4*width*levels.length)
+ for(let x=0;x<width;x++){
+  const t=1-Math.abs(2*(x+.5)/width-1)
+  const film=.33+.48*smooth((.38-t)/.3)+.21*Math.sin(.58*x+Math.sin(.43*x))
+  levels.forEach((level,j)=>{
+   const wet=rim[j]*clip(film+.43*(noise()-.38))
+   const rough=level+(.17-level)*wet
+   data.set([255,Math.round(255*rough),255,j===7?4:Math.round(140+115*wet)],4*(j*width+x))
+  })
+ }
+ const tex=new T.DataTexture(data,width,levels.length)
+ tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter
+ tex.generateMipmaps=true;tex.needsUpdate=true
  return new T.MeshPhysicalMaterial({vertexColors:true,transparent:true,forceSinglePass:true,alphaTest:.02,
   roughness:1,side:T.DoubleSide,roughnessMap:tex,specularIntensityMap:tex})
 }
@@ -92,20 +104,32 @@ export function lips(root:T.Group,g:T.BufferGeometry,low:boolean,mount=0){
  for(let i=0;i<=2*n;i++){
   const side=i<n?-1:1,t=1-Math.abs(i/n-1)
   const angle=-.34+(Math.PI/2+.34)*t
-  const y=1.467+(low?.006*t*(2-t):0)+.047*(1-t)**2+.0025*Math.sin(t*Math.PI*2)
+  // The corner rides up around the mouthpiece. Farther forward the two
+  // soft pads of the upper lip hang slightly below the central cleft.
+  const corner=1-smooth((t-.046)/.175)
+  const pad=Math.exp(-(((t-.85)/.13)**2))
+  const y=1.467+.047*(1-t)**2+.0025*Math.sin(t*Math.PI*2)
+   +.0068*corner-.0021*pad+(low?.006*t*(2-t)*(1-corner):0)
   const radial=V(Math.sin(angle),0,side*Math.cos(angle))
-  const edge=smooth(t/.115),weight=.42+.58*edge
+  const edge=smooth(t/.072),weight=.42+.58*edge
   const cleft=Math.exp(-(((1-t)/.085)**2))
   for(let j=0;j<rows;j++){
    const mid=height[j]>0
    const h=y+height[j]*weight
    const p=skin(side,angle,h),change=shift(p.x,p.y,p.z,V())
-   const sculpt=relief[j]*weight*(1-.36*cleft*(mid?1:.2))
+   const roll=mid?Math.sin(Math.PI*(j-7)/5)*edge:0
+   const sculpt=relief[j]*weight*(1-.36*cleft*(mid?1:.2))+roll*(.0014*corner+.0017*pad)
    p.addScaledVector(radial,sculpt)
    pos.push(...p.toArray())
-   // The inner fold unfolds first. Sink both margins into the coat.
-   const fold=j<=7?Math.sin(Math.PI*j/7):-.38*Math.sin(Math.PI*(j-7)/5)
-   change.y-=.0038*fold*edge
+   // The front rolls out as the jaw lowers. Keep the corners seated
+   // against the bit and taper the motion back to the skin on both rims.
+   const fold=j<=7?Math.sin(Math.PI*j/7)*edge:0
+   change.y-=.0038*fold
+   change.y+=roll*(.0014+.0027*pad)
+   change.addScaledVector(radial,roll*(.0012*corner+.0036*pad))
+   // The long facets on the simplified jaw cut through the opening.
+   // Bow the centre out and bury the lower edge as the jaw drops.
+   if(low)change.addScaledVector(radial,.0009*Math.cos(Math.PI*(j-7)/10))
    open.push(...p.add(change).toArray())
    const fleck=.053*Math.sin(57*t+side)*Math.cos(j*2.4+t*17)
    const color=tone.clone().lerp(new T.Color(0x6b3e40),j===5||j===6?.39:.04)

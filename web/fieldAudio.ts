@@ -76,11 +76,21 @@ export function fieldAudio(data:ArrayBuffer){
    return brush
   }
   const impact=clip(0,4800,sample)
-  // These recordings include 23–37 ms of lead-in before the
-  // largest impact. Align that peak with the forming pressure
-  // pulse on turf. Fade the exposed edge to avoid a trim click.
-  const peak=[25,23,23,26,30,33,31,28,36,29,32,29,25,27,37,29][sample]
-  const advance=turf?Math.round(rate*.001*(peak-(light?16:12)-grain*.56)):0
+  // Centre the recorded strike on the first push of this take. On
+  // sand the untrimmed strike could sound like a second tap.
+  // A driving foot loads firm turf sooner but sinks further into sand.
+  let advance=0
+  if(!earth){
+   const peak=[25,23,23,26,30,33,31,28,36,29,32,29,25,27,37,29][sample]
+   let energy=0,moment=0
+   for(let i=0;i<rate*.022;i++){
+    const e=out[i]*out[i]
+    energy+=e
+    moment+=e*i
+   }
+   const lagMs=sand?(light?1:3):(light?0:-1.5)
+   if(energy)advance=Math.max(0,Math.round(rate*.001*(peak-lagMs)-moment/energy))
+  }
   // The displaced turf was a second hard tap behind the heel.
   // Let the grass move with the shoe, with a slower onset for the
   // fine rustle. In the sand the displaced grit should slide under the
@@ -90,7 +100,12 @@ export function fieldAudio(data:ArrayBuffer){
   const weight=(sand?.235:earth?.367:.289)*(light?.8:1)
   const depth=light?.10:.136
   const pcm=new Float32Array(Math.max(out.length,grit.length+lag))
-  let grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
+  // Let the recording drive more of the ground response. Couple
+  // its lower midrange to the soil without amplifying the hard rim.
+  const damping=sand?.059:.077
+  const coupling=earth?0:sand?1.4:1.5
+  const support=turf?.92:sand&&!light?.96:1
+  let compression=0,grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
   const softness=sand?.235:leaves?.297:.386
   const cushion=(earth?.345:sand?.185:.239)*(light?.88:1)
   // Broad, damped soil response. Excite it with the impact and the
@@ -128,19 +143,20 @@ export function fieldAudio(data:ArrayBuffer){
   const give=.16+.21*((sample*7+grain)%11)/10
   const flatten=rate*(.008+.0017*grain+(fore?.003:0))
   let blades=0,bed=0,press=0
-  let turfLow=0,turfBody=0,sink=0
+  let turfLow=0,turfBody=0,sink=0,matted=0
   let pad=0,under=0,grainBody=0,grainAir=0
   let fibre=0,silt=0,mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
   for(let i=0;i<pcm.length;i++){
    grainLow+=softness*((grit[i-lag]||0)/32768-grainLow)
    rounded+=softness*(grainLow-rounded)
-   const raw=(impact[i+advance]||0)/32768*(turf?Math.min(1,i/112):1)
+   const raw=(impact[i+advance]||0)/32768*(advance?Math.min(1,i/112):1)
    shoe+=cushion*(raw-shoe)
    sole+=cushion*(shoe-sole)
    const load=sole/Math.sqrt(1+5.3*sole*sole)
    const hold=1/(1+(i/decay)**3)
-   const pressure=((out[i]||0)+.84*sole)*hold
+   compression+=damping*(sole-compression)
+   const pressure=(support*(out[i]||0)+.84*sole+coupling*compression)*hold
    const ground=b*(pressure-x2)+c*y1+d*y2
    x2=x1;x1=pressure;y2=y1;y1=ground
    const x=hold*(depth*(out[i]||0)+weight*load)+mix*rounded*(.43+.57*hold)*(sand?Math.min(1,i/(rate*.023)):turf?.65*Math.min(1,i/(rate*.027)):1)
@@ -214,14 +230,22 @@ export function fieldAudio(data:ArrayBuffer){
     base+=.019*(mid-base)
     // A diagonal pair bears down on loose footing together. Reduce
     // the sharp crack at the onset without erasing the body of each
-    // contact. A delayed, quieter grain slide follows the toe.
+    // contact. Let the toe slide without boosting the brightest grit.
     sink+=(.091+.007*grain)*(shaped-sink)
     shaped=(.19*shaped+.46*roll+.35*sink)*(.26+.92*heel)
-     +.16*heel*(mid-base)+(.013+.0021*grain)*toe*Math.exp(1-toe)*(grainAir-.57*grainBody)
+     +.16*heel*(mid-base)+(.013+.0021*grain)*toe*Math.exp(1-toe)*.43*grainAir
      +(.061+.006*(sample%6))*rounded*(1-heel)
    }
    const gain=(light?3.68:2.71)*(sand?.86:turf?(light?.86:.91):earth?.86:1)
-   pcm[i]=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)*Math.min(1,(pcm.length-1-i)/128)
+   let hit=gain*shaped/Math.sqrt(1+1.65*gain*gain*shaped*shaped)
+   if(turf){
+    // Round the hard edge after saturation. Ease off as the shoe
+    // settles so the trailing brush of the grass stays audible.
+    matted+=.11*(hit-matted)
+    const cover=.20+.62/(1+(i/(rate*.042))**2)
+    hit+=cover*(1.1*matted-hit)
+   }
+   pcm[i]=hit*Math.min(1,(pcm.length-1-i)/128)
   }
   return pcm
  }

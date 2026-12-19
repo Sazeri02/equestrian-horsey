@@ -369,21 +369,18 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    const visiting=!dress&&stop.scene==='athens'&&side===3&&b===7
    const brazilian=!dress&&stop.scene==='athens'&&side===3&&b===4
    const danish=!dress&&stop.scene==='athens'&&side===3&&b===6
+   const swedish=!dress&&stop.scene==='athens'&&side===3&&b===8
    const pressSide=!dress&&!c.night&&stop.scene==='athens'&&side===3&&b>=2&&b<=8
-   if(visiting||pressSide||danish||brazilian){
+   if(visiting||pressSide||danish||brazilian||swedish){
     const guests=rand(visiting?1437:4127+121*b)
     const extra=visiting?visitors(places):pressSide?lowerTier(places,b):[]
-    if(brazilian){
-     for(const col of [6,8]){
-      if(!places.concat(extra).some(p=>p.row===11&&p.col===col))extra.push({row:11,col,score:0})
-     }
-    }
-    if(danish){
-     // Keep the same party and the same two cloth corners after dusk.
-     const reserved=places.concat(extra)
-     for(const [row,col] of [[10,6],[10,8],[11,3],[12,6],[11,11],[13,9],[13,4],[9,10]]){
-      if(!reserved.some(p=>p.row===row&&p.col===col))extra.push({row,col,score:0})
-     }
+    // Keep the same parties and pairs of cloth corners after dusk.
+    const reserved=places.concat(extra)
+    const party=brazilian?[[11,6],[11,8]]:
+     danish?[[10,6],[10,8],[11,3],[12,6],[11,11],[13,9],[13,4],[9,10]]:
+     swedish?[[11,6],[11,9],[11,4],[11,11],[12,5],[12,8],[12,10],[13,6],[13,9]]:[]
+    for(const [row,col] of party){
+     if(!reserved.some(p=>p.row===row&&p.col===col))extra.push({row,col,score:0})
     }
     for(const slot of extra){
      places.push(slot)
@@ -428,6 +425,21 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
       (row===12&&col===6)||(row===9&&col===10)){
       p.team=4
       p.rise=.39+.057*sin(p.phase);p.lean=.063
+     }
+    }
+    if(swedish&&row>=9&&col>=4&&col<=11){
+     p.sweden=true;p.supporter=true
+     if(row===11&&(col===6||col===9)){
+      // The outside hands span four seats. Keep the banner in
+      // the gap between this row and the backs of the seats in front.
+      p.corner=col===6?-1:1
+      p.rise=.433;p.lean=.046;p.yaw=ang
+      p.size=.997+.014*cos(p.phase);p.width=.97+.018*sin(p.phase)
+     }else if(row===11&&(col===7||col===8)){
+      // Sit back behind the cloth with both hands free.
+      p.kind=col===7?4:3;p.lean=-.02;p.width=.885;p.yaw=ang
+     }else if((row>=12&&sin(p.phase*3)>.04)||(row===11&&(col===4||col===11))){
+      p.rise=.411+.04*sin(p.phase);p.lean=.067
      }
     }
     // A visiting party occupies a block opposite the TV stand.

@@ -1,8 +1,9 @@
 import {compactPeak} from '../web/equipment'
 import {webbing} from '../web/webbing'
-import {Color,Vector3,Group,Mesh,MeshStandardMaterial} from 'three'
+import {Color,Vector3,Group,Mesh,MeshStandardMaterial,ShaderLib,Vector2,WebGLRenderer,type WebGLProgramParametersWithUniforms} from 'three'
 import assert from 'node:assert/strict'
 import {portrait} from '../web/portrait'
+import {globeRadius,corneaRadius} from '../web/expression'
 import {withDetail} from '../web/mesh'
 for(const low of [false,true])for(const rider of [0,1,2]){
  const face=new Group()
@@ -29,7 +30,8 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   assert(Math.abs(hu.getX(i)-hu.getX(i+half))<1e-7)
   assert.equal(hu.getY(i),hu.getY(i+half))
  }
- const eyes=['Left eyelids','Right eyelids'].map(k=>(face.getObjectByName(k) as Mesh).geometry)
+ const lids=['Left eyelids','Right eyelids'].map(k=>face.getObjectByName(k) as Mesh)
+ const eyes=lids.map(m=>m.geometry)
  const rows=low?12:24,cols=low?22:48
  const close=(Math.PI*2-1.41-rider)/1.327
  const aperture=()=>{
@@ -98,6 +100,28 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  express(0,-1,0);const left=capture()
  for(const i of [0,3]){
   assert.deepEqual(right[i],left[i]);assert.notDeepEqual(right[i+2],left[i+2])
+ }
+ // Hold the viewer and light still. The corneal centre should travel
+ // with the pupil on a shorter arc, including during the landing.
+ for(const [i,eye] of lids.entries()){
+  const shader={...ShaderLib.standard,uniforms:{}} as WebGLProgramParametersWithUniforms
+  ;(eye.material as MeshStandardMaterial).onBeforeCompile(shader,{} as WebGLRenderer)
+  const axis=shader.uniforms.eyeAxis.value as Vector2
+  assert.equal(axis,eye.userData.eyeAxis)
+  const sample=(turn:number)=>{
+   express(6,turn,.76,-.08,7.2)
+   const {position:p,uv}=eye.geometry.attributes,k=cols/2*(rows+1)+rows/2
+   const y=p.getY(k)-globeRadius*uv.getX(k)-.00162
+   const z=p.getZ(k)-globeRadius*uv.getY(k)-(i?1:-1)*.03145
+   assert(y<-.001&&Math.abs(y-globeRadius*axis.x)<1e-8)
+   assert(Math.abs(z-globeRadius*axis.y)<1e-8)
+   return {pupil:z,reflection:z-corneaRadius*axis.y}
+  }
+  const a=sample(-1),b=sample(1)
+  assert(b.pupil-a.pupil>.005)
+  const travel=b.reflection-a.reflection
+  assert(travel>.0016&&travel<.0019)
+  assert.deepEqual(sample(-1),a)
  }
  console.log(JSON.stringify({low,rider,rest,shut,fold,maxStep,fastest,frames:122}))
 }

@@ -6,6 +6,10 @@ Development has resumed on `main`. See the [current build](#build-history) for c
 
 [Play the packaged build](#run-it) · [Standing comparison](../evidence/circuit/thigh-line-358/stance.jpg) · [Both rendering paths](thigh-line.md) · [Build history](#build-history) · [Full backlog](#work-to-resume-in-priority-order)
 
+### Current review
+
+Watch the [matched landing and listen to both surfaces](landing-light.md), then return to the normal Follow camera. Compare the back of the rider’s jacket, the highlight beside the tail, the ground in the middle distance and the planting behind the far rail. Check for a sudden sideways tail movement at a flying change. On the Athens Challenge request the other lead at tick 638 and inspect ticks 665–667. Keep contact timing and the results of saved rides unchanged.
+
 ### Next ride
 
 1. Start a **new** Athens Challenge with Thalia on grass. Watch fence 12 from Trackside and behind the saddle. In the reference clear ride at 120 simulation ticks per second, tick 14947 is on approach, 15060 is near the apex, 15120 is immediately before landing and 15180 is recovery. Other runs can have different timing.
@@ -94,7 +98,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.361** adds [fine surface relief](grain-relief.md) on the two detailed settings. Look for crawling highlights around the toe when panning low across a print.
+The current build **0.10.362** includes [landing footage, the distant ridges and audio comparisons](landing-light.md). Check the quicker changes of lead, the dark muzzle and the canter rhythm beside the stands.
+
+Build **0.10.361** adds [fine surface relief](grain-relief.md) on the two detailed settings. Look for crawling highlights around the toe when panning low across a print.
 
 Build **0.10.360** corrects [the sheen at grazing angles](coat-edge.md). Check the view from the opposite side under different light.
 

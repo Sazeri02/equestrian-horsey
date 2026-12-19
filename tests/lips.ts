@@ -6,6 +6,7 @@ import {cinematicModel} from '../web/detail'
 import {fitted} from '../web/skin'
 import {hinge} from '../web/pelvis'
 import {lipSurface,lips,chin,mouthing} from '../web/lips'
+import {snaffle} from '../web/snaffle'
 import {withDetail} from '../web/mesh'
 async function load(path:string){
  const b=readFileSync('public/'+path+'.glb')
@@ -23,8 +24,8 @@ for(const [i,model] of [await load('thalia-lite'),base,cinematicModel(base)].ent
  const {position:p,skinWeight:w,skinIndex:id}=g.attributes
  const skin=lipSurface(g)
  let count=0,max=0,min=10,maxRoot=0,spots=0
- const distance=(v:T.Vector3)=>{
-  const hit=skin(Math.sign(v.z)||1,Math.atan2(v.x-1.435,Math.abs(v.z)),v.y)
+ const distance=(v:T.Vector3,surface=skin)=>{
+  const hit=surface(Math.sign(v.z)||1,Math.atan2(v.x-1.435,Math.abs(v.z)),v.y)
   return (Math.hypot(hit.x-1.435,hit.z)-Math.hypot(v.x-1.435,v.z))*1000
  }
  for(let j=0;j<p.count;j++){
@@ -57,6 +58,44 @@ for(const [i,model] of [await load('thalia-lite'),base,cinematicModel(base)].ent
   if(row)assert(u.getY(j)>u.getY(j-1)&&r.getY(j)>r.getY(j-1))
   assert(Number.isFinite(u.getZ(j)))
  }
+ // Measure the crease against the actual moving jaw and the mouthpiece.
+ // Check between samples too, especially across the simplified cheeks.
+ const bits=[-1,1].map(side=>{
+  const bridle=new T.Group()
+  snaffle(bridle,side,low,false)
+  const stem=bridle.children.find(m=>m instanceof T.Mesh&&m.geometry instanceof T.CylinderGeometry)!
+  return new T.Ray(stem.position,new T.Vector3(0,1,0).applyQuaternion(stem.quaternion))
+ })
+ const jaw=new T.BufferGeometry().setIndex(g.index).setAttribute('position',p.clone())
+ const a=new T.Vector3(),b=a.clone(),point=a.clone()
+ let clearance=Infinity,offset=0
+ for(const amount of [0,.25,.5,.75,1]){
+  for(let k=0;k<p.count;k++)if(p.getX(k)>=1.32&&p.getY(k)<=1.56){
+   a.fromBufferAttribute(p,k).addScaledVector(b.fromBufferAttribute(disp,k),amount)
+   jaw.attributes.position.setXYZ(k,a.x,a.y,a.z)
+  }
+  const surface=lipSurface(jaw),near=[Infinity,Infinity]
+  lip.morphTargetInfluences![0]=amount
+  for(let k=0;k<r.count;k+=13){
+   for(const j of [0,12])assert(distance(lip.getVertexPosition(k+j,point),surface)>0)
+   lip.getVertexPosition(k+7,b)
+   if(k){
+    const side=k<r.count/2?0:1
+    near[side]=Math.min(near[side],bits[side].distanceSqToSegment(a,b))
+    for(let m=0;m<=16;m++)clearance=Math.min(clearance,-distance(point.lerpVectors(a,b,m/16),surface))
+   }
+   a.copy(b)
+  }
+  offset=Math.max(offset,1000*Math.sqrt(Math.max(...near)))
+ }
+ assert(clearance>0,'Lip crease disappears into jaw at '+clearance+' mm')
+ assert(offset<1,'Lip crease misses mouthpiece axis by '+offset+' mm')
+ const n=(r.count/13-1)/2
+ for(const side of [-1,1]){
+  const k=Math.round(n*(1+side*.15))*13
+  assert(u.getX(k+10)-r.getX(k+10)>.002&&u.getY(k+10)-r.getY(k+10)>.002)
+  assert(u.getY(k+4)-r.getY(k+4)<-.008)
+ }
  move(.82)
  assert.equal(horse.morphTargetInfluences!.at(-1),.82)
  for(let m=0;m<6;m++){
@@ -69,7 +108,7 @@ for(const [i,model] of [await load('thalia-lite'),base,cinematicModel(base)].ent
   if(item.geometry.type!=='SphereGeometry')continue
   maxRoot=Math.max(maxRoot,distance(item.position));spots++
  }
- console.log({i,count,min,max,spots,maxRoot})
+ console.log({i,count,min,max,spots,maxRoot,clearance,offset})
  assert.equal(spots,low?0:42)
  assert(count>100&&min>0&&max<1.5&&maxRoot<.01)
 }

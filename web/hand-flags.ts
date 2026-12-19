@@ -79,23 +79,27 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   return [{span,width,rows,start,grip,phase,s:Math.sin(yaw),c:Math.cos(yaw)}]
  })
  // Reserve one grid in the same draw for each pair of supporters.
- // The cross is four units wide with a twelve-unit square at the hoist.
- const banners=bays.flatMap(({people})=>{
+ // Danish proportions are 37 × 28. Three cells per Swedish unit put
+ // the seams exactly at 5/16, 7/16 across and 4/10, 6/10 down.
+ const banners=bays.flatMap(({people,raise})=>{
   const left=people.find(p=>p.corner===-1),right=people.find(p=>p.corner===1)
   if(!left?.grip||!right?.grip)return []
   const start=colors.length/3,a=left.grip,b=right.grip
-  const visiting=!!left.brazil
-  const span=a.distanceTo(b),depth=span*(visiting?.7:28/37)
+  const visiting=!!left.brazil,swedish=!!left.sweden
+  const width=swedish?48:37,rows=swedish?30:28
+  const span=a.distanceTo(b),depth=span*(visiting?.7:rows/width)
+  const centre=a.clone().lerp(b,.5)
   const s=Math.sin(left.yaw),c=Math.cos(left.yaw)
-  for(let x=0;x<37;x++)for(let y=0;y<28;y++){
+  for(let x=0;x<width;x++)for(let y=0;y<rows;y++){
    const k=colors.length/3
-   rgb.set(visiting?0xffffff:x>=12&&x<16||y>=12&&y<16?white:0xd51533)
-   rgb.multiplyScalar((.28+.48*(left.shade+right.shade))*(1-.21*y/28))
+   if(swedish)rgb.set(x>=15&&x<21||y>=12&&y<18?0xfecc02:0x006aa7)
+   else rgb.set(visiting?0xffffff:x>=12&&x<16||y>=12&&y<16?white:0xd51533)
+   rgb.multiplyScalar((.28+.48*(left.shade+right.shade))*(1-.21*y/rows))
    for(let j=0;j<4;j++)colors.push(rgb.r,rgb.g,rgb.b)
    tri.push(k,k+1,k+2,k+1,k+3,k+2)
   }
   const box=new T.Box3().setFromPoints([a,b]).expandByScalar(depth+.55)
-  return [{a,b,depth,s,c,start,box,visiting}]
+  return [{a,b,depth,s,c,start,box,visiting,swedish,centre,raise,width,rows}]
  })
  if(!fans.length&&!banners.length)return
  const g=new T.BufferGeometry(),p=new T.BufferAttribute(new Float32Array(colors.length),3)
@@ -120,7 +124,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
   const box=new T.Box3(grip.clone().addScalar(-reach),grip.clone().addScalar(reach))
   return {box,start:start/4*6,end:(start/4+2+rows*width)*6}
  })
- for(const {start,box} of banners)g.userData.flagRuns.push({box,start:start/4*6,end:(start/4+37*28)*6})
+ for(const {start,box,width,rows} of banners)g.userData.flagRuns.push({box,start:start/4*6,end:(start/4+width*rows)*6})
  flags.userData.banners=banners.length
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
  const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity)=>{
@@ -166,35 +170,65 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     }
    }
   }
-  for(const {a,b,depth,s,c,start,visiting} of banners){
-   // Keep the top corners fixed in the hands. Carry the sag across
-   // the top edge and integrate the folds down each hanging strip.
-   const t=visiting?seconds*4.41+1.89:seconds*3.78
+  for(const {a,b,depth,s,c,start,visiting,swedish,centre,raise,width,rows} of banners){
+   // Measure the reaction from the fixed seats, before moving either
+   // hand. The two supporters lift a little out of time with each other.
+   const t=swedish?seconds*3.16+3.57:visiting?seconds*4.41+1.89:seconds*3.78
+   let cheer=0
+   if(swedish){
+    const near=1/(1+((xHorse-centre.x)**2+(zHorse-centre.z)**2)/784)
+    const reaction=point?response(age,Math.hypot(centre.x-point[0],centre.z+point[1]),2.71):0
+    cheer=Math.min(1,.68*near*Math.max(0,lift)+reaction)
+    const pulse=.117+.024*cheer
+    raise?.(pulse*Math.sin(t)+.029*Math.sin(1.51*t)+.026*cheer,
+            pulse*Math.sin(t-.82)+.029*Math.cos(1.67*t)+.026*cheer)
+   }
+   // Carry the sag across the top edge and integrate each hanging strip.
    const sway=visiting?.18*Math.sin(2.34*seconds+.51):0
-   const down=Math.cos(sway),along=Math.sin(sway)
-   for(let x=0;x<=37;x++){
-    const f=x/37,slack=4*f*(1-f)
-    let h=a.y+(b.y-a.y)*f-slack*(.102+.036*Math.sin(t))
-    let z=slack*(.117+.043*Math.cos(t-8*f))
+   const down=Math.cos(sway),along=Math.sin(sway),step=depth/rows
+   for(let x=0;x<=width;x++){
+    const f=x/width,slack=4*f*(1-f)
+    let h=a.y+(b.y-a.y)*f-slack*(swedish?.084+.024*Math.cos(t):.102+.036*Math.sin(t))
+    let z=slack*(swedish?.034+.015*Math.cos(t-4*f):.117+.043*Math.cos(t-8*f))
     let u=a.x+(b.x-a.x)*f,v=a.z+(b.z-a.z)*f
-    for(let y=0;y<=28;y++){
-     const k=start+4*(28*x+y),X=u+s*z,Z=v+c*z
-     if(y<28){
-      if(x<37)p.setXYZ(k,X,h,Z)
-      if(x)p.setXYZ(k-111,X,h,Z)
+    const bow=z,offset=(u-centre.x)*s+(v-centre.z)*c
+    let sweep=0
+    for(let y=0;y<=rows;y++){
+     const k=start+4*(rows*x+y),X=u+s*z,Z=v+c*z
+     if(y<rows){
+      if(x<width)p.setXYZ(k,X,h,Z)
+      if(x)p.setXYZ(k-4*rows+1,X,h,Z)
      }
      if(y){
-      if(x<37)p.setXYZ(k-2,X,h,Z)
-      if(x)p.setXYZ(k-113,X,h,Z)
+      if(x<width)p.setXYZ(k-2,X,h,Z)
+      if(x)p.setXYZ(k-4*rows-1,X,h,Z)
      }
-     if(y===28)break
-     const q=y/28,roll=.14+.23*Math.sin(t-4*q-8*f)+.19*Math.sin(25*f-1.7*q+.45*t)
+     if(y===rows)break
+     if(swedish){
+      // A raised wrist pulls in the upper pleats. Below them a broad
+      // travelling wave carries finer diagonal creases toward the hem.
+      // Aim back into the gap between rows as the grip influence falls.
+      const q=(y+1)/rows,hold=(1-q)**4
+      const ridge=.029*Math.sin(19*f+2.5*q-.73*t+.8*Math.sin(4*f-4*q))
+      const pleat=.012*Math.sin(43*f-5*q+.61*t)
+      const billow=.048+.027*Math.sin(t-4.34*q+1.13*f)+ridge+pleat
+      // Roll over the fingers immediately below each grip.
+      const dz=hold*(bow+.21*q*hold)+(1-hold)*(billow-offset)-z
+      // Draw in the free sides slightly as the folds deepen.
+      const tail=(.126+.044*cheer)*Math.sin(.774*t-2.16*q+.25*f)
+      const dx=q*(tail+.027*Math.sin(1.9*t-2.3*q+2.1*f)+.064*(.5-f))-sweep
+      const scale=step/Math.sqrt(step*step+dx*dx+dz*dz)
+      sweep+=scale*dx;u+=scale*dx*c;v-=scale*dx*s
+      z+=scale*dz;h-=scale*step
+      continue
+     }
+     const q=y/rows,roll=.14+.23*Math.sin(t-4*q-8*f)+.19*Math.sin(25*f-1.7*q+.45*t)
      // Let the free hem swing along the row. Preserve the strip
      // length and the two fixed grips throughout the gesture.
-     const drift=depth/28*Math.cos(roll)
+     const drift=step*Math.cos(roll)
      h-=drift*down
      if(visiting){u+=drift*c*along;v-=drift*s*along}
-     z+=depth/28*Math.sin(roll)
+     z+=step*Math.sin(roll)
     }
    }
   }

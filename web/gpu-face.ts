@@ -1,4 +1,5 @@
 import {pigment as grainMap} from './coat'
+import {corneaRadius,globeRadius,glintVariance} from './expression'
 import {MeshStandardNodeMaterial} from 'three/webgpu'
 import {output,uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
 import type {Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
@@ -120,14 +121,16 @@ export function complexion(face:Group,key:DirectionalLight){
   const pupil=mix(iris,vec3(.0057,.0042,.0039),smoothstep(float(.245).sub(pixel),pixel.add(.245),radius).oneMinus())
   const weight=tint.w.mul(smoothstep(float(.49).sub(pixel),pixel.add(.54),radius).oneMinus())
   coat.colorNode=vec4(mix(baseTint.rgb,pupil,weight),baseTint.a)
-  const d=view.add(vec3(.92,.205,-.31).normalize()).normalize().sub(sphere).length()
-  const blur=fwidth(d).mul(.47).max(.021)
-  const gloss=smoothstep(float(.065).sub(blur),blur.add(.065),d).oneMinus().mul(float(.066).div(blur).min(1))
+  const axis=uniform(eye.userData.eyeAxis as Vector2)
+  const halfRay=view.add(vec3(.92,.205,-.31).normalize()).normalize()
+  const delta=at.mul(globeRadius/corneaRadius).add(axis).sub(halfRay.yz)
+  const dxEye=dFdx(delta),dyEye=dFdy(delta)
+  const variance=dxEye.mul(dxEye).add(dyEye.mul(dyEye)).div(12).add(glintVariance)
+  const gloss=delta.dot(delta.div(variance)).mul(-.5).exp().mul(glintVariance)
+   .div(variance.x.mul(variance.y).sqrt()).mul(smoothstep(.43,.54,radius).oneMinus())
   const light=view.negate().reflect(sphere).y.max(0)
-  const edge=at.sub(vec2(.109,view.z.mul(.109).sub(.108))).length()
-  const glint=smoothstep(.045,blur.mul(.3).add(.147),edge).oneMinus().mul(smoothstep(.44,.94,view.z.abs()))
   const wet=smoothstep(-.11,.24,view.x).mul(attribute('wetness','float'))
-  coat.emissiveNode=vec3(.89,.95,1).mul(gloss.mul(.74).add(glint.mul(.32)).add(light.mul(light).mul(.117))).mul(wet)
+  coat.emissiveNode=vec3(.89,.95,1).mul(gloss.mul(.82).add(light.mul(light).mul(.117))).mul(wet)
   coat.receivedShadowNode=filter
   eye.material=coat
   old.dispose()

@@ -123,6 +123,7 @@ npx --no-install tsx tests/conformation.ts
 npx --no-install tsx tests/guard.ts
 npx --no-install tsx tests/thigh.ts
 npx --no-install tsx tests/hamstring.ts
+npx --no-install tsx tests/tail-rebound.ts
 npx --no-install tsx tests/ribcage.ts
 npx --no-install tsx tests/girth.ts
 npx --no-install tsx tests/tread.ts
@@ -148,6 +149,7 @@ npx --no-install tsx tests/masters-aids.ts
 npx --no-install tsx tests/challenge.ts
 npx --no-install tsx tests/rig-surface.ts > "$outdir/skin.json"
 npx --no-install tsx tests/weather.ts
+npx --no-install tsx tests/attica-ridge.ts
 npx --no-install tsx tests/park.ts
 npx --no-install tsx tests/bank.ts
 npx --no-install tsx tests/hall-light.ts
