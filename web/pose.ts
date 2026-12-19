@@ -27,12 +27,18 @@ export class PoseBuffer{
    d[19]=p[19]+(1-p[19])*a
    d[7]=p[7]
   }
+  // A flying change on the ground can cross phase zero without
+  // resetting the stride. Accept only one normal step at the recorded
+  // cadence. The lead used for posing switches exactly at the wrap.
+  const change=current[8]!==p[8]&&current[19]<0&&p[19]<0&&current[6]>=3&&
+   current[6]===p[6]&&current[7]<p[7]&&Math.abs(1-p[7]+current[7]-current[10]/120)<1e-6
   // Landing and gait changes can deliberately reset the stride.
   const sameStride=current[6]===p[6]&&current[8]===p[8]&&(current[19]<0)===(p[19]<0)
-  if(launch||sameStride){
+  if(launch||sameStride||change){
    let phase=current[7]-p[7]
    phase-=Math.round(phase)
    d[7]=(p[7]+phase*a+1)%1
+   if(change&&p[7]+phase*a<1)d[8]=p[8]
   }
   if(p[19]>=0&&current[19]>=0)d[19]=p[19]+(current[19]-p[19])*a
   return d

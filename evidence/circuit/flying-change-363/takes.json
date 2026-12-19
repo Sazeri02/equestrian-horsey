@@ -1,0 +1,42 @@
+{
+  "grassbefore": {
+    "contacts": 68,
+    "unique": 16,
+    "minimumGap": 18,
+    "under90": 13,
+    "peak": 0.16969285905361176,
+    "rms": 0.014123702421784401,
+    "laterRMS": 0.017939424142241478,
+    "laterRoughness": 0.0018989017698913813
+  },
+  "grassafter": {
+    "contacts": 68,
+    "unique": 16,
+    "minimumGap": 113,
+    "under90": 0,
+    "peak": 0.17718477547168732,
+    "rms": 0.013903179205954075,
+    "laterRMS": 0.018018405884504318,
+    "laterRoughness": 0.0018508885987102985
+  },
+  "sandbefore": {
+    "contacts": 68,
+    "unique": 16,
+    "minimumGap": 18,
+    "under90": 13,
+    "peak": 0.13566303253173828,
+    "rms": 0.014517511241137981,
+    "laterRMS": 0.018148886039853096,
+    "laterRoughness": 0.001879788702353835
+  },
+  "sandafter": {
+    "contacts": 68,
+    "unique": 16,
+    "minimumGap": 18,
+    "under90": 13,
+    "peak": 0.13566303253173828,
+    "rms": 0.014517511241137981,
+    "laterRMS": 0.018148886039853096,
+    "laterRoughness": 0.001879788702353835
+  }
+}

@@ -1,6 +1,10 @@
-# Development release · 0.10.362
+# Development release · 0.10.363
 
 ## Current build
+
+[The flying change](flying-change.md) keeps the locks of the tail moving through the first hind beat. Grass contacts vary over a longer interval. The jacket, chestnut coat and planted banks have more definition. Manifest e14a22e5e081dd10 lists 49 payloads totalling 15,806,611 bytes. Estimated gzip size is 12,144,039 bytes.
+
+## Previous build · 0.10.362
 
 [The rider and horse on landing](landing-light.md) show changes at the eye, mouth and tail. The Athens spectators lift a Swedish flag against a new ridge silhouette. The sound of contact is softer on both surfaces. Manifest 2345a0c2ba4c66ca lists 49 payloads totalling 15,800,954 bytes. Estimated gzip size is 12,141,271 bytes.
 

@@ -3,13 +3,33 @@ import {foliage,treeShape,type Species,type Plant} from './groves'
 import {V,rand} from './mesh'
 import {stops} from '../content/circuit'
 
+// Distances up the two intersecting banks from the track corner, then
+// crown radius and height. Leave the stair landings and flag bases clear.
+const undergrowth=[
+ [2.8,5.2,1.11,1.24],[4.2,5.7,1.39,1.57],[5.2,7.3,1.72,2.44],
+ [7.4,6.2,1.48,2.27],[9.5,3.8,1.42,1.62],[11.3,5,1.8,2.82],
+ [12.4,7.8,1.52,1.78],[11.6,10.5,2.3,2.13],[8.1,10.8,2.12,2.88],
+ [6,13.2,1.64,2.15],[2.4,10.1,1.49,1.87],[3.5,9.3,1.43,2.16],[2.1,13.3,1.37,1.94]
+]
+const olives=[[4.8,10.9,2.35,4.1],[8.7,11.9,2.7,5.9],[11.9,7,2.55,4.57]]
+function returnBank(p:Plant,side:number,[u,v,w,h]:number[]){
+ const x=u+.34*Math.sin(p.yaw),z=v+.32*Math.cos(p.yaw),d=Math.max(x,z)
+ // The higher surface hides the other bank. Set the roots slightly
+ // into the soil to allow for the small relief on both meshes.
+ const soil=d<9?.43+(d-4)*(6.96*.51-.43)/5:6.96*(.51+.49*(d-9)/6.7)
+ p.x=side*(45+x);p.z=-60-z;p.y=soil-.22
+ p.w=w;p.h=h*(1+.23*Math.sin(1.8*p.yaw))
+}
+
 // Keep trunks on the far side of each stand. The projected crowns fill
 // the open returns of the banks without reaching into the track or flags.
 export function garden(site:number){
  const style=stops[site].scene,plan:Plant[]=[],r=rand(31071+site*37)
  if(style==='hall'||style==='glass')return plan
  function tree(kind:Species,x:number,z:number,w:number,h:number){
-  plan.push({kind,x,y:0,z,w,h,yaw:r()*6.283,tint:.65+r()*.65})
+  const p={kind,x,y:0,z,w,h,yaw:r()*6.283,tint:.65+r()*.65}
+  plan.push(p)
+  return p
  }
  const stone=style==='villa',port=style==='harbour',greek=style==='athens'
  for(const side of [-1,1]){
@@ -33,7 +53,12 @@ export function garden(site:number){
    const h=(greek?8:port?10:14)+r()*(greek?8:15)
    const kind=greek||stone||port?'pine':'olive'
    if(!stone)tree(kind,side*(83+r()*23),i*7+r()*4,h*.39,h)
-   tree(kind,i*6+r()*6,side*(99+r()*19),h*.39,h*(Math.abs(i)<5?.72:1))
+   const p=tree(kind,i*6+r()*6,side*(99+r()*19),h*.39,h*(Math.abs(i)<5?.72:1))
+   if(greek&&side<0){
+    // Two groups behind the white wall, with a dip above the gallery.
+    const rise=Math.max(0,1-((p.x+30)/14)**2,1-((p.x-35)/12)**2)
+    p.z+=9*rise;p.h+=3.9*rise
+   }
   }
  }
  // The low belt is separate from the moving tree tops. Leave the
@@ -41,11 +66,20 @@ export function garden(site:number){
  for(const side of [-1,1])for(const sx of [-1,1]){
   for(let i=0;i<17;i++){
    const t=i/16
-   tree('scrub',sx*(39+36*t+r()*2),side*(95-26*t+r()*4),2.2+3*r(),2.3+4.4*r())
+   const p=tree('scrub',sx*(39+36*t+r()*2),side*(95-26*t+r()*4),2.2+3*r(),2.3+4.4*r())
+   if(greek&&side<0){
+    if(i<undergrowth.length)returnBank(p,sx,undergrowth[i])
+    else{
+     // The strip between the mast line and the white retaining wall.
+     p.x=(sx<0?[-46,-44.5,-28,-26.4]:[18,19.4,41,43])[i-undergrowth.length]
+     p.y=6.78;p.z=-78.83;p.w=1.08;p.h=2.26+.72*Math.sin(p.yaw)
+    }
+   }
   }
   for(let i=0;i<10;i++){
    const t=i/9
-   tree('olive',sx*(46+40*t+r()*2),side*(109-30*t+r()*6),3+3*r(),6+5*r())
+   const p=tree('olive',sx*(46+40*t+r()*2),side*(109-30*t+r()*6),3+3*r(),6+5*r())
+   if(greek&&side<0&&i<olives.length)returnBank(p,sx,olives[i])
   }
  }
  return plan
@@ -69,6 +103,7 @@ export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
    trees.setMatrixAt(i,new T.Matrix4().makeRotationY(yaw).scale(V(w,h,w)).setPosition(x,y,z))
    const warm=[2,4,9].includes(site)
    const col=night?new T.Color(.25,.3,.55):warm?new T.Color(1.35,1,.72):new T.Color(.93,1,.88)
+   if(site===0&&kind==='scrub'&&y>0)col.multiply(new T.Color(.72,1.12,1.42))
    trees.setColorAt(i,col.multiplyScalar(tint))
   }
   sc.add(trees);waves.push(wind)

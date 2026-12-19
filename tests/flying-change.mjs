@@ -1,0 +1,85 @@
+// Run in the normal Follow camera with a second lens checking the lead change.
+// Both paths start from the same rider aids, including a request at tick 638.
+import {chromium} from 'playwright'
+import {mkdirSync,writeFileSync} from 'node:fs'
+import assert from 'node:assert/strict'
+const gpu=process.env.GPU==='1',dir=process.env.OUT||'../flying'
+mkdirSync(dir,{recursive:true})
+const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]
+const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader',...flags]})
+try{
+ const p=await b.newPage({viewport:{width:800,height:450}})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('console',m=>{if(m.type()==='error'||m.text().includes('device lost')||m.text().includes('Vertex attribute'))errors.push(m.text().slice(0,250))})
+ await p.route('**/flying.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'flying.html?graphics='+(gpu?'gpu':'gl'))
+ await p.evaluate(async({gpu,low})=>{
+  const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
+  const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts')
+  const {paceSections,Pace}=await import('/content/pace.ts')
+  const T=await import('/node_modules/three/build/three.module.js')
+  const canvas=document.querySelector('canvas'),view=await gameView(canvas)
+  if(gpu!==(view.backend==='WebGPU'))throw Error(view.backend)
+  const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
+  const c=visit(coursesAt(0)[3],0,0,false,gpu),run=new Run(wasm,c,0,0),zones=paceSections(c)
+  view.prepare(c,0,low,false)
+  const {scene,r,actor}=view,root=actor.root
+  const camera=new T.PerspectiveCamera(25,800/450,.04,12)
+  let prev=0,change,contact
+  window.draw=async(tick,role)=>{
+   await new Promise(requestAnimationFrame)
+   while(run.s[0]<tick&&!run.finished){
+    const k=run.s[0]+1,cmd=empty();cmd[6]=0;cmd[2]=Number(zones[run.j]===Pace.Extend)
+    if(k<=3)cmd[5]=1
+    if(k===638)cmd[5]=16
+    run.step(cmd,e=>{
+     if(e.type===1)view.land.step(e.u,e.v,run.s[3],e.tick,e.limb,e.value,e.impression)
+     if(e.type===13&&k>630)change=k
+     if(e.type===12)contact=k
+    })
+   }
+   const s=run.s
+   if(tick!==s[0])throw Error('Stopped early')
+   if(tick>=630&&contact!==630)throw Error('Missed landing '+contact)
+   if(tick>=666&&change!==666)throw Error('Missed lead change '+change)
+   r.info.reset()
+   if(role==='ride'||role==='garden'){
+    view.draw(s,(tick-prev)/120,tick/120,0,false,6.1,47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),18,run.travelAt(),run.shoesAt(s))
+    prev=tick
+    if(role==='garden'){
+     camera.position.set(27,2.3,-45);camera.lookAt(47,4,-70)
+     camera.far=1500;camera.updateProjectionMatrix()
+     r.render(scene,camera)
+    }
+   }else{
+    actor.pose(s,tick/120,0,run.sinceTouchdown(s),false,run.prepared,run.leanAt(s),run.lookAt(s),18,run.shoesAt(s))
+    root.updateMatrixWorld(true)
+    camera.position.set(-4.85,1.48,.68).applyMatrix4(root.matrixWorld)
+    camera.lookAt(new T.Vector3(-.86,1.22,0).applyMatrix4(root.matrixWorld))
+    camera.far=12;camera.updateProjectionMatrix()
+    const hidden=scene.children.filter(o=>o.visible&&o!==root&&!o.isLight)
+    const background=scene.background
+    scene.background=new T.Color(0x94a6ad)
+    for(const o of hidden)o.visible=false
+    r.render(scene,camera)
+    for(const o of hidden)o.visible=true
+    scene.background=background
+   }
+   return {tick,role,score:run.score,phase:s[7],yaw:s[3],lead:s[8],change,contact,calls:r.info.render.drawCalls??r.info.render.calls,triangles:r.info.render.triangles,image:canvas.toDataURL('image/jpeg',.966).split(',')[1]}
+  }
+ },{gpu,low:process.env.LOW==='1'})
+ const results=[]
+ const frames=process.env.SHORT?[630,650,665,666,670]:[604,614,624,630,638,646,654,660,663,664,665,666,667,668,669,670,674,678,682,686,690]
+ for(const tick of frames){
+  const roles=tick===frames[0]?['garden','ride','tail']:tick>660&&tick<670&&![665,666].includes(tick)?['tail']:['ride','tail']
+  for(const role of roles){
+   const {image,...record}=await p.evaluate(args=>window.draw(...args),[tick,role])
+   assert.deepEqual(errors,[])
+   writeFileSync(dir+'/'+role+tick+'.jpg',Buffer.from(image,'base64'))
+   results.push(record)
+  }
+  console.log(tick)
+ }
+ writeFileSync(dir+'/record.json',JSON.stringify(results))
+}finally{await b.close()}

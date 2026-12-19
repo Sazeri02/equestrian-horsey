@@ -188,6 +188,11 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // the wave and gather the ends before a second takeoff.
   const ramp=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
   const hang=.108*drive*(2-drive)*ramp((touch-.15)/.22)*ramp((.52-touch)/.17)
+  // A flying change can reverse the lead at the first hind beat.
+  // Ease the landing swing through centre on the same beat as the
+  // rib cage. Airborne phase runs separately until forefoot contact.
+  const stride=phase/(2*Math.PI)
+  const landingLead=touch>0?lead*ramp(Math.abs(stride-Math.round(stride))/.185):lead
   // Selene flags her tail on a driving turn. Fade the gesture
   // through the approach and keep it out of the landing flick.
   // Use the smoothed steering aid and continuous canter phase.
@@ -227,7 +232,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
        +(.68+.73*f)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
-       +lead*(.56*lift-.34*settle)*f
+       +landingLead*(.56*lift-.34*settle)*f
     pitch=clip(j===1?desired:pitch+clip(desired-pitch,-6/n,6/n),-1.56,1.29)
     yaw=clip(j===1?swing:yaw+clip(swing-yaw,-4/n,4/n),-.88,.88)
     // The tail swings even when pointing straight down. Rotate the

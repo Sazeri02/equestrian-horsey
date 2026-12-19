@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {fieldAudio} from '../web/fieldAudio'
 import {Impacts,type Hit} from '../web/impacts'
-import {voice} from '../web/voices'
+import {voice,rate} from '../web/voices'
 import {breathing} from '../web/coat'
 import {visit,coursesAt} from '../content/circuit'
 import {schooling} from '../content/courses'
@@ -37,20 +37,28 @@ assert.equal(variants.size,224)
 // Check every shoe and load. A late burst of bright fibres can
 // sound like a second impact, even at a comfortable overall level.
 for(const light of [true,false])for(const limb of [0,1]){
+ const centres:number[]=[]
  for(let sample=0;sample<16;sample++){
   const a=bank({kind:'grass',tick:1,sample,light,turf:false,level:1,rate:1,limb,pan:0})
-  let low=0,power=0,late=0,rasp=0
+  let low=0,power=0,late=0,rasp=0,moment=0
   for(let i=0;i<a.length;i++){
    low+=.27*(a[i]-low)
    power+=a[i]**2
+   moment+=i*a[i]**2
    if(i>=1200){
     late+=a[i]**2
     rasp+=(a[i]-low)**2
    }
   }
+  centres.push(1000*moment/power/rate)
   assert.ok(power>16&&power<78&&late/power>.001&&late/power<.022)
   assert.ok(rasp/power>.00005&&rasp/power<(light?.0022:.0016))
  }
+ // Leave room for shorter stamps and longer loading without moving
+ // the body of the strike away from the first contact.
+ const mean=centres.reduce((a,b)=>a+b)/centres.length
+ const spread=Math.sqrt(centres.reduce((sum,c)=>sum+(c-mean)**2,0)/centres.length)
+ assert.ok(centres.every(ms=>ms>8&&ms<22)&&spread>2.3)
 }
 // At a trot the diagonal contacts coincide. Keep enough low weight
 // in each sand take, without sharp grit or a sustained buckle ring.
@@ -87,7 +95,15 @@ for(const sand of [false,true]){
   if([0,382,757].includes(i))cmd[5]=1
   sim.step(cmd,e=>{
    if(e.type===1)feet.push([e.tick,e.limb])
+   const start=fx.hits.length
    fx.event(e,c,s)
+   if(!sand&&e.type===1){
+    // A cold seek straight to either foot of a diagonal must select
+    // the same take as continuous playback.
+    const cold=new Impacts()
+    cold.event(e,c,s)
+    assert.deepEqual(cold.hits[0],fx.hits[start])
+   }
   })
   fx.step(c,s)
   const air=breathing(s[0]/120,s[7],s[4])
@@ -100,6 +116,13 @@ for(const sand of [false,true]){
  assert.deepEqual(hits.filter(h=>h.kind==='breath').map(h=>h.tick),breaths)
  assert.ok(breaths.length>6&&feet.length>50&&new Set(foot.map(h=>h.sample)).size>=14)
  assert.ok(hits.filter(h=>h.kind==='scuff').every(h=>h.turf===!sand))
+ if(!sand){
+  const last=new Map<number,number>()
+  for(const h of foot){
+   assert.ok(h.tick-(last.get(h.sample)??-Infinity)>90)
+   last.set(h.sample,h.tick)
+  }
+ }
  runs.push(feet)
  if(process.env.MIX){
   mkdirSync(process.env.MIX,{recursive:true})

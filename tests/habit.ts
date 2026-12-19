@@ -61,6 +61,32 @@ for(const low of [false,true]){
   for(let i=0;i<p.count;i++)if(p.getX(i)<-.08){
    assert.ok(p.getZ(i)*(uv.getX(i)-.5)>=-1e-7)
   }
+  if(!xc){
+   // The upper edge catches a high rear light above the pressed seam.
+   // Track the same two strips of cloth as the rider changes angle.
+   const light=(height:number)=>{
+    const n=g.attributes.normal
+    let sum=0,count=0
+    for(let i=0;i<n.count;i++){
+     if(Math.abs(uv.getX(i)-.5)>.09||Math.abs(uv.getY(i)*.576-.091-height)>1e-6)continue
+     sum+=-.6*n.getX(i)+.8*n.getY(i)
+     count++
+    }
+    assert(count>=5)
+    return sum/count
+   }
+   const read=(angle:number)=>{
+    back.align(.12,angle-.12)
+    back.dress(new Vector3(.034,0,0),new Vector3(-.02,0,0))
+    const seam=light(.414),rim=light(.43)
+    assert(rim>seam+.14&&rim<1)
+    return {seam,rim}
+   }
+   const upright=read(0),fold=read(-.18)
+   assert(fold.seam>upright.seam+.1&&fold.rim>upright.rim+.07)
+   assert.deepEqual(read(0),upright)
+   console.log({low,upright,fold})
+  }
   for(let i=-6;i<=6;i++){
    const t=i/6
    back.align(.18*t,-.19*t)

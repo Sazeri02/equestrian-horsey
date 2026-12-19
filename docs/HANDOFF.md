@@ -8,7 +8,7 @@ Development has resumed on `main`. See the [current build](#build-history) for c
 
 ### Current review
 
-Watch the [matched landing and listen to both surfaces](landing-light.md), then return to the normal Follow camera. Compare the back of the rider’s jacket, the highlight beside the tail, the ground in the middle distance and the planting behind the far rail. Check for a sudden sideways tail movement at a flying change. On the Athens Challenge request the other lead at tick 638 and inspect ticks 665–667. Keep contact timing and the results of saved rides unchanged.
+Compare the [change of lead](flying-change.md) from both cameras. The abrupt reversal at tick 666 has been addressed. On the Athens Challenge, try a faster horse through the triple and check that the rider and bit finish recovering before the next takeoff. Also inspect the hock outline, pale riding breeches, painted wings and the joint between the planted banks. At riding distance, check how the light falls across the patches of grass and sand as you turn. Listen for secondary taps between gallop beats.
 
 ### Next ride
 
@@ -98,7 +98,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.362** includes [landing footage, the distant ridges and audio comparisons](landing-light.md). Check the quicker changes of lead, the dark muzzle and the canter rhythm beside the stands.
+The current build **0.10.363** includes [a slow-motion lead change and the grass recording](flying-change.md). Check the hock outline in the next stride and watch the horse settle between closely spaced obstacles.
+
+Build **0.10.362** includes [landing footage, the distant ridges and audio comparisons](landing-light.md). Check the quicker changes of lead, the dark muzzle and the canter rhythm beside the stands.
 
 Build **0.10.361** adds [fine surface relief](grain-relief.md) on the two detailed settings. Look for crawling highlights around the toe when panning low across a print.
 

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {rand,clip} from './mesh'
+import {quarterLay} from './polish'
 
 // An envelope reconstructed from the official clock, stride phase and pace.
 // Canter and gallop use one respiratory cycle per stride. Quieter gaits
@@ -241,9 +242,12 @@ export function bay(g:T.BufferGeometry){
   const roan=dapple(x,y,z)*step((y-.85)/.24)*step((.83-x)/.23)
   const cloud=Math.cos(16*x+10*z-4*y)*Math.sin(13*y+5*x)
   const base=.156+muscle+soft+.042*cloud+.24*roan
-  c.setXYZ(i,c.getX(i)*(1+strength*base),
-   c.getY(i)*(1+strength*(1.12*base+.117+.64*soft)),
-   c.getZ(i)*(1+strength*(.78*base+.024+.26*soft)))
+  // Warm the bay's short hair over the quarters. The moving reflection
+  // uses the same lay on the fitted surface, after the muscles are shaped.
+  const copper=.32*quarterLay(x,y,side)
+  c.setXYZ(i,c.getX(i)*(1+strength*(base+copper)),
+   c.getY(i)*(1+strength*(1.12*base+.117+.64*soft+.5*copper)),
+   c.getZ(i)*(1+strength*(.78*base+.024+.26*soft+.32*copper)))
  }
 }
 

@@ -27,6 +27,55 @@ const skin=[0xcb8c60,0x985b39,0xd99873,0xb47750,0xe4ac81,0x8a5236,0xd49869,0xc28
 export type Patron={x:number,y:number,z:number,yaw:number,size:number,width:number,kind:number,shirt:number,phase:number,lean:number,shade:number,row:number,rise?:number,brazil?:boolean,sweden?:boolean,supporter?:boolean,team?:number,corner?:-1|1,grip?:T.Vector3}
 export type Bay={x:number,z:number,people:Patron[],raise?:(left:number,right:number)=>void}
 
+// Some neighbours come together. Pick related colours, with one
+// sitter turned slightly towards a companion. A vacancy breaks a
+// group even when late arrivals were appended to the reservation.
+const parties=[
+ [0x31547a,0x739dc0,0xe2e9e5],
+ [0xa24139,0xd8876d,0xebd7b9],
+ [0x38726c,0x91b8af,0xf4e3b7],
+ [0x364968,0xd1a361,0xf7f0de],
+ [0x704d61,0xcd9d9d,0xe7dde1],
+ [0xca7946,0xe9bb72,0x3c6690],
+ [0x52718d,0xb4d5df,0xf9f1dc],
+ [0x9da777,0x364659,0xe7d9bb]
+]
+const canvas=[0xf6eedc,0xd4bc8a,0x7995a6,0xede7d6,0x777b5c,0xb6b9ad]
+const paperStock=[0xd6dfda,0xe9d2a5,0xeee7d8,0xc6d5df]
+function neighbours(people:Patron[]){
+ // Preserve the space around both wrists and the swinging hem.
+ const grips=people.filter(p=>p.corner)
+ const seats=people.filter(a=>a.row>=4&&!a.rise&&!a.brazil&&!a.sweden&&!a.supporter&&!a.corner&&a.team===undefined
+  &&!grips.some(p=>(p.x-a.x)**2+(p.z-a.z)**2<1.35**2))
+ const looks=new Map<Patron,{cloth?:number,lean:number,turn:number,slouch:number}>()
+ if(!seats.length)return looks
+ const c=cos(seats[0].yaw),s=sin(seats[0].yaw)
+ seats.sort((a,b)=>a.row-b.row||(a.x-b.x)*c-(a.z-b.z)*s)
+ for(let i=0;i<seats.length;){
+  const first=seats[i]
+  const seed=Math.abs(Math.floor(10007*sin(3.73*first.phase+.94*first.x+1.34*first.z)))
+  const limit=[1,2,2,3][seed%4]
+  let n=1
+  while(n<limit&&i+n<seats.length){
+   const prev=seats[i+n-1],next=seats[i+n]
+   if(next.row!==prev.row||Math.hypot(next.x-prev.x,next.z-prev.z)>.69)break
+   n++
+  }
+  const colours=parties[(seed>>2)%parties.length]
+  const tilt=.137+.158*cos(first.phase*3.91)
+  for(let j=0;j<n;j++){
+   const a=seats[i+j],camera=a.kind===0||a.kind===6
+   const side=Math.sign(n-1-2*j),phase=a.phase
+   const cloth=n>1&&seed%5!==0?colours[(j+(seed>>6))%3]:undefined
+   const turn=camera?0:side*(.124+.056*sin(phase*7.6))
+   const lean=camera?a.lean:clip(.58*a.lean+.42*tilt+.082*sin(phase*4.71),-.045,.34)
+   looks.set(a,{cloth,turn,lean,slouch:.05*sin(phase*5.15)-.12*lean})
+  }
+  i+=n
+ }
+ return looks
+}
+
 type Arm={person:Patron,shoulder:T.Vector3,start:number,end:number}
 // Lift a bent arm at the shoulder. Transform the palm and the cuff from
 // the same bind pose on every seek. Upload only the two arm ranges.
@@ -67,7 +116,7 @@ const outline=[50,130,185,240,300,355].map(deg=>[cos(deg*Math.PI/180),sin(deg*Ma
 const skull=[[.43,.903],[-.43,.903],[-.881,.498],[-.981,-.319],[-.46,-.926],[.46,-.926],[.981,-.319],[.881,.498]]
 // The same seats are occupied at every detail level. The upper rows
 // use one indexed mesh per section. Each person still has solid depth.
-function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
+function distant(rows:Patron[],low:boolean,upper:boolean,athens:boolean,bay?:Bay){
  const rgb:number[]=[],pos:number[]=[],tri:number[]=[],ends:number[]=[]
  const arms:Arm[]=[]
  // On the compact tier, reuse the same vertices, shading and seat
@@ -76,22 +125,25 @@ function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
  const proxy:number[]=[]
  const far:number[]=[],tiny:number[]=[],profile:number[]=[],gaze:number[]=[]
  const dye=new T.Color(),wash=new T.Color(),compact=low&&upper
+ const company=athens&&upper?neighbours(rows):undefined
  for(const a of rows){
   ends.push(pos.length/3)
-  const k=a.kind,phase=a.phase
+  const k=a.kind,phase=a.phase,look=company?.get(a)
   fabric(phase,wash)
-  const turn=a.yaw+.105*sin(phase*3)
+  const skinLight=athens?1.045+.115*sin(phase*15.37):1
+  const turn=a.yaw+.105*sin(phase*3)+(look?.turn??0)
   const c=cos(turn),s=sin(turn),rock=.041*sin(phase*1.85),slant=.091*cos(phase*5)
   const head=.042*cos(phase*7.1),roll=.026*sin(phase*3)
   // The seat anchors the pelvis. A forward lean shortens the torso's
   // projection in Y, and brings the shoulders and temples forward.
   const standing=a.rise??0
-  const push=sin(a.lean),sink=1-cos(a.lean)
+  const lean=look?.lean??a.lean,slouch=look?.slouch??0
+  const push=sin(lean),sink=1-cos(lean)
   function place(x:number,h:number,v:number,out?:T.Vector3){
    const shoulder=clip((h-.926)*1.68),neck=clip((h-1.51)*5)
    const rise=Math.max(h-.926,0)
    const X=(x+rock*shoulder+head*neck)*a.width,Z=(v+push*rise)*a.width
-   const y=h-.46+standing-sink*rise+x*(slant*shoulder+roll*neck)
+   const y=h-.46+standing-sink*rise+x*(slant*shoulder+roll*neck)+slouch*shoulder
    if(out)out.set(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
    else pos.push(a.x+c*X+s*Z,a.y+y*a.size,a.z+c*Z-s*X)
   }
@@ -99,6 +151,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
    place(x,h,v)
    dye.set(color).multiplyScalar(a.shade*light)
    if(color===cloth&&!a.supporter)dye.multiply(wash)
+   if(color===skin[k])dye.multiplyScalar(skinLight)
    rgb.push(dye.r,dye.g,dye.b)
   }
   function form(color:number,rings:number[][],torso=false,section=outline,portrait=false,locks=false){
@@ -167,24 +220,32 @@ function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
    }
   }
   const style=headStyle(k,appearance(phase)),{cap,glasses,brim}=style
-  const crown=cap?style.hat:style.hair
+  const hat=look&&style.hat===0xf9f1da?canvas[Math.floor(phase*19)%canvas.length]:style.hat
+  const crown=cap?hat:style.hair
   const cloth=a.sweden?(phase<1.32?0x14538e:phase<2.24?0x1477ad:phase<4.57?0xffd52e:0xf2b924):
     a.brazil?(phase<1.95?0x176748:phase<4.21?0xf4c13e:0xfff8e7):
     a.corner||a.team===4?(phase<3.9?0xde2432:0xfff6e6):
-    a.team===3?(phase<2.3?0x147755:phase<4.8?0xf8f4e8:0x278355):a.supporter?(phase>3.5?0xd56428:0xed9840):palette[a.shirt][k]
+    a.team===3?(phase<2.3?0x147755:phase<4.8?0xf8f4e8:0x278355):a.supporter?(phase>3.5?0xd56428:0xed9840):look?.cloth??palette[a.shirt][k]
   const camera=!a.corner&&a.team===undefined&&(k===0||k===6),paper=!a.corner&&a.team===undefined&&(k===2||k===5)
   const width=[1.04,.96,.87,1.04,.94,1,.9,1.06][k]
-  const chest=.248*width,chin=1.554+.018*cos(3.6*phase)
+  const cut=look?.012*sin(phase*6.47)-.008:0
+  const chest=.248*width+cut,chin=1.554+.018*cos(3.6*phase)
   const light=1.05+.14*sin(phase*3.46)
+  const page=paper&&look?.075*sin(phase*4.3):0
+  const tilt=.025*sin(phase)+(paper&&look?.021*cos(phase*7.1):0)
   // Flare at the sleeve, narrow at the waist and darken the neck
   // opening. Match the jaw to the articulated head at 1.56 m.
-  form(cloth,[[.87,.205*width,.182,.042,.29],[1.193,.192*width,.189,.038,.81*light],
-    [1.407,chest,.201,.028,1.14*light],[1.475,chest*.83,.148,.024,1.31*light],
+  form(cloth,[[.87,.205*width,.182,.042,.29],[1.193,.192*width-cut,.189,.038,.81*light],
+    [1.407,chest,.201,.028,1.14*light],[1.475+cut,chest*.83,.148,.024,1.31*light],
     [chin-.035,.081,.097,.031,.52*light]],true)
   if(!upper&&(k===3||k===7))for(const y of [1.305,1.362])patch(0,y+.013,.16*width,.013,.188,k===3?0xc65a3c:0x416b89)
   if(upper&&phase>5.51){
    const seam=a.shirt===1?0x23496a:0xf0e9db
    for(const h of [1.19,1.267,1.344])patch(0,h,.146*width,.015,.188,seam)
+  }else if(paper&&athens){
+   // Reuse the shirt placket quad for the printed panel. Its slope
+   // follows the cover held between the reader's two hands.
+   patch(0,1.207+page,.091,.038,.365,k===2?0x397495:0xbf8046,tilt*.091/.136,-.043*.038/.088)
   }else if(!camera&&k%3!==1){
    patch(0,1.413,.013,.051,.177,a.shirt===1?0x38425a:0xfffaf3,0,-.016)
   }
@@ -197,10 +258,16 @@ function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
   form(skin[k],[[chin-.072,.07,face(.064),.026,.38],[chin+.003,jaw,face(.099),.05,.77],
     [chin+.079,.101*shape,face(.118),.046,1.19],
     [chin+.204,.104*shape,face(.119),.037,cap?.55:1.02]],false,contour,true)
-  const rim=brim?.171:.115
+  // Keep the hairline at the temples while the crown changes height
+  // and fullness. The middle ring also caps the most distant profile.
+  const vary=athens&&!a.corner&&a.team===undefined
+  const loft=vary?.008+.022*cos(phase*9.12):0
+  const fullness=vary?sin(phase*7.34):0
+  const rim=brim?.171+.02*fullness:.115+.005*fullness
   form(crown,[[chin+.171,rim,face(brim?.166:.131),.035,.68],
-   [chin+.224,.114,face(.127),.033,1.04],[chin+.264,.082,face(.096),.03,1.32],
-   [chin+.284,.016,.02,.029,1.27]],false,contour,false,!cap)
+   [chin+.224+loft*.18,.114+.006*fullness,face(.127),.033,1.04],
+   [chin+.264+loft*.72,.082+.015*fullness,face(.096),.03,1.32],
+   [chin+.284+loft,.016+.009*fullness,.02,.029,1.27]],false,contour,false,!cap)
   if(cap&&!brim){
    // Build the front of the peak along the actual curved lip.
    // A separate normal at the rolled edge avoids a shiny seam.
@@ -370,7 +437,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
    const waving=holding||a.team!==undefined&&j===1
    const high=holding?.057:standing&&waving?.31+.074*sin(phase):0
    const elbow=waving?1.262+.79*high:camera?1.345:1.135+.05*sin(phase+2*j)
-   const hand=waving?1.506+high:camera?chin+.118:paper?1.206:k===7?1.091:1.036+j*.032
+   const hand=waving?1.506+high:camera?chin+.118:paper?1.206+page+(look?j*tilt:0):k===7?1.091:1.036+j*.032
    const x=j*(waving?.221:camera?.103:paper?.159:k===7?.16:.06)
    const reach=holding?.433:waving?.35-.29*high:camera?.242:paper?.31:.337
    const e=j*(chest-.014),z=camera?.232:.143
@@ -484,7 +551,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean,bay?:Bay){
    if(camera||free)proxy.push(...tri.splice(cheap))
   }
   // Preserve the raised sleeve, hand or programme in silhouette.
-  if(paper)patch(0,1.207,.136,.088,.36,0xeee7d8,.025*sin(phase),-.043)
+  if(paper)patch(0,1.207+page,.136,.088,.36,athens?paperStock[Math.floor(phase*8)%4]:0xeee7d8,tilt,-.043)
   if(camera){
    // Local +Z runs from the eyes towards the arena. In the near
    // range a tapered barrel carries a recessed, blue-grey front glass.
@@ -634,8 +701,9 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
     `)
   }
  }
+ const athens=(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens'
  const group=(p:Patron[],name:string,bay?:Bay)=>{
-  const m=new T.Mesh(distant(p,low,name==='rear',bay),watch)
+  const m=new T.Mesh(distant(p,low,name==='rear',athens,bay),watch)
   m.name='Tier '+name;m.userData.patrons=p.length
   if(low){
    const g=m.geometry

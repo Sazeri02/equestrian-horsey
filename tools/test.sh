@@ -124,6 +124,10 @@ npx --no-install tsx tests/guard.ts
 npx --no-install tsx tests/thigh.ts
 npx --no-install tsx tests/hamstring.ts
 npx --no-install tsx tests/tail-rebound.ts
+npx --no-install tsx tests/pose.ts
+npx --no-install tsx tests/tail-challenge.ts
+npx --no-install tsx tests/athens-planting.ts
+npx --no-install tsx tests/terrace-groups.ts
 npx --no-install tsx tests/ribcage.ts
 npx --no-install tsx tests/girth.ts
 npx --no-install tsx tests/tread.ts

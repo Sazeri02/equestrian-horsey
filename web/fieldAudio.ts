@@ -79,9 +79,22 @@ export function fieldAudio(data:ArrayBuffer){
   // Centre the recorded strike on the first push of this take. On
   // sand the untrimmed strike could sound like a second tap.
   // A driving foot loads firm turf sooner but sinks further into sand.
-  let advance=0
+  let advance=0,carry=0
   if(!earth){
    const peak=[25,23,23,26,30,33,31,28,36,29,32,29,25,27,37,29][sample]
+   if(turf){
+    // A brushed contact loads the grass for longer than a short stamp.
+    // Read the energy after the crest in the actual recording, excluding
+    // the late background. Apply only its contour, never a second hit.
+    const ms=rate/1000
+    let total=0,after=0
+    for(let i=(peak-5)*ms;i<(peak+25)*ms;i++){
+     const e=impact[i]*impact[i]
+     total+=e
+     if(i>=(peak+2)*ms)after+=e
+    }
+    if(total)carry=Math.max(-1,Math.min(1,5*(after/total-.25)))
+   }
    let energy=0,moment=0
    for(let i=0;i<rate*.022;i++){
     const e=out[i]*out[i]
@@ -241,9 +254,15 @@ export function fieldAudio(data:ArrayBuffer){
    if(turf){
     // Round the hard edge after saturation. Ease off as the shoe
     // settles so the trailing brush of the grass stays audible.
-    matted+=.11*(hit-matted)
+    matted+=.09*(hit-matted)
     const cover=.20+.62/(1+(i/(rate*.042))**2)
-    hit+=cover*(1.1*matted-hit)
+    hit+=cover*(1.13*matted-hit)
+    // Shift some weight from heel to sole through the first 46 ms.
+    // The release and the air between contacts stay untouched.
+    if(i<rate*.046){
+     const u=i/(rate*.011)-1
+     hit*=1+.72*carry*u/(1+u*u)*(1-(i/(rate*.046))**2)
+    }
    }
    pcm[i]=hit*Math.min(1,(pcm.length-1-i)/128)
   }

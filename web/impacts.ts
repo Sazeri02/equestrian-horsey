@@ -46,6 +46,19 @@ export function offsets(batch:Hit[],tick:number){
 function pasture(c:Course,x:number,v:number){
  return c.mode===2?Math.round(4*margin(c)(x,v))/4:0
 }
+// Keep adjacent contacts and the next stride on different recordings.
+// Distribute heavy and light takes across four sets. Shuffle the limbs
+// within a set, advancing on the simulation clock so a seek needs no
+// prior feet. Skip a set occasionally to break lock with a steady trot.
+const turfTakes=[6,11,9,12,13,10,1,14,0,8,7,3,5,4,15,2]
+function turfTake(tick:number,limb:number){
+ // A 47-tick window is shorter than one gallop stride. An odd
+ // multiplier permutes all four limbs without duplicating a take.
+ const slot=Math.floor(tick/47),set=(slot+(slot>>3))&3
+ const n=Math.imul(slot+17,2654435761),bits=Math.imul(n^(n>>>16),0x85ebca6b)
+ const index=(limb*((bits>>>8)|1)+(bits>>>24))&3
+ return turfTakes[set*4+index]
+}
 export class Impacts{
  hits:Hit[]=[]
  private feet:(RideEvent|undefined)[]=[]
@@ -63,9 +76,9 @@ export class Impacts{
   const count=kind==='breath'?4:kind==='grass'||kind==='earth'||kind==='sand'?16:6
   // Mix high and low bits. A steady cadence previously selected the
   // same few takes as the period and the variant count shared factors.
-  let sample=((hash^(hash>>>16)^(hash>>>9))>>>0)%count
+  let sample=kind==='grass'?turfTake(tick,limb):((hash^(hash>>>16)^(hash>>>9))>>>0)%count
   const start=kind==='breath'&&!light&&hash%7===0?4:0
-  if(start+sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%(count-1))%count
+  if(kind!=='grass'&&start+sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%(count-1))%count
   sample+=start
   this.last.set(kind,sample)
   const point=this.listener||{u:s[1],v:s[2],rightX:Math.cos(s[3]),rightV:-Math.sin(s[3])}

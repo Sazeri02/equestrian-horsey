@@ -155,10 +155,17 @@ for(const [low,path] of [[true,'public/thalia-lite.glb'],[false,'public/thalia.g
  floodBay(g,mat)
  assert(mat.roughness<r0&&mat.roughness>.4)
  let white=0,barrel=0,changed=0
+ const rear=[[0,0,0],[0,0,0]]
  const regions=[[-.74,1.29],[.574,1.27],[.872,1.668],[0,1.22]].map(([x,y])=>({x,y,n:0,sum:0}))
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i)
   const r=before.getX(i),a=before.getY(i)
+  if(x<-.89&&Math.abs(y-1.18)<.06){
+   const side=Math.abs(p.getZ(i))
+   for(const [j,z] of [.178,.257].entries())if(Math.abs(side-z)<.029){
+    rear[j][0]++;rear[j][1]+=r/a;rear[j][2]+=c.getX(i)/c.getY(i)
+   }
+  }
   const pale=a>.28
   if(Math.abs(p.getZ(i))>.168&&r-a>.06&&a<.145){
    for(const region of regions)if(Math.abs(x-region.x)<.104&&Math.abs(y-region.y)<.084){
@@ -177,6 +184,10 @@ for(const [low,path] of [[true,'public/thalia-lite.glb'],[false,'public/thalia.g
   }
  }
  const tones=regions.map(region=>region.sum/region.n)
+ // The bay keeps its warmer hamstring beside the cooler fold after
+ // the floodlight correction, without changing the lower leg.
+ const [cord,fold]=rear
+ for(const j of [1,2])assert(cord[j]/cord[0]>fold[j]/fold[0]+.04)
  console.log({path,white,barrel,changed,tones})
  assert.ok(tones[3]<.49)
  for(const warm of tones.slice(0,3))assert.ok(warm>tones[3]+.116&&warm<.88)

@@ -23,6 +23,17 @@ export function coatButtons(){
   return {x:mix(a[1]+a[3],b[1]+b[3],t),y}
  })
 }
+
+// Follow the curved side seam on the pattern below. Invert its
+// vertical Bezier coordinate once per ring, in full-size texels.
+function sideSeam(h:number){
+ const y=485-1000*h
+ let t=y/328
+ for(let i=0;i<3;i++){
+  t-=(t*(381+t*(-294+241*t))-y)/(381+t*(-588+723*t))
+ }
+ return 179+t*(-6+t*(-255+159*t))
+}
 export function habitShape(xc:boolean,low:boolean){
  const p=[],uv=[],idx=[],n=low?24:56,rows=xc?vest:sections
  let row=0
@@ -32,6 +43,8 @@ export function habitShape(xc:boolean,low:boolean){
   const steps=Math.ceil((end[0]-start[0])/pitch)
   for(let l=i===1?0:1;l<=steps;l++,row++){
    const [h,rx,rz,cx]=start.map((a,j)=>mix(a,end[j],l/steps))
+   const tailored=!xc&&h>.202&&h<.451
+   const dart=tailored?sideSeam(h):0
    for(let j=0;j<=n;j++){
     const a=j/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a)
     const gauss=(x:number)=>Math.exp(-x*x)
@@ -41,10 +54,23 @@ export function habitShape(xc:boolean,low:boolean){
     const blade=gauss((h-.368-.13*Math.abs(z))/.067)
     const fold=blade*rear*(.0115*gauss((Math.abs(z)-.081)/.047)-.004*gauss(z/.038))
     const d=xc?0:fold
+    // The back yoke rolls over the body panel. Give the cloth a
+    // little fullness inside each curved side seam and pinch it at
+    // the stitching. Only displace the back, clear of collar and hem.
+    let panel=0
+    if(tailored&&rear>0&&Math.abs(z)<.15){
+     const u=1024*Math.abs(j/n-.5)
+     const yoke=.4135+.0235*(u/198)**2-h
+     const rim=.0038*gauss((yoke+.012)/.017)-.0034*gauss((yoke-.009)/.015)
+     const cut=.0032*gauss((u-dart+29)/39)-.0029*gauss((u-dart)/22)
+     const centre=.0031*gauss(u/27)*gauss((h-.305)/.087)
+     const fade=Math.min(1,(h-.202)/.037,(.451-h)/.027,(.15-Math.abs(z))/.035)
+     panel=(rim+cut-centre)*fade*fade*(3-2*fade)
+    }
     const inset=rear*Math.max(0,(.041-h)/.132)
     // The lower jacket tucks into the waistband under the moving hem.
     const tuck=Math.max(0,(.041-h)/.132)**2
-    p.push(cx+(rx+d-.023*tuck)*c+.021*inset,h+.042*inset+.019*tuck,(rz+d-.022*tuck)*s)
+    p.push(cx+(rx+d-.023*tuck)*c+.021*inset-panel,h+.042*inset+.019*tuck,(rz+d-.022*tuck)*s)
     uv.push(1-j/n,(h+.091)/.576)
     const k=row*(n+1)+j
     if(row&&j)idx.push(k-n-2,k-1,k,k,k-n-1,k-n-2)
@@ -143,10 +169,19 @@ export function habit(root:T.Group,silk:T.Material,xc:boolean,low:boolean,number
     c.fillStyle=shade;c.fillRect(x-18,h-15,36,36)
     c.fillStyle='#0b1223';c.fillRect(x-13,h-1,17,2)
    }
-   seam(new Path2D('M314 48 Q512 95 710 48'),4)
+   // Let the shadow at the pressed seams survive mip filtering.
+   // Highlights come from the moving surface on either side.
+   function pressed(path:Path2D){
+    c.save()
+    c.strokeStyle='rgba(1,3,11,.054)'
+    for(const width of [32,20,11]){c.lineWidth=width;c.stroke(path)}
+    c.restore()
+    seam(path,4)
+   }
+   pressed(new Path2D('M314 48 Q512 95 710 48'))
    for(const side of [-1,1]){
     c.save();c.translate(512,0);c.scale(side,1)
-    seam(new Path2D('M179 0 C177 127 90 156 77 328 L124 456'),4)
+    pressed(new Path2D('M179 0 C177 127 90 156 77 328 L124 456'))
     seam(new Path2D('M213 15 Q178 133 249 207 L247 395'))
     c.restore()
    }

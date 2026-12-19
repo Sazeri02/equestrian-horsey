@@ -6,6 +6,17 @@ import {clip} from './mesh'
 // without making a stationary highlight or painting in a sun direction.
 const bell=(x:number)=>Math.exp(-x*x)
 const rise=(a:number)=>{const f=clip(a);return f*f*(3-2*f)}
+// The gluteal shelf curves over the back of the hip. A narrower run of
+// brushed hair follows the hamstring, with a dull fold on its outer edge.
+export function quarterLay(x:number,y:number,side:number){
+ if(x>=-.67||side>=.34||y<=.9||y>=1.62)return 0
+ const rear=rise((-.67-x)/.28)*rise((.34-side)/.086)*rise((y-.9)/.15)*rise((1.62-y)/.108)
+ const line=side-.178-.103*(y-1.19)
+ const crown=bell((side-.188)/.118)*bell((y-1.476-.21*(side-.188))/.103)
+ const cord=bell(line/.071)*bell((y-1.172)/.181)
+ const fold=bell((line-.079)/.043)*bell((y-1.194)/.18)
+ return rear*(.6*crown+.46*cord-.43*fold)
+}
 export function lay(x:number,y:number,z:number){
  const side=Math.abs(z)
  if(y<.78||y>1.99||side<.048||x>1.145)return 0
@@ -18,6 +29,7 @@ export function lay(x:number,y:number,z:number){
   const rear=bell((line+.247)/.075)*bell((y-1.214)/.239)
   const hollow=bell((line+.172)/.045)*bell((y-1.194)/.158)
   k=(glute+.83*thigh+.54*rear-.52*hollow)*rise((-.32-x)/.16)
+  k+=quarterLay(x,y,side)
  }else if(x>.285){
   const blade=x-.537+.51*(y-1.293)
   const crest=bell((y-1.706-.73*(x-.836))/.104)*bell((x-.826)/.212)

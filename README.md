@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Development status and next checks](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.362** refines [the horse and rider after landing](docs/landing-light.md), softens hoofbeats on grass and sand and adds detail to the Athens crowd and skyline.
+**Development build 0.10.363** smooths [a change of lead](docs/flying-change.md), varies the grass hoofbeats and adds detail to the coat, jacket and Athens stands.
+
+Build 0.10.362 refines [the horse and rider after landing](docs/landing-light.md), softens hoofbeats on grass and sand and adds detail to the Athens crowd and skyline.
 
 Build 0.10.361 lights the [loose grass and sand around a hoofprint](docs/grain-relief.md) as the camera turns.
 
