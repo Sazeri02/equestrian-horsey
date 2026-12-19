@@ -1,6 +1,10 @@
-# Development release · 0.10.358
+# Development release · 0.10.359
 
 ## Current build
+
+[Hindquarters in motion](thigh-roll.md) shows the effect of two new shape targets as each leg swings forward. Settings now reads the build number from the package. Manifest 92a9bf80ba1b3144 lists 49 payloads totalling 15,794,377 bytes. Estimated gzip size is 12,138,113 bytes.
+
+## Previous build · 0.10.358
 
 [The outer thigh](thigh-line.md) has a softer transition into the gaskin. Both detailed meshes use revised skin corrections around the fold. Manifest 71963935730301b8 lists 49 payloads totalling 15,793,075 bytes. Estimated gzip size is 12,137,885 bytes.
 

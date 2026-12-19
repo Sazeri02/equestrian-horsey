@@ -2,14 +2,14 @@
 
 ## Resume here
 
-Development paused at the owner's request. The playable build is **0.10.358** on `main`, game commit [3452a30](https://github.com/Sazeri02/equestrian-horsey/commit/3452a30e7394ca329ae1afd74cf1277dd7f0e6fb), manifest `71963935730301b8`. The handoff adds diagnostics and evidence without changing the game. Start from the tip of `main` when the owner asks to resume. The target of sustained photorealism on console-class hardware remains open.
+Development has resumed on `main`. See the [current build](#build-history) for changes and visual evidence. Sustained photorealism on console-class hardware remains an open goal.
 
 [Play the packaged build](#run-it) · [Standing comparison](../evidence/circuit/thigh-line-358/stance.jpg) · [Both rendering paths](thigh-line.md) · [Build history](#build-history) · [Full backlog](#work-to-resume-in-priority-order)
 
-### First ride after resuming
+### Next ride
 
 1. Start a **new** Athens Challenge with Thalia on grass. Watch fence 12 from Trackside and behind the saddle. In the reference clear ride at 120 simulation ticks per second, tick 14947 is on approach, 15060 is near the apex, 15120 is immediately before landing and 15180 is recovery. Other runs can have different timing.
-2. Repeat with **Sienna** (chestnut, mount 2) and **Selene** (dapple grey, mount 3), then sand under floodlights. Follow the line from the tail root through the thigh to the hock. Check both leads, the trailing leg and the moment weight transfers forward. The six [standing views](../evidence/circuit/hind-support-357/herd.jpg) cover the revised stance. Close motion comparisons in 358 cover Thalia. The next unresolved question is whether the underside of the rump still looks too round in a deep tuck on the other builds.
+2. Repeat with **Sienna** (chestnut, mount 2) and **Selene** (dapple grey, mount 3), then sand under floodlights. Follow the line from the tail root through the thigh to the hock. Check both leads, the trailing leg and the moment weight transfers forward. The six [standing views](../evidence/circuit/hind-support-357/herd.jpg) cover the revised stance. [Build 359](thigh-roll.md) shows the two horses gathering before takeoff and after landing. Review the chest and belly of the grey for black streaks at grazing angles and the lower thigh of both mounts in extension.
 3. Compare with the original uploads, which remain outside Git. In `horse1.mp4`, watch 6051.55–6057.55 s for the chestnut, 6157.55–6161.85 s for the bay landing, and 6174.12–6180.62 s for the turn and extension. In `horse2.mp4`, use 49.55–58.55 s for hind-leg separation behind the rider and 75.55–79.65 s for weight transfer. For the next arena and rider review, `horse1.mp4` at 6181–6194 s shows visor shadow and supporters lifting a flag, followed by a moving rider close-up around 6199–6202 s.
 
 ### What to preserve
@@ -18,7 +18,7 @@ Development paused at the owner's request. The playable build is **0.10.358** on
 - [Build 358](thigh-line.md) softened the dark crease in `web/guard.ts` and refined the skin fold in `web/stifle.ts`. Moving the resting mesh up under the rump increased compression. The stronger correction also increased stretching in motion. Start with a pose-dependent change to the skin if the outline still needs work. Keep the shoe anchored and compare both extreme compression and stretch against the [358 table](thigh-line.md#checks). Those poses informed the fit, so use other mounts and efforts for independent checks.
 - Recheck the 205-joint Cinematic horse, the lighter models, rein and saddle contact, hoofprint and sound timing, and saved rides. Keep the Athens competition, Grand Prix and other modes playable. The broader priorities below include the ten venues, lighting, surface detail, audio, input, performance and save durability.
 
-### Verification at pause
+### Baseline through build 358
 
 - The 358 production build succeeded. The 49 packaged files passed size and hash checks. `node tests/pack.mjs` rejected truncated and corrupted downloads, verified a healthy copy and restarted offline in Chromium. `node tools/quality.mjs` still exits 1 for horse, feet, rider, tack, stadium, court and field. Keep this visual review open.
 - On 357, the revision comparison covered 526,095 ticks and 648 efforts. The six archived rig runs passed after measuring the rigid shoe separately from pastern flex. [Ten-course measurements](../evidence/circuit/hind-support-357/gaskin18.json) cover 32,274 airborne hind-leg samples. The original `tests/gaskin.mjs` pins revision 17. The recorded run used the same script with its version constant set to 18.
@@ -94,7 +94,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.358** blends [the thigh into the gaskin](thigh-line.md). Review the outline of the hindquarters on the grey and chestnut in a full jump.
+The current build **0.10.359** follows [the thigh through collection](thigh-roll.md). Review the black edge on the grey under floodlights.
+
+Build **0.10.358** blends [the thigh into the gaskin](thigh-line.md). Review the outline of the hindquarters on the grey and chestnut in a full jump.
 
 Build **0.10.357** moves [hind support back by 50 mm](hind-support.md) in revision 18. Check hock angles in motion on the other mounts.
 

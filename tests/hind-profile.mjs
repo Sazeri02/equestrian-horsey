@@ -1,4 +1,5 @@
-// Reproduce the Balanced Athens side views from build 358.
+// Balanced Athens. Without MOUNT, retain the build 358 side view ticks.
+// With MOUNT, track fence 12 for that horse and save both cameras.
 // Run against the development server with BASE and OUT set as in docs/HANDOFF.md.
 // Software rendering is for visual inspection only.
 import {chromium} from 'playwright'
@@ -51,6 +52,7 @@ try{
    view.r.info.reset();view.draw(s,7/120,tick/120,camera,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
    const result={tick,side:camera,score:run.score,yaw:s[3],calls:view.r.info.render.drawCalls??view.r.info.render.calls,tri:view.r.info.render.triangles}
    const shot=()=>canvas.toDataURL('image/png').split(',')[1]
+   const game=shot()
    const camera2=new T.PerspectiveCamera(14,16/9,.035,1800)
    const {root,bones}=view.actor
    const aim=new T.Vector3(-.305,.97,0)
@@ -62,15 +64,23 @@ try{
    result.land=[0,2].map(i=>landmarks(i).map((q,j)=>q.clone().applyMatrix4(bones[3+4*i+Math.min(j,3)].matrix).toArray().map(v=>Math.round(v*1000))))
    result.arc=s[19]
    result.phase=s[7]
-   return {...result,play}
+   return {...result,play,game}
   }
  })
- await p.evaluate(()=>window.prepare(0,0,!!location.search.includes("gpu")))
+ const byEvent=process.env.MOUNT!==undefined
+ const mount=Number(process.env.MOUNT??0)
+ assert.ok(Number.isInteger(mount)&&mount>=0&&mount<6)
+ const event=await p.evaluate(m=>window.prepare(0,m,!!location.search.includes('gpu')),mount)
+ const ticks=byEvent?
+  Array.from({length:13},(_,i)=>event-55+18*i):
+  [0,240,14947,14961,14982,14996,15010,15024,15038,15060,15090,15120,15140,15160,15180]
  const results=[]
- for(let j=0;j<15;j++){
-  const {play,...result}=await p.evaluate(args=>window.frame(...args),[[0,240,14947,14961,14982,14996,15010,15024,15038,15060,15090,15120,15140,15160,15180][j],3])
+ for(const [j,tick] of ticks.entries()){
+  const {play,game,...result}=await p.evaluate(t=>window.frame(t,3),tick)
+  assert.equal(result.tick,tick)
   results.push(result)
   writeFileSync(root+'/play'+j+'.png',Buffer.from(play,'base64'))
+  if(byEvent)writeFileSync(root+'/game'+j+'.png',Buffer.from(game,'base64'))
   assert.deepEqual(errors,[])
  }
  writeFileSync(root+'/draw.json',JSON.stringify(results))
