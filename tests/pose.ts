@@ -31,7 +31,7 @@ for(let tick=1;tick<=890;tick++){
  assert.deepEqual(before,previous);assert.deepEqual(now,keep)
  if(change){
   // A reset may still look like a wrap. Reject a jump that cannot
-  // fit one tick at the stated cadence, or that changes gait.
+  // fit one tick at the stated cadence, or that drops to trot.
   for(const reset of [7,6]){
    const jump=now.slice();jump[reset]=reset===7?.48:2
    const pose=motion.sample(jump,.25)
@@ -41,3 +41,27 @@ for(let tick=1;tick<=890;tick++){
 }
 assert(regular>=2);assert.equal(changes,2)
 console.log('Grounded canter wraps',{regular,changes})
+
+// Orion reaches gallop twelve ticks before the first launch, then
+// returns to canter after the rail. Neither change of gait resets the beat.
+const orion=new Run(wasm,visit(coursesAt(0)[3],0,1,false),1,0)
+const pace=orion.s,transitions=[]
+for(let tick=1;tick<=610;tick++){
+ const cmd=empty();cmd[6]=0;cmd[2]=Number(tick>406&&tick<500)
+ if(tick<=3)cmd[5]=1
+ before.set(pace);orion.step(cmd)
+ if(pace[6]===before[6]||Math.min(pace[6],before[6])<3)continue
+ const saved=pace.slice()
+ transitions.push(tick)
+ for(const a of [0,.25,.5,.75,1]){
+  const p=motion.sample(pace,a)
+  assert(Math.abs(p[7]-(before[7]+a*pace[10]/120)%1)<1e-6)
+  assert.equal(p[6],pace[6])
+  assert.equal(p[15],pace[15])
+ }
+ assert.deepEqual(pace,saved)
+ const reset=pace.slice();reset[7]=.48
+ assert.equal(motion.sample(reset,.25)[7],reset[7])
+}
+assert.deepEqual(transitions,[471,600])
+console.log('Canter to gallop and back',transitions)

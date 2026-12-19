@@ -1,0 +1,48 @@
+{
+  "format": {
+    "sampleRate": 24000,
+    "channels": 1,
+    "encoding": "f32le",
+    "frames": 192000,
+    "seconds": 8,
+    "firstTick": 320,
+    "endTickExclusive": 1280
+  },
+  "sources": {
+    "before": "5aa5f41a6dbd212e1fc5433d8d1c04ed21db5638dffe132694749cb6834e722d",
+    "after": "3c1161e3ccc52ddb91d74281bc3c6dbac4bbc3e0e457e1255c9f1b5fc8ccd373",
+    "strideWav": "da0a86b0ec71ec7408606dabb8a605b6af16147598e04a861217ff6e0a52a09d"
+  },
+  "grass": {
+    "gallopTicks": 960,
+    "minSpeed": 7.861680507659912,
+    "maxSpeed": 7.861680507659912,
+    "strikes": 64,
+    "scuffs": 64,
+    "before": {
+      "rms": 0.02283549510187733,
+      "peak": 0.1376981884241104
+    },
+    "after": {
+      "rms": 0.022839673733526314,
+      "peak": 0.13857243955135345
+    },
+    "changeDb": 0.0015892719991140538
+  },
+  "sand": {
+    "gallopTicks": 960,
+    "minSpeed": 7.861680507659912,
+    "maxSpeed": 7.861680507659912,
+    "strikes": 64,
+    "scuffs": 64,
+    "before": {
+      "rms": 0.025225173245834676,
+      "peak": 0.12448060512542725
+    },
+    "after": {
+      "rms": 0.025222070032824163,
+      "peak": 0.1244596391916275
+    },
+    "changeDb": -0.0010686080750868358
+  }
+}

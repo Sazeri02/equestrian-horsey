@@ -1,6 +1,10 @@
-# Development release · 0.10.364
+# Development release · 0.10.365
 
 ## Current build
+
+[Horse and rider](gather.md) gather in the short interval before the second jump. The hock tapers into the lower leg, the jacket and breeches meet a suede seat panel, and planting sits closer to the Athens hillside. Manifest 9225ba6316e98b38 lists 49 payloads totalling 15,811,229 bytes. Estimated gzip size is 12,146,384 bytes.
+
+## Previous build · 0.10.364
 
 [Grass and sand](diagonal-light.md) carry the diagonal layer of the scanned surface into the lighting calculation in Balanced and Cinematic. The Performance path keeps its original samples. Manifest 016773fd0de6148a lists 49 payloads totalling 15,807,245 bytes. Estimated gzip size is 12,144,381 bytes.
 

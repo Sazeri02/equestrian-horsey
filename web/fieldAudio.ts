@@ -50,6 +50,22 @@ export function fieldAudio(data:ArrayBuffer){
   const grain=(sample*5+(sample>>3)*3+(light?2:0)+(fore&&!release?3:0))%8
   const leaves=turf||(release&&h.turf)
   const grit=leaves?clip(76800,5280,grain):clip(119040,5760,grain)
+  // The first tenth of each rustle's energy arrives 72–105 ms
+  // into its cut. Move it under the planted shoe, leaving 55 ms
+  // for the grass to bend, or catch it immediately at toe-off.
+  // On sand the last grit cut has a second burst at 104 ms. Tuck it into
+  // the same 50–60 ms slide as the other grains, before the next foot.
+  const ms=rate/1000
+  const onset=[73,72,81,83,77,74,94,105][grain]
+  const trim=ms*(leaves?onset-(release?0:55):!earth&&grain===7?50:0)
+  // The earlier material meets a stronger part of the envelope.
+  // Match its level and fade the exposed edge of the recording.
+  const scale=(leaves?(release?1:.62):trim?.73:1)/32768
+  function texture(i:number){
+   if(i<0)return 0
+   const value=(grit[i+trim]||0)*scale
+   return trim&&i<12*ms?value*i/(12*ms):value
+  }
   if(release){
    // A grazing toe stirs loose grains without reloading the ground.
    // A toe leaving dry grit can skim it or carry a small amount
@@ -60,12 +76,13 @@ export function fieldAudio(data:ArrayBuffer){
    // the quiet heel lift from a driving push through longer turf.
    const flex=rate*(.009+.0016*grain+(light?.006:0))
    const pull=[.54,1.03,.79,.43,.89,.68][sample]*(light?.75:1)
+   const stir=leaves?.38:.42,rustle=leaves?.90:.58
    let lo=0,roll=0,tail=0
    const brush=new Float32Array(Math.max(out.length,grit.length))
    for(let i=0;i<brush.length;i++){
-    lo+=.26*((grit[i]||0)/32768-lo)
+    lo+=.26*(texture(i)-lo)
     roll+=.26*(lo-roll)
-    const raw=.87*(.42*(out[i]||0)+.58*roll)
+    const raw=.87*(stir*(out[i]||0)+rustle*roll)
     tail+=.13*(raw-tail)
     const u=i/liftAt
     const spring=i/flex
@@ -86,7 +103,6 @@ export function fieldAudio(data:ArrayBuffer){
     // A brushed contact loads the grass for longer than a short stamp.
     // Read the energy after the crest in the actual recording, excluding
     // the late background. Apply only its contour, never a second hit.
-    const ms=rate/1000
     let total=0,after=0
     for(let i=(peak-5)*ms;i<(peak+25)*ms;i++){
      const e=impact[i]*impact[i]
@@ -161,7 +177,7 @@ export function fieldAudio(data:ArrayBuffer){
   let fibre=0,silt=0,mid=0,base=0,roll=0
   let x1=0,x2=0,y1=0,y2=0
   for(let i=0;i<pcm.length;i++){
-   grainLow+=softness*((grit[i-lag]||0)/32768-grainLow)
+   grainLow+=softness*(texture(i-lag)-grainLow)
    rounded+=softness*(grainLow-rounded)
    const raw=(impact[i+advance]||0)/32768*(advance?Math.min(1,i/112):1)
    shoe+=cushion*(raw-shoe)
@@ -206,7 +222,7 @@ export function fieldAudio(data:ArrayBuffer){
    // Keep the original transient tick and avoid the pitched thud
    // that comes from extending the low-mid component through decay.
    shaped+=((light?.82:.92)*strength-1)*pad+.108*(under-pad)
-   const grainSample=(grit[i]||0)/32768
+   const grainSample=texture(i)
    grainAir+=.62*(grainSample-grainAir)
    grainBody+=.18*(grainAir-grainBody)
    const slide=i/slip

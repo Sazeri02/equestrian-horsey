@@ -1,4 +1,4 @@
-import {standard,sortSockets,socketRange} from './standard'
+import {standard,sortSockets,socketRange,wingBoard,tieHeights} from './standard'
 import {fenceDepth} from './fence-depth'
 import {numberBlock} from './number-block'
 import {ochre} from './anthemion'
@@ -588,8 +588,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   const foot=design==='span'?0x467624:design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
   if(design)decorateWing(local,p,c,g,side,y,low)
   else{
-   box(p,white,X+.307*side,y*.432,0,.104,y*.86,.106)
-   box(p,ink,X+.307*side,.069,0,.193,.138,.77)
+   wingBoard(p,'post',white,X+.307*side,y*.432,0,.104,y*.86,.106)
+   wingBoard(p,'shoe',ink,X+.307*side,.069,0,.193,.138,.77)
    if(style===0){
     relief(local,X,low)
    }else if(style===2||style===6){
@@ -599,8 +599,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
     for(let j=0;j<6;j++){let a=V(X,.21+j*.18,0);rod(p,j%2?0x839b4c:0x345b31,a,V(X+(j%2?.32:-.32),a.y+.38,0),.102,.012,7)}
     rod(p,ink,V(X,0,0),V(X,y*.87,0),.043)
    }else{
-    for(let j=0;j<5;j++)box(p,j%2?white:ink,X+(j-2)*.114,.686,0,.105,1.17+.12*sin(j*.93),.16).rotation.z=side*.12
-    for(let y of [.29,.92])box(p,ink,X,y,.08,.665,.086,.086)
+    for(let j=0;j<5;j++)wingBoard(p,'picket',j%2?white:ink,X+(j-2)*.114,.686,0,.105,1.17+.12*sin(j*.93),.16,side*.12)
+    for(const y of tieHeights)wingBoard(p,'tie',ink,X,y,.08,.665,.086,.086)
    }
   }
   for(let j=0;j<(g.l?2:1);j++){
@@ -652,7 +652,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    }
   }
   // Keep the angled ground boards clear of the lowest fixed rail.
-  if(!design&&(style===4||style===3))for(let j=0;j<16;j++)box(p,style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.221,g.w/16-.024,.32,.119).rotation.z=j%2?.27:-.27
+  if(!design&&(style===4||style===3))for(let j=0;j<16;j++)wingBoard(p,'ground',style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.221,g.w/16-.024,.32,.119,j%2?.27:-.27)
  }
  let wind:ReturnType<typeof shimmer>|undefined
  let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined

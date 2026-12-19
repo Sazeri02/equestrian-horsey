@@ -152,7 +152,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
  const guide=bundles[0].guide
  const frames=guide.map(()=>({normal:V(),binormal:V(),fan:0,drift:0,burst:0}))
  const tangent=V(),axis=V(),edge=V()
- function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0){
+ function set(t:number,speed:number,phase:number,k:number,bend:number,seek:number,receive:number,touch=Infinity,lead=1,backPitch=0,dock=V(),flight=0,prepare=0,gathering=false){
   const drive=clip(speed/8),wind=.53*drive+.41*k,beat=drive*(1-k)
   const waveAt=(delay:number)=>Math.sin(phase-delay)*(1-seek)+Math.sin(receive-delay)*seek
   const swish=Math.pow(Math.max(0,Math.cos(t*1.26+.43*Math.sin(.91*t))),12)*Math.cos(2.02*t)
@@ -167,8 +167,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // In a one-stride double the old recovery clock disappears at
   // the next launch. Ease the remaining motion out as the new aid
   // gathers the horse, including the sideways sweep and settling arc.
-  const quiet=touch>0?clip(prepare)*clip((touch-.16)/.24):0
-  const release=1-quiet*quiet*(3-2*quiet)
+  const ramp=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
+  const quiet=touch>0?clip(prepare)*(gathering?clip((touch-.17)/.185):clip((touch-.16)/.24)):0
+  const loose=1-quiet*quiet*(3-2*quiet)
+  // Soften the peak tip speed under the early aid. Rejoin the
+  // ordinary curve before the recovery window ends.
+  const release=gathering?clip(loose)**(1-.15*ramp((.50-touch)/.14)):loose
   const effort=clip((flight-.803)/.151)
   const carriage=[1,.84,.94,.76,1.08,.89][which]
   const kick=carriage*effort*(.82+.18*drive)
@@ -176,17 +180,17 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // Let the long hair stream behind at contact. Ease the
   // impulse out sooner so the ends fall with the first canter stride.
   const flick=.72*kick*release*envelope*envelope*(3-2*envelope)
-  // The rider can gather again during a one-stride combination.
-  // Let the free ends coast down independently of that changing aid.
+  // In a fast combination the next launch can arrive before the
+  // longest locks settle. Ease out their lift before the base catches up.
+  const coastGain=gathering?1-ramp(prepare/.65):1
   const coast=(time:number)=>{
    const u=clip((.421-time)/.259)
-   return .72*kick*u*u*(3-2*u)*clip((touch+.52)/.14)
+   return coastGain*.72*kick*u*u*(3-2*u)*clip((touch+.52)/.14)
   }
   const momentum=coast(touch)
   // The heavy locks turn down first. Let the lighter locks ride the
   // crest through first hind support. Stretch only the falling part of
   // the wave and gather the ends before a second takeoff.
-  const ramp=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
   const hang=.108*drive*(2-drive)*ramp((touch-.15)/.22)*ramp((.52-touch)/.17)
   // A flying change can reverse the lead at the first hind beat.
   // Ease the landing swing through centre on the same beat as the

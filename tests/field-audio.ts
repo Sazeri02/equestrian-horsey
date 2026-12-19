@@ -12,6 +12,12 @@ import {Run} from '../web/run'
 const wav=Uint8Array.from(readFileSync('public/sound/stride.wav'))
 assert.throws(()=>fieldAudio(wav.buffer.slice(0,-4)))
 const bank=fieldAudio(wav.buffer)
+const energy=(pcm:Float32Array)=>pcm.reduce((sum,x)=>sum+x*x,0)
+// Mute just the eight recorded grass rustles to check their contribution
+// to the toe release even on a very short contact.
+const muted=wav.slice()
+new Int16Array(muted.buffer,44).fill(0,76800,119040)
+const noLeaves=fieldAudio(muted.buffer)
 const variants=new Set<string>()
 for(const kind of ['grass','earth','sand','scuff','breath'] as const){
  for(const light of kind==='breath'?[false]:[false,true]){
@@ -21,12 +27,22 @@ for(const kind of ['grass','earth','sand','scuff','breath'] as const){
    assert.notDeepEqual(a,voice(kind,h.sample))
    assert.deepEqual(a,bank(h))
    assert.ok(a[0]===0&&a.at(-1)===0&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<.951))
+   if(kind==='scuff'){
+    if(h.turf){
+     const base=noLeaves(h)
+     assert.ok(energy(a.map((x,i)=>x-base[i]))>.025*energy(a))
+    }else assert.ok(energy(a.subarray(2400))<.05*energy(a))
+   }
    variants.add(createHash('sha256').update(a).digest('hex'))
    if(kind==='earth'||kind==='sand'||kind==='grass'){
     const fore=bank({...h,limb:1})
     assert.deepEqual(fore,bank({...h,limb:3}))
     assert.deepEqual(a,bank({...h,limb:2}))
     assert.notDeepEqual(a,fore)
+    // The next hoof can arrive in about 100 ms at a gallop.
+    if(kind==='sand')for(const pcm of [a,fore]){
+     assert.ok(energy(pcm.subarray(2160))<.012*energy(pcm))
+    }
     assert.ok(fore[0]===0&&fore.at(-1)===0&&fore.every(x=>Number.isFinite(x)&&Math.abs(x)<.951))
     variants.add(createHash('sha256').update(fore).digest('hex'))
    }else assert.deepEqual(a,bank({...h,limb:1}))
@@ -38,6 +54,7 @@ assert.equal(variants.size,224)
 // sound like a second impact, even at a comfortable overall level.
 for(const light of [true,false])for(const limb of [0,1]){
  const centres:number[]=[]
+ let brush=0,lateBrush=0
  for(let sample=0;sample<16;sample++){
   const a=bank({kind:'grass',tick:1,sample,light,turf:false,level:1,rate:1,limb,pan:0})
   let low=0,power=0,late=0,rasp=0,moment=0
@@ -48,12 +65,16 @@ for(const light of [true,false])for(const limb of [0,1]){
    if(i>=1200){
     late+=a[i]**2
     rasp+=(a[i]-low)**2
+    if(i>=2160)lateBrush+=(a[i]-low)**2
    }
   }
+  brush+=rasp
   centres.push(1000*moment/power/rate)
   assert.ok(power>16&&power<78&&late/power>.001&&late/power<.022)
   assert.ok(rasp/power>.00005&&rasp/power<(light?.0022:.0016))
  }
+ // Most of the brush after 50 ms should subside by 90 ms.
+ assert.ok(lateBrush<.25*brush)
  // Leave room for shorter stamps and longer loading without moving
  // the body of the strike away from the first contact.
  const mean=centres.reduce((a,b)=>a+b)/centres.length
@@ -62,7 +83,6 @@ for(const light of [true,false])for(const limb of [0,1]){
 }
 // At a trot the diagonal contacts coincide. Keep enough low weight
 // in each sand take, without sharp grit or a sustained buckle ring.
-const energy=(pcm:Float32Array)=>pcm.reduce((sum,x)=>sum+x*x,0)
 for(const kind of ['leather','buckle','scuff','sand'] as const){
  const energies=[]
  for(let sample=0;sample<(kind==='sand'?16:6);sample++){

@@ -1,4 +1,5 @@
-import {standard} from '../web/standard'
+import {standard,wingBoard,tieHeights} from '../web/standard'
+import {fenceDepth} from '../web/fence-depth'
 import {railFinish} from '../web/rail-finish'
 import {cup,pole} from "../web/poles"
 import assert from 'node:assert/strict'
@@ -514,6 +515,51 @@ for(const low of [true,false])withDetail(low,()=>{
  console.log({low,triangles,fanClearance:gap})
  assert(gap>.04)
 })
+
+// The planed boards fit their original boxes. In both directions the
+// two dark shoulders of each joint stay level with the horizontal tie.
+for(const side of [-1,1]){
+ const p=new T.Group(),t=1.84,x=side*2.655
+ const board=(...args:Parameters<typeof wingBoard>)=>{
+  wingBoard(...args)
+  const [,,,cx,cy,cz,w,h,d,angle=0]=args
+  const ab=Math.abs(Math.sin(angle)),ac=Math.cos(angle)
+  const expected=new T.Vector3(ac*w+ab*h,ac*h+ab*w,d)
+  const bounds=new T.Box3().setFromObject(p.children.at(-1)!,true)
+  assert(bounds.getCenter(new T.Vector3()).distanceTo(new T.Vector3(cx,cy,cz))<1e-6)
+  assert(bounds.getSize(new T.Vector3()).distanceTo(expected)<1e-6)
+ }
+ board(p,'post',0xfffbeb,x+.307*side,t*.432,0,.104,t*.86,.106)
+ board(p,'shoe',0xae4528,x+.307*side,.069,0,.193,.138,.77)
+ for(let j=0;j<5;j++)board(p,'picket',0xae4528,x+(j-2)*.114,.686,0,.105,1.17+.12*Math.sin(j*.93),.16,side*.12)
+ for(const y of tieHeights)board(p,'tie',0xae4528,x,y,.08,.665,.086,.086)
+ board(p,'ground',0xbf693f,0,.158,.221,.24,.32,.119,side*.27)
+ bake(p,true)
+ assert.equal(p.children.length,1)
+ const g=(p.children[0] as T.Mesh).geometry,{position,normal,color}=g.attributes
+ assert(g.index!.count/3<=360)
+ const a=new T.Vector3(),b=a.clone(),c=a.clone()
+ for(let j=0;j<g.index!.count;j+=3){
+  const i=g.index!.getX(j)
+  a.fromBufferAttribute(position,i)
+  b.fromBufferAttribute(position,g.index!.getX(j+1)).sub(a)
+  c.fromBufferAttribute(position,g.index!.getX(j+2)).sub(a)
+  assert(b.cross(c).dot(a.fromBufferAttribute(normal,i))>0)
+ }
+ fenceDepth(g)
+ for(const h of tieHeights){
+  const band=(dy:number)=>{
+   let red=0,count=0
+   for(let i=0;i<position.count;i++)if(Math.abs(position.getZ(i)-.08)<1e-6&&Math.abs(position.getY(i)-h-dy)<1e-6){
+    red+=color.getX(i);count++
+   }
+   assert.equal(count,10)
+   return red/count
+  }
+  assert(band(-.044)<band(-.093)*.86)
+  assert(band(.044)<band(.082)*.95)
+ }
+}
 
 // Test both orientations after the static merge. The support, cap,
 // shoe and height channel must all clear every tilted rail end.

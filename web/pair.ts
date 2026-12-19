@@ -435,12 +435,18 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // lower at speed and open the jaw as the rider rises over the irons.
   const gallop=ease(clip((speed-6.55)/2.72))
   const cycle=ease(cantering)*(dress?0:1)
-  const carriage=cycle*(air?ease(clip(1-arc/.232)):ease(clip(landing/.42)))
+  // In a fast combination the next launch can arrive before the
+  // neck and rider have finished recovering. Gather both with the
+  // actual aid. Keep trunk and limb motion on the real landing clock.
+  const related=(field?.g[s[46]+1]?.part??0)>1
+  const gathering=related&&!xc&&kind===1&&landing<.58&&s[36]>0
+  const resume=gathering?mix(landing,.58,ramp(s[36],.30,.99)):landing
+  const carriage=cycle*(air?ease(clip(1-arc/.232)):ease(clip(resume/.42)))
   const beat=cos(phase-1.15-.19*gallop)
   const rocking=.044*sin(phase-1.2)
   const lift=(.19+.024*gallop)*beat-.016-.091*gallop-(.72+.26*gallop)*rocking
   const baseNod=(1-active)*(.036*sin(t*1.7)+.022*breath)+active*(walk*.079*cos(2*phase)+(1-walk)*.049*sway)
-  const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle*(1-.41*gallop),bend,arc,landing)
+  const offset=carriageOffset(dress?0:mount,phase,active,walk,cycle*(1-.41*gallop),bend,arc,resume)
   const baseAngle=mix(baseNod,lift,carriage)
   const pollLift=xc?0:turnLift(bend,beat,gallop,col,carriage,mount)
   const nod=baseAngle+offset.nod+pollLift+loadBlend*(.019*walk*sin(2*phase-.49)+.027*runWeight*sin(phase-.81))
@@ -450,11 +456,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const yaw=neckYaw+offset.yaw+loadBlend*(walk*.036*sin(phase+.32)+.013*runWeight*leadWave)
   const turnNeck=new T.Matrix4().makeRotationY(yaw)
   turnNeck.setPosition(.51*(1-cos(yaw)),0,.51*sin(yaw))
-  const impact=air?ease(clip((arc-.72)/.28)):ease(clip(1-landing/.39))
+  const impact=air?ease(clip((arc-.72)/.28)):ease(clip(1-resume/.39))
   // Extend from the base of the neck, then let the poll come back
   // as the second forefoot takes support.
   const stretch=air?ease(clip((arc-.21)/.275))*ease(clip((.92-arc)/.267)):0
-  const catchLoad=air?ease(clip((arc-.897)/.103)):ease(clip(1-landing/.321))
+  const catchLoad=air?ease(clip((arc-.897)/.103)):ease(clip(1-resume/.321))
   // As the forehand rises, let the neck reach forward relative to
   // the trunk. The poll flexes separately, staying closed a little
   // longer as the crest rounds, then yielding to the landing reach.
@@ -466,9 +472,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const flexion=strength*(.346*follow+.052*rounding)
   // Let the rider follow the mouth on the first stride away. Use
   // the cleared fence to keep recovery stable as the next one changes.
-  const related=(field?.g[s[46]+1]?.part??0)>1
-  const rebound=!air&&!xc&&kind===1?rebalance(landing,s[43],s[42],speed,col,related,mount):0
-  const mouth=!air&&!xc&&kind===1?rebalance(landing-(related?.025:.05),s[43],s[42],speed,col,related,mount):0
+  const rebound=!air&&!xc&&kind===1?rebalance(resume,s[43],s[42],speed,col,related,mount):0
+  const mouth=!air&&!xc&&kind===1?rebalance(resume-(related?.025:.05),s[43],s[42],speed,col,related,mount):0
   // The simulation records the cleared gate only on crossing its
   // front plane. Before that tick the course cursor still points
   // to this fence. Use one spread through the entire approach arc.
@@ -567,7 +572,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const touch=air?(arc-1)*s[43]:landing
   setMane(t,speed,sway,touch)
   setForelock?.(t,speed,sway,touch)
-  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36])
+  tail.set(t,speed,phase,k,bend,seek,(g===4?.575:.48)*2*pi,air?(arc-1)*s[43]:landing,s[8],pitch,pelvis.dock,s[43],s[36],gathering)
   // The seat absorbs the horse's vertical acceleration. A longer stirrup line is used for dressage.
   const trotWeight=clip(1-Math.abs(speed-3.28)/1.04)
   const rise=(!dress?.065*trotWeight*(1+sin(phase)):0)+.079*clip((speed-7.3)/1.1)
@@ -576,7 +581,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   // Arc is a fraction of flight. Incoming and landing are in seconds.
   const gather=air?ease(clip(arc/.467))*ease(clip((1-arc)/.372)):0
   const release=air?ease(clip((arc-.57)/.384)):0
-  const recovery=landing<.48?ease(clip(landing/.206))*ease(clip((.48-landing)/.258)):0
+  const recovery=resume<.48?ease(clip(resume/.206))*ease(clip((.48-resume)/.258)):0
   const close=(.43*k+.57*gather)*(1-.29*release)+.18*impact+.178*recovery
   const ready=air?ease(clip(1-arc/.236)):s[36]
   // Roll forward as the leading fore takes weight, then return with
@@ -653,8 +658,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     const early=mix(mix(entry,apex,rise),receiver,open)-(.119+.019*effort)*lift
     fold=early-(xc?.192:.231)*give
    }else{
-    const compress=ease(clip(landing/.233))
-    const recover=ease(clip((landing-.233)/.247))
+    const compress=ease(clip(resume/.233))
+    const recover=ease(clip((resume-.233)/.247))
     fold=mix(receiver-.327*compress,fold,recover)
    }
    fold-=inclination

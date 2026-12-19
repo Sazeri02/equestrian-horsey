@@ -8,7 +8,7 @@ Development has resumed on `main`. See the [current build](#build-history) for c
 
 ### Current review
 
-Compare the [change of lead](flying-change.md) from both cameras. The abrupt reversal at tick 666 has been addressed. On the Athens Challenge, try a faster horse through the triple and check that the rider and bit finish recovering before the next takeoff. Also inspect the hock outline, pale riding breeches, painted wings and the joint between the planted banks. At riding distance, check how the light falls across the patches of grass and sand as you turn. Listen for secondary taps between gallop beats.
+Watch [Orion through the combination](gather.md) and compare his takeoff with Thalia from [Follow](flying-change.md). The earlier bit and tail skips have been addressed. Check the heavier locks at tick 638 and the outer thigh silhouette between 630 and 690. Compare the flags on 1A, the shape of the pavilion shadow at the east rail and the rider’s lower face after the effort. Listen to the sustained gallop for a regular bass pulse under the crowd.
 
 ### Next ride
 
@@ -98,7 +98,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.364** includes [moving views of turf and sand](diagonal-light.md). Check that the highlights stay on the footing during turns, especially under grazing light.
+The current build **0.10.365** includes [the fast triple and gallop recordings](gather.md). Review the tail as the rider gathers, compare flag cloth on the shaded side of 1A and inspect the boundary of the pavilion shadow.
+
+Build **0.10.364** includes [moving views of turf and sand](diagonal-light.md). Check that the highlights stay on the footing during turns, especially under grazing light.
 
 Build **0.10.363** includes [a slow-motion lead change and the grass recording](flying-change.md). Check the hock outline in the next stride and watch the horse settle between closely spaced obstacles.
 

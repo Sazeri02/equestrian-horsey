@@ -24,7 +24,7 @@ export function tendons(g:T.BufferGeometry){
   let d=cannon*(.0037*bell(u-.012,.017)-.0065*hollow+.0035*strand)
   let shift=-.009*ankle*ease(-u/.05)-.004*strand*cannon
   d+=.004*ankle-.006*pastern-.004*bell(y-.233,.024)
-  let groove=.205*cannon*hollow
+  let groove=.205*cannon*hollow,spread=0,heel=0
   // Long head of the common extensor and the caudal flexor mass
   // diverge towards the elbow. Raise the accessory carpal behind the knee.
   if(fore){
@@ -48,6 +48,13 @@ export function tendons(g:T.BufferGeometry){
    shift-=.016*bell(y-.614,.047)*ease(-line/.093)
    shift+=.013*bell(y-.547,.03)*ease(line/.069)
    d-=.009*bell(y-.654,.06)
+   // Carry the upper cannon into the hock without a pinched neck.
+   // Narrow the heel cord more than the front of the joint and tuck
+   // the underside of the calcaneus, keeping the leg axis fixed.
+   const taper=ease((y-.37)/.055)*ease((.69-y)/.063)
+   const back=ease((-u-.008)/.07)
+   spread=taper*across*(.17*bell(y-.488,.041)-(.143+.076*back)*bell(y-.562,.058))
+   heel=taper*back*.0046*bell(y-.542,.043)
   }
   const outer=Math.tanh(across/.046)
   // Attenuate the sculpt over long, narrow facets in the source mesh.
@@ -61,7 +68,7 @@ export function tendons(g:T.BufferGeometry){
   const joint=fore?bell(y-.533,.056):bell(y-.564,.082)
   const width=soften*elbow*ease((y-.194)/.065)*(1-.73*joint)
   const profile=width*(1-.83*joint)
-  p.setXYZ(i,x+mask*shift*profile,y,z+side*mask*d*outer*width)
+  p.setXYZ(i,x+mask*(shift*profile+heel),y,z+side*mask*(d*outer*width+spread))
  }
  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
 }

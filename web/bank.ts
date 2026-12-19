@@ -1,6 +1,78 @@
 import * as T from 'three'
 import {clip,rand,mesh,box} from './mesh'
 import {noise} from './weather'
+import type {Plant} from './groves'
+
+// Round the bottom of the valley between the two banks, tapering to
+// zero at the kerb and at the foot of the blue wall. u and v are the
+// distances from the long and short track edges respectively.
+export function cornerFill(u:number,v:number){
+ const ends=clip((Math.min(u,v)-2.9)*.5)*clip((15.7-Math.max(u,v))*.5)
+ return .4125*clip(1-Math.abs(u-v)/3)**2*ends
+}
+
+// Short tufts, gaps in the thatch and occasional pale flecks. All
+// three fields wrap on the same 256-pixel tile without a preferred axis.
+export function thatch(out:Uint8ClampedArray){
+ const tuft=noise(8663,32,32),grain=noise(56789)
+ for(let j=0,k=0;j<256;j++)for(let i=0;i<256;i++){
+  const dry=tuft(i/8,j/8),straw=grain(i,j)
+  const blades=tuft(i/2+dry,j/2+.6*dry)
+  const light=.877+.122*dry+.168*blades+.178*straw
+  out[k++]=255*(light+.069*dry)
+  out[k++]=255*(light+.026)
+  out[k++]=255*(light-.079-.075*dry)
+  out[k++]=255
+ }
+}
+
+// Both meshes sample the same soil in world space. Root shade follows
+// the actual park layout and stays in the existing colour attribute.
+export function plantedSoil(plan:Plant[]){
+ const plants=plan.filter(p=>p.y>0&&p.z> -76)
+ const cover=noise(4364),green=new T.Color(0x516637),dry=new T.Color(0xa58a53),earth=new T.Color(0x655138)
+ const dye=new T.Color(),base=new T.Color(),normal=new T.Vector3(),face=new T.Vector3()
+ return (st:T.Group,geo:T.BufferGeometry)=>{
+  const {position:p,uv,color}=geo.attributes
+  const c=Math.cos(st.rotation.y),s=Math.sin(st.rotation.y)
+  const joins:number[]=[]
+  for(let i=0;i<p.count;i++){
+   const x=st.position.x+c*p.getX(i)+s*p.getZ(i),z=st.position.z-s*p.getX(i)+c*p.getZ(i)
+   uv.setXY(i,x/5.6,-z/5.6)
+   const u=Math.abs(x)-45,v=-z-60,d=Math.max(u,v)
+   const mix=clip((Math.min(u,v)+5)/6)*clip((16.2-d)/1.3)
+   if(!mix)continue
+   const fill=cornerFill(u,v)
+   if(fill>0){
+    p.setY(i,p.getY(i)+fill)
+    joins.push(i)
+   }
+   let contact=0
+   for(const tree of plants){
+    const r2=((tree.x-x)**2+(tree.z-z)**2)/(tree.w*tree.w)
+    if(r2<3)contact=Math.max(contact,(1-r2/3)**2)
+   }
+   const patches=cover(x*.28,z*.28),tips=cover(.66*x,.66*z)
+   const straw=clip(.29+.82*patches+.5*tips)
+   dye.copy(green).lerp(dry,straw).lerp(earth,clip(1.58*contact+.33*tips))
+   const light=1-.34*Math.exp(-((15.7-d)**2)/1.4)-.32*Math.exp(-Math.max(0,d-3))
+   dye.multiplyScalar((.98+.27*patches+.22*tips)*(1-.63*contact)*light)
+   base.fromBufferAttribute(color,i).lerp(dye,mix)
+   color.setXYZ(i,base.r,base.g,base.b)
+  }
+  geo.computeVertexNormals()
+  const n=geo.attributes.normal
+  // Align the tangents of both returns in the centre of the hollow.
+  for(const i of joins){
+   const x=st.position.x+c*p.getX(i)+s*p.getZ(i),z=st.position.z-s*p.getX(i)+c*p.getZ(i)
+   const u=Math.abs(x)-45,v=-z-60,t=.5+(u-v)/6
+   const nx=-Math.sign(x)*.55*t,nz=.55*(1-t)
+   face.set(c*nx-s*nz,1,s*nx+c*nz).normalize()
+   normal.fromBufferAttribute(n,i).lerp(face,clip(9*cornerFill(u,v))).normalize()
+   n.setXYZ(i,normal.x,normal.y,normal.z)
+  }
+ }
+}
 
 export const stairways=[-12,12,36.5]
 export function stairCut(x:number,z:number,h:number){

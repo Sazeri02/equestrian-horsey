@@ -1,55 +1,29 @@
-# After the ditch
+# Between two fences
 
-Open **review/compare.html#gatherRide**. Select **Side by side** and **Hind hooves**. Compare **Suspension**, **Hind contact**, **Takeoff** and **Release**. Choose **Trackside** for the whole pair and **Follow** for the line through the flags.
+A fast horse can take off again while the rider is still recovering from the last landing. In Athens the ordinary gap from the first landing to the second takeoff is 77 ticks. Ask Orion for more pace from tick 407 and that shrinks to 44 ticks, about 367 ms. Watch the hands, bit and end of the tail in the [slow-motion side view](../evidence/circuit/gather-365/collect.mp4) or [four positions around the second takeoff](../evidence/circuit/gather-365/orion.jpg).
 
-To ride the question choose **Training → Cross-country school → Ditch and fork**. Choose the linked line, Sienna and Expert. Gallop towards the ditch and use Space for each effort. Aim for the wider second set of flags. The recorded trial uses a steering trace, a pace input of −0.32 inside 21 metres of the selected fence and a manual request inside 6.8 metres. The separate real-time keyboard recording with game sound is at **#fieldRide926** on fence 20.
+The earlier build is on the left throughout. The side views compare 0.10.364 with 0.10.365. The full arena views use 0.10.363 on the left, so changes to the [lighting on the footing](diagonal-light.md) also appear. The right is 0.10.365. The side camera tracks the body, cropping the hooves to keep the hand and mouth readable. It covers ticks 628–640 at 10 frames per second, one twelfth of real speed. The stills show 632, 634, 635 and 637.
 
-## What changed
+## The short interval
 
-On the Expert cross-country approach, the planner targets 0.20 cycles after the outside hind strike. The tempo adjustment can reach 8.8%, below the 9% limit in Club and Guided. It changes by at most 0.62 per second. A penalty on changes from the present tempo favours keeping a rhythm through the turn. The earlier planner targeted 0.23 cycles and allowed 7.5% correction.
+The first three jumps at extended pace start on ticks 483, 635 and 803. Landings occur on ticks 591, 744 and 913. The presentation now uses the next preparation to finish the neck and rider recovery earlier on linked elements. Hair has its own easing. The hind legs and pelvis still use actual time since landing. The display also interpolates normal canter and gallop transitions through a wrapping phase.
 
-When the rider asks at a gallop, the horse can bring the hind swing forward or extend support in the last half stride. The shift is at most 0.058 of a cycle, about 31 ms at 1.86 strides per second. It fades in over 0.21 seconds after the request and falls away when two candidate strides are equally close. A loaded hoof retains its ground anchor and reach limit. The horse still needs a request in Expert. Scoring, course layout and the committed flight rules are unchanged. New rides use revision 12. Saved rides keep their original simulation revision.
+At tick 635 the first displayed position previously differed from the end of the last interval by about 84 mm at the bit and 73 mm at the tail. Across all six sampled takeoffs and landings the largest measured gap at that same instant is now 0.016 mm. This differs from how far points travel **during** each tick. From ticks 605 to 640 the largest step of the bit fell from 70 to 40 mm, and the maximum step of a lock of hair from 180 to 114 mm. The rendered side view shows whole ticks. The CPU test measures the join and three fractional poses, then verifies the saved ride at selected ticks in reverse order.
 
-## Results
+## Legs, clothing and course
 
-In the paired test, **825 rides** covered 1,936,671 ticks in each version. All 720 rides with requests finished. The other 105 withheld the request and met the same refusal. Fence selection, approach distance, offset, request timer, non-hoof events, penalty and time agreed. Hoof sounds and footfall times can change. The test includes all three horses, direct and wide approaches and changes of pace. On the 1,185 takeoffs, hind contact at commitment rose from 1,178 to 1,185. These counts use the simulation contact mask.
+Compare the taper below the hock and the suede seat panel by [day](../evidence/circuit/gather-365/stance.jpg) and [night](../evidence/circuit/gather-365/foot.jpg). The panel follows the bend of the knee and the top of the boot without adding surfaces. The ratio of hock width to upper cannon width changed from 1.81–1.98 to 1.39–1.50 across 66 leg samples. At the measured hock band the tail clears the test volume by at least 44 mm. These checks cover the selected poses only.
 
-| Horse | Fence | Line | Pace input | Tick | Previous clearance of lower hind hoof |
-| --- | --- | --- | ---: | ---: | ---: |
-| Sienna | 5 | Wide | −0.32 inside 21 m | 1209 | 95.5 mm |
-| Sienna | 5 | Wide | −0.18 throughout | 1206 | 15.4 mm |
-| Orion | 5 | Wide | steady | 1073 | 57.3 mm |
-| Thalia | 5 | Direct | +0.32 inside 21 m | 1062 | 107.0 mm |
-| Orion | 5 | Direct | −0.32 inside 21 m | 1097 | 79.3 mm |
-| Orion | 33 | Direct | +0.32 inside 21 m | 675 | 54.1 mm |
-| Sienna | 33 | Direct | +0.32 inside 21 m | 711 | 85.3 mm |
+The [Athens corner](../evidence/circuit/gather-365/bank.jpg) shows the new contact shading at the base of the shrubs. Across 80 samples at each detail level the average discrepancy between normals on the two slopes fell from roughly 40 degrees to under one degree. The contact shading is static. Compare the painted wing edges in [daylight](../evidence/circuit/gather-365/approach.jpg) and [floodlights](../evidence/circuit/gather-365/fence.jpg). The chamfers use the existing draw, adding up to 704 static triangles for a 16-board fence.
 
-Each now reads 0.0 mm to one decimal place at commitment. In the first ride the left hind lands at 1202, remains planted through 1212 and releases at 1213. At 1209 the stride changes from 4.45 m × 1.87 cycles/s to 4.47 m × 1.86 cycles/s. Both produce the same speed before rounding.
+## The release of a hoof
 
-The two mesh detail levels gave 14 windows of 96 frames per version. In revision 12 the maximum loaded hind sole gap was 0.497 mm. Maximum horizontal movement of the sole origin while loaded was 0.020 mm. The test checks the simulated sole centre and rendered transform, leaving rim movement for visual review. All 56 reverse seeks per version reproduced the recorded poses. Peak shoulder attachment separation rose from 202 to 215 mm and maximum hand movement rose from 43.9 to 45.7 mm per tick. Those remain concerns.
+Listen to [grass](../evidence/circuit/gather-365/grass.mp3) and [sand](../evidence/circuit/gather-365/sand.mp3). Each clip plays eight seconds before and eight after, with a 400 ms break. Both versions use the same sustained gallop, cropped to 64 strikes and 64 releases at 7.86 m/s. This mono comparison includes the stands and hillside, omitting the tack, room and breathing. [Recorded levels](../evidence/circuit/gather-365/gallop-measurements.json) are for the direct hoof sounds before ambience.
 
-## Varying the rider's timing
+Sand had a second tap close to the next hoofbeat. The largest fraction of a sand strike’s energy after 90 ms fell from 3.30% to 0.99%. The grass recording now brings the rustle forward. Packed earth shares the dry scuff and keeps its previous strike. At speed a repeating bass pulse is still audible.
 
-A separate sweep changed the pace request at 10, 12, 14, 16, 18, 20, 22, 24, 26 or 28 metres. The 900 paired trials covered both directions of pace change, the wide and direct lines at 5 and the direct line at 33. Of these, 870 reached a jump at the test fence. The remaining 30 did not enter the takeoff counts. No launch or refusal timing changed during the measured approaches.
+## Reproduce
 
-| Jump request inside | Takeoffs | Previously without hind support | Now without hind support |
-| --- | ---: | ---: | ---: |
-| 7.2 m | 180 | 24 | 1 |
-| 6.8 m | 180 | 24 | 1 |
-| 5.2 m | 180 | 24 | 5 |
-| 4.6 m | 180 | 24 | 7 |
-| 4.0 m | 150 | 19 | 6 |
+Use the Vite server and set BASE to its root including a trailing slash. Choose a new OUT directory per run. Use `FAST=1 node tests/flying-change.mjs` for Orion. For Thalia run with `BANKS=1` or `GPU=1 SHORT=1`. The daylight run uses WebGL and the night run uses WebGPU. Both use software rendering here. Run the tests in `tests/combination-pose.ts`, `tests/hock-profile.ts`, `tests/athens-soil.ts` and `tests/field-audio.ts` with tsx for numerical checks.
 
-All 755 previously supported approaches retained a hind contact. Another 95 gained one. Of the 20 still missing hind support, 11 had all four feet in the air. One remaining failure is Sienna on the wide line at 5 with a reduction at 20 m. Peak fore-aft motion of a hind foot relative to the horse within the last eight metres increased from 91.4 to 94.3 mm per tick. The shortest repeat between strikes of one foot remained 49 ticks.
-
-## Run the comparisons
-
-From a built checkout, run the first three commands in Node. Serve the project with npm run dev for the last two. The movie uses two cameras, two revisions, ticks 1165–1260 and a 30 fps playback rate for the 120 Hz simulation.
-
-    node --import tsx tests/expert.ts --gather
-    node --import tsx tests/gather-late.ts
-    node --import tsx tests/gather-trace.ts
-    node tests/gather-shoes.mjs
-    node tests/gather-film.mjs
-
-See reports/approach926.log, reports/late926.log, reports/trace926.log, reports/shoes926.log, review/gather926.json and review/gather-shoes926.json. The reference ledger records the two uploaded clips used to compare the motion.
+Compared with 0.10.363, 15 daylight samples and 11 floodlight samples kept the same draw counts. The carved wings added up to 2,688 triangles in daylight and 4,608 at night in these views. Across the 13 positions on Orion compared with 0.10.364, both draw and triangle counts were unchanged.

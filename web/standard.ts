@@ -1,6 +1,66 @@
 import * as T from 'three'
 import {box,mesh} from './mesh'
 
+// The slats and ties share a planed section. Use separate normals for
+// the narrow bevels so they catch the actual sun or the floodlights.
+export const tieHeights=[.29,.92] as const
+export function wingBoard(p:T.Group,part:'picket'|'tie'|'post'|'shoe'|'ground',paint:number,
+ x:number,y:number,z:number,w:number,h:number,d:number,angle=0){
+ const tie=part==='tie',shoe=part==='shoe'
+ // Work along the grain, then turn the section for ties and feet.
+ const half=(tie?w:shoe?d:h)/2,a=(tie?h:w)/2,b=(shoe?h:d)/2
+ const e=Math.min(.012,.21*a,.18*b)
+ const profile=[[-a+e,-b],[a-e,-b],[a,-b+e],[a,b-e],[a-e,b],[-a+e,b],[-a,b-e],[-a,-b+e]]
+ const pos:number[]=[],rgb:number[]=[],indices:number[]=[]
+ const enamel=new T.Color(paint),edge=enamel.clone(),grain=new T.Color(0xd3ae7e)
+ const batch=Math.sin(11.3*x+4.7*y+8.1*z)
+ // A little of the warmer undercoat shows through on rubbed edges.
+ edge.lerp(grain,.022+.012*batch)
+ function vertex(u:number,t:number,v:number,colour:T.Color,gain:number){
+  if(tie)pos.push(t,-u,v)
+  else if(shoe)pos.push(u,-v,t)
+  else pos.push(u,t,v)
+  const value=gain*(.988+.037*batch+.032*Math.sin(63*u+37*v+3*x))
+  rgb.push(colour.r*value,colour.g*value,colour.b*value)
+  return pos.length/3-1
+ }
+ const base=part==='ground'?.56:part==='picket'||part==='post'?.79:1
+ for(let i=0;i<8;i++){
+  const left=profile[i],right=profile[(i+1)%8],bevel=i%2
+  const tint=bevel?edge:enamel
+  let previous=-1
+  function row(t:number,gain:number,joint=false){
+   const start=pos.length/3
+   for(const [u,v] of [left,right]){
+    // A sloping slat meets both edges of a level tie at different
+    // distances along its length. Keep the contact shadow horizontal.
+    const along=joint?(t-y-u*Math.sin(angle))/Math.cos(angle):t
+    const heel=shoe&&v>0?.65:1
+    vertex(u,along,v,tint,gain*heel*(bevel?1.13:1))
+   }
+   if(previous>=0)indices.push(previous,start,previous+1,previous+1,start,start+1)
+   previous=start
+  }
+  row(-half,base)
+  if(part==='picket'&&i===4)for(const height of tieHeights){
+   row(height-.093,1,true);row(height-.044,.68,true)
+   row(height+.044,.81,true);row(height+.082,1,true)
+  }
+  row(half,tie||shoe?1:1.045)
+ }
+ for(const side of [-1,1]){
+  const ids=profile.map(([u,v])=>vertex(u,half*side,v,edge,side<0?base*.88:1.035))
+  if(side>0)ids.reverse()
+  for(let i=1;i<7;i++)indices.push(ids[0],ids[i],ids[i+1])
+ }
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ g.setIndex(indices);g.computeVertexNormals()
+ g.userData.preserveTint=true
+ mesh(p,g,0xffffff,x,y,z).rotation.z=angle
+}
+
 // Clear the full end of the loose pole, including its radius at tilt.
 // Distances are measured outwards from the end of the scored opening.
 export function standard(p:T.Group,side:number,w:number,z:number,top:number,level:number,paint:number,trim:number,cap:boolean,track:boolean,low:boolean){

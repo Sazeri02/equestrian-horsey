@@ -23,6 +23,9 @@ const shaft:Row[]=[
  [1.8,.049,.051,1,.001],[1.854,.05,.051,1,.003],[1.877,.048,.049,.91,-.001],[1.905,.051,.051,1,.002],
  [1.93,.051,.05,.91,-.001],[1.956,.053,.05,1.05,.002],[1.97,.054,.051],
  [1.99,.057,.051],[2.014,.059,.05],[2.027,.054,.047],[2.039,.048,.042],[2.052,.035,.036]]
+const cuffEnd=1.24,cuffSlope=.153
+// Convert the high outer edge of the boot to a station on the shin.
+const cuffRise=(cuffEnd-shaft[0][0])*cuffSlope/.457
 // Interpolate extra courses of fabric only where the cloth compresses.
 // The leg profile still ends at the same hip and boot opening.
 function trouserRows(){
@@ -154,11 +157,21 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    const contact=clip(.42-.64*outer+.33*back)
    const seamShade=.155*clip((-s-.143)*20)*clip(-outer*4)
    const upper=.398+.028*outer+.043*back+seamShade
-   const lower=.09+.3*contact+.28*clip(1-s*3.6)+.29*clip((s-1.043)*9)
+   const cuff=clip((s-shaft[0][0]+cuffRise*outer+.065)/.078)
+   const lower=.09+.3*contact+.28*clip(1-s*3.6)+.34*cuff*cuff*(3-2*cuff)
    const shade=upper+(lower-upper)*clip((s+.17)*3)
-   const crease=low?0:folds[a]*27
-   tint.multiplyScalar(1-shade+crease)
-   tint.b*=1+.21*shade
+   const crease=low?0:folds[a]*(s>.67?39:27)
+   // A tonal suede panel wraps the seat and sweeps down the inside
+   // of the knee. Broaden the pressed edge on the twelve-sided leg.
+   const t=clip((s-.04)/.79)
+   const edge=outer+.52*(1-back)-.63+.89*t*t*(3-2*t)
+   const d=edge/(low?.43:.17),blend=clip(.5-.5*d)
+   const grip=blend*blend*(3-2*blend)
+   const welt=(low?.055:.113)*Math.exp(-d*d)
+   tint.multiplyScalar((1-shade+crease)*(1-welt))
+   tint.r*=1-.148*grip
+   tint.g*=1-.119*grip
+   tint.b*=(1+.21*shade)*(1-.054*grip)
   }
   rgb.push(tint.r*fade,tint.g*fade,tint.b*fade)
  }
@@ -199,7 +212,7 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
     const pinch=arm?1-.91*flex*clip(-1.35*x):1
     const ridge=tailored?pinch*folds[i*n+j]*(s<.52?1:.22+.99*flex)
      -(j===(side===1?1:3)*n/4&&s>-.026&&s<1.91?.0012:0):leg&&!low?folds[i*n+j]*(.37+.79*flex)-(y*side>.9999?.0014:0):pinch*wrinkle*(boot?.75:1.4*flex)*(.54-.42*out)*(.71+.29*y*side)
-    const raise=boot&&s<1.24?(1.24-s)*.153*y*side:0
+    const raise=boot&&s<cuffEnd?(cuffEnd-s)*cuffSlope*y*side:0
     const round=boot?0:4*k*(1-k)*flex*.019*out
     const dx=(f+ridge+round)*x,dz=(w+ridge)*y
     const px=p.x+a.x*dx+b.x*dz-d.x*raise,py=p.y+a.y*dx+b.y*dz-d.y*raise,pz=p.z+a.z*dx+b.z*dz-d.z*raise

@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {foliage,treeShape,type Species,type Plant} from './groves'
 import {V,rand} from './mesh'
+import {cornerFill} from './bank'
 import {stops} from '../content/circuit'
 
 // Distances up the two intersecting banks from the track corner, then
@@ -17,7 +18,7 @@ function returnBank(p:Plant,side:number,[u,v,w,h]:number[]){
  // The higher surface hides the other bank. Set the roots slightly
  // into the soil to allow for the small relief on both meshes.
  const soil=d<9?.43+(d-4)*(6.96*.51-.43)/5:6.96*(.51+.49*(d-9)/6.7)
- p.x=side*(45+x);p.z=-60-z;p.y=soil-.22
+ p.x=side*(45+x);p.z=-60-z;p.y=soil+cornerFill(x,z)-.22
  p.w=w;p.h=h*(1+.23*Math.sin(1.8*p.yaw))
 }
 
@@ -44,7 +45,15 @@ export function garden(site:number){
     const slim=greek||stone||port||style==='crescent'
     const kind=slim&&j%4===0?'cypress':slim&&j%3===0?'pine':'olive'
     const h=6+r()*9+(kind==='cypress'?3:0)
-    tree(kind,sx*(54+r()*15),side*(70+r()*14),kind==='cypress'?1.1+r():3+r()*4,h)
+    const p=tree(kind,sx*(54+r()*15),side*(70+r()*14),kind==='cypress'?1.1+r():3+r()*4,h)
+    // The large trees belong on the level ground beyond the bank.
+    // A trunk buried in the slope leaves only its highest fork visible.
+    if(greek&&side<0&&(Math.abs(p.x)<60.7||p.z> -75.7)){
+     const offset=28.5+1.25*Math.cos(p.yaw)
+     if(Math.abs(p.x)-45> -p.z-60)p.x=sx*(45+offset)
+     else p.z=-60-offset
+     p.h+=1.35
+    }
    }
   }
   // A second belt set well behind the buildings. Leave a lower centre
