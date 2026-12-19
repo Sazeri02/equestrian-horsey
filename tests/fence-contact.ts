@@ -8,12 +8,28 @@ import {obstacle} from '../web/venue'
 
 // Only the printed number needs a canvas. Exercise the actual wing,
 // fixed rails, ground boards, feet, number case and planter batches.
-Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>({fillRect(){},fillText(){}})})}})
+const noop=()=>{}
+const paint=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(ctx,k)=>Reflect.get(ctx,k)??noop})
+Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>paint})}})
 for(const low of [true,false])withDetail(low,()=>{
  const scene=new T.Scene(),course=visit(coursesAt(0)[3],0,0,low,low)
  const enamel=new T.MeshStandardMaterial()
  const jump=(i:number)=>obstacle(scene,course,course.g[i],i,low,undefined,enamel)
  const first=jump(1),second=jump(2),spread=jump(4)
+ // The single map carries a number on each face and a recessed grip
+ // on the lid. Check the final canvas coordinates including the Y flip.
+ const sign=first.local.getObjectByName('Fence number 1A') as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
+ const map=sign.material.map!,{position,normal,uv}=sign.geometry.attributes
+ map.updateMatrix()
+ assert.equal(map.image.width,256);assert.equal(map.image.height,192)
+ assert.equal(sign.geometry.index!.count,516)
+ for(let side=0;side<4;side++){
+  const face=96+side*8,cap=224+side*8
+  const point=(i:number)=>map.transformUv(new T.Vector2(uv.getX(i),uv.getY(i)))
+  assert(point(face).x===0&&point(face+1).x===1&&point(face+2).y===0)
+  assert(point(face).y<point(cap+2).y&&point(cap+2).y<point(cap).y&&point(cap).y<1)
+  assert(position.getY(cap)>.46&&normal.getY(cap)>0)
+ }
  const a=course.g[1].w/2,b=course.g[4]
  spread.local.position.set(-8,0,-3)
  spread.local.rotation.y=.73

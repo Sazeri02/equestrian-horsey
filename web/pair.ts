@@ -36,6 +36,7 @@ import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
 import * as T from 'three'
 import {earUnit,eyeUnit,muzzle} from './features'
+import {foreCarry} from './pose'
 import {hoof,breakover,bearingToe,heelRoll} from './hoof'
 import {hinge,quarters} from './pelvis'
 import {plume} from './tail'
@@ -505,8 +506,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   }
   const open=xc?Number(g===4):ease(clip((speed-7.1)/.76))
   const duty=g===1?.63:g===2?.404:.295-.075*open
+  const carryFore=foreCarry(s)
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]),flex=s[l+3]
+   if(fore)toe.x+=carryFore
    // Estimate a support plane from the four extremities of the shoe. Use
    // the same local frame for the hoof mesh and the lowest skinned bone.
    const groundWeight=xc?clip(1-Math.max(0,toe.y+s[33]-localHeight(toe.x,toe.z))/.14):0

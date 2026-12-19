@@ -7,7 +7,7 @@ import {paceSections,Pace} from '../content/pace'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
 import {landmarks} from '../web/limb'
-import {PoseBuffer} from '../web/pose'
+import {PoseBuffer,foreCarry} from '../web/pose'
 
 // Only texture painting needs a DOM. Run the unmodified rig, limb
 // solver and both passes of the tail with their actual shared buffer.
@@ -52,7 +52,9 @@ for(const low of [true,false]){
   })
   actor.feet.forEach(({matrix},i)=>{
    const toe=new Vector3().setFromMatrixPosition(matrix)
-   assert(toe.distanceTo(v.fromArray(s,48+4*i))<1e-6)
+   v.fromArray(s,48+4*i)
+   if(i%2&&!(s[15]&(1<<i)))v.x+=foreCarry(s)
+   assert(toe.distanceTo(v)<1e-6)
    points.push(toe,landmarks(i)[2].applyMatrix4(bones[5+4*i].matrix))
   })
   return points.concat(tail.ends.map(tip=>tip.clone().applyMatrix4(bones[0].matrix)))

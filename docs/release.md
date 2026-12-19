@@ -1,6 +1,10 @@
-# Development release · 0.10.367
+# Development release · 0.10.368
 
 ## Current build
+
+[Looking through the turn](focus.md) shows the rider’s eyes, the horse’s forelegs and the first combination. Both renderers matched the full park when turning the camera and seeking back. Manifest e401e22865aca8e9 lists 49 payloads totalling 15,822,141 bytes. Estimated gzip size is 12,151,366 bytes.
+
+## Previous build · 0.10.367
 
 [The stride between fences](bearing.md) shows how the raised foot, hock and rider read in motion, with contact shadows and fuller planting around the first combination. Manifest 9ffb459d3864bec1 lists 49 payloads totalling 15,816,561 bytes. Estimated gzip size is 12,149,017 bytes.
 

@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Development status and next checks](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.367** reshapes [the hocks and soles](docs/bearing.md), softens the first beat of each walking and trotting step, and grounds the jump supports in grass and sand.
+**Development build 0.10.368** refines [the rider’s eyes and the lead change](docs/focus.md), adds detail to the coat and number markers, and softens the temporary hoof sounds while recordings load.
+
+Build 0.10.367 reshapes [the hocks and soles](docs/bearing.md), softens the first beat of each walking and trotting step, and grounds the jump supports in grass and sand.
 
 Build 0.10.366 projects the [Athens pavilion shadow](docs/press-shadow.md) from the building, varies the weight of each gallop beat and refines flag cloth, the rider’s face and the horse’s movement.
 

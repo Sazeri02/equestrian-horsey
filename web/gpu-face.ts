@@ -1,5 +1,5 @@
 import {pigment as grainMap} from './coat'
-import {corneaRadius,globeRadius,glintVariance} from './expression'
+import {corneaRadius,globeRadius,glintVariance,irisDetail} from './expression'
 import {MeshStandardNodeMaterial} from 'three/webgpu'
 import {output,uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
 import type {Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
@@ -113,24 +113,27 @@ export function complexion(face:Group,key:DirectionalLight){
   // Match the fragment-space pupil and limbal ring in cornea().
   const tint=attribute('stroma','vec4'),baseTint=vertexColor()
   const radius=at.length(),pixel=fwidth(radius).mul(.56).max(.023)
-  const theta=at.x.atan(at.y.add(.000001))
-  const fibres=theta.mul(31).add(radius.mul(8)).sin().mul(.086).add(theta.mul(17).sub(radius.mul(11)).sin().mul(.069))
-  const ring=radius.sub(.48).mul(16).abs().pow(2).negate().exp().mul(.51).oneMinus()
-  const band=ring.add(radius.sub(.32).mul(14).abs().pow(2).negate().exp().mul(.22))
-  const iris=tint.rgb.mul(band.add(fibres.mul(smoothstep(.024,.093,pixel).oneMinus())))
+  const axis=uniform(eye.userData.eyeAxis as Vector2)
+  const fibreUV=mix(at,vec2(at.y.negate(),at.x),positionGeometry.z.sign().add(1).mul(.5))
+  const fill=float(1.41).sub(smoothstep(-.16,.25,at.x.add(axis.x)).mul(.56))
+  const iris=tint.rgb.mul(texture(irisDetail,fibreUV.div(1.12).add(.5)).rgb).mul(fill.mul(2))
   const pupil=mix(iris,vec3(.0057,.0042,.0039),smoothstep(float(.245).sub(pixel),pixel.add(.245),radius).oneMinus())
   const weight=tint.w.mul(smoothstep(float(.49).sub(pixel),pixel.add(.54),radius).oneMinus())
-  coat.colorNode=vec4(mix(baseTint.rgb,pupil,weight),baseTint.a)
-  const axis=uniform(eye.userData.eyeAxis as Vector2)
-  const halfRay=view.add(vec3(.92,.205,-.31).normalize()).normalize()
-  const delta=at.mul(globeRadius/corneaRadius).add(axis).sub(halfRay.yz)
+  const white=baseTint.rgb.mul(mix(float(1),fill,tint.w))
+  coat.colorNode=vec4(mix(white,pupil,weight),baseTint.a)
+  const halfRay=view.add(vec3(.92,.32,-.42).normalize()).normalize()
+  const spot=at.mul(globeRadius/corneaRadius).add(axis).sub(halfRay.yz)
+  const delta=vec2(spot.x.add(spot.y.mul(.21)),spot.y)
   const dxEye=dFdx(delta),dyEye=dFdy(delta)
-  const variance=dxEye.mul(dxEye).add(dyEye.mul(dyEye)).div(12).add(glintVariance)
-  const gloss=delta.dot(delta.div(variance)).mul(-.5).exp().mul(glintVariance)
-   .div(variance.x.mul(variance.y).sqrt()).mul(smoothstep(.43,.54,radius).oneMinus())
+  const source=vec2(...glintVariance)
+  const variance=dxEye.mul(dxEye).add(dyEye.mul(dyEye)).div(12).add(source)
+  const ratio=source.div(variance)
+  const core=delta.dot(delta.div(variance)).mul(-.5).exp().mul(ratio.x.mul(ratio.y).sqrt())
+  const haze=delta.sub(vec2(-.018,.074)).mul(vec2(9,4.7))
+  const gloss=core.mul(.69).add(haze.dot(haze).negate().exp().mul(.085)).mul(smoothstep(.43,.54,radius).oneMinus())
   const light=view.negate().reflect(sphere).y.max(0)
   const wet=smoothstep(-.11,.24,view.x).mul(attribute('wetness','float'))
-  coat.emissiveNode=vec3(.89,.95,1).mul(gloss.mul(.82).add(light.mul(light).mul(.117))).mul(wet)
+  coat.emissiveNode=vec3(.84,.93,1).mul(gloss.add(light.mul(light).mul(.074))).mul(wet)
   coat.receivedShadowNode=filter
   eye.material=coat
   old.dispose()

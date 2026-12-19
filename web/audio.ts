@@ -9,6 +9,39 @@ import {voice,rate} from './voices'
 import type {Settings} from './controls'
 type Bus='ground'|'horse'|'space'|'bell'|'cue'
 import {measure} from './score'
+// While stride.wav is loading (or unavailable), match the level and
+// duration of the recorded takes. Process each cached voice just once.
+// A late download takes effect at the next contact, never mid-strike.
+function fallback(h:Hit){
+ const pcm=voice(h.kind,h.sample)
+ // Smoothing amount, decay time in milliseconds and level are
+ // fitted to the mean attack and energy of each recorded group.
+ let amount:number,ms:number,gain:number
+ switch(h.kind){
+  case 'grass':amount=.08;ms=21;gain=h.light?1.4:1.48;break
+  case 'sand':amount=.093;ms=54;gain=h.light?1.05:1.11;break
+  case 'earth':amount=.67;ms=44;gain=h.light?.95:1;break
+  case 'scuff':amount=.255;ms=h.turf?37:138;gain=h.turf?.25:.28;break
+  case 'leather':amount=.109;ms=0;gain=.53;break
+  case 'buckle':amount=.58;ms=24;gain=.22;break
+  case 'breath':amount=.14;ms=237;gain=h.sample<4?6.1:7.9;break
+  default:return pcm
+ }
+ const span=ms*rate/1000
+ let lo=0,air=0
+ for(let i=0;i<pcm.length;i++){
+  lo+=amount*(pcm[i]-lo)
+  const u=span?i/span:0
+  // A breath swells gradually, while a hoof or buckle decays.
+  let value=lo/(1+u*u)
+  if(h.kind==='breath'){
+   air+=amount*(lo-air)
+   value=air*Math.min(1,u**1.7)
+  }
+  pcm[i]=gain*value*Math.min(1,(pcm.length-1-i)/128)
+ }
+ return pcm
+}
 export class ArenaAudio{
  a?:AudioContext;fx?:GainNode;music?:GainNode;amb?:GainNode;noise?:AudioBuffer;beat=-1;barBeat=-1;next=0;cue=-1
  impacts=new Impacts()
@@ -86,7 +119,7 @@ export class ArenaAudio{
   const id=h.kind+h.sample+(soft?'L':'')+(h.turf?'T':'')+(fore?'F':'')+(this.bank&&h.rolling?'R':'')+(h.grassMix?'G'+h.grassMix:'')
   let b=this.samples.get(id)
   if(!b){
-   const pcm=this.bank?this.bank(h):voice(h.kind,h.sample)
+   const pcm=this.bank?this.bank(h):fallback(h)
    b=a.createBuffer(1,pcm.length,rate);b.getChannelData(0).set(pcm);this.samples.set(id,b)
   }
   return b

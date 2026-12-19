@@ -69,45 +69,80 @@ export function expressionAt(t:number,which:number,effort:number,contact:number,
 
 // The iris coordinates are in globe radii. The steeper corneal cap
 // turns with the eye, so its centre moves less than the pupil does.
-export const globeRadius=.0119,corneaRadius=.0078,glintVariance=.0045
+export const globeRadius=.0119,corneaRadius=.0078,glintVariance=[.00155,.0036] as const
+
+// Bake the folds of the iris once in linear colour. The collarette is
+// scalloped where the fibres fan out, with a few deeper, cooler crypts.
+// Sample in pupil space so the detail travels with the gaze and the
+// mip levels average the fine strands in spectator shots.
+function stromaMap(){
+ const n=128,data=new Uint8Array(n*n*4)
+ for(let i=0;i<n*n;i++){
+  const x=(i%n+.5)/n-.5,y=(Math.floor(i/n)+.5)/n-.5
+  const r=Math.hypot(x,y)*1.12,a=Math.atan2(y,x)
+  const sector=Math.sin(7*a+.86*Math.sin(3*a))
+  const ridge=.313+.016*sector+.011*Math.sin(19*a)+.008*Math.sin(29*a)
+  const arc=a+.024*sector+.021*Math.sin(9*a-15*r)
+  const strand=Math.sin(46*arc+9*r)+.61*Math.sin(81*arc-14*r)
+  const amber=bell(r-ridge,.037)
+  const crypt=bell(r-ridge-.034,.061)*clip(-1.32*sector+.39*strand)
+  const rim=bell(r-.484-.006*sector,.052)
+  const value=(1.12+.13*sector+.15*strand-.34*crypt)*(1-.64*rim)
+  data[i*4]=Math.round(127.5*Math.min(2,value+.47*amber))
+  data[i*4+1]=Math.round(127.5*Math.min(2,value+.28*amber))
+  data[i*4+2]=Math.round(127.5*Math.min(2,value+.056*amber+.088*crypt))
+  data[i*4+3]=255
+ }
+ const map=new T.DataTexture(data,n,n)
+ map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter
+ map.generateMipmaps=true;map.needsUpdate=true
+ return map
+}
+export const irisDetail=stromaMap()
+
 export function cornea(axis:T.Vector2){
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.43,transparent:true,depthWrite:false})
  material.onBeforeCompile=shader=>{
   shader.uniforms.eyeAxis={value:axis}
-  const common='varying vec4 eyeIris; varying vec3 eyeRay; varying vec2 eyeUV; varying float eyeWet;\n'
+  shader.uniforms.irisDetail={value:irisDetail}
+  const common='varying vec4 eyeIris; varying vec3 eyeRay; varying vec2 eyeUV; varying vec2 fibreUV; varying float eyeWet;\n'
   shader.vertexShader='attribute vec4 stroma; attribute float wetness;\n'+common+shader.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    eyeRay=(-mvPosition.xyz)*mat3(modelViewMatrix);
    eyeUV=uv;
+   fibreUV=position.z<0.?uv:vec2(-uv.y,uv.x);
    eyeWet=wetness;eyeIris=stroma;
   `)
-  shader.fragmentShader='uniform vec2 eyeAxis;\n'+common+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='uniform vec2 eyeAxis; uniform sampler2D irisDetail;\n'+common+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   // Evaluate the pupil on the same surface as the catchlight. Reduce
-   // radial detail before it becomes smaller than a display pixel.
+   // Recover the socket height so the shade stays under the lid
+   // as the pupil moves up and down beneath it.
    float radiusEye=length(eyeUV);
    float footprintEye=max(.023,.56*fwidth(radiusEye));
-   float thetaEye=atan(eyeUV.x,eyeUV.y+.000001);
-   float fibresEye=.086*sin(31.*thetaEye+radiusEye*8.)+.069*sin(17.*thetaEye-11.*radiusEye);
-   float bandEye=1.-.51*exp(-pow(abs(radiusEye-.48)*16.,2.))+.22*exp(-pow(abs(radiusEye-.32)*14.,2.));
-   vec3 irisEye=eyeIris.rgb*(bandEye+fibresEye*(1.-smoothstep(.024,.093,footprintEye)));
+   float fillEye=1.41-.56*smoothstep(-.16,.25,eyeUV.x+eyeAxis.x);
+   diffuseColor.rgb*=mix(1.,fillEye,eyeIris.a);
+   vec3 irisEye=eyeIris.rgb*texture2D(irisDetail,fibreUV/1.12+.5).rgb*(2.*fillEye);
    irisEye=mix(irisEye,vec3(.0057,.0042,.0039),1.-smoothstep(.245-footprintEye,.245+footprintEye,radiusEye));
    diffuseColor.rgb=mix(diffuseColor.rgb,irisEye,eyeIris.a*(1.-smoothstep(.49-footprintEye,.54+footprintEye,radiusEye)));
   `).replace('#include <opaque_fragment>',`
    vec3 view=normalize(eyeRay);
    vec3 sphere=normalize(vec3(sqrt(max(.03,1.-dot(eyeUV,eyeUV))),eyeUV));
-   vec3 opening=normalize(vec3(.92,.205,-.31));
+   vec3 opening=normalize(vec3(.92,.32,-.42));
    vec3 halfRay=normalize(view+opening);
-   // One reflected opening. Filter the spot in both axes before it
-   // drops below a pixel, reducing its peak as the footprint grows.
+   // The bright core of the reflected opening sits off-centre in
+   // the broader skylight. Preserve its energy below pixel size.
    vec2 deltaEye=eyeUV*${globeRadius/corneaRadius}+eyeAxis-halfRay.yz;
+   deltaEye.x+=.21*deltaEye.y;
    vec2 dxEye=dFdx(deltaEye),dyEye=dFdy(deltaEye);
-   vec2 varianceEye=${glintVariance}+(dxEye*dxEye+dyEye*dyEye)/12.;
-   float gloss=exp(-.5*dot(deltaEye,deltaEye/varianceEye))*${glintVariance}/sqrt(varianceEye.x*varianceEye.y);
-   gloss*=1.-smoothstep(.43,.54,radiusEye);
+   vec2 sourceEye=vec2(${glintVariance});
+   vec2 varianceEye=sourceEye+(dxEye*dxEye+dyEye*dyEye)/12.;
+   vec2 ratioEye=sourceEye/varianceEye;
+   float gloss=exp(-.5*dot(deltaEye,deltaEye/varianceEye))*sqrt(ratioEye.x*ratioEye.y);
+   vec2 hazeEye=(deltaEye-vec2(-.018,.074))*vec2(9.,4.7);
+   gloss=(.69*gloss+.085*exp(-dot(hazeEye,hazeEye)))*(1.-smoothstep(.43,.54,radiusEye));
    float sky=max(0.,reflect(-view,sphere).y);
    float wet=smoothstep(-.11,.24,view.x)*eyeWet;
-   outgoingLight+=vec3(.89,.95,1.)*(.82*gloss+.117*sky*sky)*wet;
+   outgoingLight+=vec3(.84,.93,1.)*(gloss+.074*sky*sky)*wet;
    #include <opaque_fragment>
   `)
  }

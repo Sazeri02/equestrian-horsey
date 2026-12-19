@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {rand,clip} from './mesh'
-import {quarterLay} from './polish'
+import {brushQuarters,quarterLay} from './polish'
 
 // An envelope reconstructed from the official clock, stride phase and pace.
 // Canter and gallop use one respiratory cycle per stride. Quieter gaits
@@ -222,6 +222,7 @@ function dapple(x:number,y:number,z:number){
 // copper tone over the large muscle bellies and dark roots along the
 // topline. Bake the variation before the guard hairs sample their roots.
 export function bay(g:T.BufferGeometry){
+ brushQuarters(g)
  const {position:p,color:c}=g.attributes
  const step=(v:number)=>{const t=clip(v);return t*t*(3-2*t)}
  const bell=(u:number,v:number)=>Math.exp(-u*u-v*v)
@@ -292,6 +293,7 @@ export function floodBay(g:T.BufferGeometry,m:T.MeshStandardMaterial){
 export function pigmentFor(source:T.BufferGeometry,mount:number){
  if(!mount)return source
  const g=source.clone(),p=g.attributes.position,c=g.attributes.color
+ brushQuarters(g)
  const ease=(x:number)=>{const u=clip(x);return u*u*(3-2*u)}
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)

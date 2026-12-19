@@ -1,6 +1,7 @@
 // Run in the normal Follow camera with a second lens checking the lead change.
 // Both paths start from the same rider aids, including a request at tick 638.
 // SHADE=1 checks the east rail and field from Follow. SAND=1 switches footing.
+// FORE=1 follows the airborne forefeet as the lead changes at tick 666.
 // CONTACT=1 uses a low lens at 1A plus the shoe and saddle just after takeoff.
 // FAST=1 uses Orion through a short combination. Capture the same
 // tenth of a second around the next takeoff from a fixed side angle.
@@ -74,7 +75,10 @@ try{
    }else{
     actor.pose(s,tick/120,0,run.sinceTouchdown(s),false,run.prepared,run.leanAt(s),run.lookAt(s),18,run.shoesAt(s))
     root.updateMatrixWorld(true)
-    if(role==='shoe'){
+    if(role==='fore'){
+     camera.position.set(.79,.42,2.65).applyMatrix4(root.matrixWorld)
+     camera.lookAt(new T.Vector3(.6,.48,0).applyMatrix4(root.matrixWorld))
+    }else if(role==='shoe'){
      camera.position.set(-3.20,.45,.41).applyMatrix4(root.matrixWorld)
      camera.lookAt(new T.Vector3(-.85,.79,0).applyMatrix4(root.matrixWorld))
     }else if(role==='seat'){
@@ -101,10 +105,11 @@ try{
  },{gpu,fast,day:process.env.SHADE==='1',sand:process.env.SAND==='1',low:process.env.LOW==='1'})
  const results=[]
  const contact=process.env.CONTACT==='1'
- const frames=contact?(gpu?[604,638,660]:[604,630,638,646,660,665,690]):process.env.SHADE?[604,638,660]:fast?[628,629,630,631,632,633,634,635,636,637,638,639,640]:process.env.BANKS?[604,630,646,660,665,666,690]:process.env.SHORT?[630,650,665,666,670]:[604,614,624,630,638,646,654,660,663,664,665,666,667,668,669,670,674,678,682,686,690]
+ const fore=process.env.FORE==='1'
+ const frames=fore?[663,664,665,666,667,668,669,670,671,672,673,674,675]:contact?(gpu?[604,638,660]:[604,630,638,646,660,665,690]):process.env.SHADE?[604,638,660]:fast?[628,629,630,631,632,633,634,635,636,637,638,639,640]:process.env.BANKS?[604,630,646,660,665,666,690]:process.env.SHORT?[630,650,665,666,670]:[604,614,624,630,638,646,654,660,663,664,665,666,667,668,669,670,674,678,682,686,690]
  for(const tick of frames){
   const close=tick===604?['feet','ride','seat','shoe']:tick===638?['ride','tail','shoe']:[630,646,665].includes(tick)?['tail']:['ride']
-  const roles=contact?close:process.env.SHADE?(tick===604?['rail','ride']:tick===638?['ride','tail']:['ride']):fast?['gather']:tick===frames[0]?['garden','ride','tail']:tick>660&&tick<670&&![665,666].includes(tick)?['tail']:['ride','tail']
+  const roles=fore?['fore']:contact?close:process.env.SHADE?(tick===604?['rail','ride']:tick===638?['ride','tail']:['ride']):fast?['gather']:tick===frames[0]?['garden','ride','tail']:tick>660&&tick<670&&![665,666].includes(tick)?['tail']:['ride','tail']
   for(const role of roles){
    const {image,...record}=await p.evaluate(args=>window.draw(...args),[tick,role])
    assert.deepEqual(errors,[])

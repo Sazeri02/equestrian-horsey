@@ -6,6 +6,25 @@ import {clip} from './mesh'
 // without making a stationary highlight or painting in a sun direction.
 const bell=(x:number)=>Math.exp(-x*x)
 const rise=(a:number)=>{const f=clip(a);return f*f*(3-2*f)}
+
+// A brush sweeps across the croup, then turns down the leg. Tilt the
+// existing growth pattern about the surface normal, preserving the whorls
+// and hair length. Both renderers and the fine guard hairs use this comb.
+export function brushQuarters(g:T.BufferGeometry){
+ const {position:p,normal:n,_groom:comb}=g.attributes
+ const hair=new T.Vector3(),axis=hair.clone()
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  if(x>=-.71||y<=.91||y>=1.6||Math.abs(z)>=.34)continue
+  const rear=rise((-.71-x)/.245)*rise((.34-Math.abs(z))/.095)*rise((y-.91)/.143)*rise((1.6-y)/.124)
+  const sweep=.29*bell((y-1.336-.29*z)/.153)-.21*bell((y-1.091+.14*z)/.117)
+  axis.fromBufferAttribute(n,i).normalize()
+  hair.fromBufferAttribute(comb,i).multiplyScalar(2).subScalar(1)
+  hair.applyAxisAngle(axis,rear*sweep).addScalar(1).multiplyScalar(.5)
+  comb.setXYZ(i,clip(hair.x),clip(hair.y),clip(hair.z))
+ }
+}
+
 // The gluteal shelf curves over the back of the hip. A narrower run of
 // brushed hair follows the hamstring, with a dull fold on its outer edge.
 export function quarterLay(x:number,y:number,side:number){
@@ -15,7 +34,9 @@ export function quarterLay(x:number,y:number,side:number){
  const crown=bell((side-.188)/.118)*bell((y-1.476-.21*(side-.188))/.103)
  const cord=bell(line/.071)*bell((y-1.172)/.181)
  const fold=bell((line-.079)/.043)*bell((y-1.194)/.18)
- return rear*(.6*crown+.46*cord-.43*fold)
+ // Longer hair turns under the quarters and breaks up the reflection.
+ const turn=bell((side-.13)/.109)*bell((y-1.054+.64*(side-.13))/.092)
+ return rear*(.6*crown+.46*cord-.43*fold-.34*turn)
 }
 export function lay(x:number,y:number,z:number){
  const side=Math.abs(z)

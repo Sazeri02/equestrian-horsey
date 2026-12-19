@@ -86,6 +86,7 @@ npx --no-install tsx tests/orbit.ts
 npx --no-install tsx tests/forehead.ts
 npx --no-install tsx tests/clavicle.ts
 npx --no-install tsx tests/visor.ts
+npx --no-install tsx tests/waterline.ts
 npx --no-install tsx tests/auricle.ts
 npx --no-install tsx tests/expression.ts
 npx --no-install tsx tests/eyeline.ts
@@ -107,6 +108,7 @@ npx --no-install tsx tests/track-wear.ts
 npx --no-install tsx tests/divots.ts
 npx --no-install tsx tests/impacts.ts
 npx --no-install tsx tests/field-audio.ts
+npx --no-install tsx tests/sound-load.ts
 npx --no-install tsx tests/verge-audio.ts
 npx --no-install tsx tests/bell.ts
 npx --no-install tsx tests/championships.ts
@@ -129,6 +131,7 @@ npx --no-install tsx tests/tail-rebound.ts
 npx --no-install tsx tests/pose.ts
 npx --no-install tsx tests/combination-pose.ts
 npx --no-install tsx tests/tail-challenge.ts
+npx --no-install tsx tests/fore-change.ts
 npx --no-install tsx tests/athens-planting.ts
 npx --no-install tsx tests/athens-soil.ts
 npx --no-install tsx tests/terrace-groups.ts
@@ -160,6 +163,7 @@ npx --no-install tsx tests/rig-surface.ts > "$outdir/skin.json"
 npx --no-install tsx tests/weather.ts
 npx --no-install tsx tests/attica-ridge.ts
 npx --no-install tsx tests/park.ts
+npx --no-install tsx tests/park-view.ts
 npx --no-install tsx tests/bank.ts
 npx --no-install tsx tests/hall-light.ts
 npx --no-install tsx tests/athens-light.ts

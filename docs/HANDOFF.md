@@ -8,7 +8,9 @@ Development has resumed on `main`. See the [current build](#build-history) for c
 
 ### Current review
 
-Use [the first combination](bearing.md) to check the hocks and shoe, approach to 1B, new planting and the shadows at the feet of the fence. Compare both lower gaits on speakers in the full mix. Check the transition into the [rolling gallop](press-shadow.md) and look for a repeated pop. In the close rider camera inspect the lower eyelids and the small reflection in the eyes under the peak. Compare against the rider raising his head after the round in horse1.mp4 at 1h44m43s.
+Watch [the rider after landing and the first lead change](focus.md). Inspect the eye in motion beneath the peak and compare the green-eyed rider in shadow. Check whether the foreleg extension looks right from Trackside when the lead changes close to takeoff. Recheck the marker and coat from Follow with a grey and a chestnut. On a physical GPU record frame times and verify tree tint on the first frame after an abrupt camera turn.
+
+The current evidence uses software rendering. The earlier eight-effort guided WebGPU night ride on 0.10.366 finished clear in 46.10 seconds, with 0.93 submitted frames per second on SwiftShader when run alone. The WebGL run reached 1.41 submitted frames per second. Time the latest build on hardware before judging fluidity. The Auto performance monitor drops intervals longer than 750 ms. Preserve hidden-tab pause and the three-second safety hold when investigating sustained slow draws.
 
 With the tail and hock changes installed, the hock profile check measured minimum clearance of 40.4 mm on the regular mesh and 36.8 mm on Cinematic between the tail and the sphere enclosing each posed joint band. The broader two-lead test uses different protective volumes and poses. Its smallest margin was 6.5 mm. Neither test covers every strand against the full moving leg.
 
@@ -102,7 +104,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.367** includes [close views of the raised shoe and audio comparisons](bearing.md). Inspect the first combination and listen through the transition into trot.
+The current build **0.10.368** includes [side-by-side films of the eyes and forefeet](focus.md), a sound comparison and tree visibility checks. Inspect both lighting paths and a quick turn into the shade.
+
+Build **0.10.367** includes [close views of the raised shoe and audio comparisons](bearing.md). Inspect the first combination and listen through the transition into trot.
 
 Build **0.10.366** includes [the sunlit rail, rolling gallop and rider after landing](press-shadow.md). Inspect the changing coat reflections, the flags and the follow-through at the next jump.
 

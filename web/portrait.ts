@@ -245,12 +245,16 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    const irisCentre=.03145+side*shift
    for(let i=0;i<=cols;i++){
     const u=2*i/cols-1,arch=Math.max(.0001,1-u*u),a=.032+.0158*u
-    // Soften the corners and allow the lower lid to flatten centrally.
-    const opening=arch**(.91+.09*u)
-    // The lower rim curves under the iris and rises more steeply
-    // towards the outer corner. Keep the top of the arch in place.
-    const y0=-.00032+.00108*u-.00352*opening+.00022*u*arch+.00021*arch*arch
-    const aperture=[.00814,.00802,.0082][which]*(1-.117*u)*(1-.149*focus)
+    // The upper lid reaches its high point towards the nose. The
+    // lowest point of the lower margin sits slightly farther out.
+    // Tuck the tear duct into the inner corner, clear of the globe.
+    const duct=bell(u+.808,.124)
+    const opening=arch**(.87+.09*u)*(1-.215*duct)
+    const released=1-amount
+    const sweep=arch*(.00169*u*u-.00114*u-.00046+.00013*side*u)
+    const y0=-.00032+.00108*u-.00352*arch**(.91+.09*u)+.00022*u*arch+.00021*arch*arch
+      +released*(sweep-.00039*duct)
+    const aperture=[.00814,.00802,.0082][which]*(1-.195*u-.181*u*u+.018*side*u)*(1-.149*focus)
     // Draw the lower rim upward below the pupil, tapering toward
     // both corners. Let the upper margin take up less of the motion.
     // At full closure the two lids still meet on the old seam.
@@ -281,7 +285,10 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      stroma.setXYZW(k,iris.r*overhead,iris.g*overhead,iris.b*overhead,visible)
      uv.setXY(k,dy/globeRadius,side*dx/globeRadius)
      wet.setX(k,edge===0?(1-amount)*clip(fraction*8)*clip((1-fraction)*7):0)
-     shade.lerp(pink,clip((-u-.68)*4.7))
+     // Wrap the moist corners into the lid instead of leaving a
+     // white wedge at either end of the opening.
+     shade.lerp(pink,clip(.71*duct+.22*ramp(-u,.65,.96)+.31*ramp(u,.74,.96)))
+     const lashLine=ramp(u,-.93,-.58)*(1-.29*ramp(u,.70,.95))
      const crease=bell(edge-.67,.171)
      const roll=bell(edge+.31,.245)
      if(edge<0){
@@ -292,10 +299,10 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      else{
       // Keep a thin pink waterline inside the lash margin. A
       // highlight rides the open eye and vanishes with the blink.
-      shade.lerp(pink,.68*clip(1-fraction*11))
-      shade.lerp(rim,clip((fraction-.85)*9+amount))
+      shade.lerp(pink,.83*clip(1-fraction*10))
+      shade.lerp(rim,clip((fraction-.85)*9+amount)*lashLine)
      }
-     if(b>=2/3&&b<.75)shade.lerp(rim,.94)
+     if(b>=2/3&&b<.75)shade.lerp(rim,.94*lashLine)
      if(edge>0)shade.multiplyScalar(1-.39*crease)
      if(edge!==0){
       const local=detailsAtLid[i][edge>0?1:0]
@@ -303,7 +310,10 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      }
      if(edge<0)shade.multiplyScalar(.90+.1*abs(edge)-.16*bell(edge+.51,.157))
      // Moist lower margin. Taper the reflection before the corners.
-     if(edge===0)shade.lerp(white,.18*bell(fraction,.052)*arch*(1-amount))
+     if(edge===0){
+      const tear=.34*duct+.31*bell(u+.09,.58)+.08*bell(u-.47,.18)
+      shade.lerp(white,tear*bell(fraction,.038)*released)
+     }
      // The lash roots cast a narrow shadow. As the lids meet, round
      // off the ridge that would otherwise catch the whole skylight.
      const closure=ramp(amount,.24,.93)
@@ -312,7 +322,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      // The upper lid wraps forward over the cornea. Ease both borders
      // back into the orbit with a horizontal tangent at the skin.
      const bulge=opening*((.00221+.00084*(1-closure)*sin(PI*fraction))*(1-ramp(abs(edge),.02,1))
-       +.00031*roll+.00034*bell(edge-.17,.16)-.00026*crease)
+       +.00051*roll+.00061*bell(edge-.17,.16)-.00034*crease)
      const height=clip(y*2000+28,0,samples-1.001),row=Math.floor(height),offset=i*samples+row
      const surface=socket[offset]+(socket[offset+1]-socket[offset])*(height-row)
      positions.setXYZ(k,surface+.00013+bulge,y,z(a))
@@ -341,13 +351,14 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     if(stamp===positions.version)return
     stamp=positions.version
     for(let j=0;j<count;j++){
-     const u=(j+.5)/count,f=.08+.86*u,i=Math.round(f*cols)
+     const u=(j+.5)/count,f=.13+.81*u,i=Math.round(f*cols)
      const index=i*stride+2*rows/3
      const x=positions.getX(index),y=positions.getY(index),h=positions.getZ(index)
-     const reach=lengths[j]*(.42+.58*sin(PI*u))
+     const reach=lengths[j]*(.22+.78*sin(2.74*u))
+     const slant=u-.1+.12*sin(1.44*j+which)
      verts.setXYZ(3*j,x,y,h-side*.00039)
      verts.setXYZ(3*j+1,x,y+.0004,h+side*.00039)
-     verts.setXYZ(3*j+2,x+reach*(.85-.42*u),y+reach*(.41-.91*amount),h+side*reach*(u-.22))
+     verts.setXYZ(3*j+2,x+reach*(.85-.42*u),y+reach*(.41+.084*cos(1.8*j)-.91*amount),h+side*reach*slant)
     }
     verts.needsUpdate=true
    }

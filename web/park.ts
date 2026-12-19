@@ -93,11 +93,54 @@ export function garden(site:number){
  }
  return plan
 }
+// A species batch spans the entire park, so its bounding sphere alone
+// cannot reject the trees behind the camera. Keep the original instance
+// order and buffers. Only rewrite slots whose occupants actually change.
+function treeView(trees:T.InstancedMesh){
+ const g=trees.geometry
+ // Three wraps static instance colours in a second attribute on WebGPU.
+ // Update before the draw so the first frame after a seek gets its own tint.
+ trees.instanceColor!.setUsage(T.DynamicDrawUsage)
+ g.computeBoundingBox()
+ // treeShape's maximum local wind displacement is .014 * 1.44,
+ // with vertical and depth components .18 and -.51 times this.
+ const hull=g.boundingBox!.clone().expandByVector(V(.021,.004,.011))
+ const bounds:T.Box3[]=[],all=new T.Box3(),m=new T.Matrix4()
+ const source=trees.instanceMatrix.array.slice(),rgb=trees.instanceColor!.array.slice()
+ const slots=new Uint16Array(trees.count)
+ for(let i=0;i<trees.count;i++){
+  slots[i]=i
+  const box=hull.clone().applyMatrix4(m.fromArray(source,16*i))
+  bounds.push(box);all.union(box)
+ }
+ // Compute before compaction. Otherwise Three could cache just the first
+ // view's bounds and reject the whole batch after a turn or a replay seek.
+ trees.boundingSphere=all.getBoundingSphere(new T.Sphere())
+ const frustum=new T.Frustum()
+ return (clip:T.Matrix4,camera:T.Camera)=>{
+  if(!trees.visible)return
+  frustum.setFromProjectionMatrix(m.multiplyMatrices(clip,trees.matrixWorld),camera.coordinateSystem,camera.reversedDepth)
+  let count=0,changed=false
+  for(let i=0;i<bounds.length;i++){
+   if(!(camera instanceof T.ArrayCamera)&&!frustum.intersectsBox(bounds[i]))continue
+   if(slots[count]!==i){
+    slots[count]=i;changed=true
+    for(let j=0;j<16;j++)trees.instanceMatrix.array[16*count+j]=source[16*i+j]
+    for(let j=0;j<3;j++)trees.instanceColor!.array[3*count+j]=rgb[3*i+j]
+   }
+   count++
+  }
+  trees.count=count
+  if(changed){trees.instanceMatrix.needsUpdate=true;trees.instanceColor!.needsUpdate=true}
+ }
+}
+
 export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
  const plan=garden(site)
  if(!plan.length)return
  const mat=new T.MeshBasicMaterial({map:foliage(low,true),vertexColors:true,alphaTest:.4,side:T.DoubleSide})
  const waves:((tick:number)=>void)[]=[]
+ const views:ReturnType<typeof treeView>[]=[]
  for(const kind of ['olive','pine','cypress','scrub'] as const){
   const specimens=plan.filter(p=>p.kind===kind)
   const variants=kind==='scrub'||kind==='cypress'?1:3
@@ -115,8 +158,19 @@ export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
    if(site===0&&kind==='scrub'&&y>0)col.multiply(new T.Color(.72,1.12,1.42))
    trees.setColorAt(i,col.multiplyScalar(tint))
   }
-  sc.add(trees);waves.push(wind)
+  sc.add(trees);waves.push(wind);views.push(treeView(trees))
   }
+ }
+ // Both renderers run this after updating the camera and before uploading
+ // instances. Include independent survey cameras. The trees cast no shadows,
+ // so a nested WebGPU shadow render must leave the main selection intact.
+ const prior=sc.onBeforeRender,clip=new T.Matrix4()
+ sc.onBeforeRender=function(...args){
+  prior.apply(this,args)
+  if(sc.overrideMaterial)return
+  const camera=args[2]
+  clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  for(const select of views)select(clip,camera)
  }
  return (s:Float32Array)=>{for(const wave of waves)wave(s[0])}
 }

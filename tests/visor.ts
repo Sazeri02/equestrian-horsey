@@ -3,8 +3,28 @@ import {webbing} from '../web/webbing'
 import {Color,Vector3,Group,Mesh,MeshStandardMaterial,ShaderLib,Vector2,WebGLRenderer,type WebGLProgramParametersWithUniforms} from 'three'
 import assert from 'node:assert/strict'
 import {portrait} from '../web/portrait'
-import {globeRadius,corneaRadius} from '../web/expression'
+import {globeRadius,corneaRadius,irisDetail,glintVariance} from '../web/expression'
 import {withDetail} from '../web/mesh'
+
+// The amber collarette and dark limbal ring should survive averaging.
+// The middle band needs variation along the circumference as well.
+{
+ const {data,width:n}=irisDetail.image
+ assert(irisDetail.generateMipmaps&&n===irisDetail.image.height)
+ const band=(radius:number)=>{
+  let red=0,blue=0,squares=0,count=0
+  for(let i=0;i<n*n;i++){
+   const x=(i%n+.5)/n-.5,y=(Math.floor(i/n)+.5)/n-.5
+   if(Math.abs(Math.hypot(x,y)*1.12-radius)>.012)continue
+   red+=data[i*4];blue+=data[i*4+2];squares+=data[i*4]**2;count++
+  }
+  return {r:red/count,b:blue/count,sigma:Math.sqrt(squares/count-(red/count)**2)}
+ }
+ const inner=band(.31),middle=band(.38),rim=band(.48)
+ assert(inner.r>1.14*inner.b&&inner.r>1.18*middle.r)
+ assert(rim.r<middle.r*.55&&middle.sigma>16&&middle.sigma<39)
+ assert(glintVariance[0]<glintVariance[1]&&glintVariance[1]<.0045)
+}
 for(const low of [false,true])for(const rider of [0,1,2]){
  const face=new Group()
  const express=withDetail(low,()=>portrait(face,rider,low,new MeshStandardMaterial(),false))
@@ -108,6 +128,7 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   ;(eye.material as MeshStandardMaterial).onBeforeCompile(shader,{} as WebGLRenderer)
   const axis=shader.uniforms.eyeAxis.value as Vector2
   assert.equal(axis,eye.userData.eyeAxis)
+  assert.equal(shader.uniforms.irisDetail.value,irisDetail)
   const sample=(turn:number)=>{
    express(6,turn,.76,-.08,7.2)
    const {position:p,uv}=eye.geometry.attributes,k=cols/2*(rows+1)+rows/2
