@@ -56,6 +56,7 @@ try{
    const v=(a,b,c)=>new T.Vector3(a,b,c)
    const {face}=actor
    const [focus,offset,fov]=role==='bit'?[v(1.458,1.492,.084).applyMatrix4(head.matrix),v(.115,-.015,.423),30]:
+     role==='mouth'?[face.position.clone().add(v(0,-.043,0)),v(.424,-.038,.238),15]:
      role==='eye'?[face.position.clone().add(v(0,.008,0)),v(.458,.015,.395),22]:
      [v(-1.31,1.087,0),v(-.99,.204,3.09),36]
    camera.fov=fov
@@ -75,9 +76,9 @@ try{
  const records=[]
  for(const role of angles){
   const at=role==='tail'?-18:0
-  const count=role==='tail'?15:9
+  const count=role==='mouth'?7:role==='tail'?15:9
   for(let i=0;i<count;i++){
-   const tick=touchdown+at+i*(role==='tail'?8:10)
+   const tick=touchdown+at+i*(role==='mouth'?5:role==='tail'?8:10)
    const {frame,...record}=await p.evaluate(args=>window.capture(...args),[tick,role])
    assert.deepEqual(errors,[])
    records.push(record)

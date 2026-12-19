@@ -1,4 +1,4 @@
-import {arenaLight,seatLight,terraceLight} from './arena-light'
+import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
@@ -489,7 +489,8 @@ export function railOcclusion(x:number,y:number,z:number){
  return (1-light)/.51
 }
 function roofCuts(span:number){
- return [-span/2,-49.3,-49.1,-48.9,48.9,49.1,49.3,span/2]
+ const {start,end,along}=pavilionShadow
+ return [-span/2,start-along,start,start+along,end-along,end,end+along,span/2]
 }
 function alignCuts(g:T.BufferGeometry,span:number,cuts:number[],level:number){
  const p=g.attributes.position

@@ -83,7 +83,7 @@ export class ArenaAudio{
   const step=h.kind==='grass'||h.kind==='sand'||h.kind==='earth'
   const soft=h.light&&(step||h.kind==='scuff')
   const fore=this.bank&&step&&h.limb%2===1
-  const id=h.kind+h.sample+(soft?'L':'')+(h.turf?'T':'')+(fore?'F':'')+(h.grassMix?'G'+h.grassMix:'')
+  const id=h.kind+h.sample+(soft?'L':'')+(h.turf?'T':'')+(fore?'F':'')+(this.bank&&h.rolling?'R':'')+(h.grassMix?'G'+h.grassMix:'')
   let b=this.samples.get(id)
   if(!b){
    const pcm=this.bank?this.bank(h):voice(h.kind,h.sample)
@@ -126,9 +126,9 @@ export class ArenaAudio{
   source.connect(filter).connect(env).connect(stereo).connect(music?this.music!:this.channels[bus])
   this.track(source);source.start(t);source.stop(t+dur+.01)
  }
- play(e:RideEvent,c:Course,s:Float32Array){
+ play(e:RideEvent,c:Course,s:Float32Array,horse=0){
   if(!this.a||this.a.state!=='running')return
-  this.impacts.event(e,c,s)
+  this.impacts.event(e,c,s,horse)
   if(e.type===2||e.type===9){
    const a=this.a,key='bell'+e.type
    let buffer=this.samples.get(key)

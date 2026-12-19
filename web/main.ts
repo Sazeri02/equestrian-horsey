@@ -583,7 +583,7 @@ function record(e:RideEvent){
   if(e.type===4&&course.mode===2&&(course.g[e.index].alt||course.g[e.index+1]?.alt))notify('Fence '+course.g[e.index].num+' · '+(e.value?'Wide':'Direct')+' · '+time(s[26]))
   if([2,13,16].includes(e.type))notify(eventLabel(e),1.3)
  }
- if(!run.replaying||seekSpeed===1)audio.play(e,course,s)
+ if(!run.replaying||seekSpeed===1)audio.play(e,course,s,horse)
  if(!run.replaying&&cfg.haptic&&input.pad&&(e.type===12||e.type===6)){
   const dislodged=e.type===6
   try{

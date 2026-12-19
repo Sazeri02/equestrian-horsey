@@ -191,7 +191,7 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   // The heavy locks turn down first. Let the lighter locks ride the
   // crest through first hind support. Stretch only the falling part of
   // the wave and gather the ends before a second takeoff.
-  const hang=.108*drive*(2-drive)*ramp((touch-.15)/.22)*ramp((.52-touch)/.17)
+  const hang=.12*drive*(2-drive)*ramp((touch-.12)/.23)*ramp((.52-touch)/.17)
   // A flying change can reverse the lead at the first hind beat.
   // Ease the landing swing through centre on the same beat as the
   // rib cage. Airborne phase runs separately until forefoot contact.
@@ -203,6 +203,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const turn=silver?ramp((Math.abs(bend)-.32)/.415)*ramp((speed-4.4)/1.59)
    *ramp((touch-.49)/.51)*(1-ramp(prepare*1.51))*(1-k)
    *(.72+.28*Math.cos(2.32*t+2.7*Math.sin(t*.73))):0
+  // The muscular dock leads the flick. The dense hair next to it
+  // carries less lift than the tips as the quarters roll down.
+  const weight=.50*kick*ramp((touch+.125)/.16)
   for(const {guide:path,lag} of bundles){
    const drag=Math.max(0,lag)*hang
    let yaw=0,pitch=0
@@ -231,9 +234,12 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // Carry a wave out from the dock. The tuft opens once the
     // heavier first half has lifted, then falls back into the stream.
     const sweep=turn?turn*(.66+.64*f)*(.77+.69*Math.cos(phase-2.68*f-.51*delay)):0
+    // Share the bend at the root, then let lighter bundles ride up
+    // as the heavy centre drops. Integrate each link at full length.
+    const shaft=weight*(1-ramp((f-.37)/.34))*(1-.4*lag*ramp((f-.12)/.36))
     const desired=sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
        +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
-       +(.68+.73*f)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
+       +(.68+.73*f-shaft)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
        f*(.22*Math.sin(t*2.9-2.4*f)+.66*swish-.95*bend)+.14*delay*(drive+lift)
        +landingLead*(.56*lift-.34*settle)*f

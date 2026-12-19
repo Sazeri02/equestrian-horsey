@@ -1,6 +1,10 @@
-# Development release · 0.10.365
+# Development release · 0.10.366
 
 ## Current build
+
+[Athens in daylight](press-shadow.md) uses the east pavilion geometry and the sun to place the shadow on both the ground and the rail. The revised gallop transfers weight between the feet. The lower cheek follows the exhale and the tail settles in layers. Manifest 2fb8f193eebe0a7f lists 49 payloads totalling 15,812,959 bytes. Estimated gzip size is 12,147,218 bytes.
+
+## Previous build · 0.10.365
 
 [Horse and rider](gather.md) gather in the short interval before the second jump. The hock tapers into the lower leg, the jacket and breeches meet a suede seat panel, and planting sits closer to the Athens hillside. Manifest 9225ba6316e98b38 lists 49 payloads totalling 15,811,229 bytes. Estimated gzip size is 12,146,384 bytes.
 

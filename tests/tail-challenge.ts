@@ -30,6 +30,15 @@ for(const low of [true,false]){
  const samples=new Map<number,typeof p.array>(),motion=new PoseBuffer()
  let step=0,accel=0,room=Infinity,turn=0,change=0,poses=0,last=-10,streak=0,swap=0
  let onChange=0,origin=0,bow=0
+ const n=p.count/(3*tail.ends.length)-1
+ let shaft=0,core=0,flick=0,spread=0
+ // Three vertices form each section. Compare their centre to the dock
+ // in the travelling frame so the roll of the pelvis is accounted for.
+ function height(f:number){
+  const j=3*Math.round(n*f),centre=new Vector3()
+  for(let k=0;k<3;k++)centre.add(v.fromBufferAttribute(p,j+k))
+  return centre.divideScalar(3).applyMatrix4(bones[0].matrix).y
+ }
  function pose(r:Run,s=r.s){
   actor.pose(s,s[0]/120,0,r.sinceTouchdown(s),false,r.prepared,r.leanAt(s),r.lookAt(s),18,r.shoesAt(s))
  }
@@ -70,10 +79,21 @@ for(const low of [true,false]){
     })
    }
   }
-  if(!(tick>=646&&tick<=694||tick>=719&&tick<=724||tick>=865&&tick<=876||tick>=2101))continue
+  if(!(tick>=630&&tick<=694||tick>=719&&tick<=724||tick>=865&&tick<=876||tick>=2101))continue
   poses++;pose(run)
+  if(tick===638){
+   shaft=height(.2)-height(0)
+   core=height(1)-height(0)
+  }
+  if(tick===646||tick===665){
+   const dock=height(0)
+   const heights=tail.ends.map(tip=>v.copy(tip).applyMatrix4(bones[0].matrix).y-dock).sort((a,b)=>a-b)
+   const top=heights[Math.floor(.9*heights.length)]
+   if(tick===646)flick=top
+   else spread=top-heights[Math.floor(.1*heights.length)]
+  }
   if(tick>2000)turn=Math.max(turn,Math.abs(run.leanAt()))
-  if(tick===change||tick===change+5||tick===2110)samples.set(tick,p.array.slice())
+  if(tick===638||tick===665||tick===change||tick===change+5||tick===2110)samples.set(tick,p.array.slice())
   // In the travelling horse frame, a snap shows up in the second
   // difference even if the tip was already moving fast.
   streak=tick===last+1?streak+1:0
@@ -110,8 +130,12 @@ for(const low of [true,false]){
   replay.seek(tick);pose(replay)
   assert.deepEqual(p.array,positions)
  }
- console.log({low,poses,turn,change,origin,bow,step:Math.sqrt(step),swap:Math.sqrt(swap),accel:Math.sqrt(accel),onChange:Math.sqrt(onChange),room:Math.sqrt(room)-.079})
- assert.equal(change,666);assert.equal(samples.size,3)
+ console.log({low,shaft,core,flick,spread,poses,turn,change,origin,bow,step:Math.sqrt(step),swap:Math.sqrt(swap),accel:Math.sqrt(accel),onChange:Math.sqrt(onChange),room:Math.sqrt(room)-.079})
+ assert.equal(change,666);assert.equal(samples.size,5)
+ // The weight of the centre keeps the shaft down. Guard hairs flick up
+ // a few frames later and drop at different times through hind support.
+ assert(Math.abs(shaft)<.065&&core<.22,'The whole tail lifted as one at first support')
+ assert(flick>.09&&flick>core+.07&&spread>.22,'The free ends lost their delayed flick')
  assert(turn>.6&&run.s[8]===(low?-1:1))
  assert(room>.08**2,'A strand crossed the hock envelope')
  assert(step<.1**2&&accel<.05**2&&onChange<.015**2,'Tail snapped between ticks')

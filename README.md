@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Development status and next checks](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.365** brings the [horse and rider together before a second takeoff](docs/gather.md), reshapes the hocks and refines jump boards, plants and hoof releases.
+**Development build 0.10.366** projects the [Athens pavilion shadow](docs/press-shadow.md) from the building, varies the weight of each gallop beat and refines flag cloth, the rider’s face and the horse’s movement.
+
+Build 0.10.365 brings the [horse and rider together before a second takeoff](docs/gather.md), reshapes the hocks and refines jump boards, plants and hoof releases.
 
 Build 0.10.364 turns the [relief of grass and sand](docs/diagonal-light.md) with the larger patches visible from the saddle.
 

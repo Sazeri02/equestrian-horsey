@@ -1,4 +1,5 @@
 import {glazing,pane} from './glazing'
+import {pressLip} from './arena-light'
 import * as T from 'three'
 import {stops} from '../content/circuit'
 import {V,group,box,bake,rod,oval,rand,hoop,mesh} from './mesh'
@@ -136,7 +137,7 @@ function drape(g:T.Group,x:number,y:number,stripes:number[],vertical=false){
 }
 
 function pavilion(st:T.Group){
- const g=group(st,3,0,0)
+ const g=group(st,pressLip.centre,0,0)
  const w=28
  const guests=rand(97771)
  const blue=0x2662b1,red=0xd82f33
@@ -187,7 +188,7 @@ function pavilion(st:T.Group){
   }
  }
  box(g,pearl,0,16.63,-17.9,61,.26,17.6).rotation.x=-.078
- box(g,pearl,0,17.24,-9.14,61.09,.255,.26)
+ box(g,pearl,0,pressLip.height,-pressLip.setback,pressLip.span,pressLip.rise,pressLip.depth)
  box(g,0x606771,0,17.064,-9.21,61,.072,.31)
  for(let i=0;i<6;i++)box(g,ivory,0,16.95-.194*i,-9.83-i*2.48,61,.116,.126)
  for(let x=-28;x<=28;x+=4){

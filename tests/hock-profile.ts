@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {Triangle,Vector3} from 'three'
+import {PerspectiveCamera,SkinnedMesh,Triangle,Vector3} from 'three'
 import {visit,coursesAt} from '../content/circuit'
 import {paceSections,Pace} from '../content/pace'
 import {Run} from '../web/run'
@@ -17,6 +17,35 @@ const paint=new Proxy({createLinearGradient:gradient,createRadialGradient:gradie
 Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>paint})},Path2D:class{}})
 const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
+
+// Intersect the left outline with two scanlines 40 px apart in the
+// 800 x 450 inspection lens. Sample the exposed leg as it extends,
+// changes lead and folds back up under the thigh.
+// Each entry gives the upper row and limits in pixels for the
+// detailed and compact meshes, which have different relief.
+const sections=new Map([[646,[198,16,18]],[665,[264,15,18]],[690,[286,25,28]]])
+function taper(horse:SkinnedMesh,top:number){
+ const camera=new PerspectiveCamera(25,800/450,.04,12)
+ camera.position.set(-4.85,1.48,.68)
+ camera.lookAt(-.86,1.22,0);camera.updateMatrixWorld()
+ const p=horse.geometry.attributes.position,idx=horse.geometry.index!.array
+ const screen:Vector3[]=[]
+ for(let i=0;i<p.count;i++){
+  if(p.getX(i)>-.4||p.getZ(i)>-.14||p.getY(i)<.63||p.getY(i)>1.32)continue
+  const v=horse.getVertexPosition(i,new Vector3()).project(camera)
+  screen[i]=v.set(400+400*v.x,225-225*v.y,0)
+ }
+ const left=(y:number)=>{
+  let x=Infinity
+  for(let i=0;i<idx.length;i++){
+   const a=screen[idx[i]],b=screen[idx[i%3===2?i-2:i+1]]
+   if(a&&b&&(a.y<y)!==(b.y<y))x=Math.min(x,a.x+(b.x-a.x)*(y-a.y)/(b.y-a.y))
+  }
+  return x
+ }
+ return left(top+40)-left(top)
+}
+
 for(const level of ['compact','regular','cinematic']){
  const low=level==='compact'
  const bytes=readFileSync(low?'public/thalia-lite.glb':'public/thalia.glb')
@@ -47,6 +76,13 @@ for(const level of ['compact','regular','cinematic']){
   if(tick===630)assert.equal(run.landingAt(),0)
   actor.pose(s,tick/120,0,run.sinceTouchdown(s),false,run.prepared,run.leanAt(s),run.lookAt(s),18,run.shoesAt(s))
   actor.root.updateMatrixWorld(true)
+  const section=sections.get(tick)
+  if(section){
+   const [top,detailed,compact]=section
+   const inset=taper(horse,top)
+   console.log(level,tick,'Thigh inset (px)',inset)
+   assert(inset>8&&inset<(low?compact:detailed))
+  }
   const inverse=bones[0].matrix.clone().invert()
   for(const {leg,shaft,joint} of legs){
    const axis=bones[5+4*leg].matrix

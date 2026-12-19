@@ -1,3 +1,4 @@
+import {carriageHeight} from './carriage'
 import {margin} from './verge'
 import {breathing} from './coat'
 import type {Gate,Course} from '../content/courses'
@@ -23,7 +24,7 @@ export function polePose(f:ReturnType<typeof fall>,t:number){
 }
 export const timbres=['grass','sand','earth','water','wood','cup','pole','scuff','leather','buckle','breath'] as const
 export type Timbre=typeof timbres[number]
-export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number}
+export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean}
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -50,14 +51,14 @@ function pasture(c:Course,x:number,v:number){
 // Distribute heavy and light takes across four sets. Shuffle the limbs
 // within a set, advancing on the simulation clock so a seek needs no
 // prior feet. Skip a set occasionally to break lock with a steady trot.
-const turfTakes=[6,11,9,12,13,10,1,14,0,8,7,3,5,4,15,2]
-function turfTake(tick:number,limb:number){
+const hoofTakes=[6,11,9,12,13,10,1,14,0,8,7,3,5,4,15,2]
+function hoofTake(tick:number,limb:number){
  // A 47-tick window is shorter than one gallop stride. An odd
  // multiplier permutes all four limbs without duplicating a take.
  const slot=Math.floor(tick/47),set=(slot+(slot>>3))&3
  const n=Math.imul(slot+17,2654435761),bits=Math.imul(n^(n>>>16),0x85ebca6b)
  const index=(limb*((bits>>>8)|1)+(bits>>>24))&3
- return turfTakes[set*4+index]
+ return hoofTakes[set*4+index]
 }
 export class Impacts{
  hits:Hit[]=[]
@@ -76,16 +77,17 @@ export class Impacts{
   const count=kind==='breath'?4:kind==='grass'||kind==='earth'||kind==='sand'?16:6
   // Mix high and low bits. A steady cadence previously selected the
   // same few takes as the period and the variant count shared factors.
-  let sample=kind==='grass'?turfTake(tick,limb):((hash^(hash>>>16)^(hash>>>9))>>>0)%count
+  const scheduled=kind==='grass'||kind==='sand'
+  let sample=scheduled?hoofTake(tick,limb):((hash^(hash>>>16)^(hash>>>9))>>>0)%count
   const start=kind==='breath'&&!light&&hash%7===0?4:0
-  if(kind!=='grass'&&start+sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%(count-1))%count
+  if(!scheduled&&start+sample===this.last.get(kind))sample=(sample+1+(hash>>>5)%(count-1))%count
   sample+=start
   this.last.set(kind,sample)
   const point=this.listener||{u:s[1],v:s[2],rightX:Math.cos(s[3]),rightV:-Math.sin(s[3])}
   const {gain,pan}=space(point,x,v,limb>=0)
   this.hits.push({kind,tick,limb,pan,sample,light,turf,level:gain*level*(.948+.104*(hash&255)/255),rate:speed*(.975+.05*((hash>>>8)&255)/255)})
  }
- event(e:RideEvent,c:Course,s:Float32Array){
+ event(e:RideEvent,c:Course,s:Float32Array,horse=0){
   if(e.type===12)this.touch=e.tick
   if(e.type===1){
    if(!(s[15]&(1<<e.limb)))return
@@ -114,7 +116,25 @@ export class Impacts{
    const change=(kind==='sand'?.52:kind==='water'?0:1)*firm
    this.add(kind,s,e.u,e.v,load*(kind==='water'?1:.81+.12*speed)*(1+.092*change),e.limb,
     pace-(landing?.085:0)+.048*change-.017*outside*gallop)
-   if(kind==='earth'&&mix>0)this.hits[this.hits.length-1].grassMix=mix
+   const foot=this.hits[this.hits.length-1]
+   if(kind==='earth'&&mix>0)foot.grassMix=mix
+   if(!landing&&s[6]>=3&&kind!=='water'){
+    // Sample the ground beneath the start of this stride. In a straight
+    // run all four feet share a patch, even after a seek. As the horse
+    // reaches lower more of the load comes onto the receiving forefoot.
+    const travel=s[9]*s[7],u=s[1]-travel*Math.sin(s[3]),v=s[2]-travel*Math.cos(s[3])
+    const balance=.37*Math.sin(.79*u+.63*v)-2.4*carriageHeight(c.circuit?.mount??horse)-.11*clamp(s[13])
+    // The leading hind pushes into the receiving fore. At a canter they
+    // share a beat. As they separate the weight can fall on either shoe
+    // of each pair, depending on the give along that stretch of ground.
+    const split=s[6]===4,drive=fore!==lead
+    const patch=fore?Math.sin(.67*u+.87*v):Math.sin(1.67*u-1.93*v)
+    const grip=split?Math.min(.73,.24+.78*patch):.18
+    const bearing=(1+(fore?1:-1)*balance)*(1+(drive?1:-1)*grip)
+    const spread=split?(lead?.96:1.16):1
+    foot.level*=1+gallop*(spread*Math.sqrt(bearing)-1)
+    if(split&&bearing<.8&&(kind==='grass'||kind==='sand'))foot.rolling=true
+   }
    if(e.limb===1||landing)this.add('leather',s,s[1],s[2],load*.084,e.limb)
    if(e.limb===3&&s[6]>=2)this.add('buckle',s,s[1],s[2],.0021,e.limb)
   }else if(e.type===5){

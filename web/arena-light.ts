@@ -1,6 +1,23 @@
 import {stops} from '../content/circuit'
 import {clip} from './mesh'
 import {spill} from './floodlights'
+import {daylightAxis} from './mast'
+
+// East stand in Athens, in metres. The fascia runs along world Z.
+// The sloping roof continues behind it beyond the playing surface.
+export const pressLip={centre:3,setback:9.14,height:17.24,span:61.09,rise:.255,depth:.26} as const
+function projectPavilion(){
+ const sun=daylightAxis(0),dx=-sun.x/sun.y,dz=-sun.z/sun.y
+ const {centre,setback,height,span,rise,depth}=pressLip
+ const front=45+setback-depth/2+(height+rise/2)*dx
+ const mid=centre+height*dz,half=(span+rise*Math.abs(dz))/2
+ // The lookup controls both direct sun and diffuse fill. Use an
+ // effective 1.2 degree half-angle for the combined transition, then
+ // project its radius onto each axis of the horizontal field.
+ const radius=height*sun.length()/sun.y*Math.tan(1.2*Math.PI/180)
+ return {front,start:mid-half,end:mid+half,across:radius*Math.hypot(1,dx),along:radius*Math.hypot(1,dz)}
+}
+export const pavilionShadow=projectPavilion()
 
 // Diffuse light on the riding surface. Use world x,z throughout, with the
 // entrance at positive z. The Athens sun uses the same penumbra texture on
@@ -20,7 +37,13 @@ export function arenaLight(site:number,night:boolean){
  }
  if(night)return (x:number,z:number)=>spill(x,z)
  switch(scene){
-  case 'athens':return (x:number,z:number)=>1-.51*edge((x+z*.115-32.92)*3.45+.5)*edge((49.1-abs(z))*2.9+.5)
+  case 'athens':{
+   const {front,start,end,across,along}=pavilionShadow
+   return (x:number,z:number)=>{
+    if(x<=front-across||z<=start-along||z>=end+along)return 1
+    return 1-.51*edge(.5+(x-front)/(2*across))*edge(.5+Math.min(z-start,end-z)/(2*along))
+   }
+  }
   case 'cable':return (x:number,z:number)=>1-.31*edge((-x-40+.00059*z*z)*.67)*edge((59-abs(z))/4)
   case 'iron':return (x:number,z:number)=>1-.17*edge((-x-39.7)*.36)*edge((56-abs(z))/7)
   case 'villa':return (x:number,z:number)=>{
@@ -46,7 +69,7 @@ export function seatLight(style:string,side:number,x:number,row:number,sun:{x:nu
  const height=2.52+.386*row
  const t=(roof-height)/sun.y,sign=side===3?1:-1
  const u=x+t*sign*sun.z,depth=4+.84*row+t*sign*sun.x
- const half=press?30.5:60,centre=press?3:0
+ const half=press?30.5:60,centre=press?pressLip.centre:0
  const edge=clip((half-Math.abs(u-centre)+.95)/1.9)
  const front=press?9.1:style==='iron'?1.5:1
  const back=press?26.7:style==='iron'?20.5:23

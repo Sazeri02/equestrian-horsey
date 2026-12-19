@@ -39,6 +39,13 @@ for(const kind of ['grass','earth','sand','scuff','breath'] as const){
     assert.deepEqual(fore,bank({...h,limb:3}))
     assert.deepEqual(a,bank({...h,limb:2}))
     assert.notDeepEqual(a,fore)
+    if(!light&&kind!=='earth')for(const limb of [0,1]){
+     const rolled=bank({...h,limb,rolling:true})
+     const power=energy(rolled)
+     assert.notDeepEqual(rolled,limb?fore:a)
+     assert.ok(rolled[0]===0&&rolled.at(-1)===0&&rolled.every(x=>Math.abs(x)<.951))
+     assert.ok(power>12&&power<60&&energy(rolled.subarray(2160))<.012*power)
+    }
     // The next hoof can arrive in about 100 ms at a gallop.
     if(kind==='sand')for(const pcm of [a,fore]){
      assert.ok(energy(pcm.subarray(2160))<.012*energy(pcm))
@@ -117,12 +124,13 @@ for(const sand of [false,true]){
    if(e.type===1)feet.push([e.tick,e.limb])
    const start=fx.hits.length
    fx.event(e,c,s)
-   if(!sand&&e.type===1){
+   if(e.type===1){
     // A cold seek straight to either foot of a diagonal must select
     // the same take as continuous playback.
     const cold=new Impacts()
     cold.event(e,c,s)
     assert.deepEqual(cold.hits[0],fx.hits[start])
+    assert.ok(!cold.hits[0].rolling)
    }
   })
   fx.step(c,s)
@@ -136,12 +144,10 @@ for(const sand of [false,true]){
  assert.deepEqual(hits.filter(h=>h.kind==='breath').map(h=>h.tick),breaths)
  assert.ok(breaths.length>6&&feet.length>50&&new Set(foot.map(h=>h.sample)).size>=14)
  assert.ok(hits.filter(h=>h.kind==='scuff').every(h=>h.turf===!sand))
- if(!sand){
-  const last=new Map<number,number>()
-  for(const h of foot){
-   assert.ok(h.tick-(last.get(h.sample)??-Infinity)>90)
-   last.set(h.sample,h.tick)
-  }
+ const last=new Map<number,number>()
+ for(const h of foot){
+  assert.ok(h.tick-(last.get(h.sample)??-Infinity)>90)
+  last.set(h.sample,h.tick)
  }
  runs.push(feet)
  if(process.env.MIX){
@@ -164,6 +170,41 @@ for(const sand of [false,true]){
 }
 assert.deepEqual(runs[0],runs[1])
 assert.ok(poles[1].level<poles[0].level&&poles[1].rate<poles[0].rate)
+
+// In a steady gallop every foot can carry weight or roll through.
+// Preserve the onset and take across seeks and distribute the load
+// within each stride without pumping the overall level.
+for(const sand of [false,true]){
+ const c=visit(schooling,6,1,sand),compact=visit(schooling,6,2,sand)
+ const sim=new Sim(wasm,{...c,g:c.g.map(g=>({...g,p:[g.p[0]+200,g.p[1]]})),spawn:[0,-48],yaw:0},1)
+ const fx=new Impacts(),s=sim.state
+ const feet:Hit[]=[],strides:number[]=[]
+ for(let i=0;i<1280;i++){
+  const cmd=empty()
+  cmd[1]=1
+  if(i<3)cmd[5]=1
+  sim.step(cmd,e=>{
+   const start=fx.hits.length
+   fx.event(e,c,s)
+   if(e.type!==1||e.tick<320)return
+   const h=fx.hits[start],cold=new Impacts(),other=new Impacts()
+   cold.event(e,c,s)
+   other.event(e,compact,s)
+   assert.deepEqual(cold.hits[0],h)
+   assert.equal(h.tick,e.tick)
+   assert.equal(h.limb,e.limb)
+   assert.equal(h.rate,other.hits[0].rate)
+   assert.ok(e.limb%2?h.level>other.hits[0].level:h.level<other.hits[0].level)
+   feet.push(h)
+   if(e.limb===3&&feet.length>=4)strides.push(feet.slice(-4).reduce((sum,x)=>sum+x.level*x.level,0))
+  })
+ }
+ assert.ok(strides.length>=14&&Math.max(...strides)<1.5*Math.min(...strides))
+ for(let limb=0;limb<4;limb++){
+  const steps=feet.filter(h=>h.limb===limb)
+  assert.ok(steps.some(h=>h.rolling)&&steps.some(h=>!h.rolling))
+ }
+}
 
 // A grass jump-off shares its course surface with the first round.
 // Scuffs follow the actual loss of support.

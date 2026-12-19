@@ -8,7 +8,11 @@ Development has resumed on `main`. See the [current build](#build-history) for c
 
 ### Current review
 
-Watch [Orion through the combination](gather.md) and compare his takeoff with Thalia from [Follow](flying-change.md). The earlier bit and tail skips have been addressed. Check the heavier locks at tick 638 and the outer thigh silhouette between 630 and 690. Compare the flags on 1A, the shape of the pavilion shadow at the east rail and the rider’s lower face after the effort. Listen to the sustained gallop for a regular bass pulse under the crowd.
+Start with the [daylight comparison and mixed gallop](press-shadow.md). Inspect the right flag at 1A, first landing and inner leg contour, then the press rail from a low angle. Listen for regularity in the low notes of the gallop. Compare the sounds on headphones and speakers with the existing tack, breath and audience enabled. Use [the short combination](gather.md) to check that hands stay with the bit, and [the flying change](flying-change.md) to check the tail against both hocks.
+
+With both changes installed, the hock profile check measured minimum clearance of 40.4 mm on the regular mesh and 36.8 mm on Cinematic between the tail and the sphere enclosing each posed joint band. The broader two-lead test uses different protective volumes and poses. Its smallest margin was 6.5 mm. Neither test covers every strand against the full moving leg.
+
+Keep the six studio assignments coordinated through a shared baseline. The current responsibilities are horse anatomy, rider and facial performance, movement and IK, architecture and light, course detail and spectators, and sound. Check the main branch and assign separate working copies before parallel edits. Re-run mixed scene tests after integration, especially when lighting changes affect the colour tests or when animal shape changes affect clearance and hair.
 
 ### Next ride
 
@@ -98,7 +102,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.365** includes [the fast triple and gallop recordings](gather.md). Review the tail as the rider gathers, compare flag cloth on the shaded side of 1A and inspect the boundary of the pavilion shadow.
+The current build **0.10.366** includes [the sunlit rail, rolling gallop and rider after landing](press-shadow.md). Inspect the changing coat reflections, the flags and the follow-through at the next jump.
+
+Build **0.10.365** includes [the fast triple and gallop recordings](gather.md). Review the tail as the rider gathers, compare flag cloth on the shaded side of 1A and inspect the boundary of the pavilion shadow.
 
 Build **0.10.364** includes [moving views of turf and sand](diagonal-light.md). Check that the highlights stay on the footing during turns, especially under grazing light.
 

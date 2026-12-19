@@ -1,0 +1,25 @@
+{
+  "analysis": "24 kHz mono. 5 ms RMS levels in the mixed interval 1.50 to 5.25 s. Peak and RMS for the full 8 s direct mix.",
+  "data": {
+    "grassbefore": {
+      "halfSecondCorrelation": 0.7107630751296976,
+      "peak": 0.13857243955135345,
+      "rms": 0.022839674726128578
+    },
+    "grassafter": {
+      "halfSecondCorrelation": 0.4686520334969744,
+      "peak": 0.1860608458518982,
+      "rms": 0.02359803579747677
+    },
+    "sandbefore": {
+      "halfSecondCorrelation": 0.7489033673939107,
+      "peak": 0.1244596391916275,
+      "rms": 0.025222070515155792
+    },
+    "sandafter": {
+      "halfSecondCorrelation": 0.36291531399689786,
+      "peak": 0.19116772711277008,
+      "rms": 0.025796115398406982
+    }
+  }
+}

@@ -32,13 +32,15 @@ export function sculptExpression(g:T.BufferGeometry){
    // Leave the sockets and the edge against the chin strap seated.
    const jaw=ramp(-y,.042,.069)*(1-ramp(-y,.079,.099))*bell(z,.04)
    const mm=.001*front
-   // Pull the meeting line back between the two moving rolls. The
-   // corners stay anchored as the centre opens on the landing breath.
+   // Part the lips at the centre, keeping the corners together.
+   // As the jaw drops, carry the pull from each corner up and out
+   // through the lower cheek. Stop below the eye and before the strap.
    const inset=bell(line,.0017)*bell(z,.014)
-   const dx=focus?.72*cheek+.63*brow-.78*lips:-.94*jaw+.32*lips-1.32*inset
+   const pull=focus?0:1-ramp(((a-.032)/.022)**2+((line-.47*(a-.022))/.018)**2,0,1)
+   const dx=focus?.72*cheek+.63*brow-.78*lips:-.94*jaw+.32*lips-1.32*inset-.52*pull
    const dy=focus?1.26*cheek-1.51*brow-.72*corner-.87*lips*Math.tanh(line/.004):
-    -2.12*jaw+2.19*lips*Math.tanh(line/.00185)-.52*lips-.59*corner
-   const dz=focus?.96*corner+.42*cheek-.78*brow:-.46*corner
+    -2.12*jaw+2.19*lips*(1-ramp(a,.012,.023))*Math.tanh(line/.00185)-.52*lips-.59*corner-.91*pull
+   const dz=focus?.96*corner+.42*cheek-.78*brow:-.46*corner-.36*pull
    d.setXYZ(i,x+mm*dx,y+mm*dy,z+mm*dz*Math.sign(z))
   }
   const shaped=new T.BufferGeometry().setIndex(g.index).setAttribute('position',d)

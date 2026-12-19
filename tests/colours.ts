@@ -56,11 +56,14 @@ for(const [site] of stops.entries()){
   assert.ok(value>=.4&&value<=1.5)
   values.push(value.toFixed(3))
  }
+ // The eastern roof shadow is narrower than two coarse sample cells.
+ for(let x=43;x<=45;x+=.125)values.push(light(x,0).toFixed(3))
  assert.ok(new Set(values).size>4)
  samples.add(values.join(','))
 }
 assert.equal(samples.size,stops.length)
-assert.ok(arenaLight(0,false)(40,0)<.6)
+assert.equal(arenaLight(0,false)(40,0),1)
+assert.ok(arenaLight(0,false)(44.5,0)<.6)
 assert.equal(arenaLight(1,false)(40,0),1)
 console.log(coats.size,'distinct coats and tails, source intact,',samples.size,'venue light patterns')
 

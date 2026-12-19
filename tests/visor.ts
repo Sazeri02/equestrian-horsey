@@ -123,7 +123,37 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   assert(travel>.0016&&travel<.0019)
   assert.deepEqual(sample(-1),a)
  }
- console.log(JSON.stringify({low,rider,rest,shut,fold,maxStep,fastest,frames:122}))
+ // Follow the skin itself from contact to the landing breath. The lip
+ // centre parts, while the tissue at either end descends as one piece.
+ const faceSkin=face.getObjectByName('Complexion') as Mesh
+ const skin=faceSkin.geometry.attributes.position
+ const landmark=(z:number,y:number)=>{
+  let best=-1,error=Infinity
+  for(let i=0;i<skin.count;i++){
+   if(skin.getX(i)<.05)continue
+   const d=(1000*skin.getZ(i)-z)**2+(1000*skin.getY(i)-y)**2
+   if(d<error){best=i;error=d}
+  }
+  assert(error<6)
+  return best
+ }
+ const marks=[landmark(0,-51),landmark(0,-55)]
+ for(const side of [-1,1])marks.push(landmark(side*22,-51),landmark(side*22,-55),
+  landmark(side*32,-48),landmark(side*42,-44))
+ const breath=(t:number)=>{
+  express(6+t,0,0,t,7.2)
+  return marks.map(i=>1000*faceSkin.getVertexPosition(i,ha).y)
+ }
+ const contact=breath(0),open=breath(.2)
+ const drop=contact.map((y,i)=>y-open[i])
+ assert(drop[1]-drop[0]>2&&drop[1]-drop[0]<6)
+ for(const i of [2,6]){
+  assert(Math.abs(drop[i]-drop[i+1])<1)
+  for(const mm of drop.slice(i,i+4))assert(mm>.52&&mm<2.5)
+ }
+ assert.deepEqual(breath(0),contact)
+ assert.deepEqual(breath(.2),open)
+ console.log(JSON.stringify({low,rider,rest,shut,fold,maxStep,fastest,frames:122,drop}))
 }
 
 // Full-detail crown has a continuous silhouette with a UV cut at the

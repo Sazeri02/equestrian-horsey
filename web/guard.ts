@@ -85,6 +85,15 @@ export function definition(g:T.BufferGeometry,compact=false){
    d*=1-band(x-.655,.083)*band(y-1.417,.065)
    d*=edge((x-.36)/.099)*edge((1.14-x)/.142)*edge((1.96-y)/.12)
   }else{
+   // Let the outside of the thigh taper before it folds under the
+   // buttock. Carry a little of that volume onto the upper gaskin.
+   // Keep the medial seam and the point of the hock clear.
+   if(x<-.49&&y>.7&&y<1.32&&side>.18){
+    const outer=edge((side-.18)/.108)*edge((-.49-x)/.137)*edge((y-.7)/.122)*edge((1.32-y)/.13)
+    const thigh=band(x+.876,.172)*band(y-1.038,.176)
+    const gaskin=band(x+.693,.118)*band(y-.843,.107)
+    p.setZ(i,p.getZ(i)+Math.sign(z)*(compact?.46:1)*outer*(.014*gaskin-.027*thigh))
+   }
    // Semitendinosus behind the stifle and the gluteal shelf above it.
    const u=x+.809+.094*Math.sin((y-1.02)*7)
    d+=band(y-1.154,.242)*(.014*band(u-.106,.127)-.009*band(u,.043)+.008*band(u+.093,.085))

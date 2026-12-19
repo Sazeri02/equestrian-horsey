@@ -175,10 +175,26 @@ for(const low of [true,false])withDetail(low,()=>{
   const p=new T.Group()
   marker(p,0,0,side)
   bake(p,true)
+  assert.equal(p.children.length,1)
   const flag=p.children[0] as T.Mesh
+  const g=flag.geometry,{position,normal,color}=g.attributes
+  assert(g.index!.count/3<=(side>0?114:116)&&position.count<=174)
+  fenceDepth(g)
   for(const z of [-1,1]){
    const eye=new T.Vector3(side*.1,.17,z)
    assert.ok(new T.Raycaster(eye,new T.Vector3(0,0,-z)).intersectObject(flag).length>0,'Invisible flag')
+   // Exclude the pole and both clips. A fold and its change of tone
+   // should survive the static merge and the contact bake on each face.
+   const depth:number[]=[],tone:number[]=[]
+   for(let i=0;i<position.count;i++){
+    if(side*position.getX(i)<.045||normal.getZ(i)*z<=0)continue
+    assert(position.getY(i)>.031&&position.getY(i)<.304)
+    assert(side>0?color.getX(i)>8*color.getY(i):color.getY(i)>.94*color.getX(i))
+    depth.push(position.getZ(i))
+    tone.push(color.getX(i))
+   }
+   assert(Math.max(...depth)-Math.min(...depth)>.04)
+   assert(Math.max(...tone)-Math.min(...tone)>.32)
   }
  }
  for(const c of tracks){

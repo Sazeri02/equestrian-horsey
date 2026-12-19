@@ -132,8 +132,12 @@ export function fieldAudio(data:ArrayBuffer){
   // Let the recording drive more of the ground response. Couple
   // its lower midrange to the soil without amplifying the hard rim.
   const damping=sand?.059:.077
-  const coupling=earth?0:sand?1.4:1.5
-  const support=turf?.92:sand&&!light?.96:1
+  // A gathering or unloading shoe rolls through loose material.
+  // Ease the procedural punch and let the recorded sole and scuff
+  // carry more of the sound without moving the strike.
+  const rolling=h.rolling
+  const coupling=rolling?1.96:earth?0:sand?1.4:1.5
+  const support=rolling?.5:turf?.92:sand&&!light?.96:1
   let compression=0,grainLow=0,rounded=0,shoe=0,sole=0,soil=0,high=0
   const softness=sand?.235:leaves?.297:.386
   const cushion=(earth?.345:sand?.185:.239)*(light?.88:1)
@@ -147,7 +151,7 @@ export function fieldAudio(data:ArrayBuffer){
   // Emphasise the first loading of the hoof on grass and release
   // the lower midrange early. Let
   // the damp turf settle without another click from the fibres.
-  const pulse=rate*(.019+.002*((sample*7)%5)+(fore?0:.004))
+  const pulse=rate*((rolling?.031:.019)+.002*((sample*7)%5)+(fore?0:.004))
   const slope=.033+.003*((sample*3)%7)
   // Let the blades of grass or displaced grit colour the onset. Keep
   // the weight of the low impact without a pitched, ringing decay.
@@ -165,7 +169,7 @@ export function fieldAudio(data:ArrayBuffer){
   const slip=rate*(.027+.003*((sample*5)%11))
   const brush=(light?.106:.099)*(sand?.24:earth?.52:1)*(.56+.073*((sample*7+3)%11))
   const dragAt=.005+.002*((grain*3+sample)%11)
-  const slump=rate*(.031+.004*((sample*5)%8)+(fore?.008:0))
+  const slump=rate*((rolling?.047:.031)+.004*((sample*5)%8)+(fore?.008:0))
   const fold=rate*(.014+.0031*((sample*5+grain)%8)+(fore?0:.006))
   // Local give varies with the recorded take. Blend the leading
   // edge into a displaced layer of turf over the first few ms.

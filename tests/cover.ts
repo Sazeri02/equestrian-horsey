@@ -1,5 +1,7 @@
 import {mastShade,bankHeight,daylightAxis} from '../web/mast'
-import {arenaLight} from '../web/arena-light'
+import {arenaLight,pressLip,pavilionShadow} from '../web/arena-light'
+import {spill} from '../web/floodlights'
+import {BoxGeometry,Vector3} from 'three'
 import {backlitGrass,coverMap,coveredFloor,tipLight} from '../web/cover'
 import {stops} from '../content/circuit'
 import assert from 'node:assert/strict'
@@ -21,10 +23,12 @@ for(const [site,place] of stops.entries()){
  assert(hi>.2&&lo===0)
  if(!site){
   const row=Math.floor(47*height/120)
-  const trace=[26,34.9,39].map(x=>pixels[row*width+Math.floor((x+45)*width/90)])
-  assert(trace[0]===0&&trace[1]>235&&trace[2]>245)
-  const helmet=34.9-2.5*19/31
-  assert(pixels[row*width+Math.floor((helmet+45)*width/90)]<35)
+  const trace=[26,34.9,39,44.16].map(x=>pixels[row*width+Math.floor((x+45)*width/90)])
+  assert.deepEqual(trace.slice(0,3),[0,0,0])
+  assert.ok(trace[3]>245)
+  const sun=daylightAxis(0),helmet=44.16-2.5*sun.x/sun.y
+  const raised=Math.floor((47-2.5*sun.z/sun.y)*height/120)
+  assert(pixels[raised*width+Math.floor((helmet+45)*width/90)]<35)
  }
  console.log(place.city,'cover range',lo,hi)
 }
@@ -65,22 +69,47 @@ for(const [i,venue] of stops.entries()){
   const row=(n:number)=>(pixels[n*width+i]*(1-a)+pixels[n*width+i+1]*a)/255
   return row(j)*(1-b)+row(j+1)*b
  }
+ // Project the actual front fascia through the side-three stand
+ // transform, including its thickness and offset along the rail.
+ const {span,rise,depth,centre,height:h,setback}=pressLip
+ const lip=new BoxGeometry(span,rise,depth).translate(centre,h,-setback)
+ lip.rotateY(3*Math.PI/2).translate(45,0,0)
+ const p=lip.attributes.position,ray=daylightAxis(0),q=new Vector3()
+ let front=Infinity,start=Infinity,end=-Infinity
+ for(let j=0;j<p.count;j++){
+  q.fromBufferAttribute(p,j).addScaledVector(ray,-p.getY(j)/ray.y)
+  front=Math.min(front,q.x);start=Math.min(start,q.z);end=Math.max(end,q.z)
+ }
+ lip.dispose()
+ assert.ok(Math.abs(front-pavilionShadow.front)<1e-5)
+ assert.ok(Math.abs(start-pavilionShadow.start)<1e-5&&Math.abs(end-pavilionShadow.end)<1e-5)
+ assert.ok(front>43&&front<44&&start< -18&&end>42)
  let longest=0,shortest=1
- for(let z=-38;z<=38;z+=.25){
-  const x=32.92-.115*z
+ function edge(sample:(offset:number)=>number){
   let span=0,prev=0
-  for(let i=-50;i<=50;i++){
-   const a=opacity(x+.01*i,z)
+  for(let i=-80;i<=80;i++){
+   const a=sample(.01*i)
    assert.ok(a>=prev-1e-7)
    if(a>=.1&&a<=.9)span+=.01
    prev=a
   }
-  assert.ok(opacity(x-.4,z)===0&&opacity(x+.4,z)>.98)
-  assert.ok(Math.abs(opacity(x,z)-.495)<.09)
+  assert.ok(sample(-.8)===0&&sample(.8)>.98)
+  assert.ok(Math.abs(sample(0)-.495)<.025)
   longest=Math.max(longest,span);shortest=Math.min(shortest,span)
  }
+ for(let z=start+1;z<end-1;z+=.25)edge(d=>opacity(front+d,z))
+ for(let x=44.1;x<44.9;x+=.1){
+  edge(d=>opacity(x,start+d))
+  edge(d=>opacity(x,end-d))
+ }
+ const night=arenaLight(0,true)
+ for(const z of [start,0,end]){
+  for(const x of [0,34.9,front,44.5])assert.equal(night(x,z),spill(x,z))
+  if(z)assert.ok(Math.abs(opacity(front,z)-.2475)<.025)
+ }
+ console.log('Projected east pavilion, metres',{front,start,end})
  console.log('Filtered 10–90 percent penumbra, metres',shortest,longest)
- assert.ok(shortest>=.13&&longest<=.31)
+ assert.ok(shortest>=.58&&longest<=.74)
  for(const sand of [false,true]){
   const [r,g,b]=coveredFloor(sand)
   assert.ok(r>.28&&r<g&&g<.55&&g<b&&b<1)

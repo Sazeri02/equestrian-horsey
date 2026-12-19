@@ -1,5 +1,6 @@
 // Run in the normal Follow camera with a second lens checking the lead change.
 // Both paths start from the same rider aids, including a request at tick 638.
+// SHADE=1 checks the east rail and field from Follow. SAND=1 switches footing.
 // FAST=1 uses Orion through a short combination. Capture the same
 // tenth of a second around the next takeoff from a fixed side angle.
 import {chromium} from 'playwright'
@@ -17,7 +18,7 @@ try{
  p.on('console',m=>{if(m.type()==='error'||m.text().includes('device lost')||m.text().includes('Vertex attribute'))errors.push(m.text().slice(0,250))})
  await p.route('**/flying.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5330/')+'flying.html?graphics='+(gpu?'gpu':'gl'))
- await p.evaluate(async({gpu,low,fast})=>{
+ await p.evaluate(async({gpu,low,fast,sand,day})=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {visit,coursesAt}=await import('/content/circuit.ts'),{empty}=await import('/web/sim.ts')
   const {paceSections,Pace}=await import('/content/pace.ts')
@@ -26,7 +27,7 @@ try{
   if(gpu!==(view.backend==='WebGPU'))throw Error(view.backend)
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
   const mount=fast?1:0
-  const c=visit(coursesAt(0)[3],0,mount,false,gpu),run=new Run(wasm,c,mount,0),zones=paceSections(c)
+  const c=visit(coursesAt(0)[3],0,mount,sand,gpu&&!day),run=new Run(wasm,c,mount,0),zones=paceSections(c)
   view.prepare(c,mount,low,false)
   const {scene,r,actor}=view,root=actor.root
   const camera=new T.PerspectiveCamera(25,800/450,.04,12)
@@ -51,9 +52,14 @@ try{
    if(!fast&&tick>=630&&contact!==630)throw Error('Missed landing '+contact)
    if(!fast&&tick>=666&&change!==666)throw Error('Missed lead change '+change)
    r.info.reset()
-   if(role==='ride'||role==='garden'){
+   if(role==='ride'||role==='garden'||role==='rail'){
     view.draw(s,(tick-prev)/120,tick/120,0,false,6.1,47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),18,run.travelAt(),run.shoesAt(s))
     prev=tick
+    if(role==='rail'){
+     camera.position.set(42.6,1.6,45.2);camera.lookAt(44.4,.41,42.51)
+     camera.far=1500;camera.updateProjectionMatrix()
+     r.render(scene,camera)
+    }
     if(role==='garden'){
      camera.position.set(27,2.3,-45);camera.lookAt(47,4,-70)
      camera.far=1500;camera.updateProjectionMatrix()
@@ -80,11 +86,11 @@ try{
    }
    return {tick,role,score:run.score,phase:s[7],yaw:s[3],lead:s[8],change,contact,launch,calls:r.info.render.drawCalls??r.info.render.calls,triangles:r.info.render.triangles,image:canvas.toDataURL('image/jpeg',.966).split(',')[1]}
   }
- },{gpu,fast,low:process.env.LOW==='1'})
+ },{gpu,fast,day:process.env.SHADE==='1',sand:process.env.SAND==='1',low:process.env.LOW==='1'})
  const results=[]
- const frames=fast?[628,629,630,631,632,633,634,635,636,637,638,639,640]:process.env.BANKS?[604,630,646,660,665,666,690]:process.env.SHORT?[630,650,665,666,670]:[604,614,624,630,638,646,654,660,663,664,665,666,667,668,669,670,674,678,682,686,690]
+ const frames=process.env.SHADE?[604,638,660]:fast?[628,629,630,631,632,633,634,635,636,637,638,639,640]:process.env.BANKS?[604,630,646,660,665,666,690]:process.env.SHORT?[630,650,665,666,670]:[604,614,624,630,638,646,654,660,663,664,665,666,667,668,669,670,674,678,682,686,690]
  for(const tick of frames){
-  const roles=fast?['gather']:tick===frames[0]?['garden','ride','tail']:tick>660&&tick<670&&![665,666].includes(tick)?['tail']:['ride','tail']
+  const roles=process.env.SHADE?(tick===604?['rail','ride']:tick===638?['ride','tail']:['ride']):fast?['gather']:tick===frames[0]?['garden','ride','tail']:tick>660&&tick<670&&![665,666].includes(tick)?['tail']:['ride','tail']
   for(const role of roles){
    const {image,...record}=await p.evaluate(args=>window.draw(...args),[tick,role])
    assert.deepEqual(errors,[])

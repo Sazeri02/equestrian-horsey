@@ -142,7 +142,10 @@ console.log('Front rail flags, height, lift and step',railParties.length,minHem,
 // The upper rail leaves the roof before the ground directly below.
 import {railBoard,railOcclusion} from '../web/perimeter'
 import {daylightAxis} from '../web/mast'
+import {pavilionShadow} from '../web/arena-light'
 const axis=daylightAxis(0)
+const {start,end,along}=pavilionShadow
+const cuts=[start,end].flatMap(z=>[-along,0,along].map(d=>Math.round((z+d)*1000)))
 for(const level of [.312,.696,1.08,1.675]){
  const board=railBoard(120,.094,.088,level)
  const p=board.attributes.position
@@ -154,14 +157,14 @@ for(const level of [.312,.696,1.08,1.675]){
    assert.equal(Math.abs(z),60)
    assert.equal(railOcclusion(45,y,z),0)
   }else{
-   const d=Math.abs(floor)
-   stops.add(Math.round(floor*10))
+   const d=Math.min(floor-start,end-floor)
+   stops.add(Math.round(floor*1000))
    const amount=railOcclusion(45,y,z)
-   assert(Math.abs(amount-(d<49?1:d>49.2?0:.5))<.0001)
+   assert(Math.abs(amount-(d< -along/2?0:d>along/2?1:.5))<.0001)
    assert.equal(railOcclusion(-45,y,z),0)
   }
  }
- assert.equal(stops.size,6)
+ assert.deepEqual(stops,new Set(cuts))
  assert.equal(railOcclusion(45,level,0),1)
 }
 
@@ -193,9 +196,9 @@ for(const low of [true,false]){
    if(h<-.046)assert(color.getX(i)<.45)
    if(Math.abs(Math.abs(x)-span/2)<1e-5)continue
    assert(shade)
-   const intercept=Math.round((x-(h+level)*axis.z/axis.y)*10)
+   const intercept=Math.round((x-(h+level)*axis.z/axis.y)*1000)
    stops.add(intercept)
   }
-  assert.deepEqual(stops,new Set(shade?[-493,-491,-489,489,491,493]:[]))
+  assert.deepEqual(stops,new Set(shade?cuts:[]))
  }
 }
