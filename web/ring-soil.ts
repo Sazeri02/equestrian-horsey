@@ -1,6 +1,6 @@
 import {bankFooting} from './fence-light'
 import {divots,rootWear} from './divots'
-import {litterMap} from './litter'
+import {litterMap,grainSlope} from './litter'
 import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
 import {arenaLight} from './arena-light'
@@ -201,6 +201,13 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const old=mat.onBeforeCompile
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
+  if(fine&&!low){
+   shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`
+    #include <normal_fragment_maps>
+    vec2 scatter=(loose.gb-128./255.)*(closeGain*${grainSlope(sand)});
+    normal=normalize(normal-mat3(viewMatrix)*vec3(scatter.x,0.,scatter.y));
+   `)
+  }
   if(sand){
    shader.uniforms.sandHistory={value:rakedWear.get(mat)}
    shader.vertexShader='varying float sandHeight;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n sandHeight=transformed.y;')
@@ -235,7 +242,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    ${medium}
    ${fine?`
    vec2 speck=mat2(1.69,1.04,-1.04,1.69)*local;
-   float grainValue=texture2D(looseGrain,speck).r-.502;
+   vec3 loose=texture2D(looseGrain,speck).rgb;
+   float grainValue=loose.r-.502;
    float closeGain=1.-smoothstep(.002,.013,max(fwidth(speck.x),fwidth(speck.y)));
    diffuseColor.rgb*=1.+grainValue*closeGain*${sand?'vec3(.92,.99,1.08)':'vec3(1.33,1.12,.84)'};
    `:''}
@@ -245,7 +253,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?'-loose':'')
+ mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?low?'-loose':'-relief':'')
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass&&{...grass,torn:roots?.at}
 }

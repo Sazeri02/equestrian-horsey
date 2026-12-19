@@ -1,6 +1,10 @@
-# Development release · 0.10.360
+# Development release · 0.10.361
 
 ## Current build
+
+[Loose grass and sand](grain-relief.md) catch the light as the camera crosses individual cuttings and grains. Performance keeps its smaller grass texture. Manifest b4d0c1c1ae9d604a lists 49 payloads totalling 15,795,647 bytes. Estimated gzip size is 12,138,541 bytes.
+
+## Previous build · 0.10.360
 
 [The edge of the coat](coat-edge.md) stays lit as the horse turns under the lamps. The WebGPU shader guards against an invalid reflection at grazing angles. Manifest 71aaad9ca76f8468 lists 49 payloads totalling 15,794,779 bytes. Estimated gzip size is 12,138,284 bytes.
 

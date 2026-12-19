@@ -2,6 +2,8 @@ import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMateria
 import type {BankBinder} from './crosslight'
 import {positionWorld,output,uniform,positionLocal,normalMap,materialNormal,cameraViewMatrix,vec4,normalLocal,transformNormalToView,varying,vertexColor,materialEmissive,diffuseColor,cameraPosition,materialColor,texture,mix,float,vec2,vec3,uv,smoothstep} from 'three/tsl'
 import type * as T from 'three'
+import {grainSlope} from './litter'
+import {RGBAFormat} from 'three'
 import {grassBanks} from './sward'
 import {bends,tuftContrast} from './footing-scans'
 import {harrow} from './harrow'
@@ -79,7 +81,8 @@ export function grain(scene:T.Scene,c:Course){
   // or the fallback bump surface when the offline pack is incomplete.
   const slope=teeth.cos().mul(.084).sub(teeth.mul(2).sin().mul(.043)).mul(relief)
   const across=cameraViewMatrix.mul(vec4(rake.x,0,rake.z,0)).xyz
-  m.normalNode=surface.sub(across.mul(slope)).normalize()
+  surface=surface.sub(across.mul(slope)).normalize()
+  m.normalNode=surface
   const ridge=teeth.sin().mul(.043).add(teeth.mul(2).cos().mul(.019))
   shade=shade.mul(relief.mul(ridge).add(1)).mul(sample.g.mul(.76/.49).add(.24).clamp(.59,1.43))
  }else{
@@ -98,7 +101,13 @@ export function grain(scene:T.Scene,c:Course){
   const speck=vec2(local.dot(vec2(1.69,-1.04)),local.dot(vec2(1.04,1.69)))
   const footprint=speck.fwidth()
   const gain=smoothstep(.002,.013,footprint.x.max(footprint.y)).oneMinus()
-  const grain=texture(fine,speck).r.sub(.502).mul(gain)
+  const loose=texture(fine,speck)
+  const grain=loose.r.sub(.502).mul(gain)
+  if(fine.format===RGBAFormat){
+   const scatter=loose.gb.sub(128/255).mul(gain.mul(grainSlope(sand)))
+   const shift=cameraViewMatrix.mul(vec4(scatter.x,0,scatter.y,0)).xyz
+   m.normalNode=surface.sub(shift).normalize()
+  }
   shade=shade.mul((sand?vec3(.92,.99,1.08):vec3(1.33,1.12,.84)).mul(grain).add(1))
  }
  if(scan){

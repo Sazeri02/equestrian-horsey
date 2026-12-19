@@ -94,7 +94,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.360** corrects [the sheen at grazing angles](coat-edge.md). Check the view from the opposite side under different light.
+The current build **0.10.361** adds [fine surface relief](grain-relief.md) on the two detailed settings. Look for crawling highlights around the toe when panning low across a print.
+
+Build **0.10.360** corrects [the sheen at grazing angles](coat-edge.md). Check the view from the opposite side under different light.
 
 Build **0.10.359** follows [the thigh through collection](thigh-roll.md). Review the black edge on the grey under floodlights.
 
