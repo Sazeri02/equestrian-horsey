@@ -4,7 +4,9 @@ An independent single-player equestrian game with an international Grand Prix mo
 
 [Development status and next checks](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
-**Development build 0.10.359** moves [the underside of each thigh](docs/thigh-roll.md) with the forward swing of the hind leg.
+**Development build 0.10.360** clears [black flashes along the coat](docs/coat-edge.md) under WebGPU lighting.
+
+Build 0.10.359 moves [the underside of each thigh](docs/thigh-roll.md) with the forward swing of the hind leg.
 
 Build 0.10.358 softens [the crease across the outer thigh](docs/thigh-line.md) as each hind leg swings.
 

@@ -9,7 +9,7 @@ Development has resumed on `main`. See the [current build](#build-history) for c
 ### Next ride
 
 1. Start a **new** Athens Challenge with Thalia on grass. Watch fence 12 from Trackside and behind the saddle. In the reference clear ride at 120 simulation ticks per second, tick 14947 is on approach, 15060 is near the apex, 15120 is immediately before landing and 15180 is recovery. Other runs can have different timing.
-2. Repeat with **Sienna** (chestnut, mount 2) and **Selene** (dapple grey, mount 3), then sand under floodlights. Follow the line from the tail root through the thigh to the hock. Check both leads, the trailing leg and the moment weight transfers forward. The six [standing views](../evidence/circuit/hind-support-357/herd.jpg) cover the revised stance. [Build 359](thigh-roll.md) shows the two horses gathering before takeoff and after landing. Review the chest and belly of the grey for black streaks at grazing angles and the lower thigh of both mounts in extension.
+2. Repeat with **Sienna** (chestnut, mount 2) and **Selene** (dapple grey, mount 3), then sand under floodlights. Follow the line from the tail root through the thigh to the hock. Check both leads, the trailing leg and the moment weight transfers forward. The six [standing views](../evidence/circuit/hind-support-357/herd.jpg) cover the revised stance. [Build 359](thigh-roll.md) shows the two horses gathering before takeoff and after landing. The [coat comparison](coat-edge.md) covers black streaks under the chest in WebGPU. Check the opposite side on a physical GPU and review the lower thigh of both mounts in extension.
 3. Compare with the original uploads, which remain outside Git. In `horse1.mp4`, watch 6051.55–6057.55 s for the chestnut, 6157.55–6161.85 s for the bay landing, and 6174.12–6180.62 s for the turn and extension. In `horse2.mp4`, use 49.55–58.55 s for hind-leg separation behind the rider and 75.55–79.65 s for weight transfer. For the next arena and rider review, `horse1.mp4` at 6181–6194 s shows visor shadow and supporters lifting a flag, followed by a moving rider close-up around 6199–6202 s.
 
 ### What to preserve
@@ -94,7 +94,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.359** follows [the thigh through collection](thigh-roll.md). Review the black edge on the grey under floodlights.
+The current build **0.10.360** corrects [the sheen at grazing angles](coat-edge.md). Check the view from the opposite side under different light.
+
+Build **0.10.359** follows [the thigh through collection](thigh-roll.md). Review the black edge on the grey under floodlights.
 
 Build **0.10.358** blends [the thigh into the gaskin](thigh-line.md). Review the outline of the hindquarters on the grey and chestnut in a full jump.
 

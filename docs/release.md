@@ -1,6 +1,10 @@
-# Development release · 0.10.359
+# Development release · 0.10.360
 
 ## Current build
+
+[The edge of the coat](coat-edge.md) stays lit as the horse turns under the lamps. The WebGPU shader guards against an invalid reflection at grazing angles. Manifest 71aaad9ca76f8468 lists 49 payloads totalling 15,794,779 bytes. Estimated gzip size is 12,138,284 bytes.
+
+## Previous build · 0.10.359
 
 [Hindquarters in motion](thigh-roll.md) shows the effect of two new shape targets as each leg swings forward. Settings now reads the build number from the package. Manifest 92a9bf80ba1b3144 lists 49 payloads totalling 15,794,377 bytes. Estimated gzip size is 12,138,113 bytes.
 

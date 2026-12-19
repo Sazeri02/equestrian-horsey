@@ -1,5 +1,5 @@
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalView,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import {sheen,sheenRoughness,diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalView,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
 import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
 import {pigment} from './coat'
 
@@ -107,9 +107,26 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
     // after the shadow and canopy multipliers.
     const direct=model.direct.bind(model)
     model.direct=(light,builder)=>{
-     direct(light,builder)
+     // In r180 the WebGPU direct sheen divides by zero when both
+     // clamped cosines vanish. This can happen on a visible edge
+     // where the combed normal faces away from the camera. Replace
+     // only that term, retaining environment sheen and energy balance.
+     const useSheen=model.sheen
+     model.sheen=false
+     try{direct(light,builder)}finally{model.sheen=useSheen}
      const L=vec3(light.lightDirection),half=L.add(positionViewDirection)
      const H=half.mul(half.dot(half).max(1e-7).inverseSqrt())
+     if(useSheen){
+      // Charlie distribution and Neubelt visibility. Limit visibility
+      // to one as in WebGL, bounding the denominator before division.
+      const nl=normalView.dot(L).clamp(),nv=normalView.dot(positionViewDirection).clamp()
+      const nh=normalView.dot(H).clamp()
+      const power=sheenRoughness.pow2().reciprocal()
+      const distribution=nh.pow2().oneMinus().max(1/128).pow(power.mul(.5)).mul(power.add(2)).div(2*Math.PI)
+      const denominator=nl.add(nv).sub(nl.mul(nv)).mul(4).max(1)
+      const reflected=model.sheenSpecularDirect as typeof anisotropyT
+      reflected.addAssign(vec3(light.lightColor).mul(sheen).mul(distribution).mul(nl.div(denominator)))
+     }
      const longitudinal=H.dot(along).sub(.115),crosswise=H.dot(lateral)
      const lobe=longitudinal.mul(longitudinal).mul(-29).sub(crosswise.mul(crosswise).mul(10)).exp2()
      const weight=hide.w.oneMinus().mul(polishGain).mul(hide.x).mul(band.mul(.168).add(.076).add(bloom.mul(.056)))
