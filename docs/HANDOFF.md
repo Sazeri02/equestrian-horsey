@@ -98,7 +98,9 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.363** includes [a slow-motion lead change and the grass recording](flying-change.md). Check the hock outline in the next stride and watch the horse settle between closely spaced obstacles.
+The current build **0.10.364** includes [moving views of turf and sand](diagonal-light.md). Check that the highlights stay on the footing during turns, especially under grazing light.
+
+Build **0.10.363** includes [a slow-motion lead change and the grass recording](flying-change.md). Check the hock outline in the next stride and watch the horse settle between closely spaced obstacles.
 
 Build **0.10.362** includes [landing footage, the distant ridges and audio comparisons](landing-light.md). Check the quicker changes of lead, the dark muzzle and the canter rhythm beside the stands.
 

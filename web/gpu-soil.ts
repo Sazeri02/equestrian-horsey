@@ -5,7 +5,7 @@ import type * as T from 'three'
 import {grainSlope} from './litter'
 import {RGBAFormat} from 'three'
 import {grassBanks} from './sward'
-import {bends,tuftContrast} from './footing-scans'
+import {bends,diagonal,tuftContrast} from './footing-scans'
 import {harrow} from './harrow'
 import {rollPattern} from './mowing'
 import {fineLayer,soilScan,rakedWear} from './ring-soil'
@@ -53,6 +53,12 @@ export function grain(scene:T.Scene,c:Course){
  let shade=materialColor.rgb.mul(1)
  const scan=soilScan.get(source)
  const p=coord.mul(vec2(scan?.repeat.x??1,scan?.repeat.y??1))
+ const fine=fineLayer.get(source)
+ const speck=vec2(local.dot(vec2(1.69,-1.04)),local.dot(vec2(1.04,1.69)))
+ const footprint=speck.fwidth()
+ const gain=smoothstep(.002,.013,footprint.x.max(footprint.y)).oneMinus()
+ const angle=diagonal(sand)
+ const q=vec2(p.dot(vec2(angle.x,-angle.y)),p.dot(vec2(angle.y,angle.x)))
  let bent=p
  let surface=materialNormal
  if(scan&&source.normalMap){
@@ -60,7 +66,15 @@ export function grain(scene:T.Scene,c:Course){
    bent=bent.add(vec2(p.dot(vec2(x,y)),p.dot(vec2(u,v))).sin().mul(amount))
   }
   const n=texture(source.normalMap,bent).rgb
-  surface=normalMap(n,vec2(source.normalScale.x,source.normalScale.y))
+  // normalMap decodes 0..1 to -1..1 after combining the two layers.
+  const {c:cosine,s:sine,centre,weight}=angle
+  let field=n
+  if(fine?.format===RGBAFormat){
+   const wide=texture(source.normalMap,q).rg.sub(vec2(.5,centre))
+   const slope=vec2(wide.dot(vec2(cosine,sine)),wide.dot(vec2(-sine,cosine)))
+   field=vec3(n.xy.add(slope.mul(gain.oneMinus().mul(weight))),n.z)
+  }
+  surface=normalMap(field,vec2(source.normalScale.x,source.normalScale.y))
   m.normalNode=surface
   m.userData.scan=source.userData.scan
  }
@@ -95,12 +109,8 @@ export function grain(scene:T.Scene,c:Course){
   const tuft=texture(tex,cutUV).g.div(.258).sub(.97).clamp(-.42,.57)
   shade=shade.mul(vec3(1.06,1,1.16).mul(shine).add(1)).mul(vec3(.49,.46,.36).mul(tuft.mul(contrast.clump)).add(1))
  }
- const fine=fineLayer.get(source)
  if(fine){
   // Same footprint and mip selection on the floor and each printed patch.
-  const speck=vec2(local.dot(vec2(1.69,-1.04)),local.dot(vec2(1.04,1.69)))
-  const footprint=speck.fwidth()
-  const gain=smoothstep(.002,.013,footprint.x.max(footprint.y)).oneMinus()
   const loose=texture(fine,speck)
   const grain=loose.r.sub(.502).mul(gain)
   if(fine.format===RGBAFormat){
@@ -111,7 +121,6 @@ export function grain(scene:T.Scene,c:Course){
   shade=shade.mul((sand?vec3(.92,.99,1.08):vec3(1.33,1.12,.84)).mul(grain).add(1))
  }
  if(scan){
-  const q=vec2(p.dot(vec2(.284,-.217)),p.dot(vec2(.217,.284)))
   const map=mix(texture(scan,bent).rgb,texture(scan,q).rgb,sand?.32:.18)
   if(sand){
    const value=map.div(vec3(.298,.221,.127)).dot(vec3(.38,.49,.13))

@@ -233,7 +233,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    // Use the same warped coordinates for the scan's normal and colour.
    // Expand the normal chunk before adding the slope of the rake marks.
    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',
-    T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','st'))
+    T.ShaderChunk.normal_fragment_maps.replaceAll('vNormalMapUv','st')
+     .replace('mapN.xy *= normalScale;',scan.normal+'\nmapN.xy *= normalScale;'))
    shader.uniforms.surfaceColour={value:scan.albedo}
    shader.fragmentShader='uniform sampler2D surfaceColour;\n'+shader.fragmentShader
   }
@@ -253,7 +254,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-bend':'')+(fine?low?'-loose':'-relief':'')
+ mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-diagonal':'')+(fine?low?'-loose':'-relief':'')
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass&&{...grass,torn:roots?.at}
 }

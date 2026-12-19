@@ -28,7 +28,39 @@ assert.equal(tones.size,10)
 // The displaced survey grid may bend, but must never reverse. Bound
 // the largest singular value of each displacement derivative for every
 // possible phase. The cosine multipliers can only reduce these norms.
-import {bends} from '../web/footing-scans'
+import {bends,diagonal,scannedSoil,loadFootingScans} from '../web/footing-scans'
+import * as T from 'three'
+// Differentiate a smooth height field sampled in the rotated basis. A
+// forward rotation instead of its transpose tilts the lit face sideways.
+for(const sand of [false,true]){
+ const {x,y,c,s,weight,centre}=diagonal(sand)
+ assert(Math.abs(c*c+s*s-1)<1e-12&&weight>0&&weight<1&&Math.abs(centre-.5)<.01)
+ const f=(u:number,v:number)=>Math.sin(x*u-y*v)+Math.cos(y*u+x*v)
+ const h=1e-5
+ for(let i=-9;i<=9;i++){
+  const u=i*.81,v=i*i*.29,a=Math.cos(x*u-y*v),b=-Math.sin(y*u+x*v)
+  const dx=(f(u+h,v)-f(u-h,v))/(2*h),dy=(f(u,v+h)-f(u,v-h))/(2*h)
+  assert(Math.hypot(dx-(c*a+s*b)*Math.hypot(x,y),dy-(-s*a+c*b)*Math.hypot(x,y))<1e-8)
+ }
+}
+const previous=globalThis.Image
+try{
+ const mock=class { async decode(){} }
+ globalThis.Image=mock as unknown as typeof Image
+ await loadFootingScans()
+ for(const sand of [false,true])for(const low of [false,true]){
+  const mat=new T.MeshStandardMaterial()
+  const scan=scannedSoil(mat,sand,low,false)
+  assert(scan)
+  assert.equal(scan.normal.includes('texture2D(normalMap,turn)'),!low)
+  assert.equal(scan.normal.includes('1.-closeGain'),!low)
+  assert.equal(T.ShaderChunk.normal_fragment_maps.split('mapN.xy *= normalScale;').length,2)
+  mat.dispose()
+ }
+}finally{
+ if(previous)globalThis.Image=previous
+ else Reflect.deleteProperty(globalThis,'Image')
+}
 let distortion=0
 for(const {x,y,u,v,amount} of bends){
  const sum=x*x+y*y+u*u+v*v,det=x*v-y*u

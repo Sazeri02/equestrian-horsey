@@ -30,6 +30,15 @@ const distortion=bends.map(({x,y,u,v,amount})=>
  `+${amount}*sin(mat2(${x},${u},${y},${v})*scanUV)`
 ).join('')
 
+// The broad scan runs on a diagonal. The slope of its height field in
+// the original tangent basis is the transpose of that UV transform.
+// Separate the rotation from the strength to avoid scaling the slope twice.
+export function diagonal(sand:boolean){
+ const x=.284,y=.217,length=Math.hypot(x,y)
+ // The scanned sand has a slight average green-channel bias. Remove
+ // it before rotating or the field leans in one direction in distant mips.
+ return {x,y,c:x/length,s:y/length,centre:sand?.494:.5,weight:sand?.54:.72}
+}
 export function tuftContrast(banks:boolean){
  return banks?{scan:.68,clump:.53}:{scan:1.12,clump:1}
 }
@@ -65,10 +74,15 @@ export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,san
    diffuseColor.rgb*=clamp(1.+${tuftContrast(banks).scan}*(cover-1.),.36,1.85)
      *(1.+drySpot*vec3(.34,-.09,.06));
  `
- return {albedo,fragment:`
+ const {x,y,c,s,centre,weight}=diagonal(sand)
+ return {albedo,normal:low?'':`
+   vec2 wideSlope=texture2D(normalMap,turn).rg-vec2(.5,${centre});
+   vec2 tangentSlope=mat2(${c},-${s},${s},${c})*wideSlope;
+   mapN.xy+=tangentSlope*(${2*weight}*(1.-closeGain));
+ `,fragment:`
    vec2 scanUV=vNormalMapUv;
    vec2 st=scanUV${distortion};
-   vec2 turn=mat2(.284,.217,-.217,.284)*scanUV;
+   vec2 turn=mat2(${x},${y},-${y},${x})*scanUV;
    vec3 principal=texture2D(surfaceColour,st).rgb;
    vec3 mottling=texture2D(surfaceColour,turn).rgb;
    vec3 sampled=mix(principal,mottling,${sand?'.32':'.18'});

@@ -1,6 +1,10 @@
-# Development release · 0.10.363
+# Development release · 0.10.364
 
 ## Current build
+
+[Grass and sand](diagonal-light.md) carry the diagonal layer of the scanned surface into the lighting calculation in Balanced and Cinematic. The Performance path keeps its original samples. Manifest 016773fd0de6148a lists 49 payloads totalling 15,807,245 bytes. Estimated gzip size is 12,144,381 bytes.
+
+## Previous build · 0.10.363
 
 [The flying change](flying-change.md) keeps the locks of the tail moving through the first hind beat. Grass contacts vary over a longer interval. The jacket, chestnut coat and planted banks have more definition. Manifest e14a22e5e081dd10 lists 49 payloads totalling 15,806,611 bytes. Estimated gzip size is 12,144,039 bytes.
 
