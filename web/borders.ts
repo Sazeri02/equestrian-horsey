@@ -47,18 +47,23 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   const flex:number[]=[],flutter:number[]=[]
   const leaves=low?14:21,pairs=low?8:12
   for(let i=0;i<leaves;i++){
-   const a=i*2.4+.15*r(),h=i/leaves,L=.89-.61*h+.13*r(),d=Math.cos(a),e=Math.sin(a)
-   const color=[0x20482c,0x596e32,0x385c29,0x798033][(i+k)%4]
-   const stem=(t:number)=>timber
-    ?.942+t*(1.4+.2*h)-t*t*(1.66-.77*h)
-    :.29+t*(2.13+.45*h)-t*t*(1.91-.66*h)
+   // The long outer leaves lean towards one side. The younger spears
+   // reach up through the crown, exposing lighter yellow-green blades.
+   const a=i*2.4+.23*r(),h=i/leaves,d=Math.cos(a),e=Math.sin(a)
+   const L=.818-.48*h+.105*r()+.071*d,curve=.098*Math.sin(2*a+.72)
+   const rise=.17*Math.cos(a-.36)+.09*Math.sin(3*a+1.6)
+   const color=(h>.72?[0x73953b,0x8e9e42,0x659045,0x869333]:
+    [0x295830,0x667a32,0x3c6d2d,0x768837])[(i+k)%4]
+   const stem=(t:number)=>(timber
+    ?.942+t*(1.42+.17*h)-t*t*(1.64-.7*h)
+    :.29+t*(2.13+.45*h)-t*t*(1.91-.66*h))+rise*t*(1-.64*t)
    const arc=(t:number)=>.044+L*t*(.43+.57*t)
    const point=(t:number,w:number,drop:number,b:number,col=color)=>{
-    const l=arc(t)
+    const l=arc(t),bend=w+curve*t*t
     const load=(.62+.38*h)*t*t
     flex.push(load)
     flutter.push(load*(.004*Math.sin(3*a+1.8*t)+w*.074))
-    return vertex(d*l-e*w,stem(t)-drop,e*l+d*w,col,b)
+    return vertex(d*l-e*bend,stem(t)-drop,e*l+d*bend,col,b)
    }
    for(let j=0;j<=pairs;j++){
     const t=.045+.955*j/pairs,w=.012-.009*t
@@ -68,11 +73,11 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    }
    for(let j=0;j<pairs;j++)for(const side of [-1,1]){
     const t=.113+.842*(j+(side>0?.41:0)+.21*(r()-.5))/pairs
-    const reach=(.083+.189*Math.sin(t*3.13))*(.68+.39*r())*(1-.24*h)
+    const reach=(.093+.202*Math.sin(t*3.13))*(.74+.38*r())*(1-.18*h)
     const w=reach*side,shift=(.076+.093*r())*(1-.47*t)
     const tip=Math.min(1.059,t+shift)
     const b=(.62+.71*t)*(.78+.36*r()),drop=reach*(.25+.64*r())
-    const width=(.31+.31*r())/pairs
+    const width=(.41+.33*r())/pairs
     // Stagger the tips and turn the last third of each blade down.
     const n=point(t,0,0,b*.57)
     point(t+shift*.28-width*.53,w*.35,drop*.07+.006,b*.77)
@@ -182,9 +187,12 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   placed.push([x,v])
   const style=room==='athens'&&g.part?3:(g.num-1)%3
   const plant=mesh(sc,bed(style),surface,x,0,-v)
-  plant.rotation.y=g.num*.813+side
-  const variety=Math.cos(g.num*3.8+side*1.17+(c.circuit?.site??0)*.89)
-  plant.scale.set(.944+.052*variety,.94+.089*variety,.944+.052*variety)
+  // Each part of a combination shares its number. Turn the asymmetric
+  // crowns between parts and vary height independently of the footprint.
+  plant.rotation.y=g.num*.813+side+2.4*g.part+.54*Math.sin(.45*x+.38*v)
+  const seed=g.num*3.8+side*1.17+(c.circuit?.site??0)*.89
+  const width=.944+.052*Math.cos(seed)
+  plant.scale.set(width,.94+.089*Math.cos(seed+2*g.part),width)
   plant.name='Flower border'
   beds.push({plant,near:plant.geometry,far:distant.get(plant.geometry)!})
  }

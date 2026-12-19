@@ -24,7 +24,7 @@ export function polePose(f:ReturnType<typeof fall>,t:number){
 }
 export const timbres=['grass','sand','earth','water','wood','cup','pole','scuff','leather','buckle','breath'] as const
 export type Timbre=typeof timbres[number]
-export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean}
+export type Hit={tick:number,kind:Timbre,level:number,sample:number,pan:number,limb:number,rate:number,light?:boolean,turf?:boolean,grassMix?:number,rolling?:boolean,yielding?:number}
 type Listener={u:number,v:number,rightX:number,rightV:number}
 export function space(l:Listener,x:number,v:number,near:boolean){
  const dx=x-l.u,dv=v-l.v,d=Math.hypot(dx,dv)
@@ -118,6 +118,18 @@ export class Impacts{
     pace-(landing?.085:0)+.048*change-.017*outside*gallop)
    const foot=this.hits[this.hits.length-1]
    if(kind==='earth'&&mix>0)foot.grassMix=mix
+   const softGround=kind==='earth'?mix:kind==='water'?0:1
+   if(!landing&&softGround&&(s[6]===1||s[6]===2)){
+    // A trotting diagonal takes weight together, but each hoof lands
+    // on a different patch. At a walk the load passes one foot at a time.
+    const ground=.59*Math.sin(.62*s[1]+1.33*s[2])+.41*Math.sin(3.07*s[1]-2.02*s[2])
+    const share=s[6]===2?.46:.28
+    const bearing=share*ground+(1-share)*firm
+    // Restore the half decibel lost as the heel settles. Fade the
+    // response across the grass at the edge of a packed track.
+    foot.level*=(1+.06*softGround)*Math.sqrt(1+.81*bearing*softGround)
+    foot.yielding=softGround*clamp((fore?.56:.68)+(s[6]===1?.06:-.06)-.36*firm)
+   }
    if(!landing&&s[6]>=3&&kind!=='water'){
     // Sample the ground beneath the start of this stride. In a straight
     // run all four feet share a patch, even after a seek. As the horse
@@ -175,7 +187,12 @@ export class Impacts{
    if(force>.09){
     const sand=c.mode===1||c.circuit?.sand
     const mix=pasture(c,e.u,e.v)
-    this.add('scuff',s,e.u,e.v,force*(sand?.059:.031),i,sand?.78:1.08,!sand&&(c.mode===0||c.mode===3||mix===1))
+    // At low speed the hoof rolls off its toe and brushes loose
+    // material even with very little drive. Ease out on tight turns.
+    const turf=c.mode===0||c.mode===3?1:mix
+    const low=!e.impression?.landing&&(s[6]===1||s[6]===2)
+    const brush=low?clamp((force-.09)*32)*(1-force)*(sand?.35:.75*turf):0
+    this.add('scuff',s,e.u,e.v,(force+brush)*(sand?.059:.031),i,sand?.78:1.08,!sand&&turf===1)
     if(!sand&&mix>0&&mix<1)this.hits[this.hits.length-1].grassMix=mix
    }
   }

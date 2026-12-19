@@ -1,5 +1,9 @@
 import type {BufferGeometry} from 'three'
 
+// Sparse samples of the underside, in the same local frame as the batch.
+// The ground bake only needs the lowest occupied cell in each column.
+export const fenceFeet=new WeakMap<BufferGeometry,Float32Array>()
+
 // Short-range occlusion between fixed panels, mouldings, rails and feet.
 // Work in the merged fence's local coordinates before its course rotation.
 // The falling poles are separate children and never enter the grid.
@@ -39,6 +43,16 @@ export function fenceDepth(g:BufferGeometry){
    }
   }
  }
+ const feet:number[]=[]
+ const top=Math.min(H,Math.ceil(oy+.26*scale))
+ for(let z=0;z<D;z++)for(let x=0;x<W;x++){
+  const offset=x+z*plane
+  for(let y=0;y<top;y++)if(cells[offset+y*W]){
+   feet.push((x+.5-ox)/scale,Math.max(0,(y-oy)/scale),(z+.5-oz)/scale)
+   break
+  }
+ }
+ fenceFeet.set(g,new Float32Array(feet))
  // Sample the cone in a tangent frame. The first samples are offset
  // more than a cell from the plane to limit self shading on bevels.
  const ring=Math.sqrt(3)*.5

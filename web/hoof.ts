@@ -17,6 +17,12 @@ function striae(t:number,a:number){
  const wave=49*t+1.12*Math.sin(12*t+1.2*Math.cos(a))+.53*Math.sin(4*a+t)
  return Math.sin(wave)*(.51+.29*Math.cos(26*t+a)+.19*Math.sin(5*a))
 }
+function finishMap(rgba:Uint8Array,w:number,h:number){
+ const map=new T.DataTexture(rgba,w,h)
+ map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter
+ map.magFilter=T.LinearFilter;map.needsUpdate=true
+ return map
+}
 // Fine vertical horn tubules cross much wider growth rings. Map the
 // two quarters in opposite directions, meeting at the toe and heel.
 // The first column is neutral for the sole, fasteners and fringe.
@@ -36,14 +42,61 @@ function growth(){
   rgba[k]=rgba[k+1]=rgba[k+2]=Math.round(204+tone)
   rgba[k+3]=255
  }
- const map=new T.DataTexture(rgba,w,h)
- map.generateMipmaps=true;map.minFilter=T.LinearMipmapLinearFilter
- map.magFilter=T.LinearFilter;map.needsUpdate=true
- return map
+ return finishMap(rgba,w,h)
 }
 const rings=growth()
 const hornFinish=new T.MeshStandardMaterial({vertexColors:true,map:rings,bumpMap:rings,bumpScale:.00081,roughnessMap:rings,roughness:.81,color:new T.Color(1.25,1.25,1.25)})
-const iron=new T.MeshStandardMaterial({color:0x968c81,roughness:.33,metalness:.65})
+// The shoe is creased along each branch to seat the nail heads. Keep
+// the toe smooth. The two quarters share one small strip of worn iron.
+const nails=[[.71,.032],[1.021,.029],[1.356,.025]]
+function fullering(){
+ const w=256,h=32,rgba=new Uint8Array(w*h*4)
+ for(let i=0;i<w;i++){
+  const t=2.61*(i+.5)/w,crease=clip((t-.28)*8)*clip((2.06-t)*6)
+  const distance=Math.min(...nails.map(([a])=>Math.abs(t-a)))
+  for(let j=0;j<h;j++){
+   const u=(j+.5)/h,across=Math.abs(u-.44)
+   const channel=crease*clip((.19-across)*18)
+   const head=Math.max(distance/.041,across/.145)
+   const rim=clip((1.42-head)*5),seat=clip((1-head)*6)
+   const wear=.84+.12*clip((.25-u)*8)-.14*clip((u-.76)*5)
+   const light=wear-.39*channel-.25*rim+.64*seat+.033*Math.sin(32*t+u)
+   const k=4*(j*w+i)
+   rgba[k]=rgba[k+1]=rgba[k+2]=Math.round(255*clip(light))
+   rgba[k+3]=255
+  }
+ }
+ return finishMap(rgba,w,h)
+}
+const iron=new T.MeshStandardMaterial({color:0x928c84,map:fullering(),roughness:.53,metalness:.64})
+
+// From the bulbs to the apex, in millimetres. The frog has two low
+// heels with a deep sulcus between them and a single softer point.
+// Embed its upper edges in the cup while leaving the shoe load-bearing.
+function frog(wall:T.Group){
+ const rows=[
+  [-76,14,15,2],[-69,21,6,4],[-58,24,5,7],[-46,26,5,8],
+  [-32,24,5.5,6],[-20,21,6.5,3],[-6,18,7.5,1],[9,14,9,0],
+  [21,10,10,0],[32,6,12,0],[41,2,18,0]
+ ]
+ const points:number[]=[],tones:number[]=[],faces:number[]=[],colour=new T.Color(0x504338)
+ const n=12
+ for(const [x,width,base,depth] of rows)for(let j=0;j<=n;j++){
+  const u=2*j/n-1,groove=Math.exp(-((u/.235)**2))
+  const y=base+depth*groove+14*u**4
+  const shade=.94-.65*groove*depth/8-.62*u**4+.06*Math.sin(.23*x+u)
+  const k=points.length/3
+  points.push(x*.001,y*.001,width*u*.001)
+  tones.push(colour.r*shade,colour.g*shade,colour.b*shade)
+  if(k>n&&j)faces.push(k-n-2,k-1,k,k,k-n-1,k-n-2)
+ }
+ const g=new T.BufferGeometry()
+ g.setIndex(faces)
+ g.setAttribute('position',new T.Float32BufferAttribute(points,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+ g.computeVertexNormals();g.userData.preserveTint=true
+ mesh(wall,g,0x504338)
+}
 export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  const groupFoot=group(root),wall=group(groupFoot)
  const {length:a,width:b,point}=outline(fore)
@@ -90,30 +143,31 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  // Share the outer profile with the wall, including the narrower
  // quarters of the hind feet. Fan out from the shallow central cup.
  const soleStart=wall.children.reduce((sum,o)=>sum+(o as T.Mesh).geometry.attributes.position.count,0)
- const underside=withDetail(false,()=>loft(wall,0x514236,[
-  [.019,0,0],[.018,a*.32,b*.32],[.015,a*.61,b*.61],
+ const underside=withDetail(false,()=>loft(wall,0x806d54,[
+  [.021,0,0],[.020,a*.32,b*.32],[.016,a*.61,b*.61],
   [.011,a-.016,b-.016],[.009,a-.009,b-.009],[.009,a,b]
  ],detail))
  const sole=underside.geometry.attributes.position
+ const groove=(x:number,z:number)=>Math.abs(z)-(.019-.25*x)
+ const cleft=(x:number,z:number)=>pad(groove(x,z)/.007)*clip((.042-x)/.021)
  for(let i=0;i<sole.count;i++){
   const row=Math.floor(i/detail),j=i%detail
   const angle=j/detail*2*Math.PI
-  const cleft=pad((Math.abs(Math.sin(angle))-.47)/.19)*clip(-Math.cos(angle))
+  const x=sole.getX(i),z=sole.getZ(i)*(1+(fore?.045:-.11)*Math.cos(angle))
+  // The collateral grooves flank the frog. Two horn bars turn back
+  // from the heels and stand proud of the sole alongside each groove.
+  const bar=pad((groove(x,z)-.012)/.006)*clip(-x/.034)
   if(row===5)sole.setXYZ(i,vertices.getX(j),vertices.getY(j),vertices.getZ(j))
-  else sole.setXYZ(i,sole.getX(i),sole.getY(i)+.002*cleft*Math.sin(Math.PI*row/5),
-   sole.getZ(i)*(1+(fore?.045:-.11)*Math.cos(angle)))
+  else sole.setXYZ(i,x,sole.getY(i)+(row>0&&row<4?.003*cleft(x,z)-.002*bar:0),z)
  }
  underside.geometry.computeVertexNormals()
- for(const s of [-1,1]){
-  const branch=oval(wall,0x241c1a,-.018,.014,s*.014,.054,.009,.0095)
-  branch.rotation.y=s*.24
- }
+ frog(wall)
  // A flat clinch follows the horn at the exact surface triangle.
  // A point sampled from the underside misses the slope of the wall.
  const fasteners=wall.children.reduce((sum,o)=>sum+(o as T.Mesh).geometry.attributes.position.count,0)
  {
   const base=V(),toward=V(),up=V(),out=V(),rot=new T.Matrix4()
-  for(const side of [-1,1])for(const [angle,h] of [[.71,.032],[1.021,.029],[1.356,.025]]){
+  for(const side of [-1,1])for(const [angle,h] of nails){
    const j=Math.round((1+side*angle/(Math.PI*2))*detail)%detail
    let i=detail+j
    while(vertices.getY(i+detail)<h)i+=detail
@@ -209,14 +263,20 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
    const dust=.35*clip((.032-h)*45)*(.6+.4*Math.cos(9*a))
    light+=grain+ring+band+growth+dust-.30*pad((t-.99)/.08)
   }
+  if(i>=soleStart&&i<soleStart+sole.count){
+   light*=1.15-.44*clip((h-.012)/.009)-.42*cleft(xyz.getX(i),xyz.getZ(i))
+  }
   pigment.setXYZ(i,pigment.getX(i)*light,pigment.getY(i)*light,pigment.getZ(i)*light)
  }
  // An open U with a flat bearing surface and a bevel along each edge.
- const positions:number[]=[],indices:number[]=[],n=low?18:40
+ const positions:number[]=[],indices:number[]=[],shoeUV:number[]=[],n=low?18:40
  const ring=[[.001,.002],[.003,0],[.015,0],[.017,.002],[.017,.009],[.001,.01]]
  for(let j=0;j<=n;j++){
   const t=-2.61+5.22*j/n
-  for(const [inset,y] of ring)positions.push(...point(t,inset,y).toArray())
+  for(const [inset,y] of ring){
+   positions.push(...point(t,inset,y).toArray())
+   shoeUV.push(Math.abs(t)/2.61,(inset-.001)/.016)
+  }
   for(let k=0;j>0&&k<6;k++){
    const p=j*6+k,q=j*6+(k+1)%6
    indices.push(p-6,p,q,q,q-6,p-6)
@@ -225,6 +285,7 @@ export function hoof(root:T.Object3D,fore:boolean,sock:boolean,low:boolean){
  for(let j=1;j<5;j++)indices.push(0,j,j+1,n*6,n*6+j+1,n*6+j)
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setIndex(indices)
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(shoeUV,2))
  geometry.computeVertexNormals()
  mesh(groupFoot,geometry,iron)
  return groupFoot

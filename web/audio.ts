@@ -94,6 +94,15 @@ export class ArenaAudio{
  strike(a:BaseAudioContext,h:Hit,b:AudioBuffer,at:number,dest:AudioNode){
   const src=a.createBufferSource(),env=a.createGain(),pan=a.createStereoPanner()
   src.buffer=b;src.playbackRate.value=h.rate;env.gain.value=h.level;pan.pan.value=h.pan
+  if(h.yielding){
+   // At a walk or trot the sole takes weight as the heel sinks.
+   // Ease into the existing brush without triggering another sound.
+   const lift=h.level*h.yielding
+   env.gain.value=h.level-.82*lift
+   const turf=h.kind!=='sand'
+   env.gain.setTargetAtTime(h.level+(turf?1.16:.79)*lift,at,.03/h.rate)
+   env.gain.setTargetAtTime(h.level,at+(turf?.045:.037)/h.rate,.014/h.rate)
+  }
   src.connect(env).connect(pan).connect(dest)
   this.track(src);src.start(at)
  }

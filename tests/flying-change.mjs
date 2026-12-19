@@ -1,6 +1,7 @@
 // Run in the normal Follow camera with a second lens checking the lead change.
 // Both paths start from the same rider aids, including a request at tick 638.
 // SHADE=1 checks the east rail and field from Follow. SAND=1 switches footing.
+// CONTACT=1 uses a low lens at 1A plus the shoe and saddle just after takeoff.
 // FAST=1 uses Orion through a short combination. Capture the same
 // tenth of a second around the next takeoff from a fixed side angle.
 import {chromium} from 'playwright'
@@ -52,11 +53,16 @@ try{
    if(!fast&&tick>=630&&contact!==630)throw Error('Missed landing '+contact)
    if(!fast&&tick>=666&&change!==666)throw Error('Missed lead change '+change)
    r.info.reset()
-   if(role==='ride'||role==='garden'||role==='rail'){
+   if(role==='ride'||role==='garden'||role==='rail'||role==='feet'){
     view.draw(s,(tick-prev)/120,tick/120,0,false,6.1,47,0,0,run.sinceTouchdown(s),false,false,run.prepared,run.leanAt(s),run.lookAt(s),18,run.travelAt(),run.shoesAt(s))
     prev=tick
     if(role==='rail'){
      camera.position.set(42.6,1.6,45.2);camera.lookAt(44.4,.41,42.51)
+     camera.far=1500;camera.updateProjectionMatrix()
+     r.render(scene,camera)
+    }
+    if(role==='feet'){
+     camera.position.set(32.9,.90,33.3);camera.lookAt(31.45,.22,30.2)
      camera.far=1500;camera.updateProjectionMatrix()
      r.render(scene,camera)
     }
@@ -68,7 +74,13 @@ try{
    }else{
     actor.pose(s,tick/120,0,run.sinceTouchdown(s),false,run.prepared,run.leanAt(s),run.lookAt(s),18,run.shoesAt(s))
     root.updateMatrixWorld(true)
-    if(fast){
+    if(role==='shoe'){
+     camera.position.set(-3.20,.45,.41).applyMatrix4(root.matrixWorld)
+     camera.lookAt(new T.Vector3(-.85,.79,0).applyMatrix4(root.matrixWorld))
+    }else if(role==='seat'){
+     camera.position.set(-3.31,2.19,.29).applyMatrix4(root.matrixWorld)
+     camera.lookAt(new T.Vector3(-.25,1.71,0).applyMatrix4(root.matrixWorld))
+    }else if(fast){
      camera.position.set(.51,1.42,4.65).applyMatrix4(root.matrixWorld)
      camera.lookAt(new T.Vector3(0,1.48,0).applyMatrix4(root.matrixWorld))
     }else{
@@ -88,9 +100,11 @@ try{
   }
  },{gpu,fast,day:process.env.SHADE==='1',sand:process.env.SAND==='1',low:process.env.LOW==='1'})
  const results=[]
- const frames=process.env.SHADE?[604,638,660]:fast?[628,629,630,631,632,633,634,635,636,637,638,639,640]:process.env.BANKS?[604,630,646,660,665,666,690]:process.env.SHORT?[630,650,665,666,670]:[604,614,624,630,638,646,654,660,663,664,665,666,667,668,669,670,674,678,682,686,690]
+ const contact=process.env.CONTACT==='1'
+ const frames=contact?(gpu?[604,638,660]:[604,630,638,646,660,665,690]):process.env.SHADE?[604,638,660]:fast?[628,629,630,631,632,633,634,635,636,637,638,639,640]:process.env.BANKS?[604,630,646,660,665,666,690]:process.env.SHORT?[630,650,665,666,670]:[604,614,624,630,638,646,654,660,663,664,665,666,667,668,669,670,674,678,682,686,690]
  for(const tick of frames){
-  const roles=process.env.SHADE?(tick===604?['rail','ride']:tick===638?['ride','tail']:['ride']):fast?['gather']:tick===frames[0]?['garden','ride','tail']:tick>660&&tick<670&&![665,666].includes(tick)?['tail']:['ride','tail']
+  const close=tick===604?['feet','ride','seat','shoe']:tick===638?['ride','tail','shoe']:[630,646,665].includes(tick)?['tail']:['ride']
+  const roles=contact?close:process.env.SHADE?(tick===604?['rail','ride']:tick===638?['ride','tail']:['ride']):fast?['gather']:tick===frames[0]?['garden','ride','tail']:tick>660&&tick<670&&![665,666].includes(tick)?['tail']:['ride','tail']
   for(const role of roles){
    const {image,...record}=await p.evaluate(args=>window.draw(...args),[tick,role])
    assert.deepEqual(errors,[])

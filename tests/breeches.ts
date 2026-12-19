@@ -18,6 +18,12 @@ for(const low of [false,true]){
   throw Error('Missing garment ring at '+s)
  }
  const cool=(k:number)=>c.getZ(k)/c.getX(k)
+ // Trace the yoke from the centre seam towards the hip. Its warm
+ // cloth gives way to the grip first on the inside, then at the back.
+ const inside=n-Math.round(n/12),yoke=row(-.161)
+ assert(cool(yoke+3*n/4)>cool(yoke+inside)+.065)
+ assert(cool(row(0)+inside)>cool(row(0))+.05)
+ assert(cool(row(.119))>cool(row(0))+.065)
  const knee=row(.8)
  assert(cool(row(.35))>cool(knee)+.065)
  assert(cool(knee+3*n/4)>cool(knee)+.065)

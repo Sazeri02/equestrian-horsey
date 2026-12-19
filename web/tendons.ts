@@ -55,6 +55,12 @@ export function tendons(g:T.BufferGeometry){
    const back=ease((-u-.008)/.07)
    spread=taper*across*(.17*bell(y-.488,.041)-(.143+.076*back)*bell(y-.562,.058))
    heel=taper*back*.0046*bell(y-.542,.043)
+   // Expose the point of the hock by scooping the cord above it
+   // and the cannon below it, keeping the tip inside its old reach.
+   const rim=taper*ease((.65-y)/.031)
+   const rear=rim*ease((-.845-x)/.092)*ease(Math.abs(y-.575)/.034)
+   heel+=rear*(.008*bell(y-.53,.033)+.0076*bell(y-.616,.027))
+   spread-=rim*across*(.052*bell(y-.552,.06)*ease((-.84-x)/.062)+.05*bell(x+.89,.033)*bell(y-.61,.051))
   }
   const outer=Math.tanh(across/.046)
   // Attenuate the sculpt over long, narrow facets in the source mesh.

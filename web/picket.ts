@@ -9,22 +9,29 @@ export function tub(vertex:(x:number,y:number,z:number,color:number,b:number)=>n
   const x=Math.cos(a),z=Math.sin(a)
   return vertex(x*d-z*w,y,z*d+x*w,col,b)
  }
- // A little depth at each top catches the sun even in the chase view.
+ // Cut adjacent boards to the same joint line, with a narrow reveal
+ // at both radii. Let the widths vary without opening up the seams.
  const boards=40,paint=0xf0f2ed
+ function joint(i:number){
+  const t=i*tau/boards
+  return t+.014*Math.sin(17*t)+.009*Math.cos(7*t)
+ }
  for(let i=0;i<boards;i++){
-  const a=i*tau/boards,h=.245+.009*r(),b=.86+.15*r()
-  const n=radial(a,.745,-.004,-.055,paint,b*.58)
-  radial(a,.745,-.004,.055,paint,b*.58)
-  radial(a,.752,h,.055,paint,b)
-  radial(a,.752,h,-.055,paint,b)
-  radial(a,.718,h,-.055,paint,b)
-  radial(a,.718,h,.055,paint,b)
+  const a=joint(i)+.002,b=joint(i+1)-.002
+  const h=.246+.008*r()+.004*Math.sin(4*a),light=.87+.13*r()
+  const heel=light*(.59+.066*Math.cos(9*a))
+  const n=radial(a,.747,-.004,0,0xdcd9c6,heel)
+  radial(b,.747,-.004,0,0xdcd9c6,heel)
+  radial(b,.754,h,0,paint,light)
+  radial(a,.754,h,0,paint,light)
+  radial(a,.72,h,0,paint,light*1.12)
+  radial(b,.72,h,0,paint,light*1.12)
   for(const faces of [ix,far])faces.push(n,n+3,n+2,n+2,n+1,n,n+3,n+4,n+5,n+5,n+2,n+3)
   if(!low)for(const s of [-1,1]){
-   const q=radial(a,.746,0,.055*s,paint,.39)
-   radial(a,.752,h,.055*s,paint,.66)
-   radial(a,.718,h,.055*s,paint,.55)
-   radial(a,.718,0,.055*s,paint,.32)
+   const edge=s<0?a:b,q=radial(edge,.747,-.004,0,paint,.39)
+   radial(edge,.754,h,0,paint,.66)
+   radial(edge,.72,h,0,paint,.55)
+   radial(edge,.72,-.004,0,paint,.32)
    if(s<0)ix.push(q,q+2,q+1,q,q+3,q+2)
    else ix.push(q,q+1,q+2,q,q+2,q+3)
   }
@@ -53,16 +60,21 @@ export function tub(vertex:(x:number,y:number,z:number,color:number,b:number)=>n
   radial(a,d-.024,y+.064,0,bark,.33)
   trunk.push(n,n+3,n+1,n,n+2,n+3,n+1,n+3,n+4,n+4,n+3,n+2)
  }
- // Rosettes with a darker centre and turned leaves over the rim.
+ // Grow the trailing rosettes in clumps. Only curl the tips down
+ // once they project beyond the painted boards.
  const count=low?155:320
  for(let i=0;i<count;i++){
   const a=i*2.4,t=Math.sqrt(r()),d=.14+.51*t
-  const h=.51-.152*t*t+.106*r(),w=.027+.048*r(),u=.05+.148*r()
-  const drift=.109*(r()-.5),green=[0x345322,0x729038,0x4b7022,0x819d4b][i%4]
+  const clump=.5+.5*Math.sin(5*a+1.13*Math.sin(3*a))
+  const h=.495-.15*t*t+.095*r()+.037*clump,w=.032+.052*r()
+  const u=.064+.147*r()+(.059+.045*t*t)*clump
+  const drift=.129*(r()-.5),green=[0x396027,0x8ba441,0x598629,0x92ae53][i%4]
+  const over=Math.min(1,Math.max(0,(d+u-.761)/.103))
+  const fall=.08*t**3+(.095+.112*clump)*over
   const n=radial(a,d,.217,0,0x233710,.56)
   radial(a,d+u*.45,h-.044,-w,green,.64)
-  radial(a,d+u*.45,h-.022,w,green,1.05)
-  radial(a,d+u,h-.117*t**4,drift,green,1.24)
+  radial(a,d+u*.45,h-.017,w,green,1.05)
+  radial(a,d+u,h-fall,drift,green,1.24+.27*clump)
   ix.push(n,n+1,n+2,n+2,n+1,n+3)
   if(i%3===0)far.push(n,n+1,n+2,n+2,n+1,n+3)
  }

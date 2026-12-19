@@ -1,4 +1,5 @@
 import {bankFooting} from './fence-light'
+import {fenceContact} from './fence-contact'
 import {divots,rootWear} from './divots'
 import {litterMap,grainSlope} from './litter'
 import {mastShade} from './mast'
@@ -101,6 +102,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    }
   }
   divots(data,w,h,c,seed,sand,sun,roots)
+  fenceContact(scene,data,w,h)
   ctx.putImageData(buffer,0,0)
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
   ctx.scale(density,density);ctx.translate(45,60)
@@ -115,36 +117,9 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    ctx.fillStyle=grad;ctx.fillRect(-1,-1,2,2);ctx.restore()
   }
   const dx=-sun.x/sun.y,dz=-sun.z/sun.y
-  // Baked contact at each actual base, including the collecting gate
-  // outside the live shadow camera. Leave the diffuse core at night.
-  const base=new T.Vector3()
-  scene.traverse(o=>{
-   if(o.userData.numberFoot){
-    o.updateWorldMatrix(true,false)
-    const {x,z}=base.copy(o.userData.numberFoot).applyMatrix4(o.matrixWorld)
-    shadow(x,z,.638,.638,.76)
-   }
-   if(!o.userData.planters)return
-   o.updateWorldMatrix(true,false)
-   for(const local of o.userData.planters){
-    const {x,z}=base.copy(local).applyMatrix4(o.matrixWorld)
-    shadow(x,z,.335,.335,.77)
-    if(!c.night)shadow(x+.27*dx,z+.27*dz,.41,.41,.29)
-   }
-  })
-  function bed(x:number,z:number,timber:boolean){
-   if(timber){
-    shadow(x+.24*dx,z+.24*dz,1.01,.98,.52)
-    shadow(x,z,.96,.96,.78)
-    return
-   }
-   shadow(x+.43*dx,z+.43*dz,1.72,1.6,.54)
-   shadow(x,z,1.36,1.36,.62)
-  }
-  for(const o of scene.children)if(o.name==='Flower border'&&o instanceof T.Mesh)bed(o.position.x,o.position.z,o.geometry.userData.timber)
   for(const g of c.g){
+   if(g.k===1)continue // Fixed jumping feet were baked from the actual batch.
    const [x,v]=g.p,[a,b]=g.d,angle=Math.atan2(a,b)
-   if(g.k===1)shadow(x+.5*a*g.l,-v-.5*b*g.l,g.w*.83,1.31+g.l,.21,angle)
    for(const side of [-1,1]){
     const d=(g.w/2+(g.k?.39:.14))*side
     const u=x+b*d,z=-v+a*d

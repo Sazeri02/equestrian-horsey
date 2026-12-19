@@ -1,6 +1,10 @@
-# Development release · 0.10.366
+# Development release · 0.10.367
 
 ## Current build
+
+[The stride between fences](bearing.md) shows how the raised foot, hock and rider read in motion, with contact shadows and fuller planting around the first combination. Manifest 9ffb459d3864bec1 lists 49 payloads totalling 15,816,561 bytes. Estimated gzip size is 12,149,017 bytes.
+
+## Previous build · 0.10.366
 
 [Athens in daylight](press-shadow.md) uses the east pavilion geometry and the sun to place the shadow on both the ground and the rail. The revised gallop transfers weight between the feet. The lower cheek follows the exhale and the tail settles in layers. Manifest 2fb8f193eebe0a7f lists 49 payloads totalling 15,812,959 bytes. Estimated gzip size is 12,147,218 bytes.
 

@@ -1,3 +1,4 @@
+import {ArenaAudio} from '../web/audio'
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -222,5 +223,43 @@ for(const mode of [0,3])for(const sand of [false,true]){
   const power=energy(a)
   assert(power>.1&&power<3)
   assert(energy(a.subarray(1200))/power<(light?.22:.12))
+ }
+}
+
+// A brush and a softer onset must keep a single source on the contact
+// tick. Render the gain automation against a minimal Web Audio clock.
+const audio=new ArenaAudio()
+for(const sand of [false,true])for(const gait of [1,2,3,4])for(const landing of [false,true]){
+ const c=visit(schooling,0,0,sand),s=new Float32Array(160)
+ s[0]=198;s[15]=15;s[6]=gait;s[4]=[0,1.5,3.3,5.1,7.86][gait]
+ s[19]=landing?.81:-1
+ for(let limb=0;limb<4;limb++){
+  const e={type:1,tick:s[0],value:s[4],index:0,limb,u:3.2+.16*limb,v:-17,plane:0}
+  const fx=new Impacts(),repeat=new Impacts()
+  fx.event(e,c,s)
+  repeat.event(e,c,s)
+  const hit=fx.hits[0]
+  assert.deepEqual(hit,repeat.hits[0])
+  assert.equal(hit.kind,sand?'sand':'grass')
+  assert.equal(hit.tick,s[0])
+  const targets:number[][]=[],starts:number[]=[]
+  const gain={value:0,setTargetAtTime:(...args:number[])=>targets.push(args)}
+  const node={gain,pan:{value:0},playbackRate:{value:0},connect:(next:unknown)=>next,start:(at:number)=>starts.push(at)}
+  const create=()=>node
+  audio.strike({createBufferSource:create,createGain:create,createStereoPanner:create} as unknown as BaseAudioContext,hit,{} as AudioBuffer,3.7,node as unknown as AudioNode)
+  assert.deepEqual(starts,[3.7])
+  if(landing||gait>=3){
+   assert.equal(hit.yielding,undefined)
+   assert.deepEqual(targets,[])
+   assert.equal(gain.value,hit.level)
+  }else{
+   assert(gain.value>0&&gain.value<hit.level)
+   assert.equal(targets.length,2)
+   const [soft,tail]=targets
+   assert(soft[0]>hit.level&&soft[0]<2.17*hit.level)
+   assert(soft[1]===3.7&&tail[1]>soft[1]&&tail[1]<3.77)
+   assert(soft[2]>tail[2]&&tail[2]>0)
+   assert.equal(tail[0],hit.level)
+  }
  }
 }

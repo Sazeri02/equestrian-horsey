@@ -164,11 +164,16 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    // A tonal suede panel wraps the seat and sweeps down the inside
    // of the knee. Broaden the pressed edge on the twelve-sided leg.
    const t=clip((s-.04)/.79)
-   const edge=outer+.52*(1-back)-.63+.89*t*t*(3-2*t)
+   // Turn the back edge under the yoke. The two halves meet in a
+   // shallow dip at the sewn centre, then sweep out over each hip.
+   const yoke=clip((.114-s)/.225)
+   const rise=2.14*Math.max(0,back)*yoke*yoke*(3-2*yoke)
+   const edge=outer+.52*(1-back)-.63+.89*t*t*(3-2*t)+rise
    const d=edge/(low?.43:.17),blend=clip(.5-.5*d)
    const grip=blend*blend*(3-2*blend)
    const welt=(low?.055:.113)*Math.exp(-d*d)
-   tint.multiplyScalar((1-shade+crease)*(1-welt))
+   const lip=rise>0?clip(rise*3)*(low?.038:.077)*Math.exp(-((d-1.21)**2)):0
+   tint.multiplyScalar((1-shade+crease)*(1-welt+lip))
    tint.r*=1-.148*grip
    tint.g*=1-.119*grip
    tint.b*=(1+.21*shade)*(1-.054*grip)

@@ -26,7 +26,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message))
  const click=id=>p.locator('[data-act="'+id+'"]').first().click({force:true})
  await p.goto('http://127.0.0.1:'+server.address().port+'/')
- await p.locator('.home').waitFor()
+ await p.locator('.home').waitFor({timeout:150000})
  await click('full')
  await p.waitForFunction(()=>!!document.fullscreenElement)
  await p.evaluate(()=>document.exitFullscreen())
@@ -37,13 +37,15 @@ try{
   fault=failure
   await click('offline')
   const good=fault==='healthy'
-  await p.waitForFunction(g=>document.getElementById('pack')?.textContent.includes(g?'verified':'failed'),good,{timeout:42000})
+  // The game allows 90 seconds to install and 35 to verify the active
+  // worker. Allow the application to report either outcome on slow hosts.
+  await p.waitForFunction(g=>document.getElementById('pack')?.textContent.includes(g?'verified':'failed'),good,{timeout:132000})
   const stored=await p.evaluate(()=>caches.keys())
   assert.equal(stored.length,good?1:0)
   console.log(failure,'cached packs',stored.length,await p.locator('#pack').innerText())
  }
  await p.context().setOffline(true)
- await p.reload();await p.locator('.home').waitFor()
+ await p.reload();await p.locator('.home').waitFor({timeout:150000})
  console.log('Restarted offline after two failed installations')
  assert.deepEqual(errors,[])
 }finally{await browser.close();server.close()}

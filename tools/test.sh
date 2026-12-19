@@ -59,6 +59,7 @@ npx --no-install tsx tests/spectator.ts
 npx --no-install tsx tests/press.ts
 npx --no-install tsx tests/sun.ts
 npx --no-install tsx tests/fence-light.ts
+npx --no-install tsx tests/fence-contact.ts
 npx --no-install tsx tests/floodlights.ts
 npx --no-install tsx tests/crosslight.ts
 npx --no-install tsx tests/wings.ts
@@ -98,6 +99,7 @@ npx --no-install tsx tests/turf.ts
 npx --no-install tsx tests/litter.ts
 npx --no-install tsx tests/clippings.ts
 npx --no-install tsx tests/horn.ts
+npx --no-install tsx tests/sole.ts
 npx --no-install tsx tests/mowing.ts
 npx --no-install tsx tests/sward.ts
 npx --no-install tsx tests/summer.ts

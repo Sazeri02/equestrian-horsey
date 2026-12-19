@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {PerspectiveCamera,SkinnedMesh,Triangle,Vector3} from 'three'
+import {Matrix4,PerspectiveCamera,SkinnedMesh,Triangle,Vector3} from 'three'
 import {visit,coursesAt} from '../content/circuit'
 import {paceSections,Pace} from '../content/pace'
 import {Run} from '../web/run'
@@ -46,6 +46,30 @@ function taper(horse:SkinnedMesh,top:number){
  return left(top+40)-left(top)
 }
 
+// Follow the rear edge of the cannon, calcaneus and Achilles tendon.
+// In the plane of flexion, the point should stand proud of the line
+// from the cannon to the tendon even with the hock fully extended.
+function hockPoint(horse:SkinnedMesh,side:number){
+ const p=horse.geometry.attributes.position,idx=horse.geometry.index!.array
+ const samples=[.53,.575,.615].map(y=>{
+  let back=0,u=-1,v=-1,t=0
+  for(let i=0;i<idx.length;i++){
+   const j=idx[i],k=idx[i%3===2?i-2:i+1]
+   if(j>=k||p.getZ(j)*side<=0||(p.getY(j)<y)===(p.getY(k)<y))continue
+   const w=(y-p.getY(j))/(p.getY(k)-p.getY(j))
+   const x=p.getX(j)+w*(p.getX(k)-p.getX(j))
+   if(x<back){back=x;u=j;v=k;t=w}
+  }
+  assert(back<-.88)
+  return ()=>horse.getVertexPosition(u,new Vector3()).lerp(horse.getVertexPosition(v,new Vector3()),t)
+ })
+ return (axis:Matrix4)=>{
+  const inverse=axis.clone().invert()
+  const [base,point,cord]=samples.map(sample=>sample().applyMatrix4(inverse).setZ(0))
+  return cord.sub(base).normalize().cross(point.sub(base)).z
+ }
+}
+
 for(const level of ['compact','regular','cinematic']){
  const low=level==='compact'
  const bytes=readFileSync(low?'public/thalia-lite.glb':'public/thalia.glb')
@@ -63,9 +87,9 @@ for(const level of ['compact','regular','cinematic']){
    if(Math.abs(p.getY(i)-.484)<.013)shaft.push(i)
    if(Math.abs(p.getY(i)-.562)<.013)joint.push(i)
   }
-  return {leg,shaft,joint}
+  return {leg,shaft,joint,relief:hockPoint(horse,leg-1)}
  })
- let room=Infinity,min=Infinity,max=0,frames=0
+ let room=Infinity,min=Infinity,max=0,frames=0,shallow=Infinity,deep=0
  for(let tick=1;tick<=690;tick++){
   const cmd=empty();cmd[6]=0;cmd[2]=Number(zones[run.j]===Pace.Extend)
   if(tick<=3)cmd[5]=1
@@ -84,8 +108,10 @@ for(const level of ['compact','regular','cinematic']){
    assert(inset>8&&inset<(low?compact:detailed))
   }
   const inverse=bones[0].matrix.clone().invert()
-  for(const {leg,shaft,joint} of legs){
+  for(const {leg,shaft,joint,relief} of legs){
    const axis=bones[5+4*leg].matrix
+   const depth=relief(axis)
+   shallow=Math.min(shallow,depth);deep=Math.max(deep,depth)
    const hock=landmarks(leg)[2].applyMatrix4(axis).applyMatrix4(inverse)
    const lateral=new Vector3(0,0,1).transformDirection(axis)
    let radius=0
@@ -117,6 +143,7 @@ for(const level of ['compact','regular','cinematic']){
    frames++
   }
  }
- console.log({level,frames,min,max,clearance:room})
+ console.log({level,frames,min,max,clearance:room,shallow,deep})
+ assert(shallow>.004&&deep<.028)
  assert(frames===22&&min>1.25&&max<1.56&&room>0)
 }
