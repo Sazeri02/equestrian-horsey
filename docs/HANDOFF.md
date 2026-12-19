@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Development has resumed on `main`. See the [current build](#build-history) for changes and visual evidence. Sustained photorealism on console-class hardware remains an open goal.
+**Development paused at 0.10.368 on `main` at the owner’s request.** Start with the [checkpoint, tests and remaining work](checkpoint-368.md) and [ten arena comparisons](checkpoint-368.md#ten-arenas). The playable code is at [1245258](https://github.com/Sazeri02/equestrian-horsey/commit/1245258dbb707361177ea69d9fc7990b4c0fdff3). Sustained photorealism on console-class hardware remains an open goal.
 
 [Play the packaged build](#run-it) · [Standing comparison](../evidence/circuit/thigh-line-358/stance.jpg) · [Both rendering paths](thigh-line.md) · [Build history](#build-history) · [Full backlog](#work-to-resume-in-priority-order)
 
@@ -14,7 +14,7 @@ The current evidence uses software rendering. The earlier eight-effort guided We
 
 With the tail and hock changes installed, the hock profile check measured minimum clearance of 40.4 mm on the regular mesh and 36.8 mm on Cinematic between the tail and the sphere enclosing each posed joint band. The broader two-lead test uses different protective volumes and poses. Its smallest margin was 6.5 mm. Neither test covers every strand against the full moving leg.
 
-Keep the six studio assignments coordinated through a shared baseline. The current responsibilities are horse anatomy, rider and facial performance, movement and IK, architecture and light, course detail and spectators, and sound. Check the main branch and assign separate working copies before parallel edits. Re-run mixed scene tests after integration, especially when lighting changes affect the colour tests or when animal shape changes affect clearance and hair.
+All six agents finished their work and reviews before the pause. They covered horse anatomy, rider and facial performance, movement and IK, architecture and light, course detail and spectators, and sound. If the owner resumes parallel development, start each assignment on the same revision with a separate working copy. Re-run mixed scene tests after integration, especially when lighting changes affect the colour tests or when animal shape changes affect clearance and hair.
 
 ### Next ride
 

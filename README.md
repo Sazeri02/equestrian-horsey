@@ -2,7 +2,7 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-[Development status and next checks](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it)
+**Development paused at 0.10.368.** [Handoff and test results](docs/checkpoint-368.md) · [Ten arena views](docs/checkpoint-368.md#ten-arenas) · [Run the packaged game](docs/HANDOFF.md#run-it)
 
 **Development build 0.10.368** refines [the rider’s eyes and the lead change](docs/focus.md), adds detail to the coat and number markers, and softens the temporary hoof sounds while recordings load.
 

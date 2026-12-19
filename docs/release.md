@@ -2,6 +2,8 @@
 
 ## Current build
 
+Development is paused. The [0.10.368 handoff](checkpoint-368.md) records the offline check, test results, camera comparisons and open art review.
+
 [Looking through the turn](focus.md) shows the rider’s eyes, the horse’s forelegs and the first combination. Both renderers matched the full park when turning the camera and seeking back. Manifest e401e22865aca8e9 lists 49 payloads totalling 15,822,141 bytes. Estimated gzip size is 12,151,366 bytes.
 
 ## Previous build · 0.10.367
