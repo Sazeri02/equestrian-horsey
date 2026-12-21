@@ -89,6 +89,14 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  if(gather)normal.applyAxisAngle(lower,gather*(index===1?-.065:.065))
  const turn=Math.sqrt(Math.max(0,b*b-advance*advance))
  const knee=upper.clone().addScaledVector(lower,advance).addScaledVector(normal,(fore?1:-1)*turn)
+ // When the stifle closes tightly, the hock can track a little
+ // outside the flank. Rotate about the stifle–fetlock chord so the
+ // gaskin and cannon keep their lengths and the shoe stays put.
+ if(!fore&&stage>.134&&stage<.973){
+  const close=ease((.485-knee.distanceTo(root))/.205)
+  const flight=ease((stage-.134)/.172)*ease((.973-stage)/.188)
+  if(close>0)knee.sub(upper).applyAxisAngle(lower,(index===0?.296:-.296)*close*flight).add(upper)
+ }
  return {bind,points:[root,upper,knee,end]}
 }
 

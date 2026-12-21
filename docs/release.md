@@ -1,6 +1,16 @@
-# Development release · 0.10.424
+# Development release · 0.10.425
 
 ## Current build
+
+### Room for the hock
+
+At a deep tuck the cannon turns outward around the line from stifle to fetlock. The turn depends on how close the hock is to the hip, with a separate fade near takeoff and landing. It leaves the hoof path, rail tests and simulation unchanged.
+
+* Across 216 Challenge jumps we measured 32,274 hind-leg positions from 26% to 94% of flight. Positions with less than 33 cm between hock and hip fell from 195 to 61. The closest approach rose from 28.5 to 30.9 cm. Peak frame-to-frame motion remained 56.1 mm at 120 Hz.
+* `tests/hock-room.ts` checks 23,232 paired poses with the endpoints held still. Both legs turn by the same amount on opposite sides, the stifle stays fixed and neither bone stretches. The existing skin checks cover 132 schooling and 198 Challenge frames per detail level.
+* The [rear view](../evidence/circuit/hock-425/clearance.jpg) compares the same two moments in schooling, previous build above. A crease remains in the hamstring at maximum compression.
+
+## Previous build · 0.10.424
 
 The angle of the femur and tibia drives a separate skin correction for each leg. A smooth field of 105 samples per side carries the coat, skin and guard hairs together. The shape fades in after push-off and out before landing, leaving all joint matrices, shoes and collision trajectories intact.
 

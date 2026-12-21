@@ -173,6 +173,7 @@ npx --no-install tsx tests/girth.ts
 npx --no-install tsx tests/tread.ts
 npx --no-install tsx tests/tendons.ts
 npx --no-install tsx tests/hock-profile.ts
+npx --no-install tsx tests/hock-room.ts
 npx --no-install tsx tests/withers.ts
 npx --no-install tsx tests/flank.ts
 npx --no-install tsx tests/pelvis.ts
