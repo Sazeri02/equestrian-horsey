@@ -1,6 +1,12 @@
-# Development release · 0.10.414
+# Development release · 0.10.415
 
 ## Current build
+
+The [members’ terrace](../evidence/circuit/kurhaus-415/suites.jpg), [clock above the scoreboard](../evidence/circuit/kurhaus-415/timing.jpg) and [officials’ side](../evidence/circuit/kurhaus-415/return.jpg) show build 414 above and 415 below. The four elevations now have 52 suites with timber screens, planted railings and 115 guests. Two timing rooms rise above the short sides, with hipped roofs, dormers and folded metal seams. The clock indicates a fixed time of day. The digital scoreboard still carries the round time.
+
+At both detail settings, the geometry check cast rays above and beneath each standing guest. The closest pair stand 869 mm apart and the lowest overhead beam is 3.41 m above the deck. Another 850 rays checked the slate roof, and all 11 approaches stayed clear on both settings. The full-detail window study tested 1,845 reflection rays with a maximum traversal of 253 steps out of 512.
+
+## Previous build · 0.10.414
 
 The [trusses](../evidence/circuit/shade-414/trusses.jpg), [lamp bank](../evidence/circuit/shade-414/lamps.jpg) and [corner](../evidence/circuit/shade-414/corner.jpg) show build 413 above and 414 below. A shared sunlight projection follows world positions on the grass, horse, rider and fences. It continues past the boundary onto the paving and advertising panels. The steel is opaque and each fabric panel blocks 72% of direct coverage before filtering. The lamp bank retains a separate analytic shadow. The photographers sample the shade at their stations, and spectators use a simpler lookup based on the curved edge of the roof.
 

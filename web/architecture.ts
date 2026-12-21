@@ -1,3 +1,4 @@
+import {kurhaus} from './kurhaus'
 import {soers} from './soers'
 import {barrelFrame} from './glass-roof'
 import {lunette,palaisArcade} from './grand-palais'
@@ -349,7 +350,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    }
    if(long)palms(g,w)
   }else if(scene==='cable'){
-   gallery(g,w,13,ivory,trim,1)
+   kurhaus(g,side,trim,gold)
    if(long)soers(g,trim,gold,night)
   }else if(scene==='alpine'){
    const n=long?7:5

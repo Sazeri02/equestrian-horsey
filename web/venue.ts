@@ -1,3 +1,4 @@
+import {members} from './kurhaus'
 import {approachSoil} from './passage'
 import {mediaBox} from './media-box'
 import {glazing} from './glazing'
@@ -517,7 +518,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    }
   }
  }
- const balconies=stop.scene==='alpine'&&!dress?lodgeGuests():[]
+ const balconies=dress?[]:stop.scene==='alpine'?lodgeGuests():stop.scene==='cable'?members():[]
  const crowd=terraces(sc,c,performanceMode,bays,guests,balconies)
  const press=dress?undefined:photographers(sc,stop.scene==='cable'&&!c.night?westLane():undefined),flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s);for(const track of broadcasts)track(s)}
