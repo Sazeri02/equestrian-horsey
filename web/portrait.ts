@@ -310,7 +310,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     // Round the temporal corner and leave a narrower crescent
     // of pink conjunctiva on the nasal side of the eye.
     const taper=1-.31*ramp(abs(u),.65,.946)
-    const opening=arch**([.63,.73,.59][which]+.052*u)*(1-.25*duct)*taper
+    const opening=arch**([.63,.73,.59][which]+.052*u)*(1-.286*duct)*taper
     const released=1-amount
     const sweep=arch*(.00149*u*u-.00118*u-.00055+.000123*side*u)
     const y0=[-.00039,-.00058,-.00029][which]+[.00101,.00027,.00149][which]*u-.00058*bell(u-.83,.19)-.00352*arch**(.91+.09*u)+.00022*u*arch+.00053*arch*arch

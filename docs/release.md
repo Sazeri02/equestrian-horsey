@@ -1,6 +1,10 @@
-# Development release · 0.10.435
+# Development release · 0.10.436
 
 ## Current build
+
+The highest-resolution inner corner on one eye opened to 3.939 mm after the globe was rounded. A small change to the falloff around the tear duct restores the intended taper while keeping the globe, iris and central aperture intact. The existing waterline test checks both eyes for all three riders at both detail levels and follows the closure over 30 ticks. It passes without a threshold change.
+
+## Previous build · 0.10.435
 
 The Geneva Cinematic pass builds a 2.11 MiB field of illuminated and total density from the same panels as the visible ceiling. Each source contributes in proportion to its area and luminance, with a fourth-power cosine beam and a soft edge. A finite source area limits brightness directly beneath a panel. The overhead direction is an approximation shared across the ceiling and the field omits moving shadows.
 
