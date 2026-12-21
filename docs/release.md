@@ -1,6 +1,12 @@
-# Development release · 0.10.436
+# Development release · 0.10.437
 
 ## Current build
+
+The new left and right corrective shapes follow the angle of the thigh, lower leg and stifle relative to the trunk. They taper away as the leg reaches and folds. The shape eases off at speed and progressively hands over to the jump fold on takeoff. Across five Athens efforts its influence changed by at most 14.9 percentage points per simulation tick, and seeking to three earlier poses reproduced both weights exactly. The body, short hairs and normals share the field, with a softer highlight on the outside of the thigh. The dock, hocks, hoof targets and physics remain fixed. The crease is still visible when the joint closes.
+
+In the neutral stance the largest horizontal step in the posterior profile at 25 mm vertical intervals fell from 50–66 mm to 13–19 mm across six mounts, both hind legs and three levels of detail. The regression test intersects the actual mesh edges and checks the surface directions through the correction. The [Thalia](../evidence/circuit/stride-437/thalia.jpg) and [Selene](../evidence/circuit/stride-437/selene.jpg) studies show the earlier shape on the left and the new one on the right under the same studio lights.
+
+## Previous build · 0.10.436
 
 The highest-resolution inner corner on one eye opened to 3.939 mm after the globe was rounded. A small change to the falloff around the tear duct restores the intended taper while keeping the globe, iris and central aperture intact. The existing waterline test checks both eyes for all three riders at both detail levels and follows the closure over 30 ticks. It passes without a threshold change.
 

@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.436** The rider’s upper and lower eyelids now meet more closely beside the tear duct, keeping the warm inner rim narrow.
+**Development build 0.10.437** The six horses now have a slimmer, continuous line from buttock to gaskin as the hind leg takes weight. The muscle and coat move together through each stride.
+
+Build 0.10.436 The rider’s upper and lower eyelids now meet more closely beside the tear duct, keeping the warm inner rim narrow.
 
 Build 0.10.435 In Geneva, the 525 LED modules now light the air from their ceiling positions. Overlapping beams merge towards the floor and stay separate near the trusses.
 

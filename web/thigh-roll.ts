@@ -75,21 +75,27 @@ function shape(x:number,y:number,z:number,d:T.Vector3){
  return d.set(dx,dy,dz*Math.sign(z)).multiplyScalar(.001)
 }
 
+export function roll(mesh:T.SkinnedMesh){
+ return pairedShape(mesh,'thigh roll',shape,(x,y,z)=>x>-1.094&&x<-.495&&y>.622&&y<1.305&&Math.abs(z)>.029)
+}
+
 // Use the cofactor of the displacement gradient for the skin normals.
 // Sample the same smooth field on each guard hair.
-export function roll(mesh:T.SkinnedMesh){
+export function pairedShape(mesh:T.SkinnedMesh,label:string,shape:(x:number,y:number,z:number,d:T.Vector3)=>T.Vector3,
+ active:(x:number,y:number,z:number)=>boolean,
+ soften?:(x:number,y:number,z:number,normal:T.Vector3)=>void){
  const g=mesh.geometry,p=g.attributes.position,n=g.attributes.normal
  const pos=g.morphAttributes.position!,norm=g.morphAttributes.normal!,offset=pos.length
  for(let i=0;i<2;i++){
   const shape=new T.BufferAttribute(new Float32Array(p.count*3),3)
-  shape.name=i?'Right thigh roll':'Left thigh roll'
+  shape.name=(i?'Right ':'Left ')+label
   pos.push(shape)
   norm.push(new T.BufferAttribute(new Float32Array(p.count*3),3))
  }
  const h=.0004,b=V(),dx=V(),dy=V(),dz=V(),normal=V(),q=V()
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-  if(x<=-1.094||x>=-.495||y<=.622||y>=1.305||Math.abs(z)<=.029)continue
+  if(!active(x,y,z))continue
   const j=offset+Number(z>0)
   shape(x,y,z,b).toArray(pos[j].array,3*i)
   shape(x+h,y,z,dx).sub(shape(x-h,y,z,b)).multiplyScalar(.5/h);dx.x++
@@ -99,7 +105,20 @@ export function roll(mesh:T.SkinnedMesh){
   q.crossVectors(dy,dz).multiplyScalar(normal.x)
   q.addScaledVector(b.crossVectors(dz,dx),normal.y)
   q.addScaledVector(b.crossVectors(dx,dy),normal.z)
-  q.normalize().sub(normal).toArray(norm[j].array,3*i)
+  q.normalize()
+  if(soften){
+   b.fromBufferAttribute(p,i).add(dx.fromBufferAttribute(pos[j],i))
+   soften(b.x,b.y,b.z,q)
+   // Keep the interpolated normal clear of zero as the moving
+   // sheet takes over from the sharply folded surface beneath it.
+   const cosine=q.dot(normal)
+   if(cosine<.16){
+    q.addScaledVector(normal,-cosine)
+    if(q.lengthSq()<.000001)q.copy(normal)
+    else q.setLength(.9871).addScaledVector(normal,.16).normalize()
+   }
+  }
+  q.sub(normal).toArray(norm[j].array,3*i)
  }
  mesh.updateMorphTargets()
  return (side:number,value:number)=>{mesh.morphTargetInfluences![offset+Number(side>0)]=value}

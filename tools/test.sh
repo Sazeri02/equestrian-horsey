@@ -162,6 +162,7 @@ npx --no-install tsx tests/guard.ts
 npx --no-install tsx tests/thigh.ts
 npx --no-install tsx tests/hamstring.ts
 npx --no-install tsx tests/thigh-roll.ts
+npx --no-install tsx tests/thigh-line.ts
 npx --no-install tsx tests/trail-skin.ts
 npx --no-install tsx tests/gaskin-skin.ts
 npx --no-install tsx tests/tail-rebound.ts
