@@ -22,13 +22,13 @@ export function sunWindow(sun:T.DirectionalLight){
 // onto the level riding surface. Positive Z increases down the texture.
 // Scanline spans include the lower bound only, even on shared diagonals.
 export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object3D,finite=false,opacity=255){
- const density=width/90,height=data.length/width
+ const density=width/90
  const sx=sun.x/sun.y,sz=sun.z/sun.y
  const p=new T.Vector3(),q=new T.Vector2()
  root.updateWorldMatrix(true,true)
  root.traverseVisible(o=>{
   if(!(o instanceof T.Mesh)||!o.castShadow||o instanceof T.InstancedMesh)return
-  const g=o.geometry as T.BufferGeometry,v=g.attributes.position,index=g.index
+  const g=o.geometry as T.BufferGeometry,v=g.attributes.position
   const X=new Float32Array(v.count),Y=new Float32Array(v.count)
   for(let i=0;i<v.count;i++){
    p.fromBufferAttribute(v,i).applyMatrix4(o.matrixWorld)
@@ -37,23 +37,36 @@ export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object
    X[i]=(q.x+45)*density-.5
    Y[i]=(q.y+60)*density-.5
   }
-  const end=Math.min(index?index.count:v.count,g.drawRange.start+g.drawRange.count)
-  for(let i=g.drawRange.start;i<end;i+=3){
-   let a=index?index.getX(i):i,b=index?index.getX(i+1):i+1,c=index?index.getX(i+2):i+2
-   if(Y[a]>Y[b]){const t=a;a=b;b=t}
-   if(Y[b]>Y[c]){const t=c;c=b;b=t}
-   if(Y[a]>Y[b]){const t=a;a=b;b=t}
-   const first=Math.max(0,Math.ceil(Y[a])),last=Math.min(height,Math.ceil(Y[c]))
-   if(first>=last)continue
-   const slope=(X[c]-X[a])/(Y[c]-Y[a])
-   for(let j=first;j<last;j++){
-    const d=j<Y[b]?a:b,e=j<Y[b]?b:c
-    const u=X[a]+(j-Y[a])*slope,w=X[d]+(j-Y[d])*(X[e]-X[d])/(Y[e]-Y[d])
-    const left=Math.max(0,Math.ceil(Math.min(u,w))),right=Math.min(width,Math.ceil(Math.max(u,w)))
-    if(left<right)data.fill(opacity,j*width+left,j*width+right)
+  spans(data,width,g,X,Y,opacity)
+ })
+}
+
+export function spans(data:Uint8Array,width:number,g:T.BufferGeometry,X:Float32Array,Y:Float32Array,opacity=255){
+ const height=data.length/width
+ const index=g.index?.array
+ const end=Math.min(index?index.length:X.length,g.drawRange.start+g.drawRange.count)
+ for(let i=g.drawRange.start;i<end;i+=3){
+  let a=index?index[i]:i,b=index?index[i+1]:i+1,c=index?index[i+2]:i+2
+  // A projected leaf or bevel contained between two sample lines
+  // cannot mark a pixel. Skip the vertex sort and edge divisions.
+  const row=Math.ceil(Y[a])
+  if(row===Math.ceil(Y[b])&&row===Math.ceil(Y[c]))continue
+  if(Y[a]>Y[b]){const t=a;a=b;b=t}
+  if(Y[b]>Y[c]){const t=c;c=b;b=t}
+  if(Y[a]>Y[b]){const t=a;a=b;b=t}
+  const first=Math.max(0,Math.ceil(Y[a])),last=Math.min(height,Math.ceil(Y[c]))
+  if(first>=last)continue
+  const slope=(X[c]-X[a])/(Y[c]-Y[a])
+  for(let j=first;j<last;j++){
+   const d=j<Y[b]?a:b,e=j<Y[b]?b:c
+   const u=X[a]+(j-Y[a])*slope,w=X[d]+(j-Y[d])*(X[e]-X[d])/(Y[e]-Y[d])
+   const left=Math.max(0,Math.ceil(Math.min(u,w))),right=Math.min(width,Math.ceil(Math.max(u,w)))
+   if(left<right){
+    if(right-left<8)for(let u=left;u<right;u++)data[j*width+u]=opacity
+    else data.fill(opacity,j*width+left,j*width+right)
    }
   }
- })
+ }
 }
 
 // The glass roof spreads a distant rail shadow across a few centimetres

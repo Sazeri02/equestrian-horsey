@@ -1,3 +1,4 @@
+import {bridgeFooting} from './hall-floor'
 import {courtTraffic,courtShadow,previousTests} from './court-bed'
 import {bankFooting} from './fence-light'
 import {fenceContact} from './fence-contact'
@@ -116,6 +117,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   fenceContact(scene,data,w,h)
   ctx.putImageData(buffer,0,0)
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
+  if(c.circuit?.site===8)bridgeFooting(scene,ctx,low)
   ctx.scale(density,density);ctx.translate(45,60)
   trackWear(ctx,c,seed,sand)
   railShade(ctx,c,sun)

@@ -1,6 +1,14 @@
-# Development release · 0.10.417
+# Development release · 0.10.418
 
 ## Current build
+
+The [number two wing](../evidence/circuit/bridges-418/wing.jpg) shows the previous lighting above and the new lighting below. Look below the red planks and next to the sign. Each bank has one coverage mask. A pixel can lose that bank’s contribution once, even if several objects line up along the same ray. The result is filtered and stored in the sand colour when the course loads. Movable poles keep using the live directional shadow so a rail cannot leave its silhouette behind.
+
+The test compares the projected coverage with 53,264 ray intersections. The worst error was less than half a step on the 8-bit mask. Duplicating all the fixed objects and hiding the movable poles left the mask unchanged.
+
+The projection pass reuses transformed obstacle vertices and skips triangles that fit between sampled rows. Six alternating trials on the 24-gate Challenge course in the cloud browser reduced median preparation time from 337 to 254 ms at full detail and from 132 to 98 ms on compact. The original and optimised masks matched at both detail settings. These measurements cover this preparation step only.
+
+## Previous build · 0.10.417
 
 Compare the [jump](../evidence/circuit/ceiling-417/across.jpg) and [landing](../evidence/circuit/ceiling-417/landing.jpg) with 416 above and 417 below. The main light and the two side lights point towards three actual modules from the middle of the ring. The reflection probe samples the radiance of all 525 panels, integrating each direction over a four by four footprint. The probe remains fixed at the centre.
 
