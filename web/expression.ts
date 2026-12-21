@@ -6,6 +6,7 @@ const bell=(x:number,w:number)=>Math.exp(-(x*x)/(w*w))
 
 // Stretch the lip contour in the bind pose. Use the same transform
 // for pigment, muscle attachments and both renderers during a breath.
+export const wingOffset=[.0128,.01443,.01198] as const
 export const mouthWidth=[1.047,1.173,.979] as const
 export const cornerRise=[.00137,-.00056,.00036] as const
 export const lipRise=(a:number,rider:number)=>cornerRise[rider]*ramp(a,.006,.022)
@@ -44,11 +45,16 @@ export function sculptExpression(g:T.BufferGeometry,which:number){
    // through the lower cheek. Stop below the eye and before the strap.
    const inset=bell(line,.0017)*bell(lipZ,.014)
    const pull=focus?0:1-ramp(((width-.032)/.022)**2+((line-.47*(width-.022))/.018)**2,0,1)
+   // Lift the wing with the upper cheek on effort. Open farther
+   // outwards as the rider exhales. Keep the septum and lip seam
+   // steady and let the existing morph normals follow the new roll.
+   const flare=bell(a-wingOffset[which],.0061)*bell(y+.031,.0062)*ramp(a,.0028,.009)
    const dx=focus?.72*cheek+.63*brow-.78*lips:-.94*jaw+.32*lips-1.32*inset-.52*pull
    const dy=focus?1.26*cheek-1.51*brow-.72*corner-.87*lips*Math.tanh(line/.004):
     -2.12*jaw+2.19*lips*(1-ramp(width,.012,.023))*Math.tanh(line/.00185)-.52*lips-.59*corner-.91*pull
    const dz=focus?.96*corner+.42*cheek-.78*brow:-.46*corner-.36*pull
-   d.setXYZ(i,x+mm*dx,y+mm*dy,z+mm*dz*Math.sign(z))
+   d.setXYZ(i,x+mm*(dx-.14*flare),y+mm*(dy+(focus?.49:.23)*flare),
+    z+mm*(dz+(focus?.4:.69)*flare)*Math.sign(z))
   }
   const shaped=new T.BufferGeometry().setIndex(g.index).setAttribute('position',d)
   shaped.computeVertexNormals()

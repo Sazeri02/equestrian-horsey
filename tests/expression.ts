@@ -1,6 +1,6 @@
 import {Group,Mesh,MeshStandardMaterial,Vector3} from 'three'
 import assert from 'node:assert/strict'
-import {mouthWidth,cornerRise,lipRise,lipSeam} from '../web/expression'
+import {wingOffset,mouthWidth,cornerRise,lipRise,lipSeam} from '../web/expression'
 import {portrait} from '../web/portrait'
 import {withDetail} from '../web/mesh'
 
@@ -14,6 +14,27 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  // Sample the sagittal profile on the centre vertex of each ring.
  const centre=Array.from({length:low?67:121},(_,i)=>i*(low?78:154))
  const profile=(y0:number,y1:number)=>centre.filter(j=>p.getY(j)>=y0&&p.getY(j)<y1).map(j=>p.getX(j))
+ // A step in wing height across the midline produces a hard vertical
+ // line in the highlights. Check how smoothly normals turn over the tip.
+ const normal=g.attributes.normal
+ let kink=0
+ for(const i of centre){
+  const y=p.getY(i)
+  if(y>-.018||y<-.04)continue
+  const left=normal.getZ(i+centre[1]-1),right=normal.getZ(i+1)
+  kink=Math.max(kink,Math.abs(left+right-2*normal.getZ(i)))
+ }
+ assert(kink<(low?.36:.15))
+ const wings=[-1,1].map(side=>{
+  let j=-1,best=Infinity
+  for(let i=0;i<p.count;i++){
+   if(p.getX(i)<.09)continue
+   const d=(p.getY(i)+.031)**2+(p.getZ(i)-side*wingOffset[rider])**2
+   if(d<best){j=i;best=d}
+  }
+  assert(best<.000003)
+  return j
+ })
  const chin=Math.max(...profile(-.086,-.073)),groove=Math.min(...profile(-.072,-.064))
  const lower=Math.max(...profile(-.059,-.054)),upper=Math.max(...profile(-.052,-.046))
  const nose=Math.max(...profile(-.03,-.02))
@@ -117,6 +138,13 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   const increase=(skin.getVertexPosition(above,v).y-skin.getVertexPosition(below,w).y)-(p.getY(above)-p.getY(below))
   if(contact===.2)assert(increase>.002&&increase<.005)
   if(contact===-.02)assert(increase<0)
+  if(contact===-.02||contact===.2)for(const i of wings){
+   skin.getVertexPosition(i,v)
+   const lift=(v.y-p.getY(i))*1000,out=(Math.abs(v.z)-Math.abs(p.getZ(i)))*1000
+   assert(lift>.12&&lift<.67&&out>.28&&out<.86)
+   if(contact===-.02)assert(lift>out)
+   else assert(out>1.45*lift)
+  }
   // Compare matching vertices either side of the actual curved seam.
   // Near the corners the lips should stay together through the breath.
   for(const sign of [-1,1])for(const edge of [true,false]){
@@ -165,7 +193,7 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  express(0)
  if(!low)assert.notDeepEqual(closed,hair())
  assert.equal(Math.max(...eye.geometry.attributes.wetness.array),1)
- console.log(JSON.stringify({rider,low,faces:idx.length/3,minCos,peak,shapes}))
+ console.log(JSON.stringify({rider,low,kink,faces:idx.length/3,minCos,peak,shapes}))
  assert(shapes[1].peakMM[0]>1&&shapes[1].peakMM[1]>.85)
  assert(shapes[2].peakMM[2]>1.8&&shapes[2].peakMM[3]>1.8)
  assert(minCos>.5&&peak<4)

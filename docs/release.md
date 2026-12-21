@@ -1,6 +1,16 @@
-# Development release · 0.10.430
+# Development release · 0.10.431
 
 ## Current build
+
+### Bridge, nostrils and the landing breath
+
+The nose tip now rolls under into a narrower septum. Two rounded cartilages keep the silhouette smooth as the key light travels across the face. The nostrils lift with the cheek on approach and open farther to the side as the rider breathes out.
+
+* [Front](../evidence/circuit/bridge-431/bridge.jpg) and [side](../evidence/circuit/bridge-431/profile.jpg) views of all three riders. The upper row shows the previous build.
+* `tests/expression.ts` checks the variation in surface normals across the midline. It follows both wings of each nose through contact and exhalation and checks all 43,104 detailed or 12,024 compact triangles for inversion at four points in the motion.
+* Both expressions still follow the recorded ride clock. These shapes approximate a breath through the upper lip and nose. They do not simulate airflow.
+
+## Previous build · 0.10.430
 
 ### Monaco’s waterfront
 
