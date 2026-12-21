@@ -1,3 +1,4 @@
+import {bridgeKey,bridgeFill,bridgeRim} from './bridge-light'
 import {members} from './kurhaus'
 import {approachSoil} from './passage'
 import {mediaBox} from './media-box'
@@ -140,7 +141,7 @@ function soil(sand:boolean,xc:boolean){
 export function illumination(c:Course){
  const site=c.circuit?.site??0,scene=stops[site].scene
  const late=['alpine','villa','royal'].includes(scene),soft=scene==='iron'||scene==='glass'
- const sun=c.night?bankAxis(1,-1):daylightAxis(site,c.mode===1)
+ const sun=scene==='hall'?bridgeKey():c.night?bankAxis(1,-1):daylightAxis(site,c.mode===1)
  return {sun,late,soft,
   sky:c.night?scene==='crescent'?0x795576:0x303960:late?0xffc286:soft?0xe2e8ee:0xfff4d9,
   mid:c.night?0x121e3b:late?0xf7c9b0:soft?0xc3d4dd:0x88bfe9,
@@ -841,10 +842,16 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  // Separate hard summer sun from cooler diffuse light. Limit the
  // adjustment to the three open-air midday rings.
  const noon=(c.mode===0||c.mode===3)&&!c.night&&['athens','cable','harbour'].includes(stops[c.circuit?.site??0].scene)
- const main=new T.DirectionalLight(noon?0xfff0d8:light.key,c.night?2.42:light.soft?1.68:light.late?3.46:noon?4.04:2.88)
- sc.add(main,main.target,new T.HemisphereLight(noon?0xb9d9ff:light.fill,court?0xffdfbe:0xd4c7a6,c.night?1.21:light.soft?2.05:noon?1.22:1.47))
- const rim=new T.DirectionalLight(c.night?0xfff2cf:0xfff4d6,c.night?1.61:noon?.34:.7)
- if(c.night)rim.position.copy(bankAxis(-1,1))
+ const indoor=stops[c.circuit?.site??0].scene==='hall'
+ const main=new T.DirectionalLight(indoor?0xf5f6ff:noon?0xfff0d8:light.key,indoor?1.09:c.night?2.42:light.soft?1.68:light.late?3.46:noon?4.04:2.88)
+ sc.add(main,main.target,new T.HemisphereLight(noon?0xb9d9ff:light.fill,court?0xffdfbe:0xd4c7a6,indoor?1.35:c.night?1.21:light.soft?2.05:noon?1.22:1.47))
+ const rim=new T.DirectionalLight(indoor?0xffefdb:c.night?0xfff2cf:0xfff4d6,indoor?1.04:c.night?1.61:noon?.34:.7)
+ if(indoor){
+  rim.position.copy(bridgeFill())
+  const side=new T.DirectionalLight(0xe5f0ff,1.31)
+  side.position.copy(bridgeRim())
+  sc.add(side)
+ }else if(c.night)rim.position.copy(bankAxis(-1,1))
  else rim.position.set(-light.sun.x,7,-light.sun.z*.46)
  sc.add(rim)
  fieldLight(sc,c,light.sun)
@@ -860,6 +867,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  sc.fog=new T.FogExp2(noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
+ if(indoor)main.shadow.intensity=.71
  main.shadow.normalBias=.012;main.shadow.bias=-.00019
  const shoe=canvasTexture(64,64,ctx=>{let gradient=ctx.createRadialGradient(32,32,1,32,32,32);gradient.addColorStop(0,'#18100adc');gradient.addColorStop(.47,'#2e190d88');gradient.addColorStop(1,'#44291500');ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64)})
  const waves=c.mode===2?wakes(sc):undefined

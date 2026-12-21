@@ -1,3 +1,4 @@
+import {bridgeSamples} from './bridge-light'
 import * as T from 'three'
 import type {pair} from './pair'
 import {landmarks} from './limb'
@@ -43,10 +44,10 @@ export function tailTrace(tail:ReturnType<typeof pair>['tail']){
 }
 export const secondaryBanks=[V(-50,21,57),V(-50,21,-57),V(50,21,57)]
 const joints=Array.from({length:4},(_,i)=>landmarks(i))
-export type BankBinder=(mat:T.Material,tex:T.CanvasTexture,centre:T.Vector2)=>()=>void
-const bindGL:BankBinder=(mat,tex,centre)=>{
+export type BankBinder=(mat:T.Material,tex:T.CanvasTexture,centre:T.Vector2,span?:number)=>()=>void
+const bindGL:BankBinder=(mat,tex,centre,span=40)=>{
  const old=mat.onBeforeCompile,key=mat.customProgramCacheKey,id=key.call(mat)
- mat.customProgramCacheKey=()=>id+'-bank-shadows'
+ mat.customProgramCacheKey=()=>id+'-bank-shadows-'+span
  mat.onBeforeCompile=(shader,renderer)=>{
   old.call(mat,shader,renderer)
   shader.uniforms.bankShade={value:tex}
@@ -56,7 +57,7 @@ const bindGL:BankBinder=(mat,tex,centre)=>{
    bankPoint=(modelMatrix*vec4(transformed,1.)).xz;
   `)
   shader.fragmentShader='varying vec2 bankPoint; uniform vec2 bankCentre; uniform sampler2D bankShade;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-   vec2 bankUV=(bankPoint-bankCentre)/40.;
+   vec2 bankUV=(bankPoint-bankCentre)/${span}.;
    float outside=max(abs(bankUV.x),abs(bankUV.y));
    if(outside<.5){
     float loss=texture2D(bankShade,bankUV+.5).r*(1.-smoothstep(.41,.495,outside));
@@ -67,16 +68,17 @@ const bindGL:BankBinder=(mat,tex,centre)=>{
  }
  return ()=>{mat.onBeforeCompile=old;mat.customProgramCacheKey=key}
 }
-export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:boolean,bind:BankBinder=bindGL){
+export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:boolean,bind:BankBinder=bindGL,hall=false){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.Material>
  const mat=floor.material
- const size=compact?256:512,span=40,scale=size/span
+ const size=hall?(compact?144:256):compact?256:512,span=hall?16:40,scale=size/span
  const canvas=()=>{const c=document.createElement('canvas');c.width=c.height=size;return c.getContext('2d')!}
  const mask=canvas(),sum=canvas()
  const tex=new T.CanvasTexture(sum.canvas)
  tex.name='Floodlight shadows';tex.flipY=false;tex.generateMipmaps=false;tex.minFilter=T.LinearFilter
  const centre=new T.Vector2()
- const unbind=bind(mat,tex,centre)
+ const unbind=bind(mat,tex,centre,span)
+ const coverage=hall?canvas():undefined
  // Each bank receives a single coverage mask. Joints meeting or crossing
  // beneath the horse cannot darken one another inside the same silhouette.
  const src=V(),p=V(),q=new T.Vector2(),light=V()
@@ -171,13 +173,31 @@ export function crosslight(scene:T.Scene,actor:ReturnType<typeof pair>,compact:b
   if(!root.visible){tex.needsUpdate=true;return}
   const hair=trace()
   sum.save()
-  sum.filter='blur('+(size/390)+'px)'
-  for(let i=0;i<secondaryBanks.length;i++){
-   light.copy(secondaryBanks[i]);light.x-=centre.x;light.z-=centre.y
-   mask.clearRect(0,0,size,size);paint(hair)
-   const weight=clip(1.26-Math.hypot(light.x,light.z)/170,.44,1)
-   sum.globalAlpha=(i===0?.274:.186)*weight
-   sum.drawImage(mask.canvas,0,0)
+  if(coverage){
+   // Sum the blocked fraction of the ceiling in light space before
+   // blurring once. Independent of the order of the emitting banks.
+   coverage.clearRect(0,0,size,size)
+   coverage.globalCompositeOperation='lighter'
+   bridgeSamples(centre.x,centre.y,(x,y,z,w)=>{
+    if(w<.002)return
+    light.set(x,y,z)
+    mask.clearRect(0,0,size,size)
+    paint(hair)
+    coverage.globalAlpha=w
+    coverage.drawImage(mask.canvas,0,0)
+   })
+   sum.filter='blur('+(scale*.134)+'px)'
+   sum.globalAlpha=.454
+   sum.drawImage(coverage.canvas,0,0)
+  }else{
+   sum.filter='blur('+(size/390)+'px)'
+   for(let i=0;i<secondaryBanks.length;i++){
+    light.copy(secondaryBanks[i]);light.x-=centre.x;light.z-=centre.y
+    mask.clearRect(0,0,size,size);paint(hair)
+    const weight=clip(1.26-Math.hypot(light.x,light.z)/170,.44,1)
+    sum.globalAlpha=(i===0?.274:.186)*weight
+    sum.drawImage(mask.canvas,0,0)
+   }
   }
   sum.restore();tex.needsUpdate=true
  },release(){unbind();tex.dispose()}}

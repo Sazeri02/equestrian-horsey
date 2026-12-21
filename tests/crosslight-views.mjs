@@ -1,7 +1,7 @@
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const gpu=!!process.env.GPU
+const gpu=!!process.env.GPU,hall=process.env.SITE==='8'
 const out=process.env.OUT||'../crosslight-'+(gpu?'gpu':'gl')
 mkdirSync(out,{recursive:true})
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader',...gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]]})
@@ -31,8 +31,8 @@ try{
   if(location.search.includes("gpu")!==(view.backend==="WebGPU"))throw Error(view.backend)
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
   let run
-  window.setup=(sand,low)=>{
-   const c=visit(coursesAt(0)[3],0,0,sand,true)
+  window.setup=(sand,low,site)=>{
+   const c=visit(coursesAt(site)[3],site,0,sand,site===0)
    const ride=new Run(wasm,c,0,0)
    while(!ride.finished&&ride.s[0]<120*c.limit){
     const cmd=empty();cmd[6]=0
@@ -53,9 +53,9 @@ try{
    return {mask:window.shadowMap.split(',')[1],img:canvas.toDataURL('image/png').split(',')[1],calls:view.r.info.render.calls}
   }
  })
- for(const sand of process.env.SURFACE?[process.env.SURFACE==='sand']:[false,true]){
-  const name=sand?'sand':'turf'
-  await p.evaluate(args=>window.setup(...args),[sand,process.env.DETAIL?process.env.DETAIL==='compact':!sand])
+ for(const sand of hall?[true]:process.env.SURFACE?[process.env.SURFACE==='sand']:[false,true]){
+  const name=hall?'geneva':sand?'sand':'turf'
+  await p.evaluate(args=>window.setup(...args),[sand,process.env.DETAIL?process.env.DETAIL==='compact':!sand,hall?8:0])
   const rows=[]
   for(const [tick,cam] of [[691,0],[748,3],[818,1],[691,0]]){
    const sample=show=>p.evaluate(args=>window.sample(...args),[tick,cam,show])

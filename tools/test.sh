@@ -77,6 +77,7 @@ npx --no-install tsx tests/soers.ts
 npx --no-install tsx tests/soers-light.ts
 npx --no-install tsx tests/kurhaus.ts
 npx --no-install tsx tests/palexpo.ts
+npx --no-install tsx tests/bridge-light.ts
 npx --no-install tsx tests/pincio.ts
 npx --no-install tsx tests/passage.ts
 npx --no-install tsx tests/marquee.ts

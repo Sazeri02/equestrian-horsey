@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.416** Geneva’s overhead lights now sit in recessed housings on steel bridges below a ribbed metal ceiling.
+**Development build 0.10.417** Geneva’s ceiling lights now cast shorter shadows beneath the horse and rider. Side lighting picks up the grain of the coat.
+
+Build 0.10.416 Geneva’s overhead lights now sit in recessed housings on steel bridges below a ribbed metal ceiling.
 
 Build 0.10.415 Aachen’s glazed members’ gallery now opens onto occupied terraces. A clock tower and slate-roofed timing rooms rise above the scoreboard.
 

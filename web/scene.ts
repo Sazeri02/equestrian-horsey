@@ -161,7 +161,10 @@ export async function gameView(canvas:HTMLCanvasElement){
    soil?.grain(sc,c)
    if(shelter&&!(r instanceof T.WebGLRenderer)&&(c.mode===0||c.mode===3)&&!c.night)canopy=shelter(r,sc,actor.root,land.key,c.circuit?.site??0)
    if(backend==='WebGL 2'&&(c.mode===0||c.mode===3)&&!c.night)canopy=cover(sc,actor.root,c.circuit?.site??0,c.night)
-   if(c.night&&(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens')banks=crosslight(sc,actor,light,soil?.bankLight)
+   if(c.night&&(c.mode===0||c.mode===3)){
+    const room=stops[c.circuit?.site??0].scene
+    if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,soil?.bankLight,room==='hall')
+   }
    if(backend==='WebGL 2')peakShade(actor.face)
    if(smooth&&light)restoreSun=daylight(sc)
    // The WebGPU material graph requests normals even for the

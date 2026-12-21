@@ -1,3 +1,4 @@
+import {beamPitch,lightLevel,lampAt} from './palexpo'
 import * as T from 'three'
 
 // Static incident light from the middle of the competition floor. The
@@ -23,13 +24,24 @@ export function hallRadiance(glass:boolean,width=512){
     const glow=.5+.5*Math.sin(11.2*Math.round(u/5.96)+Math.round(h/3.7))
     const v=pane?.19+.84*glow:glass?.3:.084
     red=v*(pane?1.24:.94);green=v;blue=v*(pane?.81:1.25)
-    if(!glass&&h>26){
-     const s=20.62/y
-     const dx=repeat(s*x,24),dz=repeat(s*z,8.2)
-     const lamp=Math.abs(s*x)<55&&dx<6.25&&dz<.715
-     const spill=Math.exp(-.054*dx*dx-.36*dz*dz)
-     const f=.068+spill*.46+(lamp?14:0)
+    if(!glass&&h>lightLevel-2){
+     // Integrate the projected area of the visible modules over the
+     // pixel footprint. Near the horizon a single texel can cross a
+     // whole bank. The same test also resolves the dark gaps.
+     const throwY=lightLevel-1.8,s=throwY/y
+     const dx=repeat(s*x,24),dz=repeat(s*z,beamPitch)
+     const f=.089+Math.exp(-.054*dx*dx-.36*dz*dz)*.46
      red=f*.928;green=f;blue=f*1.09
+     const step=Math.PI*2/(4*width)
+     for(let k=0;k<4;k++){
+      const distance=throwY/Math.tan(angle+(k-1.5)*step)
+      for(let q=0;q<4;q++){
+       const dir=a+(q-1.5)*step
+       const p=lampAt(distance*Math.cos(dir),distance*Math.sin(dir))
+       if(!p)continue
+       red+=.899*p.r;green+=.899*p.g;blue+=.899*p.b
+      }
+     }
     }else if(glass&&h>18){
      // Intersect the half ellipse (x/68)^2 + ((height-18)/18)^2 = 1.
      const A=(x/68)**2+(y/18)**2,B=.9*y/18

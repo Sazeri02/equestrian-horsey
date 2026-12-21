@@ -33,29 +33,42 @@ export function optics(){
  })
 }
 
+// The visible geometry and reflected lighting read the same
+// calibrated position, size and colour for every plate.
+export const emitters=(()=>{
+ const r=rand(5138),plates=[]
+ for(let row=-10;row<=10;row++)for(const col of banks){
+  const z=bridgeAt(row),temp=r(),level=.967+.032*r()
+  for(let k=-2;k<=2;k++){
+   const l=level*(.955+.045*r())
+   plates.push({x:col+pitch*k,z,halfX:1.136,halfZ:.657,r:l*(1.048-.089*temp),g:l,b:l*(.824+.292*temp)})
+  }
+ }
+ return plates
+})()
+
+export function lampAt(x:number,z:number){
+ const row=Math.round(z/beamPitch),col=Math.round(x/24),k=Math.round((x-col*24)/pitch)
+ if(Math.abs(row)>10||Math.abs(col)>2||Math.abs(k)>2)return
+ const plate=emitters[((row+10)*5+col+2)*5+k+2]
+ if(abs(plate.x-x)<=plate.halfX&&abs(plate.z-z)<=plate.halfZ)return plate
+}
+
 // One light batch provides both the visible faces and the triangles
 // in the specular ray tree. A second, depth-tested layer carries a
 // weak halo in the immediate neighbourhood of the emitters.
 function sheets(halo:boolean){
  const p:number[]=[],uv:number[]=[],index:number[]=[],colour:number[]=[]
- const r=rand(5138)
- for(let row=-10;row<=10;row++)for(const col of banks){
-  const z=bridgeAt(row)
-  const temp=r(),level=.967+.032*r()
-  // Consume all five readings in both passes so the tint of the
-  // halo always matches the optical plates within that housing.
-  const readings=Array.from({length:5},()=>.955+.045*r())
-  for(let k=halo?0:-2;k<=(halo?0:2);k++){
-   const x=col+pitch*k,y=lightLevel-(halo?.258:0),a=halo?8.8:1.136,b=halo?3.421:.657
-   const first=p.length/3,tone=readings[k+2]
-   for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-    p.push(x+u*a,y,z+v*b)
-    uv.push(.5+.5*u,.5+.5*v)
-    const l=level*tone
-    colour.push(l*(1.048-.089*temp),l,l*(.824+.292*temp))
-   }
-   index.push(first,first+1,first+2,first,first+2,first+3)
+ for(let i=halo?2:0;i<emitters.length;i+=halo?5:1){
+  const {x,z,halfX,halfZ,r,g,b}=emitters[i]
+  const y=lightLevel-(halo?.258:0),w=halo?8.8:halfX,h=halo?3.421:halfZ
+  const first=p.length/3
+  for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+   p.push(x+u*w,y,z+v*h)
+   uv.push(.5+.5*u,.5+.5*v)
+   colour.push(r,g,b)
   }
+  index.push(first,first+1,first+2,first,first+2,first+3)
  }
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(p,3))

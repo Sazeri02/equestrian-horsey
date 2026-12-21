@@ -1,6 +1,14 @@
-# Development release · 0.10.416
+# Development release · 0.10.417
 
 ## Current build
+
+Compare the [jump](../evidence/circuit/ceiling-417/across.jpg) and [landing](../evidence/circuit/ceiling-417/landing.jpg) with 416 above and 417 below. The main light and the two side lights point towards three actual modules from the middle of the ring. The reflection probe samples the radiance of all 525 panels, integrating each direction over a four by four footprint. The probe remains fixed at the centre.
+
+Up to eight nearby ceiling banks now contribute to the moving shadow. The simulation pose drives simplified volumes for the rider, body, neck, limbs, face, ears and tail. Their projected silhouettes are weighted by distance to each bank before filtering. The live directional shadow still resolves the detailed outline of the pair and falling poles.
+
+The transition test checked 28,867 positions and 1,137,970 projections, including the collecting gate. In a separate test isolating the new shadow, between 7,486 and 23,323 pixels darkened in the three 720 by 406 frames. The first shadow mask repeated exactly after a reverse seek.
+
+## Previous build · 0.10.416
 
 Compare the [bridges](../evidence/circuit/palexpo-416/bridges.jpg), [LED optics](../evidence/circuit/palexpo-416/reflectors.jpg) and [long view](../evidence/circuit/palexpo-416/hall.jpg) with the earlier build above each new view. There are 105 suspended banks of five modules. Each uses a shared 12 by 6 reflector texture, with a separate halo and slight variation in the white point. The 525 panel faces also supply the luminous triangles in the window reflections. Individual LED optics are a surface treatment. The main light direction is still shared with the outdoor floodlights.
 

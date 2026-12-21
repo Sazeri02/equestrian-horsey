@@ -143,11 +143,11 @@ export function grain(scene:T.Scene,c:Course){
 // Centre follows the pair in XZ. The canvas is already laid out in
 // world axes with flipY disabled. Fade the last metres of the mask
 // before clamping, including on jumps close to the edge of the arena.
-export const bankLight:BankBinder=(floor,mask,centre)=>{
+export const bankLight:BankBinder=(floor,mask,centre,span=40)=>{
  const m=floor as MeshStandardNodeMaterial|MeshLambertNodeMaterial
  const original=m.outputNode
  const shaded=original?vec4(original):output
- const local=positionWorld.xz.sub(uniform(centre)).div(40)
+ const local=positionWorld.xz.sub(uniform(centre)).div(span)
  const edge=local.x.abs().max(local.y.abs())
  const loss=texture(mask,local.add(.5)).r.mul(smoothstep(.41,.495,edge).oneMinus())
  m.outputNode=vec4(shaded.rgb.mul(loss.oneMinus()),shaded.a)
