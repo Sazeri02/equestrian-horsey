@@ -1,6 +1,12 @@
-# Development release · 0.10.450
+# Development release · 0.10.451
 
 ## Current build
+
+A rounded shoulder and flattened top replace pointed stones on both wings. The slip of limestone in the cypress texture includes a veined layer and pits. It shares a material with the timber, with a coarser generated pattern on Performance. The number plate and its lettering rise together where the numbered wing is uphill. This recovers the space for flowers on the higher alternative to 5.
+
+The full course uses 1,444 edging stones or 760 on Performance. Tests verify that all 17,556 lower rim samples are buried across the two settings and that each top rises above ground. They also verify at least 17 cm vertical space below the plates for stones, 28 mm for the flower geometry and 69 mm between petal vertices and the analytical ground. The separate chips below open ditches still use their old sparse geometry.
+
+## Previous build · 0.10.450
 
 All 38 fixed fences, including alternative lines, use paired drifts of annuals. They share the existing cut flower and normal maps. Below a number plate the heads sit lower, and stems bend with the wind sampled by the adjacent flags. The smaller setting uses 19 plants per side, the full setting 36.
 

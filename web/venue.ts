@@ -59,7 +59,7 @@ import {marquee} from './marquee'
 import {enclosure,perimeter,courtFlags} from './perimeter'
 import {sections,seat} from './batches'
 import {drySoil,fieldPath} from './dryfield'
-import {cypress,fixedFence} from './woodwork'
+import {cypress,fixedFence,markerRise} from './woodwork'
 import {water,wet,polePose,fall} from './impacts'
 export {water,wet} from './impacts'
 import {courtSurface,Impression} from './footing'
@@ -623,8 +623,9 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    }
    box(p,white,x,.445,0,.1,.89,.1)
    if(side>0){
-    if(c.mode===2)box(p,g.alt?gold:navy,x+.26,.63,.115,.726,.614,.031)
-    plaque(local,label(g).replace(' • wide',' +'),x+.26,c.mode===2?.63:.6,c.mode===2?.154:.1,.56)
+    const centre=c.mode===2?.63+markerRise(g):.6
+    if(c.mode===2)box(p,g.alt?gold:navy,x+.26,centre,.115,.726,.614,.031)
+    plaque(local,label(g).replace(' • wide',' +'),x+.26,centre,c.mode===2?.154:.1,.56)
    }
    continue
   }

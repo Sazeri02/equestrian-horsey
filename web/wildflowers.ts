@@ -1,12 +1,13 @@
 import * as T from 'three'
 import type {Gate} from '../content/courses'
 import {rand,clip,mesh} from './mesh'
-import {groundAt} from './woodwork'
+import {groundAt,markerRise} from './woodwork'
 
 // Plant short drifts against the stone edging on both sides of the
 // flags. Keep the flowers below the board on the numbered side.
 export function wildflowers(g:Gate,low:boolean){
  const r=rand(38649*g.num+125*g.alt)
+ const rise=markerRise(g)
  const count=low?19:36
  const {sin,cos,sqrt}=Math
  const xyz:number[]=[],uv:number[]=[],rgb:number[]=[],bend:number[]=[],indices:number[]=[]
@@ -23,7 +24,7 @@ export function wildflowers(g:Gate,low:boolean){
    const z=-g.l*.51+.405*radius*sin(angle)
    const base=groundAt(g,x,z)
    const h=base+[-.055,.104,.216,.299][row]*(short?.55:1)
-   xyz.push(x,short?Math.min(.159,h):h,z)
+   xyz.push(x,short?Math.min(rise+.159,h):h,z)
    uv.push(.875,.875)
    tone.setHex([0x242314,0x29341b,0x344e21,0x485f27][row])
    rgb.push(tone.r,tone.g,tone.b)
@@ -38,7 +39,7 @@ export function wildflowers(g:Gate,low:boolean){
    const x=side*(g.w/2+.565)+.325*rad*dx,z=-g.l*.51+.418*rad*dz
    const base=groundAt(g,x,z)
    const height=(.193+.188*sqrt(1-rad*rad)+.085*r())*(short?.58:1)
-   const h=short?Math.min(.234,base+height):base+height
+   const h=short?Math.min(rise+.234,base+height):base+height
    const swing=.009+.022*r()
    const add=(u:number,y:number,v:number,col:number,light:number,cell=15,s=0,t=0)=>{
     const k=xyz.length/3

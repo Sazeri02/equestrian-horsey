@@ -39,7 +39,7 @@ export function cypress(low:boolean){
    // Retain the full atlas layout when reconstruction is necessary.
    // The white swatch keeps wood grain off the flags and hardware.
    const radial=Math.hypot((u*8)%1-.5,(v-.875)*4)
-   const value=u>=.5?255:203+21*sin(radial*113+u*36)
+   const value=u>=.75?255:u>=.5?193+18*sin(15*u+61*v)+59*(r()-.5):203+21*sin(radial*113+u*36)
    bytes.set([value,value,value,255],(j*w+i)*4)
    continue
   }
@@ -64,6 +64,12 @@ export function cypress(low:boolean){
 }
 export function groundAt(g:Gate,x:number,z:number){
  return terrain(g.p[0]+x*g.d[1]-z*g.d[0],g.p[1]-x*g.d[0]-z*g.d[1])-terrain(...g.p)
+}
+
+// The numbered wing can be more than a quarter metre uphill from
+// the centre line. Mount both faces and the annuals off that bank.
+export function markerRise(g:Gate){
+ return Math.max(0,groundAt(g,g.w/2+.565,-g.l*.51))
 }
 
 // Horizontal beams have a local cross section in (z,y). Cap and lining
@@ -269,12 +275,47 @@ export function joinery(g:Gate,low:boolean){
    }
   }
  }
- // Low dry stones below the annuals, outside the jumping line.
+ // Embedded limestone. Sink the whole rim into the local slope, then
+ // roll into a low flattened crown. Sample the atlas in local rock
+ // coordinates, independent of the timber's longitudinal grain.
+ const firstStone=pos.length/3
+ function stone(x:number,z:number,radius:number,angle:number,col:number){
+  const n=low?6:9,start=pos.length/3
+  const u=.562+.126*grass(),v=.836+.078*grass()
+  const tall=.53+.41*grass(),breadth=.66+.24*grass()
+  const phase=grass()*PI*2,tilt=.16*(grass()-.5),skew=.38*(grass()-.5)
+  const c=cos(angle),s=sin(angle)
+  const curves=Array.from({length:n},()=>.85+.23*grass())
+  const levels=low?[[.92,-.6],[1,.36],[.57,.91]]:[[.84,-.61],[1,.21],[.88,.59],[.64,.88],[.34,.97]]
+  const square=(t:number)=>Math.sign(t)*Math.pow(Math.abs(t),.81)
+  const base=at(x,z)
+  for(let j=0;j<levels.length;j++)for(let i=0;i<n;i++){
+   const [spread,t]=levels[j],a=phase-2*PI*i/n+.081*grass()
+   const raw=spread*curves[i]
+   const dx=raw*square(cos(a))+skew*t,dz=raw*square(sin(a))*breadth+tilt*t
+   const X=x+radius*(dx*c-dz*s),Z=z+radius*(dx*s+dz*c)
+   const h=t*(.97+.05*grass())+tilt*dx+skew*dz*.5
+   const y=!j?at(X,Z)-.045:base+radius*tall*h
+   vertex([X,y,Z],col,.3+.82*Math.max(0,t)**.55,u+dx*.034,v+dz*.062)
+   if(j){
+    const k=start+j*n+i,b=start+j*n+(i+1)%n
+    indices.push(k-n,b-n,k,k,b-n,b)
+   }
+  }
+  const top=pos.length/3
+  vertex([x+(skew*c-tilt*s)*radius,base+radius*tall,z+(skew*s+tilt*c)*radius],col,1.15,u+skew*.034,v+tilt*.062)
+  for(let j=0;j<n;j++)indices.push(top-n+j,top-n+(j+1)%n,top)
+ }
+ const ring=low?10:13
  for(const side of [-1,1]){
-  for(let i=0;i<(low?10:19);i++){
-   const x=side*(w+.121+.79*grass()),z=-l*.5+(.5-grass())*(l+.88)
-   const y=at(x,z)
-   cobble(x,y+.019,z,.085+grass()*.15,[0xceb18a,0xb39c75,0xa38466][i%3])
+  for(let i=0;i<(low?ring:ring+6);i++){
+   const angle=(i+grass()*.38)*PI*2/ring
+   const distance=i<ring?.88+.18*grass():1.12+.24*grass()
+   const x=side*(w+.56+.318*cos(angle)*distance)
+   const z=-l*.51+distance*sin(angle)*.415
+   const radius=i<ring?.098+.056*grass():.046+.039*grass()
+   const col=[0xe2cead,0xb7a38c,0xc5b498,0xc5a588,0xeacb9c][(i+g.num)%5]
+   stone(x,z,radius,side*angle+PI/2+.68*(grass()-.5),col)
   }
  }
  const start=pos.length/3
@@ -289,6 +330,7 @@ export function joinery(g:Gate,low:boolean){
  }
  const geo=new T.BufferGeometry()
  geo.userData.flagStart=start
+ geo.userData.firstStone=firstStone
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))

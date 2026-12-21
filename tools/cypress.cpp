@@ -1,6 +1,6 @@
 // Longitudinal fibres and sawn ends of the Attica jumps.
-// 2048 x 768 side grain, four square end cuts and a neutral swatch
-// for the hardware, planting, cloth and earth sharing the same draw.
+// Side grain, four sawn ends, limestone beside the fence and
+// a neutral swatch for the hardware, markers and ditch.
 #include "atmosphere.h"
 constexpr int width=2048,height=1024;
 static uint8_t pixels[height][width][3];
@@ -55,6 +55,7 @@ static void bark(int i,int j){
  l-=dark*.39f+eye+.21f*pits;
  paint(i,j,l,sap+eye+.48f*dark);
 }
+// Radial cuts with open checks.
 static void end(int i,int j){
  const int id=i/256;
  const float x=(i%256)-128+42*grain(id*34,217),y=j-896+77*grain(id,25);
@@ -75,11 +76,24 @@ static void end(int i,int j){
  const float l=.82f+.146f*ring(phase)+.12f*sun+.12f*bend+.11f*(randomAt(i,j)-.5f)-.66f*crack;
  paint(i,j,l-.02f*cosf(2*t),.27f+bend);
 }
+// Limestone beside the timber, in the strip between end grain and
+// uncoloured metal. Silty veins follow the distorted bedding planes.
+static void limestone(int i,int j){
+ const float x=i-1024,y=j-768;
+ const float earth=grain(x/49,y/43),dune=grain(x/23,y/18);
+ const float sand=grain(x/9,y/7),fleck=grain(x/3.1f,y/2.4f);
+ const float stone=grain((x+.34f*y)/88,(y-.22f*x)/9+.37f*sand+.94f*dune);
+ const float vein=1-smooth(.009f,.066f,abs(stone+.13f*earth));
+ const float scar=smooth(.36f,.47f,fleck-.22f*earth);
+ const float l=.758f+.168f*earth+.13f*dune+.18f*sand+.115f*fleck;
+ paint(i,j,l+.118f*vein-.33f*scar+.215f*(randomAt(i,j)-.5f),.44f*earth-dune+.22f*sand);
+}
 int main(int argc,char**argv){
  if(argc!=2)return 1;
  for(int j=0;j<height;j++)for(int i=0;i<width;i++){
   if(j<768)bark(i,j);
   else if(i<1024)end(i,j);
+  else if(i<1536)limestone(i,j);
   else paint(i,j,1,0);
  }
  uint8_t* bytes=nullptr;

@@ -7,7 +7,7 @@ import {joinery,cypress} from '../web/woodwork'
 // in their own padded regions at both resolutions.
 for(const low of [false,true]){
  const stock=cypress(low).map!.image
- for(let y=stock.height*.75;y<stock.height;y++)for(let x=stock.width/2;x<stock.width;x++){
+ for(let y=stock.height*.75;y<stock.height;y++)for(let x=stock.width*3/4;x<stock.width;x++){
   const k=4*(y*stock.width+x)
   assert.equal(stock.data[k]+stock.data[k+1]+stock.data[k+2],765)
  }
@@ -20,6 +20,7 @@ for(const low of [false,true]){
    assert.ok(u>=.003&&u<=.99&&v>=.013&&v<=.993)
    if(v<.75)return 0
    if(u>.75)return 5
+   if(u>.5)return 6
    return 1+Math.floor(u*8)
   }
   const seams=new Map<string,number>()
@@ -27,6 +28,8 @@ for(const low of [false,true]){
    const l=layer(i)
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
    if(i>=geo.userData.flagStart)assert.equal(l,5)
+   else if(i>=geo.userData.firstStone)assert.equal(l,6)
+   else assert.notEqual(l,6)
    if(l>0&&l<=4)cuts++
    if(l===5)neutral++
    if(l===0&&Math.abs(x)>gate.w*.5-.04)longitudinal++
