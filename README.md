@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.459** The forearms taper into the knees on all six horses. Skin gathers above the folded front legs while the shoes follow their original paths. [Compare the standing pose and two phases of flight](evidence/circuit/carpus-459/radius.jpg).
+**Development build 0.10.460** Two low painted panels replace the overlapping blocks below 302 jumps. The front and back share the chevron line, with a bevel, a contrasting stripe and brass fasteners. [Athens 1B](evidence/circuit/ground-line-460/approach.jpg).
+
+Build 0.10.459 The forearms taper into the knees on all six horses. Skin gathers above the folded front legs while the shoes follow their original paths. [Compare the standing pose and two phases of flight](evidence/circuit/carpus-459/radius.jpg).
 
 Build 0.10.458 The chest yields independently above each forearm as the knees fold over a fence. Elbow angle and forearm lift drive the shape, including the coat hairs, without changing the shoe path.
 

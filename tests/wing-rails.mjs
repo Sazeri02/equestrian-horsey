@@ -20,8 +20,8 @@ try{
   for(const low of [true,false])for(let site=0;site<stops.length;site++)for(const course of coursesAt(site)){
    const c=visit(course,site,0,stops[site].sand)
    for(const [i,g] of c.g.entries()){
-    const design=wingStyle(c,g)
-    if(!design)continue
+    if(g.k!==1)continue
+    const design=wingStyle(c,g)||'style-'+g.style
     const key=[design,low?'compact':'full',g.l?'spread':'vertical'].join('/')
     if(report[key])continue
     const o=withDetail(low,()=>obstacle(new Scene(),c,g,i,low))
@@ -98,7 +98,7 @@ try{
   return report
  })
  assert.deepEqual(errors,[])
- const expected=['athens','cable','alpine','iron','villa','glass','harbour','crescent','hall','royal','aqueduct','ionic','lattice','meander','drachma','pegasus','span','courtyard','caique','island','pergola','anthemion']
+ const expected=['athens','cable','alpine','iron','villa','glass','harbour','crescent','hall','royal','aqueduct','ionic','lattice','meander','drachma','pegasus','span','courtyard','caique','island','pergola','anthemion','style-0','style-3','style-4','style-5','style-6']
  for(const detail of ['compact','full']){
   const keys=Object.keys(results).filter(s=>s.split('/')[1]===detail)
   assert.deepEqual(new Set(keys.map(s=>s.split('/')[0])),new Set(expected))

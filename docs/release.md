@@ -1,6 +1,12 @@
-# Development release · 0.10.459
+# Development release · 0.10.460
 
 ## Current build
+
+The first Athens combination [on approach](../evidence/circuit/ground-line-460/approach.jpg) and [at hoof height](../evidence/circuit/ground-line-460/planks.jpg), plus the [green combination](../evidence/circuit/ground-line-460/green.jpg), show build 459 above this build. Both eight-plank panels sit squarely on their own sills. The 12 mm gaps run through the full thickness. The ground line stays at least 20 mm in front of the lowest fixed pole and the top poles still drop independently.
+
+These panels occur at 302 positions across 3.85, 4 and 4.3 metre openings. The compact version keeps the same profile, stripe and spacing and omits the bolt heads. The pieces share each fence’s existing draw and receive the contact shadows on the course surface.
+
+## Previous build · 0.10.459
 
 [Standing and takeoff](../evidence/circuit/carpus-459/radius.jpg) and [a view behind the elbow](../evidence/circuit/carpus-459/clearance.jpg) show build 458 above this build. At rest Thalia’s front cannon is 11 mm shallower through the midpoint and the forearm is 26–31 mm slimmer through the flexors. During flight the shoulder moves forward by up to 23 mm and the back of the forearm compresses against the folded leg. The closest elbow to fetlock spacing between 18% and 72% of flight on the recorded build 412 Challenge joint inputs across all ten venues was 241 mm.
 

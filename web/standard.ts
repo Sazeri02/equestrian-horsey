@@ -4,7 +4,7 @@ import {box,mesh} from './mesh'
 // The slats and ties share a planed section. Use separate normals for
 // the narrow bevels so they catch the actual sun or the floodlights.
 export const tieHeights=[.29,.92] as const
-export function wingBoard(p:T.Group,part:'picket'|'tie'|'post'|'shoe'|'ground',paint:number,
+export function wingBoard(p:T.Group,part:'picket'|'tie'|'post'|'shoe',paint:number,
  x:number,y:number,z:number,w:number,h:number,d:number,angle=0){
  const tie=part==='tie',shoe=part==='shoe'
  // Work along the grain, then turn the section for ties and feet.
@@ -24,7 +24,7 @@ export function wingBoard(p:T.Group,part:'picket'|'tie'|'post'|'shoe'|'ground',p
   rgb.push(colour.r*value,colour.g*value,colour.b*value)
   return pos.length/3-1
  }
- const base=part==='ground'?.56:part==='picket'||part==='post'?.79:1
+ const base=part==='picket'||part==='post'?.79:1
  for(let i=0;i<8;i++){
   const left=profile[i],right=profile[(i+1)%8],bevel=i%2
   const tint=bevel?edge:enamel

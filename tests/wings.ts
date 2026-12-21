@@ -549,7 +549,6 @@ for(const side of [-1,1]){
  board(p,'shoe',0xae4528,x+.307*side,.069,0,.193,.138,.77)
  for(let j=0;j<5;j++)board(p,'picket',0xae4528,x+(j-2)*.114,.686,0,.105,1.17+.12*Math.sin(j*.93),.16,side*.12)
  for(const y of tieHeights)board(p,'tie',0xae4528,x,y,.08,.665,.086,.086)
- board(p,'ground',0xbf693f,0,.158,.221,.24,.32,.119,side*.27)
  bake(p,true)
  assert.equal(p.children.length,1)
  const g=(p.children[0] as T.Mesh).geometry,{position,normal,color}=g.attributes

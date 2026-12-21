@@ -78,6 +78,7 @@ npx --no-install tsx tests/fence-contact.ts
 npx --no-install tsx tests/floodlights.ts
 npx --no-install tsx tests/crosslight.ts
 npx --no-install tsx tests/wings.ts
+npx --no-install tsx tests/ground-line.ts
 npx --no-install tsx tests/aegean.ts
 npx --no-install tsx tests/myrtle.ts
 npx --no-install tsx tests/daylight.ts

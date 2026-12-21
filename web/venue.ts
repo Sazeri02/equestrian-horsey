@@ -16,6 +16,7 @@ import {judgesBoxes} from './officials'
 import type {Rails} from './rail-motion'
 import {galleryBounce} from './gallery-bounce'
 import {standard,sortSockets,socketRange,wingBoard,tieHeights} from './standard'
+import {groundLine} from './ground-line'
 import {fenceDepth} from './fence-depth'
 import {numberBlock} from './number-block'
 import {ochre} from './anthemion'
@@ -699,8 +700,8 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
     }
    }
   }
-  // Keep the angled ground boards clear of the lowest fixed rail.
-  if(!design&&(style===4||style===3))for(let j=0;j<16;j++)wingBoard(p,'ground',style===3?0xbf693f:0x537e35,(j-7.5)*g.w/16,.158,.221,g.w/16-.024,.32,.119,j%2?.27:-.27)
+  // The rear edge of the sill clears the lowest fixed rail.
+  if(!design&&(style===4||style===3))groundLine(p,g.w,ink,low)
  }
  let wind:ReturnType<typeof shimmer>|undefined
  let pool:ReturnType<typeof surface>|undefined,ford:T.MeshStandardMaterial|undefined
