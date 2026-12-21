@@ -1,6 +1,12 @@
-# Development release · 0.10.445
+# Development release · 0.10.446
 
 ## Current build
+
+[Close views of the timber fence](../evidence/circuit/cypress-446/sawn.jpg) show the old faces above the revised logs. The longer cuts have continuous fibres around knots, occasional splits and a darker contact line between timbers. The end sections have separate growth rings and radial cracks. The log surface follows the ellipse at each shared edge. The top and sawn ends retain hard normals. Hardware, flags and planting use a neutral swatch. Compact devices and missing downloads use the smaller procedural fallback.
+
+Run `tools/bake-cypress.sh` with g++ and libwebp to rebuild the sheet. `npx --no-install tsx tests/cypress.ts` checks every triangle for cut boundaries and 4,048 shared edges for normal continuity. `npx --no-install tsx tests/woodwork.ts` checks all 38 direct and alternative assemblies in both tiers. That includes 486 judged edge measurements per tier, 300 terrain rays and flag motion on rewind. The brush bundles and low stone shapes remain stylised.
+
+## Previous build · 0.10.445
 
 The WebGPU pass used to upload the new grove transforms before it refreshed the colour stream. At the second water entry that left 11,091 pixels on the distant trees with the previous grove’s tint for one frame at 864 × 486. Tree and spectator colour buffers now use dynamic uploads from their first draw.
 

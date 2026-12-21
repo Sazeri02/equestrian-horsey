@@ -5,14 +5,43 @@ import {rand,mesh} from './mesh'
 const {sin,cos,PI}=Math
 type P=[number,number,number]
 
-// One small, tiling woodcut per venue. Bend fibres around the knots and
-// alternate polished highlights with split grain. No external images.
+let grain:HTMLImageElement|undefined,pending:Promise<void>|undefined
+export function loadCypress(){
+ if(typeof Image==='undefined')return Promise.resolve()
+ if(!pending){
+  const image=new Image()
+  image.src='./cypress.webp'
+  pending=image.decode().then(()=>{
+   if(image.naturalWidth===2048&&image.naturalHeight===1024)grain=image
+  },()=>{})
+ }
+ return pending
+}
+
+// One shared atlas for all fixed fences. Brightness is a linear
+// multiplier on the timber dye. Preserve the small procedural texture
+// for compact devices or a missing atlas.
 export function cypress(low:boolean){
- const w=low?256:512,h=w/4,r=rand(719),bytes=new Uint8Array(w*h*4)
+ if(grain&&!low){
+  const map=new T.Texture(grain)
+  map.name='Cypress • cut timber'
+  map.flipY=false;map.anisotropy=4;map.needsUpdate=true
+  return new T.MeshStandardMaterial({name:'Oiled cypress',map,bumpMap:map,
+   bumpScale:.011,vertexColors:true,side:T.DoubleSide,roughness:.78})
+ }
+ const w=low?256:512,h=w/2,r=rand(719),bytes=new Uint8Array(w*h*4)
  const knots=Array.from({length:6},(_,i)=>[(i+.1+.8*r())/6,.12+.76*r(),.6+r()])
  const bands=Array.from({length:75},()=>r())
  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
   const u=i/w,v=j/h,t=u*2*PI
+  if(v>=.75){
+   // Retain the full atlas layout when reconstruction is necessary.
+   // The white swatch keeps wood grain off the flags and hardware.
+   const radial=Math.hypot((u*8)%1-.5,(v-.875)*4)
+   const value=u>=.5?255:203+21*sin(radial*113+u*36)
+   bytes.set([value,value,value,255],(j*w+i)*4)
+   continue
+  }
   let y=v+.014*sin(t+v*26)+.005*sin(4*t+v*32)+.003*sin(11*t-14*v)
   let dark=0
   for(const [x,z,k] of knots){
@@ -44,28 +73,59 @@ export function joinery(g:Gate,low:boolean){
  const r=rand(seed),grass=rand(seed+58)
  const pos:number[]=[],uv:number[]=[],rgb:number[]=[],indices:number[]=[]
  const tint=new T.Color()
+ const curved:[number,number,number][]=[]
  const at=(x:number,z:number)=>groundAt(g,x,z)
  function vertex(a:P,c:number,lum:number,u:number,v:number){
   pos.push(...a);uv.push(u,v)
   tint.setHex(c).multiplyScalar(lum)
   rgb.push(tint.r,tint.g,tint.b)
  }
- function face(a:P,b:P,c:P,d:P|null,col:number,down=1,up=down,u=0,v=0,s=.26,t=.32){
+ function face(a:P,b:P,c:P,d:P|null,col:number,down=1,up=down,u=.864,v=.864,s=.022,t=.022){
   const n=pos.length/3
   vertex(a,col,down,u,v);vertex(b,col,down,u+s,v);vertex(c,col,up,u+s,v+t)
   indices.push(n,n+1,n+2)
   if(d){vertex(d,col,up,u,v+t);indices.push(n,n+2,n+3)}
  }
- // Each adjacent facet has its own normal and continuous radial UVs.
- function beam(x1:number,x2:number,profile:number[][],col:number,fade=false){
+ // The grain wraps the profile. Only round logs share edge normals.
+ function beam(x1:number,x2:number,profile:number[][],col:number,fade=false,round=false){
   const n=profile.length,U=r(),V=r()
   const point=(x:number,i:number):P=>[x,profile[i][1],profile[i][0]]
   const yAvg=profile.reduce((s,p)=>s+p[1],0)/n,zAvg=profile.reduce((s,p)=>s+p[0],0)/n
+  const width=x2-x1,length=width*.139
+  const start=.018+U*(.964-length)
+  const radius=Math.max(...profile.map(([z,y])=>Math.hypot(z-zAvg,y-yAvg)))
+  // Keep the grain continuous around each facet. A beam fits a
+  // single run of fibres with a new starting point per cut.
+  const edge=profile.map(([z,y],j)=>{
+   const next=profile[(j+1)%n]
+   return Math.hypot(next[0]-z,next[1]-y)
+  })
+  const perimeter=edge.reduce((s,q)=>s+q,0)
+  const scale=Math.min(.672/perimeter,.275)
+  let v=.025+V*(.70-perimeter*scale)
   for(let j=0;j<n;j++){
    const f=(j+1)%n
-   const power=(i:number)=>fade&&profile[i][1]<yAvg?.53:.99
-   face(point(x1,j),point(x2,j),point(x2,f),point(x1,f),col,power(j),power(f),U,V+j/n,(x2-x1)/2.45,1/n)
-   for(const x of [x1,x2])face(point(x,j),point(x,f),[x,yAvg,zAvg],null,0xd8a568,.84,.6,.14,.1,.082,.15)
+   const power=(i:number)=>round?.52+.53*Math.abs(cos(2*PI*i/n))+.138*sin(2*PI*i/n):fade&&profile[i][1]<yAvg?.51:1.09
+   if(round){
+    // The bark is smooth around a log, with hard creases at the saw cuts.
+    // Use the ellipse gradient to match adjacent faces across UV seams.
+    const m=pos.length/3
+    for(const [q,i] of [j,j,f,f].entries()){
+     const ny=sin(2*PI*i/n)*(profile[0][0]-zAvg)
+     const nz=cos(2*PI*i/n)*(profile[1][1]-yAvg)/sin(2*PI/n)
+     const inv=1/Math.hypot(ny,nz)
+     curved.push([m+q,ny*inv,nz*inv])
+    }
+   }
+   face(point(x1,j),point(x2,j),point(x2,f),point(x1,f),col,power(j),power(f),start,v,length,edge[j]*scale)
+   v+=edge[j]*scale
+   for(const x of [x1,x2]){
+    const u=(.5+Math.floor(4*(x===x1?U:V)))/8
+    const cut=(p:P,b:number)=>vertex(p,0xcf9f6c,b,u+.058*(p[2]-zAvg)/radius,.875+.116*(p[1]-yAvg)/radius)
+    const m=pos.length/3
+    cut(point(x,j),.78);cut(point(x,f),.78);cut([x,yAvg,zAvg],1.12)
+    indices.push(m,m+1,m+2)
+   }
   }
  }
  function hewn(x1:number,x2:number,z:number,base:number,top:number,d:number,col:number,lean=0){
@@ -73,19 +133,35 @@ export function joinery(g:Gate,low:boolean){
   beam(x1,x2,[[a-e,base],[a,base+e],[a,top-e],[a-e,top],[-a+e,top],[-a,top-e],[-a,base+e],[-a+e,base]].map(([dz,y])=>[z+dz,y-lean*dz]),col,true)
  }
  function peg(x:number,y:number,z:number,sign:number){
-  for(let j=0;j<6;j++){
-   const p=(i:number):P=>[x+.025*cos(i*PI/3),y+.025*sin(i*PI/3),z]
-   face(p(j),p(j+1),[x,y,z+sign*.02],null,0x92806b,.46,1.27)
+  // A shallow zinc washer catches a thin light rim around the
+  // darker hex nut. Keep the threaded stud clear of the cap.
+  const spin=2.67*x+4.8*y
+  function ring(sides:number,r1:number,r2:number,v1:number,v2:number,col:number,light:number,top:number){
+   const p=(i:number,r:number,v:number):P=>{
+    const a=spin+sign*i*2*PI/sides
+    return [x+r*cos(a),y+r*sin(a),z+sign*v]
+   }
+   for(let j=0;j<sides;j++){
+    face(p(j,r1,v1),p(j+1,r1,v1),p(j+1,r2,v2),r2?p(j,r2,v2):null,col,light,top)
+   }
   }
+  if(!low){
+   ring(12,.031,.028,0,.004,0x736457,.4,1.2)
+   ring(12,.028,.013,.004,.004,0xb9afa2,1,.55)
+  }
+  ring(6,.021,.021,0,.016,0x948579,.48,1.05)
+  ring(6,.021,.018,.016,.019,0xcabfa6,.69,1.21)
+  ring(6,.018,.009,.019,.019,0xbcb099,1.1,.7)
+  ring(6,.009,0,.019,.021,0x5c5144,.55,.96)
  }
  function post(x:number,z:number,top:number,side:number,width:number){
   const bottom=at(x,z)-.08,d=width/2
   for(const s of [-1,1]){
    const l=x+s*d,v=z+s*d
-   face([l,bottom,z-d],[l,top,z-d],[l,top,z+d],[l,bottom,z+d],0x895331,.82,1,r(),r(),.51,.36)
-   face([x-d,bottom,v],[x-d,top,v],[x+d,top,v],[x+d,bottom,v],0x93613d,.75,1,r(),r(),.51,.36)
+   face([l,bottom,z-d],[l,top,z-d],[l,top,z+d],[l,bottom,z+d],0x895331,.82,1.1,.07+.63*r(),.07+.53*r(),.205,.061)
+   face([x-d,bottom,v],[x-d,top,v],[x+d,top,v],[x+d,bottom,v],0x93613d,.75,1.1,.07+.63*r(),.07+.53*r(),.205,.061)
   }
-  face([x-d,top,z-d],[x+d,top,z-d],[x+d,top,z+d],[x-d,top,z+d],0xd5ac78)
+  face([x-d,top,z-d],[x+d,top,z-d],[x+d,top,z+d],[x-d,top,z+d],0xd5ac78,1,1,.027,.805,.07,.14)
   for(let i=0;i<2;i++){
    const y=top-.091-.285*i,v=z+side*(d+.002)
    if(y<bottom+.065)break
@@ -112,7 +188,7 @@ export function joinery(g:Gate,low:boolean){
    const q:P=[x+dx*.79+dz*.18,y+size*.42,z+dz*.79-dx*.18],p:P=[x+dx*.58-dz*.27,y+size*.47,z+dz*.58+dx*.27]
    const t:P=[tip[0]+dx*.98,Math.min(ceiling,tip[1]-grass()*.21*size),tip[2]+dz*.93]
    const v=grass()
-   face(base,q,t,p,col,.29,1.47+v*.62,v,.12,.04,.16)
+   face(base,q,t,p,col,.29,1.47+v*.62)
    if(!low&&j%2===1){
     const leaf:P=[x+dx*1.21,Math.min(ceiling,y+size*.89),z+dz*1.11]
     face(q,p,leaf,null,0xbfb46d,.38,1.37)
@@ -146,10 +222,11 @@ export function joinery(g:Gate,low:boolean){
     return [u,at(u,v)+y,v]
    }
    for(let i=0;i<n;i++){
+    const u=.023+.94*i/n,v=.052+.242*r()
     const j=i+1,a=p(i,.078),b=p(j,.078),e=.136/Math.hypot(dx,dz)
-    face(p(i,-.41),p(j,-.41),b,a,i%2?0x956041:0x855638,.12,.77)
-    face(a,b,p(j,.067,e),p(i,.067,e),0xc2945b,.97,1.18)
-    face(p(i,.067,e),p(j,.067,e),p(j,-.1,e),p(i,-.1,e),0x8d603d)
+    face(p(i,-.41),p(j,-.41),b,a,i%2?0x956041:0x855638,.12,.77,u,v,.94/n,.131)
+    face(a,b,p(j,.067,e),p(i,.067,e),0xc2945b,.97,1.18,u,v+.131,.94/n,.044)
+    face(p(i,.067,e),p(j,.067,e),p(j,-.1,e),p(i,-.1,e),0x8d603d,1,.73,u,v+.175,.94/n,.072)
     if(i%2===0){
      const [x,y,z]=p(i+.5,.08,.55*e)
      const bolt=.018
@@ -177,7 +254,7 @@ export function joinery(g:Gate,low:boolean){
      const a=2*PI*j/sides
      return [-l*.5+cos(a)*l*.49,-.15+step*(i+.5)+sin(a)*step*.54]
     })
-    beam(-w-.022,w+.022,profile,i%2?0x865436:0xa57140,true)
+    beam(-w-.022,w+.022,profile,i%2?0x865436:0xa57140,true,true)
    }
   }
   // A sloping cap runs from the lower front to the back of the spread.
@@ -189,7 +266,7 @@ export function joinery(g:Gate,low:boolean){
    for(const sign of [-1,1]){
     const z=sign>0?.009:-l-.009,y=high-sign*lip
     for(const [offset,height,col] of [[.041,.022,0xffe7ba],[.116,.075,0x265977],[.127,.011,0xf5c872]]){
-     face([-w,y-offset,z],[w,y-offset,z],[w,y-offset+height,z],[-w,y-offset+height,z],col,.84,1.13,.25,.25,2.7,.06)
+     face([-w,y-offset,z],[w,y-offset,z],[w,y-offset+height,z],[-w,y-offset+height,z],col,.84,1.13)
     }
    }
   }
@@ -235,7 +312,7 @@ export function joinery(g:Gate,low:boolean){
    const t=i/panels
    return [side*(w+.14+t*(side===1?.453:.38)),top-.117+v*.117*(side>0?1-.996*t:1),0]
   }
-  face(cloth(j,-1),cloth(j+1,-1),cloth(j+1,1),cloth(j,1),side>0?0xdc2719:0xfffdf5,1.07,1.31,.11,.43,.025,.05)
+  face(cloth(j,-1),cloth(j+1,-1),cloth(j+1,1),cloth(j,1),side>0?0xdc2719:0xfffdf5,1.07,1.31)
  }
  const geo=new T.BufferGeometry()
  geo.userData.flagStart=start
@@ -243,6 +320,7 @@ export function joinery(g:Gate,low:boolean){
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setIndex(indices);geo.computeVertexNormals()
+ for(const [i,y,z] of curved)geo.attributes.normal.setXYZ(i,0,y,z)
  geo.name=['','','','Timber','Bank','Brush','Ditch'][k]+' '+g.num+(g.alt?' • outside':'')
  return geo
 }
