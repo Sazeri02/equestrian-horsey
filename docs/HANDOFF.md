@@ -2,11 +2,77 @@
 
 ## Resume here
 
-Development resumed after 0.10.368. See the [release notes](release.md) for the current build and the earlier [checkpoint, tests and remaining work](checkpoint-368.md) and [ten arena comparisons](checkpoint-368.md#ten-arenas). The earlier playable code is at [1245258](https://github.com/Sazeri02/equestrian-horsey/commit/1245258dbb707361177ea69d9fc7990b4c0fdff3). Sustained photorealism on console-class hardware remains an open goal.
+**Development paused at 0.10.471 at the owner's request.** Start from `main`. The [playable release](https://github.com/Sazeri02/equestrian-horsey/commit/27aa36c) came from `codex/arena-realism`, starting from `fd86b17` (0.10.368). The owner requested one agent for this pass. The original 24-hour goal ended early at their request. Wait for a new task before resuming development.
 
-[Play the packaged build](#run-it) · [Standing comparison](../evidence/circuit/thigh-line-358/stance.jpg) · [Both rendering paths](thigh-line.md) · [Build history](#build-history) · [Full backlog](#work-to-resume-in-priority-order)
+[Run the packaged game](#run-it) · [Changes by version](release.md) · [Visual review](art-review.json) · [Priorities](#work-to-resume-in-priority-order) · [Previous checkpoint](checkpoint-368.md)
 
-### Current review
+This is a Three.js r180 browser game with a TypeScript presentation layer and a deterministic C++ simulation compiled to WebAssembly. The owner wants substantially more lifelike movement, faces, lighting and environments across all ten venues. Modern console visuals are the reference. Hardware performance and final art quality still need independent review.
+
+[Follow camera at the first fence](../evidence/circuit/riding-light-471/arenas.jpg) shows Athens on WebGL 2 above Geneva on WebGPU. Both use the same recorded approach at tick 748. The venues have different lighting and scenery settings, so use these as visual references only.
+
+### What to inspect first
+
+1. **Start with a ride on a physical GPU.** Record browser, adapter, driver, viewport, render scale and quality setting. Compare a cold course load with a warm replay. Record median and 95th percentile frame time during Follow, a tight combination, a camera cut, water, a landing and a floodlit turn. Use the same input and resolution for both renderers. This workspace used Chromium and SwiftShader. Its frame times cannot establish playability on the target hardware.
+2. **Check the horse from behind and in profile.** Try Thalia, Sienna and Selene over the Athens Challenge oxer. Compare [the slimmer hindquarters](../evidence/circuit/quarters-370/herd.jpg), [thigh profile](../evidence/circuit/stride-437/thalia.jpg), [hind extension over a spread](../evidence/circuit/spread-429/spread.mp4) and [front-leg fold](../evidence/circuit/carpus-459/radius.jpg). Look for a hard crease or crossing skin in extreme flexion, and a gap or slide between the shoe, ground and print. Check all three detail levels. The posed mesh still has local self-intersections in some folds.
+3. **Review the rider at playing distance and then close up.** Compare [skin tone](../evidence/circuit/complexion-465/cheeks.jpg), [nose](../evidence/circuit/bridge-467/turn.jpg), [lashes](../evidence/circuit/lashes-468/blink.png) and [Selene's coat](../evidence/circuit/dapples-469/side.jpg). Look under the visor at a blink and a turn, then watch rein tension and saddle contact in motion. The [cross-country comparison](../evidence/circuit/collection-470/impulse.mp4) isolates lift and touchdown. The [measurements](../evidence/circuit/collection-470/travel.json) cover both routes and both rig sizes.
+4. **Review lighting in motion.** Select Cinematic. Move along the stands in Athens, pass under the glass roof in Paris, then compare Geneva indoors and the dressage court. Check whether reflected colour stays on the same side of a rider during a camera cut. Look for halos at silhouettes, shadow transitions at the edge of the moving light camera and reflections that change quality at distance. Recheck all ten venues from riding height before changing shared lighting.
+
+### What shipped in this pass
+
+| Area | Implementation and limits |
+| --- | --- |
+| Simulation | `sim/ride.cpp`, `web/sim.ts` and `web/run.ts` run at 120 Hz. New rides use revision **21**. Revision 19 moved the mean hind target back another 45 mm to 805 mm behind the body. Revision 20 corrected cross-country flight over slopes. Revision 21 adjusted hind extension for obstacle height and spread. Preserve revision-specific snapshots, the 5–20 compatibility paths and the separate v4 module. |
+| Pose and tack | `web/pair.ts` drives the shared rig. Start with `web/conformation.ts`, `web/thigh-roll.ts`, `web/thigh-line.ts`, `web/pectoral.ts` and `web/tendons.ts` for shape. `web/field-load.ts` and `web/pose.ts` smooth the visible trunk and seat over about 83 ms. Across 2,940 samples per model, all four shoe transforms matched the previous build. The shoulder stretches about 1 cm further on takeoff. Keep collision, scoring, sound and print timing tied to the simulation. |
+| Face and coat | `web/portrait.ts`, `web/mandible.ts`, `web/dermis.ts`, `web/diffusion.ts`, `web/gpu-face.ts` and `web/skin-light.ts` handle the three faces. `web/coat.ts` and `web/gpu-coat.ts` share `web/dapple.ts` for Selene. Exercise WebGL 2 and WebGPU after a shader change. |
+| Global illumination | `web/gallery-bounce.ts` traces first hits through 1 m cells in the static architecture and bakes linear colour into vertex lighting. In Cinematic, `web/riding-light.ts` and `web/gpu-riding-light.ts` transfer that environment to moving subjects. The 47 × 3 × 63 grid stores six directional RGB samples per point. It uses 28 rays per direction and three filtered lookups per shaded point. Static structures and the lit ground contribute. Moving actors and rails do not rebake the volume. Cross-country uses its own sky and terrain lighting. |
+| Ray tracing and water | `web/mirror-tree.ts`, `web/looking-glass.ts` and `web/gpu-glass.ts` trace one reflection bounce against selected static triangles for [gallery glass](../evidence/circuit/glass-387/geneva.jpg). Off-camera faces can be visible. [Water](../evidence/circuit/pool-388/athens.jpg) uses separate planar renders that include the moving pair. There is no hardware RT requirement or full-scene path tracer. |
+| Occlusion and atmosphere | `web/indirect.ts`, `web/resolve.ts` and `web/gpu-lens.ts` provide Cinematic screen-space ambient occlusion and near-field diffuse colour. These samples depend on visible depth. The [pavilion](../evidence/circuit/bounce-372/pavilion.jpg) and [Paris shafts](../evidence/circuit/airlight-433/paris.jpg) illustrate different passes. `web/airlight.ts` handles volumetric illumination. |
+| Venues | Start with `content/circuit.ts`, `web/venue.ts` and `web/scene.ts`. Venue-specific geometry includes Athens, Aachen, Calgary, Dublin, Rome, Paris, Monaco, Doha, Geneva and London. The dressage court and cross-country route have separate footing, scenery and lighting paths. Check sightlines, dropped poles, gate access, repeat seeks and detail changes as well as screenshots. |
+
+### Verification at 0.10.471
+
+- `npm run build` produced the tracked `dist/` package. Manifest ID **42ae4dc8f12d9d8b** covers 71 payloads. `node tools/quality.mjs` validated them and exited 1 because the seven visual reviews for horse, feet, rider, tack, stadium, court and field are still open. Keep those findings separate from the file validation result.
+- `tests/riding-light.ts` checks the empty volume, roof attenuation, colour direction and cell boundaries. `tests/riding-light.mjs` showed the same RGB values for WebGL 2 and WebGPU on matte and standard materials. With the source walls outside the view, the red side measured (125, 110, 110), the blue side (110, 110, 125) and the open side (146, 146, 146). The direct-only control stayed unchanged.
+- The source replay check in `tests/lighting-ride.mjs` passed for Athens daylight on WebGL 2 and Geneva indoors on WebGPU. In each run, the Follow image at tick 748 matched pixel for pixel after a cut to Portrait at tick 808 and a seek back. Performance across the tour still needs a dedicated hardware run.
+- [Selene and the rider under three lighting conditions](../evidence/circuit/riding-light-471/colour.jpg) shows the same pose beside a red wall, in the open and beside a blue wall. This controlled WebGL test uses deliberately saturated panels outside the camera view. Returning to the first location reproduced the first image exactly.
+- 21 focused TypeScript tests passed on 0.10.471. These included the new indirect lighting tests, field flight and loading, fence contact, skin and eyelid geometry, coat colours, floodlights and replay compatibility. The browser check for the floodlight rays passed separately. `tests/roundtrip.ts` reproduced archived state digests for revisions 5–20 and rejected snapshots made for a different revision.
+- The packaged 0.10.471 game passed `tests/pack.mjs` in Chromium. Fullscreen entry and exit worked. A truncated response and a corrupted file each left zero cached packs. A healthy install created one cache and the game restarted offline.
+- The last complete broad regression run was on 0.10.459. Its native scenarios, TypeScript build and 225 TSX invocations completed. The follow-up run on a separate 0.10.470 snapshot passed native checks and type checking. It was stopped during the TypeScript suite when development wound down. For final coverage on the current branch, run the full `npm test` sequence below. It includes one more test for the riding light.
+
+### Reproduce the release checks
+
+For a clean checkout use Node 24, npm, a C++17 compiler and Chromium. `npm ci` installs the pinned libraries. Run the first block from the repository root, then use another terminal in that directory for the second block. The browser tests use the source server. The offline check starts a separate server with its own cache.
+
+```sh
+npm ci
+npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+```sh
+export BASE=http://127.0.0.1:5173/
+export CHROME=/usr/bin/chromium
+node --import tsx tests/gallery-bounce.ts
+node --import tsx tests/riding-light.ts
+node --import tsx tests/field-load.ts
+node --import tsx tests/roundtrip.ts
+node tests/riding-light.mjs
+SITES=0 OUT=../review/day node tests/lighting-ride.mjs
+GPU=1 SITES=8 OUT=../review/hall node tests/lighting-ride.mjs
+npm test
+npm run build
+node tests/pack.mjs
+node tools/quality.mjs
+```
+
+Run browser checks sequentially on software adapters. Additional focused checks include `tests/indirect.mjs`, `tests/mirrors.mjs`, `tests/portrait-studio.mjs`, `tests/coat-views.mjs` and `tests/venue-sightlines.mjs`. Most evidence links above are controlled comparisons from the build named in the directory. Re-render the current source for a new baseline.
+
+For a simulation change, rebuild with `npm run sim` using Emscripten 4.0.15 before testing and packaging. Keep archived inputs and expected digests intact. The normal build does not recompile the simulator. For a new development release, update both package versions, rebuild the tracked distribution, record the manifest digest and accurate findings in `docs/art-review.json`, and update the release notes. Keep private reference footage, scratch exports and local review servers out of the repository.
+
+## Earlier review notes
+
+The following material covers earlier checkpoints through 0.10.368. References to previous teams, goals, model measurements and simulation versions describe those builds. Use the current numbers above when they differ.
+
+### Review at 0.10.368
 
 Watch [the rider after landing and the first lead change](focus.md). Inspect the eye in motion beneath the peak and compare the green-eyed rider in shadow. Check whether the foreleg extension looks right from Trackside when the lead changes close to takeoff. Recheck the marker and coat from Follow with a grey and a chestnut. On a physical GPU record frame times and verify tree tint on the first frame after an abrupt camera turn.
 
@@ -103,6 +169,8 @@ The full `npm test` suite passed on 0.10.225. The ridge update passed the weathe
 The earlier cloud workspace had under 300 MB free at handoff. Use a fresh workspace or verify free space before capturing video. The repository contains the playable build, source and selected evidence. Scratch copies, local caches and the two private reference files are excluded.
 
 ## Build history
+
+Builds **0.10.369–0.10.471** are covered in the [release history](release.md) and the [current handoff](#resume-here).
 
 Build **0.10.368** includes [side-by-side films of the eyes and forefeet](focus.md), a sound comparison and tree visibility checks. Inspect both lighting paths and a quick turn into the shade.
 
