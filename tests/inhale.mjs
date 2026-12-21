@@ -44,7 +44,7 @@ try{
    }
    for(const breath of [-1,1,-1]){
     for(const mesh of probes)mesh.morphTargetInfluences[mesh.morphTargetDictionary["Rib expansion"]]=breath
-    root.getObjectByName("Padded girth").morphTargetInfluences[0]=breath
+    for(const name of ["Padded girth","Girth billets","Roller buckles"])root.getObjectByName(name).morphTargetInfluences[0]=breath
     r.render(scene,cam)
     const output=document.createElement('canvas')
     output.width=c.width;output.height=c.height

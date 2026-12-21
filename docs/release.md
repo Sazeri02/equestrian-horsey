@@ -1,6 +1,12 @@
-# Development release · 0.10.438
+# Development release · 0.10.439
 
 ## Current build
+
+[Close views of the buckles and the boot in flight](../evidence/circuit/billets-439/buckles.jpg) show the previous plate above the new fittings. Two pairs of buckles share one draw for the brass and one for the leather. The straps pass through leather keepers above a padded guard. Each full-detail strap has five punched holes. Performance uses solid strips. The straps follow breathing without simulating changes of buckle tension.
+
+Run `npx --no-install tsx tests/billets.ts` for closed edges, open holes, mirrored roller and backing positions, and displacement at the two extremes of breathing. The existing girth test checks the fit over three horse meshes. The saddle studio adds a close view of the fastenings and a second view with the rider's boot in flight.
+
+## Previous build · 0.10.438
 
 The new seat follows eighteen cross sections from cantle to pommel. One closed mesh replaces the three overlapping cushions. The forward flaps rise smoothly over the knee pads. A periodic calfskin normal map covers the seat and both flaps, with 264 stitches around the upper edge. Performance retains the shape and binding with fewer sections and no grain texture.
 

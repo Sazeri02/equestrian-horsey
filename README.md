@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.438** The jumping saddle has a shaped cantle, a narrower waist, a raised pommel and padded knee rolls formed in the flaps. Fine grain and recessed stitching catch the light in close views.
+**Development build 0.10.439** Twin brass rollers fasten each end of the girth. The leather straps follow the movement of the barrel and turn back under the saddle flap.
+
+Build 0.10.438 The jumping saddle has a shaped cantle, a narrower waist, a raised pommel and padded knee rolls formed in the flaps. Fine grain and recessed stitching catch the light in close views.
 
 Build 0.10.437 The six horses now have a slimmer, continuous line from buttock to gaskin as the hind leg takes weight. The muscle and coat move together through each stride.
 

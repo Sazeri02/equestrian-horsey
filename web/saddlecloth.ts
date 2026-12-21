@@ -132,7 +132,7 @@ export function flap(tack:T.Group,side:number,hide:T.Material,low:boolean){
   [-.266,.213,.062,.066,0]]
  const sections=pattern.map((row,i)=>[...rows[i+3],...row])
  const tint=new T.Color()
- const rear=[],front=[],inside=[],top=[]
+ const rear:number[][]=[],front:number[][]=[],inside:number[][]=[],top:number[][]=[]
  let arc=0,lastY=0,lastZ=0
  for(let i=0;i<=m;i++){
   const t=10*i/m,j=Math.min(9,Math.floor(t)),f=t-j
@@ -182,7 +182,10 @@ export function flap(tack:T.Group,side:number,hide:T.Material,low:boolean){
  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  g.setIndex(idx);g.computeVertexNormals()
  mesh(tack,g,hide)
- for(const rim of [rear,front,[rear[0],front[0]]])curve(tack,0x281610,rim,.0054,32,7)
+ // Round the two bottom corners in the binding. A single sweep
+ // avoids an open tube at the junction of the three edges.
+ const bottom=Array.from({length:9},(_,i)=>rear[0].map((x,k)=>mix(x,front[0][k],(i+1)/10)))
+ curve(tack,0x281610,[...rear.reverse(),...bottom,...front],.0054,92,7)
  if(!low){
   curve(tack,0x795238,inside,.001,48,4)
   curve(tack,0x66452e,top,.001,48,4)

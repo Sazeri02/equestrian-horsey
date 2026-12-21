@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,mesh,curve,group,oval,bake,box,rand} from './mesh'
+import {V,mesh,curve,group,oval,bake,rand} from './mesh'
 
 // A 50 mm repeat, with two lines of stitching meeting on the diagonal.
 // The print uses the same coordinates as the padded relief. Filtering
@@ -255,11 +255,4 @@ export function shell(face:T.Group,rider:number){
  oval(frame,rim,-.018,.173,0,.013,.005,.013)
  oval(frame,metal,-.018,.176,0,.008,.0026,.008)
  bake(frame,true)
-}
-
-export function frontPanel(tack:T.Group,side:number,dark:T.Material,brass:T.Material){
-  box(tack,dark,.248,1.308,.392*side,.081,.095,.008)
-  for(const dx of [-.026,.026])box(tack,brass,.249+dx,1.306,.398*side,.005,.045,.006)
-  for(const dy of [-.022,.022])box(tack,brass,.249,1.306+dy,.398*side,.057,.005,.006)
-  box(tack,brass,.249,1.298,.4*side,.005,.029,.005)
 }

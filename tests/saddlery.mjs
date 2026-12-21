@@ -39,13 +39,13 @@ try{
    actor=withDetail(low,()=>pair(model.scene,i,0,low,schooling))
    scene.add(actor.root)
   }
-  window.shot=(tick,x,y,z,ride=false)=>{
+  window.shot=(tick,x,y,z,ride=false,close=false)=>{
    actor.rider.visible=ride
    for(const pair of actor.reins)for(const part of pair)part.leather.visible=ride
    run.seek(tick)
    actor.pose(run.s,tick/120,0,run.landingAt(run.s),false,run.prepared,run.leanAt(run.s),run.lookAt())
    actor.root.updateMatrixWorld(true)
-   const centre=actor.saddle.localToWorld(new T.Vector3(0,1.51,0))
+   const centre=actor.saddle.localToWorld(close?new T.Vector3(.245,1.246,.372):new T.Vector3(0,1.51,0))
    camera.position.copy(centre).add(new T.Vector3(x,y,z).applyQuaternion(actor.saddle.getWorldQuaternion(new T.Quaternion())))
    camera.lookAt(centre)
    r.render(scene,camera)
@@ -55,7 +55,7 @@ try{
  for(const i of (process.env.RIDERS||'0').split(',').map(Number)){
   await p.evaluate(i=>window.mount(i),i)
   let first
-  for(const [name,...shot] of [['quarter',748,-1.19,.72,1.57],['side',748,.03,.026,1.94],['over',748,-.54,1.91,.04],['front',748,.86,.48,-1.71],['ride',748,-1.21,.44,1.54,true],['release',808,-1.36,.68,-1.45,true],['again',748,-1.19,.72,1.57]]){
+  for(const [name,...shot] of [['quarter',748,-1.19,.72,1.57],['side',748,.03,.026,1.94],['over',748,-.54,1.91,.04],['front',748,.86,.48,-1.71],['ride',748,-1.21,.44,1.54,true],['release',808,-1.36,.68,-1.45,true],['buckles',748,.31,.09,.38,false,true],['boot',808,.34,-.12,.53,true,true],['again',748,-1.19,.72,1.57]]){
    const img=await p.evaluate(args=>window.shot(...args),shot)
    assert.deepEqual(errors,[])
    assert(img.length>22000)

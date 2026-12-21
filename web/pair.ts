@@ -24,7 +24,7 @@ import {tailoring} from './stock'
 import {pairs} from './competition'
 import {habit,coatButtons,tailPattern} from './habit'
 import {shelterCoat,saddlecloth,flap} from './saddlecloth'
-import {frontPanel} from './equipment'
+import {buckles} from './billets'
 import {definition,guard} from './guard'
 import {carriageHeight,carriageOffset,flightJaw,rebalance,turnLift} from './carriage'
 import {mountBody} from './conformation'
@@ -54,7 +54,7 @@ import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
-const hide=material(0x25150f,.36),dark=material(0x150f11,.46),brass=material(0xe3b878,.25,.72)
+const hide=material(0x25150f,.36),brass=material(0xe3b878,.25,.72)
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
 const eye=material(0x100906,.14),lid=0x3a1e16
 const sx=[-1,1]
@@ -189,14 +189,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const dress=mode===1,xc=mode===2
  const silk=material([0x12284d,0x822733,0x164744][which],.86)
  const number=pairs[which].bib
- const strap=girth(saddle,low)
+ const strap=girth(saddle,low),fasten=buckles(saddle,low)
  const tack=group(saddle)
  const drawPad=saddlecloth(saddle,silk,xc?undefined:number,low,!!field?.circuit)
  const calf=contactSeat(tack,low)
- for(const side of sx){
-  flap(tack,side,calf,low)
-  frontPanel(tack,side,dark,brass)
- }
+ for(const side of sx)flap(tack,side,calf,low)
  bake(tack)
  const nostrils:((value:number)=>void)[]=[]
  const cover=field?.circuit&&mount===2&&!xc&&!dress?cotton(low,true):undefined
@@ -249,7 +246,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
-  strap(breath)
+  strap(breath);fasten(breath)
   for(const draw of lungs)draw(breath)
   coatState.set(breath,clip(s[12]*2+.12*active),speed)
   root.position.set(s[1],s[33],-s[2]);root.rotation.y=pi/2-s[3]
