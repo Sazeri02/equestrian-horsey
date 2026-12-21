@@ -1,3 +1,4 @@
+import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
 import {kurhaus} from './kurhaus'
 import {soers} from './soers'
@@ -342,10 +343,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    palaisArcade(g,long)
   }else if(hall){
    gallery(g,long?82:67,19.5,0x28364e,trim)
-   for(let x=-w;x<w;x+=9){
-    box(g,0xbe2938,x,16,-16,3.34,8,.12)
-    box(g,ivory,x,16,-15.89,2.38,.71,.08);box(g,ivory,x,16,-15.89,.71,2.38,.08)
-   }
+   standardArms(g,side)
   }else if(scene==='harbour'){
    marina(g,w,side)
   }else if(scene==='crescent'){

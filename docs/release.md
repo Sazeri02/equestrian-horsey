@@ -1,6 +1,14 @@
-# Development release · 0.10.418
+# Development release · 0.10.419
 
 ## Current build
+
+Forty-four Swiss banners hang on twin cantilevers attached to the gallery. Each strip of cloth keeps its cut length as the folds deepen and narrow the silhouette. The reinforced red hem, stitched white cross and darker top seam follow the weave. Air movement follows the replay clock in 24 steps per second.
+
+The two detail levels use a shared draw per hall and update their normals from neighbouring threads. In 72 poses at each resolution the largest spacing error was 0.44 mm and the top edge stayed within three micrometres of the pole attachments. The moving folds are absent from the static gallery reflection tree.
+
+See the [comparison](../evidence/circuit/standards-419/cloth.jpg) above the scoreboard.
+
+## Previous build · 0.10.418
 
 The [number two wing](../evidence/circuit/bridges-418/wing.jpg) shows the previous lighting above and the new lighting below. Look below the red planks and next to the sign. Each bank has one coverage mask. A pixel can lose that bank’s contribution once, even if several objects line up along the same ray. The result is filtered and stored in the sand colour when the course loads. Movable poles keep using the live directional shadow so a rail cannot leave its silhouette behind.
 

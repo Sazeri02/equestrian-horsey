@@ -1,3 +1,4 @@
+import {standards} from './standards'
 import {parade,printFlag} from './home-colours'
 import {arenaLight,westLane,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
@@ -550,6 +551,7 @@ function shadeBoundary(g:T.BufferGeometry,site=0){
 
 export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,guests:Patron[]=[]){
  walkway(sc,course,sun,low,enclosure)
+ const banners=course.circuit?.site===8?standards(sc,low):undefined
  const cloths:Piece[]=[],flags:Piece[]=[],solid=group(sc),land=group(sc),r=rand(903)
  const palette=[0,2,1,3,5,1,2,0,3,1,2,5]
  const room=stops[course.circuit?.site??0].scene
@@ -696,6 +698,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // on faster machines, using the absolute tick so a seek restores the pose.
  let frame=-1
  return (tick:number)=>{
+  banners?.(tick)
   fly?.(tick/120)
   const clothTick=Math.floor(tick/5)
   if(frame!==clothTick){frame=clothTick;drape(frame/24);rail?.(frame/24)}
