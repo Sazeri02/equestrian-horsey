@@ -1,3 +1,4 @@
+import {woodland} from './woodland'
 import {airlight,bridgeAir,floodAir} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
@@ -213,9 +214,9 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
    lane.name='Worn trail';lane.castShadow=false
    return {lane,box:piece.boundingBox!}
   })
-  const terrainStep=updateGround,grassEdge=verge(sc,c,performanceMode)
+  const terrainStep=updateGround,grassEdge=verge(sc,c,performanceMode),trees=woodland(sc,performanceMode)
   updateGround=s=>{
-   terrainStep(s);grassEdge(s)
+   terrainStep(s);grassEdge(s);trees?.(s)
    // Never submit trail sections beyond the resident ground window.
    const left=(Math.floor(s[1]/cellWidth)-3)*cellWidth
    const front=(-Math.floor(s[2]/cellWidth)-4)*cellWidth
@@ -226,6 +227,9 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  const sky=group(sc)
  const night=c.night,light=illumination(c),axis=light.sun.clone().normalize()
  atmosphere(sky,c.circuit?.site??0,night,light,performanceMode)
+ // Continue the field haze up the three hills behind the new tree line.
+ // Keep the solar disc and the cloud layer clear of terrain fog.
+ if(xc)for(const part of sky.children)if(part instanceof T.Mesh&&(part.name.startsWith('Distant ridge ')||part.name==='Lower mountain woodland'))part.material.fog=true
  if(!night&&!light.soft){
   const haze=canvasTexture(256,256,ctx=>{
    const glow=ctx.createRadialGradient(128,128,0,128,128,128)
@@ -874,7 +878,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
    ford.addEventListener('dispose',()=>reflected.dispose())
   })
  }
- sc.fog=new T.FogExp2(noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
+ sc.fog=new T.FogExp2(c.mode===2?0xb4cade:noon?0xc1d4e6:light.fog,c.night?.0042:light.late?.00235:noon?.00271:.00185)
  main.castShadow=true;main.shadow.mapSize.setScalar(performanceMode?512:1536);Object.assign(main.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:.5,far:98})
  const sun=followSun(main,c.mode===1?21:31,light.sun)
  if(indoor)main.shadow.intensity=.71

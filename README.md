@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.446** Runs cypress grain around the logs, boards and posts at the Attica fixed fences, with separate saw cuts, zinc washers and hex nuts.
+**Development build 0.10.447** Extends the Attica woodland across the pasture and carries atmospheric haze up the mountain slopes.
+
+Build 0.10.446 Runs cypress grain around the logs, boards and posts at the Attica fixed fences, with separate saw cuts, zinc washers and hex nuts.
 
 Build 0.10.445 Keeps tree and spectator colours in step with their positions on the first frame after a cross-country replay seek.
 

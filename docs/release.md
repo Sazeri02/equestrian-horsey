@@ -1,6 +1,12 @@
-# Development release · 0.10.446
+# Development release · 0.10.447
 
 ## Current build
+
+[The approaches to fences 10 and 21](../evidence/circuit/woodland-447/approach.jpg) show the earlier field above the new view. Sixteen orthographic renders of the Attica trees fill the open stretch beyond the nearby groves. The same world positions appear in individual schools, linked practice and the full course. Two shared draws carry the distant silhouettes and their shadows. Each shadow follows nine samples of the underlying slope. Near foliage retains its moving branches.
+
+Run `node tools/bake-canopy.mjs` with the dev server running to render the sheet. `npx --no-install tsx tests/tree-line.ts` checks the same 35 viewpoints at both detail levels, including exact return to the start. The nearest added crown clears the 12,054 route samples by 51.8 m. The detail range reaches 348 m at full quality and 302 m in Performance. Distant crowns use flat views and have no independent branch motion.
+
+## Previous build · 0.10.446
 
 [Close views of the timber fence](../evidence/circuit/cypress-446/sawn.jpg) show the old faces above the revised logs. The longer cuts have continuous fibres around knots, occasional splits and a darker contact line between timbers. The end sections have separate growth rings and radial cracks. The log surface follows the ellipse at each shared edge. The top and sawn ends retain hard normals. Hardware, flags and planting use a neutral swatch. Compact devices and missing downloads use the smaller procedural fallback.
 
