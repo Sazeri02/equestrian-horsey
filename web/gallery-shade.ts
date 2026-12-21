@@ -117,7 +117,13 @@ export function galleryShade(roots:T.Group[],sun:T.Vector3,soft:boolean,night:bo
  }
  mat.customProgramCacheKey=()=>'gallery-depth-v1'
  mat.addEventListener('dispose',()=>map.dispose())
- for(const part of parts)part.material=mat
+ for(const part of parts){
+  if(part.userData.masonry&&part.material instanceof T.MeshStandardMaterial){
+   // Keep the relief and albedo maps on brickwork under the same shadow projection.
+   part.material.onBeforeCompile=mat.onBeforeCompile
+   part.material.customProgramCacheKey=mat.customProgramCacheKey
+  }else part.material=mat
+ }
  const stats={size,vertices,triangles,sheltered}
  for(const root of roots)root.userData.shade=stats
  // Read the same projection while assembling the seats. Interpolate

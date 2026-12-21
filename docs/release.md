@@ -1,6 +1,12 @@
-# Development release · 0.10.394
+# Development release · 0.10.395
 
 ## Current build
+
+In Dublin the clubhouse now has real window openings between the brick courses. The masonry picks up light from the arena and shadow from the eaves. Recessed sashes and separate stone sills give the reflections depth. Behind the scoreboard, a pediment rises above the slate roof. Both long stands have open iron trusses, turned columns, a scalloped front and rear bearings.
+
+Compare the [scoreboard end](../evidence/circuit/dublin-395/end.jpg) and the [canopy](../evidence/circuit/dublin-395/canopy.jpg) before and after the change. `tests/brickwork.ts` checks the relief map, all 80 sash openings on a long side and the returns on either side of each opening. The full gallery visibility test covered 200 views on the circuit.
+
+## Previous build · 0.10.394
 
 The ride through each touring stop now passes a block of home supporters. Nine new prints share the same design on the waving flags and the rotating international line above the open stands. The Swiss hand flags are square, and the Qatar flags have a longer fly. Athens retains its original standards and supporter parties. Indoor arenas use the handheld cloths only.
 

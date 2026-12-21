@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.394** Home supporters now fly the colours of each stop. Outdoor flag lines mix host and visiting nations, with finer wind folds.
+**Development build 0.10.395** Dublin has a new clubhouse and covered stands with 280 recessed sash windows, running-bond brickwork, slate roofs and a cast-iron canopy.
+
+Build 0.10.394 Home supporters now fly the colours of each stop. Outdoor flag lines mix host and visiting nations, with finer wind folds.
 
 Build 0.10.393 From Aachen to London, grandstands now fill in different patterns. Clothes, posture and neighbouring groups vary by event.
 

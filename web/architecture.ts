@@ -1,3 +1,5 @@
+import {masonry} from './masonry'
+import {boundaryHouse,ironStand} from './boundary-house'
 import {fleet} from './fleet'
 import {lodge,lodgeClock} from './lodge'
 import {glazing,pane} from './glazing'
@@ -353,6 +355,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
  }
  root.name=stops[site].name
  const glass=scene==='glass',hall=scene==='hall'
+ const wall=scene==='iron'?masonry():undefined
  if(glass||hall)winterGarden(root,glass)
  for(let side=0;side<4;side++){
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
@@ -387,16 +390,8 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
    }
    if(!long)lodgeClock(g,trim)
   }else if(scene==='iron'){
-   gallery(g,w,15,0xa45a42,ivory)
-   if(long){
-    box(g,trim,0,14.1,-11,120,.51,19).rotation.x=.088
-    for(let x=-60;x<60;x+=6){
-     box(g,trim,x,6.83,-3.5,.2,13.66,.22)
-     arch(g,trim,x+3,11.14,-3.5,3,1.93,.34,.29)
-     hoop(g,gold,x,12.07,-3.45,.53,.087)
-     for(const j of [-1,1])span(g,trim,x,10.5,x+j*2.94,13.2,-3.52,.12,.16)
-    }
-   }
+   boundaryHouse(g,w,long,side,wall!)
+   if(long)ironStand(g,trim,gold)
   }else if(scene==='villa'){
    if(!long)gallery(g,w,16,0xcf9259,stone)
    for(let x=-w;x+7<=w;x+=7.5){
@@ -449,6 +444,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
  }
  glazing(sc,root,night,glass||hall)
  bake(root,true,44)
+ wall?.finish(root)
  root.userData.galleryShell=true
  for(const o of root.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=false
  return root
