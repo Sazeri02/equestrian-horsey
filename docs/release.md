@@ -1,6 +1,12 @@
-# Development release · 0.10.467
+# Development release · 0.10.468
 
 ## Current build
+
+In the [blink](../evidence/circuit/lashes-468/blink.png) and [turn](../evidence/circuit/lashes-468/corners.png), the old lashes are above the new ones. The [renderer comparison](../evidence/circuit/lashes-468/engines.png) puts WebGL above WebGPU. A few isolated tips still break into dots on the closed lid. Compact uses the painted lid margin alone.
+
+Five sections follow each shaft. Coverage falls from a dark core to transparent edges to keep fine hairs from blinking in and out between pixels. The root test follows both eyes on all three riders over 37 poses each. All 26,418 samples stay within a micrometre of the moving lid margin and the closed pose returns exactly on rewind.
+
+## Previous build · 0.10.467
 
 The [front view](../evidence/circuit/bridge-467/front.jpg) and [turned view](../evidence/circuit/bridge-467/turn.jpg) show the old contours above the new ones. Elena keeps her shallow dip, Marcus has the broader bridge and Marta has the most projection. Each nose retains a slight difference between left and right.
 

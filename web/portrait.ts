@@ -418,12 +418,13 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    geometry.computeVertexNormals()
   }
   lid(0,0,0);blinkers.push(lid)
-  // A pair of tapered strips per hair. Interpolate between adjacent
+  // A soft ribbon per hair. Interpolate between adjacent
   // lid vertices so the roots stay on the mobile margins in a blink.
   if(!low){
    const seed=rand(771+87*which+side)
    const upper=[88,72,95][which],count=upper+34
-   const verts=new T.BufferAttribute(new Float32Array(count*6*3),3)
+   const sections=5,per=sections*3
+   const verts=new T.BufferAttribute(new Float32Array(count*per*3),3)
    const fan=new T.BufferGeometry(),triangles:number[]=[],tints:number[]=[]
    const strands=Array.from({length:count},(_,j)=>{
     const lower=j>=upper
@@ -439,15 +440,25 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     const width=(lower?.000073:.000145)*(.61+.84*seed())
     const tint=new T.Color(hair).multiplyScalar(.41+seed()*.56)
     if(lower)tint.lerp(color,.113+.14*seed())
-    const k=6*j
-    triangles.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)
-    for(let i=0;i<6;i++)tints.push(tint.r,tint.g,tint.b)
-    return {from,t:column%1,lower,length,slant,curl,width}
+    // An opaque hair only a fraction of a pixel wide flashes as the lid
+    // moves. Spread the same integrated width over a triangular opacity
+    // profile. Keep a finite footprint right through the tapered tip.
+    const half=lower?.00025:.00039
+    for(let i=0;i<sections;i++){
+     const u=i/(sections-1),k=j*per+i*3
+     const alpha=Math.min(.91,1.64*width*(1-.98*u*u)/half)
+     for(const opacity of [0,alpha,0])tints.push(tint.r,tint.g,tint.b,opacity)
+     if(i>0)triangles.push(k-3,k-2,k,k-2,k+1,k,k-2,k-1,k+1,k-1,k+2,k+1)
+    }
+    return {from,t:column%1,lower,length,slant,curl,half}
    })
    fan.setAttribute('position',verts.setUsage(T.DynamicDrawUsage))
-   fan.setAttribute('color',new T.Float32BufferAttribute(tints,3))
+   fan.setAttribute('color',new T.Float32BufferAttribute(tints,4))
    fan.setIndex(triangles)
-   const lashes=mesh(face,fan,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
+   const fringe=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false})
+   fringe.forceSinglePass=true
+   const lashes=mesh(face,fan,fringe)
+   lashes.renderOrder=eye.renderOrder+1
    lashes.name=side>0?'Right lashes':'Left lashes'
    lashes.frustumCulled=false;lashes.castShadow=false
    let stamp=-1
@@ -455,18 +466,23 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     if(stamp===positions.version)return
     stamp=positions.version
     for(let j=0;j<count;j++){
-     const {from,t,lower,length,slant,curl,width}=strands[j]
+     const {from,t,lower,length,slant,curl,half}=strands[j]
      const x=positions.getX(from)*(1-t)+positions.getX(from+stride)*t
      const y=positions.getY(from)*(1-t)+positions.getY(from+stride)*t
      const z=positions.getZ(from)*(1-t)+positions.getZ(from+stride)*t
-     for(let i=0;i<3;i++){
-      const u=i*.5,k=6*j+2*i
-      const reach=u*length,h=width*(1-.94*u*u)
+     for(let i=0;i<sections;i++){
+      const u=i/(sections-1),k=j*per+3*i
+      const reach=u*length
       const forward=x+reach*(.94-.29*u-.16*slant)
       const up=y+reach*(lower?-.33-.26*u:.11+curl*u-.925*amount)
       const out=z+side*reach*slant
-      verts.setXYZ(k,forward,up-.64*h,out-side*h)
-      verts.setXYZ(k+1,forward,up+.64*h,out+side*h)
+      // Tilt the cross-section away from the sweep at the temple.
+      // Use a fixed plane for the blink, even where the curl reverses.
+      const dy=-slant*(lower?-.69:.85)
+      const h=half/Math.sqrt(1+dy*dy)
+      verts.setXYZ(k,forward,up-dy*h,out-side*h)
+      verts.setXYZ(k+1,forward,up,out)
+      verts.setXYZ(k+2,forward,up+dy*h,out+side*h)
      }
     }
     verts.needsUpdate=true
