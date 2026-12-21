@@ -19,7 +19,7 @@ import {thighAdvance,hamstring} from './hamstring'
 import {stifle,stifleReach} from './stifle'
 import {elbow,armReach} from './elbow'
 import {elbowFold,pectorals} from './pectoral'
-import {tendons} from './tendons'
+import {forearm,tendons} from './tendons'
 import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
 import {tailoring} from './stock'
@@ -146,6 +146,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  orbitalHair(horse.geometry,mount)
  if(!mount&&field?.night&&(mode===0||mode===3)&&(field.circuit?.site??0)===0)floodBay(horse.geometry,coatMat)
  forehead(horse.geometry,low)
+ forearm(horse.geometry)
  tendons(horse.geometry)
  horse.geometry=definition(horse.geometry,low)
  browCoat(horse.geometry,low)

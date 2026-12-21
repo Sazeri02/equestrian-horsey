@@ -86,6 +86,10 @@ function shape(x:number,y:number,z:number,d:T.Vector3){
    j+=9
   }
  }
+ // Gather the caudal flexors as the folded cannon presses into
+ // the forearm. Keep the compression away from the extensor tendon.
+ const gap=.619-.405*(y-.55)-x
+ dx+=14*ease((gap-.01)/.066)*ease((y-.592)/.064)*ease((.816-y)/.109)*ease((x-.31)/.098)
  return d.set(dx,dy,dz*Math.sign(z)).multiplyScalar(.001)
 }
 

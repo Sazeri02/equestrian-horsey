@@ -43,7 +43,9 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  if(gather&&stage>0){
   const roll=ease((stage-.128)/.18)*(1-ease((stage-.411)/.204))
   const brace=ease((stage-.34)/.215)*(1-ease((stage-.638)/.1))
-  root.addScaledVector(along,-.059*roll-.031*brace).addScaledVector(up,.041*brace)
+  // Let the blade carry a little more reach while the back of
+  // the folded cannon passes the flexor mass below the elbow.
+  root.addScaledVector(along,-.059*roll-.031*brace+.023*gather).addScaledVector(up,.041*brace)
  }
  const dir=end.clone().sub(root),direct=dir.length()
  dir.normalize()
@@ -73,7 +75,7 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  // excess bend to the shoulder. Carry the leading knee slightly higher
  // until the trailing leg opens. Neither endpoint of the chain moves.
  if(gather){
-  const clearance=leading?.26:.222
+  const clearance=leading?.26:.247
   const minimum=acos((a*a+reach*reach-clearance*clearance)/(2*a*reach))
   const target=-bound(-fold,-minimum,.095)
   fold+=gather*(Math.min(freedom,target)-fold)

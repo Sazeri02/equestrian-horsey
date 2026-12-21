@@ -1,4 +1,4 @@
-import {tendons} from '../web/tendons'
+import {forearm,tendons} from '../web/tendons'
 import {definition} from '../web/guard'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
@@ -9,6 +9,22 @@ import {mountBody} from '../web/conformation'
 import {cinematicModel} from '../web/detail'
 import {fitted} from '../web/skin'
 
+// Measure across the section, even on compact meshes where few
+// vertices land on a plane through the flexor belly or cannon.
+function depth(g:T.BufferGeometry,y:number,side:number){
+ const {position:p}=g.attributes,ix=g.index!.array
+ let x0=Infinity,x1=-Infinity
+ for(let k=0;k<ix.length;k++){
+  const i=ix[k],j=ix[k%3===2?k-2:k+1]
+  if(p.getX(i)<.28||side*p.getZ(i)<.05)continue
+  const a=p.getY(i),b=p.getY(j)
+  if(a>y||b<=y)continue
+  const x=p.getX(i)+(p.getX(j)-p.getX(i))*(y-a)/(b-a)
+  x0=Math.min(x0,x);x1=Math.max(x1,x)
+ }
+ return x1-x0
+}
+
 for(const name of ['thalia-lite','thalia']){
  const bytes=readFileSync('public/'+name+'.glb')
  const {scene}=await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length),'')
@@ -17,7 +33,26 @@ for(const name of ['thalia-lite','thalia']){
   const source=rich?horse.geometry:fitted(horse.geometry)
   let min=1,max=1,dot=1,peak=0,faces=0,position=''
   for(const [mount] of mounts.entries()){
-   const rest=mountBody(source.clone(),mount),g=rest.clone()
+   const rest=mountBody(source.clone(),mount)
+   const initial=rest.attributes.position.clone()
+   const depths=[-1,1].map(side=>[.33,.715].map(y=>depth(rest,y,side)))
+   forearm(rest)
+   const final=rest.attributes.position
+   for(let i=0;i<initial.count;i++){
+    const x=initial.getX(i),y=initial.getY(i)
+    assert.equal(final.getY(i),y)
+    if(x<=0||y<=.196||y>=.914||(y>=.473&&y<=.641)){
+     assert.equal(final.getX(i),x)
+     assert.equal(final.getZ(i),initial.getZ(i))
+    }
+   }
+   for(const [j,side] of [-1,1].entries()){
+    const shaft=depth(rest,.33,side),arm=depth(rest,.715,side)
+    const dc=depths[j][0]-shaft,da=depths[j][1]-arm
+    if(!mount)console.log(name,rich,side,{shaft,arm,dc,da})
+    assert(dc>.008&&dc<.012&&da>.021&&da<.031)
+   }
+   const g=rest.clone()
    tendons(g)
    definition(g,name==='thalia-lite')
    definition(rest,name==='thalia-lite')

@@ -78,3 +78,26 @@ export function tendons(g:T.BufferGeometry){
  }
  g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere()
 }
+
+// Fit the lower arm to the course mount before sculpting its fine
+// tendon tracks. The same rest axes serve all three resolutions.
+export function forearm(g:T.BufferGeometry){
+ const p=g.attributes.position
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
+  if(x<=.297||x>=.805||y<=.196||y>=.914||Math.abs(z)<.076)continue
+  const gate=ease((x-.297)/.114)*ease((.805-x)/.12)*ease((Math.abs(z)-.076)/.044)
+  // Taper each shaft back to its joint. Preserve the notch behind
+  // the knee and both ends of the skin over the fetlock.
+  const cannon=ease((y-.196)/.092)*ease((.473-y)/.093)
+  const arm=ease((y-.641)/.095)*ease((.914-y)/.117)
+  // The caudal flexors fan out under the elbow. Leave room for
+  // the folded metacarpus while retaining the extensor along the front.
+  const radius=x-.619+.405*(y-.55)
+  const belly=ease((y-.646)/.068)*ease((.914-y)/.117)*Math.exp(-(((y-.733)/.151)**2))
+  const dx=belly*(.028*ease((.014-radius)/.102)-.003*ease(radius/.081))
+   +cannon*(.007*ease((.632-x)/.05)-.004*ease((x-.622)/.036))
+  const dz=(z-.167*Math.sign(z))*(.10*arm+.085*cannon)
+  p.setXYZ(i,x+gate*dx,y,z-gate*dz)
+ }
+}

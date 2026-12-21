@@ -1,6 +1,12 @@
-# Development release · 0.10.458
+# Development release · 0.10.459
 
 ## Current build
+
+[Standing and takeoff](../evidence/circuit/carpus-459/radius.jpg) and [a view behind the elbow](../evidence/circuit/carpus-459/clearance.jpg) show build 458 above this build. At rest Thalia’s front cannon is 11 mm shallower through the midpoint and the forearm is 26–31 mm slimmer through the flexors. During flight the shoulder moves forward by up to 23 mm and the back of the forearm compresses against the folded leg. The closest elbow to fetlock spacing between 18% and 72% of flight on the recorded build 412 Challenge joint inputs across all ten venues was 241 mm.
+
+A smooth transfer of skinning weights between the knee and the two adjoining shafts limits local stretching. In 1,670 replay poses across five rides, 4,448 of 2,798,085 measured knee triangles fell outside 50–150% of rest area, down from 13,411 in the build 412 reference. All 6,680 shoe transforms matched. The separate contact test counts edges through distant triangles of the lower foreleg at eight poses above the first Athens Challenge spread. Crossings fell from 657 to 67 on Performance, 1,334 to zero on Balanced and 2,626 to zero on Cinematic. The elbow still touches and sometimes penetrates the breast higher up.
+
+## Previous build · 0.10.458
 
 [Close view of two jump phases](../evidence/circuit/elbow-458/fold.jpg) compares 457 above this build. The fitted correction transfers the surface and normals on each side of the chest as its own elbow closes. On eight poses of the first Athens spread, counts of non-adjacent edges crossing the skin in the forearm and chest region fell from 2,143 to 605 in Performance, 4,446 to 673 in Balanced and 9,235 to 1,445 in Cinematic. The comparison holds the ride, lead and all other corrections fixed. Each count represents intersecting edges on one mesh across those poses. A tight crease is still visible in full flexion. The test also checks the rear fold separately.
 

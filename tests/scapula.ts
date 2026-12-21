@@ -1,5 +1,5 @@
 import {armReach,elbow} from '../web/elbow'
-import {tendons} from '../web/tendons'
+import {forearm,tendons} from '../web/tendons'
 import {blades,excursion} from '../web/scapula'
 import {definition,guard} from '../web/guard'
 import {hinge} from '../web/pelvis'
@@ -21,7 +21,7 @@ const run=async(name:string,arm=false)=>{
   let minimum=1,maximum=1,cosine=1,tip=0,peak=0,moved=0
   for(const [mount] of mounts.entries()){
    const g=horse.geometry=mountBody(source.clone(),mount)
-   if(arm)tendons(g)
+   if(arm){forearm(g);tendons(g)}
    definition(g,name==='thalia-lite')
    const swivel=hinge(horse),slide=blades(horse),set=arm?elbow(horse):slide
    const base=arm?5:3

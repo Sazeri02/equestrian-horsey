@@ -75,7 +75,7 @@ try{
   assert(a.error<1e-6&&a.pivot<1e-6&&a.length<1e-6)
   assert(a.deflection>.015&&a.deflection<.020)
   assert.deepEqual(a.leads,[a.site%2?-1:1])
-  assert(a.angle<154&&a.elbowAngle<152&&a.gap>.21)
+  assert(a.angle<154&&a.elbowAngle<152&&a.gap>.23)
   assert(a.folded>1200&&a.meanOffset<.046)
   assert(a.matched<a.poses*.12&&a.peak<10.2)
  }

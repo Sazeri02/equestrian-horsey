@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {mountBody} from '../web/conformation'
 import {fitted} from '../web/skin'
 import {definition} from '../web/guard'
-import {tendons} from '../web/tendons'
+import {forearm,tendons} from '../web/tendons'
 import {softenWithers} from '../web/withers'
 import {forehead} from '../web/orbit'
 
@@ -16,6 +16,7 @@ const a=new T.Vector3(),b=a.clone(),c=a.clone(),base=a.clone(),v=a.clone()
 for(let m=0;m<6;m++){
  const body=mountBody(source.clone(),m)
  forehead(body,true)
+ forearm(body)
  tendons(body)
  const rest=body.clone()
  definition(body,true)

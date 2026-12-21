@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {fitCarpus} from './carpal'
 
 function fade(lo:number,hi:number,x:number){
  const t=Math.min(1,Math.max(0,(x-lo)/(hi-lo)))
@@ -101,6 +102,7 @@ export function fitSkin(g:T.BufferGeometry){
    for(let k=start;k<start+4;k++)w[k]/=sum
   }
  }
+ fitCarpus(g)
 }
 
 const cache=new WeakMap<T.BufferGeometry,T.BufferGeometry>()

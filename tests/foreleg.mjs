@@ -33,7 +33,7 @@ try{
      centroid.copy(v[a]).add(v[b]).add(v[d]).multiplyScalar(1/3)
      const A=area(a,b,d)
      if(centroid.x<=.25||centroid.y<.39||centroid.y>=.66||A<=.000025)continue
-     regions[centroid.y<.66?'carpus':'chest'].push([a,b,d,A])
+     regions.carpus.push([a,b,d,A])
      used.add(a).add(b).add(d)
     }
     for(const tick of ticks){
@@ -113,6 +113,13 @@ try{
    }
    const report=rows=>stats(rows).map(x=>+x.toFixed(4)).join(' ')
    console.log(low?'Compact':'Full',id,area,'faces / mean % / worst % / <.2 count',prior?report(prior)+' ->':'',report(data))
+   if(!archived&&tag!=='prior'){
+    // Preserve the measured surface as well as the pivot. A slimmer
+    // limb should not make troublesome faces vanish from this test.
+    const [faces,mean,peak]=stats(data)
+    assert.equal(faces,low?649:2702)
+    assert.ok(mean<(low?.8:.5)&&peak<(low?5.8:3.7),id+' knee fold exceeds the regional strain budget')
+   }
    if(prior){
     const [n,mean,peak,flat]=stats(data),ref=stats(prior)
     assert.equal(n,ref[0])
