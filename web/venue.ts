@@ -1,3 +1,4 @@
+import {fineDust} from './grit'
 import {fieldPrints} from './field-print'
 import {blooms} from './annuals'
 import {roadside} from './wildflowers'
@@ -210,6 +211,7 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   const trail=fieldPath(c,r)
   const tt=drySoil(true,performanceMode)
   const path=new T.MeshStandardMaterial({map:tt,color:0xfff7ed,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide})
+  if(!performanceMode)fineDust(path)
   // One translucent surface. Rendering separate front/back passes
   // doubles work and darkens overlapping fragments at the turn.
   path.forceSinglePass=true

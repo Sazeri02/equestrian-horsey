@@ -12,7 +12,7 @@ try{
  p.on('console',m=>{if(m.type()==='error'||/validation error|device lost/i.test(m.text()))errors.push(m.text().slice(0,300))})
  await p.route('**/track.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5173/')+'track.html?graphics='+(gpu?'gpu':'gl'))
- await p.evaluate(async gpu=>{
+ await p.evaluate(async ([gpu,low])=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
   const {xc,terrain}=await import('/content/courses.ts')
   const {PerspectiveCamera}=await import('/tests/film-camera.ts')
@@ -22,9 +22,15 @@ try{
   const rec=await (await fetch('/tests/traces/xc.json')).json()
   rec.c=xc
   const run=new Run(wasm,xc,0,rec.help,0,0,rec)
-  view.prepare(xc,0,false,true,true)
+  view.prepare(xc,0,low,!low)
+  const mat=view.scene.getObjectByName('Worn trail').material
+  if(!!mat.normalMap!==!low||!!mat.aoMap!==!low)throw Error('Incorrect path detail')
+  const plain=mat.clone()
+  plain.normalMap=plain.aoMap=null
+  const strips=view.scene.getObjectsByProperty('name','Worn trail')
   const lens=new PerspectiveCamera(42,16/9,.03,1800)
-  window.frame=(tick,age,close,display)=>{
+  window.frame=(tick,age,close,display,detail=true)=>{
+   for(const s of strips)s.material=detail?mat:plain
    run.seek(tick)
    const s=run.s
    view.land.clear()
@@ -44,14 +50,15 @@ try{
    view.r.render(view.scene,lens)
    return {shot:canvas.toDataURL().split(',')[1],hit:m.tick,limb:m.limb,age:tick-m.tick}
   }
- },gpu)
+ },[gpu,process.env.LOW==='1'])
  let first
- for(const [name,...args] of [['shoe',5200,7,true,true],['path',5200,38,false,true],['bare',5200,7,true,false],
+ for(const [name,...args] of [['shoe',5200,7,true,true],['smooth',5200,7,true,true,false],['path',5200,38,false,true],['bare',5200,7,true,false],
   ['distant',38500,18,true,true],['again',5200,7,true,true]]){
   const {shot,...details}=await p.evaluate(a=>window.frame(...a),args)
   assert.deepEqual(errors,[])
   writeFileSync(out+'/'+name+'.png',Buffer.from(shot,'base64'))
   if(name==='shoe')first=shot
+  if(name==='smooth'&&process.env.LOW!=='1')assert(shot!==first,'No detail on full path')
   if(name==='bare')assert(shot!==first,'Missing contact')
   if(name==='again')assert(shot===first,'Tread changed on return')
   console.log({name,gpu,...details})

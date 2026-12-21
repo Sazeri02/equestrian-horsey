@@ -1,6 +1,12 @@
-# Development release · 0.10.452
+# Development release · 0.10.453
 
 ## Current build
+
+Full scenery adds a fine surface layer to both lines of the cross-country route. The repeating sheet uses 5,600 irregular aggregates in a bed of finer dust. Normals come from the local slopes, with a separate estimate of sky visibility over two distances. Both maps wrap at their edges and filter away in the distance. They share the existing worn-trail draw. Reduced scenery retains the lighter surface.
+
+The material test checks deterministic output, all 262,144 normals, edge gradients against the interior, and release of both textures. The riding camera test explicitly selects the requested scenery level, inspects a recent and a five-second-old mark and revisits the first view. Texture shading leaves the footing and replay states unchanged.
+
+## Previous build · 0.10.452
 
 The two pairs of shoes leave distinct prints on Attica soil. The worn strip and nearby slopes use the same terrain derivatives for contact, and normals from the arena shoe profile move the highlight around the lip as the horse turns. Speed and landing change the mark. Two 400-instance pools retain the most recent fore and hind impressions. Water contacts bypass both pools. These are shaded surfaces on the trail and leave the physical terrain unchanged.
 
