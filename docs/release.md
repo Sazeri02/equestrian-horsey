@@ -1,6 +1,12 @@
-# Development release · 0.10.408
+# Development release · 0.10.409
 
 ## Current build
+
+Elena now has a soft rise at the corners, Marcus has a wider mouth and denser, lower brows, and Marta has a more pronounced arch. Skin relief, pigment, the expression shapes and the shadow between the lips use the same width and resting curve on both renderers.
+
+[Landing portraits](../evidence/circuit/expressions-409/landing.jpg) pair the last 20 ms before contact with the breath 200 ms after. The studio checks the lower face independently from blinks and restores the original frame after both expressions. The geometry study measures opening at the centre, along the two rolls and at both corners, in both detail levels. The mouth still represents the dark gap with a shaded fold.
+
+## Previous build · 0.10.408
 
 The cheeks, angle of the jaw and chin have separate profiles for each rider. The neck uses the same cross sections when the head turns. The strap bends around the lower jaw before passing under the chin. The [three riders](../evidence/circuit/jaw-408/faces.jpg) and [Marcus’s profile](../evidence/circuit/jaw-408/marcus.jpg) compare the same lighting and camera positions before and after.
 

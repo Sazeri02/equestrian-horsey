@@ -1,5 +1,6 @@
 import {Group,Mesh,MeshStandardMaterial,Vector3} from 'three'
 import assert from 'node:assert/strict'
+import {mouthWidth,cornerRise,lipRise,lipSeam} from '../web/expression'
 import {portrait} from '../web/portrait'
 import {withDetail} from '../web/mesh'
 
@@ -106,6 +107,8 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   express(7.5+Math.min(1,contact),.45,0,contact,6)
   assert.deepEqual(uv.array,restUV)
   const data=record(),tips=hair()
+  assert.equal(skin.userData.opening.y,mouthWidth[rider])
+  assert.equal(skin.userData.opening.z,cornerRise[rider])
   if(contact===-.02)assert(skin.userData.opening.x<.005)
   if(contact===.2)assert(skin.userData.opening.x>.99)
   // Compare the gap across the centreline from matching skin vertices.
@@ -114,6 +117,23 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   const increase=(skin.getVertexPosition(above,v).y-skin.getVertexPosition(below,w).y)-(p.getY(above)-p.getY(below))
   if(contact===.2)assert(increase>.002&&increase<.005)
   if(contact===-.02)assert(increase<0)
+  // Compare matching vertices either side of the actual curved seam.
+  // Near the corners the lips should stay together through the breath.
+  for(const sign of [-1,1])for(const edge of [true,false]){
+   const target=sign*(edge?.022:.011)*mouthWidth[rider]
+   const sample=(offset:number)=>{
+    let nearest=Infinity,j=0
+    for(let k=0;k<p.count;k++)if(p.getX(k)>.066){
+     const z=p.getZ(k)/mouthWidth[rider]
+     const line=lipSeam(p.getY(k)-lipRise(Math.abs(z),rider),z)
+     const dist=(line-offset)**2+(p.getZ(k)-target)**2
+     if(dist<nearest){nearest=dist;j=k}
+    }
+    return skin.getVertexPosition(j,v).y-p.getY(j)
+   }
+   const gap=sample(.002)-sample(-.002)
+   if(contact===.2)assert(edge?Math.abs(gap)<.00085:gap>.00075)
+  }
   const delta=[0,0,0,0]
   for(let i=0;i<p.count;i++){
    skin.getVertexPosition(i,v).toArray(positions,i*3)

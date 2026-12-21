@@ -4,6 +4,12 @@ import {ramp} from './grip'
 
 const bell=(x:number,w:number)=>Math.exp(-(x*x)/(w*w))
 
+// Stretch the lip contour in the bind pose. Use the same transform
+// for pigment, muscle attachments and both renderers during a breath.
+export const mouthWidth=[1.047,1.173,.979] as const
+export const cornerRise=[.00137,-.00056,.00036] as const
+export const lipRise=(a:number,rider:number)=>cornerRise[rider]*ramp(a,.006,.022)
+
 // Signed height above the meeting line of the resting lips, in metres.
 // Keep the shading and the displacement on the same asymmetric curve.
 export function lipSeam(y:number,z:number){
@@ -13,7 +19,7 @@ export function lipSeam(y:number,z:number){
 
 // The two displacements share the original vertex order. Derive normals
 // from the displaced surfaces once. Only the mix changes during a replay.
-export function sculptExpression(g:T.BufferGeometry){
+export function sculptExpression(g:T.BufferGeometry,which:number){
  const p=g.attributes.position as T.BufferAttribute
  g.morphTargetsRelative=true
  const positions:T.BufferAttribute[]=[],normals:T.BufferAttribute[]=[]
@@ -24,10 +30,11 @@ export function sculptExpression(g:T.BufferGeometry){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(z)
    if(x<.023||y>.034||y<-.099)continue
    const front=ramp(x,.023,.066)
-   const line=lipSeam(y,z)
-   const lips=bell(a,.021)*bell(line,.01)
+   const lipZ=z/mouthWidth[which],width=Math.abs(lipZ)
+   const line=lipSeam(y-lipRise(width,which),lipZ)
+   const lips=bell(width,.021)*bell(line,.01)
    const cheek=bell(a-.042,.017)*bell(y+.025,.014)
-   const corner=bell(a-.022,.007)*bell(line,.009)
+   const corner=bell(width-.022,.007)*bell(line,.009)
    const brow=bell(a-.023,.018)*bell(y-.015,.007)
    // Leave the sockets and the edge against the chin strap seated.
    const jaw=ramp(-y,.042,.069)*(1-ramp(-y,.079,.099))*bell(z,.04)
@@ -35,11 +42,11 @@ export function sculptExpression(g:T.BufferGeometry){
    // Part the lips at the centre, keeping the corners together.
    // As the jaw drops, carry the pull from each corner up and out
    // through the lower cheek. Stop below the eye and before the strap.
-   const inset=bell(line,.0017)*bell(z,.014)
-   const pull=focus?0:1-ramp(((a-.032)/.022)**2+((line-.47*(a-.022))/.018)**2,0,1)
+   const inset=bell(line,.0017)*bell(lipZ,.014)
+   const pull=focus?0:1-ramp(((width-.032)/.022)**2+((line-.47*(width-.022))/.018)**2,0,1)
    const dx=focus?.72*cheek+.63*brow-.78*lips:-.94*jaw+.32*lips-1.32*inset-.52*pull
    const dy=focus?1.26*cheek-1.51*brow-.72*corner-.87*lips*Math.tanh(line/.004):
-    -2.12*jaw+2.19*lips*(1-ramp(a,.012,.023))*Math.tanh(line/.00185)-.52*lips-.59*corner-.91*pull
+    -2.12*jaw+2.19*lips*(1-ramp(width,.012,.023))*Math.tanh(line/.00185)-.52*lips-.59*corner-.91*pull
    const dz=focus?.96*corner+.42*cheek-.78*brow:-.46*corner-.36*pull
    d.setXYZ(i,x+mm*dx,y+mm*dy,z+mm*dz*Math.sign(z))
   }

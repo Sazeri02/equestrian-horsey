@@ -1,3 +1,4 @@
+import {mouthWidth,lipRise} from './expression'
 import * as T from 'three'
 import {clip,rand} from './mesh'
 import {ramp} from './grip'
@@ -8,8 +9,9 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
  const w=low?512:1024,h=w/8,scale=w/144
  const ink=new Float32Array(w*h),strand=rand(214+which)
  const bell=(v:number)=>Math.exp(-v*v)
- const height=(u:number,side:number)=>12.76+.36*side+(3.82+.42*which)*Math.sin(u*2.84)-4.51*u**3
- const spread=(u:number)=>.64+(.93+.13*which)*(2.31-.89*u)*ramp(u,-.12,.09)*(1-ramp(u,.54,1.05))
+ const height=(u:number,side:number)=>[12.46,11.32,13.21][which]+[.53,-.39,.32][which]*side
+  +[3.98,2.58,5.11][which]*Math.sin(u*[2.84,2.47,2.75][which])-[4.51,3.02,5.43][which]*u**3
+ const spread=(u:number)=>.64+[.994,1.393,.857][which]*(2.31-.89*u)*ramp(u,-.12,.09)*(1-ramp(u,.54,1.05))
  for(const side of [-1,1]){
   for(let i=0;i<w/2;i++){
    const u=((i+.5)/scale-12)/47
@@ -20,7 +22,7 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
     ink[x+w*j]=.61*bell(v)*ramp(u,-.05,.13)*(1-ramp(u,.61,1.04))
    }
   }
-  for(let i=0;i<310;i++){
+  for(let i=0;i<[323,472,291][which];i++){
    const u=strand()*.94,root=(strand()+strand()-1)*1.55
    const length=1+u*4.6+strand()*3.3,arch=(1.21-.7*u)*(.51+strand())
    const bend=(1-ramp(u,.08,.49))*(.57+strand()*.61)
@@ -123,7 +125,7 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
   const z=i*.25,a=Math.abs(z)
   const y=-53-.76*bell((a-11)/6)+.29*bell((a-23)/5)-.34*Math.sin(z*.157)+.41*bell(a/3.7)
   const f=(1-ramp(a,18,22))*(.19+.11*skin())
-  stain(z,y,.32,.49+.22*skin(),0,f,f*1.27,f*1.11)
+  stain(z*mouthWidth[which],y+1000*lipRise(a/1000,which),.32,.49+.22*skin(),0,f,f*1.27,f*1.11)
  }
  // Keep the texture neutral at the edges, including the coarser mip levels.
  for(let j=h;j<7*h;j++){

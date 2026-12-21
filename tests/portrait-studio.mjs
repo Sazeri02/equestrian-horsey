@@ -34,7 +34,7 @@ try{
   edge.position.set(-2,2,-3)
   scene.add(key,edge)
   let face,move,prior
-  window.shoot=(i,a,t,low)=>{
+  window.shoot=(i,a,t,low,contact)=>{
    if(!face||prior!==i){
     if(face)scene.remove(face)
     face=new T.Group();scene.add(face)
@@ -43,7 +43,8 @@ try{
     else peakShade(face)
     prior=i
    }
-   move(t,0,0)
+   if(contact==null)move(t,0,0)
+   else move(t,0,.45,contact,6)
    camera.position.set(.676*Math.cos(a),.015,.676*Math.sin(a));camera.lookAt(.006,.019,0)
    r.render(scene,camera)
    read.drawImage(r.domElement,0,0)
@@ -53,11 +54,13 @@ try{
     if(pixels[k]>94&&pixels[k]-pixels[k+2]>24)skin++
     if(pixels[k]<83)shadow++
    }
-   return {skin,shadow,png:read.canvas.toDataURL('image/png').split(',')[1]}
+   // Isolate the lips from the blink and from changes in the gaze.
+   const lower=Array.from(read.getImageData(278,528,124,60).data)
+   return {skin,shadow,lower,png:read.canvas.toDataURL('image/png').split(',')[1]}
   }
  },gpu)
  for(const i of (process.env.RIDERS||'0,1,2').split(',').map(Number))for(const a of [0,.68,1.36]){
-  const shoot=t=>p.evaluate(args=>window.shoot(...args),[i,a,t,process.env.LOW==='1'])
+  const shoot=(t,contact)=>p.evaluate(args=>window.shoot(...args),[i,a,t,process.env.LOW==='1',contact])
   const {skin,shadow,png}=await shoot(0)
   if(!a){
    console.log({i,skin,shadow})
@@ -65,6 +68,13 @@ try{
    const shut=await shoot((2*Math.PI-1.41-i)/1.327)
    assert.ok(shut.png!==png,'blink missing')
    assert.ok((await shoot(0)).png===png,'portrait changed after a blink')
+   const focus=await shoot(7.48,-.02),breath=await shoot(7.7,.2)
+   const moved=focus.lower.filter((v,j)=>j%4===1&&Math.abs(v-breath.lower[j])>9).length
+   console.log({i,moved})
+   assert.ok(moved>450,'missing change in lower face')
+   for(const [name,pose] of [['focus',focus],['exhale',breath]])
+    writeFileSync(out+'/'+i+'-'+name+'.png',Buffer.from(pose.png,'base64'))
+   assert.ok((await shoot(0)).png===png,'expression carried across a seek')
   }
   assert.deepEqual(errors,[])
   writeFileSync(out+'/'+i+'-'+a+'.png',Buffer.from(png,'base64'))

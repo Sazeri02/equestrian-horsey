@@ -8,7 +8,7 @@ import {shape as head} from './mandible'
 import {browMap} from './brows'
 import {auricles} from './auricle'
 import {shell,helmetRibbon,compactPeak} from './equipment'
-import {lipSeam,sculptExpression,expressionAt,cornea,globeRadius} from './expression'
+import {mouthWidth,cornerRise,lipRise,lipSeam,sculptExpression,expressionAt,cornea,globeRadius} from './expression'
 import * as T from 'three'
 import {V,mesh,oval,curve,loft,withDetail,material,group,bake,clip,rand} from './mesh'
 const {abs,sqrt,cos,sin,PI,exp}=Math
@@ -70,17 +70,18 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const trough=bell(a-.03,.015)*bell(y+.008-.002*bell(a-.016,.007),.0035)
   const jaw=bell(a-.043,.021)*bell(y+.047,.018)
   const philtrum=bell(a-.0046+.15*(y+.044),.0024)*bell(y+.042,.006)
-  const seam=lipSeam(y,z)
+  const lipZ=z/mouthWidth[which],edge=abs(lipZ),lipY=y-lipRise(edge,which)
+  const seam=lipSeam(lipY,lipZ)
   const lipVolume=[1,1.17,.89][which]
   // Narrow the lower roll towards the corners. The upper border
   // rises on either side of the philtrum and dips at the centre.
-  const width=1-ramp(a,.011,.027)
-  const bow=bell(a-.0057,.0039)-.79*bell(a,.003)
-  const lobe=bell(a-.005,.0046)
+  const width=1-ramp(edge,.011,.027)
+  const bow=bell(edge-.0057,.0039)-.79*bell(edge,.003)
+  const lobe=bell(edge-.005,.0046)
   const top=width*bell(seam-.00286-.00128*bow,.00332+.00058*bow)
-  const bottom=width*bell(seam+.0038,.00396+.00081*lobe)*(1-.28*ramp(a,.005,.018))
-  const split=bell(seam,.00112)*clip((.024-a)/.005)
-  const corner=bell(a-.022,.0039)*bell(y+.053,.0035)
+  const bottom=width*bell(seam+.0038,.00396+.00081*lobe)*(1-.28*ramp(edge,.005,.018))
+  const split=bell(seam,.00112)*clip((.024-edge)/.005)
+  const corner=bell(edge-.022,.0039)*bell(lipY+.053,.0035)
   const lips=lipVolume*(.00299*top+.00346*bottom+.00044*lobe*bottom)
     -.00129*split+.00237*width*bell(seam,.012)+.00058*bell(z,.0047)*bell(seam-.0012,.0022)
   // Recede from the lower lip to the chin. Soften the plane below
@@ -153,8 +154,8 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  const surface=new T.BufferGeometry()
  surface.setAttribute('position',new T.Float32BufferAttribute(pos,3));surface.setAttribute('color',new T.Float32BufferAttribute(co,3));surface.setIndex(idx);surface.computeVertexNormals()
  transmission(surface,(ny+1)*nx)
- sculptExpression(surface)
- const opening=new T.Vector2()
+ sculptExpression(surface,which)
+ const opening=V(0,mouthWidth[which],cornerRise[which])
  const complexion=new T.MeshStandardMaterial({vertexColors:true,roughness:.61,map:browMap(surface,which,hair,low)})
  // The warm bounce from the cheeks remains subtle in helmet shadow.
  // Fine grain is evaluated in head space so a seek cannot cause crawling.
@@ -163,7 +164,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   shader.vertexShader='varying vec3 facePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n facePoint=position;')
   shader.uniforms.lipOpening={value:opening}
   shader.uniforms.grainMap={value:grainMap}
-  shader.fragmentShader='uniform vec2 lipOpening; uniform sampler2D grainMap; varying vec3 facePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  shader.fragmentShader='uniform vec3 lipOpening; uniform sampler2D grainMap; varying vec3 facePoint;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    vec3 cell=facePoint*742.;
    float fade=1.-smoothstep(.35,1.35,length(fwidth(cell)));
@@ -178,7 +179,10 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    float nose=exp(-dot(bridge,bridge)*3600.);
    float face=smoothstep(.02,.066,facePoint.x);
    float temple=smoothstep(.047,.076,abs(facePoint.z));
-   float lip=1.-smoothstep(.65,1.,length(vec2(facePoint.z/.026,(facePoint.y+.058)/.009)));
+   float lipZ=facePoint.z/lipOpening.y;
+   float extent=abs(lipZ);
+   float lipY=facePoint.y-lipOpening.z*smoothstep(.006,.022,extent);
+   float lip=1.-smoothstep(.65,1.,length(vec2(lipZ/.026,(lipY+.058)/.009)));
    float az=abs(facePoint.z);
    vec2 orbit=vec2(az-.032,facePoint.y+.002);
    float socket=exp(-dot(orbit*vec2(40.,71.),orbit*vec2(40.,71.)));
@@ -197,8 +201,8 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    vec2 cheekLow=vec2((az-.05)*52.,(facePoint.y+.044)*66.);
    float hollow=exp(-dot(cheekLow,cheekLow));
    float cleft=exp(-pow(abs(facePoint.y+.067)*218.,2.)-pow(az*57.,2.));
-   float corner=exp(-pow(abs(facePoint.y+.053)*255.,2.)-pow(abs(az-.022)*272.,2.));
-   float vermilion=exp(-pow(abs(facePoint.y+.055)*152.,2.)-pow(az*46.,4.));
+   float corner=exp(-pow(abs(lipY+.053)*255.,2.)-pow(abs(extent-.022)*272.,2.));
+   float vermilion=exp(-pow(abs(lipY+.055)*152.,2.)-pow(extent*46.,4.));
    float lipLine=sin(facePoint.z*2880.+1.43*sin(212.*facePoint.y)+1.61*cos(631.*facePoint.z))*fade*vermilion;
    diffuseColor.rgb*=1.+pigment*vec3(.029,.055,.073);
    diffuseColor.rgb*=1.-face*(.157*hollow+.24*cleft+.33*corner+.063*lipLine);
@@ -228,10 +232,10 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    outgoingLight+=face*vec3(.84,.91,1.)*skyFalloff*(.010*cheekbone+.013*nose+.019*lip)*(1.-visor);
    // Approximate occlusion inside the parted lips, including specular
    // light. Fade before the new shadow becomes smaller than one pixel.
-   float seam=facePoint.y+.053+.00076*exp(-pow(abs(az-.011)/.006,2.))-.00029*exp(-pow(abs(az-.023)/.005,2.))
-    +.00034*sin(facePoint.z*157.)-.00041*exp(-pow(az/.0037,2.));
+   float seam=lipY+.053+.00076*exp(-pow(abs(extent-.011)/.006,2.))-.00029*exp(-pow(abs(extent-.023)/.005,2.))
+    +.00034*sin(lipZ*157.)-.00041*exp(-pow(extent/.0037,2.));
    float gap=1.-smoothstep(.00058,.00162,abs(seam));
-   float occlusion=face*gap*(1.-smoothstep(.008,.019,az))*lipOpening.x*(1.-smoothstep(.0016,.0045,fwidth(seam)));
+   float occlusion=face*gap*(1.-smoothstep(.008,.019,extent))*lipOpening.x*(1.-smoothstep(.0016,.0045,fwidth(seam)));
    outgoingLight*=1.-vec3(.85,.916,.89)*occlusion;
    #include <opaque_fragment>
   `)

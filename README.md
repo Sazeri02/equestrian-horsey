@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.408** gives Elena, Marcus and Marta different jawlines and cheek contours. The chin straps now follow each rider’s face.
+**Development build 0.10.409** Each rider has a different brow and mouth contour. The lip colour follows the corners as the jaw releases after landing.
+
+Build 0.10.408 gives Elena, Marcus and Marta different jawlines and cheek contours. The chin straps now follow each rider’s face.
 
 Build 0.10.407 keeps the shadow of a Paris fence on the sand as the horse approaches and passes it.
 

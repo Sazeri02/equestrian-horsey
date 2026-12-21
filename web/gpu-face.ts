@@ -3,7 +3,7 @@ import {pigment as grainMap} from './coat'
 import {chamber,indexRatio,corneaRadius,globeRadius,glintVariance,irisDetail} from './expression'
 import {MeshSSSNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
 import {output,uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
-import type {Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
+import type {Vector3,Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
 
 // WebGPU does not execute the WebGL onBeforeCompile hook. Sample the
 // same bind-space fields so that pigment follows the expression morphs.
@@ -23,7 +23,10 @@ export function complexion(face:Group,key:DirectionalLight){
  const visor=smoothstep(-.021,.018,h.y.sub(az.mul(.13))).mul(mask)
  const cheek=vec2(az.sub(.044),h.y.add(.023)),nose=h.zy.add(vec2(0,.026))
  const c=cheek.dot(cheek).mul(-1850).exp(),n=nose.dot(nose).mul(-3600).exp()
- const lip=smoothstep(.65,1,vec2(h.z.div(.026),h.y.add(.058).div(.009)).length()).oneMinus()
+ const mouth=uniform(skin.userData.opening as Vector3)
+ const lipZ=h.z.div(mouth.y),extent=lipZ.abs()
+ const lipY=h.y.sub(smoothstep(.006,.022,extent).mul(mouth.z))
+ const lip=smoothstep(.65,1,vec2(lipZ.div(.026),lipY.add(.058).div(.009)).length()).oneMinus()
  const orbit=vec2(az.sub(.032),h.y.add(.002)).mul(vec2(40,71))
  const socket=orbit.dot(orbit).negate().exp()
  const lid=h.y.sub(.0065).add(az.sub(.033).abs().mul(61).pow(2).mul(.006))
@@ -43,16 +46,16 @@ export function complexion(face:Group,key:DirectionalLight){
  const low=vec2(az.sub(.05).mul(52),h.y.add(.044).mul(66))
  const hollow=low.dot(low).negate().exp()
  const cleft=h.y.add(.067).abs().mul(218).pow(2).add(az.mul(57).pow(2)).negate().exp()
- const corner=h.y.add(.053).abs().mul(255).pow(2).add(az.sub(.022).abs().mul(272).pow(2)).negate().exp()
- const red=h.y.add(.055).abs().mul(152).pow(2).add(az.mul(46).pow(4)).negate().exp()
+ const corner=lipY.add(.053).abs().mul(255).pow(2).add(extent.sub(.022).abs().mul(272).pow(2)).negate().exp()
+ const red=lipY.add(.055).abs().mul(152).pow(2).add(extent.mul(46).pow(4)).negate().exp()
  const line=h.z.mul(2880).add(h.y.mul(212).sin().mul(1.43)).add(h.z.mul(631).cos().mul(1.61)).sin().mul(fade).mul(red)
  // The mouth darkens as the lower roll drops away from the upper.
- const opening=uniform(skin.userData.opening as Vector2).x
- const seam=h.y.add(.053).add(az.sub(.011).abs().div(.006).pow(2).negate().exp().mul(.00076))
-  .sub(az.sub(.023).abs().div(.005).pow(2).negate().exp().mul(.00029))
-  .add(h.z.mul(157).sin().mul(.00034)).sub(az.div(.0037).pow(2).negate().exp().mul(.00041))
+ const opening=mouth.x
+ const seam=lipY.add(.053).add(extent.sub(.011).abs().div(.006).pow(2).negate().exp().mul(.00076))
+  .sub(extent.sub(.023).abs().div(.005).pow(2).negate().exp().mul(.00029))
+  .add(lipZ.mul(157).sin().mul(.00034)).sub(extent.div(.0037).pow(2).negate().exp().mul(.00041))
  const gap=smoothstep(.00058,.00162,seam.abs()).oneMinus()
- const inside=mask.mul(gap).mul(smoothstep(.008,.019,az).oneMinus()).mul(opening)
+ const inside=mask.mul(gap).mul(smoothstep(.008,.019,extent).oneMinus()).mul(opening)
   .mul(smoothstep(.0016,.0045,fwidth(seam)).oneMinus())
  m.colorNode=materialColor.rgb.mul(vec3(.029,.055,.073).mul(pigment).add(1))
   .mul(hollow.mul(.157).add(cleft.mul(.24)).add(corner.mul(.33)).add(line.mul(.063)).mul(mask).oneMinus())
