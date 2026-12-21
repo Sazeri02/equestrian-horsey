@@ -1,3 +1,4 @@
+import {loges,logeLights} from './loges'
 import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
 import {kurhaus} from './kurhaus'
@@ -297,7 +298,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
- if(scene==='hall')luminaires(sc,lamps)
+ if(scene==='hall'){luminaires(sc,lamps);logeLights(sc)}
  if(scene==='crescent')for(const side of [-1,1])for(let x=-57;x<60;x+=3){
   const y=14.15+7*((x+1.5)/60)**2
   span(lamps,0xffe7b7,x,y,x+3,14.15+7*((x+4.5)/60)**2,side*46.48,.26,.62)
@@ -342,7 +343,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
   }else if(glass){
    palaisArcade(g,long)
   }else if(hall){
-   gallery(g,long?82:67,19.5,0x28364e,trim)
+   loges(g,side)
    standardArms(g,side)
   }else if(scene==='harbour'){
    marina(g,w,side)

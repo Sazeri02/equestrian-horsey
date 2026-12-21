@@ -1,6 +1,14 @@
-# Development release · 0.10.419
+# Development release · 0.10.420
 
 ## Current build
+
+Two enclosed floors of broad windows look out over an open viewing gallery. The suite partitions end in angled wood fins. Warm recessed strips under the three ceilings contrast with the cooler arena lights. Four splayed corners carry curved speaker arrays, with the lower cabinets aimed down at the nearby seats. The speakers are visual only.
+
+Across the 62 bays, 124 visitors can lean or turn toward the rider. Geometry checks cover their footing, clearance and spacing, all 186 recessed lights and both detail settings. The specular tree occupies 2,496 KiB. All 1,945 sampled rays through the glass completed within 209 steps at most. Individual rooms behind the glazing still use flat interior textures.
+
+Compare the [long side](../evidence/circuit/loges-420/terrace.jpg) and [corner](../evidence/circuit/loges-420/corner.jpg).
+
+## Previous build · 0.10.419
 
 Forty-four Swiss banners hang on twin cantilevers attached to the gallery. Each strip of cloth keeps its cut length as the folds deepen and narrow the silhouette. The reinforced red hem, stitched white cross and darker top seam follow the weave. Air movement follows the replay clock in 24 steps per second.
 
