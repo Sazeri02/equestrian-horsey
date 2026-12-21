@@ -16,16 +16,22 @@ try{
  await p.goto((process.env.BASE||'http://localhost:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
  await p.evaluate(async gpu=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
-  const {visit}=await import('/content/circuit.ts'),{schooling}=await import('/content/courses.ts')
+  const {visit}=await import('/content/circuit.ts'),{schooling,dressage}=await import('/content/courses.ts')
   const canvas=document.querySelector('canvas'),view=await gameView(canvas)
   if((view.backend==='WebGPU')!==gpu)throw Error(view.backend)
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
-  const data=(await (await fetch('/rounds.json')).json()).find(r=>r.id==='balanced')
+  const rides=await (await fetch('/rounds.json')).json()
+  const data=rides.find(r=>r.id==='balanced')
   data.c=schooling;data.version=14
-  const run=new Run(wasm,schooling,0,data.help,0,0,data)
+  const arena=new Run(wasm,schooling,0,data.help,0,0,data)
+  const test=rides.find(r=>r.id==='salute')
+  test.c=dressage('test','Halt at X')
+  const court=new Run(wasm,test.c,0,test.help,0,0,test)
+  let run=arena
   window.setup=(site,night)=>{
    const start=performance.now()
-   view.prepare(visit(schooling,site,0,night||site>=5,night),0,false,true,true)
+   run=site===10?court:arena
+   view.prepare(site===10?test.c:visit(schooling,site,0,night||site>=5,night),0,false,true,true)
    const stats=view.scene.children.find(o=>o.userData.gallerySeats).userData.bounce
    return {...stats,ms:Math.round(performance.now()-start)}
   }
@@ -34,12 +40,12 @@ try{
    run.seek(tick)
    const s=run.s
    view.reset();view.land.clear();run.restoreFooting(view.land.footing.stepAt)
-   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS','NEXT   '+s[24])
+   view.land.board(s[26].toFixed(2),String(run.score),'GRE  124  ELENA VARDIS',run===court?'HALT AT X':'NEXT   '+s[24])
    view.draw(s,1/120,s[0]/120,cam,false,6.1,47,0,0,run.landingAt(s),false,false,run.prepared,run.leanAt(s),run.lookAt(),run.rec.version,run.travelAt(),run.shoesAt())
    return canvas.toDataURL().split(',')[1]
   }
  },gpu)
- for(const id of (process.env.SITES||'0,night,5,8').split(',')){
+ for(const id of (process.env.SITES||'0,night,5,8,10').split(',')){
   const info=await p.evaluate(id=>window.setup(id==='night'?0:Number(id),id==='night'),id)
   console.log({gpu,id,...info})
   assert.ok(info.hits>0&&info.paths>info.hits&&info.occupied>0)

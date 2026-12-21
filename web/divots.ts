@@ -4,7 +4,7 @@ import {clip,rand} from './mesh'
 // Work in metres in the x,z floor plane. The front of the fence is
 // at zero and its far rail is at g.l. Each visitor has its own line,
 // lead and stride, shared by the takeoff and landing.
-type Print=(x:number,z:number,fx:number,fz:number,landing:boolean,depth:number,drag:number)=>void
+export type Print=(x:number,z:number,fx:number,fz:number,landing:boolean,depth:number,drag:number)=>void
 export function priorStrides(course:Course,seed:number,print:Print){
  const r=rand(seed^97457)
  for(const g of course.g){
@@ -112,8 +112,8 @@ export function rootWear(density:number){
  return {at,tear,get bytes(){return size}}
 }
 
-export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,seed:number,sand:boolean,sun:{x:number,y:number,z:number},roots?:ReturnType<typeof rootWear>){
- const density=w/90,scale=1/density
+export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,seed:number,sand:boolean,sun:{x:number,y:number,z:number},roots?:ReturnType<typeof rootWear>,dress?:(stamp:Print)=>void){
+ const density=w/(dress?40:90),scale=1/density
  const gain=(course.night?.26:1)/Math.hypot(sun.x,sun.y,sun.z)
  // The damp layer under disturbed sand can only be uncovered once.
  // Remember the undisturbed brightness just under the marks. Repeated
@@ -121,7 +121,7 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
  const bed=new Uint8Array(w*h)
  let onLine=false
  const stamp:Print=(x,z,fx,fz,landing,depth,drag)=>{
-  const cx=(x+45)*density,cz=(z+60)*density
+  const cx=(x+(dress?20:45))*density,cz=(z+(dress?40:60))*density
   const sign=landing?1:-1
   const reach=(.134+drag)*density
   const sunX=(fx*sun.x+fz*sun.z)*gain,sunZ=(fx*sun.z-fz*sun.x)*gain
@@ -173,6 +173,7 @@ export function divots(data:Uint8ClampedArray,w:number,h:number,course:Course,se
    }
   }
  }
+ if(dress){dress(stamp);return}
  priorStrides(course,seed,stamp)
  if(sand)canterTracks(course,seed,stamp)
  else{

@@ -1,6 +1,12 @@
-# Development release · 0.10.381
+# Development release · 0.10.382
 
 ## Current build
+
+[The track beside the boards and the approach to C](../evidence/circuit/footing-382/raking.jpg) show the new court on the right. The same scan, rotated detail and rake model used in the jumping rings now cover the 40 by 80 metre surface. Seven previous tests leave 7,360 worn marks along the movements. These affect the material only. The live hoofprints and pressed-sand geometry still come from the current ride.
+
+A second projection beneath the posts, planters and boards adds ground contact. The static sun projection covers the whole sand bed, so a booth or light tower can shade the track even when the rider is far away. It excludes the moving flags, people in the stands and the riding pair. It cannot shade the horse itself. Both detail levels give identical shadow masks for split and merged geometry at their respective resolutions. The recorded salute repeats its Follow view after a camera cut on WebGL and WebGPU.
+
+## Previous build · 0.10.381
 
 [Views of the judges and spectators](../evidence/circuit/jury-381/court.jpg) put the previous build on the left. The judges sit in three pitched-roof booths with a scribe, two monitors and a side entrance at each. The dressage gallery now uses the stadium shadow projection and traces diffuse light from the sand and stands. Its flags are shorter versions of the cloth used in the main stadium. A partial integration step at low detail now keeps the direction of its parent segment.
 

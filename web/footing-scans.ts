@@ -42,7 +42,7 @@ export function diagonal(sand:boolean){
 export function tuftContrast(banks:boolean){
  return banks?{scan:.68,clump:.53}:{scan:1.12,clump:1}
 }
-export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,sand:boolean,low:boolean,banks:boolean){
+export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,sand:boolean,low:boolean,banks:boolean,court=false){
  const name=sand?'dense_sand':'grass_ground'
  const colour=images.get(name+'_diff'),relief=images.get(name+'_nor_gl')
  if(!colour||!relief)return
@@ -50,7 +50,7 @@ export function scannedSoil(mat:T.MeshStandardMaterial|T.MeshLambertMaterial,san
  function tile(img:HTMLImageElement){
   const t=new T.Texture(img)
   t.wrapS=t.wrapT=T.RepeatWrapping
-  t.repeat.set(90/metres,120/metres)
+  t.repeat.set((court?40:90)/metres,(court?80:120)/metres)
   t.anisotropy=low?4:8
   t.needsUpdate=true
   return t

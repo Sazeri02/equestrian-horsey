@@ -13,7 +13,8 @@ import type {Course} from '../content/courses'
 
 // Both the base field and the inserted sand patches use arena UVs.
 export function grain(scene:T.Scene,c:Course){
- if(c.mode!==0&&c.mode!==3)return
+ const court=c.mode===1
+ if(!court&&c.mode!==0&&c.mode!==3)return
  // Both sides of thin grass transmit light. Leave the interpolated
  // normals pointing up even when a blade faces away from the lens.
  const tips=scene.getObjectByName('Cut grass') as T.InstancedMesh|undefined
@@ -46,10 +47,11 @@ export function grain(scene:T.Scene,c:Course){
  m.bumpScale=source.bumpScale
  if(m instanceof MeshStandardNodeMaterial)m.roughness=(source as T.MeshStandardMaterial).roughness
  const tex=source.bumpMap!,coord=uv(),st=coord.mul(vec2(tex.repeat.x,tex.repeat.y))
- const sand=!!c.circuit?.sand,site=c.circuit?.site??0
+ const sand=court||!!c.circuit?.sand,site=c.circuit?.site??0
  const contrast=tuftContrast(grassBanks(c))
- const local=coord.sub(.5).mul(vec2(90,-120))
- const wear=smoothstep(4,8,local.abs().sub(vec2(33,48)).max(0).length())
+ const width=court?40:90,length=court?80:120
+ const local=coord.sub(.5).mul(vec2(width,-length))
+ const wear=smoothstep(4,8,local.abs().sub(vec2(court?9:33,court?29:48)).max(0).length())
  let shade=materialColor.rgb.mul(1)
  const scan=soilScan.get(source)
  const p=coord.mul(vec2(scan?.repeat.x??1,scan?.repeat.y??1))
@@ -86,7 +88,7 @@ export function grain(scene:T.Scene,c:Course){
   const sample=texture(tex,vec2(a,y).mul(.108))
   const depth=float(1.15).sub(wear.mul(.84)).add(sample.r.sub(.55).mul(.64)).clamp(.14,1)
   const teeth=a.add(y.mul(3.7).add(x).sin().mul(.008)).mul(rake.frequency)
-  const historyUV=local.mul(4).add(vec2(180.5,240.5)).div(vec2(361,481))
+  const historyUV=local.mul(4).add(vec2(width*2+.5,length*2+.5)).div(vec2(width*4+1,length*4+1))
   const pressure=texture(rakedWear.get(source)!,historyUV).r
   const imprint=smoothstep(.0003,.006,positionLocal.y.abs())
   const relief=smoothstep(.9,3.8,teeth.fwidth()).oneMinus().mul(depth)

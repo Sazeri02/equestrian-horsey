@@ -514,11 +514,13 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   for(const u of [-1.54,1.54])box(lights,metal,u,0,-.13,.126,2.52,.16)
   for(let i=0;i<18;i++)box(lights,0xaeb5b4,(i%6-2.5)*.935,(Math.floor(i/6)-1)*.9,.22,.79,.66,.24)
  }
+ tower.userData.courtCaster=dress
  bake(tower,true)
  // The jumping surface and moving subjects share the precomputed
  // daylight footprint, including beyond the rider's shadow camera.
- if(!c.night&&!dress)for(const o of tower.children)o.castShadow=false
+ if(!c.night)for(const o of tower.children)o.castShadow=false
  const score=group(sc,relay?scoreOffset:0,0,z0-L-4)
+ score.userData.courtCaster=dress
  if(relay)housing(score)
  else cabinet(score,0x1c292d,0,6,.315,16.9,6.1,.63,.257)
  bake(score)
@@ -742,6 +744,7 @@ export const letters:Array<[string,number,number]>=[['A',0,0],['C',0,60]]
 for(let j=0;j<5;j++){letters.push(['KVESH'[j],-10,6+12*j],['FPBRM'[j],10,6+12*j])}
 function rectangle(sc:T.Scene,low:boolean){
  const p=group(sc)
+ p.userData.courtCaster=true
  for(let side of [-1,1]){
   for(let j=0;j<30;j++){
    box(p,white,10.14*side,.176,-1-2*j,.093,.2,1.943)
@@ -751,6 +754,7 @@ function rectangle(sc:T.Scene,low:boolean){
  }
  for(let [letter,x,y] of letters){
   let g=group(sc,x*1.06,0,y===0?1.75:y===60?-60.85:-y)
+  g.userData.courtCaster=true
   g.rotation.y=x>0?-pi/2:x<0?pi/2:y?0:pi
   box(g,white,0,.32,0,.53,.64,.39)
   plaque(g,letter,0,.37,.198,.42)
@@ -795,7 +799,11 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
  const light=illumination(c)
- const grass=border?ringSoil(sc,c,performanceMode,light.sun):undefined
+ // Fixed casters are already in the full court projection. The light
+ // travelling with the horse still handles the moving pair.
+ if(c.mode===1)for(const root of sc.children)if(root.userData.gallerySeats||root.userData.courtCaster)
+  root.traverse(o=>{if(o instanceof T.Mesh)o.castShadow=false})
+ const grass=border||c.mode===1?ringSoil(sc,c,performanceMode,light.sun):undefined
  // Separate hard summer sun from cooler diffuse light. Limit the
  // adjustment to the three open-air midday rings.
  const noon=(c.mode===0||c.mode===3)&&!c.night&&['athens','cable','harbour'].includes(stops[c.circuit?.site??0].scene)
@@ -828,7 +836,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
  const print=new T.MeshBasicMaterial({transparent:true,map:shoe,depthWrite:false,opacity:.42})
  let tracks=new T.InstancedMesh(new T.PlaneGeometry(.172,.216).rotateX(-pi/2),print,800);tracks.count=0;tracks.frustumCulled=false;sc.add(tracks)
  let trackn=0
- const diffuse=border?canvasTexture(96,128,ctx=>{
+ const diffuse=border||court?canvasTexture(96,128,ctx=>{
   const pixels=ctx.createImageData(96,128)
   for(let y=0;y<128;y++)for(let x=0;x<96;x++){
    const fraction=barrelShade((63.5-y)*5.8/128,(x-47.5)*4.4/96)
@@ -836,7 +844,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   }
   ctx.putImageData(pixels,0,0)
  }):undefined
- const soles=border?[false,true].map(fore=>canvasTexture(96,112,ctx=>{
+ const soles=border||court?[false,true].map(fore=>canvasTexture(96,112,ctx=>{
   const pixels=ctx.createImageData(96,112)
   for(let y=0;y<112;y++)for(let x=0;x<96;x++){
    const shade=soleShade(fore,(55.5-y)*soleSpan.length/112,(x-47.5)*soleSpan.width/96)

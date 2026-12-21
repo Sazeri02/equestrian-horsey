@@ -1,3 +1,4 @@
+import {courtTraffic,courtShadow,previousTests} from './court-bed'
 import {bankFooting} from './fence-light'
 import {fenceContact} from './fence-contact'
 import {divots,rootWear} from './divots'
@@ -15,16 +16,17 @@ import {rollPattern} from './mowing'
 import {noise} from './weather'
 import type {Course} from '../content/courses'
 
-// A single map covers the 90 by 120 m arena. Both the floor and the
+// A single map covers the entire arena. Both the floor and the
 // replacement shoe patches use the same [0,1] UVs, including at seams.
 export const fineLayer=new WeakMap<T.Material,T.Texture>()
 export const rakedWear=new WeakMap<T.Material,T.DataTexture>()
 export const soilScan=new WeakMap<T.Material,T.Texture>()
 export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  const floor=scene.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.MeshLambertMaterial|T.MeshStandardMaterial>
- const mat=floor.material,detail=mat.map!,sand=!!c.circuit?.sand
+ const court=c.mode===1
+ const mat=floor.material,detail=mat.map!,sand=court||!!c.circuit?.sand
  const grass=sand?undefined:sward(c,low)
- const prior=sand?sandTraffic(c):undefined
+ const prior=court?courtTraffic():sand?sandTraffic(c):undefined
  if(prior){
   const {pixels,w,h}=prior
   const map=new T.DataTexture(pixels,w,h,T.RedFormat)
@@ -41,26 +43,27 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   mat.addEventListener('dispose',()=>fine.dispose())
  }
  const banks=grassBanks(c)
- const scan=scannedSoil(mat,sand,low,banks)
+ const scan=scannedSoil(mat,sand,low,banks,court)
  if(scan)soilScan.set(mat,scan.albedo)
  const seed=21337+211*(c.circuit?.site??0),r=rand(seed)
  const rake=harrow(c.circuit?.site??0)
  const {tone,cut,gain}=rollPattern(c.circuit?.site??0,!!c.night)
- const field=noise(seed),density=low?12:20
- const w=90*density,h=120*density
+ const field=noise(seed),density=court?low?16:32:low?12:20
+ const width=court?40:90,length=court?80:120,w=width*density,h=length*density
+ const shade=court?courtShadow(scene,sun,w,h):undefined
  const roots=grass?rootWear(density):undefined
  const map=canvasTexture(w,h,ctx=>{
   const buffer=ctx.createImageData(w,h),data=buffer.data
   for(let j=0,n=0;j<h;j++){
-   const z=(j+.5)/density-60
+   const z=(j+.5)/density-length/2
    for(let i=0;i<w;i++){
-    const x=(i+.5)/density-45
+    const x=(i+.5)/density-width/2
     const patch=field(x*.23,z*.23),clump=field(x*1.8,z*1.8)
     const grain=field(x*6.5,z*6.5)
     const dry=clip(.19+patch*.79+.45*clump+.34*grain)
-    const boundary=clip((Math.max(Math.abs(x)-42,Math.abs(z)-57))/3)
+    const boundary=clip((Math.max(Math.abs(x)-width/2+3,Math.abs(z)-length/2+3))/3)
     const l=1+.053*patch+.062*clump+.096*grain+.08*(r()-.5)-.135*boundary
-    const u=Math.max(Math.abs(x)-33,0),v=Math.max(Math.abs(z)-48,0)
+    const u=Math.max(Math.abs(x)-(court?9:33),0),v=Math.max(Math.abs(z)-(court?29:48),0)
     const edge=Math.sqrt(u*u+v*v)
     const rail=clip((edge-4.2)*.47)*clip((11.6-edge)*.79)
     const rut=Math.sin(edge*4.97+.41*patch+clump)
@@ -92,6 +95,13 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
      data[n++]=(green+dry*4+thin*3-bare*24-worn*6+hay*6)*d
      data[n++]=(blue+dry*3+thin*4+bare*5-worn*3+hay*14+3*shadow)*d
     }
+    if(shade){
+     const pixel=j*w+i
+     const shadeSun=shade.cast[pixel]/255,ambient=1-.43*shade.contact[pixel]/255
+     data[n-3]*=ambient*(1-.423*shadeSun)
+     data[n-2]*=ambient*(1-.363*shadeSun)
+     data[n-1]*=ambient*(1-.26*shadeSun)
+    }
     const cast=mast?.(x,z)??0
     if(cast>0){
      // Preserve the stand shade already in the floor vertices.
@@ -101,7 +111,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
     data[n++]=255
    }
   }
-  divots(data,w,h,c,seed,sand,sun,roots)
+  divots(data,w,h,c,seed,sand,sun,roots,court?previousTests:undefined)
+  if(court){ctx.putImageData(buffer,0,0);return}
   fenceContact(scene,data,w,h)
   ctx.putImageData(buffer,0,0)
   if(c.night&&!c.circuit?.site)bankFooting(scene,ctx)
@@ -141,8 +152,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
  // Two different scales and a rotated sample keep a single coarse
  // texture from reading as a grid in a shallow tracking shot.
  const medium=sand?`
-   vec2 local=(vMapUv-.5)*vec2(90.,-120.);
-   float radius=length(max(abs(local)-vec2(33.,48.),vec2(0.)));
+   vec2 local=(vMapUv-.5)*vec2(${width}.,-${length}.);
+   float radius=length(max(abs(local)-vec2(${court?'9.,29.':'33.,48.'}),vec2(0.)));
    float rail=smoothstep(4.,8.,radius);
    vec2 track=mat2(harrow.x,harrow.y,harrow.y,-harrow.x)*local;
    float drift=.24*sin(.135*track.y+harrow.w)+.079*sin(.38*track.y+.15*track.x);
@@ -150,7 +161,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    vec3 grains=texture2D(bumpMap,rake*.108).rgb;
    float wear=clamp(1.15-.84*rail+.64*(grains.r-.55),.14,1.);
    float tines=(rake.x+.008*sin(3.7*rake.y+track.x))*harrow.z;
-   vec2 historyUV=(local*4.+vec2(180.5,240.5))/vec2(361.,481.);
+   vec2 historyUV=(local*4.+vec2(${width*2}.5,${length*2}.5))/vec2(${width*4+1}.,${length*4+1}.);
    float pressure=texture2D(sandHistory,historyUV).r;
    float imprint=smoothstep(.0003,.006,abs(sandHeight));
    float relief=(1.-smoothstep(.9,3.8,fwidth(tines)))*wear*(1.-.94*pressure)*(1.-imprint);
@@ -229,7 +240,7 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
    diffuseColor.rgb*=clamp(.17+.83*fibre,.41,1.65);
   `)
  }
- mat.customProgramCacheKey=()=>(sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-diagonal':'')+(fine?low?'-loose':'-relief':'')
+ mat.customProgramCacheKey=()=>(court?'school-sand-1':sand?'harrowed-sand-5':banks?'mown-grass-banks':'mown-grass-5')+(scan?'-scan-diagonal':'')+(fine?low?'-loose':'-relief':'')
  mat.addEventListener('dispose',()=>detail.dispose())
  return grass&&{...grass,torn:roots?.at}
 }
