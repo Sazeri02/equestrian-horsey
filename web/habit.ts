@@ -1,3 +1,4 @@
+import {broadcloth} from './weave'
 import * as T from 'three'
 import {velvet} from './stock'
 import {canvasTexture,mesh,mix,rand} from './mesh'
@@ -187,7 +188,7 @@ export function habit(root:T.Group,silk:T.Material,xc:boolean,low:boolean,number
    }
   }
  })
- const mat=new T.MeshStandardMaterial({map,roughness:xc?.78:.86})
+ const mat=xc||low?new T.MeshStandardMaterial({map,roughness:xc?.78:.86}):broadcloth('back',base,map)
  mat.name=xc?'Numbered vest':'Competition coat'
  return mesh(root,habitShape(xc,low),mat)
 }

@@ -1,3 +1,4 @@
+import {broadcloth} from './weave'
 import type {seatPanel} from './seat-panel'
 import * as T from 'three'
 import {V,clip,mesh,loft,curve,group,oval,box,bake,material,rand} from './mesh'
@@ -66,12 +67,16 @@ function sleeveFold(s:number,rear:number,outside:number,side:number){
  // The armhole pulls on the back of the upper arm. Spare fabric
  // gathers inside the crook and fans out across the outer panel.
  const shoulder=.0012*pleat(-.048+.077*rear+.041*outside,.039)
-  +.0026*pleat(.136+.14*rear+.038*outside,.044)+.0031*pleat(.28+.18*rear,.046)
+  +.0026*pleat(.136+.14*rear+.038*outside,.044)+.0036*pleat(.28+.18*rear,.046)
+  +.0026*pleat(.37+.21*rear-.12*outside+.034*side,.041)
+  +.0021*pleat(.515-.142*rear-.136*outside-.038*side,.049)
  const h=.009*side+.023*outside
  const elbow=.0032*pleat(.709-.141*rear+h,.032)+.0045*pleat(.805-.12*rear+h,.029)
   +.0049*pleat(.923-.048*rear-h,.034)+.0047*pleat(1.05+.093*rear-h,.033)
   +.0031*pleat(1.146+.117*rear,.028)
- return clip(.81+.54*outside)*(shoulder*clip(.82+.3*rear)+elbow*clip(.82-.94*rear))
+ return clip(.81+.54*outside)*(shoulder*clip(.82+.3*rear)+elbow*clip(.82-.74*rear)
+  +.00198*pleat(1.31-.17*rear-.078*outside,.051)
+  +.00136*pleat(1.55+.16*rear+.035*outside,.043))
 }
 function tuck(s:number,back:number,outer:number){
  // Two lines pulled from the hip and a fan of shorter, deeper folds
@@ -149,7 +154,7 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
    const fold=folds[a]=s<1.6?sleeveFold(s,rear,outer,side):0
    const armpit=clip(-outer*1.37)*clip((.53-s)*3)
    const roll=clip(1-Math.abs(s-.946)*2.4)*clip(-rear)
-   tint.multiplyScalar(1.06+.11*outer-.32*armpit-.24*roll+fold*(s<.42?59:51))
+   tint.multiplyScalar(1.06+.11*outer-.32*armpit-.24*roll+fold*(s<.42?79:68))
   }
   if(leg){
    const [back,lateral]=circle[j],outer=lateral*side
@@ -183,9 +188,8 @@ export function clothing(parent:T.Group,side:number,low:boolean,kind:'arm'|'leg'
  const g=new T.BufferGeometry()
  g.setAttribute('position',positions);g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));g.setIndex(tri)
  if(tailored)g.setAttribute('uv',new T.Float32BufferAttribute(thread,2))
- const cloth=mesh(parent,g,new T.MeshStandardMaterial({
-  map:tailored?wool():null,roughness:boot?.32:.82,vertexColors:true
- }))
+ const cloth=mesh(parent,g,tailored?broadcloth('sleeve',color,wool()):
+  new T.MeshStandardMaterial({roughness:boot?.32:.82,vertexColors:true}))
  cloth.name=kind+' garment '+side;cloth.frustumCulled=false
  const u=V(),v=V(),d=V(),a=V(),b=V(),p=V(),delta=V()
  const cuff=V()
@@ -324,7 +328,7 @@ export function footwear(parent:T.Group,side:number,low:boolean){
 
 // A cutaway skirt sits over the thighs and splits below the waist. Formal
 // tails fall toward the saddle flaps rather than rotating with the head.
-export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pattern?:T.Texture){
+export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pattern?:T.Texture,low=false){
  const geo=new T.BufferGeometry(),pos=[],indices=[],color=[],uv=[]
  const n=30
  const flutter=!dress&&!xc
@@ -375,7 +379,7 @@ export function skirt(jacket:T.Group,silk:T.Material,dress:boolean,xc:boolean,pa
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(color,3))
  geo.setIndex(indices);geo.computeVertexNormals()
- const m=silk.clone() as T.MeshStandardMaterial
+ const m=flutter&&pattern&&!low?broadcloth('tails',(silk as T.MeshStandardMaterial).color,pattern):silk.clone() as T.MeshStandardMaterial
  if(flutter&&pattern){
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   m.color.set(0xffffff)

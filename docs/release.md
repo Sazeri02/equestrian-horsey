@@ -1,6 +1,12 @@
-# Development release · 0.10.391
+# Development release · 0.10.392
 
 ## Current build
+
+The full rider model gets a woven coat with a soft grazing sheen. Stitch ridges, pressed seams and broad folds follow the cloth through the jump. The compact rider keeps the lighter material. Compare the previous coats above the new ones in [the fitting study](../evidence/circuit/jacket-392/fitting.jpg).
+
+`tests/weave.ts` checks the directions and lengths of the texture normals, repeatability and disposal. `node tests/jacket-studio.mjs` takes three views per uniform and revisits the first pose. Both WebGL and `GPU=1` WebGPU returned identical frames on the revisit.
+
+## Previous build · 0.10.391
 
 [The three riders before and after](../evidence/circuit/cornea-391/eyes.jpg) use the same camera and illumination. Both renderers refract the view ray at the corneal surface and intersect the iris 2.91 mm behind the apex. This single boundary approximates the front of the eye. The viewing ray changes the apparent pupil position without shifting the outer iris or moving the catchlight with the pupil.
 

@@ -223,7 +223,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  tailoring(jacket,silk,ivory,brass,xc,low)
  bake(jacket)
  const back=riderBack(jacket)
- const hem=skirt(jacket,silk,dress,xc,dress||xc?undefined:tailPattern(silk,low))
+ const hem=skirt(jacket,silk,dress,xc,dress||xc?undefined:tailPattern(silk,low),low)
  const seatCloth=seatPanel()
  const face=group(rider),expression=portrait(face,which,low,silk,xc)
  const limbs=sx.map(side=>{
