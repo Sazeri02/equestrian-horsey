@@ -1,3 +1,4 @@
+import {luminaires,hallRoof} from './palexpo'
 import {kurhaus} from './kurhaus'
 import {soers} from './soers'
 import {barrelFrame} from './glass-roof'
@@ -240,35 +241,9 @@ function officials(st:T.Group,trim:number,gold:number){
  }
 }
 function winterGarden(root:T.Group,glass:boolean){
- const rib=0x47505c,steps=24
  const panes=group(root)
  if(glass)barrelFrame(root,panes)
- else{
-  for(let i=0;i<steps;i++){
-   const x=68*cos(i*PI/steps),u=68*cos((i+1)*PI/steps)
-   span(root,0x242737,x,26,u,26,0,.28,166)
-   box(root,rib,x,25.82,0,.24,.38,166)
-  }
- }
- if(!glass)for(let bridge=-10;bridge<=10;bridge++){
-  const z=bridge*8.2
-  for(let i=0;i<steps;i++){
-   const x=68*cos(i*PI/steps),u=68*cos((i+1)*PI/steps),y=25.59
-   span(root,rib,x,y,u,y,z,.39,.37)
-   span(root,rib,x,y-1.67,u,y-1.67,z,.22,.25)
-   span(root,rib,x,y-(i%2?0:1.67),u,y-(i%2?1.67:0),z,.14,.17)
-  }
-  for(const x of [-48,-24,0,24,48]){
-   // Bridge hangers, protective rim and cable trays on each light bank.
-   for(const j of [-1,1]){
-    box(root,rib,x+j*5.61,23.72,z,.112,1.48,.121)
-    box(root,ink,x,22.44,z+j*.832,13,.39,.09)
-    box(root,0x6d7581,x,23.13,z+j*.76,13.18,.104,.147)
-   }
-   box(root,ink,x,22.85,z,13,.83,1.69)
-   box(root,pearl,x,22.42,z,12.5,.21,1.43)
-  }
- }
+ else hallRoof(root)
  for(const j of [-1,1]){
   box(root,glass?stone:ink,j*68,glass?9:13,0,1,glass?18:26,166)
   box(root,glass?stone:ink,0,glass?9:13,j*83,136,glass?18:26,1)
@@ -321,14 +296,12 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
- if(scene==='hall')for(let i=-10;i<=10;i++)for(const x of [-48,-24,0,24,48]){
-  for(let k=-2;k<=2;k++)box(lamps,0xfff9ee,x+k*2.45,22.26,i*8.2,2.22,.17,1.34)
- }
+ if(scene==='hall')luminaires(sc,lamps)
  if(scene==='crescent')for(const side of [-1,1])for(let x=-57;x<60;x+=3){
   const y=14.15+7*((x+1.5)/60)**2
   span(lamps,0xffe7b7,x,y,x+3,14.15+7*((x+4.5)/60)**2,side*46.48,.26,.62)
  }
- if(lamps.children.length){
+ if(scene==='crescent'&&lamps.children.length){
   lamps.userData.galleryLamps=true
   bake(lamps,true)
   for(const o of lamps.children)if(o instanceof T.Mesh){

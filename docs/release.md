@@ -1,6 +1,12 @@
-# Development release · 0.10.415
+# Development release · 0.10.416
 
 ## Current build
+
+Compare the [bridges](../evidence/circuit/palexpo-416/bridges.jpg), [LED optics](../evidence/circuit/palexpo-416/reflectors.jpg) and [long view](../evidence/circuit/palexpo-416/hall.jpg) with the earlier build above each new view. There are 105 suspended banks of five modules. Each uses a shared 12 by 6 reflector texture, with a separate halo and slight variation in the white point. The 525 panel faces also supply the luminous triangles in the window reflections. Individual LED optics are a surface treatment. The main light direction is still shared with the outdoor floodlights.
+
+The outer rows are one metre closer to the centre to clear the end walls. The closest ventilation duct is 4.71 m away from the nearest frame. The test casts 1,800 rays through the centre bank per detail level. The full window study traced 1,555 rays, with the longest using 237 traversal steps.
+
+## Previous build · 0.10.415
 
 The [members’ terrace](../evidence/circuit/kurhaus-415/suites.jpg), [clock above the scoreboard](../evidence/circuit/kurhaus-415/timing.jpg) and [officials’ side](../evidence/circuit/kurhaus-415/return.jpg) show build 414 above and 415 below. The four elevations now have 52 suites with timber screens, planted railings and 115 guests. Two timing rooms rise above the short sides, with hipped roofs, dormers and folded metal seams. The clock indicates a fixed time of day. The digital scoreboard still carries the round time.
 
