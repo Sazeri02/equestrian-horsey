@@ -35,9 +35,12 @@ try{
    for(const o of view.scene.children)if(o.name==="Body shade"||o.name.startsWith("Shoe shade "))o.visible=false
    return performance.now()-t
   }
+  // Match gameView. Replacing the camera on each shot can also
+  // replace WebGPU light bindings while comparing the same masonry.
+  const cam=new T.PerspectiveCamera(46,16/9,.06,1500)
   window.camera=async ([x,y,z,u,v,w,fov])=>{
    await new Promise(requestAnimationFrame)
-   const cam=new T.PerspectiveCamera(fov,16/9,.06,1500)
+   cam.fov=fov;cam.updateProjectionMatrix()
    cam.position.set(x,y,z);cam.lookAt(u,v,w)
    view.r.info.reset();view.r.render(view.scene,cam)
    return {jpg:canvas.toDataURL('image/jpeg',.97).split(',')[1],triangles:view.r.info.render.triangles,calls:view.r.info.render.calls}
@@ -49,11 +52,19 @@ try{
   const cameras=process.env.VIEWS?JSON.parse(process.env.VIEWS):site===10?
    [[0,2.61,-2,0,2.4,-65,39],[0,2.6,-24,23,5,-72,22],[0,2.61,-32,-24,5,14,20],[0,2.45,-32,24,4,-37,29]]:
    [[0,2.44,0,53,11,65,19],[0,2.6,0,-52,10,-56,24],[0,2.4,0,53,9,0,31],[0,2.61,0,0,9,-72,31]]
+  let first
   for(const [i,cam] of cameras.entries()){
    const {jpg,...stats}=await p.evaluate(cam=>window.camera(cam),cam)
+   first??=jpg
    writeFileSync(out+'/'+site+'-'+i+'.jpg',Buffer.from(jpg,'base64'))
    console.log(i,stats)
    assert.deepEqual(errors,[])
+  }
+  if(process.env.REVISIT==='1'){
+   const {jpg}=await p.evaluate(cam=>window.camera(cam),cameras[0])
+   assert.deepEqual(errors,[])
+   assert.ok(first===jpg,'Sightline changed after revisiting '+site)
+   console.log('Matched first camera',site)
   }
  }
 }finally{await b.close()}
