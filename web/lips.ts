@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,rand,curve,oval,clip,mesh} from './mesh'
+import {V,rand,clip,mesh} from './mesh'
 
 // Cast from within the jaw, from the bit around to the front of the
 // incisors. Group triangles by height once while fitting the lip contours.
@@ -91,6 +91,39 @@ function lipMaterial(){
  return new T.MeshPhysicalMaterial({vertexColors:true,transparent:true,forceSinglePass:true,alphaTest:.02,
   roughness:1,side:T.DoubleSide,roughnessMap:tex,specularIntensityMap:tex})
 }
+// Broad, low follicles sit in three staggered rows. Each vibrissa
+// leaves the skin on its own tangent before curving toward the lip.
+const follicle=new T.SphereGeometry(1,8,5)
+const whisker=new T.MeshStandardMaterial({vertexColors:true,roughness:.54})
+function vibrissae(root:T.Group,skin:ReturnType<typeof lipSurface>,tone:T.Color,side:number,mount:number,pore:T.Material){
+ const rng=rand((side===1?18:48)+mount*2213)
+ for(let i=0;i<21;i++){
+  const row=Math.floor(i/7)
+  const angle=.22+.14*(i%7)+.067*(row%2)+.094*rng()
+  const y=1.51+.0075*row+.005*rng()-.015*angle
+  const p=skin(side,angle,y),out=V(Math.sin(angle),0,Math.cos(angle)*side)
+  const diameter=.00135+.00065*rng()
+  const patch=mesh(root,follicle,pore,p.x,p.y,p.z)
+  patch.scale.set(diameter*.55,diameter*.48,.00034)
+  patch.quaternion.setFromUnitVectors(V(0,0,1),out)
+  const length=(.016+.032*rng())*(1-.24*row)
+  const r=.00021+.00012*rng(),lean=.07+.48*rng(),drop=.22+.44*rng()
+  const point=(u:number)=>p.clone().addScaledVector(out,length*u*(1-.22*u)-.00045)
+   .add(V(length*lean*u,-length*u*(drop+.34*u),-side*length*.10*u*u))
+  const g=new T.TubeGeometry(new T.CatmullRomCurve3([point(0),point(.5),point(1)]),5,r,4)
+  const pos=g.attributes.position,colors=new Float32Array(pos.count*3)
+  const dye=tone.clone().multiplyScalar(.57+.75*rng())
+  for(let j=0;j<pos.count;j++){
+   const t=g.attributes.uv.getX(j)
+   const centre=g.parameters.path.getPointAt(t)
+   const v=V().fromBufferAttribute(pos,j).lerp(centre,.85*t**1.4)
+   pos.setXYZ(j,v.x,v.y,v.z)
+   dye.clone().lerp(new T.Color(0xc5a984),.36*t*t).toArray(colors,3*j)
+  }
+  g.setAttribute('color',new T.BufferAttribute(colors,3))
+  mesh(root,g,whisker).name='Vibrissa'
+ }
+}
 const finish=lipMaterial()
 export function lips(root:T.Group,g:T.BufferGeometry,low:boolean,mount=0){
  const skin=lipSurface(g)
@@ -141,18 +174,9 @@ export function lips(root:T.Group,g:T.BufferGeometry,low:boolean,mount=0){
    if(i&&j)indices.push(k-rows-1,k-1,k,k,k-rows,k-rows-1)
   }
  }
- for(const side of [-1,1]){
-  if(low)continue
-  const r=rand(side===1?18:48)
-  for(let i=0;i<21;i++){
-   const angle=.22+.77*r(),y=1.49+.032*r()-.011*angle
-   const p=skin(side,angle,y),out=V(Math.sin(angle),0,Math.cos(angle)*side)
-   oval(root,0x241916,p.x,p.y,p.z,.0012,.0012,.0013)
-   if(i%4===0){
-    const point=(d:number,h:number)=>p.clone().addScaledVector(out,d).add(V(.27*d,h,0)).toArray()
-    curve(root,0x483327,[point(-.001,0),point(.015,-.006),point(.026,-.018)],.00039,5,3)
-   }
-  }
+ if(!low){
+  const pore=new T.MeshStandardMaterial({color:tone.clone().multiplyScalar(.59),roughness:.71})
+  for(const side of [-1,1])vibrissae(root,skin,tone,side,mount,pore)
  }
  const patch=new T.BufferGeometry()
  patch.setIndex(indices)

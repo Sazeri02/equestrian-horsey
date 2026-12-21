@@ -108,7 +108,31 @@ for(const [i,model] of [await load('thalia-lite'),base,cinematicModel(base)].ent
   if(item.geometry.type!=='SphereGeometry')continue
   maxRoot=Math.max(maxRoot,distance(item.position));spots++
  }
- console.log({i,count,min,max,spots,maxRoot,clearance,offset})
+ // Check the actual bases and tips after fitting the curved shafts.
+ // Follicles should rise very little. Thick spherical bumps read as beads.
+ let hairs=0,shortest=Infinity,longest=0
+ for(const item of face.children as T.Mesh[]){
+  if(item.geometry.type==='SphereGeometry')assert(item.scale.z<.0005)
+  if(item.name!=='Vibrissa')continue
+  const g=item.geometry as T.TubeGeometry
+  const p=g.attributes.position
+  const ring=(i:number)=>{
+   const v=new T.Vector3()
+   for(let j=0;j<4;j++)v.add(new T.Vector3().fromBufferAttribute(p,i+j))
+   v.multiplyScalar(.25)
+   return {v,radius:v.distanceTo(new T.Vector3().fromBufferAttribute(p,i))}
+  }
+  const a=ring(0),b=ring(p.count-5)
+  const length=a.v.distanceTo(b.v)
+  shortest=Math.min(shortest,length);longest=Math.max(longest,length)
+  assert(distance(a.v)>0&&distance(a.v)<.7)
+  assert(b.radius<a.radius*.18&&b.radius>0&&b.v.y<a.v.y)
+  assert(a.radius<.00034)
+  hairs++
+ }
+ assert.equal(hairs,low?0:42)
+ if(!low)assert(longest-shortest>.022&&shortest>.006&&longest<.069)
+ console.log({i,count,min,max,spots,maxRoot,clearance,offset,hairs,shortest,longest})
  assert.equal(spots,low?0:42)
  assert(count>100&&min>0&&max<1.5&&maxRoot<.01)
 }

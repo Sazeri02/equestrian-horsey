@@ -364,13 +364,25 @@ export function nasalWing(side:number,low:boolean,mount=0){
    const root=1-ramp((radius-.89)/.74)
    const flare=open*root
    const valley=Math.exp(-(((c+.25)/.43)**2))*ramp(-s*2)
-   const roll=lip*radius*(.0023*s-.0014*c+.0019*valley)
+   // The wing rolls in toward the blind upper pocket. A fuller
+   // ventral crescent forms the entrance to the breathing passage.
+   // Allow the notch behind the fold to open when the horse inhales.
+   const dorsal=ramp((-c-.05)/.81)
+   const notch=Math.exp(-(((c+.54)/.30)**2))*ramp(-s*2)
+   const swell=ramp((c+.36)/.98)
+   const fold=radius*root
+   const groove=Math.exp(-(((radius-1.24+.06*c)/.115)**2))
+   const roll=lip*radius*(.0027*s-.0021*c+.0024*valley)
    const u=.036*radius*c*(1+.055*flare)+.0016*lip*s*radius
+    +fold*(.0026*dorsal*s+.0016*swell*s-.0023*notch)
    const v=.0202*radius*(1+.315*c)*s*(1+flare*(.266+.129*s))+.004*radius*c*c-.0042*valley*root*radius
+    +fold*(.0061*notch*(1-.43*open)-.0037*dorsal+.0018*sin(3*l+.6))
    const d=bridge(radius,l)*ramp((radius-.65)/.58)+sample(levels)+roll+.002*flare*lip*(1+s)*radius+.001*cos(2*l)*sin(pi*b)
+    +fold*(.0029*notch+.0015*sin(3*l+.45))-.0023*groove*(.27+.73*valley+.36*dorsal)-.0037*swell*lip
    const p=V(.48*u+.747*v+.48*d,-.87*u+.445*v+.16*d,side*(.037*u-.48*v+.854*d))
    const tone=new T.Color(tones[i]).lerp(new T.Color(tones[i+1]),t)
    tone.lerp(skinTone,.78*ramp((radius-1.05)/.46))
+   tone.multiplyScalar(1-.32*groove*(.34+.66*valley)-.24*dorsal*(1-ramp((radius-.75)/.20)))
    const fleck=.046*sin(39*l+9*b)*cos(17*l-21*b)+.035*cos(29*l+31*b)
    return [p,tone.multiplyScalar((1+(.14*s-.12*valley+fleck)*ramp(radius*2))*(.51+.49*ramp((radius-.56)/.31)))]
   })
@@ -404,17 +416,43 @@ export function nasalWing(side:number,low:boolean,mount=0){
  return g
 }
 function nasalMaterial(){
- // Suppress specular highlights in the occluded inner cartilage.
- // Three multiplies specular intensity by the alpha of this strip.
- const specular=new Uint8Array(4*64)
- for(let j=0;j<64;j++){
-  const t=clip((j/63-.26)*3.8)
-  specular.set([255,255,255,Math.round(255*(.02+.98*t*t*(3-2*t)))],4*j)
+ // One millimetre pores and radiating creases around the wing. Use a
+ // periodic height field so that the tangents match across the seam.
+ const w=256,h=96,noise=rand(3392),height=new Float32Array(w*h)
+ const normals=new Uint8Array(w*h*4),finish=new Uint8Array(w*h*4)
+ const ramp=(x:number)=>{const t=clip(x);return t*t*(3-2*t)}
+ const at=(x:number,y:number)=>height[clip(y,0,h-1)*w+(x+w)%w]
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const l=2*pi*(x+.5)/w,b=(y+.5)/h
+  const grain=noise()-.5
+  const edge=ramp((b-.28)/.14)*(1-ramp((b-.73)/.11))
+  const wrinkle=sin(26*l+1.7*sin(8*l+15*b)+1.8*sin(2*l-8*b))
+  const score=Math.exp(-((wrinkle+1)**2)*23)
+  const skin=ramp((b-.43)/.21)
+  height[y*w+x]=edge*(.088*grain+.021*sin(52*l+19*b+3*wrinkle)
+    -skin*score*(.048+.038*cos(9*l+13*b))+.014*sin(97*b+sin(17*l)))
+  // A thin film gathers on the inner margin. Keep the shaded recess
+  // matte and let the outer edge fade back to the dry coat.
+  const wet=Math.exp(-(((b-.426-.013*sin(5*l))/.076)**2))
+   *clip(.7+.39*grain+.22*sin(12*l+7*b)-.15*cos(3*l))
+  const rough=.63-.36*wet+edge*(.085*grain+.036*score)
+  const gloss=.018+ramp((b-.24)/.15)*(.76+.19*wet)
+  finish.set([255,Math.round(255*rough),255,Math.round(255*gloss)],4*(y*w+x))
  }
- const mask=new T.DataTexture(specular,1,64)
- mask.magFilter=mask.minFilter=T.LinearFilter
- mask.needsUpdate=true
- return new T.MeshPhysicalMaterial({vertexColors:true,roughness:.61,side:T.DoubleSide,transparent:true,alphaTest:.01,forceSinglePass:true,specularIntensityMap:mask})
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const a=at(x-1,y)-at(x+1,y),b=at(x,y-1)-at(x,y+1)
+  const f=127/Math.hypot(a,b,1)
+  normals.set([Math.round(128+a*f),Math.round(128+b*f),Math.round(128+f),255],4*(y*w+x))
+ }
+ function map(data:Uint8Array){
+  const t=new T.DataTexture(data,w,h)
+  t.wrapS=T.RepeatWrapping;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter
+  t.generateMipmaps=true;t.needsUpdate=true
+  return t
+ }
+ const mask=map(finish)
+ return new T.MeshPhysicalMaterial({vertexColors:true,roughness:1,side:T.DoubleSide,transparent:true,
+  alphaTest:.01,forceSinglePass:true,normalMap:map(normals),roughnessMap:mask,specularIntensityMap:mask})
 }
 const nasalSkin=nasalMaterial()
 export function muzzle(parent:T.Group,side:number,low:boolean,mount=0){

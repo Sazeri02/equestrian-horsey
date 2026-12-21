@@ -1,6 +1,12 @@
-# Development release · 0.10.398
+# Development release · 0.10.399
 
 ## Current build
+
+The upper fold curves into the nasal pocket while the lower edge opens with the stride. Radiating creases, fine pores and a band of moisture break up the smooth ring around the passage. The standard and cinematic horses have staggered rows of tapered whiskers with shallower roots. The [profile comparison](../evidence/circuit/muzzle-399/breath.jpg) shows the bay and grey before and after.
+
+The entrance area increases by 36% over a full breath. The study checks nine positions on each side for both mesh resolutions and all six colours. It also checks the fixed seam, surface normals, roughness and inner highlight mask. The mouth study measures attachment, length and taper as well as bit contact. WebGL portrait cuts and the WebGPU Athens replay covered the bay and grey. Compact horses retain the breathing folds and omit individual whiskers.
+
+## Previous build · 0.10.398
 
 The arch above the eye now rises more gradually. The short hair beneath it blends into the temple, with separate weights for the compact mesh. The browband follows the curve across the skull and the forelock rests against the leather. Its loose ends still lift on landing.
 
