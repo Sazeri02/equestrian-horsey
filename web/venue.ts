@@ -15,6 +15,7 @@ import {glazing} from './glazing'
 import {judgesBoxes} from './officials'
 import type {Rails} from './rail-motion'
 import {galleryBounce} from './gallery-bounce'
+import {laurel} from './laurel'
 import {huntGate} from './hunt-gate'
 import {standard,sortSockets,socketRange,wingBoard} from './standard'
 import {groundLine} from './ground-line'
@@ -647,8 +648,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
     for(let j=-2;j<3;j++)rod(p,white,V(X+.104*j,.14,0),V(X+.104*j,y*.83,0),.056,.05,8)
     for(let j of [.175,y*.8,y*.861])box(p,ink,X,j,0,.7,.095,.208)
    }else if(style===4){
-    for(let j=0;j<6;j++){let a=V(X,.21+j*.18,0);rod(p,j%2?0x839b4c:0x345b31,a,V(X+(j%2?.32:-.32),a.y+.38,0),.102,.012,7)}
-    rod(p,ink,V(X,0,0),V(X,y*.87,0),.043)
+    laurel(p,X-.019*side,side,y,ink,low)
    }
   }
   for(let j=0;j<(g.l?2:1);j++){

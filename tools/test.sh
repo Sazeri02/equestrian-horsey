@@ -80,6 +80,7 @@ npx --no-install tsx tests/crosslight.ts
 npx --no-install tsx tests/wings.ts
 npx --no-install tsx tests/ground-line.ts
 npx --no-install tsx tests/hunt-gate.ts
+npx --no-install tsx tests/laurel.ts
 npx --no-install tsx tests/aegean.ts
 npx --no-install tsx tests/myrtle.ts
 npx --no-install tsx tests/daylight.ts

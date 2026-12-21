@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.461** Red and teal picket wings now have a shallow arch across five slats, paired ties and fitted post caps. [Red gate](evidence/circuit/pickets-461/brick.jpg) and [teal gate](evidence/circuit/pickets-461/teal.jpg).
+**Development build 0.10.462** Six carved laurel leaves rise between each pair of green standards. Raised ribs, rolled edges and gold details catch the light from both sides. [Compare the relief](evidence/circuit/laurel-462/carving.jpg).
+
+Build 0.10.461 Red and teal picket wings now have a shallow arch across five slats, paired ties and fitted post caps. [Red gate](evidence/circuit/pickets-461/brick.jpg) and [teal gate](evidence/circuit/pickets-461/teal.jpg).
 
 Build 0.10.460 Two low painted panels replace the overlapping blocks below 302 jumps. The front and back share the chevron line, with a bevel, a contrasting stripe and brass fasteners. [Athens 1B](evidence/circuit/ground-line-460/approach.jpg).
 

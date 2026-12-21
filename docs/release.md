@@ -1,6 +1,12 @@
-# Development release · 0.10.461
+# Development release · 0.10.462
 
 ## Current build
+
+The [Athens green wing](../evidence/circuit/laurel-462/carving.jpg) shows build 461 on top and build 462 below. At 152 fence positions the branches are now tapered leaves, with broad curved faces meeting a darker cut edge. A capped frame supports the stem. Full detail adds a contrasting midrib and domed fasteners. The compact shape keeps the roll of the surface without the small hardware.
+
+The shape check covers 552 leaves across the course heights, both sides and both detail settings. Every tip stays at least 22 mm below the crosspiece. The leaf edges remain outside the scored opening.
+
+## Previous build · 0.10.461
 
 The [red](../evidence/circuit/pickets-461/brick.jpg) and [teal](../evidence/circuit/pickets-461/teal.jpg) wings show the previous design on top and the new design below. Five upright planks follow a common curve across 11 mm seams. The outer post sits on its foot. Crosspieces touch the front and back faces of the planks and reach both uprights. The full version adds two narrow brass lines around each row of fasteners.
 
