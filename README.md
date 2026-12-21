@@ -2,7 +2,11 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.470** The horse now lifts into cross-country jumps and absorbs the first landing stride more gradually. The rider follows the lift through the seat and keeps the hands steady.
+**Development build 0.10.471** In Cinematic, the horse and rider pick up reflected light from the stands and the footing as they move, even when the source is behind the camera.
+
+[Current development handoff](docs/HANDOFF.md#resume-here) · [Run the packaged game](docs/HANDOFF.md#run-it) · [Release history](docs/release.md) · [Slow-motion jump comparison](evidence/circuit/collection-470/impulse.mp4)
+
+Build 0.10.470 The horse now lifts into cross-country jumps and absorbs the first landing stride more gradually. The rider follows the lift through the seat and keeps the hands steady.
 
 Build 0.10.469 Selene’s silver dapples now wrap around the shoulders, flanks and quarters. The darker muzzle, legs and the lighter winter crest retain their colours.
 

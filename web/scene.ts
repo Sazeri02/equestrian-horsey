@@ -1,3 +1,4 @@
+import {receiveLight} from './riding-light'
 import {loadBrush} from './brush'
 import type {Rails} from './rail-motion'
 import {loadWoodland} from './woodland'
@@ -35,6 +36,7 @@ export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portra
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
+ const receive=backend==='WebGPU'?(await import('./gpu-riding-light')).receiveGPU:undefined
  const glass=backend==='WebGPU'?(await import('./gpu-glass')).glassGPU:undefined
  const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
  const coat=backend==='WebGPU'?await import('./gpu-coat'):undefined
@@ -87,6 +89,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  const chase=pursuit()
  let banks:ReturnType<typeof crosslight>|undefined
  let canopy:ReturnType<typeof cover>|undefined
+ let restoreIndirect:(()=>void)|undefined
  let restoreSun:(()=>void)|undefined
  let trackHorn:((tick:number)=>void)|undefined
  let streams:(()=>void)[]=[]
@@ -120,6 +123,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    land.relay?.dispose()
    reflection?.dispose();reflection=undefined
    if(course?.mode===1||course?.mode===2)sc.environment?.dispose()
+   restoreIndirect?.();restoreIndirect=undefined;land.indirect?.dispose()
    restoreSun?.();restoreSun=undefined
    banks?.release();banks=undefined
    canopy?.release();canopy=undefined
@@ -171,6 +175,7 @@ export async function gameView(canvas:HTMLCanvasElement){
     if(room==='athens'||room==='hall')banks=crosslight(sc,actor,light,soil?.bankLight,room==='hall')
    }
    if(backend==='WebGL 2')peakShade(actor.face)
+   if(land.indirect)restoreIndirect=r instanceof T.WebGLRenderer?receiveLight(actor.root,land.indirect):receive?.(r,actor.root,land.indirect)
    if(smooth&&light)restoreSun=daylight(sc)
    // The WebGPU material graph requests normals even for the
    // unlit ridge strips, park canopies and distant colour meshes.

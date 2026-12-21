@@ -1,6 +1,16 @@
-# Development release · 0.10.470
+# Development release · 0.10.471
 
 ## Current build
+
+[Development handoff](HANDOFF.md#resume-here) · [Play locally](HANDOFF.md#run-it) · [Visual review](art-review.json)
+
+[Follow camera at the first fence](../evidence/circuit/riding-light-471/arenas.jpg) shows Athens on WebGL 2 above Geneva on WebGPU. Both use the same recorded approach at tick 748. The venues have different lighting and scenery settings, so use these as visual references only.
+
+The ten jumping venues and the dressage court now transfer diffuse light to the moving horse, rider and tack in Cinematic. The game traces 1,492,344 rays once per arena load through the existing one-metre grid. Each point stores light arriving from six directions. Surfaces blend three directional samples according to the world-space normal. A shaded patch of ground returns less light to the underside of the horse. Cross-country keeps its terrain lighting.
+
+The 213,192-byte texture is released on course changes. The transfer affects indirect diffuse light only. The off-camera wall test uses red and blue panels that are never drawn into the camera. Standard and Lambert materials on both WebGL 2 and WebGPU returned matching colour, cleared the tint in the open and left the direct-only frame unchanged. Moving rails and people are omitted from this static light field.
+
+## Previous build · 0.10.470
 
 The [slow-motion comparison](../evidence/circuit/collection-470/impulse.mp4) shows the first cross-country takeoff and landing at one tenth speed. The panels share a camera, pose clock and input. The last short interval of flight now shares its change in velocity between the surrounding poses. The change spans about 83 ms around contact. It affects trunk and rider motion only. The fixed simulation continues to determine collision, landing time, score and shoe placement.
 

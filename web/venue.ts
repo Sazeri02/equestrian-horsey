@@ -514,6 +514,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  if(dress)judgesBoxes(structure,performanceMode)
  glazing(sc,structure,c.night,stop.scene==='hall'||stop.scene==='glass','Broadcast windows')
  bake(structure,true,32)
+ let indirect:T.Data3DTexture|undefined
  structure.userData.gallerySeats=true
  {
   const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,c.g[0].p[0])]
@@ -521,7 +522,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
   if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,dress?orchard():garden(c.circuit?.site??0))
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
   if(cinematic&&stop.scene==='hall')sc.userData.airlight=bridgeAir()
-  galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
+  indirect=galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover},
+   cinematic?(dress?(x,z)=>1-.57*cover(x,0,z):arenaLight(c.circuit?.site??0,c.night)):undefined).indirect
   if(athensDay||dress){
    // The canopy shadow reaches the seats before it reaches eye level.
    // Sample on both sides of a spectator so that a slender support
@@ -578,7 +580,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  bake(score)
  if(!relay)box(score,navy,0,9,0,17,.28,1.78)
  for(let side of [-1,1])box(score,metal,side*6.29,2,0,.45,5,.45)
- if(relay)return {seating,weather,board:results(score,c),relay}
+ if(relay)return {indirect,seating,weather,board:results(score,c),relay}
  const board=sign(640,218,()=>{},false)
  plane(score,board,16.45,5.61,0,6,.325)
  const displays=sc.getObjectByName('Ringside rooms')?.userData.displays
@@ -593,7 +595,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
   ctx.font='bold 24px monospace';ctx.fillStyle='#89acd6';ctx.fillText((c.circuit?stop.city.toUpperCase()+' GP':'ATHENS  2004')+'    •    '+number,22,193)
   board.map!.needsUpdate=true;last=time+fault+name+number
  }
- return {seating,weather,board:drawBoard,relay}
+ return {indirect,seating,weather,board:drawBoard,relay}
 }
 export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material,enamel?:T.Material,heath?:T.Material,flowers?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
@@ -964,7 +966,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   const focal=.5*height*camera.projectionMatrix.elements[5]
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
- return {key:main,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {key:main,indirect:arena?.indirect,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
    waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return

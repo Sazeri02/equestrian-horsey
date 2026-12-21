@@ -1,17 +1,17 @@
+import {ridingLight,type FootLight,type Path} from './riding-light'
 import * as T from 'three'
 import {floorFill} from './ground-light'
 
 // One metre cells. Geometry baked by mesh.bake is already in arena
 // coordinates. The guard band exceeds the maximum horizontal ray length.
 const height=56,span=22
-type Ray={offsets:Int32Array,weights:Float32Array}
 
 // Cosine-weighted hemisphere rays starting at cell centres. The DDA
 // visits each crossed voxel, including the short crossings near corners.
 // Translation invariance lets every probe share the same traversal.
 function hemisphere(axis:number,count:number,row:number){
  const layer=row*row
- const rays:Ray[]=[]
+ const rays:Path[]=[]
  for(let i=0;i<count;i++){
   const r=Math.sqrt((i+.5)/count),a=i*2.399963229728653+.441
   const d=[r*Math.cos(a),r*Math.sin(a)]
@@ -39,7 +39,7 @@ function grid(row:number){
  const layer=row*row,half=row/2,limit=half-span-2
  const address=(x:number,y:number,z:number)=>x+half+row*(z+half)+y*layer
  const kernels=[12,28].map(n=>Array.from({length:6},(_,j)=>hemisphere(j,n,row)))
- return {address,limit,kernels,layer}
+ return {address,limit,kernels,layer,row}
 }
 // The last roof on the quay can reach 122 m from the riding origin.
 // Reserve space for its entire hemisphere without wrapping across rows.
@@ -50,9 +50,9 @@ type Lighting={site:number,sand:boolean,low:boolean,late:boolean,night:boolean,s
 // Diffuse transport on the static arena, evaluated once at course load.
 // Store linear outgoing light at the first opaque surface. Glass, people,
 // seats that move and the pair are deliberately excluded from the grid.
-export function galleryBounce(roots:T.Group[],light:Lighting){
+export function galleryBounce(roots:T.Group[],light:Lighting,footing?:FootLight){
  const {low,late,night,soft,site,sand,cover}=light
- const {address,limit,kernels,layer}=site===6?waterfront:arena
+ const {address,limit,kernels,layer,row}=site===6?waterfront:arena
  const sun=light.sun.clone().normalize(),rays=kernels[low?0:1]
  const volume=new Uint32Array(layer*height)
  const skyKey=new T.Color(late?0xffcd90:night?0xdce9ff:0xfff1df)
@@ -179,5 +179,6 @@ export function galleryBounce(roots:T.Group[],light:Lighting){
  }
  const stats={faces,occupied,vertices,probes:cache.size,paths,hits}
  for(const root of roots)root.userData.bounce=stats
- return stats
+ const indirect=footing?ridingLight(volume,row,kernels[1],footing,span):undefined
+ return {...stats,indirect}
 }
