@@ -52,7 +52,12 @@ export function loft(r:T.Object3D,c:M,sections:number[][],n=24){
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals()
  return mesh(r,g,c)
 }
+// Small cutout decorations can share a vertex-coloured mesh. Send the
+// opaque surfaces to the white square on their sheet, including the
+// hardware that has to stay at the end of the index buffer.
+export const cutoutSheet=new WeakMap<T.Object3D,T.MeshStandardMaterial>()
 export function bake(r:T.Object3D,vertex=false,cell=0){
+ const sheet=vertex?cutoutSheet.get(r):undefined
  let sets=new Map<T.Material,T.BufferGeometry[]>()
  r.updateWorldMatrix(true,true);let inv=r.matrixWorld.clone().invert()
  r.traverse(object=>{
@@ -65,7 +70,8 @@ export function bake(r:T.Object3D,vertex=false,cell=0){
   g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv,object.matrixWorld))
   if(vertex&&!g.userData.preserveTint){let p=g.getAttribute('position'),arr=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)m.color.toArray(arr,i*3)
    g.setAttribute('color',new T.BufferAttribute(arr,3));g.deleteAttribute('uv')}
-  const key=vertex?plain:m
+  if(sheet&&m!==sheet)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(g.attributes.position.count*2).fill(.75),2))
+  const key=vertex?sheet??plain:m
   if(!sets.has(key))sets.set(key,[])
   sets.get(key)!.push(g)
  })

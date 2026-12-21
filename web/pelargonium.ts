@@ -1,5 +1,6 @@
 import * as T from 'three'
-import {mesh,V,rand} from './mesh'
+import {geraniumPaint} from './geranium'
+import {cutoutSheet,mesh,V,rand} from './mesh'
 
 // A turned terracotta rim, a hollow filled with dark soil and rounded
 // umbels. Each small plant is folded into the existing fence batch.
@@ -12,7 +13,7 @@ export function pot(p:T.Group,x:number,z:number,k:number,low:boolean){
   pigment.setHex(colour).multiplyScalar(shade).toArray(rgb,rgb.length)
   return pos.length/3-1
  }
- const count=low?14:32,tau=Math.PI*2
+ const count=low?14:30,tau=Math.PI*2
  const clay=[0xa35c43,0x9f5541,0xb96548,0xaf6042][k%4]
  const profile=low?[[.153,.002,.36],[.218,.237,1],[.239,.25,.75],[.239,.294,1.16],[.203,.295,1],[.201,.26,.35]]:
  [[.144,.002,.28],[.153,.012,.67],[.155,.025,.82],[.161,.028,.74],[.207,.194,1.06],
@@ -35,44 +36,62 @@ export function pot(p:T.Group,x:number,z:number,k:number,low:boolean){
   const n=point(V(.202*Math.cos(a),.263+.01*r(),.202*Math.sin(a)),0x493327,.34+.39*r())
   idx.push(soil,n,i?n-1:soil+count)
  }
- // Fluted leaf blades, with a brighter midrib and shading below.
- const back:number[]=[]
- const nLeaves=low?23:42
- for(let i=0;i<nLeaves;i++){
-  const a=i*2.39996+r()*.42,rad=.11+.108*r(),y=.362+.105*r()-.012*(rad/.21)
-  const dx=Math.cos(a),dz=Math.sin(a),w=.036+.028*r(),drop=.026+r()*.062
-  const leaf=i%3?0x366128:0x79933c,light=.65+.53*r()
-  const n=point(V(dx*rad*.37,.254,dz*rad*.37),0x23451e,.56)
-  for(const side of [-1,1])point(V(dx*(rad-.024)+side*dz*w,y,-side*dx*w+dz*(rad-.024)),leaf,light)
-  point(V(dx*(rad+.048),Math.max(.306,y-drop),dz*(rad+.048)),leaf,light*.72)
-  point(V(dx*rad,y+.018,dz*rad),leaf,light*1.29)
-  for(const [a,b] of [[0,1],[1,3],[3,2],[2,0]]){
-   idx.push(n+a,n+b,n+4)
-   back.push(n+4,n+b,n+a)
+ const back:number[]=[],uv:number[]=Array(pos.length/3*2).fill(.75)
+ // Shallow cups around a floret or leaf. Keep normals on the
+ // illuminated face when winding the backs of the leaves.
+ function cup(mid:T.Vector3,u:T.Vector3,v:T.Vector3,n:T.Vector3,cell:number,col:number,light:number){
+  const leaf=cell!==0,first=point(mid,col,light*(leaf?.94:.79))
+  const s=cell%2*.5+.25,t=(cell>>1)*.5+.25
+  uv.push(s,t)
+  const steps=low?4:8
+  for(let j=0;j<steps;j++){
+   const a=tau*j/steps+Math.PI/4
+   const x=Math.round(Math.cos(a)),y=Math.round(Math.sin(a))
+   const relief=leaf?-.013*x*x-.011*y*y+.007*x*y:.009+.004*x*y
+   const p=mid.clone().addScaledVector(u,x).addScaledVector(v,y).addScaledVector(n,relief)
+   point(p,col,light*(leaf?.91+.18*y+.081*x:1.12+.123*y))
+   uv.push(s+.247*x,t+.247*y)
+   const b=first+1+j,c=first+1+(j+1)%steps
+   idx.push(first,b,c)
+   if(leaf)back.push(c,b,first)
   }
  }
- const palette=[0xffd560,0xd43452,0xfff8e1,0xf25e32]
- for(let j=0;j<(low?8:12);j++){
-  const a=j*2.39996+.25*r(),rx=.042+.147*Math.sqrt(j/12),y=.538-.12*rx+.078*(r()-.5)-.038*j/10
+ function stem(a:T.Vector3,b:T.Vector3,l:T.Vector3){
+  const i=point(a,0x254622,.56)
+  point(b.clone().addScaledVector(l,-.0045),0x53802d,.91)
+  point(b.clone().addScaledVector(l,.0045),0x638138,.78)
+  for(let j=0;j<3;j++)uv.push(.75,.75)
+  idx.push(i,i+1,i+2);back.push(i+2,i+1,i)
+ }
+ const leaves=low?22:38
+ for(let i=0;i<leaves;i++){
+  const a=i*2.39996+r()*.42
+  const ratio=Math.sqrt((i+.5)/leaves)
+  const rad=.039+.158*ratio,y=.452-.085*ratio+.082*(r()-.5)
+  const u=V(Math.sin(a),0,-Math.cos(a)),mid=V(rad*Math.cos(a),y,rad*Math.sin(a))
+  const tilt=.46+.72*ratio+.81*(r()-.5)
+  const axis=V(Math.cos(a)*Math.sin(tilt),Math.cos(tilt),Math.sin(a)*Math.sin(tilt))
+  u.applyAxisAngle(axis,.56*Math.sin(i*6.896))
+  const v=axis.clone().cross(u),w=.062+.019*r()
+  stem(V(mid.x*.52,.255,mid.z*.52),mid,u)
+  cup(mid,u.multiplyScalar(w),v.multiplyScalar(w*.88),axis,1+i%2,0xffffff,.56+.51*r())
+ }
+ const palette=[0xffda79,0xe23c5b,0xfff9ec,0xff673c]
+ const clusters=low?8:12
+ for(let j=0;j<clusters;j++){
+  const a=j*2.39996+.31*r(),rx=.041+.135*Math.sqrt(j/clusters),y=.525-.17*rx+.077*(r()-.5)
   const top=V(rx*Math.cos(a),y,rx*Math.sin(a))
-  const n=point(V(top.x*.38,.279,top.z*.38),0x28472b,.7)
-  point(top.clone().add(V(-.006,0,.003)),0x638138,1)
-  point(top.clone().add(V(.006,0,-.003)),0x638138,.85)
-  idx.push(n,n+1,n+2);back.push(n+2,n+1,n)
-  const blooms=low?7:13,col=palette[k%4]
+  stem(top.clone().multiplyScalar(.41).setY(.272),top,V(-Math.sin(a),0,Math.cos(a)))
+  const blooms=low?7:11,col=palette[k%4]
   for(let b=0;b<blooms;b++){
-   const az=b*2.39996+a,tilt=.2+1.7*b/blooms
+   const az=b*2.39996+a,tilt=.21+1.8*b/blooms
    const axis=V(Math.cos(az)*Math.sin(tilt),Math.cos(tilt),Math.sin(az)*Math.sin(tilt))
-   const l=V(-Math.sin(az),0,Math.cos(az)),v=axis.clone().cross(l)
-   const heart=top.clone().addScaledVector(axis,.033+.012*r())
-   const base=point(heart,col,.38+.21*r())
-   const light=(.83+.43*r())*(1-.37*b/blooms),points=low?5:10
-   for(let i=0;i<points;i++){
-    const t=tau*i/points,d=(low?.037:i%2?.029:.017)*(.82+.32*r())
-    const edge=heart.clone().addScaledVector(l,d*Math.cos(t)).addScaledVector(v,d*Math.sin(t)).addScaledVector(axis,.006+.39*d)
-    point(edge,col,light*(i%2?1.28:.85))
-    idx.push(base,base+i+1,base+(i+1)%points+1)
-   }
+   const angle=r()*tau,w=(low?.039:.03)*(.86+.21*r())
+   const u=V(-Math.sin(az),0,Math.cos(az)).applyAxisAngle(axis,angle)
+   const v=axis.clone().cross(u)
+   const heart=top.clone().addScaledVector(axis,.032+.009*r())
+   stem(top,heart,u)
+   cup(heart,u.multiplyScalar(w),v.multiplyScalar(w),axis,0,col,(.94+.44*r())*(1-.29*b/blooms))
   }
  }
  const g=new T.BufferGeometry()
@@ -83,7 +102,10 @@ export function pot(p:T.Group,x:number,z:number,k:number,low:boolean){
  g.setIndex(idx);g.computeVertexNormals()
  g.setIndex(idx.concat(back))
  g.userData.preserveTint=true
- mesh(p,g,0xffffff,x,0,z)
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ const paint=geraniumPaint()
+ cutoutSheet.set(p,paint)
+ mesh(p,g,paint,x,0,z)
  // Preserve the base positions when the batch replaces its children.
  const bases:T.Vector3[]=p.userData.planters??=[]
  bases.push(V(x,0,z))

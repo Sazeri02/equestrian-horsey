@@ -1,6 +1,14 @@
-# Development release · 0.10.462
+# Development release · 0.10.463
 
 ## Current build
+
+The [red-orange planter](../evidence/circuit/geranium-463/flowers.jpg) shows the preceding build above this one. [Three other colours](../evidence/circuit/geranium-463/varieties.jpg) share the same cutout sheet, with variation in size, angle, vein pattern and leaf colour. Each blossom grows on a short stem from its cluster, and the outer leaves curl over the terracotta rim.
+
+A white corner of the texture keeps the clay, jump wings and support hardware opaque. Pot and post share one draw after batching. Each planter uses 3,018 triangles at full detail or 726 in Performance. The plant tests check the sheet boundaries, normals and paint after merging. The separate fence tests check contact shadows at both detail settings.
+
+The longer foreleg check for build 459 also finished across 216 Challenge efforts. All ten rounds scored zero. The rigid shoe positions matched simulation and the minimum elbow-to-fetlock separation in the measured part of flight was 241 mm.
+
+## Previous build · 0.10.462
 
 The [Athens green wing](../evidence/circuit/laurel-462/carving.jpg) shows build 461 on top and build 462 below. At 152 fence positions the branches are now tapered leaves, with broad curved faces meeting a darker cut edge. A capped frame supports the stem. Full detail adds a contrasting midrib and domed fasteners. The compact shape keeps the roll of the surface without the small hardware.
 

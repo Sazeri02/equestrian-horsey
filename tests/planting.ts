@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {coursesAt,visit,stops} from '../content/circuit'
 import {borders} from '../web/borders'
+import {geranium} from '../web/geranium'
 import {pot} from "../web/pelargonium"
 import {bake,box} from "../web/mesh"
 
@@ -117,6 +118,24 @@ for(const low of [false,true]){
  console.log(low?'Performance':'Full',total,'beds on ten Challenge tracks. Maximum triangles per bed',peak)
 }
 
+// Test coverage in all four quadrants. In particular, the material
+// used on adjacent timber must never acquire translucent fringes.
+const sheet=geranium()
+assert.deepEqual(sheet,geranium())
+for(let k=0;k<4;k++){
+ let covered=0
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+  const i=4*(x+(k%2)*128+256*(y+(k>>1)*128))
+  if(k===3){
+   for(let j=0;j<4;j++)assert.equal(sheet[i+j],255)
+  }else{
+   if(!x||!y||x===127||y===127)assert.equal(sheet[i+3],0)
+   if(sheet[i+3]>127)covered++
+  }
+ }
+ if(k!==3)assert(covered>5500&&covered<11500)
+}
+
 // A plant has to retain its colour and normals in a batch with a post.
 for(const low of [false,true]){
  let peak=0
@@ -142,7 +161,13 @@ for(const low of [false,true]){
   bake(p,true)
   assert.equal(p.children.length,1)
   const combined=p.children[0] as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>
-  assert.ok(combined.material.vertexColors)
+  assert.ok(combined.material.vertexColors&&combined.material.alphaTest>0)
+  assert.ok(combined.material.map?.isTexture)
+  const before=g.attributes.uv,after=combined.geometry.attributes.uv
+  assert.equal(before.count,a.count)
+  assert.equal(after.count,combined.geometry.attributes.position.count)
+  assert.deepEqual(after.array.slice(0,before.count*2),before.array)
+  assert.ok(after.array.slice(before.count*2).every(x=>x===.75))
   assert.deepEqual(combined.geometry.attributes.color.array.slice(0,color.array.length),color.array)
  }
  console.log(low?'Performance':'Full','planter triangles',peak)
