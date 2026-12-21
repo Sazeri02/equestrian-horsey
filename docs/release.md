@@ -1,6 +1,14 @@
-# Development release · 0.10.420
+# Development release · 0.10.421
 
 ## Current build
+
+Each observer has a conservative box that covers raised binoculars, changes of stance and head turns. Each Swiss standard has its own bounds for the full motion of the cloth. The renderer narrows the two index buffers only when a guest or banner enters or leaves the camera view. It restores the originals between cameras.
+
+In a standalone Geneva test at full detail, these two batches fell from 157,676 triangles to 17,838–27,812. At compact detail, the same cuts took 49,664 triangles down to 5,496–8,708. WebGL and WebGPU each reproduced the uncropped images at all tested angles, including a return to the original view. These figures measure the two batches alone. The gain for a complete ride depends on the camera, venue and graphics hardware.
+
+Run `node tests/box-frame.mjs` with `GPU=1` for WebGPU or without it for WebGL.
+
+## Previous build · 0.10.420
 
 Two enclosed floors of broad windows look out over an open viewing gallery. The suite partitions end in angled wood fins. Warm recessed strips under the three ceilings contrast with the cooler arena lights. Four splayed corners carry curved speaker arrays, with the lower cabinets aimed down at the nearby seats. The speakers are visual only.
 

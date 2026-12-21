@@ -4,6 +4,9 @@ import * as T from 'three'
 // the riding model, survey cameras or ray tests. Ground meshes are direct
 // scene children. They receive shadows but do not cast them.
 type Run={box:T.Box3,start:number,end:number}
+// Animated batches use conservative world envelopes. A skin's raw
+// positions are relative to its joints and cannot be culled directly.
+const motionRuns=(g:T.BufferGeometry):Run[]|undefined=>g.userData.flagRuns??g.userData.motionRuns
 function strips(source:T.BufferGeometry,court:boolean,step=60){
  const positions=source.attributes.position as T.BufferAttribute,order=source.index!
  const geometry=new T.BufferGeometry()
@@ -19,18 +22,18 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
  // Keep the original triangle order even at the clipped edges of a ditch.
  // One run usually covers ten adjacent grid squares in a single row.
  // The horizon instead uses a strip of six neighbouring longitudes.
- const flags=source.userData.flagRuns as Run[]|undefined
- const runs:Run[]=flags??[],point=new T.Vector3(),world=new T.Box3()
- const visible=new Uint8Array(flags?.length??Math.ceil(order.count/step))
+ const envelopes=motionRuns(source)
+ const runs:Run[]=envelopes??[],point=new T.Vector3(),world=new T.Box3()
+ const visible=new Uint8Array(envelopes?.length??Math.ceil(order.count/step))
  let lastPosition=-1,lastIndex=-1,lastCount=-1
  return (matrix:T.Matrix4,frustum:T.Frustum,sun?:T.Frustum)=>{
   const count=Math.min(order.count,source.drawRange.count)
   const edited=lastIndex!==order.version
-  const rebuild=(!court&&edited)||(!flags&&lastPosition!==positions.version)||lastCount!==count
+  const rebuild=(!court&&edited)||(!envelopes&&lastPosition!==positions.version)||lastCount!==count
   if(rebuild){
    const reference=original??order.array
    const all=new T.Box3()
-   if(flags)for(const run of flags)all.union(run.box)
+   if(envelopes)for(const run of envelopes)all.union(run.box)
    else for(let i=0,j=0;i<count;i+=step,j++){
     const end=Math.min(i+step,count)
     const run=runs[j]??={start:i,end,box:new T.Box3()}
@@ -40,7 +43,7 @@ function strips(source:T.BufferGeometry,court:boolean,step=60){
     for(let n=i;n<end;n++)b.expandByPoint(point.fromBufferAttribute(positions,reference[n]))
     all.union(b)
    }
-   if(!flags)runs.length=Math.ceil(count/step)
+   if(!envelopes)runs.length=Math.ceil(count/step)
    geometry.boundingBox=all
    geometry.boundingSphere=all.getBoundingSphere(new T.Sphere())
    lastPosition=positions.version;lastCount=count
@@ -99,10 +102,10 @@ export function surfaceView(){
   frustum.setFromProjectionMatrix(clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse),camera.coordinateSystem)
   for(const obj of scene.children){
    if(!obj.visible)continue
-   // Both paths skip off-camera sky and waving flags at all detail
+   // Both paths skip off-camera sky and animated batches at all detail
    // levels. Keep the light view for the gallery shadows below.
    if(gpu&&!obj.userData.gallerySeats&&!obj.userData.galleryShell&&!obj.userData.groundGrid&&!obj.userData.horizon&&
-     !(obj instanceof T.Mesh&&obj.geometry.userData.flagRuns))continue
+     !(obj instanceof T.Mesh&&motionRuns(obj.geometry)))continue
    if(obj.userData.gallerySeats){
     // The roof trusses can cast onto the track even when the roof
     // itself lies outside the lens. Retain the union of both views.
@@ -137,7 +140,7 @@ export function surfaceView(){
      else if(band instanceof T.Mesh&&band.visible&&!band.castShadow&&(band.userData.cloudDome||band.userData.treeline))
       selectMesh(band,band.matrixWorld,48)
     }
-   }else if(obj instanceof T.Mesh&&!obj.castShadow&&obj.geometry.userData.flagRuns){
+   }else if(obj instanceof T.Mesh&&!obj.castShadow&&motionRuns(obj.geometry)){
     obj.updateMatrix()
     selectMesh(obj,obj.matrix)
    }else if(ground&&obj instanceof T.Mesh&&!obj.castShadow&&obj.userData.groundGrid){

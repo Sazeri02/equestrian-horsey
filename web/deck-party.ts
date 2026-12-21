@@ -10,6 +10,7 @@ export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[
  const box=new T.Box3(),tint=new T.Color(),rig:T.Bone[]=[]
  const {sin,cos}=Math
  const balcony=location==='lodge',alternate:number[]=[]
+ const runs:{box:T.Box3,start:number,end:number}[]=[]
  const parts=guests.map((p,id)=>{
   const k=p.kind,phase=p.phase
   const design=appearance(phase)
@@ -34,7 +35,14 @@ export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[
     g.dispose()
    }
   }
+  const begin=indices.length
   append(suit,indices)
+  if(balcony){
+   const {x,y,z}=p
+   const reach=1.24*Math.max(p.size,p.width)
+   runs.push({box:new T.Box3(new T.Vector3(x-reach,y-.19,z-reach),
+    new T.Vector3(x+reach,y+2.49*p.size,z+reach)),start:begin,end:indices.length})
+  }
   if(location==='marquee')append(figure(k,true,true,false,tone.getHex(),design,true),alternate)
   // These matrices map the three original meshes straight into the
   // arena. The skull pivot matches the neck of the standing figure.
@@ -54,6 +62,7 @@ export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bones,4))
  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
  geo.setIndex(alternate.length?indices.concat(alternate):indices)
+ if(runs.length)geo.userData.motionRuns=runs
  const deck=new T.SkinnedMesh(geo,new T.MeshLambertMaterial({vertexColors:true}))
  deck.name=balcony?'Lodge balconies':location==='marquee'?'Hospitality guests':'Collecting ring guests'
  if(alternate.length){

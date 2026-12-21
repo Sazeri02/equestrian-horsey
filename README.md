@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.420** Geneva now has recessed timber suites, a gallery of standing guests and angled speaker arrays high in the corners.
+**Development build 0.10.421** The camera skips unseen balcony guests in Aachen, Calgary and Geneva, along with unseen Swiss banners.
+
+Build 0.10.420 Geneva now has recessed timber suites, a gallery of standing guests and angled speaker arrays high in the corners.
 
 Build 0.10.419 Geneva’s Swiss crosses hang from brass eyelets and move gently beneath the lighting bridges.
 

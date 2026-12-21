@@ -17,6 +17,7 @@ for(const low of [false,true]){
    const r=side*Math.PI/2,c=Math.cos(r),s=Math.sin(r),d=side%2?61:76
    for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
     a.fromBufferAttribute(p,k)
+    assert(geo.userData.motionRuns[Math.floor(k/n)].box.containsPoint(a))
     const z=s*a.x+c*a.z+d
     if(!j){
      const u=x+(i-columns/2)*dx

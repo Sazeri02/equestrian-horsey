@@ -79,6 +79,7 @@ npx --no-install tsx tests/kurhaus.ts
 npx --no-install tsx tests/palexpo.ts
 npx --no-install tsx tests/standards.ts
 npx --no-install tsx tests/loges.ts
+npx --no-install tsx tests/moving-boxes.ts
 npx --no-install tsx tests/bridge-light.ts
 npx --no-install tsx tests/hall-floor.ts
 npx --no-install tsx tests/pincio.ts

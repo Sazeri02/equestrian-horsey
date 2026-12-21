@@ -107,6 +107,14 @@ export function fabricGrid(low:boolean){
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.setAttribute('color',tint)
  geo.setIndex(indices)
+ const span=6*columns*rows
+ // The cloth keeps its cut width even at full excursion. Allow for
+ // both the lateral sweep and the maximum depth of all fold modes.
+ geo.userData.motionRuns=pieces.map(({x,z,s,c},i)=>{
+  const centre=V(c*x+s*z,top-height*.5,c*z-s*x)
+  const ext=V(2.01*Math.abs(c)+.76*Math.abs(s),height*.5+.14,2.01*Math.abs(s)+.76*Math.abs(c))
+  return {box:new T.Box3(centre.clone().sub(ext),centre.clone().add(ext)),start:i*span,end:(i+1)*span}
+ })
  let last=-1
  function pose(tick:number){
   const frame=Math.floor(tick/5)
