@@ -9,7 +9,7 @@ import {cycleCamera} from './grandstand'
 import {cameras,gameView} from './scene'
 import {Course,intro,schooling,dressage,ring,label,len,P,suggested,progressAt} from '../content/courses'
 import {test,Mark} from '../content/tests'
-import {gait,empty,hash,angle,nearest,RideEvent} from './sim'
+import {gait,empty,hash,angle,nearest,RideEvent,currentRevision} from './sim'
 import {clip} from './mesh'
 import {Run} from './run'
 import {PoseBuffer} from './pose'
@@ -859,8 +859,8 @@ function action(a:string){
  else if(a==='extension'){
   fetch('./extension.json').then(q=>q.json()).then(d=>{
    if(screen!=='archive')return
-   if(d.hash!==hash(ring[0])||d.version!==18||d.ticks!==585)throw Error('Missing gallop replay')
-   const clips:Ride[]=[18,14].map(version=>({...d,id:'extension',version,c:ring[0],horse:1,help:0,
+   if(d.hash!==hash(ring[0])||d.version!==currentRevision||d.ticks!==585)throw Error('Missing gallop replay')
+   const clips:Ride[]=[currentRevision,14].map(version=>({...d,id:'extension',version,c:ring[0],horse:1,help:0,
     fatigue:0,start:0,follow:true,time:0,marks:[],result:{time:0,score:0,status:0}}))
    replay(clips[0],425,clips)
    lessonToolbar(['Current','Earlier'])

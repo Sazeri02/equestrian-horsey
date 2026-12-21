@@ -3,7 +3,7 @@ import {linked,singles} from '../content/field'
 import {Course,intro} from '../content/courses'
 import {Result,Session,create,disciplines,programs} from './competition'
 import {Mark,test,scoreMark} from '../content/tests'
-import {Step,RideEvent,hash} from './sim'
+import {Step,RideEvent,hash,supportedRevision} from './sim'
 import {reduceSheet,eventKey} from './judging'
 export type Ride={id:string,c:Course,horse:number,help:number,fatigue:number,start:number,version:number,hash:number,steps:Step[],events:RideEvent[],marks:Mark[],time:number,result:Result,ticks:number,follow:boolean,wide?:boolean,choreography?:number}
 export type Disk={version:number,session?:Session,rides:Ride[],pacers?:Ride[],best:Record<string,number>}
@@ -48,7 +48,7 @@ function sameGates(c:Course,saved:Course){
 }
 function validateRide(r:Ride){
  let c=(r.c.circuit?coursesAt(r.c.circuit.site):known).find(q=>q.id===r.c.id)
- assert(c&&[4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(r.version)&&r.hash===hash(r.c)&&sameGates(c,r.c),'Ride version or course mismatch')
+ assert(c&&(r.version===4||supportedRevision(r.version))&&r.hash===hash(r.c)&&sameGates(c,r.c),'Ride version or course mismatch')
  if(r.c.circuit){
   const {site,mount,sand}=r.c.circuit
   assert(mount%3===r.horse,"Grand Prix horse mismatch")

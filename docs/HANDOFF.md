@@ -2,7 +2,7 @@
 
 ## Resume here
 
-**Development paused at 0.10.368 on `main` at the owner’s request.** Start with the [checkpoint, tests and remaining work](checkpoint-368.md) and [ten arena comparisons](checkpoint-368.md#ten-arenas). The playable code is at [1245258](https://github.com/Sazeri02/equestrian-horsey/commit/1245258dbb707361177ea69d9fc7990b4c0fdff3). Sustained photorealism on console-class hardware remains an open goal.
+Development resumed after 0.10.368. See the [release notes](release.md) for the current build and the earlier [checkpoint, tests and remaining work](checkpoint-368.md) and [ten arena comparisons](checkpoint-368.md#ten-arenas). The earlier playable code is at [1245258](https://github.com/Sazeri02/equestrian-horsey/commit/1245258dbb707361177ea69d9fc7990b4c0fdff3). Sustained photorealism on console-class hardware remains an open goal.
 
 [Play the packaged build](#run-it) · [Standing comparison](../evidence/circuit/thigh-line-358/stance.jpg) · [Both rendering paths](thigh-line.md) · [Build history](#build-history) · [Full backlog](#work-to-resume-in-priority-order)
 
@@ -104,7 +104,7 @@ The earlier cloud workspace had under 300 MB free at handoff. Use a fresh worksp
 
 ## Build history
 
-The current build **0.10.368** includes [side-by-side films of the eyes and forefeet](focus.md), a sound comparison and tree visibility checks. Inspect both lighting paths and a quick turn into the shade.
+Build **0.10.368** includes [side-by-side films of the eyes and forefeet](focus.md), a sound comparison and tree visibility checks. Inspect both lighting paths and a quick turn into the shade.
 
 Build **0.10.367** includes [close views of the raised shoe and audio comparisons](bearing.md). Inspect the first combination and listen through the transition into trot.
 

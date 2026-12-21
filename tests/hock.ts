@@ -6,14 +6,14 @@ import {visit,coursesAt} from '../content/circuit'
 import {paceSections,Pace} from '../content/pace'
 import {schooling} from '../content/courses'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-for(const before of [15,16,17]){
+for(const before of [15,16,17,18]){
 const contacts:number[][]=[],prior:number[][]=[]
 let total=0,diff=0,missed=0,hit=0,newHit=0,bad=0,largest=0,far=0,changed=0,ticks=0,taps=0,priorTaps=0
 for(let i=0;i<10;i++)for(let m=0;m<3;m++){
  const c=visit(coursesAt(i)[3],i,m,false)
  const zones=paceSections(c)
  const run=new Run(wasm,c,m,0)
- const reference=before===17?null:new Sim(wasm,c,m,0,0,17)
+ const reference=before===18?null:new Sim(wasm,c,m,0,0,before===17?18:17)
  const previous=new Sim(wasm,c,m,0,0,before)
  let gate=0
  let passed:number[]=[]
@@ -36,7 +36,7 @@ for(let i=0;i<10;i++)for(let m=0;m<3;m++){
   let moving=false
   for(let k=0;k<128;k++){
    if(s[k]===previous.state[k])continue
-   if(before===17){
+   if(before>=17){
     // Moving the support also changes turn placement. The earlier
     // trailing foot can lift a few ticks sooner during breakover.
     const release=s[19]>=0&&s[19]<.235
@@ -75,7 +75,7 @@ for(let t=1080;t<=1190;t++){
  const commands=structuredClone(file.steps)
  for(const st of commands)if(st.tick===1086||st.tick===1087)st.tick+=t-1086
  const pair=[]
- for(const version of [before,before===17?18:17]){
+ for(const version of [before,before>=17?before+1:17]){
   const run=new Run(wasm,schooling,0,file.help,0,0,{...file,steps:commands,c:schooling,version})
   for(let k=0;k<1420;k++)run.step(empty())
   pair.push(run.score)
@@ -89,7 +89,7 @@ assert.equal(total,648)
 assert.equal(bad+missed+far+diff,0)
 assert.ok(largest<.0951)
 if(before===15)assert.ok(changed>10000)
-else if(before===17){
+else if(before>=17){
  assert.ok(changed>10000)
  assert.deepEqual(contacts,prior)
 }else{

@@ -2,9 +2,11 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development paused at 0.10.368.** [Handoff and test results](docs/checkpoint-368.md) · [Ten arena views](docs/checkpoint-368.md#ten-arenas) · [Run the packaged game](docs/HANDOFF.md#run-it)
+**Development build 0.10.369** moves both hind feet 45 mm back in new rides and keeps the supporting hoof on the ground through the push. [Stance and replay checks](docs/release.md)
 
-**Development build 0.10.368** refines [the rider’s eyes and the lead change](docs/focus.md), adds detail to the coat and number markers, and softens the temporary hoof sounds while recordings load.
+[Previous handoff and test results](docs/checkpoint-368.md) · [Ten arena views](docs/checkpoint-368.md#ten-arenas) · [Run the packaged game](docs/HANDOFF.md#run-it)
+
+Build 0.10.368 refines [the rider’s eyes and the lead change](docs/focus.md), adds detail to the coat and number markers, and softens the temporary hoof sounds while recordings load.
 
 Build 0.10.367 reshapes [the hocks and soles](docs/bearing.md), softens the first beat of each walking and trotting step, and grounds the jump supports in grass and sand.
 
@@ -1112,7 +1114,7 @@ The first three programs need Playwright and Chromium. Set CHROME to the local e
 
 More tests of balance and contact are listed in [the study](docs/balance.md). npm ci installs the pinned glTF validator used by npm test.
 
-New rides use revision 18. The current module also runs inputs from revisions 5 through 17. A separate version 4 module and its source handle older saved input. The game still uses the current Three.js renderer to pose those earlier rides. Both WebAssembly modules use the same version 4 input and state layout. Snapshots belong to their creating module and are rebuilt from inputs on load.
+New rides use revision 19. The current module also runs inputs from revisions 5 through 18. A separate version 4 module and its source handle older saved input. The game still uses the current Three.js renderer to pose those earlier rides. Both WebAssembly modules use the same version 4 input and state layout. Snapshots belong to their creating module and are rebuilt from inputs on load.
 
 ## Visual release review
 

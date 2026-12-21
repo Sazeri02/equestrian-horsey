@@ -2,7 +2,7 @@ import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import type {Impression} from './footing'
 import {Course,suggested} from '../content/courses'
-import {Sim,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
+import {Sim,currentRevision,Controls,RideEvent,empty,hash,nearest,followLine} from './sim'
 import {Judge} from './dressage'
 import {Ride} from './vault'
 import {clip} from './mesh'
@@ -11,10 +11,10 @@ export type Snapshot={plant:Plant,travel:number,advance:number,state:Uint8Array,
 export class Run{
  line?:[number,number][];sim:Sim;judge?:Judge;rec:Ride;j=0;snaps:Snapshot[]=[];cursor=0;active:Controls=empty();replaying=false;follow=false;attempt=0
  constructor(wasm:WebAssembly.Module,public course:Course,horse:number,help:number,fatigue=0,start=0,ride?:Ride){
-  this.sim=new Sim(wasm,course,horse,start,fatigue,ride?.version??18)
+  this.sim=new Sim(wasm,course,horse,start,fatigue,ride?.version??currentRevision)
   if(course.mode===1)this.judge=new Judge(course.id,ride?ride.choreography??1:2)
   this.follow=help===0&&!this.judge
-  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:18,choreography:2,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow}
+  this.rec=ride||{id:Date.now().toString(36),c:course,horse,help,version:currentRevision,choreography:2,hash:hash(course),fatigue,start,steps:[],marks:[],events:[],result:{time:0,score:0,status:0},time:Date.now(),ticks:0,follow:this.follow}
   this.replaying=!!ride;this.checkpoint()
  }
  // Transient view data. Replaying from a checkpoint may visit a tick

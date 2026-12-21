@@ -2,7 +2,7 @@ import {Course,progressAt} from '../content/courses'
 import {segment,stationIndex} from '../content/field'
 import type {Ride,Disk} from './vault'
 import {Run} from './run'
-import {empty} from './sim'
+import {empty,supportedRevision} from './sim'
 import {timed} from './judging'
 
 export function splitSheet(r:Ride){
@@ -34,7 +34,7 @@ export function splitSheet(r:Ride){
  return rows
 }
 export function legalReference(r:Ride,c:Course){
- if(![5,6,7,8,9,10,11,12,13,14,15,16,17,18].includes(r.version)||c.mode!==2||r.c.id!==c.id||r.result.status!==1||r.result.time<=0||r.events.at(-1)?.type!==9)return false
+ if(!supportedRevision(r.version)||c.mode!==2||r.c.id!==c.id||r.result.status!==1||r.result.time<=0||r.events.at(-1)?.type!==9)return false
  const expected=c.g.filter(g=>g.k&&!g.alt),passed=r.events.filter(e=>e.type===4)
  return expected.length===passed.length&&expected.every((g,i)=>g.num===c.g[passed[i].index]?.num)&&r.events.some(e=>e.type===2)
 }

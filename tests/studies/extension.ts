@@ -22,7 +22,7 @@ assert.equal(readFileSync('public/extension.json','utf8'),data,'Rebuild the gall
 assert.equal(aid,355)
 assert.deepEqual(events.map(e=>[e.type,e.tick]),[[2,222],[3,425],[4,476],[12,527]])
 console.log(aid,events.map(e=>[e.type,e.index,e.tick,e.value]))
-for(const revision of [14,15,16,17,18]){
+for(const revision of [14,15,16,17,18,19]){
  const r=new Run(wasm,ring[0],1,0,0,0,{...run.rec,ticks:585,version:revision})
  const s=r.s
  let prev=-1

@@ -1,8 +1,14 @@
-# Development release · 0.10.368
+# Development release · 0.10.369
 
 ## Current build
 
-Development is paused. The [0.10.368 handoff](checkpoint-368.md) records the offline check, test results, camera comparisons and open art review.
+The hind feet stand an average of 805 mm behind the body origin, 45 mm farther back than in 0.10.368. Revision 19 uses the new reach in the actual simulation, including turns, footfalls and terrain contact. The release timing uses the displacement from the standing position. This lets the horse keep pushing from a planted shoe as the forehand rises. Once the hind legs leave the ground, they blend into the existing jump arc.
+
+Run `tests/hind-support.ts`, `tests/studies/extension.ts`, `tests/hock.ts` and `tests/roundtrip.ts` with `npx tsx`. The revision 18 trace hashes come from the original 0.10.368 module. With the Vite server listening on port 5173, run `BASE=http://127.0.0.1:5173/ node tests/extension-shoes.mjs` to measure the animated shoes.
+
+## Previous build · 0.10.368
+
+The [0.10.368 handoff](checkpoint-368.md) records the offline check, test results, camera comparisons and open art review.
 
 [Looking through the turn](focus.md) shows the rider’s eyes, the horse’s forelegs and the first combination. Both renderers matched the full park when turning the camera and seeking back. Manifest e401e22865aca8e9 lists 49 payloads totalling 15,822,141 bytes. Estimated gzip size is 12,151,366 bytes.
 
