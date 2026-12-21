@@ -1,3 +1,4 @@
+import {fieldLoad} from './field-load'
 import {bight} from './bight'
 import {contactSeat} from './saddler'
 import {taper,openLeg} from './thigh-line'
@@ -403,6 +404,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    slideBack=.0021*blend*clip(1-Math.abs(time)*120)
    releaseSeat=blend*((1-over)*spread(time)+over*spread(time+1/120))
   }
+  // Soften the field horse's trunk without changing the ballistic
+  // reference, judged foot positions or support on sloping ground.
+  const cushionXC=xc?fieldLoad(s,incoming,prepared,field?.g[s[20]]):undefined
+  if(cushionXC){
+   pitch+=cushionXC.angle
+   sink-=cushionXC.height
+  }
   pitch+=soften-transfer
   sink-=.45*transfer+raise
   counter+=.80*transfer-1.85*soften+releasePoll/.65
@@ -638,6 +646,13 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    seat.x+=(cos(soften)-1)*u+sin(soften)*v-drift
    seat.y+=(cos(soften)-1)*v-sin(soften)*u-raise
   }
+  if(cushionXC){
+   // Let the saddle move under the rider during the landing. On
+   // departure the rider moves with the horse through the irons.
+   seat.x+=cushionXC.angle*(cushionXC.takingOff?.067:.49)
+   seat.y-=cushionXC.height*(cushionXC.takingOff?.4:1)
+   if(cushionXC.takingOff)seat.y+=cushionXC.seat-.014*cushionXC.drive*riderPush
+  }
   seat.y+=clearance+pad+yieldSeat
   // The ballistic pitch stops at the end of flight. The hip sits half
   // a metre above its pivot, so copying that stop checks the rider's
@@ -747,6 +762,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const cue=aids[i]
    const grip=apply(V(.405+.235*close-.035*col+cue.handForward,1.818-.049*k+nod*.076+cue.handUp,
     (.209+.016*k+cue.handOut)*side),neckM)
+   if(cushionXC){
+    // The grip already anticipates lift. Cancel the extra motion
+    // of its anchor to first order about the spine pivot.
+    grip.x+=cushionXC.angle*.59
+    grip.y-=cushionXC.height+grip.x*cushionXC.angle
+   }
    grip.x+=.052*mouth+wristReach+.082*give+slide+.0011*catchUp
    if(wrist){grip.x+=wrist.x;grip.y+=wrist.y}
    grip.y+=.048*rebound+wristLift+pad+.028*k+.38*clearance-.071*give

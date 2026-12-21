@@ -148,6 +148,7 @@ npx --no-install tsx tests/settle.ts
 npx --no-install tsx tests/plant.ts
 npx --no-install tsx tests/hind-support.ts
 npx --no-install tsx tests/landing-load.ts
+npx --no-install tsx tests/field-load.ts
 npx --no-install tsx tests/sand.ts
 npx --no-install tsx tests/entries.ts
 npx --no-install tsx tests/turf.ts

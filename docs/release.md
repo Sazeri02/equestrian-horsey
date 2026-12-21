@@ -1,6 +1,12 @@
-# Development release · 0.10.469
+# Development release · 0.10.470
 
 ## Current build
+
+The [slow-motion comparison](../evidence/circuit/collection-470/impulse.mp4) shows the first cross-country takeoff and landing at one tenth speed. The panels share a camera, pose clock and input. The last short interval of flight now shares its change in velocity between the surrounding poses. The change spans about 83 ms around contact. It affects trunk and rider motion only. The fixed simulation continues to determine collision, landing time, score and shoe placement.
+
+In the [two-route comparison](../evidence/circuit/collection-470/travel.json), the maximum change in vertical travel between consecutive 120 Hz steps fell from 42.1 to 8.0 mm at the withers on takeoff and from 47.5 to 5.0 mm at the croup on landing. These are pose measurements. The front shoulder stretches about 10 mm further relative to the trunk on departure. Peak glove travel is unchanged. All four shoe transforms matched across 2,940 samples. The interpolation check in `tests/field-load.ts` covers 70 takeoffs and 70 landings at eighth-tick intervals.
+
+## Previous build · 0.10.469
 
 The [side](../evidence/circuit/dapples-469/side.jpg) and [rear three-quarter](../evidence/circuit/dapples-469/rump.jpg) views show the old coat above the new one. Pale centres overlap in three dimensions. Darker hair breaks up the edges, with the strongest variation around the quarters. The marks stay attached as the skin stretches and fade as the horse gets smaller on screen.
 

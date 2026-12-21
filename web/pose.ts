@@ -3,7 +3,7 @@ import {angle} from './sim'
 // course indices and rail releases are never interpolated or written back.
 const continuous=[0,1,2,4,9,10,11,12,13,14,16,17,18,32,33,34,35,36,37,38,39,
  48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63]
-type DisplaySample=Float32Array & {foreAdvance?:number}
+type DisplaySample=Float32Array & {foreAdvance?:number,fieldPush?:number}
 
 // At a flying change both free forefeet nearly stop in world space
 // for one tick while swapping their order. Carry the pair through
@@ -23,6 +23,19 @@ export function foreCarry(s:DisplaySample){
  const room=1-smooth((s[36]-.83)/.12)
  return Math.min(.096,1.69*s[4]/120)*free*fade*room*smooth(crossed/.23)
 }
+// The preparation ramp is 1 - .75 d² + .25 d³, where d measures
+// approach travel in metres to the takeoff threshold. Recover the tick
+// that can cross it. Round each fixed sample before interpolating,
+// including approaches within a fraction of a millisecond of a tick.
+export function fieldPush(s:DisplaySample){
+ if(s.fieldPush!==undefined)return s.fieldPush
+ if(s[36]<.79||s[4]<4||s[23]<=0)return -5
+ const r=Math.sqrt(Math.max(0,1-s[36])/.75)
+ let left=r
+ for(let i=0;i<4;i++)left=r/Math.sqrt(1-left/3)
+ return -Math.min(5,1+Math.floor(left*120/s[4]))
+}
+
 export class PoseBuffer{
  previous=new Float32Array(128)
  display:DisplaySample=new Float32Array(128)
@@ -39,6 +52,10 @@ export class PoseBuffer{
   // Keep the locomotion coordinates intact for other consumers.
   d.foreAdvance=(1-a)*foreCarry(p)+a*foreCarry(current)
   d[3]=p[3]+angle(current[3]-p[3])*a
+  // The phase resets in flight. Carry only the prepared approach
+  // through the ground interval. Clear the optional field on reuse.
+  d.fieldPush=current[40]===2&&p[19]<0&&current[19]<0?
+   fieldPush(p)*(1-a)+fieldPush(current)*a:undefined
   // The last approach pose is the start of the first flight interval.
   // Preserve its preparation as the hand target rolls forward. The
   // previous negative arc is a sentinel, so begin at zero instead.
