@@ -1,6 +1,12 @@
-# Development release · 0.10.466
+# Development release · 0.10.467
 
 ## Current build
+
+The [front view](../evidence/circuit/bridge-467/front.jpg) and [turned view](../evidence/circuit/bridge-467/turn.jpg) show the old contours above the new ones. Elena keeps her shallow dip, Marcus has the broader bridge and Marta has the most projection. Each nose retains a slight difference between left and right.
+
+The test measures how far the surface normal turns in the horizontal plane from the centre to a point 2 mm to either side. Maximum turn on the full meshes drops from 46, 35 and 49 degrees to 24, 21 and 24 degrees. The compact meshes stay below 25 degrees. The existing expression, visor and tear line checks also pass.
+
+## Previous build · 0.10.466
 
 The [portrait study](../evidence/circuit/diffusion-466/light.jpg) shows build 465 on top and this build below. A 3.35 mm Gaussian samples the surface when the head is built. For each light, the renderer uses the average and directional variation of nearby normals to estimate how much light would return through the skin. More red light takes this path than blue. The glossy reflection, local shadow and pigment keep their original resolution.
 

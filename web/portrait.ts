@@ -32,7 +32,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   // Blend the small difference in height between the two wings
   // across the septum. A step here leaves a vertical specular seam.
   const side=Math.tanh(z/.008)
-  const bridge=z-[.00062,-.001,.00078][which]*bell(y+.017,.018)
+  const bridge=z-[.00054,-.00084,.00061][which]*bell(y+.017,.018)
   const radius=Math.hypot(bridge,.00056)
   const ala=wingOffset[which]
   const bore=ala-.00328
@@ -45,19 +45,25 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const fold=bell(a-(.017-.59*(y+.032)),.0044)*bell(y+.042,.013)
   // Round the bridge into the tip, with a wider dorsum on Marcus
   // and a slight hollow above the tip on Elena.
-  const dorsum=[.0131,.0117,.0159][which]
-  const widthNose=[.0096,.0116,.00981][which]+.0031*bell(y-.008,.014)
-  const root=dorsum*bell(bridge,widthNose)*bell(y+.014,.026)
-   -.0027*bell(bridge,.0094)*bell(y-.002,.009)
-   +[.00112,.0025,.00218][which]*bell(bridge,.015)*bell(y+.013,.018)
-  const bulb=[.01077,.01094,.00947][which]*bell(bridge,[.0092,.01065,.00882][which])*bell(h+.0263,.0081)
+  const dorsum=[.0117,.0116,.0139][which]
+  // Roll the crest into two sloped planes. A narrow Gaussian alone
+  // makes the bridge look like a sharp vertical ridge in side light.
+  const widthNose=[.0115,.0132,.012][which]+.0024*bell(y-.008,.014)
+  const arch=(w:number)=>{
+   const t=bridge/w
+   return Math.exp(-t*t*(.64+.26*t*t))
+  }
+  const root=dorsum*arch(widthNose)*bell(y+.014,.026)
+   -.0027*arch(.0109)*bell(y-.002,.009)
+   +[.00173,.0022,.00279][which]*bell(bridge,.016)*bell(y+.013,.018)
+  const bulb=[.01067,.01012,.00943][which]*arch([.0104,.01157,.01002][which])*bell(h+.0263,.0081)
   // Paired lower cartilages, with space between their outer legs
   // and the curve of the ala. Carry the roll under the tip before
   // receding into the narrow column above the philtrum.
-  const cartilage=(z:number)=>bell(z,.00489)
-  const dome=bulb+.00221*(cartilage(bridge-.00385)+cartilage(bridge+.00385))*bell(h+.027,.00596)
+  const cartilage=(z:number)=>bell(z,.0055)
+  const dome=bulb+.00198*(cartilage(bridge-.00385)+cartilage(bridge+.00385))*bell(h+.027,.00596)
    -.00082*bell(radius-.0096,.0031)*bell(h+.0266,.0053)
-  const septum=.00628*bell(bridge,.00428)*bell(h+.034,.0045)
+  const septum=.00596*arch(.00485)*bell(h+.034,.0045)
    -.00287*bell(bridge,.0093)*bell(h+.0391,.0053)
   const nose=root+dome+septum+.01068*wing+.00117*rim-.00328*nostril-.00178*sulcus
   const eye=bell(a-.032,.022)*bell(y-.001,.014)
