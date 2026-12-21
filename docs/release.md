@@ -1,6 +1,12 @@
-# Development release · 0.10.390
+# Development release · 0.10.391
 
 ## Current build
+
+[The three riders before and after](../evidence/circuit/cornea-391/eyes.jpg) use the same camera and illumination. Both renderers refract the view ray at the corneal surface and intersect the iris 2.91 mm behind the apex. This single boundary approximates the front of the eye. The viewing ray changes the apparent pupil position without shifting the outer iris or moving the catchlight with the pupil.
+
+`node tests/cornea.mjs` on the development server and the same command with `GPU=1` measured the pupil centre moving 18 pixels in each direction on a 320-pixel test chart. The iris centre moved half a pixel. The blink sequence in `tests/portrait-studio.mjs` returned to the original pixels on WebGL 2, compact WebGL 2 and WebGPU. Waterline, visor, peak and expression studies also passed.
+
+## Previous build · 0.10.390
 
 [The same palm under side light](../evidence/circuit/palms-390/fans.jpg) shows how the leaf fans open and bend beyond the stem. Crown positions and trunk heights stay consistent across detail levels. The wind animates each growing tip and the water picks up the updated geometry.
 

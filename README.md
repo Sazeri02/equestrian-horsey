@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.390** Athens palms now carry individually curled leaflets, split dry tips and loose fibres below the crown.
+**Development build 0.10.391** All three riders have smoother inner eyelids, a sculpted upper fold and a recessed iris viewed through a curved cornea.
+
+Build 0.10.390 Athens palms now carry individually curled leaflets, split dry tips and loose fibres below the crown.
 
 Build 0.10.389 The Monaco harbour now has six motor yachts and four sailing vessels, with curved hulls, shaded decks, railings and rigging.
 

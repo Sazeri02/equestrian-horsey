@@ -71,6 +71,10 @@ export function expressionAt(t:number,which:number,effort:number,contact:number,
 // turns with the eye, so its centre moves less than the pupil does.
 export const globeRadius=.0119,corneaRadius=.0078,glintVariance=[.00092,.00236] as const
 
+// The pupil sits behind the corneal apex, in the aqueous humour.
+// Distances in the shaders are expressed in units of globe radius.
+export const chamber=.00291/globeRadius,indexRatio=1/1.336
+
 // Bake the folds of the iris once in linear colour. The collarette is
 // scalloped where the fibres fan out, with a few deeper, cooler crypts.
 // Sample in pupil space so the detail travels with the gaze and the
@@ -105,30 +109,42 @@ export function cornea(axis:T.Vector2){
  material.onBeforeCompile=shader=>{
   shader.uniforms.eyeAxis={value:axis}
   shader.uniforms.irisDetail={value:irisDetail}
-  const common='varying vec4 eyeIris; varying vec3 eyeRay; varying vec2 eyeUV; varying vec2 fibreUV; varying float eyeWet;\n'
+  const common='varying vec4 eyeIris; varying vec3 eyeRay; varying vec2 eyeUV; varying float eyeSide; varying float eyeWet;\n'
   shader.vertexShader='attribute vec4 stroma; attribute float wetness;\n'+common+shader.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    eyeRay=(-mvPosition.xyz)*mat3(modelViewMatrix);
    eyeUV=uv;
-   fibreUV=position.z<0.?uv:vec2(-uv.y,uv.x);
+   eyeSide=position.z;
    eyeWet=wetness;eyeIris=stroma;
   `)
   shader.fragmentShader='uniform vec2 eyeAxis; uniform sampler2D irisDetail;\n'+common+shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
    // Recover the socket height so the shade stays under the lid
    // as the pupil moves up and down beneath it.
-   float radiusEye=length(eyeUV);
+   // Refract the view into the chamber and intersect the iris plane.
+   // The gap vanishes at the limbus. Its edge stays attached to the
+   // sclera while the pupil moves under the corneal highlight.
+   vec3 view=normalize(eyeRay);
+   vec2 arc=eyeUV*${globeRadius/corneaRadius};
+   float apex=sqrt(max(.021,1.-dot(arc,arc)));
+   vec3 normalEye=normalize(vec3(apex-dot(arc,eyeAxis),arc+apex*eyeAxis));
+   vec3 forwardEye=normalize(vec3(1.,eyeAxis));
+   vec3 through=refract(-view,normalEye,${indexRatio});
+   float gap=max(0.,${chamber}-${corneaRadius/globeRadius}*(1.-apex));
+   float travelEye=min(.38,gap/max(.19,-dot(through,forwardEye)));
+   vec2 lensUV=eyeUV+through.yz*travelEye;
+   vec2 lensFibre=eyeSide<0.?lensUV:vec2(-lensUV.y,lensUV.x);
+   float radiusEye=length(lensUV);
    float footprintEye=max(.023,.56*fwidth(radiusEye));
    float fillEye=1.19-.63*smoothstep(-.21,.24,eyeUV.x+eyeAxis.x);
    diffuseColor.rgb*=mix(1.,fillEye,eyeIris.a);
-   vec3 irisEye=eyeIris.rgb*texture2D(irisDetail,fibreUV/1.12+.5).rgb*(2.*fillEye);
-   irisEye=mix(irisEye,vec3(.0057,.0042,.0039),1.-smoothstep(.245-footprintEye,.245+footprintEye,radiusEye));
+   vec3 irisEye=eyeIris.rgb*texture2D(irisDetail,lensFibre/1.12+.5).rgb*(2.*fillEye);
+   irisEye=mix(irisEye,vec3(.0057,.0042,.0039),1.-smoothstep(.222-footprintEye,.222+footprintEye,radiusEye));
    diffuseColor.rgb=mix(diffuseColor.rgb,irisEye,eyeIris.a*(1.-smoothstep(.49-footprintEye,.54+footprintEye,radiusEye)));
   `).replace('#include <roughnessmap_fragment>',`
    #include <roughnessmap_fragment>
    roughnessFactor=.63-.12*eyeWet;
   `).replace('#include <opaque_fragment>',`
-   vec3 view=normalize(eyeRay);
    vec3 sphere=normalize(vec3(sqrt(max(.03,1.-dot(eyeUV,eyeUV))),eyeUV));
    vec3 opening=normalize(vec3(.92,.32,-.42));
    vec3 halfRay=normalize(view+opening);
@@ -142,10 +158,10 @@ export function cornea(axis:T.Vector2){
    vec2 ratioEye=sourceEye/varianceEye;
    float gloss=exp(-.5*dot(deltaEye,deltaEye/varianceEye))*sqrt(ratioEye.x*ratioEye.y);
    vec2 hazeEye=(deltaEye-vec2(-.018,.074))*vec2(9.,4.7);
-   gloss=(1.57*gloss+.064*exp(-dot(hazeEye,hazeEye)))*(1.-smoothstep(.43,.54,radiusEye));
+   gloss=(1.86*gloss+.042*exp(-dot(hazeEye,hazeEye)))*(1.-smoothstep(.43,.54,radiusEye));
    float sky=max(0.,reflect(-view,sphere).y);
    float wet=smoothstep(-.11,.24,view.x)*eyeWet;
-   outgoingLight+=vec3(.84,.93,1.)*(gloss+.074*sky*sky)*wet;
+   outgoingLight+=vec3(.84,.93,1.)*(gloss+.044*sky*sky)*wet;
    #include <opaque_fragment>
   `)
  }
