@@ -1,0 +1,227 @@
+{
+  "metrics": [
+    "edges above 150%",
+    "edges below 50%",
+    "RMS fractional strain"
+  ],
+  "schooling376": {
+    "Cinematic": {
+      "samples": 132,
+      "below10percent": 4,
+      "stifle": [
+        12743,
+        14501,
+        0.13985878
+      ],
+      "hind": [
+        5530,
+        836,
+        0.15626688
+      ]
+    },
+    "Balanced": {
+      "samples": 132,
+      "below10percent": 0,
+      "stifle": [
+        2429,
+        3227,
+        0.13675161
+      ],
+      "hind": [
+        485,
+        150,
+        0.13993049
+      ]
+    },
+    "Performance": {
+      "samples": 132,
+      "below10percent": 0,
+      "stifle": [
+        902,
+        1128,
+        0.13782735
+      ],
+      "hind": [
+        155,
+        55,
+        0.17506505
+      ]
+    }
+  },
+  "schooling377": {
+    "Cinematic": {
+      "samples": 132,
+      "below10percent": 5,
+      "stifle": [
+        12402,
+        14444,
+        0.13951012
+      ],
+      "hind": [
+        4787,
+        822,
+        0.15171456
+      ]
+    },
+    "Balanced": {
+      "samples": 132,
+      "below10percent": 0,
+      "stifle": [
+        2350,
+        3210,
+        0.13639119
+      ],
+      "hind": [
+        387,
+        146,
+        0.13529464
+      ]
+    },
+    "Performance": {
+      "samples": 132,
+      "below10percent": 0,
+      "stifle": [
+        906,
+        1126,
+        0.13754764
+      ],
+      "hind": [
+        125,
+        54,
+        0.17066288
+      ]
+    }
+  },
+  "challenge376": {
+    "Cinematic": {
+      "samples": 198,
+      "below10percent": 10,
+      "stifle": [
+        210943,
+        44369,
+        0.16732874
+      ],
+      "hind": [
+        25092,
+        1130,
+        0.07996573
+      ]
+    },
+    "Balanced": {
+      "samples": 198,
+      "below10percent": 3,
+      "stifle": [
+        47145,
+        9624,
+        0.16284041
+      ],
+      "hind": [
+        2662,
+        140,
+        0.08005105
+      ]
+    },
+    "Performance": {
+      "samples": 198,
+      "below10percent": 0,
+      "stifle": [
+        11268,
+        3319,
+        0.16388652
+      ],
+      "hind": [
+        573,
+        24,
+        0.0889236
+      ]
+    }
+  },
+  "challenge377": {
+    "Cinematic": {
+      "samples": 198,
+      "below10percent": 10,
+      "stifle": [
+        205101,
+        43168,
+        0.16630148
+      ],
+      "hind": [
+        22423,
+        1124,
+        0.07935325
+      ]
+    },
+    "Balanced": {
+      "samples": 198,
+      "below10percent": 3,
+      "stifle": [
+        45801,
+        9361,
+        0.16184592
+      ],
+      "hind": [
+        2111,
+        141,
+        0.07920711
+      ]
+    },
+    "Performance": {
+      "samples": 198,
+      "below10percent": 0,
+      "stifle": [
+        11027,
+        3264,
+        0.1629355
+      ],
+      "hind": [
+        434,
+        24,
+        0.08839118
+      ]
+    }
+  },
+  "otherChallenge377": {
+    "Cinematic": {
+      "samples": 616,
+      "below10percent": 29,
+      "stifle": [
+        667334,
+        138755,
+        0.16850718
+      ],
+      "hind": [
+        74191,
+        3522,
+        0.08026073
+      ]
+    },
+    "Balanced": {
+      "samples": 616,
+      "below10percent": 16,
+      "stifle": [
+        148697,
+        30085,
+        0.16397587
+      ],
+      "hind": [
+        7040,
+        489,
+        0.08010503
+      ]
+    },
+    "Performance": {
+      "samples": 616,
+      "below10percent": 2,
+      "stifle": [
+        35821,
+        10373,
+        0.16508519
+      ],
+      "hind": [
+        1368,
+        57,
+        0.08953569
+      ]
+    }
+  }
+}

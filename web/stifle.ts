@@ -94,6 +94,19 @@ const sweep=[
  4.834,6.0,-4.061,-0.477,4.243,0.874,6.0,0.752,1.082,-0.231,3.243,-1.8,
  3.146,-1.41,0.63,-0.632,3.568,-0.621,0.236,-0.483,-0.238,0.806,0.441,-0.518,
 ]
+// The gaskin lengthens along the back of the folded stifle. Distribute
+// the shear between the upper tibia and the thigh, clear of the hock.
+// Four longitudinal samples, four heights and two depths, in mm.
+const gaskin=[
+ -1.686,-0.695,-0.167,-1.763,-0.481,-0.075,-1.914,0.37,-0.248,-1.592,0.526,0.28,
+ 0.743,-0.267,-0.351,0.38,-0.678,0.5,-0.152,-0.655,-0.476,-1.094,-1.1,-0.188,
+ -1.751,-0.324,-0.019,-1.72,-0.087,-0.12,-1.718,0.531,0.152,-0.994,0.63,-0.096,
+ 1.523,0.117,0.151,1.004,-0.033,-0.019,1.006,-0.185,0.04,-0.146,-0.377,-0.285,
+ -1.956,-0.617,-0.344,-1.869,-0.686,0.597,-2.0,-0.487,-0.285,-2.0,-0.474,0.525,
+ -0.847,0.169,0.137,-1.156,-0.05,0.101,0.379,0.103,0.395,-0.819,-0.333,-0.162,
+ -0.462,-0.418,-0.128,-0.316,-0.478,0.253,-2.0,-1.263,-0.147,-2.0,-1.377,0.392,
+ -2.0,-0.038,0.652,-2.0,-0.049,0.033,-2.0,0.684,1.354,-2.0,0.566,-0.402,
+]
 const ease=(u:number)=>{const t=clip(u);return t*t*(3-2*t)}
 function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
  const a=Math.abs(z)
@@ -181,6 +194,21 @@ function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
    }
   }
  }
+ if(x>-.977&&x<-.402&&y>.631&&y<.88){
+  const gate=ease((x+.977)/.116)*ease((-.402-x)/.113)*ease((y-.631)/.056)*ease((.88-y)/.063)*ease((a-.027)/.058)
+  const inLeg=Math.exp(-(((a-.108)/.087)**2)),outLeg=Math.exp(-(((a-.197)/.087)**2))
+  k=0
+  for(const cx of [-.825,-.76,-.661,-.564]){
+   const row=gate*Math.exp(-(((x-cx)/.081)**2))
+   for(const cy of [.68,.735,.785,.835]){
+    const w=row*Math.exp(-(((y-cy)/.059)**2))
+    dx+=w*(inLeg*gaskin[k]+outLeg*gaskin[k+3])
+    dy+=w*(inLeg*gaskin[k+1]+outLeg*gaskin[k+4])
+    dz+=w*(inLeg*gaskin[k+2]+outLeg*gaskin[k+5])
+    k+=6
+   }
+  }
+ }
  return v.set(dx,dy,Math.sign(z)*dz).multiplyScalar(.001)
 }
 
@@ -196,7 +224,7 @@ export function stifle(mesh:T.SkinnedMesh,low=false){
  const h=(a:number,b:number,c:number)=>normal.dot(profile(a,b,c,d,low))
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-  if(x<=-1.05||x>=-.216||y<=.65||y>=1.37||Math.abs(z)<=.03)continue
+  if(x<=-1.05||x>=-.216||y<=.631||y>=1.37||Math.abs(z)<=.03)continue
   const [positions,normals]=z<0?left:right
   profile(x,y,z,d,low).toArray(positions.array,3*i)
   normal.fromBufferAttribute(n,i).normalize()

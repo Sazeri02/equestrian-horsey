@@ -1,6 +1,24 @@
-# Development release · 0.10.376
+# Development release · 0.10.377
 
 ## Current build
+
+The skin on the upper tibia now slides as the leg folds. The displacement uses the angle of the same hip and stifle joints already driving the thigh. The [measurements](../evidence/circuit/gaskin-377/measurements.json) compare the same 132 Schooling and 198 Challenge poses before and after. Earlier animation builds used for the comparison have identical leg motion to 0.10.376.
+
+Across the Schooling poses the number of Cinematic lower-leg edges stretched beyond 150% of their resting length fell from 5,530 to 4,787. RMS strain fell at all three resolutions. Some individual folds still pinch. Five Cinematic rear edges fell below 10% of their resting length in Schooling, up from four. The other seven Challenge courses had 29, 16 and 2 such cases across 616 poses each, within the existing limits of 90, 16 and 3.
+
+With the Vite server on port 5173, run the following from the project root.
+
+```sh
+export BASE=http://localhost:5173/
+HAUNCH=1 node tests/strain.mjs > /tmp/lesson.json
+node tests/haunch.mjs > /tmp/challenge.json
+node tests/haunch-check.mjs /tmp/lesson.json /tmp/challenge.json
+OTHER_VENUES=1 DETAILED=1 node tests/haunch.mjs > /tmp/remaining.json
+```
+
+The comparison against the older 0.10.241 reference passes again. The hoof anchors, hock articulation and physics are unchanged.
+
+## Previous build · 0.10.376
 
 [Above the seating](../evidence/circuit/woodland-376/corners.jpg) shows Athens, Aachen and Calgary. [The unobstructed hills](../evidence/circuit/woodland-376/treeline.jpg) show Calgary, Aachen and Athens, with the new views on the right.
 
