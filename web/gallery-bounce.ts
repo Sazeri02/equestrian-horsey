@@ -3,14 +3,14 @@ import {floorFill} from './ground-light'
 
 // One metre cells. Geometry baked by mesh.bake is already in arena
 // coordinates. The guard band exceeds the maximum horizontal ray length.
-const row=256,layer=row*row,height=56,span=22
-const address=(x:number,y:number,z:number)=>x+128+row*(z+128)+y*layer
+const height=56,span=22
 type Ray={offsets:Int32Array,weights:Float32Array}
 
 // Cosine-weighted hemisphere rays starting at cell centres. The DDA
 // visits each crossed voxel, including the short crossings near corners.
 // Translation invariance lets every probe share the same traversal.
-function hemisphere(axis:number,count:number){
+function hemisphere(axis:number,count:number,row:number){
+ const layer=row*row
  const rays:Ray[]=[]
  for(let i=0;i<count;i++){
   const r=Math.sqrt((i+.5)/count),a=i*2.399963229728653+.441
@@ -35,7 +35,15 @@ function hemisphere(axis:number,count:number){
  }
  return rays
 }
-const kernels=[12,28].map(n=>Array.from({length:6},(_,j)=>hemisphere(j,n)))
+function grid(row:number){
+ const layer=row*row,half=row/2,limit=half-span-2
+ const address=(x:number,y:number,z:number)=>x+half+row*(z+half)+y*layer
+ const kernels=[12,28].map(n=>Array.from({length:6},(_,j)=>hemisphere(j,n,row)))
+ return {address,limit,kernels,layer}
+}
+// The last roof on the quay can reach 122 m from the riding origin.
+// Reserve space for its entire hemisphere without wrapping across rows.
+const arena=grid(256),waterfront=grid(304)
 type Visibility=(x:number,y:number,z:number)=>number
 type Lighting={site:number,sand:boolean,low:boolean,late:boolean,night:boolean,soft:boolean,sun:T.Vector3,cover:Visibility}
 
@@ -44,6 +52,7 @@ type Lighting={site:number,sand:boolean,low:boolean,late:boolean,night:boolean,s
 // seats that move and the pair are deliberately excluded from the grid.
 export function galleryBounce(roots:T.Group[],light:Lighting){
  const {low,late,night,soft,site,sand,cover}=light
+ const {address,limit,kernels,layer}=site===6?waterfront:arena
  const sun=light.sun.clone().normalize(),rays=kernels[low?0:1]
  const volume=new Uint32Array(layer*height)
  const skyKey=new T.Color(late?0xffcd90:night?0xdce9ff:0xfff1df)
@@ -95,7 +104,7 @@ export function galleryBounce(roots:T.Group[],light:Lighting){
     if(s<0||t<0||s+t>1)continue
     point[u]=a;point[v]=b;point[k]=Math.floor(h+s*bh+t*ch)
     const [X,Y,Z]=point
-    if(Y<0||Y>=height||Math.abs(X)>104||Math.abs(Z)>104)continue
+    if(Y<0||Y>=height||Math.abs(X)>limit||Math.abs(Z)>limit)continue
     const id=address(X,Y,Z)
     const beam=key>0?key*(1-cover(X+.5,Y+.5,Z+.5)):0
     const rgb=pack(red*(fill+beam*skyKey.r),green*(fill+beam*skyKey.g),blue*(fill+beam*skyKey.b))
@@ -153,7 +162,7 @@ export function galleryBounce(roots:T.Group[],light:Lighting){
   const {position:p,normal,color}=g.attributes
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-   if(Math.abs(x)>103||Math.abs(z)>103||y>=height-2||y<-.25)continue
+   if(Math.abs(x)>limit-1||Math.abs(z)>limit-1||y>=height-2||y<-.25)continue
    n.fromBufferAttribute(normal,i).normalize()
    if(n.lengthSq()<.5)continue
    const origin=address(Math.floor(x+1.05*n.x),Math.max(0,Math.floor(y+1.05*n.y)),Math.floor(z+1.05*n.z))

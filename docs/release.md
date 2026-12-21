@@ -1,6 +1,17 @@
-# Development release · 0.10.429
+# Development release · 0.10.430
 
 ## Current build
+
+### Monaco’s waterfront
+
+The stands look out on 24 houses set back from the moorings. Ten shuttered villas have hipped tile roofs, rolled ridges and projecting iron balconies. Six apartment houses have open verandas and eight taller ones have rounded terraces. Planters and striped shades vary from floor to floor. The roof gardens sit behind louvred pergolas.
+
+* [Across the harbour](../evidence/circuit/riviera-430/waterfront.jpg) and [above the scoreboard](../evidence/circuit/riviera-430/scoreboard.jpg) compare the same points on the riding surface before and after.
+* The outer houses reach beyond the old 103 m limit for indirect light. Monaco now uses a 304 m grid with room for the same 22 m rays at every roof. Moving the covered and exposed samples in `tests/gallery-bounce.ts` to four corners preserves the first bounce at both detail settings.
+* `tests/riviera.ts` checks 754 window sightlines and clearance from the harbour and 252 trees. All 1,194 window openings use the gallery glass. The 6,138 test rays produced 2,491 hits, with no truncation or disagreement in 55 exhaustive checks. The reflection tree occupies 3,760 KiB.
+* The windows show an interior texture behind the reflections. The buildings are scenery and have no accessible rooms.
+
+## Previous build · 0.10.429
 
 ### Hind reach over the second rail
 

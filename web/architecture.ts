@@ -13,6 +13,7 @@ import {pincio} from './pincio'
 import {chelsea} from './chelsea'
 import {masonry} from './masonry'
 import {boundaryHouse,ironStand} from './boundary-house'
+import {riviera} from './riviera'
 import {fleet} from './fleet'
 import {lodge,lodgeClock} from './lodge'
 import {glazing,pane} from './glazing'
@@ -266,36 +267,6 @@ function winterGarden(root:T.Group,glass:boolean){
 
  }
 }
-function marina(st:T.Group,w:number,side:number){
- const r=rand(78+113*side)
- for(let x=-w;x<=w;x+=16){
-  const levels=4+Math.floor(r()*8),h=levels*3.24
-  const block=group(st,x,0,-44-r()*17)
-  const stucco=[0xe9c7a1,0xc79875,0xe2d6c5,0xc8bca7][Math.floor(r()*4)]
-  box(block,stucco,0,h/2,0,15,h,11)
-  box(block,ivory,0,h+.18,0,15.62,.4,11.61)
-  box(block,stone,-2,h+1,1,5,2,4)
-  box(block,pearl,-2,h+2,1,5.4,.28,4.41)
-  for(let i=0;i<3;i++)box(block,ink,1.6+i*1.25,h+.7,2,.96,1.21,1)
-  for(let j=0;j<levels;j++){
-   pane(block,windowBlue,0,1.51+3.24*j,5.53,13.8,2.34,.24)
-   box(block,pearl,0,.4+3.24*j,6,15.75,.55,2.18)
-   const floor=j*3.24
-   box(block,0x63564d,0,floor+.743,7,15.65,.18,.11)
-   box(block,ivory,0,floor+1.59,7.04,15.82,.1,.12)
-   for(const u of [-7.5,-5,-2.5,0,2.5,5,7.5])box(block,ivory,u,floor+1.06,7,.071,.98,.08)
-   for(const u of [-5,0,5]){
-    box(block,ivory,u,1.64+floor,6,.32,3.2,.33)
-    if(r()<.28)box(block,r()<.4?0x8d5041:0xd4c6aa,u,2.96+floor,6.47,4.31,.14,1.87).rotation.x=.27
-    if(r()<.42){
-     box(block,0xa6664b,u,1+floor,6.75,2.3,.47,.44)
-     box(block,0x465b32,u,1.32+floor,6.75,2.35,.32,.5)
-    }
-   }
-  }
- }
- fleet(st,w,side)
-}
 export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
@@ -338,7 +309,8 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    loges(g,side)
    standardArms(g,side)
   }else if(scene==='harbour'){
-   marina(g,w,side)
+   riviera(g,w,side)
+   fleet(g,w,side)
   }else if(scene==='crescent'){
    gallery(g,w,14,0xc1a07a,trim,1)
    const track=group(lamps)

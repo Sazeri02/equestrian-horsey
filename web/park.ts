@@ -93,6 +93,23 @@ export function garden(site:number){
    if(greek&&side<0&&i<olives.length)returnBank(p,sx,olives[i])
   }
  }
+ // The harbour occupies the entire strip from the sea wall to
+ // the back of the houses. Leave the corners planted and put the
+ // taller belt behind the roofs, including room for branch movement.
+ if(port)for(const p of plan){
+  const margin=1.28*p.w+.36
+  const x=Math.abs(p.x)-45,z=Math.abs(p.z)-60
+  if(x>18.26-margin&&z<margin&&x<62.1+margin){
+   if(z>=-1)p.z=Math.sign(p.z)*(60+margin)
+   else if(x<21)p.x=Math.sign(p.x)*(45+18.26-margin)
+   else p.x=Math.sign(p.x)*(107.1+margin)
+  }
+  if(z>18.26-margin&&x<margin&&z<62.1+margin){
+   if(x>=-1)p.x=Math.sign(p.x)*(45+margin)
+   else if(z<21)p.z=Math.sign(p.z)*(60+18.26-margin)
+   else p.z=Math.sign(p.z)*(122.1+margin)
+  }
+ }
  // Move the inner belt outside the Doha gallery, including the
  // radius of the return and the crown's full reach under wind.
  if(style==='crescent')for(const p of plan){
