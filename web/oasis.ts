@@ -154,7 +154,6 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
  }
  const bedEnd=pos.length/3
  const rocks=index.length
- const bark=rand(8801+g.num)
  const flex:number[]=[],lift:number[]=[],lag:number[]=[]
  const [ax,az]=g.d
  const phase=.29*(g.p[0]+ax*g.l*.5)-.47*(g.p[1]+az*g.l*.5)
@@ -168,7 +167,12 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   const x=side*(w+.95),z=end?-.45:-g.l+.43
   const [a,b]=g.d,X=g.p[0]+b*x-a*z,v=g.p[1]-a*x-b*z
   if(Math.abs(X)>43.8||Math.abs(v)>58.8||c.route.some(p=>Math.hypot(p[0]-X,p[1]-v)<2.41))continue
-  const h=1.38+.59*r()+.27*(1-end),start=pos.length/3
+  // Derive each crown independently. Changing the leaflet count on a
+  // compact device must not change the next palm's position or height.
+  const id=17703*g.num+1779*side+5023*end
+  const shape=rand(id*311)
+  const h=1.42+.49*shape()+.26*(1-end),start=pos.length/3
+  const direction=shape()-.5
   const sections=low?9:21,steps=low?7:11
   for(let i=0;i<=sections;i++){
    const t=i/sections
@@ -182,13 +186,13 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
   // Old sheaths overlap in skewed courses. The lower diamonds
   // weather to grey. Cuts near the crown retain a long split heel.
   const rows=low?13:18
-  const phase0=fibre()*tau
+  const phase0=shape()*tau
   for(let i=0;i<rows;i++)for(let j=0;j<6;j++){
    const t=(i+.57+.21*fibre())/rows
    const a=phase0+tau*(j+i*.46+.13*fibre())/6
    const radius=.118-.053*t,dx=Math.cos(a),dz=Math.sin(a)
    const wide=radius*(.54+.19*fibre()),length=h/rows
-   const cut=.029+.021*fibre()+.065*t**9
+   const cut=.013+.016*fibre()+.036*t**9
    const base=[0x765137,0x937658,0x93735b,0x604535][Math.floor(fibre()*4)]
    const light=(.67+.59*fibre())*(1-.65*t**8)
    const scar=(u:number,v:number,d:number,col:number,shade:number)=>
@@ -200,20 +204,42 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
    scar(-.003,.58,.005,base,.31)
    index.push(n,n+3,n+1,n,n+2,n+3,n+1,n+3,n+4,n+4,n+3,n+2)
   }
+  // Partly shed sheaths leave loose, straw-coloured fibres. Group
+  // the strands at old cuts. Let dry ends split away from the trunk.
+  const shed=rand(39*id)
+  for(let i=0;i<(low?9:23);i++){
+   const a=phase0+i*2.4+.2*shed(),dx=Math.cos(a),dz=Math.sin(a)
+   const y=h-.04-.22*shed(),curl=.035+.054*shed()
+   for(let j=0;j<(low?2:3);j++){
+    const span=.093+.185*shed()
+    const strand=(u:number,q:number,s:number)=>{
+     const d=.067+curl*q+.055*q*(1-q)
+     return point(x+dx*d-dz*u,y-q*span,z+dz*d+dx*u,j%2?0xad8552:0x86613c,s)
+    }
+    const t=.015*(j-1),end=t+.087*(shed()-.5)
+    const k=strand(t,0,.36)
+    strand(t-.007,.51,.94)
+    strand(t+.007,.49,.64)
+    strand(end,1,1.26)
+    index.push(k,k+1,k+2,k+2,k+1,k+3)
+   }
+  }
   trunks.push([start,pos.length/3])
-  // Fan palm. Each blade folds at a central vein and bends down at
-  // its tip. Older leaves hang below the crown on a longer stem.
-  const fronds=low?16:25,fingers=low?8:13
+  // Palmate leaflets spread from the end of the petiole. New spears
+  // hold close to the crown. The older, open fans arch downward and
+  // carry dry strands through the shaded lower part of the canopy.
+  const fronds=18,fingers=low?8:17
   for(let i=0;i<fronds;i++){
-   const a=phase0+i*2.4+r()*.12,t=i/fronds,dx=Math.cos(a),dz=Math.sin(a)
-   const length=.59+.14*r()-.203*t,rise=.89*t-.13+.16*(fibre()-.5),drop=.35-.26*t
-   const col=t<.13&&i%2?0x836534:[0x294c26,0x71894a,0x496f26,0x94a34a][i%4]
-   const twist=.26*Math.sin(3.3*a)+.18*(bark()-.5)
-   const fan=(u:number,d:number,delta:number,shade:number)=>{
+   const seed=rand(7832+id*51+791*i),bark=rand(81*id+97*i)
+   const a=phase0+i*2.4+seed()*.26,t=i/fronds,dx=Math.cos(a),dz=Math.sin(a)
+   const length=.56+.15*seed()-.19*t,rise=.84*t-.071+.22*(seed()-.5),drop=.33-.21*t
+   const spread=.221+.096*seed()-.13*t**4
+   const twist=.31*Math.sin(3.3*a)+.25*(bark()-.5)
+   const dry=t<.16&&i%2
+   const green=dry?0x86613c:[0x466430,0x718349,0x385929,0x859849][i%4]
+   const fan=(u:number,d:number,delta:number,shade:number,col=green)=>{
     const reach=length*d
     const id=pos.length/3
-    // Keep the base pinned. Narrow tips roll a little out of phase
-    // with the central rib, and each crown catches the gust in turn.
     const roll=.29*X-.47*v-phase+a*.74+u*2.8-d*.62
     const tip=Math.max(0,d-.46)
     flex[id]=.043*d*d*(1-.21*t+.07*Math.cos(a))
@@ -221,19 +247,43 @@ export function banks(local:T.Group,c:Course,g:Gate,low:boolean){
     lag[id]=.038*tip*tip*Math.cos(roll)
     return point(x+dx*reach-dz*u,Math.max(.76,h+d*(rise+.43)-d*d*(drop+.27)+delta+u*twist),z+dz*reach+dx*u,col,shade)
    }
-   const root=fan(0,0,-.035,.34),pivot=fan(0,.47,0,.52)
-   fan(-.015,.47,0,.74);fan(.015,.47,0,1)
-   index.push(root,pivot+1,pivot+2)
+   const petiole=fan(-.013,0,-.031,.37)
+   fan(.013,0,-.031,.44)
+   fan(-.009,.36,0,.69)
+   fan(.009,.36,0,.85)
+   index.push(petiole,petiole+2,petiole+1,petiole+1,petiole+2,petiole+3)
+   const pivot=fan(0,.35,0,.46)
    for(let j=0;j<fingers;j++){
-    const u=2*(j+.5)/fingers-1,span=.24*u,d=1-.19*u*u-.071*bark()
-    const edge=.3+.59*t+.39*r()
-    const n=fan(span-.22/fingers,d,-.035,edge*.81)
-    fan(span,d+.019,0,edge*1.41)
-    fan(span+.22/fingers,d,-.038,edge*.89)
-    const curl=bark(),tip=span*(1.21+.16*bark())+.028*(bark()-.5)
-    fan(tip,d+.145+r()*.12-.077*curl,-.065-.08*r()-.14*curl*curl,edge*(.76+.43*bark()))
-    index.push(pivot,n,n+1,pivot,n+1,n+2,n,n+3,n+1,n+1,n+3,n+2)
+    const u=2*(j+.5)/fingers-1,span=spread*u
+    const d=1-.18*u*u-.065*bark()
+    const strength=(.58+.36*t)*(.76+.57*seed())
+    const curl=.066+.18*bark()**2+.084*(1-t),shred=bark()<.13
+    const roll=.019*(seed()-.5),sideways=.037*(bark()-.5)
+    const end=d+.155+.073*seed()-(shred?.14:0)
+    // Successive stations narrow, roll around the vein and then
+    // separate. A few torn, sun-bleached tips break the outer arc.
+    const blade=(q:number,width:number,shade:number,edge:number)=>{
+     const s=span*(1.31*q-.12*q*q)+q*q*sideways
+     const y=-q*q*q*curl+.018*Math.sin(q*3.14)-.029*u*u*q
+     const w=spread*width/fingers
+     const along=.35+q*(end-.35)
+     const twist=q*(roll+.01*edge)
+     const col=q>.84&&(shred||dry)?0xad8c51:green
+     fan(s-w,along,y-twist,shade*.77*strength,col)
+     fan(s+w,along,y+twist,shade*1.12*strength,col)
+    }
+    const n=pos.length/3
+    blade(.39,.48,.83,1)
+    blade(.68,.67,1.08,-1)
+    blade(.88,.45,.99,-.5)
+    fan(1.19*span+sideways,end,-curl-.029*u*u,strength*.87,shred||dry?0xba955f:green)
+    index.push(pivot,n,n+1,n,n+2,n+1,n+1,n+2,n+3,n+2,n+4,n+3,n+3,n+4,n+5,n+4,n+6,n+5)
    }
+  }
+  for(let j=start*3;j<pos.length;j+=3){
+   const q=Math.min(1,pos[j+1]/h)
+   pos[j]+=side*.053*q*q
+   pos[j+2]+=.085*direction*q*q
   }
  }
  const geo=new T.BufferGeometry()

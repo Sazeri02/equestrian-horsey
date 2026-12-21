@@ -1,6 +1,12 @@
-# Development release · 0.10.389
+# Development release · 0.10.390
 
 ## Current build
+
+[The same palm under side light](../evidence/circuit/palms-390/fans.jpg) shows how the leaf fans open and bend beyond the stem. Crown positions and trunk heights stay consistent across detail levels. The wind animates each growing tip and the water picks up the updated geometry.
+
+`tests/planting.ts` checked 54 pools per detail level including maximum wind deflection. `tests/water-lens.ts` found all 7,056 sightlines clear with the live Portrait camera lift applied. Run `node tests/palm-silhouette.mjs` on the development server, then repeat with `GPU=1` for the second renderer. Both detail levels returned to the original pixels on rewind.
+
+## Previous build · 0.10.389
 
 The [Monaco sightline](../evidence/circuit/harbour-389/marina.jpg) now closes the visible gap between the grandstand roof and the old boat. The hulls extend through the waterline behind the quay. Ensigns, radar domes, pilothouses, spars and stays distinguish the two silhouettes. The fleet stays moored and the flags are static.
 
