@@ -1,6 +1,12 @@
-# Development release · 0.10.382
+# Development release · 0.10.383
 
 ## Current build
+
+Cross-country now projects the receiving slope from launch speed, direction and airtime. The change in ground height sets the vertical impulse. A bump underneath the horse affects hoof clearance and no longer lifts the whole horse in midair. Both heights survive a save or rewind above a fence. Older replays use their original flight and checkpoint formats.
+
+`npx tsx tests/field-flight.ts` checks both directions of the 35-fence ride at 120 Hz. Over 7,102 airborne samples, the largest difference from a separate double-precision solution fell from 17.11 mm to 0.006 mm. These figures measure agreement with the trajectory model. They do not establish biomechanical accuracy. Flight times, landing ticks and penalties matched the archived rides. `npx tsx tests/roundtrip.ts` checks six recordings for each of simulation revisions 5–19 and rejects incompatible checkpoints.
+
+## Previous build · 0.10.382
 
 [The track beside the boards and the approach to C](../evidence/circuit/footing-382/raking.jpg) show the new court on the right. The same scan, rotated detail and rake model used in the jumping rings now cover the 40 by 80 metre surface. Seven previous tests leave 7,360 worn marks along the movements. These affect the material only. The live hoofprints and pressed-sand geometry still come from the current ride.
 

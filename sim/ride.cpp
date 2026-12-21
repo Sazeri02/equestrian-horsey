@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <cstddef>
 #include <algorithm>
 #ifdef __EMSCRIPTEN__
 #define ABI extern "C" __attribute__((used,visibility("default")))
@@ -36,6 +37,7 @@ struct World {
  float residualHeight,residualPitch,residualStart;
  int wasAir,revision;
  float hindShift;
+ float flightBase,flightRise;
 };
 static_assert(sizeof(State)==128*4&&sizeof(Input)==36&&sizeof(Gate)==48&&sizeof(Event)==32);
 static World world,copybuf;static State& s=world.s;static Gate gates[64],loadbuf[64];static int n;
@@ -408,11 +410,15 @@ ABI Gate* sim_course(){return loadbuf;}
 ABI Input* sim_input(){return &input;}
 ABI State* sim_get_state(){return &s;}
 ABI Event* sim_read_events(){return events;}
-ABI int sim_snapshot(){copybuf=world;return sizeof(World);}
+// Keep the original checkpoint layout for rides predating the two
+// field heights. The public 128-float state is unchanged.
+int snapshotBytes(){return world.revision>=20?sizeof(World):offsetof(World,flightBase);}
+ABI int sim_snapshot(){copybuf=world;return snapshotBytes();}
 ABI World* sim_buffer(){return &copybuf;}
 ABI int sim_restore(int bytes){
- if(bytes!=sizeof(World)||copybuf.revision!=world.revision||copybuf.courseHash!=settings[8]||copybuf.active>=n||copybuf.active< -1||copybuf.s.next>n||copybuf.s.next<1||copybuf.s.gait<0||copybuf.s.gait>4||copybuf.s.air>=0&&copybuf.active<0)return 0;
+ if(bytes!=snapshotBytes()||copybuf.revision!=world.revision||copybuf.courseHash!=settings[8]||copybuf.active>=n||copybuf.active< -1||copybuf.s.next>n||copybuf.s.next<1||copybuf.s.gait<0||copybuf.s.gait>4||copybuf.s.air>=0&&copybuf.active<0)return 0;
  for(int i=0;i<128;i++)if(!std::isfinite(((float*)&copybuf.s)[i]))return 0;
+ if(world.revision>=20&&(!std::isfinite(copybuf.flightBase)||!std::isfinite(copybuf.flightRise)))return 0;
  world=copybuf;count=0;return 1;
 }
 ABI int sim_load_course(int len,int version){
@@ -423,7 +429,7 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- constexpr int latest=19;
+ constexpr int latest=20;
  if(settings[9]!=0&&(settings[9]<5||settings[9]>latest||settings[9]!=int(settings[9])))return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;
@@ -439,6 +445,14 @@ void launch(int index,float distance,float offset,float align){
  s.flight=.79f+.208f*(g.h-.8f)+.041f*g.depth;
  if(g.kind==2||g.kind==6)s.flight=.87f+.03f*g.depth;
  if(s.mode==2)s.flight=max(.78f,s.flight);
+ if(s.mode==2&&world.revision>=20){
+  // The first step of the effort has already moved in XZ. Measure from
+  // the preceding support position, not from one tick into the arc.
+  // Speed and heading are locked while the horse is off the ground.
+  const float travel=s.launch*s.flight;
+  world.flightBase=world.oldGround;
+  world.flightRise=terrain(world.oldU+travel*sinf(s.yaw),world.oldV+travel*cosf(s.yaw))-world.flightBase;
+ }
  memcpy(world.launchFoot,s.foot,sizeof(s.foot));
  for(auto &f:world.launchFoot)f.y-=terrain(world.oldU+sinf(world.oldYaw)*f.x+cosf(world.oldYaw)*f.z,world.oldV+cosf(world.oldYaw)*f.x-sinf(world.oldYaw)*f.z)-world.oldGround;
  world.active=index;world.hit=0;world.planeMask=0;world.signal=0;
@@ -637,6 +651,13 @@ ABI int sim_step(){
  if(s.air>=0){
   s.air=clamp(s.air+dt/s.flight);
   float t=s.air*s.flight;s.lift=4.905f*t*(s.flight-t);
+  if(xc&&world.revision>=20&&s.air<1){
+   // Gravity acts in world space. The chord sets the vertical launch
+   // velocity to reach the receiving slope in the available time.
+   // At the final partial tick, land at the actual ground sample.
+   const float chord=world.flightBase+s.air*world.flightRise;
+   s.lift=max(0.f,s.lift+(chord-s.ground));
+  }
   s.pitch=.296f*wave(2*s.air);
  }else{s.lift=0;s.pitch=.03f*s.prep;}
  float a=s.phase*2*pi;

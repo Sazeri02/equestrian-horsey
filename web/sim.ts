@@ -5,7 +5,7 @@ export type Step={tick:number,input:Controls}
 export const empty=():Controls=>[0,0,0,0,0,0,1,0]
 export const gait=['Halt','Walk','Trot','Canter','Gallop']
 export function hash(c:Course){let h=7;for(let a of JSON.stringify([c.id,c.g,c.limit]))h=Math.imul(h,31)+a.charCodeAt(0)|0;return h&0xffffff}
-export const currentRevision=19
+export const currentRevision=20
 export const supportedRevision=(v:number)=>Number.isInteger(v)&&v>=5&&v<=currentRevision
 export class Sim{
  a:any;mem:ArrayBuffer;state:Float32Array;input:Float32Array;buttons:Uint32Array;events:Float32Array;source:Course
@@ -28,7 +28,7 @@ export class Sim{
   for(let j=0;j<n*8;j+=8)cb({tick:e[j],type:e[j+1],index:e[j+2],value:e[j+3],limb:e[j+4],plane:e[j+5],u:e[j+6],v:e[j+7]})
  }
  snapshot(){const n=this.a.sim_snapshot();return new Uint8Array(this.mem,this.a.sim_buffer(),n).slice()}
- restore(buf:Uint8Array){if(buf.length!==this.a.sim_snapshot())throw Error('Snapshot length');new Uint8Array(this.mem,this.a.sim_buffer(),buf.length).set(buf);if(!this.a.sim_restore(buf.length))throw Error('Incompatible ride')}
+ restore(buf:Uint8Array){if(buf.length!==this.a.sim_snapshot())throw Error('Incompatible ride (Snapshot length)');new Uint8Array(this.mem,this.a.sim_buffer(),buf.length).set(buf);if(!this.a.sim_restore(buf.length))throw Error('Incompatible ride')}
 }
 export function nearest(p:P[],u:number,v:number,index:number,span=54){
  let j=index,d=Infinity

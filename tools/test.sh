@@ -23,6 +23,7 @@ npx --no-install tsx tests/studies/extension.ts
 npx --no-install tsx tests/variants.ts
 npx --no-install tsx tests/field.ts
 npx --no-install tsx tests/field-strides.ts
+npx --no-install tsx tests/field-flight.ts
 npx --no-install tsx tests/expert.ts
 npx --no-install tsx tests/expert.ts --fold
 npx --no-install tsx tests/expert.ts --gather
