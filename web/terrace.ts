@@ -623,7 +623,7 @@ function terraceFill(c:Course){
  }
 }
 export type TerraceFill=ReturnType<typeof terraceFill>
-export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patron[]=[]){
+export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patron[]=[],balconies:Patron[]=[]){
  const mat=new T.MeshLambertMaterial({vertexColors:true})
  // A shared clock taken from the replay drives the two static tiers.
  // Four signed bytes per vertex avoid streaming every spectator each
@@ -734,7 +734,8 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
   }
   sc.add(m);return m
  }
- const guestsAt=guests.length?deckParty(sc,guests,low,palette,stops[c.circuit?.site??0].scene==='alpine'):undefined
+ const guestsAt=guests.length?deckParty(sc,guests,low,palette,scene==='athens'?'ring':'marquee'):undefined
+ const balconyAt=balconies.length?deckParty(sc,balconies,low,palette,'lodge'):undefined
  const front=bays.map(b=>{
   const depth=low?3:4
   const people=b.people.filter(p=>p.row<depth)
@@ -774,6 +775,7 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
   const time=s[0]/120,x=s[1],z=-s[2]
   target.value.set(x,time,z)
   guestsAt?.(x,z,time)
+  balconyAt?.(x,z,time)
   let rail=-1,age=Infinity
   if(c.mode!==1)for(let i=0;i<c.g.length;i++){
    const tick=Math.abs(s[64+i]),delta=(s[0]-tick)/120

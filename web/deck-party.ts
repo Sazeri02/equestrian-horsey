@@ -3,12 +3,13 @@ import {figure} from './banks'
 import {appearance} from './spectator'
 import type {Patron} from './terrace'
 
-// One skin for both viewing platforms. The shoes and hips live in deck
+// One skin per viewing platform. The shoes and hips live in deck
 // coordinates. The torso can turn into a pan while the feet stay planted.
-export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[][],balcony=false){
+export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[][],location:'lodge'|'marquee'|'ring'='ring'){
  const pos:number[]=[],rgb:number[]=[],normal:number[]=[],indices:number[]=[],weights:number[]=[],bones:number[]=[]
  const box=new T.Box3(),tint=new T.Color(),rig:T.Bone[]=[]
  const {sin,cos}=Math
+ const balcony=location==='lodge',alternate:number[]=[]
  const parts=guests.map((p,id)=>{
   const k=p.kind,phase=p.phase
   const design=appearance(phase)
@@ -17,20 +18,24 @@ export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[
   const suit=figure(k,low||balcony,low&&balcony,false,tone.getHex(),design,true)
   const feet=new T.Bone(),body=new T.Bone(),head=new T.Bone()
   rig.push(feet,body,head)
-  for(const [slot,g] of [suit.base,suit.body,suit.head].entries()){
-   const start=pos.length/3
-   const {position,normal:n,color}=g.attributes
-   for(let i=0;i<position.count;i++){
-    pos.push(position.getX(i),position.getY(i),position.getZ(i))
-    normal.push(n.getX(i),n.getY(i),n.getZ(i))
-    const wash=slot===0?.77:slot===2?1.04:1
-    tint.fromBufferAttribute(color,i).multiplyScalar(p.shade*wash)
-    rgb.push(tint.r,tint.g,tint.b)
-    bones.push(id*3+slot,0,0,0);weights.push(1,0,0,0)
+  function append(model:typeof suit,batch:number[]){
+   for(const [slot,g] of [model.base,model.body,model.head].entries()){
+    const start=pos.length/3
+    const {position,normal:n,color}=g.attributes
+    for(let i=0;i<position.count;i++){
+     pos.push(position.getX(i),position.getY(i),position.getZ(i))
+     normal.push(n.getX(i),n.getY(i),n.getZ(i))
+     const wash=slot===0?.77:slot===2?1.04:1
+     tint.fromBufferAttribute(color,i).multiplyScalar(p.shade*wash)
+     rgb.push(tint.r,tint.g,tint.b)
+     bones.push(id*3+slot,0,0,0);weights.push(1,0,0,0)
+    }
+    for(const index of g.index!.array)batch.push(start+index)
+    g.dispose()
    }
-   for(const index of g.index!.array)indices.push(start+index)
-   g.dispose()
   }
+  append(suit,indices)
+  if(location==='marquee')append(figure(k,true,true,false,tone.getHex(),design,true),alternate)
   // These matrices map the three original meshes straight into the
   // arena. The skull pivot matches the neck of the standing figure.
   feet.position.set(p.x,p.y-.003*p.size,p.z)
@@ -48,9 +53,22 @@ export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[
  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  geo.setAttribute('skinIndex',new T.Uint16BufferAttribute(bones,4))
  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
- geo.setIndex(indices)
+ geo.setIndex(alternate.length?indices.concat(alternate):indices)
  const deck=new T.SkinnedMesh(geo,new T.MeshLambertMaterial({vertexColors:true}))
- deck.name=balcony?'Lodge balconies':'Collecting ring guests'
+ deck.name=balcony?'Lodge balconies':location==='marquee'?'Hospitality guests':'Collecting ring guests'
+ if(alternate.length){
+  // Keep the same bones, clothing and sightlines on the long shot.
+  // Use the nearest point on the deck so an oblique view retains
+  // full faces for the people on the camera side.
+  const eye=new T.Vector3(),near=indices.length,far=alternate.length
+  geo.setDrawRange(0,near)
+  deck.onBeforeRender=(renderer,_scene,camera)=>{
+   const focal=.5*renderer.domElement.height*camera.projectionMatrix.elements[5]
+   eye.setFromMatrixPosition(camera.matrixWorld)
+   const distant=(camera as T.PerspectiveCamera).isPerspectiveCamera&&box.distanceToPoint(eye)>Math.max(22,focal/29)
+   geo.setDrawRange(distant?near:0,distant?far:near)
+  }
+ }
  deck.userData.patrons=guests.length
  for(const part of parts)deck.add(part.feet)
  // The vertices are already relative to their respective joints.

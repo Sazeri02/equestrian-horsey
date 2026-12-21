@@ -46,7 +46,8 @@ import {lightBank,bankAxis,relief} from './floodlights'
 import {followSun,contactShade,grassShadow,barrelShade,barrelLight,soleShade,soleLight,soleSpan} from './sun'
 import {bookings} from './season'
 import {reservation,tierSeat,visitors,lowerTier} from './seating'
-import {perimeter,courtFlags} from './perimeter'
+import {marquee} from './marquee'
+import {enclosure,perimeter,courtFlags} from './perimeter'
 import {sections,seat} from './batches'
 import {drySoil,fieldPath} from './dryfield'
 import {cypress,fixedFence} from './woodwork'
@@ -267,7 +268,14 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
   let st=group(structure,-sin(ang)*d,0,z0-cos(ang)*d),signs=group(sc,st.position.x,0,st.position.z);st.rotation.y=signs.rotation.y=ang
-  if((!dress&&side===2)||(relay&&side===0))continue
+  if(!dress&&side===2){
+   if(c.circuit?.site&&stop.scene!=='glass'&&stop.scene!=='hall'){
+    for(const {start,finish} of enclosure(side,c.g[0].p[0]))
+     marquee(st,start,finish,c.circuit.site,performanceMode,guests)
+   }
+   continue
+  }
+  if(relay&&side===0)continue
   let sections=Math.round(w*2/11)
   if(fabric)for(let j=0;j<sections;j++){
    let x=(2*j+1)*w/sections-w
@@ -509,8 +517,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    }
   }
  }
- if(stop.scene==='alpine'&&!dress)guests.push(...lodgeGuests())
- const crowd=terraces(sc,c,performanceMode,bays,guests)
+ const balconies=stop.scene==='alpine'&&!dress?lodgeGuests():[]
+ const crowd=terraces(sc,c,performanceMode,bays,guests,balconies)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s);for(const track of broadcasts)track(s)}
  if(performanceMode){

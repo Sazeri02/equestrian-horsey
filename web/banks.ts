@@ -113,6 +113,7 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
  rings(pant,[[.795,.109,.072,weight,0,.6],[.86,.209,.139,weight],[.962,.196,.125,weight]])
  const base=finish()
  rings(cloth,[[.893,.215,.152,weight*.7,0,.67],[.924,.223,.161,weight*.7,0,.95],[1.035,.192*top,.148,weight,0,.94],[1.241,.189*top,.144,0,.015],[1.409,.226*top,.157,0,.028],[1.483,.215*top,.112,0,.03],[1.529,.067,.071,0,.032,.72]])
+ if(far&&deck)rings(skin,[[1.46,.08,.079,0,.036,.57],[1.635,.072,.079,0,.04,.85]])
  if(!far){
   rings(skin,[[1.495,.078,.083,0,.036,.56],[1.633,.073,.081,0,.041,.91]])
   if(k%2===0)rings(k===0?ink:white,[[1.49,.104,.12,0,.043],[1.536,.089,.099,0,.039]])
@@ -141,6 +142,7 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
    elbow.set(j*.244,1.156,.088)
    hand.set(j*(k===7?.178:.064),1.078+.014*j,.338)
   }
+  if(far&&deck&&program)block(white,.076*j,1.215,.348,.084,.127,.006,-.54,.34*j)
   if(far){limb(skin,elbow,hand,.058,.052);limb(cloth,shoulder,elbow,.084,.065);continue}
   limb(skin,shoulder,elbow,.077,.062)
   const cuff=shoulder.clone().lerp(elbow,.65)
@@ -160,6 +162,14 @@ export function figure(k:number,low:boolean,far=false,seated=false,shirt?:number
  // Head origin is the base of the skull. Props touching the eyes rotate with it.
  rings(skin,[[.003,.031,.059,0,.034,.6],[.03,.077,.094,0,.017,.75],[.113,.102,.122,0,.007],[.192,.104,.116],[.25,.062,.081],[.26,.001,.001]])
  rings(hair,[[((seated||deck)?style.long:k===2||k===4)?-.071:.073,.098,.064,0,-.077,.71],[.178,.114,.131,0,-.016],[.248,.095,.117,0,-.012],[.283,.026,.044,0,-.018]])
+ if(far&&deck){
+  if(style.cap){
+   rings(style.hat,[[.183,.128,.15],[.269,.114,.125],[.304,.001,.001]],6)
+   bulb(style.hat,0,.19,style.brim?.004:.093,style.brim?.2:.114,.015,style.brim?.208:.156)
+  }
+  if(style.glasses)block(ink,0,.126,.114,.088,.021,.008)
+  if(camera)block(ink,0,.109,.223,.102,.063,.108)
+ }
  if(!far){
   const shades=style.glasses
   for(const j of [-1,1]){

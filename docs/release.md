@@ -1,6 +1,12 @@
-# Development release · 0.10.403
+# Development release · 0.10.404
 
 ## Current build
+
+Aachen, Calgary, Dublin, Rome, Monaco, Doha and London now have an open hospitality terrace on the start side. Tensioned fabric meets at a head plate over each bay. A striped skirt follows the sag in the eaves. The glass behind the visitors shares the stand reflections. The frames, roofs and flower boxes contribute to the stand lighting. The [Rome rail](../evidence/circuit/marquee-404/terrace.jpg) shows the change at the same camera angle. The [roof views](../evidence/circuit/marquee-404/roofs.jpg) show the entrance and the officials’ sightlines in daylight and under lights.
+
+Five positions at the officials’ desk keep a clear view of the top of the boards across the near side. The test also checks each guest against the deck, changes camera distance and seeks back to the same pose. Distant visitors use a simpler mesh on the same skeleton. In the Rome wide view this saves about 100,000 triangles. The result depends on camera position, focal length and resolution.
+
+## Previous build · 0.10.403
 
 The start can move along the south rail between courses. In Rome a stone pier blocked the approach behind the start. Wall sections, columns and balcony supports in the way are now cut back at course load. A lintel carries the upper structure over the opening. Kickboards line the sides and double doors stand beyond the last rail posts. Nine light directions estimate the shadow over the apron. Athens retains its existing entrance. The start flags, timing and playable bounds are unchanged.
 

@@ -409,21 +409,6 @@ export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:
  m.castShadow=false;m.receiveShadow=false;m.name='Grass bank'
 }
 
-function pavilion(st:T.Group,x:number,h:number,z:number,width:number,low:boolean){
- const base=group(st,x,h,z)
- box(base,0xebebe4,0,1.3,-2.2,width,2.6,4.4)
- box(base,0x556d7a,0,1.42,.008,width-.32,1.72,.048)
- const panels=Math.round(width/3.5)
- for(let i=0;i<=panels;i++)box(base,white,width*(i/panels-.5),1.35,.044,.13,2.7,.107)
- box(base,0x92b8d2,0,.62,.075,width,1.1,.07)
- for(let j of [1,-1]){
-  box(base,0xfffdef,0,3.064,-2.2+1.33*j,width+.18,.118,2.92).rotation.x=j*.36
-  box(base,0xd7d8cf,0,2.468,-2.2+2.68*j,width+.17,.23,.111)
- }
- box(base,white,0,3.12,-2.2,width,.87,1.34)
- if(!low)for(let i=0;i<panels;i++)box(base,0xcdcfc6,width*((i+.5)/panels-.5),1.55,.045,.042,1.78,.053)
-}
-
 // The warm-up end of each hall is recessed on both sides of the
 // horse passage. Fronts sit behind the three metre rail apron.
 function collecting(st:T.Group,x:number,width:number,glass:boolean,low:boolean){
@@ -623,12 +608,11 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    }
    board(steel,1.675,-3.011,.052,.067)
    if(side===2){
-    // The view into the collecting area passes between these small tents.
+    // Touring outdoor decks belong to the shaded stand structure.
     const safe=span-2.7
     if(safe>7||athens){
      if(indoor)collecting(root,x,safe,room==='glass',low)
      else if(athens)collectingRing(root,start,finish,low,course.night,guests)
-     else pavilion(root,x,0,-9.2,safe,low)
     }
     continue
    }
