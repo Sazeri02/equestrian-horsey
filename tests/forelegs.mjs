@@ -18,7 +18,7 @@ try{
    const c=visit(coursesAt(site)[3],site,site%6,!!(site%2))
    const run=new Run(wasm,c,site%3,0),zones=paceSections(c)
    const actor=pair(model,site%3,c.mode,false,c)
-   let elbowAngle=0,angle=0,gap=Infinity,error=0,length=0,peak=0,matched=0,poses=0,prev
+   let elbowAngle=0,angle=0,gap=Infinity,error=0,pivot=0,deflection=0,length=0,peak=0,matched=0,poses=0,prev
    const leads=new Set()
    let difference=0,folded=0
    while(!run.finished&&run.s[0]<120*c.limit){
@@ -32,7 +32,15 @@ try{
     const knees=[1,3].map(i=>{
      const bind=landmarks(i),leg=bind.map((v,j)=>v.clone().applyMatrix4(actor.bones[3+i*4+Math.min(3,j)].matrix))
      for(let j=0;j<4;j++)length=Math.max(length,Math.abs(leg[j].distanceTo(leg[j+1])-bind[j].distanceTo(bind[j+1])))
-     error=Math.max(error,leg[4].distanceTo(bind[4].fromArray(s,48+i*4)))
+     // The pastern yields on landing. The rigid shoe follows the
+     // simulation, the last skin bone turns about the coronet.
+     const base=bind[4],sole=actor.feet[i].matrix
+     const point=base.clone().setFromMatrixPosition(sole)
+     error=Math.max(error,point.distanceTo(base.clone().fromArray(s,48+i*4)))
+     const joint=base.clone().set(.669,.078,base.z)
+     const skin=joint.clone().applyMatrix4(actor.bones[6+i*4].matrix)
+     pivot=Math.max(pivot,skin.distanceTo(joint.sub(base).applyMatrix4(sole)))
+     deflection=Math.max(deflection,leg[4].distanceTo(point))
      const [upper,elbow,knee,ankle]=leg
      if(s[19]>.28&&s[19]<.56){
       difference+=Math.abs(knee.y-elbow.y)
@@ -55,7 +63,7 @@ try{
     prev=knees
    }
    const rec=run.finish()
-   results.push({site,leads:[...leads],score:rec.result.score,status:rec.result.status,jumps:rec.events.filter(e=>e.type===4).length,angle,elbowAngle,gap,peak,matched,poses,error,length,folded,meanOffset:difference/folded})
+   results.push({site,leads:[...leads],score:rec.result.score,status:rec.result.status,jumps:rec.events.filter(e=>e.type===4).length,angle,elbowAngle,gap,peak,matched,poses,error,pivot,deflection,length,folded,meanOffset:difference/folded})
   }
   return results
  })
@@ -64,7 +72,8 @@ try{
   assert.equal(a.status,1)
   assert.equal(a.score,0)
   assert(a.jumps>=21&&a.poses>300)
-  assert(a.error<1e-6&&a.length<1e-6)
+  assert(a.error<1e-6&&a.pivot<1e-6&&a.length<1e-6)
+  assert(a.deflection>.015&&a.deflection<.020)
   assert.deepEqual(a.leads,[a.site%2?-1:1])
   assert(a.angle<154&&a.elbowAngle<152&&a.gap>.21)
   assert(a.folded>1200&&a.meanOffset<.046)
