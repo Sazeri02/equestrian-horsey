@@ -18,9 +18,9 @@ export function thighAdvance(spine:T.Matrix4,femur:T.Matrix4){
 // of the inside seam, tail root and lower leg. Metres in bind space.
 function field(x:number,y:number,z:number){
  const a=Math.abs(z)
- const window=ease((-.695-x)/.172)*ease((a-.043)/.084)*ease((.34-a)/.069)*
-  ease((y-.81)/.074)*ease((1.29-y)/.16)
- return window*Math.exp(-(((x+.992)/.177)**2+((y-.916)/.162)**2))
+ const window=ease((-.695-x)/.172)*ease((a-.043)/.106)*ease((.34-a)/.081)*
+  ease((y-.81)/.111)*ease((1.29-y)/.16)
+ return window*Math.exp(-(((x+.939)/.187)**2+((y-.980)/.165)**2))
 }
 
 export function hamstring(mesh:T.SkinnedMesh){
@@ -33,7 +33,7 @@ export function hamstring(mesh:T.SkinnedMesh){
   positions.push(delta)
   normals.push(delta.clone())
  }
- const shift=V(.052,.015,0),a=V(),gradient=V(),e=.0005
+ const shift=V(.049,.0138,0),a=V(),gradient=V(),e=.0005
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
   if(x>=-.695||y<=.81||y>=1.29||Math.abs(z)<=.043||Math.abs(z)>=.34)continue

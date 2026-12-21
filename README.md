@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.377** reduces stretching in the upper hind leg through takeoff and landing. [Movement checks](docs/release.md)
+**Development build 0.10.378** continues the taper of the hindquarters down the leg. [Standing profile](evidence/circuit/gaskin-378/stance.jpg) · [Three moments over a rail](evidence/circuit/gaskin-378/jump.jpg)
+
+Build 0.10.377 reduces stretching in the upper hind leg through takeoff and landing. [Movement checks](docs/release.md)
 
 Build 0.10.376 plants woodland on the slopes at seven venues. [Look across the stands](evidence/circuit/woodland-376/corners.jpg) · [Compare the ridges](evidence/circuit/woodland-376/treeline.jpg)
 

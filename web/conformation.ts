@@ -50,6 +50,17 @@ export function mountBody(source:T.BufferGeometry,mount:number){
    const taper=ramp(-.68,-1.02,x)*ramp(.917,1.088,y)*ramp(1.38,1.086,y)
    u+=(.039+.39*shape.reach)*taper
    v+=.017*taper
+   // Lower hamstring. Carry the outer edge forward into the gaskin
+   // while leaving the fold on the inside of the stifle free to slide.
+   const lowerHamstring=ramp(-.807,-1.015,x)*ramp(.757,.928,y)*ramp(1.133,.902,y)*(.74+.26*ramp(.079,.207,Math.abs(z)))
+   u+=(.047+.39*shape.reach)*lowerHamstring
+   v+=.015*lowerHamstring
+   w-=Math.sign(z)*.007*lowerHamstring
+   // Taper the outside of the upper tibia, leaving the medial seam
+   // and the moving tendon behind the hock untouched.
+   const upper=ramp(.722,.810,y)*ramp(1.012,.878,y)*ramp(.173,.254,Math.abs(z))
+   const tibia=Math.exp(-(((x+.664)/.142)**2+((y-.846)/.111)**2))
+   w-=Math.sign(z)*.0078*upper*tibia
   }
   // Flank and lower ribcage below the saddle, fading before the girth.
   const belly=ramp(-.62,-.28,x)*ramp(.16,-.12,x)*ramp(.63,.81,y)*ramp(1.125,.90,y)

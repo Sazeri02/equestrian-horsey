@@ -87,12 +87,18 @@ const flank=[
 ]
 // The skin over the back of the thigh travels with the hock.
 // Millimetres per unit of signed fold at two longitudinal stations,
-// each with four heights and two depths. Fitted to both detailed meshes.
-const sweep=[
- 6.0,0.359,2.172,1.632,2.637,-0.068,4.798,-3.017,0.156,0.612,2.36,-2.716,
- 0.917,-2.354,2.477,1.204,1.661,-1.542,0.332,-1.046,0.742,2.963,-0.911,-1.621,
- 4.834,6.0,-4.061,-0.477,4.243,0.874,6.0,0.752,1.082,-0.231,3.243,-1.8,
- 3.146,-1.41,0.63,-0.632,3.568,-0.621,0.236,-0.483,-0.238,0.806,0.441,-0.518,
+// each with four heights and two depths. Fit the coarse mesh separately.
+const broadSweep=[
+ 9.73,1.015,2.286,2.018,4.702,0.25,11.098,-8.742,-1.361,0.753,2.284,-1.457,
+ -0.257,-3.759,-0.546,-4.705,6.719,0.361,3.026,-4.031,1.214,4.388,-2.124,-1.446,
+ 8.656,12.3,-3.694,-1.531,10.543,2.268,12.3,-4.04,2.256,1.667,3.39,0.254,
+ 1.38,-6.713,-1.066,-6.932,5.367,2.726,-0.596,-2.172,-0.423,-2.545,1.887,-0.415,
+]
+const compactSweep=[
+ 6.48,0.828,-0.777,3.371,1.221,-2.103,6.48,-6.48,-0.65,4.12,-4.047,-2.152,
+ 0.462,-6.48,-4.321,-2.361,-1.112,-3.593,0.931,-2.955,-0.826,1.085,-0.164,-1.037,
+ 6.48,6.48,-3.173,5.825,6.48,-3.278,6.48,-5.857,1.82,6.48,2.859,3.782,
+ 1.131,-6.48,-0.977,-4.208,1.121,4.441,-1.219,-2.067,-0.383,-2.367,2.679,0.675,
 ]
 // The gaskin lengthens along the back of the folded stifle. Distribute
 // the shear between the upper tibia and the thigh, clear of the hock.
@@ -178,7 +184,8 @@ function profile(x:number,y:number,z:number,v:T.Vector3,low:boolean){
    dx+=f*u;dy+=f*v;dz+=f*w
   }
  }
- if(!low&&x<-.823&&y>.825&&y<1.239&&a>.06&&a<.343){
+ if(x<-.823&&y>.825&&y<1.239&&a>.06&&a<.343){
+  const sweep=low?compactSweep:broadSweep
   const lip=ease((x+1.05)/.039)*ease((-.823-x)/.093)*ease((y-.825)/.104)*ease((1.239-y)/.116)
    *ease((a-.06)/.073)*ease((.343-a)/.076)
   const near=Math.exp(-(((a-.139)/.114)**2)),far=Math.exp(-(((a-.237)/.114)**2))

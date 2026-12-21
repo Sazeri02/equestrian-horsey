@@ -1,6 +1,12 @@
-# Development release · 0.10.377
+# Development release · 0.10.378
 
 ## Current build
+
+[Thalia at rest](../evidence/circuit/gaskin-378/stance.jpg) and [three phases of a jump](../evidence/circuit/gaskin-378/jump.jpg) place the 0.10.376 outline on the left. The new taper runs from below the point of the buttock to the outside of the upper tibia. The hamstring travels forward with the thigh, with separate fold adjustments for the compact and detailed horses. The skeleton and hoof positions have not changed.
+
+The standing, hamstring and rear camera checks pass. At tick 665 of the lead-change study, the rear outline of the Cinematic leg narrows by 9.14 pixels over a 40-pixel vertical section. The three moving tests below pass their existing strain limits. There is a tradeoff at full flexion. The 132 Cinematic Schooling samples had six edges shorter than a tenth of their original length, up from five. In the 198 Challenge samples there were 18, up from ten. The remaining seven venues had 32, 12 and 2 across 616 poses per detail level.
+
+## Previous build · 0.10.377
 
 The skin on the upper tibia now slides as the leg folds. The displacement uses the angle of the same hip and stifle joints already driving the thigh. The [measurements](../evidence/circuit/gaskin-377/measurements.json) compare the same 132 Schooling and 198 Challenge poses before and after. Earlier animation builds used for the comparison have identical leg motion to 0.10.376.
 
