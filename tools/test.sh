@@ -44,6 +44,7 @@ npx --no-install tsx tests/ford.ts
 npx --no-install tsx tests/tree-light.ts
 npx --no-install tsx tests/verge.ts
 npx --no-install tsx tests/woodwork.ts
+npx --no-install tsx tests/pasture.ts
 npx --no-install tsx tests/cypress.ts
 npx --no-install tsx tests/bank-clearance.ts
 npx --no-install tsx tests/return.ts

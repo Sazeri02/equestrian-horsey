@@ -1,3 +1,4 @@
+import {pasture} from './pasture'
 import * as T from 'three'
 import {terrain,suggested,type Course} from '../content/courses'
 import {rand,clip} from './mesh'
@@ -138,7 +139,8 @@ export function verge(scene:T.Scene,c:Course,low:boolean){
    matrix.makeRotationY(r()*6.283).scale(size.set(1.76,h*(.51+.41*r()),1.73).multiplyScalar(Math.max(.01,s)))
    matrix.setPosition(u,y-(s<.025?.15:.003),-w)
    matrix.toArray(roots,16*t)
-   const green=clip(.38+.31*Math.cos(.4*x-.5*v)+.21*Math.sin(1.6*w)+.23*r())
+   const tuft=clip(.38+.31*Math.cos(.4*x-.5*v)+.21*Math.sin(1.6*w)+.23*r())
+   const green=.42*tuft+.58*pasture(u,w,y)
    tint.setRGB(.61-.37*green,.48-.145*green,.189-.11*green).multiplyScalar(.78+.42*r()).toArray(tints,t*3)
   }
  }

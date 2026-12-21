@@ -1,3 +1,4 @@
+import {pasture} from './pasture'
 import {trenchCutter} from './excavate'
 import * as T from 'three'
 import {Course,terrain} from '../content/courses'
@@ -49,8 +50,7 @@ function populate(patch:Patch,tile:Tile){
   const dv=-.0297*Math.sin(x*.016)*Math.sin(v*.011)+.0418*Math.cos(v*.022)+.01935*Math.cos((x+v)*.045)
   p.set(-dx,1,dv).normalize()
   position.setXYZ(index,u,h,z);normal.setXYZ(index,p.x,p.y,p.z)
-  const local=.84+.13*Math.sin(x*.058)*Math.cos(v*.037)+.051*Math.cos(x*.17+v*.26)+.031*Math.sin(v*1.4+x*.82)
-  color.setXYZ(index,local*.975,local,local*.89)
+  pasture(x,v,h,color,index)
   uv.setXY(index,u/7,1-z/7)
  }
  patch.id=tile.id
@@ -63,17 +63,28 @@ function populate(patch:Patch,tile:Tile){
 // Keep coarse and detailed patches in bounded pools. A recycled buffer is
 // refilled before it is drawn. Fine/coarse boundaries share identical edges.
 function stitch(patch:Patch,links:number){
- const {obj,n}=patch,attr=obj.geometry.attributes.position
+ const {obj,n}=patch,{position:attr,color}=obj.geometry.attributes
  const edge=(q:number,k:number)=>[k,n*(n+1)+k,k*(n+1),k*(n+1)+n][q]
  for(let q=0;q<4;q++){
   const span=n/20
   for(let k=1;k<n;k++)if(k%span){
    const a=edge(q,k),f=(k%span)/span,from=edge(q,k-k%span),to=edge(q,k-k%span+span)
-   const y=links&(1<<q)?attr.getY(from)*(1-f)+attr.getY(to)*f:terrain(obj.position.x+attr.getX(a),-obj.position.z-attr.getZ(a))
-   attr.setY(a,y)
+   // Interpolate the coarse neighbour’s tint as well as its height.
+   // A returning high-resolution tile must recover the original field.
+   if(links&(1<<q)){
+    attr.setY(a,attr.getY(from)*(1-f)+attr.getY(to)*f)
+    color.setXYZ(a,color.getX(from)*(1-f)+color.getX(to)*f,
+     color.getY(from)*(1-f)+color.getY(to)*f,color.getZ(from)*(1-f)+color.getZ(to)*f)
+   }else{
+    const x=obj.position.x+(a%(n+1))*cellWidth/n
+    const v=-obj.position.z-Math.floor(a/(n+1))*cellWidth/n
+    const y=terrain(x,v)
+    attr.setY(a,y)
+    pasture(x,v,y,color,a)
+   }
   }
  }
- attr.needsUpdate=true
+ color.needsUpdate=attr.needsUpdate=true
  obj.userData.links=links
 }
 export function rollingField(sc:T.Scene,c:Course,tex:T.Texture,low:boolean){

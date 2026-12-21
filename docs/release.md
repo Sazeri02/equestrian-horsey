@@ -1,6 +1,12 @@
-# Development release · 0.10.447
+# Development release · 0.10.448
 
 ## Current build
+
+The same moisture field now colours the streamed landscape and individual grass tufts on the course. The water entries at 11 and 26 carry extra green into the pasture. The field uses the surveyed ground height with variations at four scales in world space. The trail and its wet approach strips retain their existing wear.
+
+On the shared boundaries between terrain tiles, heights and RGB values interpolate together. Across the two detail levels, tests/pasture.ts visits 17 positions and checks 327,888 channel samples, including 412 edges between different resolutions. The largest discrepancy is below 0.00000006. Returning to the start restores its original field colours. The moisture pattern is fixed through the ride and does not model changing weather.
+
+## Previous build · 0.10.447
 
 [The approaches to fences 10 and 21](../evidence/circuit/woodland-447/approach.jpg) show the earlier field above the new view. Sixteen orthographic renders of the Attica trees fill the open stretch beyond the nearby groves. The same world positions appear in individual schools, linked practice and the full course. Two shared draws carry the distant silhouettes and their shadows. Each shadow follows nine samples of the underlying slope. Near foliage retains its moving branches.
 
