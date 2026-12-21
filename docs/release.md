@@ -1,6 +1,16 @@
-# Development release · 0.10.426
+# Development release · 0.10.427
 
 ## Current build
+
+### The viewing gallery at blue hour
+
+The long galleries meet through six curved bays at each corner. Eight-pointed stars interlock across the open screens, with a warm wash from the sill. The screen texture uses filtered coverage to retain the slender metal strips in wide views. The glass behind each pointed arch retains the stadium reflections. The surrounding trees now grow beyond the wall.
+
+* [Long stand](../evidence/circuit/majlis-427/arches.jpg), [illuminated turn](../evidence/circuit/majlis-427/lamps.jpg) and [entrance](../evidence/circuit/majlis-427/entrance.jpg) compared with 426.
+* `tests/majlis.ts` checks 94 arches, 2,820 rays and 228 planting positions. The 11 entrance layouts remain clear on both detail settings. Returning to the same camera reproduced the first view on WebGL and compact WebGPU.
+* The metalwork uses a flat cutout with a separate backing. Its fine strips are too narrow for the ray-traced reflection mesh. The larger faces and cove lights remain visible to reflection rays.
+
+## Previous build · 0.10.426
 
 ### A continuous canopy for Doha
 

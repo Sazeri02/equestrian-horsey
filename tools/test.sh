@@ -75,6 +75,7 @@ npx --no-install tsx tests/brickwork.ts
 npx --no-install tsx tests/chelsea.ts
 npx --no-install tsx tests/soers.ts
 npx --no-install tsx tests/pearl.ts
+npx --no-install tsx tests/majlis.ts
 npx --no-install tsx tests/soers-light.ts
 npx --no-install tsx tests/kurhaus.ts
 npx --no-install tsx tests/palexpo.ts

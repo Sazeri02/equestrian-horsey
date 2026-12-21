@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.426** Doha’s canopy now flows around all four corners, with scalloped fabric, gold trusses and warm lighting tucked into both edges.
+**Development build 0.10.427** Doha’s viewing gallery now follows the roof around the corners, with illuminated bronze screens above recessed stone arches.
+
+Build 0.10.426 Doha’s canopy now flows around all four corners, with scalloped fabric, gold trusses and warm lighting tucked into both edges.
 
 Build 0.10.425 A tightly folded hock now swings just outside the thigh as the hind legs clear the fence. The hoof still follows the recorded line.
 

@@ -1,3 +1,4 @@
+import {majlis,screens} from './majlis'
 import {pearlCanopy} from './pearl'
 import {loges,logeLights} from './loges'
 import {standardArms} from './standards'
@@ -299,6 +300,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
+ const screen=scene==='crescent'?screens():undefined
  if(scene==='hall'){luminaires(sc,lamps);logeLights(sc)}
  root.name=stops[site].name
  const glass=scene==='glass',hall=scene==='hall'
@@ -343,6 +345,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    track.position.copy(g.position)
    track.rotation.copy(g.rotation)
    pearlCanopy(g,track,w)
+   majlis(g,track,w,screen!)
   }else if(scene==='royal'){
    chelsea(g,w,long,side,wall!,trim,gold)
   }
@@ -355,6 +358,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    o.material=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});o.castShadow=false
   }
  }
+ screen?.finish(sc)
  glazing(sc,root,night,glass||hall)
  const arcade=scene==='villa'?quarry(root):undefined
  bake(root,true,44)

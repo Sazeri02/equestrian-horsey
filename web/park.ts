@@ -93,6 +93,16 @@ export function garden(site:number){
    if(greek&&side<0&&i<olives.length)returnBank(p,sx,olives[i])
   }
  }
+ // Move the inner belt outside the Doha gallery, including the
+ // radius of the return and the crown's full reach under wind.
+ if(style==='crescent')for(const p of plan){
+  const u=Math.max(0,Math.abs(p.x)-45),v=Math.max(0,Math.abs(p.z)-60)
+  const d=Math.hypot(u,v),clear=31+1.24*p.w
+  if(d<clear&&d>0){
+   p.x+=Math.sign(p.x)*u*(clear/d-1)
+   p.z+=Math.sign(p.z)*v*(clear/d-1)
+  }
+ }
  return plan
 }
 // A species batch spans the entire park, so its bounding sphere alone
