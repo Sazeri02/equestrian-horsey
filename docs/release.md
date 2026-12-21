@@ -1,6 +1,12 @@
-# Development release · 0.10.404
+# Development release · 0.10.405
 
 ## Current build
+
+The two end walls of the Grand Palais now have fan windows set into the 24 chords of the barrel vault. Sixteen petals surround the centre, with pale amber, opal and blue glazing behind the iron. Below, 64 arches close around the room. Each shares its piers with its neighbours, even at the four corners. Tall windows sit in deep stone reveals behind a railed walk.
+
+Compare the [whole nave](../evidence/circuit/palais-405/nave.jpg), [fan detail](../evidence/circuit/palais-405/fan.jpg) and [corner supports](../evidence/circuit/palais-405/corner.jpg) from the same positions. The roof test checks the area and winding of both fans, probes 480 points along the edge of the glass and verifies the support under both ends of each girder. The eleven entrance layouts passed in both detail modes.
+
+## Previous build · 0.10.404
 
 Aachen, Calgary, Dublin, Rome, Monaco, Doha and London now have an open hospitality terrace on the start side. Tensioned fabric meets at a head plate over each bay. A striped skirt follows the sag in the eaves. The glass behind the visitors shares the stand reflections. The frames, roofs and flower boxes contribute to the stand lighting. The [Rome rail](../evidence/circuit/marquee-404/terrace.jpg) shows the change at the same camera angle. The [roof views](../evidence/circuit/marquee-404/roofs.jpg) show the entrance and the officials’ sightlines in daylight and under lights.
 

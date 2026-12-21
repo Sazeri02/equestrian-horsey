@@ -1,3 +1,4 @@
+import {lunette,palaisArcade} from './grand-palais'
 import {passage} from './passage'
 import {quarry} from './travertine'
 import {pincio} from './pincio'
@@ -17,12 +18,6 @@ const ivory=0xede9d9,stone=0xc5bba3,ink=0x222e36,windowBlue=0x365161,pearl=0xf8f
 // Spans use local x along the rail and negative z away from the track.
 function span(g:T.Object3D,col:number,x:number,y:number,u:number,v:number,z:number,t:number,depth:number){
  box(g,col,(x+u)/2,(y+v)/2,z,Math.hypot(u-x,v-y)+.03,t,depth).rotation.z=Math.atan2(v-y,u-x)
-}
-function arch(g:T.Object3D,col:number,x:number,y:number,z:number,w:number,h:number,t:number,d:number,n=10){
- for(let i=0;i<n;i++){
-  const a=i*PI/n,b=(i+1)*PI/n
-  span(g,col,x+w*cos(a),y+h*sin(a),x+w*cos(b),y+h*sin(b),z,t,d)
- }
 }
 function gallery(g:T.Object3D,w:number,height:number,col:number,trim:number,levels=2){
  const n=Math.floor(w/3),pitch=2*w/n
@@ -286,15 +281,7 @@ function winterGarden(root:T.Group,glass:boolean){
  for(const j of [-1,1]){
   box(root,glass?stone:ink,j*68,glass?9:13,0,1,glass?18:26,166)
   box(root,glass?stone:ink,0,glass?9:13,j*83,136,glass?18:26,1)
-  if(glass){
-   for(let x=-66;x<=66;x+=4){
-    const h=ceiling(x)-18
-    box(panes,ivory,x,18+h/2,j*83,4,h,.15)
-    box(root,rib,x,18+h/2,j*82.8,.27,h,.33)
-   }
-   for(const r of [4,8,12])arch(root,rib,0,18,j*82.3,r,r,.29,.32)
-   for(let i=-6;i<=6;i++)span(root,rib,0,18,12*sin(i*.25),18+12*cos(i*.25),j*82.32,.125,.24)
-  }
+  if(glass)lunette(root,panes,j)
  }
  if(glass){
   // Keep the glazing out of the opaque shell bake. Otherwise the
@@ -398,16 +385,13 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    if(long)ironStand(g,trim,gold)
   }else if(scene==='villa'){
    pincio(g,w,long,side)
-  }else if(glass||hall){
-   gallery(g,long?82:67,glass?17.6:19.5,glass?stone:0x28364e,glass?ivory:trim)
+  }else if(glass){
+   palaisArcade(g,long)
+  }else if(hall){
+   gallery(g,long?82:67,19.5,0x28364e,trim)
    for(let x=-w;x<w;x+=9){
-    if(glass){
-     box(g,trim,x,9,-18,.81,18,1.2)
-     arch(g,trim,x+4.5,13,-18,4.5,4.5,.55,1.1)
-    }else{
-     box(g,0xbe2938,x,16,-16,3.34,8,.12)
-     box(g,ivory,x,16,-15.89,2.38,.71,.08);box(g,ivory,x,16,-15.89,.71,2.38,.08)
-    }
+    box(g,0xbe2938,x,16,-16,3.34,8,.12)
+    box(g,ivory,x,16,-15.89,2.38,.71,.08);box(g,ivory,x,16,-15.89,.71,2.38,.08)
    }
   }else if(scene==='harbour'){
    marina(g,w,side)
