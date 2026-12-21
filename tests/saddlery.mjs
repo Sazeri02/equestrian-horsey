@@ -3,7 +3,8 @@
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const out=process.env.OUT||'../saddlery',gpu=!!Number(process.env.GPU)
+const hands=!!Number(process.env.BIGHT)
+const out=process.env.OUT||(hands?'../bight':'../saddlery'),gpu=!!Number(process.env.GPU)
 mkdirSync(out,{recursive:true})
 const flags=gpu?['--enable-unsafe-webgpu','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-features=VulkanFromANGLE']:[]
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader',...flags]})
@@ -13,7 +14,7 @@ try{
  p.on('console',m=>{if(m.type()==='error'||/validation error|failed to compile|device lost/i.test(m.text()))errors.push(m.text().slice(0,350))})
  await p.route('**/saddlery.html*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><link rel="icon" href="data:,"><canvas></canvas>'}))
  await p.goto((process.env.BASE||'http://localhost:5173/')+'saddlery.html?graphics='+(gpu?'gpu':'gl'))
- await p.evaluate(async ([gpu,low])=>{
+ await p.evaluate(async ([gpu,low,hands])=>{
   const {renderer}=await import('/web/render.ts')
   const T=gpu?(await import('/tests/lens-chart.ts')).T:await import('/node_modules/three/build/three.module.js')
   const {GLTFLoader}=await import('/tests/hem-model.ts')
@@ -39,27 +40,47 @@ try{
    actor=withDetail(low,()=>pair(model.scene,i,0,low,schooling))
    scene.add(actor.root)
   }
-  window.shot=(tick,x,y,z,ride=false,close=false)=>{
+  window.shot=(tick,x,y,z,ride=hands,close=false)=>{
    actor.rider.visible=ride
    for(const pair of actor.reins)for(const part of pair)part.leather.visible=ride
    run.seek(tick)
    actor.pose(run.s,tick/120,0,run.landingAt(run.s),false,run.prepared,run.leanAt(run.s),run.lookAt())
    actor.root.updateMatrixWorld(true)
-   const centre=actor.saddle.localToWorld(close?new T.Vector3(.245,1.246,.372):new T.Vector3(0,1.51,0))
-   camera.position.copy(centre).add(new T.Vector3(x,y,z).applyQuaternion(actor.saddle.getWorldQuaternion(new T.Quaternion())))
+   const centre=hands?
+    actor.limbs[0].hand.getWorldPosition(new T.Vector3()).lerp(actor.limbs[1].hand.getWorldPosition(new T.Vector3()),.5):
+    actor.saddle.localToWorld(close?new T.Vector3(.245,1.246,.372):new T.Vector3(0,1.51,0))
+   camera.position.copy(centre).add(new T.Vector3(x,y,z).applyQuaternion((hands?actor.root:actor.saddle).getWorldQuaternion(new T.Quaternion())))
    camera.lookAt(centre)
    r.render(scene,camera)
    return canvas.toDataURL().split(',')[1]
   }
- },[gpu,!!Number(process.env.LOW)])
+ },[gpu,!!Number(process.env.LOW),hands])
+ const shots=hands?
+  [['top',748,.08,1.21,.16],
+  ['front',748,.56,.58,.83],
+  ['wide',748,.31,.25,1.03],
+  ['flight',808,.13,1.3,.13],
+  ['over',808,.42,.31,.83],
+  ['low',829,.97,.21,.81],
+  ['ride',748,-.43,.75,.32],
+  ['again',748,.08,1.21,.16]]:
+  [['quarter',748,-1.19,.72,1.57],
+  ['side',748,.03,.026,1.94],
+  ['over',748,-.54,1.91,.04],
+  ['front',748,.86,.48,-1.71],
+  ['ride',748,-1.21,.44,1.54,true],
+  ['release',808,-1.36,.68,-1.45,true],
+  ['buckles',748,.31,.09,.38,false,true],
+  ['boot',808,.34,-.12,.53,true,true],
+  ['again',748,-1.19,.72,1.57]]
  for(const i of (process.env.RIDERS||'0').split(',').map(Number)){
   await p.evaluate(i=>window.mount(i),i)
   let first
-  for(const [name,...shot] of [['quarter',748,-1.19,.72,1.57],['side',748,.03,.026,1.94],['over',748,-.54,1.91,.04],['front',748,.86,.48,-1.71],['ride',748,-1.21,.44,1.54,true],['release',808,-1.36,.68,-1.45,true],['buckles',748,.31,.09,.38,false,true],['boot',808,.34,-.12,.53,true,true],['again',748,-1.19,.72,1.57]]){
+  for(const [name,...shot] of shots){
    const img=await p.evaluate(args=>window.shot(...args),shot)
    assert.deepEqual(errors,[])
    assert(img.length>22000)
-   if(name==='again')assert.equal(img===first,true,'Saddle changed after the cut')
+   if(name==='again')assert.equal(img===first,true,'Tack changed after the cut')
    else writeFileSync(out+'/'+i+'-'+name+'.png',Buffer.from(img,'base64'))
    first??=img
   }

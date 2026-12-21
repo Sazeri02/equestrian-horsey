@@ -1,3 +1,4 @@
+import {bight} from './bight'
 import {contactSeat} from './saddler'
 import {taper,openLeg} from './thigh-line'
 import {extensionSkin,trailSkin} from './trail-skin'
@@ -221,6 +222,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const reins=sx.map(side=>Array.from({length:dress?2:1},()=>rein(root,low,side)))
  // Rider. Hands, feet and seat are independent targets. The helmet stays level through the fold.
  const rider=group(root),torso=group(rider),jacket=group(torso)
+ const spare=dress?undefined:bight(rider,low,!!mane.getObjectByName('Button plaits'))
  habit(jacket,silk,xc,low,number,!!field?.circuit)
  if(dress)for(const side of sx)oval(jacket,brass,-.113,.163,.048*side,.008,.008,.008)
  if(!xc)for(const {x,y} of coatButtons())oval(jacket,brass,x+.0014,y,0,.0039,.008,.008)
@@ -835,9 +837,10 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     set(start,target,sag,bow,dress||xc||salute?Infinity:incoming,speed)
    })
   })
+  spare?.pose(limbs[0].hand,limbs[1].hand,spine,neckM,t,close,active)
   const left=limbs[0].legFabric,right=limbs[1].legFabric
   seatCloth.join(left.cloth.geometry,right.cloth.geometry,left.n)
  }
- return {root,pose,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,tail,mane,ears,nose}
+ return {root,pose,rider,back,face,horse,coatState,head,feet,limbs,torso,saddle,bones,reins,spare,tail,mane,ears,nose}
 }
 function ease(x:number){return x*x*(3-2*x)}

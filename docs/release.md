@@ -1,6 +1,12 @@
-# Development release · 0.10.439
+# Development release · 0.10.440
 
 ## Current build
+
+[The reins on approach and over a fence](../evidence/circuit/bight-440/crest.jpg) show the old hand contact above the new loop. A moving surface follows the withers, saddle and mane, including the height of the button plaits. The loop starts as a hanging curve. Where the neck rises into it, a tension correction lifts the leather clear. The entire calculation uses the current pose, including during a reverse seek. The free length can vary as the rider feeds the reins. There is no force feedback into the bit. Dressage still has its separate double bridle and salute transfer.
+
+Run `npx --no-install tsx tests/bight.ts` to check motion, surface clearance and exact repeat frames. Use `FIELD=1` for cross-country and `FULL=1` for the detailed mesh. With Vite running, `BIGHT=1 node tests/saddlery.mjs` records seven views under fixed lighting and returns to the first.
+
+## Previous build · 0.10.439
 
 [Close views of the buckles and the boot in flight](../evidence/circuit/billets-439/buckles.jpg) show the previous plate above the new fittings. Two pairs of buckles share one draw for the brass and one for the leather. The straps pass through leather keepers above a padded guard. Each full-detail strap has five punched holes. Performance uses solid strips. The straps follow breathing without simulating changes of buckle tension.
 
