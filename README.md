@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.369** moves both hind feet 45 mm back in new rides and keeps the supporting hoof on the ground through the push. [Stance and replay checks](docs/release.md)
+**Development build 0.10.370** narrows the hindquarters on all six horses. [Compare Thalia from the side and rear](evidence/circuit/quarters-370/thalia.jpg) · [All six mounts](evidence/circuit/quarters-370/herd.jpg)
+
+Build 0.10.369 moves both hind feet 45 mm back in new rides and keeps the supporting hoof on the ground through the push. [Stance and replay checks](docs/release.md)
 
 [Previous handoff and test results](docs/checkpoint-368.md) · [Ten arena views](docs/checkpoint-368.md#ten-arenas) · [Run the packaged game](docs/HANDOFF.md#run-it)
 

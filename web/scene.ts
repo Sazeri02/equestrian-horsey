@@ -22,7 +22,7 @@ import {V,clip,mix,withDetail} from './mesh'
 import {pair} from './pair'
 import {venue} from './venue'
 import {renderer} from './render'
-import {angle} from './sim'
+import {angle,currentRevision} from './sim'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
@@ -173,7 +173,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   })
  }
  function syncInstances(tick?:number){if(tick!==undefined)trackHorn?.(tick);for(const write of streams)write()}
- function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=18,travel=0,shoes?:number[]){
+ function draw(s:Float32Array,dt:number,time:number,cam:number,comfort=false,dist=6.1,fov=47,salute=0,bottomInset=0,touchdown=Infinity,hindLens=false,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,travel=0,shoes?:number[]){
   actor.pose(s,time,salute,touchdown,earlierSeat,prepared,turn,look,revision,shoes);land.update(s,cam,touchdown,shoes);canopy?.update();banks?.update()
   syncInstances(s[0])
   const aspect=camera.aspect,x=s[1],z=-s[2],y=s[33],h=s[17],home=cam===-1,narrow=aspect<1.1

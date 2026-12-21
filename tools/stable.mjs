@@ -3,6 +3,7 @@
 import {chromium} from 'playwright'
 import {mkdirSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+// Use VIEWS=profile,quarters OUT=../review to inspect today's stance.
 const out=process.env.OUT||'public/stable'
 mkdirSync(out,{recursive:true})
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']})
@@ -30,22 +31,30 @@ try{
   for(const [x,y,z,color,intensity] of [[3,4,3,0xffe2bc,2.7],[-3,3,-2,0xffe5bd,4.3],[-1,1,3,0xd5e8ff,1.4]]){
    const lamp=new T.DirectionalLight(color,intensity);lamp.position.set(x,y,z);sc.add(lamp)
   }
-  let actor
+  let actor,mount
   window.shoot=(i,angle,tick)=>{
-   if(actor)sc.remove(actor.root)
-   actor=pair(model,i%3,0,false,visit(schooling,0,i,false))
-   run.seek(tick)
-   const s=run.s
-   actor.pose(s,s[0]/120,0,run.landingAt(s),false,run.prepared,run.leanAt(s))
+   if(i!==mount){
+    if(actor)sc.remove(actor.root)
+    actor=pair(model,i%3,0,false,visit(schooling,0,i,false))
+    sc.add(actor.root)
+    mount=i
+   }
+   const stance=angle==='profile'||angle==='quarters'
+   if(!stance)run.seek(tick)
+   const ride=stance?new Run(wasm,schooling,i%3,0):run
+   const s=ride.s
+   actor.pose(s,s[0]/120,0,ride.landingAt(s),false,ride.prepared,ride.leanAt(s))
    actor.root.position.set(0,0,0);actor.root.rotation.set(0,0,0)
    actor.rider.visible=false
    for(const group of actor.reins)for(const rein of group)rein.leather.visible=false
-   sc.add(actor.root)
+   sc.background=stance?new T.Color(0x909090):null
    const close=angle==='head'
    const tall=angle==='rear'
-   const w=close?512:tall?500:900,h=close?368:630
-   const camera=new T.PerspectiveCamera(close?19:tall?27:24,w/h,.04,30)
-   if(close){camera.position.set(2.86,1.91,2.53);camera.lookAt(1.04,1.75,0)}
+   const w=stance?1000:close?512:tall?500:900,h=stance?800:close?368:630
+   const camera=new T.PerspectiveCamera(close?19:tall||angle==='quarters'?27:24,w/h,.04,30)
+   if(angle==='quarters'){camera.position.set(-5.4,1.12,0);camera.lookAt(-.6,.895,0)}
+   else if(angle==='profile'){camera.position.set(-.435,1.125,4.64);camera.lookAt(-.435,.92,0)}
+   else if(close){camera.position.set(2.86,1.91,2.53);camera.lookAt(1.04,1.75,0)}
    else if(tall){camera.position.set(-5.55,1.3,1.22);camera.lookAt(0,1.057,0)}
    else{camera.position.set(.81,1.36,6.2);camera.lookAt(.09,1.12,0)}
    r.setSize(w,h,false);r.render(sc,camera)

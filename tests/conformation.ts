@@ -44,7 +44,11 @@ const run=async(name:string)=>{
     dot=Math.min(dot,before.normalize().dot(after.normalize()))
    }
    assert.ok(peak<.085&&area>.42&&dot>.75,JSON.stringify({name,peak,area,dot}))
-   if(mount)assert.ok(moved>.1*p.count)
+   // Each mount should be leaner than its own 0.10.368 profile.
+   // Test full width in metres across the gluteals at every detail level.
+   const previous=[.696,.754,.646,.768,.678,.732][mount]
+   assert.ok(width>.60&&width<previous-.018,JSON.stringify({name,width,previous}))
+   assert.ok(moved>.1*p.count)
    unique.add([width,rise,under].map(v=>v.toFixed(3)).join(','))
    rows.push({name,vertices:p.count,moved,width,rise,under,peak,area,dot})
   }

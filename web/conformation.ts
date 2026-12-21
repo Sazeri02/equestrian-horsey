@@ -22,9 +22,8 @@ function ramp(a:number,b:number,x:number){
 export function mountBody(source:T.BufferGeometry,mount:number){
  const shape=shapes[mount]
  if(!shape)throw Error('Unknown horse')
- if(!mount)return source
  // Pigment the private clone in the original sculpt coordinates.
- const g=pigmentFor(source,mount)
+ const g=mount?pigmentFor(source,mount):source.clone()
  const p=g.attributes.position
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)
@@ -40,6 +39,16 @@ export function mountBody(source:T.BufferGeometry,mount:number){
    u-=shape.reach*muscle*ramp(-.61,-1.055,x)
    v+=shape.rise*muscle*ramp(1.27,1.59,y)*ramp(-1.02,-.76,x)
    w+=Math.sign(z)*shape.haunch*muscle*outer*ramp(1.67,1.44,y)
+   // Narrow the croup across the gluteals. Preserve the dock and
+   // the space between the legs instead of scaling the entire pelvis.
+   const width=ramp(-.34,-.65,x)*ramp(.905,1.18,y)*ramp(1.67,1.40,y)
+   const side=ramp(.060,.318,Math.abs(z))
+   w-=Math.sign(z)*(.042+.48*shape.haunch)*width*side
+   // Taper the back line below the point of the buttock. Stay
+   // clear of the skin folding over the gaskin during collection.
+   const taper=ramp(-.68,-1.02,x)*ramp(.917,1.088,y)*ramp(1.38,1.086,y)
+   u+=(.039+.39*shape.reach)*taper
+   v+=.017*taper
   }
   // Flank and lower ribcage below the saddle, fading before the girth.
   const belly=ramp(-.62,-.28,x)*ramp(.16,-.12,x)*ramp(.63,.81,y)*ramp(1.125,.90,y)

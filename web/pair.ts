@@ -1,3 +1,4 @@
+import {currentRevision} from './sim'
 import {bonnet,cotton} from './bonnet'
 import {snaffle} from './snaffle'
 import {softenWithers} from './withers'
@@ -136,10 +137,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  horse.geometry=mountBody(horse.geometry,mount)
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
- if(!mount){
-  horse.geometry=horse.geometry.clone()
-  bay(horse.geometry)
- }
+ if(!mount)bay(horse.geometry)
  orbitalHair(horse.geometry,mount)
  if(!mount&&field?.night&&(mode===0||mode===3)&&(field.circuit?.site??0)===0)floodBay(horse.geometry,coatMat)
  forehead(horse.geometry,low)
@@ -241,7 +239,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const glove=ridingGlove(hand,side,low,dress)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
- function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=18,shoes?:number[]){
+ function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
   const t=clock,phase=s[7]*2*pi,breath=breathing(t,s[7],s[4]),air=s[19]>=0,k=s[35],speed=s[4],g=s[6],bob=s[16]-s[17],active=clip(speed*.57),col=s[13]
   const landing=air?Infinity:touchdown
   strap(breath)

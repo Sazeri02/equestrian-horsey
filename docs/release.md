@@ -1,6 +1,23 @@
-# Development release · 0.10.369
+# Development release · 0.10.370
 
 ## Current build
+
+[Thalia at halt](../evidence/circuit/quarters-370/thalia.jpg) compares 0.10.368 on the left with 0.10.370 on the right. [All six mounts](../evidence/circuit/quarters-370/herd.jpg) appear in stable order. The profile change sits above the fold of the hind leg. The tail attachment, saddle, leg lengths and shoe anchors stay in place. The new stance comes from revision 19 in build 369.
+
+| Cinematic horse | Width across the quarters |
+| --- | ---: |
+| Thalia | 636 mm |
+| Orion | 652 mm |
+| Sienna | 622 mm |
+| Selene | 656 mm |
+| Mistral | 631 mm |
+| Vesper | 646 mm |
+
+With the local development server running, use `BASE=http://127.0.0.1:5173/ VIEWS=profile,quarters OUT=../stance node tools/stable.mjs`. The cameras use the opening pose of a new ride. The stable headshots still use the archived lesson.
+
+The [fold test](../tests/strain.mjs) with `HAUNCH=1` measured 4, 0 and 0 samples below a tenth of the original edge length on Cinematic, Balanced and Performance. The nine Challenge efforts in [haunch.mjs](../tests/haunch.mjs) measured 10, 3 and 0. The [older comparison](../tests/haunch-check.mjs) fails its lower leg check on both 0.10.368 and 0.10.370. The two builds have identical Schooling lower leg measurements, including 836 compressed edges on Cinematic against a reference limit of 827. The underside of the thigh still shows a sharp crease in profile.
+
+## Previous build · 0.10.369
 
 The hind feet stand an average of 805 mm behind the body origin, 45 mm farther back than in 0.10.368. Revision 19 uses the new reach in the actual simulation, including turns, footfalls and terrain contact. The release timing uses the displacement from the standing position. This lets the horse keep pushing from a planted shoe as the forehand rises. Once the hind legs leave the ground, they blend into the existing jump arc.
 
