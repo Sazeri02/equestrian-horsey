@@ -22,13 +22,15 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {Course} from '../content/courses'
 import {V,clip,mix,withDetail} from './mesh'
 import {pair} from './pair'
-import {venue} from './venue'
+import {venue,illumination} from './venue'
+import {traceGallery} from './looking-glass'
 import {renderer} from './render'
 import {angle,currentRevision} from './sim'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
 const {sin,cos,PI}=Math
 export async function gameView(canvas:HTMLCanvasElement){
  const {r,gpu,software,backend}=await renderer(canvas)
+ const glass=backend==='WebGPU'?(await import('./gpu-glass')).glassGPU:undefined
  const face=backend==='WebGPU'?(await import('./gpu-face')).complexion:undefined
  const coat=backend==='WebGPU'?await import('./gpu-coat'):undefined
  const audience=backend==='WebGPU'?(await import('./gpu-terrace')).followPair:undefined
@@ -128,6 +130,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
    land=withDetail(light,()=>venue(sc,c,light))
+   if(cinematic)traceGallery(sc,{...illumination(c),night:c.night},glass)
    audience?.(sc)
    streams=[]
    if(smooth&&c.mode!==2){

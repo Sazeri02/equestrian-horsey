@@ -1,6 +1,12 @@
-# Development release · 0.10.386
+# Development release · 0.10.387
 
 ## Current build
+
+Gallery glass uses the actual view ray on WebGL 2 and WebGPU. A single reflection sees the large fixed faces of the stands, roofs, terraces and illuminated panels. Daylight and the diffuse bounce are baked into those faces. The moving crowd, horse and rider are outside the reflection model. Other graphics levels retain the original window material.
+
+[Geneva ceiling lights before and after](../evidence/circuit/glass-387/geneva.jpg) show the change from the same camera. With the development server running, run `node tests/mirrors.mjs` and repeat with `GPU=1` to move between three overlapping targets behind the camera and return to the original view. `node tests/mirror-paths.mjs` samples five views at each of ten venues. [12,870 samples](../evidence/circuit/glass-387/paths.json) used at most 273 of 512 tree visits, and 118 nearest-hit checks agreed with a complete triangle search. These samples do not establish a worst-case limit for every camera angle.
+
+## Previous build · 0.10.386
 
 Continuous boards close the gaps in the twenty-four gables. King posts and timber braces stand in front of recessed attic windows. Ridges, metal seams, gutters, chimneys, balconies and flower boxes break up the roofline. Both clock towers have louvred fronts, deep dials, a lantern and a weather vane. The hands are architectural details and the electronic board remains the competition timer.
 

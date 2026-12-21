@@ -90,5 +90,6 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,nam
  }
  const mesh=new T.Mesh(g,mat)
  mesh.name=name
+ mesh.userData.glazing=true;mesh.userData.indoor=indoor
  sc.add(mesh)
 }

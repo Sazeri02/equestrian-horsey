@@ -17,13 +17,13 @@ try{
  await p.evaluate(async ([gpu,low])=>{
   const {gameView}=await import('/web/scene.ts')
   const {schooling,dressage,xc}=await import('/content/courses.ts')
-  const {visit,stops}=await import('/content/circuit.ts')
+  const {visit,stops,tracks}=await import('/content/circuit.ts')
   const T=await import('/node_modules/three/build/three.module.js')
   const canvas=document.querySelector('canvas')
   const view=await gameView(canvas)
   if((view.backend==='WebGPU')!==gpu)throw Error(view.backend)
   window.prepare=site=>{
-   const c=site===10?dressage('test','Schooling test'):site===11?{...schooling,night:true}:site===12?xc:visit(schooling,site,0,stops[site].sand)
+   const c=site===10?dressage('test','Schooling test'):site===11?{...schooling,night:true}:site===12?xc:visit(tracks.find(t=>t.id===schooling.id),site,0,stops[site].sand)
    const t=performance.now()
    view.prepare(c,0,low,!low)
    view.reset();view.land.clear()

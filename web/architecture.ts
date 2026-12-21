@@ -357,6 +357,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
   span(lamps,0xffe7b7,x,y,x+3,14.15+7*((x+4.5)/60)**2,side*46.48,.26,.62)
  }
  if(lamps.children.length){
+  lamps.userData.galleryLamps=true
   bake(lamps,true)
   for(const o of lamps.children)if(o instanceof T.Mesh){
    o.material=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});o.castShadow=false

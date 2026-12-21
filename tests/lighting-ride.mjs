@@ -16,7 +16,8 @@ try{
  await p.goto((process.env.BASE||'http://localhost:5173/')+'ride.html?graphics='+(gpu?'gpu':'gl'))
  await p.evaluate(async gpu=>{
   const {gameView}=await import('/web/scene.ts'),{Run}=await import('/web/run.ts')
-  const {visit}=await import('/content/circuit.ts'),{schooling,dressage}=await import('/content/courses.ts')
+  const {visit,tracks}=await import('/content/circuit.ts'),{schooling:source,dressage}=await import('/content/courses.ts')
+  const schooling=tracks.find(t=>t.id===source.id)
   const canvas=document.querySelector('canvas'),view=await gameView(canvas)
   if((view.backend==='WebGPU')!==gpu)throw Error(view.backend)
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
@@ -33,7 +34,8 @@ try{
    run=site===10?court:arena
    view.prepare(site===10?test.c:visit(schooling,site,0,night||site>=5,night),0,false,true,true)
    const stats=view.scene.children.find(o=>o.userData.gallerySeats).userData.bounce
-   return {...stats,ms:Math.round(performance.now()-start)}
+   if(site!==10&&!view.scene.userData.glass?.faces)throw Error('Missing stadium reflection geometry')
+   return {...stats,glass:view.scene.userData.glass,ms:Math.round(performance.now()-start)}
   }
   window.draw=async(tick,cam)=>{
    await new Promise(requestAnimationFrame)
