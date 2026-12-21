@@ -2,12 +2,18 @@ import {jawWidth} from './mandible'
 import * as T from 'three'
 import {V,clip} from './mesh'
 
+export const splitter={x:.024,y:-.046,z:.0692,radius:.009}
+
 // A rolled edge either side of the woven face. Keep the ribbon frame
 // perpendicular to the path where the strap turns under the chin.
 export function webbing(side:number,low:boolean,keeper:boolean,which=0){
  const path=keeper?
-  [[.023,.044,.087],[.022,.01,.081],[.021,-.013,.078],[.018,-.037,.074],[.026,-.066,.058],[.04,-.087,.038],[.048,-.099,.021],[.049,-.101,-.001]]:
-  [[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.039,.077],[.002,-.043,.074],[.018,-.039,.074]]
+  [[.027,.044,.087],[.025,.01,.081],[.024,-.013,.078],[splitter.x,splitter.y,splitter.z],[.026,-.066,.058],[.04,-.087,.038],[.048,-.099,.021],[.049,-.101,-.001]]:
+  [[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.041,.077],[.002,-.049,.074],[splitter.x,splitter.y,splitter.z]]
+ if(keeper&&which===1){
+  path[1][0]+=.001
+  path[2][0]+=.0017
+ }
  if(!keeper&&which===1){
   // No rolled hair behind this ear. Turn in towards the skull.
   path[0][2]=.079
@@ -19,7 +25,7 @@ export function webbing(side:number,low:boolean,keeper:boolean,which=0){
  // Adjust the guiding knots before computing the tangent so the
  // rolled edges of the webbing turn smoothly beneath each jaw.
  if(keeper){
-  path[4][2]=.0568*jawWidth(-.066,which)
+  path[4][2]=.0568*jawWidth(-.066,which)-(which===2?.00035:0)
   path[5][2]=.0388*jawWidth(-.087,which)
   path[6][2]=.021*jawWidth(-.097,which)
  }

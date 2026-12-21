@@ -1,5 +1,5 @@
 import {transmission,skinLight} from './skin-light'
-import {webbing} from './webbing'
+import {webbing,splitter} from './webbing'
 import {pigment as grainMap} from './coat'
 import {eyeline} from './eyeline'
 import {chignon} from './chignon'
@@ -465,8 +465,9 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   }
   mesh(hat,webbing(side,low,true,which),black)
   mesh(hat,webbing(side,low,false,which),black)
-  oval(hat,0x302c2c,.018,-.039,z(.075),.009,.009,.004)
-  oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)
+  const {x,y,z:stand,radius}=splitter
+  oval(hat,0x302c2c,x,y,z(stand+.001),radius,radius,.004)
+  oval(hat,0x8d7e6c,x,y,z(stand+.005),.0025,.0025,.0014)
  }
  chignon(face,hair,which,low)
  if(!low&&!field)shell(face,which)

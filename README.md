@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.454** Riding gloves now have grain, stitched edges and folds along the knuckles as the hands close around the reins.
+**Development build 0.10.455** The riders have distinct ear contours, deeper folds and refitted helmet straps that clear both lobes.
+
+Build 0.10.454 Riding gloves now have grain, stitched edges and folds along the knuckles as the hands close around the reins.
 
 Build 0.10.453 The worn Attica trail now has fine gravel, pressed dust and tiny pockets of shade between grains.
 

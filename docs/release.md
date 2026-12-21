@@ -1,6 +1,12 @@
-# Development release · 0.10.454
+# Development release · 0.10.455
 
 ## Current build
+
+Each rider has a different ear width, tilt, lobe and cartilage profile. The helix now turns over a recessed channel. The antihelix branches, and a small ridge above the canal separates the upper and lower depressions. Several rings replace the flat rear of the ear. The warm transmission continues through the shared complexion material.
+
+Both straps meet at a lower, more forward junction. All 20,712 strap triangles across six head and detail combinations clear the ears in profile. The narrowest separation is above 1.2 mm in front and 2.6 mm behind. Tests also check closed ear surfaces, opposing face orientation and 3,942 points under the jaw at rest, in focus and on exhale. The straps retain the existing simple finish and smooth fastener.
+
+## Previous build · 0.10.454
 
 Both hands share a pair of generated maps, with separate charts for the back and for the half-circumference between each finger seam. The knuckle chart stays fixed to the same skin during the dressage release. Full gloves use 20 sides around each digit and extra sections through the bent joints. The lighter setting keeps its original eight-sided profiles.
 
