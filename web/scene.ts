@@ -24,6 +24,7 @@ import {V,clip,mix,withDetail} from './mesh'
 import {pair} from './pair'
 import {venue,illumination} from './venue'
 import {traceGallery} from './looking-glass'
+import {waterMirror} from './water-mirror'
 import {renderer} from './render'
 import {angle,currentRevision} from './sim'
 export const cameras=['Follow','Tactical','Rider','Trackside','Overhead','Portrait','Footwork','Grandstand','Close-up']
@@ -52,6 +53,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  if(software)await optional
  const camera=new T.PerspectiveCamera(46,innerWidth/innerHeight,.04,1800)
  let sc:T.Scene,land:ReturnType<typeof venue>,actor:ReturnType<typeof pair>,course:Course,horse=-1,low=false
+ let reflection:ReturnType<typeof waterMirror>
  let comparison:ReturnType<typeof pair>|undefined
  const ghostInk=new T.MeshBasicMaterial({color:0x87f7fc,transparent:true,opacity:.27,depthWrite:false})
  // A single, depth-tested material keeps the ghost visually distinct. Fade
@@ -111,6 +113,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(sc){
    land.border?.restore()
    land.relay?.dispose()
+   reflection?.dispose();reflection=undefined
    if(course?.mode===1||course?.mode===2)sc.environment?.dispose()
    restoreSun?.();restoreSun=undefined
    banks?.release();banks=undefined
@@ -145,6 +148,7 @@ export async function gameView(canvas:HTMLCanvasElement){
    }
    actor=pair(cinematic?(closeModel??=cinematicModel(model)):perf&&lightModel?lightModel:model,h,c.mode,perf,c,!!coat);sc.add(actor.root)
    land.relay?.track(actor)
+   if(cinematic)reflection=waterMirror(sc,land.key,actor.root,actor.rider)
    if(cinematic&&land.relay)land.relay.bind(actor.horse,(model.getObjectByName('Thalia') as T.SkinnedMesh).geometry)
    const marks=land.turfLayer?.records??land.court?.grid.impressions
    const pickup=marks&&deposit(actor.feet,!!land.court,c.circuit?.site??0)
@@ -286,6 +290,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   land.selectSockets(camera,canvas.height)
   const pan=exposure(cam,comfort,s[4],s[3],camera.matrix.elements[0],camera.matrix.elements[2],pos.distanceTo(target),course.night)
   if(!home||!saved)land.relay?.update(r,actor.root,actor.rider,s[0],h,camera,travel)
+  if(!home)reflection?.update(r,camera)
   backdrop.hidden=!home
   if(home){
    const scenery=sc.children.filter(o=>o!==actor.root&&!(o instanceof T.Light))
@@ -330,5 +335,5 @@ export async function gameView(canvas:HTMLCanvasElement){
    }finally{surface.end()}
   }
  }
- return {backend,gpu,software,r,listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
+ return {backend,gpu,software,r,get reflection(){return reflection},listener:()=>({u:camera.position.x,v:-camera.position.z,rightX:camera.matrixWorld.elements[0],rightV:-camera.matrixWorld.elements[2]}),prepare,prepareGhost,showGhost,draw,syncInstances,resize,get scale(){return scale},get scene(){return sc},get actor(){return actor},get land(){return land},rotate:(x:number,y:number)=>{offset+=x;tilt=clip(tilt+y,-1.3,5)},reset:()=>{reset=true;offset=tilt=0}}
 }

@@ -1,6 +1,12 @@
-# Development release · 0.10.387
+# Development release · 0.10.388
 
 ## Current build
+
+[Athens water without and with the reflected pair](../evidence/circuit/pool-388/athens.jpg) compares the same instant in the replay. The waterline forms the near plane of an off-axis camera below the jump. A 384 × 256 target contains the posed pair and bank mesh, leaving the liner and its moving caustics visible. When the pool leaves the frame, this pass stops. The full horse draw is also skipped outside the reflected frustum. This is a planar reflection with wave distortion. It covers the open water jump, excluding the cross-country ford and distant scenery.
+
+Run `npx --no-install tsx tests/water-projection.ts` to compare 9,600 positions on reflected rays against the off-axis projection in all ten Challenge courses and both clip systems. With the development server running, `node tests/water-image.mjs` and `GPU=1 node tests/water-image.mjs` compare the Athens jump with and without reflections and revisit a prior frame after a cut.
+
+## Previous build · 0.10.387
 
 Gallery glass uses the actual view ray on WebGL 2 and WebGPU. A single reflection sees the large fixed faces of the stands, roofs, terraces and illuminated panels. Daylight and the diffuse bounce are baked into those faces. The moving crowd, horse and rider are outside the reflection model. Other graphics levels retain the original window material.
 
