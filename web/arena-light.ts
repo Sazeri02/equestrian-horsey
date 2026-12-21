@@ -1,8 +1,10 @@
+import {eave,lip} from './soers'
+import {soersLight} from './soers-light'
 import {palaceLight} from './glass-roof'
 import {stops} from '../content/circuit'
 import {clip} from './mesh'
 import {spill} from './floodlights'
-import {daylightAxis} from './mast'
+import {daylightAxis,mastShade} from './mast'
 
 // East stand in Athens, in metres. The fascia runs along world Z.
 // The sloping roof continues behind it beyond the playing surface.
@@ -21,8 +23,12 @@ function projectPavilion(){
 export const pavilionShadow=projectPavilion()
 
 // Diffuse light on the riding surface. Use world x,z throughout, with the
-// entrance at positive z. Athens and Paris use the same penumbra texture on
+// entrance at positive z. Athens, Aachen and Paris share each roof projection on
 // both the footing and the moving pair. Other venues keep vertex light.
+export function projectedRoof(site:number){
+ return site===0||site===1||site===5
+}
+
 export function arenaLight(site:number,night:boolean){
  const scene=stops[site].scene
  const {abs,cos,sin}=Math
@@ -40,7 +46,7 @@ export function arenaLight(site:number,night:boolean){
     return 1-.51*edge(.5+(x-front)/(2*across))*edge(.5+Math.min(z-start,end-z)/(2*along))
    }
   }
-  case 'cable':return (x:number,z:number)=>1-.31*edge((-x-40+.00059*z*z)*.67)*edge((59-abs(z))/4)
+  case 'cable':return soersLight()
   case 'iron':return (x:number,z:number)=>1-.17*edge((-x-39.7)*.36)*edge((56-abs(z))/7)
   case 'villa':return (x:number,z:number)=>{
    const u=z+.33*(x+45)
@@ -55,20 +61,35 @@ export function arenaLight(site:number,night:boolean){
  }
 }
 
+// The west lane, its photographers, barrier and rail are outside
+// the moving shadow camera but share the same filtered roof mask.
+export function westLane(){
+ const sun=daylightAxis(1),light=soersLight(),mast=mastShade(1,false)
+ return (x:number,y:number,z:number)=>{
+  if(x>-33||x<-49||y>2.2)return 0
+  const u=x-y*sun.x/sun.y,v=z-y*sun.z/sun.y
+  return 1.94*Math.max(1-light(u,v),mast(u,v))
+ }
+}
+
 // Project each seated spectator toward the sun in stand coordinates.
 // Use a soft edge so seat backs and heads straddling the lip stay coherent.
 export function seatLight(style:string,side:number,x:number,row:number,sun:{x:number,y:number,z:number},night:boolean){
  if(night)return 1
  const long=side%2===1,press=style==='athens'&&side===3
- const roof=press?16.63:long&&style==='cable'?13.4+.00172*x*x:long&&style==='iron'?14.1:0
+ const roof=press?16.63:long&&style==='cable'?eave(x):long&&style==='iron'?14.1:0
  if(!roof)return 1
  const height=2.52+.386*row
- const t=(roof-height)/sun.y,sign=side===3?1:-1
+ const sign=side===3?1:-1
+ let t=(roof-height)/sun.y
+ // The curved edge can rise half a metre between the seat and
+ // the ray intersection. Refine the throw before testing the cut.
+ if(style==='cable')for(let i=0;i<2;i++)t=(eave(x+t*sign*sun.z)-height)/sun.y
  const u=x+t*sign*sun.z,depth=4+.84*row+t*sign*sun.x
  const half=press?30.5:60,centre=press?pressLip.centre:0
  const edge=clip((half-Math.abs(u-centre)+.95)/1.9)
- const front=press?9.1:style==='iron'?1.5:1
- const back=press?26.7:style==='iron'?20.5:23
+ const front=press?9.1:style==='iron'?1.5:lip(u)
+ const back=press?26.7:style==='iron'?20.5:22.8
  const cover=edge*clip((depth-front+1.2)/2.4)*clip((back-depth+1.2)/2.4)
  // The glazing and solid wall also shelter rows behind the roof lip.
  const wall=press?clip((depth-back+1.2)/2.4)*edge:0

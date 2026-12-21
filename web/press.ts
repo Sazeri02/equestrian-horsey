@@ -5,7 +5,7 @@ const {sin,cos,atan2,hypot}=Math
 const ink=0x181d26,grip=0x303039,ivory=0xf3eee1
 // Field-side lane. Each station has a planted base, a waist swivel and
 // a pitch pivot through the eyepiece. All angles come from replay state.
-export function photographers(sc:T.Scene){
+export function photographers(sc:T.Scene,cover?:(x:number,y:number,z:number)=>number){
  const bases=group(sc),ball=new T.SphereGeometry(1,10,7)
  // Static ambient contact survives outside the horse's travelling shadow map.
  const shadows:number[]=[],alpha:number[]=[],indices:number[]=[]
@@ -97,6 +97,23 @@ export function photographers(sc:T.Scene){
   }
  }
  bake(bases,true,22)
+ // Sample a fixed light level at the waist swivel, keeping the
+ // response stable as each photographer follows a moving horse.
+ if(cover){
+  function tint(part:T.Mesh,level?:number){
+   const {color:c,position:p}=part.geometry.attributes
+   for(let i=0;i<p.count;i++){
+    const loss=level??cover!(p.getX(i),p.getY(i),p.getZ(i))
+    c.setXYZ(i,c.getX(i)*(1-.68*loss),c.getY(i)*(1-.586*loss),c.getZ(i)*(1-.42*loss))
+   }
+  }
+  for(const {torso} of stations){
+   const {x,y,z}=torso.position,level=cover(x,y+.39,z)
+   torso.traverse(o=>{if(o instanceof T.Mesh)tint(o,level)})
+  }
+  // The leg batches share their vertex buffers.
+  tint(bases.children[0] as T.Mesh)
+ }
  const shade=new T.BufferGeometry()
  shade.setAttribute('position',new T.Float32BufferAttribute(shadows,3))
  shade.setAttribute('color',new T.Float32BufferAttribute(alpha,4))

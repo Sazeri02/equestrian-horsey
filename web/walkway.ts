@@ -41,7 +41,7 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
     for(let n=0;n<tiles;n++){
      const x=start+n*run
      const illumination=light(b*x-s*(d-.7),-s*x-b*(d-.7))
-     const value=(indoor?139:162)*(daylight&&site!==0?.44+.56*illumination:1)
+     const value=(indoor?139:162)*(daylight&&site!==0&&site!==1?.44+.56*illumination:1)
      for(let j=0;j<3;j++){
       const v=Math.round(value+seed()*13)
       ctx.fillStyle='rgb('+v+','+(v-4)+','+(v-(indoor?6:14))+')'
@@ -121,7 +121,7 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
     }
     // Sample the same tapered pole where its shadow crosses the paved lane.
     // No canvas readback or extra layer on the field.
-    if(daylight&&inside>0){
+    if(daylight&&(inside>0||site===1&&i===0)){
      ctx.fillStyle='#151f28'
      const pitch=1/step
      for(let j=0;j<3.74*step;j++){
@@ -130,8 +130,15 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
        const x=start+(k+.5)*pitch
        const u=b*x-s*(d+t),v=-s*x-b*(d+t)
        const shade=mast(u,v)
-       if(shade<=0)continue
-       ctx.globalAlpha=.72*Math.max(0,shade+light(u,v)-1)
+       if(site===1){
+        if(u>-33)continue
+        const amount=Math.max(shade,1-light(u,v))
+        if(amount<=0)continue
+        ctx.globalAlpha=1.02*amount
+       }else{
+        if(shade<=0)continue
+        ctx.globalAlpha=.72*Math.max(0,shade+light(u,v)-1)
+       }
        ctx.fillRect(x-pitch/2,t-pitch/2,pitch,pitch)
       }
      }
@@ -140,6 +147,15 @@ export function walkway(sc:T.Scene,c:Course,sun:T.Vector3,low:boolean,layout:Lay
     ctx.fillStyle='#282c2f'
     for(let x=start+.2;x<finish-.12;x+=.155)ctx.fillRect(x,2.59,.083,.074)
     ctx.restore()
+   }
+   // Under each diagonal cloth return the neighbouring strips leave
+   // a triangular opening. Mirror the paving UVs about the end joint.
+   if(i%2)for(const sign of [-1,1]){
+    const begin=positions.length/3
+    point(sign*60,0);point(sign*60,3.74);point(sign*63.74,0)
+    uv[uv.length-2]=(61+sign*56.26)/122
+    if(sign===1)indices.push(begin,begin+2,begin+1)
+    else indices.push(begin,begin+1,begin+2)
    }
    ctx.restore()
   }

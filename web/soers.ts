@@ -4,11 +4,11 @@ import {box,mesh,rod,V,clip} from './mesh'
 
 const {sin,cos,PI,abs}=Math
 const chalk=0xe3e6df,steel=0xb3bfc3,joint=0x53636a,iron=0x283739
-const eave=(x:number)=>13.4+.00172*x*x
+export const eave=(x:number)=>13.4+.00172*x*x
 const cable=(x:number)=>16.55+.0045*x*x
 // Chamfer the final bays around each bank of lamps. All four tower
 // axes are 57 m along the stand and five metres behind the front.
-const lip=(x:number)=>1+8.6*clip((abs(x)-52)/4)
+export const lip=(x:number)=>1+8.6*clip((abs(x)-52)/4)
 const depth=22.8
 const crown=(x:number,d:number)=>eave(x)+.34*sin(PI*(d-1)/(depth-1))
 

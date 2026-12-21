@@ -1,5 +1,5 @@
 import {parade,printFlag} from './home-colours'
-import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
+import {arenaLight,westLane,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
 import type {Patron} from './terrace'
@@ -357,10 +357,10 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   }
  }
  pose(0)
- if(!flags&&!course.circuit?.site&&!course.night){
+ if(!flags&&(course.circuit?.site??0)<=1&&!course.night){
   // The tied panels move only a few centimetres between their pins.
   g.setAttribute('color',new T.BufferAttribute(new Float32Array(p.count*3).fill(1),3))
-  shadeBoundary(g);m.material.vertexColors=true
+  shadeBoundary(g,course.circuit?.site);m.material.vertexColors=true
  }
  g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
@@ -539,10 +539,11 @@ export function fieldPost(low:boolean){
  const cap=enamel(new T.SphereGeometry(.101,n,low?5:7),y=>.69+2.7*y)
  return {shaft,lip,cap}
 }
-function shadeBoundary(g:T.BufferGeometry){
+function shadeBoundary(g:T.BufferGeometry,site=0){
+ const occlusion=site===0?railOcclusion:westLane()
  const {position:p,color:c}=g.attributes
  for(let i=0;i<p.count;i++){
-  const k=railOcclusion(p.getX(i),p.getY(i),p.getZ(i))
+  const k=occlusion(p.getX(i),p.getY(i),p.getZ(i))
   if(k)c.setXYZ(i,c.getX(i)*(1-.68*k),c.getY(i)*(1-.586*k),c.getZ(i)*(1-.42*k))
  }
 }
@@ -580,7 +581,14 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    const span=finish-start,x=(start+finish)*.5
    const board=(color:number,y:number,z:number,h:number,t:number)=>{
     if(athens&&side===3&&!course.night)mesh(root,railBoard(span,h,t,y),color,x,y,z)
-    else box(root,color,x,y,z,span,h,t)
+    else if(room==='cable'&&!course.night&&side!==3){
+     // Short segments keep the cable bands from smearing over the
+     // full span. Only the last 12 m of the end rails can be shaded.
+     const cuts=side===1?span:side===0?Math.min(span,Math.max(0,-33-start)):Math.min(span,Math.max(0,finish-33))
+     const sign=side===2?1:-1
+     if(cuts>0)mesh(root,new T.BoxGeometry(cuts,h,t,Math.ceil(cuts*(low?2:5))),color,x+sign*(span-cuts)/2,y,z)
+     if(cuts<span)box(root,color,x-sign*cuts/2,y,z,span-cuts,h,t)
+    }else box(root,color,x,y,z,span,h,t)
    }
    board(0xc7c3b5,-.074,-1.87,.096,3.74)
    board(0x7f817a,.023,-2.76,.092,.19)
@@ -679,7 +687,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // behind the playable rail and uses baked contact strips for the posts.
  bake(solid,true,39)
  // The spatial batches share one set of vertex attributes.
- if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
+ if((athens||room==='cable')&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry,course.circuit?.site)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
  const atlas=indoor?undefined:colours(room)
  const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined

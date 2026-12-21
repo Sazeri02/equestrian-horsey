@@ -21,7 +21,7 @@ export function sunWindow(sun:T.DirectionalLight){
 // Rasterise the union of the actual fence triangles along the sunlight
 // onto the level riding surface. Positive Z increases down the texture.
 // Scanline spans include the lower bound only, even on shared diagonals.
-export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object3D,finite=false){
+export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object3D,finite=false,opacity=255){
  const density=width/90,height=data.length/width
  const sx=sun.x/sun.y,sz=sun.z/sun.y
  const p=new T.Vector3(),q=new T.Vector2()
@@ -50,7 +50,7 @@ export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object
     const d=j<Y[b]?a:b,e=j<Y[b]?b:c
     const u=X[a]+(j-Y[a])*slope,w=X[d]+(j-Y[d])*(X[e]-X[d])/(Y[e]-Y[d])
     const left=Math.max(0,Math.ceil(Math.min(u,w))),right=Math.min(width,Math.ceil(Math.max(u,w)))
-    if(left<right)data.fill(255,j*width+left,j*width+right)
+    if(left<right)data.fill(opacity,j*width+left,j*width+right)
    }
   }
  })

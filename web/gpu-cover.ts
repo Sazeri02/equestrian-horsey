@@ -1,3 +1,4 @@
+import {projectedRoof} from './arena-light'
 import {fenceLight} from './fence-light'
 import {DataTexture,LinearFilter,Mesh,MeshStandardMaterial,MeshLambertMaterial,RedFormat,Vector2,type DirectionalLight,type Scene,type Group} from 'three'
 import {NodeMaterial,type WebGPURenderer} from 'three/webgpu'
@@ -32,7 +33,7 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
    const rim=facing.mul(facing).mul(eye.y.abs().oneMinus()).mul(amount.oneMinus())
    const gain=blade?rim.mul(smoothstep(...exposedLeaf,positionWorld.y)):rim
    const light=vec3(...tipLight).mul(gain).add(1)
-   return site===0?light.mul(amount.mul(canopySunLoss).oneMinus()):light
+   return projectedRoof(site)?light.mul(amount.mul(canopySunLoss).oneMinus()):light
  }
  if(tips instanceof NodeMaterial){
   const light=warm?transmission(true):null
@@ -42,7 +43,7 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
   }
  }
  if(floor.material instanceof NodeMaterial){
-  if((site===0||site===5)&&floor.material.colorNode){
+  if(projectedRoof(site)&&floor.material.colorNode){
    const [r,g,b]=coveredFloor(floor.userData.groundGrid==='court')
    const colour=vec3(floor.material.colorNode)
    floor.material.colorNode=colour.mul(mix(vec3(1),vec3(r,g,b),amount))

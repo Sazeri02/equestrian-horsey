@@ -37,7 +37,7 @@ import {photographers} from './press'
 import {handFlags} from './hand-flags'
 import {decorateWing,filler,marker,wingStyle} from './wings'
 import {cabinet,scoreOffset,timingEnd} from './timing'
-import {arenaLight,seatLight,terraceLight} from './arena-light'
+import {arenaLight,westLane,projectedRoof,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
 import {lodgeGuests} from './lodge'
 import {architecture} from './architecture'
@@ -150,9 +150,9 @@ export function illumination(c:Course){
 }
 function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  const irradiance=arenaLight(c.circuit?.site??0,c.night)
- // The Athens and Paris sunlight pass uses the full cover texture per pixel.
+ // The projected sunlight pass uses the full cover texture per pixel.
  // Leave vertex colour for surface variation, including the shoe inserts.
- const projected=!c.night&&(!c.circuit?.site||c.circuit.site===5)&&(c.mode===0||c.mode===3)
+ const projected=!c.night&&projectedRoof(c.circuit?.site??0)&&(c.mode===0||c.mode===3)
  const xc=c.mode===2,dress=c.mode===1,r=rand(111)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
  let court:ReturnType<typeof courtSurface>|undefined
@@ -519,7 +519,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  const balconies=stop.scene==='alpine'&&!dress?lodgeGuests():[]
  const crowd=terraces(sc,c,performanceMode,bays,guests,balconies)
- const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)
+ const press=dress?undefined:photographers(sc,stop.scene==='cable'&&!c.night?westLane():undefined),flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s);for(const track of broadcasts)track(s)}
  if(performanceMode){
   cells(sc,seat(false),seats,26)

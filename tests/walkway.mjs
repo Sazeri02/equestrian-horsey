@@ -32,7 +32,11 @@ try{
     entry=c.g[0].p[0]
     const {geometry:g}=view.scene.getObjectByName('Press walkway')
     const {position:p,normal:n}=g.attributes
-    if(p.count!==20||g.index.count!==30)throw Error('Expected five strips')
+    if(p.count!==32||g.index.count!==42)throw Error('Expected five strips and four corner returns')
+    const corners=new Set()
+    for(let i=0;i<p.count;i++)if(Math.abs(p.getZ(i))>63.73&&Math.abs(Math.abs(p.getX(i))-45)<.001)
+     corners.add(Math.sign(p.getX(i))+','+Math.sign(p.getZ(i)))
+    if(corners.size!==4)throw Error('Missing corner')
     for(let i=0;i<p.count;i++){
      if(n.getY(i)<.999)throw Error('Downward normal')
      if(p.getZ(i)>59.999&&Math.abs(p.getX(i)-entry)<2.799)throw Error('Gate narrowed')
@@ -54,7 +58,7 @@ try{
    return canvas.toDataURL('image/jpeg',.97).split(',')[1]
   }
  },gpu)
- for(const site of [0,4])for(let n=0;n<3;n++){
+ for(const site of (process.env.SITES||'0,1,4').split(',').map(Number))for(let n=0;n<3;n++){
   const data=await p.evaluate(args=>window.shot(...args),[site,n])
   assert.deepEqual(errors,[])
   assert.ok(data.length>16000)

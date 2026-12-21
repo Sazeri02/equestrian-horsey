@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {barrelFrame,roofShadow,palaceLight} from '../web/glass-roof'
+import {roofShadow} from '../web/roof-shadow'
+import {barrelFrame,palaceLight} from '../web/glass-roof'
 import {V,rand} from '../web/mesh'
 import {daylightAxis} from '../web/mast'
 import {coverMap} from '../web/cover'

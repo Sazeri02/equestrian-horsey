@@ -1,7 +1,7 @@
 import {fenceLight} from './fence-light'
 import {mastShade} from './mast'
 import * as T from 'three'
-import {arenaLight} from './arena-light'
+import {arenaLight,projectedRoof} from './arena-light'
 import {clip} from './mesh'
 
 // Linear colour at full occlusion. The cool sky remains visible to
@@ -48,7 +48,7 @@ export function cover(sc:T.Scene,actor:T.Group,site:number,night:boolean){
  const targets=new Set<T.Object3D>([actor])
  for(const obj of sc.children)if(obj.userData.fence||obj.name==='Flower border')targets.add(obj)
  const ground=sc.getObjectByName('Competition surface') as T.Mesh<T.BufferGeometry,T.Material>
- const projected=(site===0||site===5)&&!night
+ const projected=projectedRoof(site)&&!night
  const sand=ground.userData.groundGrid==='court'
  const tint=coveredFloor(sand)
  const direction=new T.Vector2()

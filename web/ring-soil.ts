@@ -5,7 +5,7 @@ import {divots,rootWear} from './divots'
 import {litterMap,grainSlope} from './litter'
 import {mastShade} from './mast'
 import {railShade} from './rail-shadow'
-import {arenaLight} from './arena-light'
+import {arenaLight,projectedRoof} from './arena-light'
 import {sward,grassBanks} from './sward'
 import {harrow,sandTraffic} from './harrow'
 import {scannedSoil,tuftContrast} from './footing-scans'
@@ -34,8 +34,8 @@ export function ringSoil(scene:T.Scene,c:Course,low:boolean,sun:T.Vector3){
   rakedWear.set(mat,map)
   mat.addEventListener('dispose',()=>map.dispose())
  }
- // In Athens the projected shadow includes the lattice and pole.
- const mast=c.circuit?.site?mastShade(c.circuit.site,c.night):undefined
+ // For these roofs the projected shadow includes the lattice and pole.
+ const mast=c.circuit?.site&&!projectedRoof(c.circuit.site)?mastShade(c.circuit.site,c.night):undefined
  const incidence=arenaLight(c.circuit?.site??0,c.night)
  const fine=low&&sand?undefined:litterMap(sand,low)
  if(fine){

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {box,clip} from './mesh'
-import {imprint} from './fence-light'
+import {roofShadow,sampleRoof} from './roof-shadow'
 import {daylightAxis} from './mast'
 
 // Share the actual roof frame with the sand and the moving subjects.
@@ -34,37 +34,7 @@ export function barrelFrame(root:T.Group,panes?:T.Group){
  }
 }
 
-const width=576,height=768,stride=4
 let light:Float32Array|undefined
-
-// At a throw of 35 metres, direct light through a hazy pane has a soft
-// edge. Approximate the angular distribution with three box convolutions
-// on each axis. Sub-pixel mullions survive the 4 by 4 coverage samples.
-export function roofShadow(frame:T.Group,sun:T.Vector3){
- const full=width*stride
- const mask=new Uint8Array(full*height*stride)
- imprint(mask,full,sun,frame)
- const a=new Float32Array(width*height),b=new Float32Array(a.length)
- for(let j=0;j<height;j++)for(let i=0;i<width;i++){
-  let covered=0
-  for(let k=0;k<stride;k++){
-   const n=(j*stride+k)*full+i*stride
-   for(let m=0;m<stride;m++)covered+=mask[n+m]
-  }
-  a[j*width+i]=covered/(stride*stride*255)
- }
- for(let pass=0;pass<3;pass++){
-  for(let i=0;i<a.length;i++){
-   const x=i%width
-   b[i]=(a[i-(x?1:0)]+a[i]+a[i+(x===width-1?0:1)])/3
-  }
-  for(let i=0;i<a.length;i++){
-   a[i]=(b[i<width?i:i-width]+b[i]+b[i+width>=a.length?i:i+width])/3
-  }
- }
- return a
-}
-
 export function palaceLight(){
  if(!light){
   const frame=new T.Group()
@@ -73,13 +43,8 @@ export function palaceLight(){
  }
  const grid=light
  return (x:number,z:number)=>{
-  const u=clip((x+45)*width/90-.5,0,width-1),v=clip((z+60)*height/120-.5,0,height-1)
-  const i=Math.min(width-2,Math.floor(u)),j=Math.min(height-2,Math.floor(v))
-  const k=j*width+i,s=u-i,t=v-j
-  const v0=grid[k]+s*(grid[k+1]-grid[k])
-  const v1=grid[k+width]+s*(grid[k+width+1]-grid[k+width])
   // At the sides less of the diffuse sky is visible above the gallery.
   const falloff=clip((Math.abs(x)-32)/13)
-  return 1-.314*(v0+t*(v1-v0))-.119*falloff*falloff*(3-2*falloff)
+  return 1-.314*sampleRoof(grid,x,z)-.119*falloff*falloff*(3-2*falloff)
  }
 }

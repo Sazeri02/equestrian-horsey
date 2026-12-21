@@ -1,6 +1,14 @@
-# Development release · 0.10.413
+# Development release · 0.10.414
 
 ## Current build
+
+The [trusses](../evidence/circuit/shade-414/trusses.jpg), [lamp bank](../evidence/circuit/shade-414/lamps.jpg) and [corner](../evidence/circuit/shade-414/corner.jpg) show build 413 above and 414 below. A shared sunlight projection follows world positions on the grass, horse, rider and fences. It continues past the boundary onto the paving and advertising panels. The steel is opaque and each fabric panel blocks 72% of direct coverage before filtering. The lamp bank retains a separate analytic shadow. The photographers sample the shade at their stations, and spectators use a simpler lookup based on the curved edge of the roof.
+
+The test traces 55,296 rays including the margins beyond the playing surface. Of these, 8,257 meet steel, 18,541 pass through fabric only and 28,498 see open sky. The projected light agrees with the filtered geometric intersections to within one millionth. The Paris glass-roof study still passes all 75,264 checks with the shared filtering code.
+
+Four unpaved triangles beneath the mitred corners now use the adjacent paving texture at every jumping venue. Their geometry stays outside the south gate.
+
+## Previous build · 0.10.413
 
 The [long side](../evidence/circuit/soers-413/stand.jpg), [view from beneath the roof](../evidence/circuit/soers-413/truss.jpg) and [corner mast](../evidence/circuit/soers-413/mast.jpg) show the previous build above and the new roof below. Each stand now carries 30 curved panels. The corner panels step back around the lamp platforms, and the main cables run over a steel saddle to ground anchors. Daytime transmission uses the sun direction, surface slope and distance from the seams, with softer shadows near the main cables. The shading is baked into the fabric when the arena loads. The ground still uses a simplified footprint.
 
