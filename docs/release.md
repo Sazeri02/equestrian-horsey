@@ -1,6 +1,14 @@
-# Development release · 0.10.410
+# Development release · 0.10.411
 
 ## Current build
+
+The tail now lifts earlier on the way up. Flight duration, speed and the individual horse set the strength. The lift travels from the dock to the longer ends. A second movement carries the heavier centre through touchdown on longer efforts, with the loose ends gathering during the rise. The hair still uses a set of curves reconstructed from the replay clock. It does not simulate individual fibres or make contact with a falling rail.
+
+[In flight](../evidence/circuit/suspension-411/crest.jpg) shows Thalia in build 410 above and 411 below. The [half-speed comparison](../evidence/circuit/suspension-411/suspension.mp4) plays the same 90 poses from both builds side by side under studio light, sampled every two simulation ticks. The camera follows the torso.
+
+The side-view study projects the centre of the moving hoof against the central lock. The number of samples closer than 144 mm dropped from 70 of 92 to zero on both detail settings. This is a measure of the outline, separate from the three-dimensional hock clearance check. At Athens Challenge 12 the centre tip now rises 588 mm above its root 125 ms after contact on the detailed model and 587 mm on compact. The reverse seek restores the same measurements. Shoe positions and scoring are unchanged.
+
+## Previous build · 0.10.410
 
 Marcus now has a tapered crop at the nape. His rear webbing turns in under the helmet and clears the ear. Elena keeps a full coil and Marta wears a narrower one. Locks above and behind the ears follow each skull section, with a lighter root tone and tapered tips.
 

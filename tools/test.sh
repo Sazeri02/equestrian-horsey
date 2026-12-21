@@ -152,6 +152,7 @@ npx --no-install tsx tests/tail-rebound.ts
 npx --no-install tsx tests/pose.ts
 npx --no-install tsx tests/combination-pose.ts
 npx --no-install tsx tests/tail-challenge.ts
+npx --no-install tsx tests/tail-flight.ts
 npx --no-install tsx tests/fore-change.ts
 npx --no-install tsx tests/athens-planting.ts
 npx --no-install tsx tests/athens-soil.ts

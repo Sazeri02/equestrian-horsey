@@ -175,6 +175,16 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
   const release=gathering?clip(loose)**(1-.15*ramp((.50-touch)/.14)):loose
   const effort=clip((flight-.803)/.151)
   const carriage=[1,.84,.94,.76,1.08,.89][which]
+  // Raising the dock into suspension sends a bend towards the
+  // loose ends. Rebuild its phase from elapsed flight and length
+  // along the lock, including the delay between heavy and fine hair.
+  const air=flight>0&&touch<0?1+touch/flight:0
+  const arch=air>0?(.46+.20*effort)*(.87+.13*carriage)*(.73+.27*drive):0
+  // On longer efforts the weight of the middle keeps travelling up
+  // after the dock has turned. Let it rejoin before hind support,
+  // with less carry in a combination.
+  const inertia=touch>-.143&&touch<.58?.194*ramp((flight-.897)/.026)*carriage*release:0
+  const cohesion=1-1.1*inertia*pulse(touch-.162,.143)*ramp((touch+.14)/.136)
   const kick=carriage*effort*(.82+.18*drive)
   const envelope=clip((touch+.59)/.21)*clip((.46-touch)/.16)
   // Let the long hair stream behind at contact. Ease the
@@ -237,7 +247,10 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
     // Share the bend at the root, then let lighter bundles ride up
     // as the heavy centre drops. Integrate each link at full length.
     const shaft=weight*(1-ramp((f-.37)/.34))*(1-.4*lag*ramp((f-.12)/.36))
-    const desired=sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
+    const elapsed=air-(.121*f+.018*delay)
+    const carryUp=arch?arch*ramp((elapsed-.054)/.353)*(1-ramp((elapsed-.566)/.282))*(1.17-.43*f):0
+    const through=inertia?inertia*(.49+f)*ramp((time+.143-.033*f)/.214)*(1-ramp((time-.205-.026*f)/.206)):0
+    const desired=through+carryUp+sweep-.325-1.105*(1-Math.exp(-10*f))-.098*Math.sin(5*f)
        +beat*(.116+.184*f)*(1-release*pulse(touch-.136,.243))+wind*(.28+.91*f)+.14*beat*waveAt(4.55*f+.73*delay)-drape
        +(.68+.73*f-shaft)*lift+stroke+carry-.105*settle+backPitch*(1-Math.exp(-5*f))
     const swing=.095*Math.sin(t*2.3-4*f)+.36*waveAt(4.66*f)*beat*f+
@@ -266,7 +279,9 @@ export function plume(parent:T.Object3D,low:boolean,which=0){
    a.binormal.crossVectors(tangent,a.normal)
    // Successive groups of locks ride the pressure wave at slightly
    // different times. Use the same impulse on every seek and on both LODs.
-   const gust=.049*release*pulse(age+.042,.153)+.033*momentum*pulse(age-.056,.129)
+   // The centre stretches the fan on longer flights. Keep the
+   // loose locks together through the fastest part of that rise.
+   const gust=(.049*release*pulse(age+.042,.153)+.033*momentum*pulse(age-.056,.129))*cohesion
    const flare=turn?.063*turn*(1+Math.cos(phase-2.71*f)):0
    a.burst=f*(gust+flare*.65)*drive
    a.fan=f*(.022*drive*f+gust+flare)

@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const p=await b.newPage()
- await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
- await p.waitForFunction(()=>!!window.inspect)
+ await p.route('**/landing.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}))
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'landing.html')
  const data=await p.evaluate(async()=>{
   const {pair}=await import('/web/pair.ts'),{Run}=await import('/web/run.ts')
   const {GLTFLoader}=await import('/tests/hem-model.ts')
