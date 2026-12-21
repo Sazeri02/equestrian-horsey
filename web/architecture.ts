@@ -1,3 +1,4 @@
+import {soers} from './soers'
 import {barrelFrame} from './glass-roof'
 import {lunette,palaisArcade} from './grand-palais'
 import {passage} from './passage'
@@ -349,18 +350,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    if(long)palms(g,w)
   }else if(scene==='cable'){
    gallery(g,w,13,ivory,trim,1)
-   if(long){
-    const h=(x:number)=>13.4+.00172*x*x
-    for(let x=-60;x<60;x+=4){
-     span(g,ivory,x,h(x),x+4,h(x+4),-12,.43,22)
-     span(g,trim,x,h(x)-.28,x+4,h(x+4)-.28,-1,.44,.25)
-     box(g,stone,x,h(x)-.42,-12,.23,.57,22)
-     const y=16+.0046*x*x
-     span(g,ink,x,y,x+4,16+.0046*(x+4)**2,-4,.16,.24)
-     box(g,ink,x,(y+h(x))/2,-4,.076,y-h(x),.088)
-    }
-    for(const j of [-1,1])rod(g,ivory,V(j*56,2,-14),V(j*60,33,-4),.63,.28)
-   }
+   if(long)soers(g,trim,gold,night)
   }else if(scene==='alpine'){
    const n=long?7:5
    for(let i=0;i<n;i++){

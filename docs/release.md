@@ -1,6 +1,12 @@
-# Development release · 0.10.412
+# Development release · 0.10.413
 
 ## Current build
+
+The [long side](../evidence/circuit/soers-413/stand.jpg), [view from beneath the roof](../evidence/circuit/soers-413/truss.jpg) and [corner mast](../evidence/circuit/soers-413/mast.jpg) show the previous build above and the new roof below. Each stand now carries 30 curved panels. The corner panels step back around the lamp platforms, and the main cables run over a steel saddle to ground anchors. Daytime transmission uses the sun direction, surface slope and distance from the seams, with softer shadows near the main cables. The shading is baked into the fabric when the arena loads. The ground still uses a simplified footprint.
+
+At both detail settings, 2,640 ray pairs checked the two surfaces of the panels. The nearest sampled lighting platform vertex was 369 mm from the roof structure. The reflection study traced 905 window rays through the Aachen scene. None reached the traversal limit.
+
+## Previous build · 0.10.412
 
 In the [side view](../evidence/circuit/fold-412/flexion.jpg) and [front three-quarter view](../evidence/circuit/fold-412/front.jpg), compare the earlier pose above with the revised pose below. The shoulder moves relative to the rib cage through the jump. The folded knee turns out by up to 3.7° around the elbow–fetlock line. The knee helper follows the forearm a little more closely during flexion. The jump remains an authored motion fitted to the simulated shoe path.
 
