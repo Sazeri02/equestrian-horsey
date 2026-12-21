@@ -1,6 +1,12 @@
-# Development release · 0.10.383
+# Development release · 0.10.384
 
 ## Current build
+
+Outdoor arenas and the dressage court use 72 recessed reflectors per venue. Each dish has a central socket, a dark seal and a turned aluminium surface that catches the environment as the camera moves. The visor and braced head tilt towards the course while the maintenance platform stays level. Night lamps keep their powered optics.
+
+The jumping surface, horse and obstacles share the added platform shadow. The dressage court projects the frame directly. `npx tsx tests/reflector.ts` tests alignment against the seven daylight jumping directions at both detail levels. Frame and optics together use two draws, with 15,376 triangles in full detail and 6,576 in compact. The [comparison](../evidence/circuit/masts-384/gantry.jpg) shows 383 on the left, 384 on the right and a longer lens below.
+
+## Previous build · 0.10.383
 
 Cross-country now projects the receiving slope from launch speed, direction and airtime. The change in ground height sets the vertical impulse. A bump underneath the horse affects hoof clearance and no longer lifts the whole horse in midair. Both heights survive a save or rewind above a fence. Older replays use their original flight and checkpoint formats.
 

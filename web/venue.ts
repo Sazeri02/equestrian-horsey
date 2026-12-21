@@ -12,7 +12,8 @@ import {gunwale} from './caique'
 import {droplets} from './droplets'
 import {ultramarine} from './courtyard'
 import {housing,results} from './lamps'
-import {bankYaw,bankPitch,bankHeight,daylightAxis,mastShade} from './mast'
+import {coldDish,daylightBank} from './reflector'
+import {daylightAxis,mastShade} from './mast'
 import {canopyStrength,grassLight,grassBanks} from './sward'
 import {verge} from './verge'
 import {surface,caustics} from './open-water'
@@ -503,16 +504,23 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
   cells(sc,seat(true),backs,26)
  }else cells(sc,seat(true,true),[...seats,...backs],34)
  const tower=group(sc)
- for(let side of [-1,1])for(let end of [-1,1]){
-  if(['hall','glass'].includes(stop.scene))continue
-  let x=side*(W+5),z=z0+end*(L-3)
-  rod(tower,metal,V(x,0,z),V(x,c.night?19.31:22,z),.295,.154)
-  if(c.night){lightBank(sc,tower,x,z);continue}
-  const lights=group(tower,x,bankHeight,z)
-  lights.rotation.set(bankPitch,bankYaw(x,z-z0),0,'YXZ')
-  for(const y of [-.9,0,.9])box(lights,0x343941,0,y,0,5.64,.096,.14)
-  for(const u of [-1.54,1.54])box(lights,metal,u,0,-.13,.126,2.52,.16)
-  for(let i=0;i<18;i++)box(lights,0xaeb5b4,(i%6-2.5)*.935,(Math.floor(i/6)-1)*.9,.22,.79,.66,.24)
+ const outdoor=!['hall','glass'].includes(stop.scene)
+ const optics=outdoor&&!c.night?{
+  root:group(sc),dish:coldDish(performanceMode),
+  silver:new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.32})
+ }:undefined
+ if(outdoor)for(let side of [-1,1])for(let end of [-1,1]){
+  const x=side*(W+5),z=z0+end*(L-3)
+  if(optics)daylightBank(tower,optics.root,optics.dish,optics.silver,x,z,z0,performanceMode)
+  else{
+   rod(tower,metal,V(x,0,z),V(x,19.31,z),.295,.154)
+   lightBank(sc,tower,x,z)
+  }
+ }
+ if(optics){
+  bake(optics.root)
+  optics.root.name='Daylight reflectors'
+  optics.root.children[0].castShadow=false
  }
  tower.userData.courtCaster=dress
  bake(tower,true)

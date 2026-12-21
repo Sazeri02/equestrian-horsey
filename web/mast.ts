@@ -19,6 +19,9 @@ export function mastShade(site:number,night:boolean){
  const x=dx<0?50:-50,z=dz<0?57:-57
  const cx=x+bankHeight*dx,cz=z+bankHeight*dz
  const yaw=bankYaw(x,z),c=Math.cos(yaw),s=Math.sin(yaw)
+ // A horizontal service platform projects as a translated rectangle,
+ // whereas the tilted door of each housing foreshortens on the turf.
+ const landingX=x+19.21*dx-1.17*s,landingZ=z+19.21*dz-1.17*c
  const px=Math.sin(bankPitch),py=Math.cos(bankPitch)
  const ux=c,uz=-s,vx=s*px+dx*py,vz=c*px+dz*py
  const det=ux*vz-uz*vx
@@ -33,7 +36,13 @@ export function mastShade(site:number,night:boolean){
   const h=(a*dx+b*dz)/len
   if(h<0||h>29)return 0
   const pole=Math.abs(a*dz-b*dx)/Math.sqrt(len)
-  let shade=h<=22?edge(pole-(.295-.141*h/22),.06+.012*h):0
+  let shade=h<=19.48?edge(pole-(.295-.0063*h),.06+.012*h):0
+  const rx=u-landingX,rz=v-landingZ
+  if(Math.abs(rx)<3.1&&Math.abs(rz)<3.1){
+   const across=edge(Math.abs(rx*c-rz*s)-2.76,.27)
+   const depth=edge(Math.abs(rx*s+rz*c)-.465,.27)
+   shade=Math.max(shade,across*depth)
+  }
   const X=u-cx,Z=v-cz
   const i=(X*vz-Z*vx)/det,j=(Z*ux-X*uz)/det
   if(Math.abs(i)<3.15&&Math.abs(j)<1.81){
