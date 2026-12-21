@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.433** Cinematic now traces daylight through the air between the camera and the ring. Sunlit dust picks up the colour of the sky and low sun. Roofs, stands and trees interrupt the light.
+**Development build 0.10.434** Outdoor night rides in Cinematic now pick up the pale blue and amber of the floodlights in the air above the course.
+
+Build 0.10.433 Cinematic now traces daylight through the air between the camera and the ring. Sunlit dust picks up the colour of the sky and low sun. Roofs, stands and trees interrupt the light.
 
 Build 0.10.432 The riders’ eyelids now wrap over the curved eye. [Watch a blink in slow motion](evidence/circuit/orbit-432/blink.mp4).
 

@@ -107,16 +107,39 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
      // Match WebGL's lower-left 4 by 4 lattice after the Y flip.
      const xy=vec2(at.x,screenSize.y.sub(at.y).sub(1)).add(.5)
      const jitter=xy.mod(4).dot(vec2(.25,.5625)).fract().toVar()
-     const density=vec2(0).toVar()
-     Loop(airSteps,({i})=>{
-      const uvw=start.add(stepUV.mul(float(i).add(jitter)))
-      density.addAssign(texture3D(air.field,uvw,float(0)).rg)
-     })
-     const cosine=ray.dot(uniform(air.sun)).clamp(-1,1)
-     const phase=float(1.36).sub(cosine.mul(1.2)).pow(-1.5).mul(.2176).add(.56)
-     const opacity=length.mul(density.y).mul(-air.extinction).exp().oneMinus()
-     const scatter=uniform(air.direct).mul(phase).mul(density.x.div(density.y.max(.0001))).add(uniform(air.diffuse))
-     c.assign(mix(c,scatter,opacity))
+     if(air.towers){
+      const towers=uniform(air.towers)
+      const energy=vec4(0).toVar(),moment=vec4(0).toVar()
+      Loop(airSteps,({i})=>{
+       const t=float(i).add(jitter)
+       const e=texture3D(air.field,start.add(stepUV.mul(t)),float(0)).toVar()
+       energy.addAssign(e.mul(e))
+       moment.addAssign(e.mul(e).mul(t))
+      })
+      // Mean position of the lit volume on each of the four beams.
+      const offset=uniform(air.origin).sub(eye.mul(vec4(0,0,0,1)).xyz)
+      const t=moment.mul(length).div(energy.max(.00001)).toVar()
+      const x=vec4(-1,-1,1,1).mul(towers.x).add(offset.x).sub(t.mul(ray.x)).toVar()
+      const z=vec4(-1,1,-1,1).mul(towers.z).add(offset.z).sub(t.mul(ray.z)).toVar()
+      const y=vec4(towers.y.add(offset.y)).sub(t.mul(ray.y)).toVar()
+      const a=x.mul(ray.x).add(y.mul(ray.y)).add(z.mul(ray.z)).div(x.mul(x).add(y.mul(y)).add(z.mul(z)).add(4).sqrt())
+      const phase=vec4(1.36).sub(a.mul(1.2)).pow(-1.5).mul(.288).add(.55)
+      const light=energy.mul(phase).div(airSteps).toVar()
+      const total=vec3(1,.84,.62).mul(light.x.add(light.y)).add(vec3(.70,.88,1).mul(light.z.add(light.w)))
+      const opacity=length.mul(-air.extinction*airSteps).exp().oneMinus()
+      c.assign(mix(c,uniform(air.diffuse).add(uniform(air.direct).mul(total)),opacity))
+     }else{
+      const density=vec2(0).toVar()
+      Loop(airSteps,({i})=>{
+       const uvw=start.add(stepUV.mul(float(i).add(jitter)))
+       density.addAssign(texture3D(air.field,uvw,float(0)).rg)
+      })
+      const cosine=ray.dot(uniform(air.sun)).clamp(-1,1)
+      const phase=float(1.36).sub(cosine.mul(1.2)).pow(-1.5).mul(.2176).add(.56)
+      const opacity=length.mul(density.y).mul(-air.extinction).exp().oneMinus()
+      const scatter=uniform(air.direct).mul(phase).mul(density.x.div(density.y.max(.0001))).add(uniform(air.diffuse))
+      c.assign(mix(c,scatter,opacity))
+     }
     }
     return vec4(c,1)
    }

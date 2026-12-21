@@ -25,7 +25,7 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
   depthTest:false,depthWrite:false,defines:{TRACK:Number(contacts||panOnly),RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
   uniforms:{
    airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},
-   airField:{value:null as T.Data3DTexture|null},airSun:{value:new T.Vector3()},
+   towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},airSource:{value:new T.Vector3()},
    airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()},pan:{value:new T.Vector2()},focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
@@ -45,9 +45,9 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
    #if CONTACTS
    uniform mat4 airWorld;
    uniform highp sampler3D airField;
-   uniform vec3 airSun,airDirect,airDiffuse,airStep;
+   uniform vec3 airSource,airDirect,airDiffuse,airStep,towers;
    uniform float extinction;
-   vec3 daylight(vec2 uv,vec3 c){
+   vec3 atmosphere(vec2 uv,vec3 c){
     if(extinction<=0.)return c;
     vec3 path=mat3(airWorld)*positionAt(uv);
     float span=length(path);
@@ -57,10 +57,35 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
     vec3 stepUV=ray*stride*airStep;
     // A fixed sub-pixel pattern keeps the view repeatable on seek.
     float jitter=fract(dot(mod(gl_FragCoord.xy,4.),vec2(.25,.5625)));
+    if(towers.y>0.){
+     // Integrate the four beams together. Evaluate the phase function at
+     // the irradiance-weighted distance along the ray for each light.
+     vec4 energy=vec4(0.),moment=vec4(0.);
+     for(int i=0;i<${airSteps};i++){
+      float t=float(i)+jitter;
+      vec4 e=textureLod(airField,start+stepUV*t,0.);
+      energy+=e*e;
+      moment+=e*e*t;
+     }
+     vec3 offset=airSource-airWorld[3].xyz;
+     vec4 x=offset.x+towers.x*vec4(-1.,-1.,1.,1.);
+     vec4 z=offset.z+towers.z*vec4(-1.,1.,-1.,1.);
+     float y=offset.y+towers.y;
+     vec4 t=moment*(stride/max(energy,vec4(.00001)));
+     x-=ray.x*t;
+     z-=ray.z*t;
+     vec4 v=y-ray.y*t;
+     vec4 a=(x*ray.x+v*ray.y+z*ray.z)*inversesqrt(x*x+v*v+z*z+4.);
+     vec4 phase=.55+.288*pow(1.36-1.2*a,vec4(-1.5));
+     vec4 light=energy*phase/${airSteps}.;
+     vec3 total=vec3(1.,.84,.62)*(light.x+light.y)+vec3(.70,.88,1.)*(light.z+light.w);
+     float opacity=1.-exp(-extinction*stride*${airSteps}.);
+     return mix(c,airDiffuse+airDirect*total,opacity);
+    }
     vec2 density=vec2(0.);
     for(int i=0;i<${airSteps};i++)
      density+=textureLod(airField,start+stepUV*(float(i)+jitter),0.).rg;
-    float cosTheta=clamp(dot(ray,airSun),-1.,1.);
+    float cosTheta=clamp(dot(ray,airSource),-1.,1.);
     float phase=.56+.2176*pow(1.36-1.2*cosTheta,-1.5);
     float opacity=1.-exp(-extinction*stride*density.y);
     vec3 scatter=airDiffuse+airDirect*phase*(density.x/max(density.y,.0001));
@@ -230,7 +255,7 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
     c*=contact(uv);
     if(focus>0.)c=riderLens(uv,c);
     else if(pan.y>0.)c=panningLens(uv,c);
-    c=daylight(uv,c);
+    c=atmosphere(uv,c);
     #elif TRACK
     if(pan.y>0.)c=panningLens(uv,c);
     #endif
@@ -253,7 +278,9 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
    u.airField.value=air?.field??null
    u.extinction.value=air?.extinction??0
    if(air){
-    u.airSun.value.copy(air.sun)
+    if(air.towers)u.towers.value.copy(air.towers)
+    else u.towers.value.setScalar(0)
+    u.airSource.value.copy(air.towers?air.origin:air.sun)
     u.airDirect.value.copy(air.direct)
     u.airDiffuse.value.copy(air.diffuse)
    }

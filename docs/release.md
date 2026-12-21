@@ -1,6 +1,12 @@
-# Development release · 0.10.433
+# Development release · 0.10.434
 
 ## Current build
+
+Each of the four outdoor banks has its own channel in a 4.22 MiB volume. Their positions and aiming directions follow the 21 m masts and tilted frames. The beam softens at its edge and falls away below the visor. Square-root encoding keeps the faint light at the opposite rail. The camera integrates the energy and mean distance along each beam before evaluating forward scattering at that distance. Opaque surfaces stop the view ray. Each bank is treated as one source and the light field omits shadows from obstacles.
+
+See the warmer [west bank](../evidence/circuit/floodlight-434/warm.jpg) and cooler views in [Doha](../evidence/circuit/floodlight-434/doha.jpg) and [Athens](../evidence/circuit/floodlight-434/athens.jpg), with the previous appearance above the new one. The camera chart checks the two tints, unobstructed central view, close neutral panel and restoration after turning. Tests also compare all four channels to the fixture angles and distance falloff at two sets of mast positions.
+
+## Previous build · 0.10.433
 
 Cinematic on WebGL 2 and WebGPU integrates single scattering in the eight daytime jumping arenas and the dressage court. A 160 × 36 × 192 m field stores lit and total density separately. Four shadow queries per cell soften narrow structures. Rays through porous tree crowns attenuate light according to the length of the path inside the foliage. The field takes 2.11 MiB before driver padding. It is generated at load and released with the arena.
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {airlight,airScale} from '../web/airlight'
+import {airlight,airScale,floodAir} from '../web/airlight'
 import {galleryShade} from '../web/gallery-shade'
 import {bake,box,V} from '../web/mesh'
 
@@ -60,4 +60,37 @@ for(const low of [true,false]){
  assert.equal(at(0,12),1)
  assert.equal(at(4,2),1)
  air.field.dispose()
+}
+
+// Check all four channel assignments and the angular edges of each
+// bank using explicit angles from the visible fixture to the ground.
+for(const [w,d,mid] of [[50,57,0],[25,37,-30]]){
+ const {field}=floodAir(w,d,mid)
+ const {width,height,depth,data}=field.image
+ const ray=V(),to=V()
+ let off=0,full=0,shoulder=0
+ for(let k=0;k<4;k++){
+  const side=k<2?-1:1,end=k%2?1:-1
+  const source=V(w*side,21,mid+d*end)
+  const target=V((w-31)*side,0,mid+(d-32)*end).sub(source)
+  for(let i=0;i<width;i+=3)for(let j=0;j<height;j+=2)for(let l=0;l<depth;l+=3){
+   const actual=data[4*((l*height+j)*width+i)+k]
+   ray.copy(to.set(i+.5-width/2,j+.5,l+.5-depth/2)).sub(source)
+   const angle=ray.angleTo(target),down=ray.angleTo(V(0,-1,0))
+   if(down>Math.PI/2||angle>Math.acos(.76)){
+    assert.equal(actual,0);off++
+   }else{
+    const peak=255/Math.hypot(1,ray.length()/12)
+    if(angle<Math.acos(.964)&&down<Math.acos(.13)){
+     assert.equal(actual,Math.round(peak));full++
+    }else{
+     assert(actual<=Math.round(peak))
+     if(actual>0&&actual<Math.round(peak))shoulder++
+    }
+   }
+  }
+ }
+ console.log({w,d,mid,off,full,shoulder})
+ assert(off>120000&&full>2500&&shoulder>7500)
+ field.dispose()
 }

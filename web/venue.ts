@@ -1,4 +1,4 @@
-import {airlight} from './airlight'
+import {airlight,floodAir} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
 import {bridgeKey,bridgeFill,bridgeRim} from './bridge-light'
@@ -495,6 +495,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
    }
   }
  }
+ const outdoor=!['hall','glass'].includes(stop.scene)
+ const mastX=W+5,mastZ=L-3
  const weather=dress?courtFlags(sc,c,performanceMode,posts):boundary
  if(dress)judgesBoxes(structure,performanceMode)
  glazing(sc,structure,c.night,stop.scene==='hall'||stop.scene==='glass','Broadcast windows')
@@ -504,6 +506,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
   const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,c.g[0].p[0])]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,dress?orchard():garden(c.circuit?.site??0))
+  if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
   galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
   if(athensDay||dress){
    // The canopy shadow reaches the seats before it reaches eye level.
@@ -532,13 +535,12 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
   cells(sc,seat(true),backs,26)
  }else cells(sc,seat(true,true),[...seats,...backs],34)
  const tower=group(sc)
- const outdoor=!['hall','glass'].includes(stop.scene)
  const optics=outdoor&&!c.night?{
   root:group(sc),dish:coldDish(performanceMode),
   silver:new T.MeshStandardMaterial({vertexColors:true,metalness:.68,roughness:.32})
  }:undefined
  if(outdoor)for(let side of [-1,1])for(let end of [-1,1]){
-  const x=side*(W+5),z=z0+end*(L-3)
+  const x=side*mastX,z=z0+end*mastZ
   if(optics)daylightBank(tower,optics.root,optics.dish,optics.silver,x,z,z0,performanceMode)
   else{
    rod(tower,metal,V(x,0,z),V(x,19.31,z),.295,.154)

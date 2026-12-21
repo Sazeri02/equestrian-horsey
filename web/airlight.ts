@@ -2,6 +2,7 @@
 // illuminated density and total density separately so hardware filtering
 // stays linear across the edge of a shaft and at the top of the volume.
 import * as T from 'three'
+import {bankAxis} from './floodlights'
 import type {Plant} from './groves'
 import {crownsAlong} from './park-light'
 import {ramp} from './grip'
@@ -11,11 +12,10 @@ const width=160,height=36,depth=192
 export const airScale=new T.Vector3(1/width,1/height,1/depth)
 export type Airlight={
  field:T.Data3DTexture
- sun:T.Vector3
  direct:T.Vector3
  diffuse:T.Vector3
  extinction:number
-}
+}&({sun:T.Vector3,towers?:never}|{origin:T.Vector3,towers:T.Vector3})
 type Cover=(x:number,y:number,z:number)=>number
 type Sky={sun:T.Vector3,soft:boolean,late:boolean,key:number,sky:number}
 
@@ -73,4 +73,43 @@ export function airlight(light:Sky,cover:Cover,trees:Plant[]=[]):Airlight{
  direct.multiplyScalar(light.soft?.24:light.late?.56:.44)
  diffuse.multiplyScalar(light.soft?.28:.21)
  return {field,sun,direct,diffuse,extinction:light.late?.00131:light.soft?.0012:.00087}
+}
+// One channel per outdoor bank. Preserve the direction and colour of
+// each source even where all four overlap above the centre line.
+export function floodAir(halfWidth:number,halfLength:number,mid:number):Airlight{
+ const data=new Uint8Array(width*height*depth*4)
+ const towers=new T.Vector3(halfWidth,21,halfLength)
+ const origin=new T.Vector3(0,0,mid)
+ let channel=0
+ for(const side of [-1,1])for(const end of [-1,1]){
+  const axis=bankAxis(side,end).normalize()
+  const sx=side*towers.x,sz=mid+end*towers.z
+  // A dish throws a broad beam into its quarter. The top visor
+  // cuts off light above the horizontal. Limit the near-field gain
+  // over the area of the whole 5.8 m wide bank.
+  for(let l=0;l<depth;l++){
+   const z=sz-(l+.5-depth*.5)
+   for(let j=0;j<towers.y;j++){
+    const y=towers.y-j-.5
+    let k=channel+4*width*(j+height*l)
+    for(let i=0;i<width;i++,k+=4){
+     const x=sx-(i+.5-width*.5)
+     const r2=x*x+y*y+z*z
+     const length=Math.sqrt(r2),cosine=(x*axis.x+y*axis.y+z*axis.z)/length
+     if(cosine<=.76)continue
+     const beam=ramp(cosine,.76,.964)*ramp(y/length,0,.13)
+     // Store sqrt(irradiance) to resolve the faint tails of
+     // the beams, with inverse-square falloff softened over 12 m.
+     data[k]=Math.round(255*Math.sqrt(beam*144/(r2+144)))
+    }
+   }
+  }
+  channel++
+ }
+ const field=new T.Data3DTexture(data,width,height,depth)
+ field.name='Arena floodlight beams'
+ field.minFilter=field.magFilter=T.LinearFilter
+ field.needsUpdate=true
+ return {field,towers,origin,direct:new T.Vector3(.93,.97,1),
+  diffuse:new T.Vector3(.029,.034,.049),extinction:.00073}
 }
