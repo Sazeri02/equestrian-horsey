@@ -1,3 +1,4 @@
+import {contactSeat} from './saddler'
 import {taper,openLeg} from './thigh-line'
 import {extensionSkin,trailSkin} from './trail-skin'
 import {roll as thighRoll,closure} from './thigh-roll'
@@ -53,7 +54,7 @@ import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
 const pi=Math.PI,{sin,cos}=Math
-const hide=material(0x25150f,.36),dark=material(0x150f11,.46),brass=material(0xe3b878,.25,.72),edge=0xb09066
+const hide=material(0x25150f,.36),dark=material(0x150f11,.46),brass=material(0xe3b878,.25,.72)
 const boot=material(0x161315,.29),ivory=material(0xf9f5e6,.84)
 const eye=material(0x100906,.14),lid=0x3a1e16
 const sx=[-1,1]
@@ -191,14 +192,11 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const strap=girth(saddle,low)
  const tack=group(saddle)
  const drawPad=saddlecloth(saddle,silk,xc?undefined:number,low,!!field?.circuit)
+ const calf=contactSeat(tack,low)
  for(const side of sx){
-  flap(tack,side,hide,low)
-  oval(tack,hide,.219,1.43,.334*side,.061,.16,.048).rotation.z=-.35
-  frontPanel(tack,side,low,hide,dark,brass,edge)
+  flap(tack,side,calf,low)
+  frontPanel(tack,side,dark,brass)
  }
- oval(tack,hide,-.023,1.614,0,.32,.059,.208)
- oval(tack,dark,-.251,1.635,0,.095,.049,.169).rotation.z=-.37
- oval(tack,hide,.232,1.658,0,.092,.044,.144).rotation.z=.28
  bake(tack)
  const nostrils:((value:number)=>void)[]=[]
  const cover=field?.circuit&&mount===2&&!xc&&!dress?cotton(low,true):undefined

@@ -176,6 +176,7 @@ npx --no-install tsx tests/athens-soil.ts
 npx --no-install tsx tests/terrace-groups.ts
 npx --no-install tsx tests/ribcage.ts
 npx --no-install tsx tests/girth.ts
+npx --no-install tsx tests/saddler.ts
 npx --no-install tsx tests/tread.ts
 npx --no-install tsx tests/tendons.ts
 npx --no-install tsx tests/hock-profile.ts

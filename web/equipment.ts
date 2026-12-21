@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {V,mesh,loft,curve,group,oval,bake,box,rand} from './mesh'
+import {V,mesh,curve,group,oval,bake,box,rand} from './mesh'
 
 // A 50 mm repeat, with two lines of stitching meeting on the diagonal.
 // The print uses the same coordinates as the padded relief. Filtering
@@ -257,13 +257,7 @@ export function shell(face:T.Group,rider:number){
  bake(frame,true)
 }
 
-export function frontPanel(tack:T.Group,side:number,low:boolean,hide:T.Material,dark:T.Material,brass:T.Material,edge:number){
-  // The front panel connects the pommel to the knee roll. A broad
-  // girth follows the barrel and tucks under the flap at the top.
-  loft(tack,hide,[[1.313,.049,.021,.228,.364*side],[1.392,.078,.032,.203,.350*side],[1.49,.082,.043,.184,.309*side],[1.562,.11,.057,.161,.231*side],[1.604,.139,.062,.155,.151*side],[1.641,.114,.045,.178,.087*side]])
-  if(!low){
-   curve(tack,edge,[[.269,1.372,.377*side],[.247,1.459,.349*side],[.231,1.531,.292*side],[.23,1.595,.206*side],[.257,1.628,.114*side]],.0015,20,5)
-  }
+export function frontPanel(tack:T.Group,side:number,dark:T.Material,brass:T.Material){
   box(tack,dark,.248,1.308,.392*side,.081,.095,.008)
   for(const dx of [-.026,.026])box(tack,brass,.249+dx,1.306,.398*side,.005,.045,.006)
   for(const dy of [-.022,.022])box(tack,brass,.249,1.306+dy,.398*side,.057,.005,.006)

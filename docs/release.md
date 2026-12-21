@@ -1,6 +1,14 @@
-# Development release · 0.10.437
+# Development release · 0.10.438
 
 ## Current build
+
+The new seat follows eighteen cross sections from cantle to pommel. One closed mesh replaces the three overlapping cushions. The forward flaps rise smoothly over the knee pads. A periodic calfskin normal map covers the seat and both flaps, with 264 stitches around the upper edge. Performance retains the shape and binding with fewer sections and no grain texture.
+
+[Seat and knee rolls](../evidence/circuit/saddler-438/seat.jpg) and [mounted on approach and in flight](../evidence/circuit/saddler-438/support.jpg) show the previous build above the new one. The saddle stays rigid and the girth buckle still has a square backing.
+
+Run `npx --no-install tsx tests/saddler.ts` to check the closed shell, left and right bearing heights, grain and disposal. With Vite running, `node tests/saddlery.mjs` records six views and checks that the approach frame survives a seek. Repeat with `GPU=1` or `LOW=1`.
+
+## Previous build · 0.10.437
 
 The new left and right corrective shapes follow the angle of the thigh, lower leg and stifle relative to the trunk. They taper away as the leg reaches and folds. The shape eases off at speed and progressively hands over to the jump fold on takeoff. Across five Athens efforts its influence changed by at most 14.9 percentage points per simulation tick, and seeking to three earlier poses reproduced both weights exactly. The body, short hairs and normals share the field, with a softer highlight on the outside of the thigh. The dock, hocks, hoof targets and physics remain fixed. The crease is still visible when the joint closes.
 

@@ -118,31 +118,59 @@ export function saddlecloth(root:T.Group,silk:T.Material,number:number|undefined
  }
 }
 
-// Draw the flap over the same cross sections as the pad. The flap
-// widens towards the seat and wraps the last few cm over the spine.
+// One continuous hide over the foam knee roll. Sample by distance
+// from the leading edge to keep the stitching and the roll parallel.
 export function flap(tack:T.Group,side:number,hide:T.Material,low:boolean){
- const p=[],uv=[],idx=[],n=low?10:22
- const widths=[
-  [.035,.162],[-.011,.221],[-.033,.236],[-.059,.251],
-  [-.089,.263],[-.133,.279],[-.181,.27],[-.233,.252],
-  [-.266,.237],[-.277,.226],[-.266,.213]]
- const points:number[][]=[]
- for(let i=0;i<widths.length;i++){
-  const [y,z,left,right]=rows[i+3],[a,b]=widths[i]
-  function surface(x:number){
+ const p=[],uv=[],idx=[],colors:number[]=[],n=low?16:52,m=low?15:48
+ // Rear, front, offset of roll from front, width and height of foam.
+ const pattern=[
+  [.035,.162,.044,.05,0],[-.011,.221,.047,.055,.002],
+  [-.033,.253,.049,.060,.011],[-.059,.272,.054,.064,.025],
+  [-.089,.282,.064,.069,.032],[-.133,.284,.073,.077,.036],
+  [-.181,.282,.079,.082,.032],[-.233,.279,.070,.082,.020],
+  [-.266,.269,.064,.078,.012],[-.277,.243,.063,.075,.004],
+  [-.266,.213,.062,.066,0]]
+ const sections=pattern.map((row,i)=>[...rows[i+3],...row])
+ const tint=new T.Color()
+ const rear=[],front=[],inside=[],top=[]
+ let arc=0,lastY=0,lastZ=0
+ for(let i=0;i<=m;i++){
+  const t=10*i/m,j=Math.min(9,Math.floor(t)),f=t-j
+  const values=sections[j].map((a,k)=>{
+   const b=sections[j+1][k]
+   const u=j?(b-sections[j-1][k])*.5:b-a
+   const v=j<9?(sections[j+2][k]-a)*.5:b-a
+   return a+f*(u+f*(3*(b-a)-2*u-v+f*(2*(a-b)+u+v)))
+  })
+  const [y,z,left,right,a,b,centre,radius,h]=values
+  if(i)arc+=Math.hypot(y-lastY,z-lastZ)
+  lastY=y;lastZ=z
+  const angle=Math.atan2(Math.max(0,y-1.305),z*.6)
+  const ny=Math.sin(angle),nz=Math.cos(angle)
+  function surface(x:number,depth=0){
    const u=(x-left)/(right-left)
    const arch=Math.min(1,z/.18)*(.01*Math.cos(4*(u-.5))-.014*(u-.48)**2)
-   const rise=Math.max(0,1-z/.173)
-   return [x,y+.014*rise,side*(z+arch+.012*(1-rise))] as const
+   const roll=Math.max(0,1-((b-x-centre)/radius)**2)
+   const lift=.012+depth+.005*Math.sin(Math.PI*(x-a)/(b-a))+h*roll**2
+   return [x,y+ny*lift,side*(z+arch+nz*lift)]
   }
-  points.push([...surface(a+.008)])
-  for(let j=0;j<=n;j++){
-   const t=j/n
-   const [x,Y,Z]=surface(mix(a,b,t))
-   p.push(x,Y,Z+side*.006*Math.sin(Math.PI*t)*Math.min(1,z/.14))
-   uv.push(t,i/(widths.length-1))
-   const k=i*(n+1)+j
-   if(i&&j){
+  rear.push(surface(a,-.004))
+  front.push(surface(b,-.004))
+  inside.push(surface(a+.009,.0004))
+  if(t>.93&&t<8.8)top.push(surface(Math.max(a+.02,b-centre-radius-.004),.0003))
+  if(i===Math.round(m*.68)&&!low){
+   const [x,y,z]=surface(a+.022,.002)
+   oval(tack,0xb68b51,x,y,z,.008,.007,.005)
+  }
+  for(let l=0;l<=n;l++){
+   const x=mix(a,b,l/n),gap=Math.min(x-a,b-x,arc)
+   const [X,Y,Z]=surface(x)
+   p.push(X,Y,Z);uv.push(X*7.5,arc*7.5)
+   const piping=Math.exp(-((gap/.008)**2))
+   const seam=Math.exp(-(((b-x-centre-radius)/.009)**2))*Math.min(1,h/.012)
+   tint.setHex(0x321d14).multiplyScalar(1-.42*piping-.28*seam).toArray(colors,colors.length)
+   const k=i*(n+1)+l
+   if(i&&l){
     if(side>0)idx.push(k-n-2,k-n-1,k,k,k-1,k-n-2)
     else idx.push(k-n-2,k-1,k,k,k-n-1,k-n-2)
    }
@@ -151,14 +179,13 @@ export function flap(tack:T.Group,side:number,hide:T.Material,low:boolean){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(p,3))
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  g.setIndex(idx);g.computeVertexNormals()
  mesh(tack,g,hide)
- const rim=points.map(([x,y,z])=>[x-.008,y-.003,z-side*.005])
- curve(tack,hide,rim,.008,24,7)
+ for(const rim of [rear,front,[rear[0],front[0]]])curve(tack,0x281610,rim,.0054,32,7)
  if(!low){
-  curve(tack,0x674737,points.map(([x,y,z])=>[x,y,z+side*.0007]),.0014,28,4)
-  const [x,y,z]=points[7]
-  oval(tack,0xb68b51,x+.012,y,z+.004*side,.008,.007,.005)
+  curve(tack,0x795238,inside,.001,48,4)
+  curve(tack,0x66452e,top,.001,48,4)
  }
 }
 
