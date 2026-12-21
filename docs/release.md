@@ -1,6 +1,10 @@
-# Development release · 0.10.370
+# Development release · 0.10.371
 
 ## Current build
+
+The default Follow camera aims 36 mm lower at full approach speed. The change fades with the existing camera advance. The [ten-course check](../tests/pursuit.ts) puts the lowest shoe within the first 94.84% of the frame on every Challenge course at 16:9, leaving over 5% below it. The upright rider proxy keeps over 7.6% above the helmet.
+
+## Previous build · 0.10.370
 
 [Thalia at halt](../evidence/circuit/quarters-370/thalia.jpg) compares 0.10.368 on the left with 0.10.370 on the right. [All six mounts](../evidence/circuit/quarters-370/herd.jpg) appear in stable order. The profile change sits above the fold of the hind leg. The tail attachment, saddle, leg lengths and shoe anchors stay in place. The new stance comes from revision 19 in build 369.
 

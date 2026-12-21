@@ -47,6 +47,7 @@ export function chaseFrame(f:ReturnType<ReturnType<typeof pursuit>>,dist:number,
  const advance=pace*(1-.31*air*air*(3-2*air))
  const back=dist-f.inset-.403*advance
  const height=3.32+f.h-.266*advance
- const drop=(2.40+Math.max(0,5.67-back)*.51+.05*advance)*(back+2.5)/8.6
+ // Leave room below the trailing shoe as the camera advances at speed.
+ const drop=(2.40+Math.max(0,5.67-back)*.51+.086*advance)*(back+2.5)/8.6
  return {back,height,drop,yaw:f.yaw-.17*f.look*pace}
 }
