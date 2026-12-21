@@ -1,3 +1,4 @@
+import {slopeMap} from './relief'
 export {loadSkies} from './sky-atlas'
 import {volumeSky} from './sky-atlas'
 import * as T from 'three'
@@ -270,6 +271,7 @@ export function ridges(sky:T.Group,site:number,night:boolean,light:Light,low:boo
  const strength=[1.04,.45,1.58,.47,.72,.48,1.58,.4,.3,.25][site]
  const step=low?960:1740,rows=low?15:25
  const tile=hillside(site)
+ const detail=night?undefined:slopeMap(site,low)
  for(let k=0;k<3;k++){
   const pts=[],idx=[],co=[],surface=[]
   const f=noise(57241+site*713+k*31)
@@ -355,6 +357,7 @@ export function ridges(sky:T.Group,site:number,night:boolean,light:Light,low:boo
   g.setAttribute('uv',new T.Float32BufferAttribute(surface,2))
   g.setAttribute('color',new T.Float32BufferAttribute(co,3));g.setIndex(idx)
   const ridge=mesh(sky,g,new T.MeshBasicMaterial({side:T.DoubleSide,map:tile,vertexColors:true,fog:false,alphaTest:wooded?.42:0}))
+  detail?.(g,ridge.material as T.MeshBasicMaterial,k,step,rows)
   ridge.userData.meridian=rows*6
   ridge.name='Distant ridge '+k;ridge.castShadow=ridge.receiveShadow=false
  }

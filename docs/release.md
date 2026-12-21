@@ -1,6 +1,14 @@
-# Development release · 0.10.374
+# Development release · 0.10.375
 
 ## Current build
+
+[Compare the ridges in Athens, Calgary and Monaco](../evidence/circuit/slopes-375/relief.jpg). The new views are on the right, from the same angle with the stands hidden.
+
+The terrain baker samples each of the three existing skyline meshes, builds a height field with ledges and gullies, and traces towards the sun to shade the slopes. Exposure, vegetation and snow cover depend on the surface angle. These maps supply detail at a distance. They are static and keep the original silhouettes. Floodlit Athens retains its own night colours.
+
+Rebuild with `bash tools/bake-relief.sh` using GCC, OpenMP, libwebp.so.7 and the project dependencies. The three maps add about 2.1 MiB to the offline pack. The active venue uses a single 6144 × 960 texture, reduced to 3072 × 480 in compact scenery. The checks in `tests/volume-sky.mjs` also cover terrain texture resolution and sampling within each band.
+
+## Previous build · 0.10.374
 
 [Compare Aachen, Calgary, Doha and London](../evidence/circuit/skies-374/clouds.jpg). The previous sky is on the left in each pair. Each right-hand image uses the same camera, terrain and exposure. The stands are hidden for this comparison.
 

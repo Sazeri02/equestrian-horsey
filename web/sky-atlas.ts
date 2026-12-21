@@ -1,3 +1,4 @@
+import {loadRelief} from './relief'
 import type {Vector3} from 'three'
 
 // The files contain only the upper hemisphere. Keep the compressed image
@@ -8,7 +9,7 @@ const ids=[0,1,2,3,4,5,6,7,9,10,11]
 let pending:Promise<void>|undefined
 export function loadSkies(){
  if(typeof Image==='undefined')return Promise.resolve()
- return pending??=Promise.all(ids.map(id=>new Promise<void>(done=>{
+ return pending??=Promise.all([loadRelief(),...ids.map(id=>new Promise<void>(done=>{
   const img=new Image()
   img.onload=()=>{
    if(img.naturalWidth===3584&&img.naturalHeight===896)plates.set(id,img)
@@ -16,7 +17,7 @@ export function loadSkies(){
   }
   img.onerror=()=>done() // A partial pack can use the procedural sky.
   img.src='./sky/'+id+'.webp'
- }))).then(()=>{})
+ }))]).then(()=>{})
 }
 
 export function volumeSky(site:number,night:boolean,sun:Vector3,low:boolean){

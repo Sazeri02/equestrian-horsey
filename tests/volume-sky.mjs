@@ -36,6 +36,25 @@ try{
    scene.add(sky)
    const start=performance.now()
    atmosphere(sky,site,!!c.night,light,low)
+   const bands=[0,1,2].map(k=>sky.getObjectByName('Distant ridge '+k))
+   const map=bands[0].material.lightMap
+   const expected=!fallback&&[0,2,6,10].includes(id)
+   if(!!map!==expected)throw Error('Unexpected terrain lighting at '+id)
+   if(map){
+    if(map.channel!==1||map.image.width!==(low?3072:6144))throw Error('Incorrect terrain resolution')
+    for(const [k,band] of bands.entries()){
+     const {position:p,uv1:uv}=band.geometry.attributes
+     if(!uv||uv.count!==p.count||band.material.lightMap!==map)throw Error('Missing terrain coordinates')
+     const rows=band.userData.meridian/6+1
+     for(let j=0;j<rows;j++){
+      const i=p.count-rows+j
+      if(Math.abs(uv.getX(i)-uv.getX(j)-1)>1e-6||uv.getY(i)!==uv.getY(j))throw Error('Terrain seam')
+     }
+     for(let j=0;j<p.count;j++){
+      if(uv.getY(j)*3<=k||uv.getY(j)*3>=k+1)throw Error('Wrong mountain strip')
+     }
+    }
+   }
    const tex=sky.getObjectByName('Cloud layer').material.map
    const {width,height,data}=tex.image
    const ms=Math.round(performance.now()-start)
