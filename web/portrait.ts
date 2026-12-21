@@ -1,3 +1,4 @@
+import {diffusion} from './diffusion'
 import {complexionBase} from './dermis'
 import {retention} from './harness'
 import {transmission,skinLight} from './skin-light'
@@ -162,6 +163,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
  auricles(pos,co,idx,color,which,low)
  const surface=new T.BufferGeometry()
  surface.setAttribute('position',new T.Float32BufferAttribute(pos,3));surface.setAttribute('color',new T.Float32BufferAttribute(co,3));surface.setIndex(idx);surface.computeVertexNormals()
+ diffusion(surface,ny+1,nx)
  transmission(surface,(ny+1)*nx)
  sculptExpression(surface,which)
  const opening=V(0,mouthWidth[which],cornerRise[which])

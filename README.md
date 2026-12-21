@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.465** Elena, Marcus and Marta have different patterns of freckles and colour across the cheekbones. A common skin tone for each rider now feeds the face, ears, jaw transition and neck.
+**Development build 0.10.466** Direct light spreads across small curves in the riders’ skin. The warm edge follows the shape of the nose and lips as the rider turns.
+
+Build 0.10.465 Elena, Marcus and Marta have different patterns of freckles and colour across the cheekbones. A common skin tone for each rider now feeds the face, ears, jaw transition and neck.
 
 Build 0.10.464 In Cinematic, exceptionally bright reflections and lamps now spread a little of their light across neighbouring pixels. At Athens the shorter star flare leaves each reflector visible.
 

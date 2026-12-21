@@ -1,3 +1,5 @@
+import {diffuseShare} from './diffusion'
+import {diffuseColor,normalView} from 'three/tsl'
 import {scatter,distortion,power} from './skin-light'
 import {pigment as grainMap} from './coat'
 import {chamber,indexRatio,corneaRadius,globeRadius,glintVariance,irisDetail} from './expression'
@@ -5,12 +7,36 @@ import {MeshSSSNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
 import {output,uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
 import type {Vector3,Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
 
+// Retain the physical specular response and the through-light term.
+// Correct only the diffuse cosine, after the shadow and cover filters.
+class Skin extends MeshSSSNodeMaterial{
+ override setupLightingModel(){
+  const model=super.setupLightingModel()
+  const direct=model.direct.bind(model)
+  model.direct=(input,builder)=>{
+   direct(input,builder)
+   const {lightColor,lightDirection:l,reflectedLight}=input
+   const local=modelWorldMatrixInverse.mul(cameraWorldMatrix.mul(vec4(l,0))).xyz.normalize()
+   const d=normalViewGeometry.dot(l).add(attribute('skinMean','vec4').xyz.dot(local).mul(2))
+   const variance=local.mul(local).dot(attribute('skinSpread','vec4').xyz)
+    .add(local.mul(local.yzx).dot(attribute('skinCross','vec4').xyz).mul(2))
+   const half=variance.mul(3).max(.0000001).sqrt()
+   const overlap=half.sub(d.abs()).max(0)
+   const irradiance=d.max(0).add(overlap.mul(overlap).mul(.25).div(half))
+   const shift=irradiance.sub(normalView.dot(l).max(0))
+   const diffuse=reflectedLight.directDiffuse as typeof normalView
+   diffuse.addAssign(vec3(...diffuseShare).mul(shift).mul(lightColor).mul(diffuseColor.rgb).mul(1/Math.PI))
+  }
+  return model
+ }
+}
+
 // WebGPU does not execute the WebGL onBeforeCompile hook. Sample the
 // same bind-space fields so that pigment follows the expression morphs.
 export function complexion(face:Group,key:DirectionalLight){
  const skin=face.getObjectByName('Complexion') as Mesh
  const base=skin.material as MeshStandardMaterial
- const m=new MeshSSSNodeMaterial()
+ const m=new Skin()
  m.thicknessColorNode=vec3(...scatter).mul(attribute('transmissionWeight','float'))
  m.thicknessDistortionNode.value=distortion
  m.thicknessPowerNode.value=power

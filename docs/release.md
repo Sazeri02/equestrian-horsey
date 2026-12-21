@@ -1,6 +1,12 @@
-# Development release · 0.10.465
+# Development release · 0.10.466
 
 ## Current build
+
+The [portrait study](../evidence/circuit/diffusion-466/light.jpg) shows build 465 on top and this build below. A 3.35 mm Gaussian samples the surface when the head is built. For each light, the renderer uses the average and directional variation of nearby normals to estimate how much light would return through the skin. More red light takes this path than blue. The glossy reflection, local shadow and pigment keep their original resolution.
+
+Tests compare that broad component with surface integration at 15,015 combinations of position and light direction. Across the three heads and two mesh sizes, root mean square error falls from 0.074–0.100 for the point sample to 0.0062–0.0087 with the approximation. This is a test of the lighting calculation. The simulation still assumes a fixed scattering distance and carries the local profile with expressions.
+
+## Previous build · 0.10.465
 
 The [three riders](../evidence/circuit/complexion-465/cheeks.jpg) are shown from the front and at a turn under the same light. Elena has small clusters on each cheek, Marcus has fewer sun marks and Marta has a denser band over the bridge of her nose. The colour stays attached to the skin as the rider concentrates or breathes out.
 
