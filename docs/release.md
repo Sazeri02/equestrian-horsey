@@ -1,6 +1,14 @@
-# Development release · 0.10.423
+# Development release · 0.10.424
 
 ## Current build
+
+The angle of the femur and tibia drives a separate skin correction for each leg. A smooth field of 105 samples per side carries the coat, skin and guard hairs together. The shape fades in after push-off and out before landing, leaving all joint matrices, shoes and collision trajectories intact.
+
+Across eight poses of the first Athens Challenge jump, the new edge test counted 1,405 crossings before and 0 after on Performance, 3,021 and 29 on Balanced, and 6,166 and 56 on Cinematic. The test excludes immediately adjacent patches and counts only the back of the thigh. Existing limits for compression, stretching and extremely short edges passed across 132 schooling poses and 198 Challenge poses at each resolution.
+
+The [side comparison](../evidence/circuit/tuck-424/hamstrings.jpg) shows takeoff and the crest. A ridge remains beside the tendon. Tighter tucks on the descent can still press the hock into the thigh.
+
+## Previous build · 0.10.423
 
 Each back wall carries a results monitor or a route board. A single dynamic texture serves both the arena scoreboard and the smaller timing screens, including changes to penalties and rider names. The diagram comes from the actual course points, obstacle orientations, length and numbered combinations. The installation adds two draws and no extra camera.
 

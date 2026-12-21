@@ -1,3 +1,4 @@
+import {roll as thighRoll,closure} from './thigh-roll'
 import {currentRevision} from './sim'
 import {bonnet,cotton} from './bonnet'
 import {snaffle} from './snaffle'
@@ -146,6 +147,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  if(low)softenWithers(horse.geometry)
  shelterCoat(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
+ const folds:ReturnType<typeof thighRoll>[]=[]
  const thighs:ReturnType<typeof hamstring>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]
  const elbows:ReturnType<typeof elbow>[]=[]
@@ -157,6 +159,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   shoulders.push(blades(mesh))
   elbows.push(elbow(mesh))
   stifles.push(stifle(mesh,low))
+  folds.push(thighRoll(mesh))
   if(gpuBreath)lungs.push(respiration(mesh))
   if(!low){
    necks.push(cervicalShape(mesh))
@@ -553,6 +556,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    if(!fore){
     const extension=stifleReach(spine,chain[0],chain[1])
     for(const set of stifles)set(side,extension)
+    const tuck=air?closure(spine,chain[0],chain[1])*ramp(arc,0,.095)*(1-ramp(arc,.917,1)):0
+    for(const set of folds)set(side,tuck)
     if(!low){
      const roll=thighAdvance(spine,chain[0])
      for(const set of thighs)set(side,roll)
