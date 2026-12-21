@@ -9,7 +9,7 @@ import {cervicalShape,extension} from './cervical'
 import {seatPanel} from './seat-panel'
 import {girth} from './girth'
 import {respiration} from './ribcage'
-import {orbitalHair,forehead} from './orbit'
+import {orbitalHair,forehead,browCoat} from './orbit'
 import {thighAdvance,hamstring} from './hamstring'
 import {stifle,stifleReach} from './stifle'
 import {elbow,armReach} from './elbow'
@@ -142,6 +142,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  forehead(horse.geometry,low)
  tendons(horse.geometry)
  horse.geometry=definition(horse.geometry,low)
+ browCoat(horse.geometry,low)
  if(low)softenWithers(horse.geometry)
  shelterCoat(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]

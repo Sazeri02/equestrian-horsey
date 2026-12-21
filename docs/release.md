@@ -1,6 +1,12 @@
-# Development release · 0.10.397
+# Development release · 0.10.398
 
 ## Current build
+
+The arch above the eye now rises more gradually. The short hair beneath it blends into the temple, with separate weights for the compact mesh. The browband follows the curve across the skull and the forelock rests against the leather. Its loose ends still lift on landing.
+
+[Head profiles](../evidence/circuit/poll-398/fit.jpg) and [orbital detail](../evidence/circuit/poll-398/brow.jpg) compare the previous and current fits. On the cinematic head, median distance to the skull across sampled sections drops from 23.4 to 7.5 mm at the band, 19.6 to 4.8 mm at the forelock and 26.9 to 9.0 mm at the ends. The fit study uses ray intersections on all three meshes, checks tip motion and restores the original pose after a seek. Coverage checks on all eighteen mount and mesh combinations supplement the existing shape and triangle limits.
+
+## Previous build · 0.10.397
 
 The horizontal pupil moves beneath the reflection as the camera turns. The iris has an irregular fringe, overlapping fibres and a darker upper margin under the lashes. The pupil widens under lights. A small rotation offsets the pitch of the head. Each eye follows the same attention and landing signals as the ears. The lower lid carries a wet margin that closes against the upper lid. [Compare Thalia on approach](../evidence/circuit/gaze-397/thalia.jpg) with the previous eyes above the new pair.
 

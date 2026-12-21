@@ -67,9 +67,20 @@ export function headstall(root:T.Group,low:boolean){
   }
  }
  strap([[1.005,2.09,0,0,1,0],[1.005,2.062,.066,0,.69,.72],[1.025,2.007,.121],[1.088,1.922,.151],[1.158,1.839,.156],[1.215,1.76,.13],[1.285,1.653,.104],[1.347,1.562,.108],[1.353,1.554,.109]],.011,[.44,.71])
- strap([[1.025,2.007,.131],[1.112,2.009,.134],[1.2,2.008,.116,.28,.42,1],[1.257,2.001,.084,.65,.65,.77],[1.303,1.986,.038,.8,.65,.22],[1.308,1.982,0,.9,.77,0]],.014)
+ strap([[1.025,2.007,.131],[1.112,2.009,.134],[1.193,2.004,.112,.28,.42,1],[1.252,1.996,.081,.65,.65,.77],[1.292,1.974,.038,.8,.65,.22],[1.303,1.976,0,.9,.77,0]],.014)
  strap([[1.493,1.667,0,1,.44,0],[1.47,1.657,.074,.83,.44,.7],[1.403,1.622,.105],[1.336,1.579,.096],[1.314,1.544,.06,-.63,-.47,.66],[1.31,1.533,0,-.7,-.6,0]],.016,[.44])
  strap([[1.025,2.007,.121],[.997,1.941,.149],[.988,1.86,.166],[1.013,1.729,.15],[1.098,1.689,.097,0,-.72,1],[1.129,1.679,0,0,-1,0]],.008,[.36])
+}
+
+// Section measurements at 20 mm intervals down the poll, starting
+// 185 mm behind the datum. The first row is the centre line. The
+// second gives the fall toward either temple at a 50 mm offset.
+const ridge=[-19,0,14,24,32,36,39,40,38,36,34,32,30,30,29,29,27,24,19,15]
+const fall=[22,17,15,14,14,13,13,13,11,11,12,12,15,20,24,25,25,23,19,18]
+function section(values:number[],s:number){
+ const a=clip((s+.185)*50,0,values.length-1),i=Math.floor(a),t=a-i
+ const p=values[Math.max(0,i-1)],q=values[i],r=values[Math.min(i+1,values.length-1)],u=values[Math.min(i+2,values.length-1)]
+ return .001*(q+.5*t*((r-p)+t*((2*p-5*q+4*r-u)+t*(3*(q-r)+u-p))))
 }
 
 // Hair grows from below the poll and turns forward over the browband.
@@ -87,23 +98,34 @@ export function forelock(root:T.Group,low:boolean,dress:boolean,mount=0){
   const part=under?0:.005*Math.sin(7*u)+.0023*Math.cos(19*u)
   const gap=under?.001:.006*h+.74*part+(thin?.004:0)
   const wave=Math.sin(23*u+.4)
-  const tipZ=z*.86+.013+.034*q+.013*wave
+  const tipZ=z*.75+.011+.027*q+.011*wave
+  // Longitudinal arc, distance from the skin and sideways parting.
   const path=new T.CatmullRomCurve3([
-   V(1.032+.028*r(),2.065+.008*h,.54*z),
-   V(1.091,2.086+.004*f+.55*gap,z*.77+.003*wave),
-   V(1.143,2.096+.005*f+gap,z+part*.64+.007*wave),
-   V(1.184,2.087+.007*f+gap,z+part+.003+.01*wave),
-   V(1.245,2.043+.008*f+gap,z*1.09+.013+part+.012*wave),
-   V(1.292+gap,2.012+.007*f,z+.021-.51*part+.013*wave),
-   V(1.316+.014*f+gap,1.985-.01*f,z*.83+.034-.8*part+.014*wave),
-   V(1.333+.025*f+gap,1.932-.048*f,tipZ)
+   V(-.181+.012*r(),-.009+.003*h,.54*z),
+   V(-.153,.002+.003*f+.36*gap,z*.77+.003*wave),
+   V(-.113,.005+.004*f+.66*gap,z+part*.64+.007*wave),
+   V(-.075,.004+.003*f+.74*gap,z+part+.003+.008*wave),
+   V(-.016,.002+.003*f+.57*gap,z*.96+.008+part+.009*wave),
+   V(.035,.002+.003*f+.67*gap,z*.88+.015-.51*part+.009*wave),
+   V(.091+.011*f,.003+.005*f+.89*gap,z*.67+.024-.8*part+.009*wave),
+   V(.121+.067*f,.006+.008*f+gap,tipZ)
   ])
   const width=(under?.0051:(thin?.00112:.0048)*(.47+.69*r()))*(low?1.79:1)
   const shade=dark.clone().lerp(light,.17+.51*r()).multiplyScalar((thin?1.16:.82)+.53*r())
   const length=(dress?.64:1)*(under?.68+.115*r():1-.29*r()**1.52)
+  const point=(t:number)=>{
+   const strand=path.getPoint(t*length),s=strand.x
+   const z=strand.z+(under?0:(.007*Math.sin(26*u-4*t)*Math.sin(t*Math.PI)+.004*(q-.5)*Math.sin(7*t)))
+   const skin=section(ridge,s)-section(fall,s)*Math.min(2.1,(z/.05)**2)
+   // Turn up over the welt and settle again on the nasal plane.
+   const band=.079-7.61*z*z
+   const over=.0145*Math.exp(-(((s-band)/.034)**4))
+   const d=skin+strand.y+over
+   return V(1.22+.76*s+.65*d,2-.65*s+.76*d,z)
+  }
   for(let j=0;j<=n;j++){
-   const t=j/n,a=t*length,p=path.getPoint(a),tan=path.getTangent(a),k=pos.length/3
-   if(!under)p.z+=.009*Math.sin(26*u-4*t)*Math.sin(t*Math.PI)+.004*(q-.5)*Math.sin(7*t)
+   const t=j/n,a=t*length,p=point(t),k=pos.length/3
+   const tan=point(clip(t+.001)).sub(point(clip(t-.001))).normalize()
    const across=V(.18*Math.sin(12*u+3*t),.11*Math.cos(16*u-3*t),1)
    const normal=across.clone().cross(tan).normalize()
    across.crossVectors(tan,normal).normalize()

@@ -41,12 +41,37 @@ export function forehead(g:T.BufferGeometry,compact=false){
   const arch=fade((side-.045)/.078)*fade((x-1.155)/.113)
   const temple=fade((side-.086)/.062)*fade((1.349-x)/.105)
   p.setX(i,x+band*(.003*bridge-.026*arch))
-  p.setZ(i,z-Math.sign(z)*band*.010*temple)
+  // Taper the bony ridge into the globe. Return a little volume to
+  // the pocket below it so the short coat turns gradually into shadow.
+  const u=x-1.255,v=y-1.9+.13*u
+  const near=fade((side-.067)/.047)*Math.exp(-((u/.051)**2))*fade((y-1.914)/.012)*fade((2.012-y)/.023)
+  const recess=0.005*Math.exp(-(((v-.039)/.017)**2))-0.002*Math.exp(-(((v-.020)/.011)**2))
+  p.setZ(i,z-Math.sign(z)*(band*.010*temple+near*recess))
  }
  if(compact){
   const n=g.attributes.normal,old=n.array.slice()
   g.computeVertexNormals()
   for(let j=0;j<p.count;j++)if(p.getY(j)<1.87||p.getX(j)<1.09||p.getY(j)>2.055)
    n.setXYZ(j,old[j*3],old[j*3+1],old[j*3+2])
+ }
+}
+
+// The short nap above the eyelid follows the wider curve of the brow.
+// Blend the direction into the underside of the arch, keeping grazing
+// faces on the bridge and the bare skin beside the lashes unchanged.
+export function browCoat(g:T.BufferGeometry,compact=false){
+ const {position:p,normal:n}=g.attributes
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i)-1.25,y=p.getY(i)-1.90,z=p.getZ(i)
+  if(y<.008||y>.061||Math.abs(x)>.086||Math.abs(z)<.077)continue
+  const h=y+.125*x
+  const coverage=fade((.086-Math.abs(x))/.047)*fade((Math.abs(z)-.077)/.031)*
+   fade((y-.008)/.009)*fade((.061-y)/.018)*(compact?fade((h-.006)/.006):fade((h-.008)/.014))*fade((.05-h)/.016)
+  if(!coverage)continue
+  const a=n.getX(i),b=n.getY(i),c=n.getZ(i),side=Math.sign(z)
+  const w=(compact?.72:.63)*coverage*fade((.17-b)/(compact?.72:.85))*fade(side*c/.26)
+  const u=a*(1-w)+w*(.28+4.7*x),v=b*(1-w)+w*14*(h-.036),d=c*(1-w)+w*side
+  const inv=1/Math.hypot(u,v,d)
+  n.setXYZ(i,u*inv,v*inv,d*inv)
  }
 }

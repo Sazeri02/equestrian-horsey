@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {cinematicModel} from '../web/detail'
 import {fitted} from '../web/skin'
-import {forehead} from '../web/orbit'
+import {forehead,browCoat} from '../web/orbit'
 import {mountBody} from '../web/conformation'
 
 const a=new T.Vector3(),b=a.clone(),c=a.clone(),normal=a.clone()
@@ -47,6 +47,34 @@ for(const file of ['thalia-lite','thalia']){
    console.log(file,horse.skeleton.bones.length,mount,count,least,ratio,depth)
    assert(count>60&&depth.every(n=>n>24))
    assert(least>.7&&ratio>.45)
+   // The coat softens the unlit underside on both sides. Measure
+   // normals on the posed arch, without relaxing the shape checks.
+   g.computeVertexNormals()
+   const normals=g.attributes.normal,prior=normals.array.slice()
+   browCoat(g,file==='thalia-lite')
+   // Normalise the response by sampled skin area. The compact
+   // forehead has only a handful of points under each lid.
+   const change=[0,0],area=[0,0]
+   const mass=new Float64Array(q.count)
+   for(let j=0;j<t.length;j+=3){
+    const u=t[j],v=t[j+1],w=t[j+2]
+    if(!moved.has(u)&&!moved.has(v)&&!moved.has(w))continue
+    const weight=face(q,u,v,w).length()/6
+    mass[u]+=weight;mass[v]+=weight;mass[w]+=weight
+   }
+   for(let i=0;i<q.count;i++){
+    const dot=normal.fromBufferAttribute(normals,i).dot(a.fromArray(prior,3*i))
+    const x=q.getX(i)-1.25,y=q.getY(i)-1.9,z=q.getZ(i)
+    if(!normal.equals(a)){
+     assert(Math.abs(x)<.086&&y>.008&&y<.061&&Math.abs(z)>.077)
+     assert(Math.abs(normal.length()-1)<1e-5&&dot>.45)
+    }
+    if(Math.abs(x)<.04&&y>.014&&y<.037&&a.y<-.5&&Math.abs(z)>.09){
+     area[Number(z>0)]+=mass[i]
+     change[Number(z>0)]+=mass[i]*(normal.y-a.y)
+    }
+   }
+   for(let j=0;j<2;j++)assert(area[j]>0&&change[j]/area[j]>.16&&change[j]/area[j]<.48)
   }
  }
 }
