@@ -3,6 +3,7 @@
 // stays linear across the edge of a shaft and at the top of the volume.
 import * as T from 'three'
 import {bankAxis} from './floodlights'
+import {emitters,lightLevel} from './palexpo'
 import type {Plant} from './groves'
 import {crownsAlong} from './park-light'
 import {ramp} from './grip'
@@ -112,4 +113,52 @@ export function floodAir(halfWidth:number,halfLength:number,mid:number):Airlight
  field.needsUpdate=true
  return {field,towers,origin,direct:new T.Vector3(.93,.97,1),
   diffuse:new T.Vector3(.029,.034,.049),extinction:.00073}
+}
+
+// Geneva. Accumulate downward light over the footprint of each LED
+// module. The cos^4 lobe models the reflector. Its smooth cutoff
+// limits the projected radius to twice the mounting height. Near the
+// optics, soften the inverse square using the plate's own dimensions.
+export function bridgeAir():Airlight{
+ const levels=Math.floor(lightLevel+.5)
+ const energy=new Float32Array(width*levels*depth)
+ for(const p of emitters){
+  const watts=4*p.halfX*p.halfZ*(.2126*p.r+.7152*p.g+.0722*p.b)
+  const xx=p.x+width*.5-.5,zz=p.z+depth*.5-.5
+  const area=p.halfX*p.halfX+p.halfZ*p.halfZ
+  for(let j=0;j<levels;j++){
+   const h=lightLevel-j-.5,h2=h*h,r=2*h
+   const loX=Math.max(0,Math.ceil(xx-r)),hiX=Math.min(width-1,Math.floor(xx+r))
+   const loZ=Math.max(0,Math.ceil(zz-r)),hiZ=Math.min(depth-1,Math.floor(zz+r))
+   for(let l=loZ;l<=hiZ;l++){
+    const z=l-zz,row=(l*levels+j)*width
+    for(let i=loX;i<=hiX;i++){
+     const x=i-xx,d2=x*x+z*z+h2
+     const cosine2=h2/d2
+     if(cosine2>.2)energy[row+i]+=watts*cosine2*cosine2*ramp(cosine2,.2,.39)/(d2+area)
+    }
+   }
+  }
+ }
+ const data=new Uint8Array(width*height*depth*2)
+ for(let l=0;l<depth;l++)for(let j=0;j<levels;j++){
+  // Fine suspended dust is denser at the level of the sand. Dark
+  // gaps between the bridges still attenuate light from beyond.
+  const density=255*(.69+.31*Math.exp(-(j+.5)/5))
+  const row=(l*levels+j)*width
+  let k=2*(l*height+j)*width
+  for(let i=0;i<width;i++){
+   data[k++]=Math.round(density*Math.min(1,energy[row+i]*1.6))
+   data[k++]=Math.round(density)
+  }
+ }
+ const field=new T.Data3DTexture(data,width,height,depth)
+ field.name='Light beneath the Geneva bridges'
+ field.format=T.RGFormat
+ field.minFilter=field.magFilter=T.LinearFilter
+ field.needsUpdate=true
+ // The broad spread of the ceiling sources reduces the directional
+ // component of scattering relative to a single overhead sun.
+ return {field,sun:new T.Vector3(0,.9,0),direct:new T.Vector3(.51,.54,.58),
+  diffuse:new T.Vector3(.062,.057,.054),extinction:.00105}
 }

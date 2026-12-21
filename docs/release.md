@@ -1,6 +1,12 @@
-# Development release · 0.10.434
+# Development release · 0.10.435
 
 ## Current build
+
+The Geneva Cinematic pass builds a 2.11 MiB field of illuminated and total density from the same panels as the visible ceiling. Each source contributes in proportion to its area and luminance, with a fourth-power cosine beam and a soft edge. A finite source area limits brightness directly beneath a panel. The overhead direction is an approximation shared across the ceiling and the field omits moving shadows.
+
+The regression fixture compares 12,707 cells against the full grid of 525 lights, including the three closest layers beneath each source and the narrower gap at the end walls. The largest difference was under half a step on an eight-bit scale. See [the ceiling](../evidence/circuit/bridges-435/overhead.jpg) and [the approach](../evidence/circuit/bridges-435/approach.jpg), before above and after below.
+
+## Previous build · 0.10.434
 
 Each of the four outdoor banks has its own channel in a 4.22 MiB volume. Their positions and aiming directions follow the 21 m masts and tilted frames. The beam softens at its edge and falls away below the visor. Square-root encoding keeps the faint light at the opposite rail. The camera integrates the energy and mean distance along each beam before evaluating forward scattering at that distance. Opaque surfaces stop the view ray. Each bank is treated as one source and the light field omits shadows from obstacles.
 

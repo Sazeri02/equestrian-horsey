@@ -1,4 +1,4 @@
-import {airlight,floodAir} from './airlight'
+import {airlight,bridgeAir,floodAir} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
 import {bridgeKey,bridgeFill,bridgeRim} from './bridge-light'
@@ -507,6 +507,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,dress?orchard():garden(c.circuit?.site??0))
   if(cinematic&&c.night&&outdoor)sc.userData.airlight=floodAir(mastX,mastZ,z0)
+  if(cinematic&&stop.scene==='hall')sc.userData.airlight=bridgeAir()
   galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
   if(athensDay||dress){
    // The canopy shadow reaches the seats before it reaches eye level.

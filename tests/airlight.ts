@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {airlight,airScale,floodAir} from '../web/airlight'
+import {airlight,airScale,bridgeAir,floodAir} from '../web/airlight'
 import {galleryShade} from '../web/gallery-shade'
+import {emitters,lightLevel} from '../web/palexpo'
 import {bake,box,V} from '../web/mesh'
 
 // An oblique shaft below a square canopy. Check the lit and shaded
@@ -92,5 +93,46 @@ for(const [w,d,mid] of [[50,57,0],[25,37,-30]]){
  }
  console.log({w,d,mid,off,full,shoulder})
  assert(off>120000&&full>2500&&shoulder>7500)
+ field.dispose()
+}
+
+// Evaluate every panel even when it is outside the projected bounds.
+// This includes the compressed spacing of the last two bridges,
+// luminous falloff midway between banks and the dark ceiling plenum.
+{
+ const t=performance.now(),{field}=bridgeAir()
+ const ms=performance.now()-t
+ const {width,height,depth,data}=field.image
+ let count=0,dark=0,bright=0,peak=0
+ function inspect(i:number,j:number,l:number){
+  const x=i+.5-width/2,z=l+.5-depth/2,y=j+.5
+  const id=2*((l*height+j)*width+i)
+  if(y>lightLevel){
+   assert.equal(data[id]+data[id+1],0)
+   return
+  }
+  const pos=V(x,y,z)
+  let sum=0
+  for(const p of emitters){
+   const v=V(p.x,lightLevel,p.z).sub(pos)
+   const exposure=v.clone().normalize().y**2
+   const u=Math.min(1,Math.max(0,(exposure-.2)/.19))
+   const area=4*p.halfX*p.halfZ
+   const luma=p.r*.2126+p.g*.7152+p.b*.0722
+   sum+=area*luma*exposure**2*u*u*(3-2*u)/(v.lengthSq()+p.halfX**2+p.halfZ**2)
+  }
+  const density=255*(.69+.31*Math.exp(-y/5))
+  assert.equal(data[id+1],Math.round(density))
+  const error=Math.abs(data[id]-density*Math.min(1,1.6*sum))
+  peak=Math.max(peak,error)
+  if(data[id]===0)dark++
+  if(data[id]===data[id+1])bright++
+  count++
+ }
+ for(let j=0;j<height;j++)for(let i=0;i<width;i+=7)for(let l=2;l<depth;l+=9)inspect(i,j,l)
+ // Deliberately target the cells directly below all 525 plates.
+ for(const p of emitters)for(let j=19;j<=21;j++)inspect(Math.floor(p.x+width/2),j,Math.floor(p.z+depth/2))
+ console.log({count,dark,bright,peak,ms})
+ assert(count>10000&&dark>500&&bright>50&&peak<.501)
  field.dispose()
 }
