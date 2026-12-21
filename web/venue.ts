@@ -1,3 +1,4 @@
+import {airlight} from './airlight'
 import {monitors} from './notice-board'
 import {hosts} from './loges'
 import {bridgeKey,bridgeFill,bridgeRim} from './bridge-light'
@@ -34,7 +35,7 @@ import {gateSteward} from './steward'
 import {colour as meanderColour} from './meander'
 import {sandSpray} from './spray'
 import {fieldLight} from './stadium-light'
-import {park} from './park'
+import {garden,orchard,park} from './park'
 import {atmosphere} from './weather'
 import {ringSoil} from './ring-soil'
 import {photographers} from './press'
@@ -256,7 +257,7 @@ function instances(sc:T.Object3D,geo:T.BufferGeometry,items:number[][]){
  })
  sc.add(m);return m
 }
-function stands(sc:T.Scene,c:Course,performanceMode:boolean){
+function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  const dress=c.mode===1,z0=dress?-30:0,W=dress?20:45,L=dress?40:60,publicRows=rand(227),clothes=rand(24319)
  const stop=stops[c.circuit?.site??0],sun=illumination(c).sun
  const evening=!dress&&stop.scene==='athens'&&c.night
@@ -502,6 +503,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  {
   const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,c.g[0].p[0])]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
+  if(cinematic&&!c.night&&sun.y>0&&stop.scene!=='hall')sc.userData.airlight=airlight(illumination(c),cover,dress?orchard():garden(c.circuit?.site??0))
   galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
   if(athensDay||dress){
    // The canopy shadow reaches the seats before it reaches eye level.
@@ -828,9 +830,9 @@ function inGate(sc:T.Scene,c:Course,low:boolean){
   signal(s,x)
  }
 }
-export function venue(sc:T.Scene,c:Course,performanceMode=false){
+export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false){
  const enter=c.mode===0||c.mode===3?inGate(sc,c,performanceMode):()=>{}
- const {sky,updateGround,attend,grove,court}=landscape(sc,c,performanceMode),arena=c.mode===2?undefined:stands(sc,c,performanceMode),board=arena?.board??(()=>{})
+ const {sky,updateGround,attend,grove,court}=landscape(sc,c,performanceMode),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
  const wood=c.mode===2?cypress(performanceMode):undefined

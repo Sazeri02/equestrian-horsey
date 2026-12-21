@@ -2,6 +2,7 @@
 // light. Sample in camera-space metres so a camera cut does not change
 // the size of the contact shadows. No previous frame or random seed.
 import * as T from 'three'
+import {airSteps,airScale,type Airlight} from './airlight'
 import {azimuth,distances,slices} from './indirect'
 export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,panOnly=false){
  // The light tracking pass reuses the compact edge filter on software
@@ -22,7 +23,10 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
  const scene=new T.Scene(),cam=new T.Camera()
  const shader=new T.ShaderMaterial({
   depthTest:false,depthWrite:false,defines:{TRACK:Number(contacts||panOnly),RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
-  uniforms:{pan:{value:new T.Vector2()},focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
+  uniforms:{
+   airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},
+   airField:{value:null as T.Data3DTexture|null},airSun:{value:new T.Vector3()},
+   airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()},pan:{value:new T.Vector2()},focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
    uniform sampler2D src;
@@ -39,6 +43,29 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
    }
    #endif
    #if CONTACTS
+   uniform mat4 airWorld;
+   uniform highp sampler3D airField;
+   uniform vec3 airSun,airDirect,airDiffuse,airStep;
+   uniform float extinction;
+   vec3 daylight(vec2 uv,vec3 c){
+    if(extinction<=0.)return c;
+    vec3 path=mat3(airWorld)*positionAt(uv);
+    float span=length(path);
+    vec3 ray=path/max(span,.0001);
+    float stride=min(span,144.)/${airSteps}.;
+    vec3 start=airWorld[3].xyz*airStep+vec3(.5,0.,.5);
+    vec3 stepUV=ray*stride*airStep;
+    // A fixed sub-pixel pattern keeps the view repeatable on seek.
+    float jitter=fract(dot(mod(gl_FragCoord.xy,4.),vec2(.25,.5625)));
+    vec2 density=vec2(0.);
+    for(int i=0;i<${airSteps};i++)
+     density+=textureLod(airField,start+stepUV*(float(i)+jitter),0.).rg;
+    float cosTheta=clamp(dot(ray,airSun),-1.,1.);
+    float phase=.56+.2176*pow(1.36-1.2*cosTheta,-1.5);
+    float opacity=1.-exp(-extinction*stride*density.y);
+    vec3 scatter=airDiffuse+airDirect*phase*(density.x/max(density.y,.0001));
+    return mix(c,scatter,opacity);
+   }
    vec3 tangentAt(vec3 p,vec2 uv,vec2 stepUV){
     vec3 a=positionAt(uv+stepUV)-p;
     vec3 b=p-positionAt(uv-stepUV);
@@ -203,6 +230,7 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
     c*=contact(uv);
     if(focus>0.)c=riderLens(uv,c);
     else if(pan.y>0.)c=panningLens(uv,c);
+    c=daylight(uv,c);
     #elif TRACK
     if(pan.y>0.)c=panningLens(uv,c);
     #endif
@@ -219,6 +247,17 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
   shader.uniforms.projection.value.copy(eye.projectionMatrix)
   renderer.setRenderTarget(target)
   try{renderer.render(world,eye)}finally{renderer.setRenderTarget(null)}
+  if(contacts){
+   const air=world.userData.airlight as Airlight|undefined,u=shader.uniforms
+   u.airWorld.value.copy(eye.matrixWorld)
+   u.airField.value=air?.field??null
+   u.extinction.value=air?.extinction??0
+   if(air){
+    u.airSun.value.copy(air.sun)
+    u.airDirect.value.copy(air.direct)
+    u.airDiffuse.value.copy(air.diffuse)
+   }
+  }
   const reset=renderer.info.autoReset
   renderer.info.autoReset=false
   try{renderer.render(scene,cam)}finally{renderer.info.autoReset=reset}

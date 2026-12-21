@@ -1,6 +1,14 @@
-# Development release · 0.10.432
+# Development release · 0.10.433
 
 ## Current build
+
+Cinematic on WebGL 2 and WebGPU integrates single scattering in the eight daytime jumping arenas and the dressage court. A 160 × 36 × 192 m field stores lit and total density separately. Four shadow queries per cell soften narrow structures. Rays through porous tree crowns attenuate light according to the length of the path inside the foliage. The field takes 2.11 MiB before driver padding. It is generated at load and released with the arena.
+
+Twenty-four jittered samples per pixel stop at the first opaque surface or 144 m. The sun scatters most strongly when looking towards it. The pattern is fixed across seeks. The field uses static casters and a smooth vertical density profile. Riders and moving poles occlude the view but do not cast individual shafts. Night lighting still uses its existing fog.
+
+Compare the same views with scattering off above and on below in [Rome](../evidence/circuit/airlight-433/rome.jpg), [Paris](../evidence/circuit/airlight-433/paris.jpg) and [Monaco](../evidence/circuit/airlight-433/monaco.jpg). The CPU fixture checks projected cover and crown transmission. The browser chart compares lit, shaded, near, far, forward and reverse views on both renderers.
+
+## Previous build · 0.10.432
 
 ### A blink in profile
 

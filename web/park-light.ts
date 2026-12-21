@@ -1,5 +1,17 @@
+import type {Vector3} from 'three'
 import type {Plant} from './groves'
 import {daylightAxis} from './mast'
+
+export function crownsAlong(plan:Plant[],ray:Vector3){
+ return plan.map(p=>{
+  const height=p.h*(p.kind==='pine'?.204:p.kind==='scrub'?.47:p.kind==='olive'?.33:.413)
+  const y=p.y+p.h*(p.kind==='pine'?.79:p.kind==='scrub'?.49:p.kind==='olive'?.648:.544)
+  const w=p.w*(p.kind==='cypress'?.68:.85)
+  const r=1/(w*w),h=1/(height*height)
+  const a=ray.y*ray.y*h+(ray.x*ray.x+ray.z*ray.z)*r
+  return {p,x:p.x,y,z:p.z,w,height,r,h,a}
+ })
+}
 
 // Tree-to-tree transmission. Trace from five places on each crown
 // towards the venue's key light. Treat neighbours as porous ellipsoids,
@@ -8,14 +20,7 @@ import {daylightAxis} from './mast'
 export function canopySun(plan:Plant[],site:number,dress=false){
  const ray=daylightAxis(site,dress).normalize()
  if(ray.y<=0)return new Map(plan.map(p=>[p,1]))
- const crowns=plan.map(p=>{
-  const height=p.h*(p.kind==='pine'?.204:p.kind==='scrub'?.47:p.kind==='olive'?.33:.413)
-  const y=p.y+p.h*(p.kind==='pine'?.79:p.kind==='scrub'?.49:p.kind==='olive'?.648:.544)
-  const w=p.w*(p.kind==='cypress'?.68:.85)
-  const r=1/(w*w),h=1/(height*height)
-  const a=ray.y*ray.y*h+(ray.x*ray.x+ray.z*ray.z)*r
-  return {p,x:p.x,y,z:p.z,w,height,r,h,a}
- })
+ const crowns=crownsAlong(plan,ray)
  const sun=new Map<Plant,number>()
  for(const c of crowns){
   const path=[0,0,0,0,0]

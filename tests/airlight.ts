@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import * as T from 'three'
+import {airlight,airScale} from '../web/airlight'
+import {galleryShade} from '../web/gallery-shade'
+import {bake,box,V} from '../web/mesh'
+
+// An oblique shaft below a square canopy. Check the lit and shaded
+// volumes against a continuous intersection independent of the depth
+// projection. Leave out the footprint of the filter around the edge.
+for(const low of [true,false]){
+ const roof=new T.Group()
+ box(roof,0xffffff,-12,14,4,19,.24,21)
+ bake(roof,true,12)
+ const sun=V(11,8,-4)
+ const {cover,map}=galleryShade([roof],sun,false,false,low)
+ const air=airlight({sun,late:true,soft:false,key:0xffce88,sky:0xffc286},cover)
+ const {data,width,height,depth}=air.field.image
+ assert.equal(data.length,2*width*height*depth)
+ assert.ok(airScale.distanceTo(V(1/width,1/height,1/depth))<1e-12)
+ let shadow=0,lit=0,edge=0
+ const bounds=new T.Box3().setFromObject(roof)
+ const ray=new T.Ray(V(),sun.clone().normalize()),hit=V()
+ for(let z=0,k=0;z<depth;z++)for(let y=0;y<height;y++)for(let x=0;x<width;x++,k+=2){
+  const beam=data[k],total=data[k+1]
+  assert(beam<=total)
+  if(x===0||x===width-1||z===0||z===depth-1||y===height-1)assert.equal(total,0)
+  if(beam&&beam<total)edge++
+  if(!total||y===13||y===14)continue
+  ray.origin.set(x+.5-width/2,y+.5,z+.5-depth/2)
+  const t=(14-ray.origin.y)/sun.y
+  const margin=Math.max(Math.abs(ray.origin.x+sun.x*t+12)-9.5,Math.abs(ray.origin.z+sun.z*t-4)-10.5)
+  if(Math.abs(margin)<1.5)continue
+  if(ray.intersectBox(bounds,hit)){
+   assert.equal(beam,0)
+   shadow++
+  }else{
+   assert.equal(beam,total)
+   lit++
+  }
+ }
+ assert.ok(lit>900000&&shadow>3000&&edge>150)
+ console.log({low,lit,shadow,edge})
+ map.dispose();air.field.dispose()
+}
+
+// A vertically lit pine. Compare through the crown, from within the
+// foliage, above it and alongside it. One unit of optical path equals
+// the vertical radius of this crown.
+{
+ const light={sun:V(0,1,0),late:false,soft:false,key:0xffffff,sky:0xffffff}
+ const tree={kind:'pine' as const,h:10,w:4,x:.5,y:.6,z:.5,tint:1,yaw:0}
+ const air=airlight(light,()=>0,[tree])
+ const {width,height,depth,data}=air.field.image
+ const at=(x:number,y:number)=>{
+  const i=2*((depth/2*height+y)*width+width/2+x)
+  return data[i]/data[i+1]
+ }
+ assert(Math.abs(at(0,2)-Math.exp(-1.92))<.005)
+ assert(Math.abs(at(0,8)-Math.exp(-.96))<.005)
+ assert.equal(at(0,12),1)
+ assert.equal(at(4,2),1)
+ air.field.dispose()
+}

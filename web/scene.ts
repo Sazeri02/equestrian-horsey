@@ -111,6 +111,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   }
   if(rich&&!occlusion&&r instanceof T.WebGLRenderer)occlusion=edgePass(r,true,light)
   if(sc){
+   sc.userData.airlight?.field.dispose()
    land.border?.restore()
    land.relay?.dispose()
    reflection?.dispose();reflection=undefined
@@ -132,7 +133,7 @@ export async function gameView(canvas:HTMLCanvasElement){
   if(backend==='WebGL 2')r.shadowMap.type=T.PCFSoftShadowMap
   withDetail(perf,()=>{
    // Keep the full horse and rider in close views even on software GL.
-   land=withDetail(light,()=>venue(sc,c,light))
+   land=withDetail(light,()=>venue(sc,c,light,cinematic))
    if(cinematic)traceGallery(sc,{...illumination(c),night:c.night},glass)
    audience?.(sc)
    streams=[]

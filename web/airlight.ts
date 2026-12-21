@@ -1,0 +1,76 @@
+// Single scattering through the static daylight shadow field. Store
+// illuminated density and total density separately so hardware filtering
+// stays linear across the edge of a shaft and at the top of the volume.
+import * as T from 'three'
+import type {Plant} from './groves'
+import {crownsAlong} from './park-light'
+import {ramp} from './grip'
+
+export const airSteps=24
+const width=160,height=36,depth=192
+export const airScale=new T.Vector3(1/width,1/height,1/depth)
+export type Airlight={
+ field:T.Data3DTexture
+ sun:T.Vector3
+ direct:T.Vector3
+ diffuse:T.Vector3
+ extinction:number
+}
+type Cover=(x:number,y:number,z:number)=>number
+type Sky={sun:T.Vector3,soft:boolean,late:boolean,key:number,sky:number}
+
+export function airlight(light:Sky,cover:Cover,trees:Plant[]=[]):Airlight{
+ const data=new Uint8Array(width*height*depth*2)
+ const edgeX=Array.from({length:width},(_,i)=>1-ramp(Math.abs(i+.5-width*.5),width*.5-12,width*.5-.5))
+ const falloff=Array.from({length:height},(_,i)=>
+  (.28+.72*Math.exp(-(i+.5)/12))*(1-ramp(i+.5,21,height-.5)))
+ let k=0
+ for(let l=0;l<depth;l++){
+  const z=l+.5-depth*.5,edge=1-ramp(Math.abs(z),depth*.5-12,depth*.5-.5)
+  for(let j=0;j<height;j++){
+   const y=j+.5,density=255*falloff[j]*edge
+   for(let i=0;i<width;i++){
+    const x=i+.5-width*.5,d=density*edgeX[i]
+    // Four subcells on a rotated tetrahedron soften thin trusses.
+    const shadow=.25*(cover(x-.25,y-.25,z-.25)+cover(x+.25,y-.25,z+.25)
+      +cover(x+.25,y+.25,z-.25)+cover(x-.25,y+.25,z+.25))
+    data[k++]=Math.round(d*(1-shadow))
+    data[k++]=Math.round(d)
+   }
+  }
+ }
+ const sun=light.sun.clone().normalize()
+ // Project each porous crown onto horizontal slices. A slice needs
+ // only the cells inside the projected bounds. Integrate the part
+ // of each ray in front of the sample, including points inside a tree.
+ if(sun.y>0)for(const q of crownsAlong(trees,sun)){
+  const u=sun.x/sun.y,v=sun.z/sun.y
+  const rx=Math.hypot(q.w,u*q.height),rz=Math.hypot(q.w,v*q.height)
+  const cx=q.x+width*.5-.5,cz=q.z+depth*.5-.5
+  for(let j=0;j<height&&j+.5<q.y+q.height;j++){
+   const y=j+.5-q.y
+   const loX=Math.max(0,Math.ceil(cx+y*u-rx)),hiX=Math.min(width-1,Math.floor(cx+y*u+rx))
+   const loZ=Math.max(0,Math.ceil(cz+y*v-rz)),hiZ=Math.min(depth-1,Math.floor(cz+y*v+rz))
+   for(let l=loZ;l<=hiZ;l++)for(let i=loX;i<=hiX;i++){
+    const id=2*((l*height+j)*width+i)
+    if(!data[id])continue
+    const x=i-cx,z=l-cz
+    const b=(x*sun.x+z*sun.z)*q.r+y*sun.y*q.h
+    const d=b*b-q.a*((x*x+z*z)*q.r+y*y*q.h-1)
+    if(d<=0)continue
+    const half=Math.sqrt(d),path=Math.max(0,half-Math.max(b,-half))/Math.sqrt(q.a)
+    data[id]=Math.round(data[id]*Math.exp(-.96*path))
+   }
+  }
+ }
+ const field=new T.Data3DTexture(data,width,height,depth)
+ field.name='Daylight in the arena'
+ field.format=T.RGFormat
+ field.minFilter=field.magFilter=T.LinearFilter
+ field.needsUpdate=true
+ const direct=new T.Vector3().setFromColor(new T.Color(light.key))
+ const diffuse=new T.Vector3().setFromColor(new T.Color(light.sky))
+ direct.multiplyScalar(light.soft?.24:light.late?.56:.44)
+ diffuse.multiplyScalar(light.soft?.28:.21)
+ return {field,sun,direct,diffuse,extinction:light.late?.00131:light.soft?.0012:.00087}
+}

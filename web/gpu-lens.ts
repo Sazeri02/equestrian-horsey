@@ -1,7 +1,8 @@
 import {PostProcessing,NodeUpdateType,type Node,type WebGPURenderer} from 'three/webgpu'
+import {airSteps,airScale,type Airlight} from './airlight'
 import {azimuth,distances,slices} from './indirect'
-import {Fn,If,Loop,float,cos,sin,mix,pass,screenCoordinate,screenSize,smoothstep,uniform,vec2,vec3,vec4} from 'three/tsl'
-import {Vector2,type PerspectiveCamera,type Scene} from 'three'
+import {Fn,If,Loop,texture3D,float,cos,sin,mix,pass,screenCoordinate,screenSize,smoothstep,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {Matrix4,Vector2,type PerspectiveCamera,type Scene} from 'three'
 
 // Share one multisampled colour and depth capture between cameras.
 export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamera,panOnly=false){
@@ -9,6 +10,8 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
  // A seek, resize or camera change can require two draws in one RAF.
  capture.updateBeforeType=NodeUpdateType.RENDER
  const colour=capture.getTextureNode(),depth=capture.getTextureNode('depth')
+ const air:Airlight|undefined=panOnly?undefined:scene.userData.airlight
+ const eye=uniform(new Matrix4())
  const plane=uniform(1),scale=uniform(1),near=uniform(camera.near),far=uniform(camera.far)
  // Vertical view offsets are used during replay. WebGPU counts rows
  // from the top, so convert the pixel centres before unprojection.
@@ -93,6 +96,28 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
      const saturation=peak.sub(white).mul(.20).add(1).reciprocal()
      c.assign(mix(vec3(white),c.mul(white.div(peak)),saturation))
     })
+    if(air){
+     const slope=at.add(.5).mul(stride).add(origin)
+     const path=eye.mul(vec4(slope,-1,0)).xyz.mul(range).toVar()
+     const span=path.length().toVar()
+     const ray=path.div(span.max(.0001)).toVar()
+     const length=span.min(144).div(airSteps).toVar()
+     const start=eye.mul(vec4(0,0,0,1)).xyz.mul(uniform(airScale)).add(vec3(.5,0,.5)).toVar()
+     const stepUV=ray.mul(length).mul(uniform(airScale)).toVar()
+     // Match WebGL's lower-left 4 by 4 lattice after the Y flip.
+     const xy=vec2(at.x,screenSize.y.sub(at.y).sub(1)).add(.5)
+     const jitter=xy.mod(4).dot(vec2(.25,.5625)).fract().toVar()
+     const density=vec2(0).toVar()
+     Loop(airSteps,({i})=>{
+      const uvw=start.add(stepUV.mul(float(i).add(jitter)))
+      density.addAssign(texture3D(air.field,uvw,float(0)).rg)
+     })
+     const cosine=ray.dot(uniform(air.sun)).clamp(-1,1)
+     const phase=float(1.36).sub(cosine.mul(1.2)).pow(-1.5).mul(.2176).add(.56)
+     const opacity=length.mul(density.y).mul(-air.extinction).exp().oneMinus()
+     const scatter=uniform(air.direct).mul(phase).mul(density.x.div(density.y.max(.0001))).add(uniform(air.diffuse))
+     c.assign(mix(c,scatter,opacity))
+    }
     return vec4(c,1)
    }
    // Performance and Balanced otherwise present the scene directly.
@@ -130,6 +155,10 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
  let ride:PostProcessing|undefined,close:PostProcessing|undefined,track:PostProcessing|undefined
  return {
   render(span:number,pan?:Vector2){
+   if(air){
+    camera.updateWorldMatrix(true,false)
+    eye.value.copy(camera.matrixWorld)
+   }
    const m=camera.projectionMatrix.elements
    near.value=camera.near;far.value=camera.far
    plane.value=pan?pan.x:span+.32
