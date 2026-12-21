@@ -1,3 +1,4 @@
+import {palaceLight} from './glass-roof'
 import {stops} from '../content/circuit'
 import {clip} from './mesh'
 import {spill} from './floodlights'
@@ -20,7 +21,7 @@ function projectPavilion(){
 export const pavilionShadow=projectPavilion()
 
 // Diffuse light on the riding surface. Use world x,z throughout, with the
-// entrance at positive z. The Athens sun uses the same penumbra texture on
+// entrance at positive z. Athens and Paris use the same penumbra texture on
 // both the footing and the moving pair. Other venues keep vertex light.
 export function arenaLight(site:number,night:boolean){
  const scene=stops[site].scene
@@ -29,12 +30,7 @@ export function arenaLight(site:number,night:boolean){
  const band=(x:number)=>Math.pow(.5+.5*cos(x),6)
  if(scene==='hall')return (x:number,z:number)=>
   .82+.14*band(x*Math.PI/12)+.075*band(z*Math.PI/4.1)+.09*edge((60-abs(z))/14)
- if(scene==='glass')return (x:number,z:number)=>{
-  // Soft outlines of the two truss chords projected across the floor.
-  const bridge=(z-12-.07*x)*Math.PI/4.1
-  const rib=1.73*x+.005*x*abs(x)
-  return 1.035-.126*band(bridge)-.056*band(bridge-.83)-.067*band(rib)-.13*edge((abs(x)-32)/13)
- }
+ if(scene==='glass')return palaceLight()
  if(night)return (x:number,z:number)=>spill(x,z)
  switch(scene){
   case 'athens':{

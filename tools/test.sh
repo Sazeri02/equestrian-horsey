@@ -77,6 +77,7 @@ npx --no-install tsx tests/pincio.ts
 npx --no-install tsx tests/passage.ts
 npx --no-install tsx tests/marquee.ts
 npx --no-install tsx tests/palais.ts
+npx --no-install tsx tests/glass-roof.ts
 npx --no-install tsx tests/judges.ts
 npx --no-install tsx tests/court-bed.ts
 npx --no-install tsx tests/gallery-bounce.ts

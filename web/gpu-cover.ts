@@ -42,7 +42,7 @@ export function shelter(renderer:WebGPURenderer,scene:Scene,root:Group,sun:Direc
   }
  }
  if(floor.material instanceof NodeMaterial){
-  if(site===0&&floor.material.colorNode){
+  if((site===0||site===5)&&floor.material.colorNode){
    const [r,g,b]=coveredFloor(floor.userData.groundGrid==='court')
    const colour=vec3(floor.material.colorNode)
    floor.material.colorNode=colour.mul(mix(vec3(1),vec3(r,g,b),amount))

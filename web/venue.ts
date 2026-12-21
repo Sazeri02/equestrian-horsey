@@ -150,9 +150,9 @@ export function illumination(c:Course){
 }
 function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
  const irradiance=arenaLight(c.circuit?.site??0,c.night)
- // The Athens sunlight pass uses the full cover texture per pixel.
+ // The Athens and Paris sunlight pass uses the full cover texture per pixel.
  // Leave vertex colour for surface variation, including the shoe inserts.
- const projected=!c.night&&!c.circuit?.site&&(c.mode===0||c.mode===3)
+ const projected=!c.night&&(!c.circuit?.site||c.circuit.site===5)&&(c.mode===0||c.mode===3)
  const xc=c.mode===2,dress=c.mode===1,r=rand(111)
  const [w,l]=xc?[2280,2180]:dress?[40,80]:[90,120]
  let court:ReturnType<typeof courtSurface>|undefined

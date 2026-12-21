@@ -1,6 +1,12 @@
-# Development release · 0.10.405
+# Development release · 0.10.406
 
 ## Current build
+
+All 2,521 steel sections over the Paris floor now contribute to one daylight map. Projection along the key light gives the trusses their curved shadows on the sand. Each texel combines sixteen samples before filtering to account for the soft edge of daylight through glass. The same lookup follows elevated points back to the floor along the light ray. The [overhead comparison](../evidence/circuit/vault-406/overhead.jpg) shows how the pattern changed. The [riding view](../evidence/circuit/vault-406/ring.jpg) looks along the ring.
+
+An independent test intersects 75,264 rays against the local solids of the rendered roof. The largest absolute error across 96 filtered samples was below 0.000001. The illumination map is cached for this venue and the current sky direction. The coloured end glass is visible, but the light map does not simulate its coloured transmission.
+
+## Previous build · 0.10.405
 
 The two end walls of the Grand Palais now have fan windows set into the 24 chords of the barrel vault. Sixteen petals surround the centre, with pale amber, opal and blue glazing behind the iron. Below, 64 arches close around the room. Each shares its piers with its neighbours, even at the four corners. Tall windows sit in deep stone reveals behind a railed walk.
 
