@@ -1,3 +1,4 @@
+import {pearlCanopy} from './pearl'
 import {loges,logeLights} from './loges'
 import {standardArms} from './standards'
 import {luminaires,hallRoof} from './palexpo'
@@ -299,17 +300,6 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
  if(scene==='hall'){luminaires(sc,lamps);logeLights(sc)}
- if(scene==='crescent')for(const side of [-1,1])for(let x=-57;x<60;x+=3){
-  const y=14.15+7*((x+1.5)/60)**2
-  span(lamps,0xffe7b7,x,y,x+3,14.15+7*((x+4.5)/60)**2,side*46.48,.26,.62)
- }
- if(scene==='crescent'&&lamps.children.length){
-  lamps.userData.galleryLamps=true
-  bake(lamps,true)
-  for(const o of lamps.children)if(o instanceof T.Mesh){
-   o.material=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});o.castShadow=false
-  }
- }
  root.name=stops[site].name
  const glass=scene==='glass',hall=scene==='hall'
  const wall=scene==='iron'||scene==='royal'?masonry():undefined
@@ -349,18 +339,21 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
    marina(g,w,side)
   }else if(scene==='crescent'){
    gallery(g,w,14,0xc1a07a,trim,1)
-   const h=(x:number)=>15+7*(x/w)**2
-   for(let x=-w;x<w;x+=3){
-    const y=h(x),v=h(x+3)
-    span(g,ivory,x,y,x+3,v,-12,.67,21)
-    span(g,gold,x,y-.57,x+3,v-.57,-1.48,.51,.54)
-    rod(g,gold,V(x,9,-17),V(x,y-.3,-1.52),.216,.082,6)
-    for(const j of [-1,1])span(g,gold,x,9,x+j*3,13,-17,.19,.19)
-   }
+   const track=group(lamps)
+   track.position.copy(g.position)
+   track.rotation.copy(g.rotation)
+   pearlCanopy(g,track,w)
   }else if(scene==='royal'){
    chelsea(g,w,long,side,wall!,trim,gold)
   }
   if(side===2&&site!==0)passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene))
+ }
+ if(scene==='crescent'&&lamps.children.length){
+  lamps.userData.galleryLamps=true
+  bake(lamps,true)
+  for(const o of lamps.children)if(o instanceof T.Mesh){
+   o.material=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});o.castShadow=false
+  }
  }
  glazing(sc,root,night,glass||hall)
  const arcade=scene==='villa'?quarry(root):undefined

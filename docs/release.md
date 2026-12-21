@@ -1,6 +1,16 @@
-# Development release · 0.10.425
+# Development release · 0.10.426
 
 ## Current build
+
+### A continuous canopy for Doha
+
+The old luminous strips floated across the sky on the short sides. The new diffusers follow both edges of the fabric through each of 70 straight and 24 fan-shaped bays. The pearl fabric lifts toward the four lighting towers. The underside has a baked falloff from the two warm coves, and the large faces are present in the reflection tree.
+
+* [Short stand](../evidence/circuit/pearl-426/eaves.jpg) and [turn above the lamps](../evidence/circuit/pearl-426/return.jpg), previous build above.
+* `tests/pearl.ts` probes the upper and lower surfaces in 3,384 places per detail setting, checks the corner seams and intersects the final triangles with the four lamp housings enlarged by 25 cm.
+* `tests/mirror-paths.mjs` tested 905 rays in Doha. The longest path used 261 of 512 steps. The tree occupies 2,192 KiB. The fabric is static and the cove illumination does not cast moving shadows.
+
+## Previous build · 0.10.425
 
 ### Room for the hock
 
