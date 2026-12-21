@@ -1,6 +1,12 @@
-# Development release · 0.10.388
+# Development release · 0.10.389
 
 ## Current build
+
+The [Monaco sightline](../evidence/circuit/harbour-389/marina.jpg) now closes the visible gap between the grandstand roof and the old boat. The hulls extend through the waterline behind the quay. Ensigns, radar domes, pilothouses, spars and stays distinguish the two silhouettes. The fleet stays moored and the flags are static.
+
+`npx --no-install tsx tests/fleet.ts` checks directed edge pairs and hull volume, then measures ten berths in both geometry settings. `SITES=6 node tests/mirror-paths.mjs` checked 3,495 reflected rays against the updated harbour, with 31 full searches and a maximum of 299 tree visits. Returning to the opening WebGL view after two cuts produced the same pixels.
+
+## Previous build · 0.10.388
 
 [Athens water without and with the reflected pair](../evidence/circuit/pool-388/athens.jpg) compares the same instant in the replay. The waterline forms the near plane of an off-axis camera below the jump. A 384 × 256 target contains the posed pair and bank mesh, leaving the liner and its moving caustics visible. When the pool leaves the frame, this pass stops. The full horse draw is also skipped outside the reflected frustum. This is a planar reflection with wave distortion. It covers the open water jump, excluding the cross-country ford and distant scenery.
 

@@ -1,3 +1,4 @@
+import {fleet} from './fleet'
 import {lodge,lodgeClock} from './lodge'
 import {glazing,pane} from './glazing'
 import {pressLip} from './arena-light'
@@ -330,20 +331,7 @@ function marina(st:T.Group,w:number,side:number){
    }
   }
  }
- for(let x=-w+12;x<w;x+=26){
-  const boat=group(st,x,5.25,-26)
-  boat.rotation.y=.23
-  for(let k=0;k<3;k++){
-   box(boat,pearl,-k,1.8*k,0,22-k*4,1.83,6)
-   pane(boat,windowBlue,-k,1.8*k+.24,3,19-k*4,.94,.17)
-  }
-  rod(boat,ivory,V(0,5),V(0,23),.16,.06)
-  for(const j of [-1,1])rod(boat,stone,V(0,23),V(j*9,1),.049)
-  box(boat,pearl,0,18,0,5,.15,.2)
-  for(let i=0;i<8;i++)box(boat,i%2?0xd63a38:pearl,-.41-i*.78,22-i*1.72,.04,.66,.57,.12)
-  for(let i=0;i<6;i++)box(boat,ivory,-6+i*2.4,5.38,2.7,.09,1.36,.12)
-  box(boat,ivory,0,6,2.7,13,.085,.09)
- }
+ fleet(st,w,side)
 }
 export function architecture(sc:T.Scene,site:number,night:boolean){
  const {scene,trim,gold}=stops[site],root=group(sc)
