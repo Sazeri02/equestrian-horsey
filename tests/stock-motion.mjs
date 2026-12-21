@@ -4,8 +4,9 @@ import assert from 'node:assert/strict'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const p=await b.newPage()
- await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
- await p.waitForFunction(()=>!!window.inspect)
+ // Run the inspection in isolation from Vite's live reload client.
+ await p.route('**/fitting.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}))
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'fitting.html')
  const data=await p.evaluate(async ([limit,baseline])=>{
   const {pair}=await import('/web/pair.ts'),{Run}=await import('/web/run.ts')
   const {GLTFLoader}=await import('/tests/hem-model.ts')
@@ -23,6 +24,7 @@ try{
 
    const hair=actor.face.getObjectByName('Coiled hair')?.geometry.attributes.position
    const swept=actor.face.getObjectByName('Swept hair')?.geometry.attributes.position
+   const temple=actor.face.getObjectByName('Temple hair')?.geometry.attributes.position
    if(!swept&&!baseline)throw Error('Missing hair along the nape')
    const sample=V()
    let clearance=Infinity,breaches=0,checked=0,largest=0,secondDifference=0,last,prior,jumps=0,inFlight=false
@@ -42,9 +44,8 @@ try{
     const top=V(.016,.514,0).applyMatrix4(back.thoracic).applyQuaternion(torso.quaternion).add(torso.position).sub(face.position).applyQuaternion(q)
     const normal=V(0,1,0).transformDirection(back.thoracic).applyQuaternion(torso.quaternion).applyQuaternion(q)
     let min=Infinity
-    if(hair){
-     for(let i=0;i<hair.count;i++)min=Math.min(min,dot(hair,normal,i))
-     if(swept)for(let i=0;i<swept.count;i++)min=Math.min(min,dot(swept,normal,i))
+    if(hair||swept){
+     for(const p of [hair,swept,temple])if(p)for(let i=0;i<p.count;i++)min=Math.min(min,dot(p,normal,i))
     }else{
      // Support point of the earlier ellipsoid, excluding the lock tubes.
      min=sample.set(-.118,-.034,0).dot(normal)-Math.hypot(normal.x*.047,normal.y*.041,normal.z*.049)

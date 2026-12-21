@@ -1,6 +1,12 @@
-# Development release · 0.10.409
+# Development release · 0.10.410
 
 ## Current build
+
+Marcus now has a tapered crop at the nape. His rear webbing turns in under the helmet and clears the ear. Elena keeps a full coil and Marta wears a narrower one. Locks above and behind the ears follow each skull section, with a lighter root tone and tapered tips.
+
+[Side and rear views of Marcus](../evidence/circuit/hair-410/marcus.jpg) compare the old cut above with the new cut below. [The three napes](../evidence/circuit/hair-410/nape.jpg) show the silhouette at helmet height. The mounted study now includes the temple locks and works with or without a coil. The visor study tracks the corners of the mouth using each rider’s resting coordinates. Hair remains fixed under the helmet.
+
+## Previous build · 0.10.409
 
 Elena now has a soft rise at the corners, Marcus has a wider mouth and denser, lower brows, and Marta has a more pronounced arch. Skin relief, pigment, the expression shapes and the shadow between the lips use the same width and resting curve on both renderers.
 

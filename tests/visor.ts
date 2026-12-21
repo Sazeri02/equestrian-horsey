@@ -3,7 +3,7 @@ import {webbing} from '../web/webbing'
 import {Color,Vector3,Group,Mesh,MeshStandardMaterial,ShaderLib,Vector2,WebGLRenderer,type WebGLProgramParametersWithUniforms} from 'three'
 import assert from 'node:assert/strict'
 import {portrait} from '../web/portrait'
-import {globeRadius,corneaRadius,irisDetail,glintVariance} from '../web/expression'
+import {mouthWidth,lipRise,globeRadius,corneaRadius,irisDetail,glintVariance} from '../web/expression'
 import {withDetail} from '../web/mesh'
 
 // The amber collarette and dark limbal ring should survive averaging.
@@ -32,7 +32,9 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  // texture seam where both sides meet behind the coil.
  const hair=face.getObjectByName('Swept hair') as Mesh
  const bun=face.getObjectByName('Coiled hair') as Mesh
- assert.equal(hair.material,bun.material)
+ assert.equal(!!bun,rider!==1)
+ if(bun)assert.equal(hair.material,bun.material)
+ assert.equal(hair.material,(face.getObjectByName('Temple hair') as Mesh).material)
  const {position:hp,normal:hn,uv:hu}=hair.geometry.attributes
  const hi=hair.geometry.index!,row=low?13:27,half=hp.count/2
  const ha=new Vector3(),hb=new Vector3(),hc=new Vector3(),centre=new Vector3(-.048,.012,0)
@@ -159,8 +161,9 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   return best
  }
  const marks=[landmark(0,-51),landmark(0,-55)]
- for(const side of [-1,1])marks.push(landmark(side*22,-51),landmark(side*22,-55),
-  landmark(side*32,-48),landmark(side*42,-44))
+ const rise=lipRise(.022,rider)*1000,width=mouthWidth[rider]
+ for(const side of [-1,1])marks.push(landmark(side*22*width,-51+rise),landmark(side*22*width,-55+rise),
+  landmark(side*32*width,-48+rise),landmark(side*42*width,-44+rise))
  const breath=(t:number)=>{
   express(6+t,0,0,t,7.2)
   return marks.map(i=>1000*faceSkin.getVertexPosition(i,ha).y)
@@ -229,7 +232,7 @@ for(const low of [false,true]){
 
 // The outside of the webbing turns below the jaw. A twist near the
 // centreline can flip individual faces on the rolled edge.
-for(const low of [true,false])for(const side of [-1,1])for(const keeper of [false,true])for(const who of keeper?[0,1,2]:[0]){
+for(const low of [true,false])for(const side of [-1,1])for(const keeper of [false,true])for(const who of [0,1,2]){
  const g=webbing(side,low,keeper,who),idx=g.index!
  const {position:p,normal:n,color:c}=g.attributes
  assert.equal(p.count,c.count)

@@ -8,6 +8,13 @@ export function webbing(side:number,low:boolean,keeper:boolean,which=0){
  const path=keeper?
   [[.023,.044,.087],[.022,.01,.081],[.021,-.013,.078],[.018,-.037,.074],[.026,-.066,.058],[.04,-.087,.038],[.048,-.099,.021],[.049,-.101,-.001]]:
   [[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.039,.077],[.002,-.043,.074],[.018,-.039,.074]]
+ if(!keeper&&which===1){
+  // No rolled hair behind this ear. Turn in towards the skull.
+  path[0][2]=.079
+  path[1][2]=.072
+  path[2][2]=.0706
+  path[3][2]=.0708
+ }
  const w=keeper?.0061:.0051
  // Adjust the guiding knots before computing the tangent so the
  // rolled edges of the webbing turn smoothly beneath each jaw.

@@ -439,7 +439,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    comb(0);blinkers.push(comb)
   }
   mesh(hat,webbing(side,low,true,which),black)
-  mesh(hat,webbing(side,low,false),black)
+  mesh(hat,webbing(side,low,false,which),black)
   oval(hat,0x302c2c,.018,-.039,z(.075),.009,.009,.004)
   oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)
  }
