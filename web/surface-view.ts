@@ -134,7 +134,7 @@ export function surfaceView(){
     for(const band of obj.children){
      if(band instanceof T.Mesh&&band.visible&&!band.castShadow&&band.userData.meridian)
       selectMesh(band,band.matrixWorld,6*band.userData.meridian)
-     else if(band instanceof T.Mesh&&band.visible&&!band.castShadow&&band.userData.cloudDome)
+     else if(band instanceof T.Mesh&&band.visible&&!band.castShadow&&(band.userData.cloudDome||band.userData.treeline))
       selectMesh(band,band.matrixWorld,48)
     }
    }else if(obj instanceof T.Mesh&&!obj.castShadow&&obj.geometry.userData.flagRuns){

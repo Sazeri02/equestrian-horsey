@@ -1,6 +1,14 @@
-# Development release · 0.10.375
+# Development release · 0.10.376
 
 ## Current build
+
+[Above the seating](../evidence/circuit/woodland-376/corners.jpg) shows Athens, Aachen and Calgary. [The unobstructed hills](../evidence/circuit/woodland-376/treeline.jpg) show Calgary, Aachen and Athens, with the new views on the right.
+
+The near ridge carries mixed broadleaf woods around Aachen, Dublin and London, spruce at Calgary, and stone pine, cypress and oak at Athens, Monaco and Rome. The planting follows individual ground triangles. The sun direction affects the colour of the crowns and the shading of the soil around them. The trees on these distant slopes are stationary cutouts. The closer trees around the stands still move in the wind.
+
+Each wooded venue adds one draw call. Compact scenery draws every second tree within a group. Run `npx tsx tests/ridge-view.ts` to check the camera selection and restoration of the full woodland mesh. With Vite on port 5173 use `node tests/volume-sky.mjs` for WebGL and `GPU=1 LOW=1 YAW=37 node tests/volume-sky.mjs` for a reverse view on WebGPU.
+
+## Previous build · 0.10.375
 
 [Compare the ridges in Athens, Calgary and Monaco](../evidence/circuit/slopes-375/relief.jpg). The new views are on the right, from the same angle with the stands hidden.
 

@@ -37,6 +37,17 @@ try{
    const start=performance.now()
    atmosphere(sky,site,!!c.night,light,low)
    const bands=[0,1,2].map(k=>sky.getObjectByName('Distant ridge '+k))
+   const forest=sky.getObjectByName('Lower mountain woodland')
+   if(!!forest===[5,7,8].includes(site))throw Error('Unexpected forest layout at '+site)
+   if(forest){
+    if(bands[2].material.alphaTest>0)throw Error('Invisible soil under trees')
+    const {position,uv}=forest.geometry.attributes
+    if(position.count<10000||position.count!==uv.count||position.count%4)throw Error('Missing trees')
+    for(let i=0;i<position.count;i+=4){
+     const h=position.getY(i+2)-position.getY(i)
+     if(!(h>.3&&h<14&&Number.isFinite(position.getX(i)+position.getZ(i))))throw Error('Invalid trunk at '+i)
+    }
+   }
    const map=bands[0].material.lightMap
    const expected=!fallback&&[0,2,6,10].includes(id)
    if(!!map!==expected)throw Error('Unexpected terrain lighting at '+id)

@@ -1,3 +1,4 @@
+import {foothills} from './foothills'
 import {slopeMap} from './relief'
 export {loadSkies} from './sky-atlas'
 import {volumeSky} from './sky-atlas'
@@ -260,6 +261,7 @@ export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low
  o.userData.cloudDome=true
  o.name='Cloud layer';o.castShadow=o.receiveShadow=false;o.renderOrder=100
  ridges(sky,site,night,light,low)
+ foothills(sky,site,night,light,low)
 }
 
 export function ridges(sky:T.Group,site:number,night:boolean,light:Light,low:boolean){
