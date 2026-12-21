@@ -1,3 +1,4 @@
+import {monitors} from './notice-board'
 import {hosts} from './loges'
 import {bridgeKey,bridgeFill,bridgeRim} from './bridge-light'
 import {members} from './kurhaus'
@@ -562,6 +563,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  if(relay)return {seating,weather,board:results(score,c),relay}
  const board=sign(640,218,()=>{},false)
  plane(score,board,16.45,5.61,0,6,.325)
+ const displays=sc.getObjectByName('Ringside rooms')?.userData.displays
+ if(displays)monitors(sc,displays,c,performanceMode,board as T.MeshBasicMaterial)
  let last=''
  const drawBoard=(time:string,fault:string,name:string,number:string)=>{
   if(last===time+fault+name+number)return

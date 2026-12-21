@@ -10,7 +10,7 @@ type Extent={start:number,finish:number}
 const walnut=0x784932,brass=0xd2ac63,porcelain=0xefe4ce,slate=0x22313c
 const floor=1.52
 
-function readingRoom(st:T.Group,lamps:T.Group,panes:T.Group,x:number,width:number,paris:boolean,low:boolean,people:Patron[]){
+function readingRoom(st:T.Group,lamps:T.Group,panes:T.Group,x:number,width:number,paris:boolean,low:boolean,people:Patron[],monitors:number[]){
  const root=group(st,x,0,-8),lights=group(lamps,x,0,-8),windows=group(panes,x,0,-8)
  const frame=paris?0x163f3e:0x192c40,wall=paris?0xc6b89b:0xa77751
  const metal=paris?brass:0xbac5cc,band=paris?0xc5a764:0xd1323b
@@ -59,9 +59,10 @@ function readingRoom(st:T.Group,lamps:T.Group,panes:T.Group,x:number,width:numbe
   box(b,timber,0,2.457,-.441,pitch-.481,.126,.575)
   box(b,brass,0,2.407,-.137,pitch-.461,.032,.048)
   box(b,walnut,0,1.589,-.588,pitch-.564,.143,.251)
-  // Back wall with a linen panel and an illuminated pelmet.
+  // Centre the live and static screens in matching timber reveals.
+  monitors.push(-x-u)
   box(b,walnut,0,3.33,-4.794,3.27,1.712,.18)
-  box(b,r()>.5?0xa59875:0x527882,0,3.33,-4.679,3.081,1.535,.073)
+  box(b,r()>.5?slate:0x121f23,0,3.33,-4.679,3.081,1.535,.073)
   box(b,walnut,0,4.514,-4.566,pitch-.342,.242,.579)
   box(lights,0xffd192,u,4.388,-4.332,pitch-.813,.076,.208)
   for(const j of [-1,1])box(b,frame,.5*j*(pitch-.161),3.074,-4.794,.142,3.222,.284)
@@ -112,7 +113,7 @@ function readingRoom(st:T.Group,lamps:T.Group,panes:T.Group,x:number,width:numbe
 }
 
 export function roomPlan(blocks:Extent[],paris:boolean,low:boolean,people:Patron[]){
- const shell=new T.Group(),glow=new T.Group()
+ const shell=new T.Group(),glow=new T.Group(),monitors:number[]=[]
  const orient=(root:T.Group)=>{
   const g=group(root,0,0,60);g.rotation.y=Math.PI
   return g
@@ -120,8 +121,9 @@ export function roomPlan(blocks:Extent[],paris:boolean,low:boolean,people:Patron
  const windows=orient(new T.Group()),frame=orient(shell),lights=orient(glow)
  for(const {start,finish} of blocks){
   const width=finish-start-2.7
-  if(width>7)readingRoom(frame,lights,windows,(start+finish)*.5,width,paris,low,people)
+  if(width>7)readingRoom(frame,lights,windows,(start+finish)*.5,width,paris,low,people,monitors)
  }
+ shell.userData.displays=monitors
  return {shell,glow,windows}
 }
 

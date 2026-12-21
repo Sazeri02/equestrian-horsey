@@ -1,6 +1,12 @@
-# Development release · 0.10.422
+# Development release · 0.10.423
 
 ## Current build
+
+Each back wall carries a results monitor or a route board. A single dynamic texture serves both the arena scoreboard and the smaller timing screens, including changes to penalties and rider names. The diagram comes from the actual course points, obstacle orientations, length and numbered combinations. The installation adds two draws and no extra camera.
+
+The [Geneva comparison](../evidence/circuit/feeds-423/monitors.jpg) shows the two screen types. Across the Paris and Geneva layouts at both detail settings, `node tests/ringside-screens.mjs` checks all 588 display positions, verifies that the feed shares the timing texture and samples 672 gate marks.
+
+## Previous build · 0.10.422
 
 The two ground-floor wings follow the position of the south opening on each course. Behind the brass transoms in Paris and the timber screens in Geneva, spectators face the arena at writing ledges. Pendant lamps and recessed strips replace the old upper canopy over the gate. The glass admits the view into the rooms. In Cinematic, its reflectivity rises at a grazing angle using the same static reflection tree as the upper windows.
 
