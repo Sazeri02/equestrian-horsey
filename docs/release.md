@@ -1,6 +1,12 @@
-# Development release · 0.10.380
+# Development release · 0.10.381
 
 ## Current build
+
+[Views of the judges and spectators](../evidence/circuit/jury-381/court.jpg) put the previous build on the left. The judges sit in three pitched-roof booths with a scribe, two monitors and a side entrance at each. The dressage gallery now uses the stadium shadow projection and traces diffuse light from the sand and stands. Its flags are shorter versions of the cloth used in the main stadium. A partial integration step at low detail now keeps the direction of its parent segment.
+
+The booth test checks that the structures clear the rail, that the centre desk is in shade and that all three contribute to the light volume. Both flag meshes keep their hoist fixed and recover their shape on a replay seek. The figures are static and the long-range shadow on the sand still needs work.
+
+## Previous build · 0.10.380
 
 [Two corners of the court](../evidence/circuit/groves-380/dressage.jpg) show the old view on the left and the new orchard on the right. The court now uses 300 wind-animated plants. The eight outdoor parks and the court trace five rays per tree through nearby crowns to estimate shade at course load. A set of 16 leaf patterns carries sunlight and diffuse skylight through clusters of leaves, including on the cross-country trail. Run `tools/bake-foliage.sh` to rebuild it. A missing texture uses the canvas fallback.
 

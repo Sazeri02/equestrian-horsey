@@ -1,3 +1,4 @@
+import {judgesBoxes} from './officials'
 import type {Rails} from './rail-motion'
 import {galleryBounce} from './gallery-bounce'
 import {standard,sortSockets,socketRange,wingBoard,tieHeights} from './standard'
@@ -39,7 +40,7 @@ import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
 import {followSun,contactShade,grassShadow,barrelShade,barrelLight,soleShade,soleLight,soleSpan} from './sun'
 import {reservation,tierSeat,visitors,lowerTier} from './seating'
-import {perimeter} from './perimeter'
+import {perimeter,courtFlags} from './perimeter'
 import {sections,seat} from './batches'
 import {drySoil,fieldPath} from './dryfield'
 import {cypress,fixedFence} from './woodwork'
@@ -58,7 +59,7 @@ import {fieldAudience,audience} from './banks'
 import * as T from 'three'
 import {fieldMargin} from './dressing'
 import {rollingField,cellWidth} from './ground'
-import {V,mesh,group,box,loft,hoop,oval,rod,bake,material,rand,canvasTexture,clip,curve} from './mesh'
+import {V,mesh,group,box,loft,hoop,rod,bake,material,rand,canvasTexture,clip,curve} from './mesh'
 import {Course,Gate,P,label,terrain} from '../content/courses'
 const white=0xfffbeb,navy=0x0e2e58,blue=0x1156ac,gold=0xd5a34c,red=0xbf2e25,stone=0xcdc5b5,metal=0x9da5aa
 const {sin,cos,PI:pi}=Math
@@ -253,7 +254,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const guests:Patron[]=[],bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
- const weather=dress?undefined:perimeter(sc,c,performanceMode,sun,guests)
+ const posts:T.Vector3[]=[]
+ const boundary=dress?undefined:perimeter(sc,c,performanceMode,sun,guests)
  for(let side=0;side<4;side++){
   const long=side%2>0,ang=side*pi/2,w=long?L:W,d=long?W:L
   // local Z points inwards
@@ -266,10 +268,10 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    plane(signs,fabric,w*2/sections-.05,1.16,x,.616,-.049)
    if(j%2===1&&(long||Math.abs(x)>12)){
     rod(st,metal,V(x,0,-1.5),V(x,6.2,-1.5),.044)
-    const flag=group(st,x,5.96,-1.48)
-    for(let k=0;k<9;k++)box(flag,k%2?white:blue,.8,-k*.108,0,1.6,.111,.037)
-    box(flag,blue,.262,-.22,.021,.525,.545,.012)
-    box(flag,white,.262,-.22,.03,.525,.109,.022);box(flag,white,.262,-.22,.029,.11,.545,.022)
+    const base=V(x,5.052,-1.5)
+    posts.push(st.localToWorld(base))
+    rod(st,gold,V(x,6.156,-1.5),V(x,6.243,-1.5),.071,.058,8)
+    for(const y of [5.056,6.032])rod(st,white,V(x,y-.026,-1.5),V(x,y+.026,-1.5),.061,.061,8)
    }
   }
   if(!long&&side===2)continue
@@ -467,13 +469,15 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    }
   }
  }
+ const weather=dress?courtFlags(sc,c,performanceMode,posts):boundary
+ if(dress)judgesBoxes(structure,performanceMode)
  bake(structure,true,32)
  structure.userData.gallerySeats=true
- if(!dress){
-  const shell=architecture(sc,c.circuit?.site??0,c.night)
-  const {cover}=galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
-  galleryBounce([structure,shell],{...illumination(c),site:c.circuit?.site??0,sand:!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
-  if(athensDay){
+ {
+  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night)]
+  const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
+  galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
+  if(athensDay||dress){
    // The canopy shadow reaches the seats before it reaches eye level.
    // Sample on both sides of a spectator so that a slender support
    // casts a partial shadow. Use the same light for both crowd meshes.
@@ -751,12 +755,6 @@ function rectangle(sc:T.Scene,low:boolean){
   box(g,white,0,.32,0,.53,.64,.39)
   plaque(g,letter,0,.37,.198,.42)
   pot(p,x*1.06+.56,.5-y,1,low)
- }
- for(let x of [-8,0,8]){
-  box(p,white,x,.6,-65,2.7,1.2,2.45)
-  for(let j of [-1,1])box(p,white,x+j*1.27,1.83,-64,.09,1.52,.09)
-  box(p,navy,x,2.6,-65,3.25,.212,3.27)
-  oval(p,0xdbad8d,x,1.67,-64.6,.15,.182,.15);box(p,navy,x,1.38,-64.6,.369,.46,.24)
  }
  bake(p,true)
 }

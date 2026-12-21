@@ -46,7 +46,9 @@ function ripple(u:number,v:number,phase:number,time:number,emit?:(x:number,y:num
  let x=0,y=hoist*v,z=0
  emit?.(x,y,z)
  for(let i=0;i<10&&i<u*10;i++){
-  const h=Math.min(.1,u-i*.1),t=i*.1+.5*h
+  // Sample the same tangent across a whole integration step. A
+  // six-column flag can end partway through the tenth-width strip.
+  const h=Math.min(.1,u-i*.1),t=i*.1+.05
   const roll=7.46*t-5.9*time+phase+.56*v+.26*sin(3.1*time+phase)
   const yaw=1.01+gust+(.19+.36*t)*sin(roll)+.16*t*sin(roll*2.14+v)
   const pitch=-.045-(.4-.25*strength)*t+.11*t*cos(roll-1.6*v)
@@ -310,7 +312,8 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
   for(const a of panels){
    const c=cos(a.turn),s=sin(a.turn)
    if(flags&&a.band<16&&cols===10){
-    const sample=(x:number,y:number,z:number)=>p.setXYZ(t++,a.x+x,a.y+y,a.z+z)
+    const scale=a.width/flyLength
+    const sample=(x:number,y:number,z:number)=>p.setXYZ(t++,a.x+x*scale,a.y+y*scale,a.z+z*scale)
     for(let j=0;j<=rows;j++)ripple(1,j/rows,a.phase,time,sample)
     continue
    }
@@ -330,7 +333,8 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
     const u=i/cols,v=j/rows
     if(flags){
      const f=pennant(u,v,a.phase,time)
-     p.setXYZ(t++,a.x+f.x,a.y+f.y,a.z+f.z)
+     const scale=a.width/flyLength
+     p.setXYZ(t++,a.x+f.x*scale,a.y+f.y*scale,a.z+f.z*scale)
     }else{
      const f=cloth(u,v,a.phase,time)
      p.setXYZ(t++,a.x+a.width*u*c+s*f.z,a.y+stripHeight*v-f.sag,a.z+c*f.z-a.width*u*s)
@@ -355,6 +359,14 @@ function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolea
  }
  g.computeBoundingSphere();g.boundingSphere!.radius+=.6
  return pose
+}
+
+// Smaller 1.6 m flags, all on the same breeze, including those
+// mounted along the two short sides of the dressage rectangle.
+export function courtFlags(sc:T.Scene,course:Course,low:boolean,posts:T.Vector3[]){
+ const pieces=posts.map(({x,y,z})=>({x,y,z,turn:0,phase:.17*x-.29*z,band:14,width:1.6}))
+ const pose=fabric(sc,course,pieces,true,low,colours())
+ return (tick:number)=>pose(tick/120)
 }
 
 // A low berm rises behind the open bleachers. Its return at each corner
