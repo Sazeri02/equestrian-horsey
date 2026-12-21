@@ -43,7 +43,7 @@ import {hinge,quarters} from './pelvis'
 import {plume} from './tail'
 import {balance,bendJoint,reach,turnAids} from './equitation'
 import {blades,excursion} from './scapula'
-import {placeLeg,yieldPastern} from './limb'
+import {placeLeg,yieldPastern,arrivalSpeed,receivingAngle} from './limb'
 import {headstall,forelock} from './headstall'
 import {coat,floodBay,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
@@ -504,6 +504,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const open=xc?Number(g===4):ease(clip((speed-7.1)/.76))
   const duty=g===1?.63:g===2?.404:.295-.075*open
   const carryFore=foreCarry(s)
+  const fall=revision>=20?arrivalSpeed(s[43],s[42],incoming,xc?localHeight:undefined):0
   for(let i=0;i<4;i++){
    const fore=!!(i%2),side=i<2?-1:1,z=.167*side,l=48+i*4,toe=V(s[l],s[l+1],s[l+2]),flex=s[l+3]
    if(fore)toe.x+=carryFore
@@ -531,7 +532,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    // The first forefoot leaves the ground early as the second takes
    // over. Move its peak loading forward during that short support.
    const first=fore&&!leading?ease(clip((incoming+.067)/.065))*(1-ease(clip((incoming-.063)/.07))):0
-   yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duty*(1-.36*first),speed,flex)
+   const impact=fore&&fall>0?receivingAngle(incoming,leading,fall,s[42]):undefined
+   yieldPastern(foot,fore,toe.x-footBase.x-.19*first,clearance,s[9]*duty*(1-.36*first),speed,flex,impact)
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0

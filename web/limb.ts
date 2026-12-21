@@ -80,16 +80,46 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  return {bind,points:[root,upper,knee,end]}
 }
 
+// Landing speed normal to the receiving surface. Sample the grade at
+// the projected support point. On a plane the two slope terms cancel.
+// The short look back after touchdown assumes continued launch heading.
+export function arrivalSpeed(flight:number,launch:number,time:number,ground?:(x:number,z:number)=>number){
+ if(flight<=0||time<=-.1||time>=.23)return 0
+ const fall=4.905*flight
+ if(!ground)return fall
+ const x=-time*launch
+ const grade=(ground(x+.72,0)-ground(x-.72,0))/1.44
+ const climb=(ground(x,0)-ground(x-flight*launch,0))/flight
+ return Math.max(0,fall-climb+launch*grade)/Math.hypot(1,grade)
+}
+
+// Two support intervals. The first foot starts carrying weight before
+// the end of the flight and unloads as the leading fore takes over.
+// Approximate elastic deflection from normal impact speed (spring
+// energy proportional to kinetic energy). Round the start, crest and
+// end of each stroke. The sole independently gates actual support.
+export function receivingAngle(time:number,leading:boolean,velocity:number,launch:number){
+ const fast=clip((launch-6)/3.7)
+ const start=leading?-.003:-.063
+ const end=leading?.184-.052*fast:.048-.016*fast
+ const centre=leading?.087-.022*fast:-.008-.007*fast
+ const u=1-(time<centre?(centre-time)/(centre-start):(time-centre)/(end-centre))
+ if(u<=0)return 0
+ const e=.166
+ const pulse=(u<e?u*u/(2*e):u>1-e?1-e-(1-u)**2/(2*e):u-e*.5)/(1-e)
+ return pulse*Math.min(leading?.356:.239,(leading?.073:.051)*velocity)*(1-.146*fast)
+}
+
 // The pastern rocks back under load while the wall and shoe stay
 // fixed. Derive support from the shoe passing beneath the body. It
 // must be reconstructible on a seek and release smoothly at toe-off.
-export function yieldPastern(foot:Matrix4,fore:boolean,travel:number,height:number,reach:number,speed:number,flex:number){
+export function yieldPastern(foot:Matrix4,fore:boolean,travel:number,height:number,reach:number,speed:number,flex:number,arrival?:number){
  const smooth=(t:number)=>clip(t)**2*(3-2*clip(t))
  const pace=smooth((speed-.16)/1.22)
  const span=Math.max(.225,Math.min(.61,.5*reach))
  const centred=smooth(1-Math.abs(travel/span-.07)*.91)
  const bearing=smooth(1-height/.045)*smooth(1-Math.abs(flex)/.19)
- const angle=pace*bearing*centred*(fore?1:.81)*(.083+.117*smooth((speed-1.5)/6))
+ const angle=bearing*(arrival??(pace*centred*(fore?1:.81)*(.083+.117*smooth((speed-1.5)/6))))
  if(angle<1e-6)return
  const h=V(fore?.669:-.739,.078,0)
  const tissue=new Matrix4().makeRotationZ(angle)

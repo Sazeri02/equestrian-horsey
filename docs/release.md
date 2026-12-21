@@ -1,6 +1,12 @@
-# Development release · 0.10.384
+# Development release · 0.10.385
 
 ## Current build
+
+On revision 20 rides, the forelegs absorb landing in sequence. The approach speed controls the length of each compression and release. Velocity normal to the ground sets peak deflection. On cross-country the estimate includes the change of elevation and the local grade. The rigid shoe stays on its existing contact transform. Earlier rides retain the old flexion, and scores and rail decisions are unchanged.
+
+`npx tsx tests/landing-load.ts` checks 216 stadium and 70 cross-country landings. At 120 Hz the largest vertical step from this flexion was 2.96 mm. The measured drop in the shoe frame on stadium landings was 12.9–14.4 mm on the first fore and 19.8–22.4 mm on the leading fore. This is a constrained animation response to simulated impact, with a straight-line estimate of the approach during the first fraction of a second after touchdown.
+
+## Previous build · 0.10.384
 
 Outdoor arenas and the dressage court use 72 recessed reflectors per venue. Each dish has a central socket, a dark seal and a turned aluminium surface that catches the environment as the camera moves. The visor and braced head tilt towards the course while the maintenance platform stays level. Night lamps keep their powered optics.
 
