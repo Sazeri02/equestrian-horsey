@@ -1,3 +1,5 @@
+import {printFlag} from './home-colours'
+import {stops} from '../content/circuit'
 import * as T from 'three'
 import {response,type Bay} from './terrace'
 import type {Course} from '../content/courses'
@@ -56,6 +58,21 @@ function brazil(){
   const k=(y*width+x)*4
   pixels[k]=ink>>16;pixels[k+1]=ink>>8;pixels[k+2]=ink;pixels[k+3]=255
  }
+ return printed(pixels,width,height)
+}
+function home(scene:string){
+ const pixels=new Uint8Array(192*96*4).fill(255),ink=new Uint8Array(160*96*4)
+ printFlag(scene,ink,160,96)
+ // Keep the white sample for staff and visiting colours outside the
+ // printable area. Extend the hoist into the margin for mipmaps.
+ for(let y=0;y<96;y++){
+  const row=ink.subarray(y*640,y*640+640)
+  pixels.set(row,(192*y+32)*4)
+  for(let x=16;x<32;x++)pixels.set(row.subarray(0,4),(192*y+x)*4)
+ }
+ return printed(pixels,192,96)
+}
+function printed(pixels:Uint8Array,width:number,height:number){
  const print=new T.DataTexture(pixels,width,height)
  print.colorSpace=T.SRGBColorSpace
  print.magFilter=T.LinearFilter;print.minFilter=T.LinearMipmapLinearFilter
@@ -64,9 +81,11 @@ function brazil(){
 }
 export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  const colors:number[]=[],tri:number[]=[],rgb=new T.Color()
+ const scene=stops[course?.circuit?.site??0].scene
  const fans=bays.flatMap(b=>b.people).flatMap(({team,grip,yaw,phase,shade})=>{
   if(team===undefined||!grip)return []
-  const width=team===4?9:team===3?18:14,rows=team===4?7:team===2?9:team===3?6:3,start=colors.length/3
+  const local=team===5
+  const width=team===4?9:team===3?18:14,rows=local?5:team===4?7:team===2?9:team===3?6:3,start=colors.length/3
   const quad=(col:number)=>{
    const k=colors.length/3
    rgb.set(col).multiplyScalar(.24+.95*shade)
@@ -74,9 +93,11 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
    tri.push(k,k+1,k+2,k+1,k+3,k+2)
   }
   quad(0xe6cf96);quad(0xdfc99c)
-  for(let x=0;x<width;x++)for(let y=0;y<rows;y++)quad(dye(team,x,y))
+  for(let x=0;x<width;x++)for(let y=0;y<rows;y++)quad(local?0xffffff:dye(team,x,y))
   const span=team===4?.388:team===3?.755+.126*Math.sin(phase*3):.464
-  return [{span,width,rows,start,grip,phase,s:Math.sin(yaw),c:Math.cos(yaw)}]
+  const height=local?(scene==='hall'?.36:scene==='harbour'?.345:scene==='crescent'?.201:.271):
+   width===9?span*7/9:width===18?span*.5:.299
+  return [{span:local&&scene==='hall'?.36:span,height,local,width,rows,start,grip,phase,s:Math.sin(yaw),c:Math.cos(yaw)}]
  })
  // Reserve one grid in the same draw for each pair of supporters.
  // Danish proportions are 37 × 28. Three cells per Swedish unit put
@@ -115,6 +136,14 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
    uv.setXY(start+4*(28*x+y)+j,(x+j%2)/37,(y+(j>>1))/28)
   g.setAttribute('uv',uv);cloth.map=brazil()
  }
+ if(fans.some(f=>f.local)){
+  const uv=new T.BufferAttribute(new Float32Array(p.count*2),2)
+  for(const {start,width,rows,local} of fans)if(local){
+   for(let x=0;x<width;x++)for(let y=0;y<rows;y++)for(let j=0;j<4;j++)
+    uv.setXY(start+8+4*(rows*x+y)+j,(1+5*(x+j%2)/width)/6,(y+(j>>1))/rows)
+  }
+  g.setAttribute('uv',uv);cloth.map=home(scene)
+ }
  const flags=new T.Mesh(g,cloth)
  // Each cloth starts on a staff fixed to the spectator's hand. Every
  // row adds at most its full arc length to the distance from that grip,
@@ -128,7 +157,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
  flags.userData.banners=banners.length
  flags.name='Hand flags';flags.userData.count=fans.length;sc.add(flags)
  const update=(seconds:number,lift:number,age=Infinity,point?:number[],xHorse=Infinity,zHorse=Infinity)=>{
-  for(const {span,width,rows,start,grip,phase,s,c} of fans){
+  for(const {span,height,width,rows,start,grip,phase,s,c} of fans){
    // Wave in short, staggered bursts. Acceleration travels down the free edge.
    const t=seconds*(5.2+.39*phase)+phase
    const reaction=point?response(age,Math.hypot(grip.x-point[0],grip.z+point[1]),phase):0
@@ -146,7 +175,7 @@ export function handFlags(sc:T.Scene,bays:Bay[],course?:Course){
     place(edge?w:0,h,edge?0:w)
    // Integrate each strip from the staff. A travelling bend changes
    // projected width without stretching the fabric when the hand turns.
-   const step=span/width,height=width===9?span*7/9:width===18?span*.5:.299
+   const step=span/width
    for(let j=0;j<=rows;j++){
     const q=j/rows
     let a=0,h=.842-height*q,z=0

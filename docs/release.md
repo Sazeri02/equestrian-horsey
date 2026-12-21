@@ -1,6 +1,12 @@
-# Development release · 0.10.393
+# Development release · 0.10.394
 
 ## Current build
+
+The ride through each touring stop now passes a block of home supporters. Nine new prints share the same design on the waving flags and the rotating international line above the open stands. The Swiss hand flags are square, and the Qatar flags have a longer fly. Athens retains its original standards and supporter parties. Indoor arenas use the handheld cloths only.
+
+`tests/home-colours.ts` checks the printed pixels, grip bounds, fabric width and replay on both detail settings. The press and perimeter tests also passed.
+
+## Previous build · 0.10.393
 
 The nine touring venues now draw independent reservations by section. Crowds favour central views, with looser groups at the ends. Wardrobes range from darker winter coats at Palexpo to more light colours on the harbour. Neighbours in the upper rows can lean toward one another in coordinated colours. The first rows and deck use the same venue palette through changes in detail. The original Athens groups and dressage reservations are unchanged.
 

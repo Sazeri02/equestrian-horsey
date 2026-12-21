@@ -409,7 +409,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     // Reserve one waving hand in every few occupied seats. Restrict
     // these to the upper tier, which has a fixed pose across all LODs.
     if(!dress&&long&&[2,5,7].includes(b)&&row>=5&&row<=12&&col>=3&&col<=11){
-     const team=(b===7?1:b===5?2:0)
+     const team=b===7?(tour?5:1):b===5?2:stop.scene==='cable'?1:0
      if((col+row*3+side)%9===0)p.team=team
     }
     if(brazilian&&row>=10&&col>=4&&col<=11){
@@ -451,7 +451,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      const stand=row>=10&&sin(p.phase*4.25)>(p.team===3?-.82:.08)
      if(stand){p.rise=.419+.047*sin(p.phase*2);p.lean=.046+.086*cos(p.phase)}
     }
-    if(!dress&&side===3&&b===7&&row>8&&col>=4&&col<=10&&cos(p.phase)>.05){
+    if(visiting&&row>8&&col>=4&&col<=10&&cos(p.phase)>.05){
      p.supporter=true
     }
    })

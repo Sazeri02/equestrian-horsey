@@ -1,3 +1,4 @@
+import {parade,printFlag} from './home-colours'
 import {arenaLight,pavilionShadow,seatLight,terraceLight} from './arena-light'
 import {daylightAxis} from './mast'
 import {collectingRing} from './collecting-ring'
@@ -136,7 +137,7 @@ function branding(course:Course,low:boolean){
 export function flagUV(k:number,u:number,v:number){
  return [(k%6+.125+.75*u)/6,1-(Math.floor(k/6)+.125+.75*(1-v))/3]
 }
-function colours(){
+function colours(room='athens'){
  const A='#f8f7ed',B='#1148a1',R='#d43237',Y='#ffc938',G='#14805a',D='#172637'
  const flags=[[B,A,R],[G,A,R],[R,A,G],[D,R,Y],[R,A,B],[B,Y,R],[R,Y,R],[B,A,B],[A,R],[G,A,'#e88027'],[B,A,R],[R,A,R],[Y,G,R],[D,Y,R]]
  const tex=canvasTexture(768,384,ctx=>{
@@ -146,7 +147,11 @@ function colours(){
    const rect=(col:string,l=0,t=0,w=96,h=96)=>{
     ctx.fillStyle=col;ctx.fillRect(l,t,w,h)
    }
-   if(k<14){
+   if(k===12&&room!=='athens'){
+    const ink=ctx.createImageData(96,96)
+    printFlag(room,ink.data,96,96)
+    ctx.putImageData(ink,x,y)
+   }else if(k<14){
     const stripes=flags[k],vertical=[0,1,5,9,13].includes(k),step=96/stripes.length
     stripes.forEach((color,i)=>vertical?rect(color,i*step,0,step):rect(color,0,i*step,96,step))
    }else if(k===14){
@@ -285,7 +290,7 @@ function railFlags(sc:T.Scene,atlas:T.Texture,night:boolean,low:boolean,sun:T.Ve
 
 type Piece={x:number,y:number,z:number,turn:number,band:number,width:number,phase:number}
 function fabric(sc:T.Scene,course:Course,panels:Piece[],flags:boolean,low:boolean,atlas?:T.MeshLambertMaterial){
- const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?2:low?6:12):low?2:4
+ const cols=flags?low?6:10:low?9:21,rows=flags?(course.circuit?.site?low?3:7:low?6:12):low?2:4
  const g=new T.BufferGeometry(),idx:number[]=[],uv:number[]=[]
  const per=(cols+1)*(rows+1)
  const p=new T.BufferAttribute(new Float32Array(panels.length*per*3),3)
@@ -669,7 +674,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
     rod(root,0xebdfc4,V(x-.14,crest+1,-15.62),V(x-.058,y-.04,-15.62),.012,.012,4)
     for(const h of [base,base+hoist])box(root,steel,x,h,-15.62,.126,.058,.126)
    }
-   flags.push({x:c*x-(d+15.62)*s,y:base,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:flyLength,band:(i+side*3+8)%16})
+   flags.push({x:c*x-(d+15.62)*s,y:base,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:flyLength,band:parade(room,course.circuit?.site??0,side,i)})
   }
  }
  const cabinet=group(solid,athens?scoreOffset:0)
@@ -692,7 +697,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  // The spatial batches share one set of vertex attributes.
  if(athens&&!course.night)shadeBoundary((solid.children[0] as T.Mesh).geometry)
  for(const o of solid.children)if(o instanceof T.Mesh){o.castShadow=false;o.receiveShadow=false}
- const atlas=indoor?undefined:colours()
+ const atlas=indoor?undefined:colours(room)
  const rail=athens&&atlas?railFlags(sc,atlas.map!,course.night,low,sun):undefined
  const fly=atlas?fabric(sc,course,flags,true,low,atlas):undefined,drape=fabric(sc,course,cloths,false,low)
  // The straps move just a few centimetres. Sample them at 24 Hz even
