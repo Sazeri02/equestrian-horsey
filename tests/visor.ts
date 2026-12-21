@@ -62,6 +62,18 @@ for(const low of [false,true])for(const rider of [0,1,2]){
  }
  express(0,0,0)
  const rest=aperture()
+ // Inspect five vertical sections through the iris. A flat or concave
+ // section leaves the cornea behind the lower eyelid in profile.
+ for(const [t,turn,effort,contact] of [[0,0,0,Infinity],[7.48,-1,.45,-.02],[7.7,1,.45,.2],[6,0,1,-.26]]){
+  express(t,turn,effort,contact,contact===Infinity?0:7.2)
+  for(const g of eyes)for(let j=-2;j<=2;j++){
+   const p=g.attributes.position,k=(cols/2+j)*(rows+1)
+   const x=(v:number)=>p.getX(k+v*rows/12)
+   const bow=x(5)-.5*(x(2)+x(8))
+   assert(bow>.0001&&bow<.002)
+  }
+ }
+ express(0,0,0)
  const capture=()=>eyes.flatMap(g=>['position','normal','color'].map(k=>g.attributes[k].array.slice()))
  const initial=capture()
  const tint=()=>eyes.map(g=>g.attributes.stroma.array.slice())

@@ -1,6 +1,16 @@
-# Development release · 0.10.431
+# Development release · 0.10.432
 
 ## Current build
+
+### A blink in profile
+
+In a side view the iris used to sit behind the lower lid, with the white of the eye ending in a sharp corner. A convex section now supports the central cornea. Both lids roll across it, with a small pink fold near the tear duct and a separate crease above each rider’s lashes. Short lashes fill the roots between the longer ones.
+
+* [Before and after](../evidence/circuit/orbit-432/eyes.jpg) shows three angles under fixed light. [Elena’s blink](../evidence/circuit/orbit-432/blink.mp4) plays at one sixth speed. The studio renders every simulation tick and revisits the first and closed poses.
+* `tests/visor.ts` checks 240 vertical sections across three riders, two resolutions, two eyes and four poses. The surface projects ahead of the chord between the lids in each one. Gaze still moves the iris and refracted pupil separately from the mesh.
+* `BLINK=1 RIDERS=0 node tests/portrait-studio.mjs` captures all 42 frames. Individual lashes can still disappear at distance. Compact portraits keep the dark lash line without individual strands.
+
+## Previous build · 0.10.431
 
 ### Bridge, nostrils and the landing breath
 

@@ -67,6 +67,18 @@ try{
    assert.ok(skin>9200&&shadow>120)
    const shut=await shoot((2*Math.PI-1.41-i)/1.327)
    assert.ok(shut.png!==png,'blink missing')
+   if(process.env.BLINK==='1'){
+    // One sample per simulation tick, spanning the first blink.
+    const closing=(2*Math.PI-1.41-i)/1.327
+    let previous
+    for(let j=-16;j<=25;j++){
+     const {png:image}=await shoot(closing+j/120)
+     if(j===0)assert.equal(image===shut.png,true,'blink changed on seek')
+     if(j===-16)previous=image
+     writeFileSync(out+'/blink-'+i+'-'+String(j+16).padStart(2,'0')+'.png',Buffer.from(image,'base64'))
+    }
+    assert.ok(previous===(await shoot(closing-16/120)).png,'blink did not rewind')
+   }
    assert.ok((await shoot(0)).png===png,'portrait changed after a blink')
    const focus=await shoot(7.48,-.02),breath=await shoot(7.7,.2)
    const moved=focus.lower.filter((v,j)=>j%4===1&&Math.abs(v-breath.lower[j])>9).length

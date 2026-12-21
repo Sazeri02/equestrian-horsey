@@ -258,7 +258,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   const iris=new T.Color([0x573726,0x41291c,0x3e4f4b][which])
   const white=new T.Color(0xd9cdc2),rim=new T.Color(0x3e241c)
   const lower=new T.Color(base).multiplyScalar(.45),pupil=new T.Color(0x120e0d)
-  const pink=new T.Color(0x995e53),shade=new T.Color()
+  const pink=new T.Color(0x9b534b),ductColor=new T.Color(0x913d35),shade=new T.Color()
   for(let i=1;i<=cols;i++)for(let j=1;j<=rows;j++){
    const k=i*stride+j
    if(side>0)indices.push(k-stride-1,k-stride,k,k,k-1,k-stride-1)
@@ -307,12 +307,15 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     // lowest point of the lower margin sits slightly farther out.
     // Tuck the tear duct into the inner corner, clear of the globe.
     const duct=bell(u+.82,.174)
-    const opening=arch**(.88+.014*u)*(1-.154*duct)
+    // Round the temporal corner and leave a narrower crescent
+    // of pink conjunctiva on the nasal side of the eye.
+    const taper=1-.31*ramp(abs(u),.65,.946)
+    const opening=arch**([.63,.73,.59][which]+.052*u)*(1-.25*duct)*taper
     const released=1-amount
     const sweep=arch*(.00149*u*u-.00118*u-.00055+.000123*side*u)
-    const y0=[-.00039,-.00058,-.00029][which]+[.00133,.00084,.00111][which]*u-.00028*bell(u-.83,.16)-.00352*arch**(.91+.09*u)+.00022*u*arch+.00021*arch*arch
-      +released*(sweep-.00018*duct)
-    const aperture=[.00797,.00784,.00804][which]*(1-.172*u-.113*u*u+.018*side*u)*(1-.149*focus)
+    const y0=[-.00039,-.00058,-.00029][which]+[.00101,.00027,.00149][which]*u-.00058*bell(u-.83,.19)-.00352*arch**(.91+.09*u)+.00022*u*arch+.00053*arch*arch
+      +released*(sweep+.00038*duct)
+    const aperture=[.00792,.00784,.00802][which]*(1-.172*u-.113*u*u+.018*side*u)*(1-.149*focus)
     // Draw the lower rim upward below the pupil, tapering toward
     // both corners. Let the upper margin take up less of the motion.
     // At full closure the two lids still meet on the old seam.
@@ -345,15 +348,18 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      wet.setX(k,edge===0?(1-amount)*clip(fraction*8)*clip((1-fraction)*7):0)
      // Wrap the moist corners into the lid instead of leaving a
      // white wedge at either end of the opening.
-     shade.lerp(pink,clip(.57*duct+.47*ramp(-u,.64,.96)+.35*ramp(u,.74,.96)))
+     shade.lerp(pink,clip(.72*duct+.57*ramp(-u,.64,.96)+.42*ramp(u,.71,.96)))
+     shade.multiplyScalar(1-.42*ramp(abs(u),.47,.91))
+     const caruncle=bell(u+.771,.119)*bell(fraction-.41,.393)
+     if(edge===0)shade.lerp(ductColor,.86*caruncle)
      const lashLine=ramp(u,-.85,-.41)*(1-.29*ramp(u,.70,.95))
-     const crease=bell(edge-.56+.076*u,.142)
-     const roll=bell(edge+.26,.214)
+     const crease=bell(edge-[.62,.53,.7][which]+.123*u,.163)
+     const roll=bell(edge+.135,.196)
      if(edge<0){
       shade.copy(color).multiplyScalar(.49+.18*roll-.037*bell(edge+.63,.16))
-      shade.lerp(pink,.37*bell(edge+.11,.24))
+      shade.lerp(pink,.24*bell(edge+.11,.24))
      }
-     else if(edge>0)shade.copy(lower).multiplyScalar(1+.29*bell(edge-.30,.19)-.21*bell(edge-.68,.21))
+     else if(edge>0)shade.copy(lower).multiplyScalar(.92+.29*bell(edge-.30,.19)-.29*bell(edge-.68,.21))
      else{
       // Keep a thin pink waterline inside the lash margin. A
       // highlight rides the open eye and vanishes with the blink.
@@ -361,7 +367,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
       shade.lerp(rim,clip((fraction-.85)*9+amount)*lashLine)
      }
      if(b>=2/3&&b<.75)shade.lerp(rim,.72*lashLine)
-     if(edge>0)shade.multiplyScalar(1-.62*crease)
+     if(edge>0)shade.multiplyScalar(1-.76*crease)
      if(edge!==0){
       const local=detailsAtLid[i][edge>0?1:0]
       shade.lerp(local,ramp(abs(edge),.65,.98))
@@ -369,23 +375,32 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
      if(edge<0)shade.multiplyScalar(.90+.1*abs(edge)-.16*bell(edge+.51,.157))
      // Moist lower margin. Taper the reflection before the corners.
      if(edge===0){
-      const tear=.15*duct+.24*bell(u+.21,.22)+.15*bell(u-.34,.14)
+      const tear=.26*duct+.46*bell(u+.21,.168)+.18*bell(u-.34,.12)
       shade.lerp(white,tear*bell(fraction,.038)*released)
      }
      // The lash roots cast a narrow shadow. As the lids meet, round
      // off the ridge that would otherwise catch the whole skylight.
      const closure=ramp(amount,.24,.93)
-     shade.multiplyScalar(1-(.34+.31*closure)*bell(edge-.10,.19)*ramp(b,.56,.67))
+     shade.multiplyScalar(1-(.48+.28*closure)*bell(edge-.10,.19)*ramp(b,.56,.67))
      if(edge<0)shade.multiplyScalar(1-.32*closure*bell(edge+.15,.36))
-     // The upper lid wraps forward over the cornea. Ease both borders
-     // back into the orbit with a horizontal tangent at the skin.
-     const bulge=opening*((.00159+.00138*arch+.00074*(1-closure)*sin(PI*fraction))*(1-ramp(abs(edge),edge<0?.035:.13,.98))
-       +.00058*roll+.00162*bell(edge-.24,.26)-.0004*crease)
+     // Use a convex vertical section of the globe, independent of
+     // the moving eyelid margins. The corneal cap sits on the globe
+     // and the palpebral skin rolls over it as the rider blinks.
      const height=clip(y*2000+28,0,samples-1.001),row=Math.floor(height),offset=i*samples+row
      const surface=socket[offset]+(socket[offset+1]-socket[offset])*(height-row)
-     positions.setXYZ(k,surface+.00013+bulge,y,z(a))
+     const dy0=y-.00115,z0=a-.03145
+     const sag=globeRadius-sqrt(Math.max(0,globeRadius*globeRadius-dy0*dy0))
+     const cap=.00117*bell(z0,.0063)*bell(dy0,.0064)
+     const centre=socket[i*samples+30]
+     const globe=centre+opening*(.00309+.00118*arch)-sag+cap
+     const wrap=1-ramp(abs(edge),.045,edge<0?.86:.92)
+     const pad=.00114*roll+.00168*bell(edge-.168,.232)-.00029*crease
+     const ductRim=.00079*caruncle
+     const border=bell(fraction,.065)*.00031+bell(fraction-1,.071)*.00053
+     const layer=wrap*Math.max(0,globe-surface)+opening*((edge===0?border:pad)+ductRim)
+     positions.setXYZ(k,surface+.00013+Math.max(0,layer),y,z(a))
      // Feather only the lid borders over the underlying skin.
-     const coverage=(1-ramp(abs(edge),edge<0?.063:.37,edge<0?.76:.99))*ramp(arch,.014,.25)
+     const coverage=(1-ramp(abs(edge),edge<0?.063:.37,edge<0?.76:.99))*ramp(arch,.122,.382)
      pigment.setXYZW(k,shade.r,shade.g,shade.b,coverage)
     }
    }
@@ -397,7 +412,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
   // lid vertices so the roots stay on the mobile margins in a blink.
   if(!low){
    const seed=rand(771+87*which+side)
-   const upper=[67,53,71][which],count=upper+26
+   const upper=[88,72,95][which],count=upper+34
    const verts=new T.BufferAttribute(new Float32Array(count*6*3),3)
    const fan=new T.BufferGeometry(),triangles:number[]=[],tints:number[]=[]
    const strands=Array.from({length:count},(_,j)=>{
@@ -405,12 +420,15 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     const u=((lower?j-upper:j)+.22+.56*seed())/(lower?count-upper:upper)
     const column=(lower?.21+.66*u:.13+.8*u)*cols
     const from=Math.floor(column)*stride+(lower?rows/6:2*rows/3)
-    const length=(lower?.00081+.00152*seed():.00413+.00318*seed())*(.19+.81*sin(2.82*u))
-    const slant=(u-.26)*1.13+.22*(seed()-.5)
-    const curl=.18+.34*seed()+.081*cos(1.1*j)
-    const width=(lower?.000067:.000131)*(.61+.84*seed())
+    // A second, shorter row fills the roots. A few locks share
+    // an inclination, but the tips spread at the temple.
+    const lock=Math.sin(u*61+side)
+    const length=(lower?.00132+.00193*seed():.00487+.00333*seed())*(.23+.77*sin(2.66*u))*(j%3===0?.74:1)
+    const slant=(u-.2)*1.12+.104*(seed()-.5)-.055*lock
+    const curl=.286+.28*seed()+.081*lock
+    const width=(lower?.000073:.000145)*(.61+.84*seed())
     const tint=new T.Color(hair).multiplyScalar(.41+seed()*.56)
-    if(lower)tint.lerp(color,.066+.13*seed())
+    if(lower)tint.lerp(color,.113+.14*seed())
     const k=6*j
     triangles.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)
     for(let i=0;i<6;i++)tints.push(tint.r,tint.g,tint.b)
@@ -435,7 +453,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
       const u=i*.5,k=6*j+2*i
       const reach=u*length,h=width*(1-.94*u*u)
       const forward=x+reach*(.94-.29*u-.16*slant)
-      const up=y+reach*(lower?-.38-.23*u:.065+curl*u-.81*amount)
+      const up=y+reach*(lower?-.33-.26*u:.11+curl*u-.925*amount)
       const out=z+side*reach*slant
       verts.setXYZ(k,forward,up-.64*h,out-side*h)
       verts.setXYZ(k+1,forward,up+.64*h,out+side*h)
