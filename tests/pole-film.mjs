@@ -25,7 +25,7 @@ try{
   window.take=tick=>{
    while(s[0]<tick&&!run.finished)run.step(empty(),e=>{if(e.type===1)view.land.step(e.u,e.v,s[3],e.tick,e.limb,e.value,e.impression)})
    const seconds=tick/120
-   view.actor.pose(s,seconds,0,run.landingAt());view.land.update(s)
+   view.actor.pose(s,seconds,0,run.landingAt());view.land.update(s,0,run.landingAt(),run.shoesAt(),run.rails)
    view.land.board((Math.floor(s[26]*100)/100).toFixed(2),String(run.score.toFixed(1)),'GRE  124  ELENA VARDIS','NEXT   '+s[24])
    const phase=Math.min(1,Math.max(0,(tick-1200)/144)),ease=phase*phase*(3-2*phase)
    lens.position.set(-25.6,2.12-ease*.94,-8.42)

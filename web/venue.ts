@@ -1,3 +1,4 @@
+import type {Rails} from './rail-motion'
 import {galleryBounce} from './gallery-bounce'
 import {standard,sortSockets,socketRange,wingBoard,tieHeights} from './standard'
 import {fenceDepth} from './fence-depth'
@@ -722,7 +723,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
  }
  for(const rail of parts)rail.userData.jumpingPole=true
  const drops=parts.map((_,j)=>fall(g,j))
- return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0)=>{
+ return {local,parts,pool,ford,range,update:(s:Float32Array,cam=0,rails?:Rails)=>{
   edge?.(cam===3,s[0])
   pool?.draw(s[0])
   wind?.(s[0])
@@ -730,9 +731,19 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   const tick=s[64+i]
   parts.forEach((rail,j)=>{
    const t=tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
-   const {y,slide,tilt}=polePose(drops[j],t)
-   rail.position.set(0,y,-g.l*j-slide)
-   rail.rotation.z=tilt*(i%2?-1:1)
+   const motion=t&&rails?.get(tick)
+   rail.userData.rolling=!!motion&&t<motion.duration
+   if(motion){
+    const {y,slide,tilt,yaw,spin}=motion.at(t)
+    rail.position.set(0,y,-g.l*j-slide)
+    rail.rotation.set(spin,yaw,tilt,'YZX')
+   }else{
+    // A standalone course inspection can supply a state without
+    // a ride history. Restore all three axes on every rewind.
+    const {y,slide,tilt}=polePose(drops[j],t)
+    rail.position.set(0,y,-g.l*j-slide)
+    rail.rotation.set(0,0,tilt*(i%2?-1:1),'YZX')
+   }
   })
  }}
 }
@@ -909,7 +920,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   if(footing){footing.stepAt(mark||{x,v,dir,tick,limb,speed});return}
   tracks.setMatrixAt(trackn++%800,new T.Matrix4().makeRotationY(-dir).setPosition(x,field(c,x,-v)+(c.mode===2?.054:.006),-v))
   tracks.count=Math.min(trackn,800);tracks.instanceMatrix.needsUpdate=true
- },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[])=>{
+ },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
   border?.(cam===3,s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])
   if(!level||s[0]<peopleFrame||s[0]-peopleFrame>=6){
@@ -939,7 +950,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false){
   }
   sky.position.set(x,0,z);const dx=sin(s[3]),dz=cos(s[3])
   sun(x+dx*5,s[33],z-dz*5)
-  obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s,cam)})
+  obs.forEach(o=>{o.local.visible=c.mode!==2||Math.hypot(x-o.local.position.x,z-o.local.position.z)<235;if(o.local.visible)o.update(s,cam,rails)})
   marks.forEach((o,i)=>{
    let a=i===4?0:s[48+i*4],b=i===4?0:s[50+i*4],u=x+dx*a+dz*b,v=z-dz*a+dx*b
    const height=field(c,u,v)

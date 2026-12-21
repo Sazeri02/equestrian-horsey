@@ -1,6 +1,12 @@
-# Development release · 0.10.378
+# Development release · 0.10.379
 
 ## Current build
+
+[Four frames from the contact replay](../evidence/circuit/rail-379/contact.jpg) show Thalia clipping the back pole at the sunflower oxer. The game now measures the position and velocity of the shoe across the rail. A cylinder model estimates the release impulse, integrates the fall in 1/480 second steps and applies contact impulses at both ends. Rolling resistance and rebound depend on the surface. Sound follows the times and positions of the impacts. The score, fixed rails and replay format are unchanged.
+
+In the archived run the shoe catches the rail 16.7 cm off centre at tick 1271. The two ends land four ticks apart. The test rewinds across the contact and checks the same motion and sound times against a fresh replay. Across 1,296 releases with 76 fence dimensions the model settled within 1.57 seconds. It approximates cup friction and assumes a flat landing area. It does not resolve subsequent collisions with another loose rail or the horse.
+
+## Previous build · 0.10.378
 
 [Thalia at rest](../evidence/circuit/gaskin-378/stance.jpg) and [three phases of a jump](../evidence/circuit/gaskin-378/jump.jpg) place the 0.10.376 outline on the left. The new taper runs from below the point of the buttock to the outside of the upper tibia. The hamstring travels forward with the thigh, with separate fold adjustments for the compact and detailed horses. The skeleton and hoof positions have not changed.
 

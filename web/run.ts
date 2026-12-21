@@ -1,3 +1,4 @@
+import {Rails} from './rail-motion'
 import {newPlant,plantStep,plantAt,type Plant} from './plant'
 import {aim,newSight,trackSight,type Sight} from './sight'
 import type {Impression} from './footing'
@@ -26,6 +27,7 @@ export class Run{
  // Two short responses at the 120 Hz simulation cadence. The horse's
  // lean follows the turn without changing the actual path or foot anchors.
  // Save both stages and the prior output so seeking can also interpolate.
+ readonly rails=new Rails()
  private plant=newPlant()
  shoesAt(s=this.s){return plantAt(this.plant,clip(this.s[0]-s[0]))}
  private demand=0
@@ -113,7 +115,9 @@ export class Run{
    if(this.follow)rec.follow=true
   }
   const x=s[1],v=s[2],mask=s[15],heading=s[3]
+  this.rails.before(s)
   this.sim.step(cmd,e=>{
+   if(e.type===5)this.rails.strike(s,this.course,e)
    if(e.type===1&&this.course.mode!==2){
     judge?.onStep(e.limb,e.tick,s[10])
     if(e.tick>this.collected){

@@ -1,3 +1,4 @@
+import type {Rails} from './rail-motion'
 import {carriageHeight} from './carriage'
 import {margin} from './verge'
 import {breathing} from './coat'
@@ -155,7 +156,7 @@ export class Impacts{
    if(s[64+e.index]===(e.plane?e.tick:-e.tick))this.add('cup',s,x,v,.154)
   }
  }
- step(c:Course,s:Float32Array){
+ step(c:Course,s:Float32Array,rails?:Rails){
   // Trigger on the same descending breath as the rib cage. A seek
   // starts with an empty history, so it cannot emit a partial breath.
   const air=breathing(s[0]/120,s[7],s[4])
@@ -200,7 +201,19 @@ export class Impacts{
   for(let i=0;i<c.g.length;i++){
    const t=s[64+i],age=s[0]-Math.abs(t)
    if(!t||age<1||age>120)continue
-   const g=c.g[i],p=t>0?1:0,f=fall(g,p)
+   const g=c.g[i],p=t>0?1:0
+   const motion=rails?.get(t)
+   if(motion){
+    const sand=c.circuit?.sand
+    for(const hit of motion.sounds)if(hit.age===age){
+     const d=(p?g.l:0)+hit.advance
+     const x=g.p[0]+g.d[0]*d+g.d[1]*hit.across
+     const v=g.p[1]+g.d[1]*d-g.d[0]*hit.across
+     this.add('pole',s,x,v,.077*hit.speed*(sand?.74:1),-1,(hit===motion.sounds[0]?1:1.13)*(sand?.89:1))
+    }
+    continue
+   }
+   const f=fall(g,p)
    const first=age===Math.ceil(f.impact*120)
    if(!first&&!(age===Math.ceil(f.end*120)&&f.rebound>.79))continue
    const d=(p?g.l:0)+polePose(f,age/120).slide

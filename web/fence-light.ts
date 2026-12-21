@@ -61,7 +61,7 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
  if(site===5||direction.y<=0)return
  const width=1440,height=1920
  const fixed=new Uint8Array(width*height)
- const rails:{rail:T.Object3D,raised:T.Object3D,down:boolean}[]=[]
+ const rails:{rail:T.Object3D,raised:T.Object3D,down:boolean,z:number,yaw:number}[]=[]
  for(const group of scene.children){
   if(group.name==='Flower border')imprint(fixed,width,direction,group)
   if(!group.userData.fence)continue
@@ -73,7 +73,7 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
     const raised=part.clone()
     raised.matrixAutoUpdate=false
     raised.matrix.copy(part.matrixWorld)
-    rails.push({rail:part,raised,down:false})
+    rails.push({rail:part,raised,down:false,z:0,yaw:0})
    }
    else imprint(fixed,width,direction,part)
   }
@@ -95,8 +95,12 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
   // far imprint once at rest, and once again if a replay is rewound.
   let changed=false
   for(const r of rails){
-   const down=r.rail.position.y<.065&&r.rail.rotation.z===0
-   if(down!==r.down){r.down=down;changed=true}
+   const {position,rotation,userData}=r.rail
+   const down=position.y<.065&&rotation.z===0&&!userData.rolling
+   // A seek may skip directly between two falls of a reset combination.
+   if(down!==r.down||down&&(r.z!==position.z||r.yaw!==rotation.y)){
+    r.down=down;r.z=position.z;r.yaw=rotation.y;changed=true
+   }
   }
   if(changed)refresh()
  }}

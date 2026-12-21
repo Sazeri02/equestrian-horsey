@@ -8,7 +8,7 @@ try{
  await p.goto((process.env.BASE||'http://localhost:5173/')+'tests/traces/intro.json')
  const summaries=[]
  const surfaces=process.argv.includes('--surfaces'),seconds=surfaces?11:6
- const tracks=surfaces?[['grass',100],['sand',100]]:
+ const tracks=process.argv.includes('--contact')?[['contact',912]]:surfaces?[['grass',100],['sand',100]]:
   process.argv.includes('--gaits')?['walk','trot','canter','gallop'].map(id=>[id,140]):
   [['contact',912],['school',912],['test',415],['xc',21100]]
  for(const [id,first] of tracks){
