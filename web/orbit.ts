@@ -20,7 +20,7 @@ export function orbitalHair(g:T.BufferGeometry,mount:number){
   // Extend dark skin towards the tear duct and taper it over the brow.
   const u=x/(x>0?.069:.063),v=roll/(roll>0?.045:.058)
   const d=Math.sqrt(u*u+v*v)+drift*17
-  const amount=fade((z-.058)/.028)*fade((.108-Math.hypot(x,y))/.038)*fade((d-.52)/.77)
+  const amount=fade((z-.058)/.028)*fade((.108-Math.hypot(x,y))/.038)*fade((d-.52)/(.77-.18*fade(roll/.032)))
   if(!amount)continue
   const tone=(.83+.12*fade((roll+.027)/.066)+12*drift)*(.87+.13*fade((d-1)*3))
   const mix=(v:number,to:number)=>v+amount*(to*tone-v)

@@ -1,6 +1,12 @@
-# Development release · 0.10.396
+# Development release · 0.10.397
 
 ## Current build
+
+The horizontal pupil moves beneath the reflection as the camera turns. The iris has an irregular fringe, overlapping fibres and a darker upper margin under the lashes. The pupil widens under lights. A small rotation offsets the pitch of the head. Each eye follows the same attention and landing signals as the ears. The lower lid carries a wet margin that closes against the upper lid. [Compare Thalia on approach](../evidence/circuit/gaze-397/thalia.jpg) with the previous eyes above the new pair.
+
+The optical chart in `tests/equine-optics.mjs` measured a shift of 8.5 pixels for an expected 8.52 on WebGL and WebGPU. `tests/eye-contact.mjs` checked 72,720 lid positions. The six attention rides covered 109,916 ticks and reverse replay seeks. The new texture for the tear film and the Dublin brick normal map are released with their materials.
+
+## Previous build · 0.10.396
 
 The tree generator cuts each section of wood perpendicular to its branch. This keeps the wood visible on nearly horizontal shoots. Central leaders support the highest foliage and long outer branches carry smaller side shoots. The [Dublin corner](../evidence/circuit/trees-396/corner.jpg) shows how this changes the skyline.
 

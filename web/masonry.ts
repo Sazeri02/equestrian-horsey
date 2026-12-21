@@ -65,6 +65,7 @@ export function masonry(){
   geometry.setAttribute('color',new T.Float32BufferAttribute(color,3))
   geometry.setIndex(idx);geometry.computeVertexNormals()
   const mat=new T.MeshStandardMaterial({...brickwork(),roughness:.89,vertexColors:true})
+  mat.addEventListener('dispose',()=>mat.normalMap?.dispose())
   for(const geo of sections(geometry,56)){
    const wall=new T.Mesh(geo,mat)
    wall.name='Facing brick';wall.userData.masonry=true

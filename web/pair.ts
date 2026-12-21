@@ -192,7 +192,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  bake(tack)
  const nostrils:((value:number)=>void)[]=[]
  const cover=field?.circuit&&mount===2&&!xc&&!dress?cotton(low,true):undefined
- const ears:T.Group[]=[],eyes:((blink:number)=>void)[]=[],nose:T.Group[]=[],feet:T.Group[]=[]
+ const ears:T.Group[]=[],eyes:ReturnType<typeof eyeUnit>[]=[],nose:T.Group[]=[],feet:T.Group[]=[]
  // Head, noseband, cheekpieces, browband, two bit rings and a separate mouth line
  for(const side of sx){
   ears.push(earUnit(head,side,low,mount,cover))
@@ -493,11 +493,12 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   move(body,spine);move(head,headM)
   ;[spine,neckM,headM].forEach((m,i)=>move(bones[i],m))
   const focus=attention(mount,t,active,bend,bob,air?prepared:Math.min(s[36],prepared),arc,landing)
+  const pollAngle=Math.atan2(headM.elements[1],headM.elements[0])
   for(let j=0;j<2;j++){
    const {pitch,outward,swivel,tip}=pinna(focus,sx[j])
    ears[j].rotation.set(outward,swivel,pitch)
    for(const part of ears[j].children)(part as T.Mesh).morphTargetInfluences![0]=tip
-   eyes[j](focus.close)
+   eyes[j](focus.close,focus,pollAngle,field?.night)
    const flare=clip(.15+.116*breath+.356*active+.238*active*breath+.12*k)
    nostrils[j](flare)
   }

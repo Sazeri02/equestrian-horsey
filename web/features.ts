@@ -1,3 +1,5 @@
+import {sight,horseIris,aqueous,chamber} from './equine-eye'
+import type {attention} from './attention'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {grooming} from './groom'
 import * as T from 'three'
@@ -21,26 +23,7 @@ function sheet(nx:number,ny:number,sample:(i:number,j:number)=>[T.Vector3,T.Colo
 }
 const soft=(r:number)=>new T.MeshStandardMaterial({vertexColors:true,roughness:r,side:T.DoubleSide})
 
-function irisMap(){
- const r=rand(1733)
- return canvasTexture(256,192,c=>{
-  const gradient=c.createRadialGradient(128,96,10,128,96,87)
-  gradient.addColorStop(0,'#26120a');gradient.addColorStop(.53,'#784223');gradient.addColorStop(.78,'#492814');gradient.addColorStop(.95,'#2b180d');gradient.addColorStop(1,'#180e0c')
-  c.fillStyle=gradient;c.fillRect(0,0,256,192)
-  for(let n=0;n<960;n++){
-   let a=pi*2*r(),d=r()*53+32
-   c.strokeStyle=r()<.55?'#170b093f':'#dfa55726'
-   c.lineWidth=.35+r()
-   c.beginPath();c.moveTo(128+d*cos(a),96+d*sin(a));c.lineTo(128+23*cos(a-.028),96+18*sin(a-.028));c.stroke()
-  }
-  c.fillStyle='#060609';c.beginPath();c.ellipse(128,96,68,26,0,0,pi*2);c.fill()
-  for(let k=-3;k<=3;k++){c.beginPath();c.arc(128+k*11,72,4+4*r(),0,pi*2);c.fill()}
-  const shade=c.createLinearGradient(0,0,0,192)
-  shade.addColorStop(0,'#080504e0');shade.addColorStop(.67,'#08050400');shade.addColorStop(1,'#692e1100')
-  c.fillStyle=shade;c.fillRect(0,0,256,192)
- })
-}
-const iris=irisMap()
+const iris=horseIris()
 export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
  const socket=group(parent,1.252,1.9,.115*side)
  socket.rotation.y=.28*side
@@ -61,22 +44,40 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
  })
  const uv=lens.getAttribute('uv'),pos=lens.getAttribute('position')
  for(let k=0;k<uv.count;k++)uv.setXY(k,.5+pos.getX(k)/.084,.5+pos.getY(k)/.061)
- const cornea=new T.MeshPhysicalMaterial({map:iris,color:[0xa88b7e,0x85746c,0xb79576,0x8b7a70,0xb29476,0x85695f][mount],roughness:.158,clearcoat:.54,clearcoatRoughness:.095,side:T.DoubleSide})
+ const gaze=new T.Vector4(0,0,0,1)
+ const cornea=new T.MeshPhysicalMaterial({map:iris,color:[0xb59b83,0x867970,0xcaab93,0xac9481,0xbca688,0x977469][mount],roughness:.193,clearcoat:.41,clearcoatRoughness:.12,side:T.DoubleSide})
  // Limit the reflected sky beneath the hood of the upper lid. The
  // environment and arena lights supply the moving highlights.
  cornea.onBeforeCompile=shader=>{
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+  shader.uniforms.equineAxis={value:gaze}
+  shader.vertexShader='varying vec3 toObserver;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   toObserver=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position;
+   toObserver.z*=sign(position.z);
+  `)
+  shader.fragmentShader='varying vec3 toObserver; uniform vec4 equineAxis;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 cap=(vMapUv-.5)*vec2(2.,.061/.027);
+   vec3 inward=refract(-normalize(toObserver),normalize(vec3(cap*vec2(.026/.042,.018/.027),1.)),${aqueous});
+   float gap=max(0.,${chamber}-dot(vec2(.013,.009),cap*cap));
+   vec2 xy=cap*vec2(.042,.027)+inward.xy*gap/max(.27,-inward.z)-equineAxis.xy;
+   float cEye=cos(equineAxis.z),sEye=sin(equineAxis.z);
+   vec2 pupil=mat2(cEye,sEye,-sEye,cEye)*xy;
+   pupil.y/=mix(equineAxis.w,1.,smoothstep(.004,.019,abs(pupil.y)));
+   diffuseColor*=texture2D(map,pupil/vec2(.084,.061)+.5);
+  `).replace('#include <opaque_fragment>',`
    float u=vMapUv.x*2.-1.;
    float arc=pow(max(0.,1.-u*u),.68);
    vec3 reflection=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
    float shine=pow(max(0.,dot(reflection,normalize(vec3(.45,.52,.72)))),180.);
-   outgoingLight+=vec3(.42,.51,.59)*shine;
+   float horizon=smoothstep(.08,.41,reflection.y)*(1.-smoothstep(.78,.92,reflection.y));
+   outgoingLight+=vec3(.43,.54,.67)*(shine+.048*horizon);
    float rim=arc*(.627-.18*u)-.118*u-(vMapUv.y-.5)*2.25926;
    outgoingLight*=mix(.16,.84,smoothstep(0.,.39,rim))*mix(.36,1.,smoothstep(.0,.48,arc));
    #include <opaque_fragment>
   `)
  }
  const globe=mesh(socket,lens,cornea);globe.castShadow=false
+ globe.userData.sight=gaze
  globe.name=side<0?'Left cornea':'Right cornea'
  const lids=[] as T.Mesh[]
  const tone=new T.Color(grooming[mount].rim).lerp(new T.Color(0x342825),mount===3?.86:.61)
@@ -86,8 +87,10 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
    const {arc,top,bottom,fold}=meridian(u)
    return {arc,y:T.MathUtils.lerp(upper?top:bottom,fold,down)}
   }
+  const crease=(t:number)=>t*(.51+.49*t)
   function lid(down:number){
-   const skin=sheet(n,low?8:16,(a,b)=>{
+   const skin=sheet(n,low?8:22,(a,t)=>{
+    const b=crease(t)
     const u=2*a-1,{y,arc}=margin(u,down)
     // The lid turns outwards into a shallow skirt over the orbital
     // hollow. Only the inner seam follows the entire blink excursion.
@@ -95,7 +98,8 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
     const depth=upper?1.65:1.87
     const v=T.MathUtils.lerp(y,sign*depth*sqrt(arc)-.1*u,b)
     const lip=.0017*sin(pi*Math.min(1,b*4))
-    const hollow=.00175*Math.exp(-((b-.39)**2)/.012)
+    const hollow=.00112*Math.exp(-((b-.45+.036*sin(4*u))**2)/.015)
+    const tear=upper?0:clip(b/.018)*Math.exp(-((b-.023)**2)/.00078)*arc
     const p=point(u,y,.0013)
     p.x=.042*x;p.y=.027*v
     const dip=upper?.0019:.0015
@@ -103,34 +107,36 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
     const flux=side*p.z-.0013-base
     const corner=1-arc
     const rim=upper?.022-.01*u:-.008-.009*u
-    const fold=lip-hollow+dip*sin(pi*b*2)
+    const fold=lip-hollow+dip*sin(pi*b*2)+.00031*tear+.00029*sin(22*b+2*u)*b*(1-b)
     const delta=(rim-base)*(upper?b*b:b)
     p.z=side*(.0013+base+delta+flux*(1-b)**2+fold*arc-.012*b*corner-.016*b**6)
-    const edge=upper?0x171110:0x553a30
+    const edge=upper?0x2b1c15:0x693e34
     const color=new T.Color(edge).lerp(new T.Color(0x231c1b),clip(b*9)).lerp(tone,clip(b*1.65))
-    color.multiplyScalar(.92+.065*sin(87*u+2*sin(9*b))+.048*cos(147*u-7*b)-.23*hollow/.00175)
+    color.multiplyScalar(.92+.065*sin(87*u+2*sin(9*b))+.048*cos(147*u-7*b)-.13*hollow/.00112)
     color.lerp(new T.Color(grooming[mount].rim),clip((b-.25)*1.45))
-    if(u>.78&&b<.13)color.lerp(new T.Color(0x633e37),.43)
+    const cornerWet=clip((u-.69)*3.38)*clip(1-b*6.2)
+    color.lerp(new T.Color(0x854237),cornerWet*.69)
+    if(!upper)color.lerp(new T.Color(0xa8755d),.29*tear)
     return [p,color]
    })
    if(!upper)return skin
    // Each tapered ribbon shares the lid's morph weights. Merge them into
    // the same draw so blinking doesn't need per-frame buffer updates.
    const r=rand(871+mount*29+side)
-   const count=low?19:48
+   const count=low?23:65
    const patches=[skin]
    for(let i=0;i<count;i++){
     const u=-.91+1.63*(i+.75*r())/count
     const {arc,y}=margin(u,down)
-    const length=(.005+.008*r())*arc
+    const length=(.007+.009*r())*arc*(.86+.14*cos(u*39))
     const sweep=(u*.5-.26+.24*r())*length
-    const pitch=.24+.29*r()
+    const pitch=.44+.36*r()
     const tint=new T.Color(mount===3?0x3a302a:0x1b1310).multiplyScalar(.55+r()*.75)
     patches.push(sheet(1,low?2:4,(a,b)=>{
      const p=point(u,y+.026,.0017)
-     p.x+=sweep*b+(a-.5)*.00062*(1-.96*b)
+     p.x+=sweep*b+(a-.5)*.00079*(1-.96*b)
      p.z+=side*length*b
-     p.y+=length*(.21*b*b-(pitch+down*.43)*b)
+     p.y+=length*(.28*b*b-(pitch+down*.37)*b)
      return [p,tint]
     }))
    }
@@ -142,17 +148,27 @@ export function eyeUnit(parent:T.Group,side:number,low:boolean,mount=0){
   const col=open.attributes.color,uv=open.attributes.uv
   const rgba=new Float32Array(col.count*4)
   for(let i=0;i<col.count;i++){
-   const u=2*uv.getX(i)-1,b=uv.getY(i)
+   const u=2*uv.getX(i)-1,b=crease(uv.getY(i))
    const edge=clip((b-.13)/(.67-.46*u*u))
-   const alpha=i<(n+1)*(low?9:17)?1-edge*edge*(3-2*edge):1
+   const alpha=i<(n+1)*(low?9:23)?1-edge*edge*(3-2*edge):1
    rgba.set([col.getX(i),col.getY(i),col.getZ(i),alpha],4*i)
   }
   open.setAttribute('color',new T.BufferAttribute(rgba,4))
   const mat=soft(.84)
+  // A very narrow film at the lower lash line moves with the lid.
+  if(!upper){
+   const texels=new Uint8Array(64*4).fill(255)
+   for(let i=0;i<64;i++)texels[4*i+1]=Math.round(255*(1-.82*clip((.095-i/64)*19)))
+   const wet=new T.DataTexture(texels,1,64)
+   wet.minFilter=wet.magFilter=T.LinearFilter;wet.needsUpdate=true
+   mat.roughnessMap=wet
+   mat.addEventListener('dispose',()=>wet.dispose())
+  }
   mat.transparent=true;mat.forceSinglePass=true;mat.alphaTest=.01
   const skin=mesh(socket,open,mat);skin.castShadow=false;lids.push(skin)
  }
- return (amount:number)=>{
+ return (amount:number,focus?:ReturnType<typeof attention>,headAngle=0,night=false)=>{
+  if(focus)sight(focus,side,headAngle,night,gaze)
   for(const lid of lids){
    const weights=lid.morphTargetInfluences!
    weights[0]=1-Math.abs(2*amount-1)

@@ -1,6 +1,7 @@
+import {aqueous,chamber} from './equine-eye'
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
-import {sheen,sheenRoughness,diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalView,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
-import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3} from 'three'
+import {modelWorldMatrixInverse,positionLocal,cameraPosition,sheen,sheenRoughness,diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalView,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
+import type {Group,Mesh,SkinnedMesh,MeshLambertMaterial,MeshStandardMaterial,MeshPhysicalMaterial,Vector3,Vector4} from 'three'
 import {pigment} from './coat'
 
 // The hair field and positions are bind-space attributes. Use the same
@@ -177,6 +178,18 @@ export function corneas(head:Group){
   const eye=new MeshPhysicalNodeMaterial()
   eye.map=base.map;eye.side=base.side;eye.color.copy(base.color)
   eye.roughness=base.roughness;eye.clearcoat=base.clearcoat;eye.clearcoatRoughness=base.clearcoatRoughness
+  const axis=uniform(lens.userData.sight as Vector4)
+  const observer=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz.sub(positionLocal)
+  const view=vec3(observer.xy,observer.z.mul(positionLocal.z.sign())).normalize()
+  const cap=uv().sub(.5).mul(vec2(2,.061/.027))
+  const through=view.negate().refract(vec3(cap.mul(vec2(.026/.042,.018/.027)),1).normalize(),aqueous)
+  const gap=float(chamber).sub(cap.mul(cap).dot(vec2(.013,.009))).max(0)
+  const xy=cap.mul(vec2(.042,.027)).add(through.xy.mul(gap.div(through.z.negate().max(.27)))).sub(axis.xy)
+  const c=axis.z.cos(),s=axis.z.sin()
+  const pupil=vec2(xy.x.mul(c).sub(xy.y.mul(s)),xy.x.mul(s).add(xy.y.mul(c)))
+  const opening=mix(axis.w,1,smoothstep(.004,.019,pupil.y.abs()))
+  const address=pupil.div(vec2(.084,opening.mul(.061))).add(.5)
+  eye.colorNode=texture(base.map!,address).mul(vec4(uniform(base.color),1))
   const u=uv().x.mul(2).sub(1)
   const arc=u.mul(u).oneMinus().max(0).pow(.68)
   const rim=arc.mul(u.mul(-.18).add(.627)).sub(u.mul(.118)).sub(uv().y.sub(.5).mul(2.25926))
@@ -185,7 +198,7 @@ export function corneas(head:Group){
   const world=cameraWorldMatrix.mul(vec4(ray,0)).xyz
   const sky=smoothstep(.08,.41,world.y).mul(smoothstep(.78,.92,world.y).oneMinus())
   const shine=world.dot(vec3(.45,.52,.72).normalize()).clamp().pow(180)
-  const light=vec3(.43,.54,.67).mul(shine.add(sky.mul(.105)))
+  const light=vec3(.43,.54,.67).mul(shine.add(sky.mul(.048)))
   eye.outputNode=vec4(output.rgb.add(light).mul(hood),output.a)
   lens.material=eye
   base.dispose()

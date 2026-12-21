@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {sight} from '../web/equine-eye'
 import {attention,pinna} from '../web/attention'
 import {readFileSync} from 'node:fs'
 import {Run} from '../web/run'
@@ -17,7 +18,8 @@ for(let mount=0;mount<6;mount++){
   const s=ride.s,bend=balance(s[4],ride.leanAt(),0,s[35],s[13]).bend
   const a=attention(mount,s[0]/120,Math.min(1,s[4]*.57),bend,s[16]-s[17],s[19]>=0?ride.prepared:Math.min(s[36],ride.prepared),s[19],ride.landingAt())
   const ears=[pinna(a,-1),pinna(a,1)]
-  return {a,ears}
+  const eyes=[-1,1].map(side=>sight(a,side,.51*Math.sin(s[7]*6.283),!!c.night))
+  return {a,ears,eyes}
  }
  const history=[sample(run)],blinks=[]
  while(!run.finished&&run.s[0]<c.limit*132){
@@ -32,6 +34,10 @@ for(let mount=0;mount<6;mount++){
   maxBlink=Math.max(maxBlink,Math.abs(a.close-prev.a.close))
   for(let j=0;j<2;j++){
    const e=ears[j],p=prev.ears[j]
+   const eye=next.eyes[j]
+   assert(Math.abs(eye.x)<.009&&Math.abs(eye.y)<.003&&Math.abs(eye.z)<=.46)
+   if(a.focus===1)assert(eye.x>.001&&eye.y<0)
+   assert(sight(a,1,0,true).w>sight(a,1,0,false).w)
    assert(Number.isFinite(e.tip)&&Math.abs(e.tip)<=1)
    tipStep=Math.max(tipStep,Math.abs(e.tip-p.tip))
    const time=run.landingAt()
