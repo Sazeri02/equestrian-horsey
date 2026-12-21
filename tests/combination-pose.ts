@@ -10,10 +10,7 @@ import {PoseBuffer} from '../web/pose'
 
 // Only texture painting needs a DOM. Run the unmodified rig, limb
 // solver and both passes of the tail with their actual shared buffer.
-const noop=()=>{}
-const gradient=()=>({addColorStop:noop})
-const paint=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get:(ctx,k)=>Reflect.get(ctx,k)??noop})
-Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>paint})},Path2D:class{}})
+import './rig-canvas'
 const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 const c=visit(coursesAt(0)[3],0,1,false)

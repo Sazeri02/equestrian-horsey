@@ -11,10 +11,7 @@ import {cinematicModel} from '../web/detail'
 
 // Run the same poses as the rear inspection lens in flying-change.mjs.
 // Skip only the painting calls. Skinning and tail motion use the game rig.
-const noop=()=>{}
-const gradient=()=>({addColorStop:noop})
-const paint=new Proxy({createLinearGradient:gradient,createRadialGradient:gradient},{get:(ctx,k)=>Reflect.get(ctx,k)??noop})
-Object.assign(globalThis,{document:{createElement:()=>({getContext:()=>paint})},Path2D:class{}})
+import './rig-canvas'
 const {pair}=await import('../web/pair')
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
 
