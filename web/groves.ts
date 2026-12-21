@@ -351,6 +351,10 @@ export function groves(sc:T.Scene,low:boolean){
  const groups=species.flatMap((kind,i)=>[0,1].map(j=>{
   const {geo,wind}=treeShape(kind,low,j,false,tracedLeaves(foliageMat.map))
   const mesh=batch(geo,foliageMat,start.filter(m=>m.shape===i*2+j).length,'Attica '+kind+' '+j)
+  // Repacking the nearby trees after a seek changes both streams.
+  // r180 wraps the colour array at shader creation, so mark it as
+  // dynamic before the first render, just like the transform.
+  mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count*3),3).setUsage(T.DynamicDrawUsage)
   return {mesh,wind}
  }))
  let prior=''

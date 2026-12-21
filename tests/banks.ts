@@ -49,11 +49,15 @@ for(const low of [false,true]){
    if(m.name.endsWith('body'))body+=m.count
    if(m.name.endsWith('head'))head+=m.count
    check.ok(m.count<=m.instanceMatrix.count)
+   if(m.name!=='Bank contact'){
+    check.equal(m.instanceColor?.usage,T.DynamicDrawUsage)
+    check.equal(m.instanceColor?.count,m.instanceMatrix.count)
+   }
    check.ok(Number.isFinite(m.boundingSphere!.radius))
   }
   check.equal(body,head)
   check.equal(body,people.filter(p=>Math.hypot(state[1]-p.x,-state[2]-p.z)<=(low?124:208)).length)
-  return active.map(m=>[m.name,...m.instanceMatrix.array.slice(0,16*m.count)])
+  return active.map(m=>[m.name,...m.instanceMatrix.array.slice(0,16*m.count),...(m.instanceColor?.array.slice(0,3*m.count)??[])])
  }
  const initial=place(11,21388)
  const next=place(11,21395)

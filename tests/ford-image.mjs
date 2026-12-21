@@ -57,12 +57,12 @@ try{
  for(const [name,num,delay,side,enable] of shots){
   const img=await p.evaluate(args=>window.frame(...args),[num,delay,side,enable])
   assert.deepEqual(errors,[])
+  writeFileSync(out+'/'+name+'.png',Buffer.from(img,'base64'))
   console.log({name,gpu,num})
   if(name==='far')far=img
   if(name==='far-base')assert(img!==far,'No second reflection')
   if(name==='near')first=img
   if(name==='base')assert(img!==first,'No visible reflection')
   if(name==='again')assert(img===first,'Water changed after the cut')
-  writeFileSync(out+'/'+name+'.png',Buffer.from(img,'base64'))
  }
 }finally{await b.close()}

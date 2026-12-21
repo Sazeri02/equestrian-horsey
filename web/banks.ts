@@ -254,6 +254,7 @@ export function fieldAudience(sc:T.Scene,c:Course,low:boolean,people=audience(c)
   const m=new T.InstancedMesh(geometry,mat,people.filter(p=>p.kind===kind).length)
   m.name='Bank '+(far?'far ':'near ')+kind+' '+label
   m.instanceMatrix.setUsage(T.DynamicDrawUsage)
+  m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(m.count*3),3).setUsage(T.DynamicDrawUsage)
   m.castShadow=!low&&!far;m.receiveShadow=!far
   m.count=0
   batches.push(m);sc.add(m)

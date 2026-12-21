@@ -1,6 +1,12 @@
-# Development release · 0.10.444
+# Development release · 0.10.445
 
 ## Current build
+
+The WebGPU pass used to upload the new grove transforms before it refreshed the colour stream. At the second water entry that left 11,091 pixels on the distant trees with the previous grove’s tint for one frame at 864 × 486. Tree and spectator colour buffers now use dynamic uploads from their first draw.
+
+Run `GPU=1 node tests/ford-image.mjs` with the dev server running for the full crossing sequence. The first shot at 11 now matches exactly after two views at 26. The test saves the return image even when the comparison fails. Run `npx --no-install tsx tests/banks.ts` for 245 positions at each detail level with head counts, body motion, tints and spectator contact checked.
+
+## Previous build · 0.10.444
 
 [The two crossings with the reflection pass disabled and enabled](../evidence/circuit/crossings-444/shallows.jpg) use the same ride, light and camera. Each ford fits a reflection plane to its own rolling terrain. The live pass projects the mount, tack, flags, brush or timber and shoreline through the surface. Ripples perturb the image while the fixed tree panorama supplies the distant horizon. The image fades from 32 to 52 m. It approximates one bounce off a locally planar surface, with a separate 512-pixel square target per ford.
 
