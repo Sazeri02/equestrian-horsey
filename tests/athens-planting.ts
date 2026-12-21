@@ -10,16 +10,21 @@ const vector=new T.Vector3(),matrix=new T.Matrix4()
 for(const low of [true,false]){
  // Check the actual tips of the transplanted trees on each side of
  // the timing end, including the banks where the two walls meet.
- let slope=0,strip=0,triangles=0,highest=0
+ let slope=0,strip=0,triangles=0,wood=0,highest=0
  for(const kind of ['scrub','olive','pine','cypress'] as const){
   const plants=plan.filter(p=>p.kind===kind)
   const count=kind==='scrub'||kind==='cypress'?1:3
   for(let j=0;j<count;j++){
    const {geo,wind}=treeShape(kind,low,4+j*43,true)
    const pos=geo.attributes.position
+   // The trunk and all the new secondary shoots use the solid bark
+   // corner of the atlas. Sprays each use two textured triangles.
+   const index=geo.index!,uv=geo.attributes.uv
+   let bark=0
+   for(let k=0;k<index.count;k+=3)if(uv.getX(index.getX(k))<.005)bark++
    for(let i=j;i<plants.length;i+=count){
     const {x,y,z,yaw,w,h}=plants[i]
-    triangles+=geo.index!.count/3
+    triangles+=index.count/3;wood+=bark
     if(!y)continue
     const behind=z< -76
     if(behind)strip++
@@ -39,9 +44,11 @@ for(const low of [true,false]){
    }
   }
  }
- console.log({low,slope,strip,triangles,highest})
+ const sprays=(triangles-wood)/2
+ console.log({low,slope,strip,triangles,wood,sprays,highest})
  assert.equal(slope,32);assert.equal(strip,8)
- assert.equal(triangles,low?21352:65344)
+ assert.equal(wood,low?21056:61178)
+ assert.equal(sprays,low?5068:16374)
  assert.ok(highest>10&&highest<14)
 
  const group=new T.Group()
