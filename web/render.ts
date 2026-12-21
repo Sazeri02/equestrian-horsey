@@ -25,6 +25,10 @@ export async function renderer(canvas:HTMLCanvasElement){
     await r.init()
     if((r.backend as unknown as {isWebGPUBackend?:boolean}).isWebGPUBackend){
      r.onDeviceLost=info=>{console.warn('WebGPU device lost',info.reason,info.message);canvas.dispatchEvent(new Event('webglcontextlost',{cancelable:true}))}
+     // Compose camera-relative transforms in double precision on the CPU.
+     // This also keeps r180's shared material observer from reusing an
+     // earlier transform when a replay seek changes the draw order.
+     r.highPrecision=true
      r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
      return {r:r as Renderer,gpu:'WebGPU · '+(adapter.info?.description||adapter.info?.vendor||'adapter'),software:!!adapter.info?.isFallbackAdapter,backend:'WebGPU'}
     }

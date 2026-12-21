@@ -1,5 +1,6 @@
 import {PostProcessing,NodeUpdateType,type Node,type WebGPURenderer} from 'three/webgpu'
-import {Fn,If,float,mix,pass,screenCoordinate,screenSize,smoothstep,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {azimuth,distances,slices} from './indirect'
+import {Fn,If,Loop,float,cos,sin,mix,pass,screenCoordinate,screenSize,smoothstep,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {Vector2,type PerspectiveCamera,type Scene} from 'three'
 
 // Share one multisampled colour and depth capture between cameras.
@@ -19,7 +20,7 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
    const distance=(p:typeof at)=>near.mul(far).div(far.sub(depth.load(p).r.mul(far.sub(near))))
    const centre=colour.load(at).rgb.toVar()
    const range=distance(at).toVar()
-   const visibility=float(1).toVar()
+   const visibility=vec3(1).toVar()
    if(!panOnly)If(range.lessThan(46).and(at.x.min(at.y).greaterThan(0)).and(screenSize.x.sub(at.x).min(screenSize.y.sub(at.y)).greaterThan(1)),()=>{
     const slope=at.add(.5).mul(stride).add(origin).toVar()
     // Measure each ray relative to the centre. Subtract depths before
@@ -49,7 +50,37 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
      }
     }
     const loss=sum.mul(.145).min(.59).mul(smoothstep(0,.78,sum))
-    visibility.assign(loss.mul(smoothstep(21,46,range).oneMinus()).oneMinus())
+    visibility.assign(vec3(loss.mul(smoothstep(21,46,range).oneMinus()).oneMinus()))
+    // Match the GL horizon integral. WebGPU texel rows increase down.
+    If(range.lessThan(32),()=>{
+     const density=float(1).div(stride.x.mul(range)).min(112).toVar()
+     const flux=vec3(0).toVar()
+     const cell=vec2(at.x,screenSize.y.sub(at.y).sub(1)).mod(4)
+     const phase=cell.dot(vec2(.4375,.1875)).fract().toVar()
+     Loop(slices,({i})=>{
+      const phi=float(i).add(phase).mul(2*Math.PI/slices).add(azimuth)
+      const radial=phase.mul(7).add(float(i).mul(.375)).fract().mul(.42).add(.79)
+      const axis=vec2(cos(phi),sin(phi).negate()).mul(radial).toVar()
+      const horizon=float(0).toVar()
+      for(const metres of distances){
+       const delta=axis.mul(density).mul(metres).round().toVar()
+       const dest=at.add(delta).toVar()
+       const inside=dest.x.min(dest.y).greaterThanEqual(0).and(dest.x.lessThan(screenSize.x)).and(dest.y.lessThan(screenSize.y))
+       If(inside,()=>{
+        const path=ray(delta).toVar(),d2=path.dot(path).toVar()
+        const tilt=n.dot(path).sub(range.mul(.00065).max(.003)).div(d2.add(1e-7).sqrt())
+        const bound=tilt.sub(.095).max(0).mul(smoothstep(.18,2.56,d2).oneMinus()).toVar()
+        const weight=bound.sub(horizon).max(0).toVar()
+        horizon.assign(horizon.max(bound))
+        If(weight.greaterThan(0),()=>{
+         const incident=colour.load(dest).rgb.clamp(0,1.35)
+         flux.addAssign(incident.mul(.68).sub(.58).mul(weight))
+        })
+       })
+      }
+     })
+     visibility.mulAssign(flux.mul(smoothstep(16,32,range).oneMinus().div(slices)).add(1))
+    })
    })
    // Match the WebGL 2 floating-point display curve. Preserve linear
    // light across the blur kernel and compress only once per pixel.

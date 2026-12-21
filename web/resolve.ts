@@ -2,6 +2,7 @@
 // light. Sample in camera-space metres so a camera cut does not change
 // the size of the contact shadows. No previous frame or random seed.
 import * as T from 'three'
+import {azimuth,distances,slices} from './indirect'
 export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,panOnly=false){
  // The light tracking pass reuses the compact edge filter on software
  // GL. Hardware keeps multisampling. Neither needs the contact spiral.
@@ -43,11 +44,11 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
     vec3 b=p-positionAt(uv-stepUV);
     return abs(a.z)<abs(b.z)?a:b;
    }
-   float contact(vec2 uv){
+   vec3 contact(vec2 uv){
     // At the outside pixel the clamped neighbour would fake a tangent.
-    if(any(lessThan(uv,pixel))||any(greaterThan(uv,1.-pixel)))return 1.;
+    if(any(lessThan(uv,pixel))||any(greaterThan(uv,1.-pixel)))return vec3(1.);
     vec3 p=positionAt(uv);
-    if(p.z < -46.)return 1.;
+    if(p.z < -46.)return vec3(1.);
     vec3 dx=tangentAt(p,uv,vec2(pixel.x,0.));
     vec3 dy=tangentAt(p,uv,vec2(0.,pixel.y));
     vec3 normal=normalize(cross(dx,dy));
@@ -70,7 +71,38 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
      dir=(i%2==0)?-dir:mat2(.7373689,-.6754903,.6754903,.7373689)*dir;
     }
     float shade=min(.59,total*.145)*smoothstep(0.,.78,total);
-    return 1.-shade*(1.-smoothstep(21.,46.,-p.z));
+    vec3 visibility=vec3(1.-shade*(1.-smoothstep(21.,46.,-p.z)));
+    if(p.z < -32.)return visibility;
+    // Integrate the visible horizon along each projected ray. Only the
+    // newly covered part contributes at each depth, so one near rail
+    // cannot repeatedly light or shadow the same patch of ground.
+    float density=min(112.,-.5*projection[1][1]/(pixel.y*p.z));
+    vec3 flux=vec3(0.);
+    const float metres[${distances.length}]=float[](${distances.join(',')});
+    // Interleave neighbouring rays on a fixed 4x4 pixel lattice.
+    // No frame-dependent jitter, including when replaying a still.
+    vec2 cell=mod(floor(gl_FragCoord.xy),4.);
+    float phase=fract(dot(cell,vec2(.4375,.1875)));
+    for(int i=0;i<${slices};i++){
+     float phi=${azimuth}+(float(i)+phase)*${2*Math.PI/slices};
+     vec2 axis=vec2(cos(phi),sin(phi));
+     float horizon=0.;
+     for(int j=0;j<${distances.length};j++){
+      vec2 at=uv+floor(axis*density*metres[j]*(.79+.42*fract(phase*7.+float(i)*.375))+.5)*pixel;
+      if(any(lessThan(at,pixel*.5))||any(greaterThan(at,1.-pixel*.5)))break;
+      vec3 path=positionAt(at)-p;
+      float d2=dot(path,path);
+      float tilt=(dot(normal,path)-max(.003,-p.z*.00065))*inversesqrt(d2+1.e-7);
+      float bound=max(0.,tilt-.095)*(1.-smoothstep(.18,2.56,d2));
+      float weight=max(0.,bound-horizon);
+      horizon=max(horizon,bound);
+      if(weight>0.){
+       vec3 incident=clamp(texture2D(src,at).rgb,0.,1.35);
+       flux+=weight*(incident*.68-vec3(.58));
+      }
+     }
+    }
+    return visibility*(1.+flux*((1.-smoothstep(16.,32.,-p.z))/${slices}.));
    }
    #endif
    // Compress each tap separately. Otherwise a single metal highlight

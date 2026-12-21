@@ -5,7 +5,6 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {mountBody} from '../web/conformation'
 import {lay,polish} from '../web/polish'
 import {definition} from '../web/guard'
-import {bay} from '../web/coat'
 
 for(const compact of [true,false]){
  const file=readFileSync(compact?'public/thalia-lite.glb':'public/thalia.glb')
@@ -15,7 +14,6 @@ for(const compact of [true,false]){
  const untouched=original.array.slice(),a=new Vector3(),b=a.clone(),axis=a.clone()
  for(let i=0;i<6;i++){
   const base=mountBody(source.clone(),i)
-  if(!i)bay(base)
   const comb=base.attributes._groom
   const sweep=[0,0],turn=[0,0]
   for(let j=0;j<rest.count;j++){
@@ -59,7 +57,7 @@ for(const compact of [true,false]){
     assert(count>=3)
     return sum/count
    }
-   const crown=sample(.19,1.47),cord=sample(.178,1.18),fold=sample(.257,1.18)
+   const crown=sample(.19,1.47),cord=sample(.16,1.18),fold=sample(.239,1.18)
    assert(crown>.65&&cord>.4&&cord>fold+.2)
    assert(sample(.17,1.02)<.25)
   }

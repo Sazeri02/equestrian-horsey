@@ -45,7 +45,7 @@ import {balance,bendJoint,reach,turnAids} from './equitation'
 import {blades,excursion} from './scapula'
 import {placeLeg,yieldPastern} from './limb'
 import {headstall,forelock} from './headstall'
-import {bay,coat,floodBay,breathing} from './coat'
+import {coat,floodBay,breathing} from './coat'
 import {terrain,type Course} from '../content/courses'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {V,oval,curve,loft,mesh,group,material,clip,mix,bake} from './mesh'
@@ -137,7 +137,6 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  horse.geometry=mountBody(horse.geometry,mount)
  const {m:coatMat,state:coatState}=coat(mount,low)
  rig.scale.setScalar(1);horse.material=coatMat;horse.castShadow=horse.receiveShadow=true;horse.frustumCulled=false
- if(!mount)bay(horse.geometry)
  orbitalHair(horse.geometry,mount)
  if(!mount&&field?.night&&(mode===0||mode===3)&&(field.circuit?.site??0)===0)floodBay(horse.geometry,coatMat)
  forehead(horse.geometry,low)

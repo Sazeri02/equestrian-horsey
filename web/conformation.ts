@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {pigmentFor} from './coat'
+import {bay,pigmentFor} from './coat'
 import {clip} from './mesh'
 
 // Changes in metres per side, in the rest frame. A positive tuck
@@ -24,6 +24,7 @@ export function mountBody(source:T.BufferGeometry,mount:number){
  if(!shape)throw Error('Unknown horse')
  // Pigment the private clone in the original sculpt coordinates.
  const g=mount?pigmentFor(source,mount):source.clone()
+ if(!mount)bay(g)
  const p=g.attributes.position
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i)

@@ -1,6 +1,18 @@
-# Development release · 0.10.371
+# Development release · 0.10.372
 
 ## Current build
+
+Each venue traces rays through a one-metre grid of the stands when a course loads. A ray can escape to the sky, hit the ground or return diffuse light from a wall, roof or other opaque surface within 22 metres. The result colours the architecture, including surfaces outside the current view. The compact scenery path uses 12 rays per probe direction and full detail uses 28. Transparent panels, fine trim, spectators and the moving pair do not block these rays.
+
+Cinematic adds screen-space ambient occlusion and a short-range diffuse bounce on WebGL 2 and WebGPU. It follows eight directions across the depth buffer, accumulating light only as each new surface rises above the previous horizon. It fades beyond 16 metres and cannot see hidden surfaces. This is approximate one-bounce global illumination. It runs without hardware ray tracing, a frame history or downloaded lighting data.
+
+[The Athens pavilion](../evidence/circuit/bounce-372/pavilion.jpg) shows the prior lighting above and the new static pass below. [The floodlit course](../evidence/circuit/bounce-372/night.jpg) uses WebGPU with compact scenery. WebGPU now calculates the model-view transforms at higher precision. Returning from a side view to the same tick in Follow used to leave hair and a patch of shade in the wrong place.
+
+The coat comb now follows the original hair pattern when the quarters change shape. The painted muscle landmarks follow the new width.
+
+Run `npx tsx tests/gallery-bounce.ts` for the static colour and occlusion checks. With the local server on port 5173, `node tests/indirect.mjs` swaps a red and a blue panel above a neutral floor on both backends. `node tests/lighting-ride.mjs` and `GPU=1 node tests/lighting-ride.mjs` check a replay before and after a camera cut. Software rendering uses compact scenery.
+
+## Previous build · 0.10.371
 
 The default Follow camera aims 36 mm lower at full approach speed. The change fades with the existing camera advance. The [ten-course check](../tests/pursuit.ts) puts the lowest shoe within the first 94.84% of the frame on every Challenge course at 16:9, leaving over 5% below it. The upright rider proxy keeps over 7.6% above the helmet.
 

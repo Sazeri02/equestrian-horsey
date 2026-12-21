@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.371** leaves room for the trailing hoof at speed in Follow.
+**Development build 0.10.372** adds [ray-traced diffuse lighting for the stands](docs/release.md) at course load. Cinematic also picks up colour and shadow from nearby moving surfaces on WebGL 2 and WebGPU.
+
+Build 0.10.371 leaves room for the trailing hoof at speed in Follow.
 
 Build 0.10.370 narrows the hindquarters on all six horses. [Compare Thalia from the side and rear](evidence/circuit/quarters-370/thalia.jpg) · [All six mounts](evidence/circuit/quarters-370/herd.jpg)
 

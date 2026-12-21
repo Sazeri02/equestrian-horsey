@@ -30,7 +30,7 @@ export function brushQuarters(g:T.BufferGeometry){
 export function quarterLay(x:number,y:number,side:number){
  if(x>=-.67||side>=.34||y<=.9||y>=1.62)return 0
  const rear=rise((-.67-x)/.28)*rise((.34-side)/.086)*rise((y-.9)/.15)*rise((1.62-y)/.108)
- const line=side-.178-.103*(y-1.19)
+ const line=side-.16-.103*(y-1.19)
  const crown=bell((side-.188)/.118)*bell((y-1.476-.21*(side-.188))/.103)
  const cord=bell(line/.071)*bell((y-1.172)/.181)
  const fold=bell((line-.079)/.043)*bell((y-1.194)/.18)

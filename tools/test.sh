@@ -66,6 +66,7 @@ npx --no-install tsx tests/wings.ts
 npx --no-install tsx tests/myrtle.ts
 npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/gallery-shade.ts
+npx --no-install tsx tests/gallery-bounce.ts
 npx --no-install tsx tests/planting.ts
 npx --no-install tsx tests/bed-detail.ts
 npx --no-install tsx tests/open-water.ts

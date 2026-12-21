@@ -1,3 +1,4 @@
+import {galleryBounce} from './gallery-bounce'
 import {standard,sortSockets,socketRange,wingBoard,tieHeights} from './standard'
 import {fenceDepth} from './fence-depth'
 import {numberBlock} from './number-block'
@@ -483,6 +484,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  if(!dress){
   const shell=architecture(sc,c.circuit?.site??0,c.night)
   const {cover}=galleryShade([structure,shell],sun,illumination(c).soft,c.night,performanceMode)
+  galleryBounce([structure,shell],{...illumination(c),site:c.circuit?.site??0,sand:!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
   if(athensDay){
    // The canopy shadow reaches the seats before it reaches eye level.
    // Sample on both sides of a spectator so that a slender support
