@@ -1,3 +1,4 @@
+import {blooms} from './annuals'
 import * as T from 'three'
 import {mesh,rand} from './mesh'
 import {tub} from './picket'
@@ -24,12 +25,12 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
  const open=room!=='glass'&&room!=='hall'
  const sets=new Map<number,T.BufferGeometry>()
  const distant=new Map<T.BufferGeometry,T.BufferGeometry>()
- const surface=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.91})
+ const surface=blooms(low)
  function bed(k:number){
   if(sets.has(k))return sets.get(k)!
-  const r=rand(1243+k),v:number[]=[],rgb:number[]=[],ix:number[]=[]
+  const r=rand(1243+k),v:number[]=[],uv:number[]=[],rgb:number[]=[],ix:number[]=[]
   const vertex=(x:number,y:number,z:number,color:number,b:number)=>{
-   v.push(x,y,z);rgb.push(...new T.Color(color).multiplyScalar(b).toArray())
+   v.push(x,y,z);uv.push(.875,.875);rgb.push(...new T.Color(color).multiplyScalar(b).toArray())
    return v.length/3-1
   }
   const tau=2*Math.PI
@@ -95,62 +96,71 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   for(let i=0;i<(timber?0:low?54:100);i++){
    const a=i*2.39996,dx=Math.cos(a),dz=Math.sin(a),rad=1.055+.036*r()
    const h=.11+.13*r(),x=rad*dx,z=rad*dz
-   const n=vertex(x-.065*dx,h,z-.065*dz,0x384b24,.74)
-   vertex(x-.068*dz,h+.014,z+.068*dx,0x627a37,.87)
-   vertex(x+.108*dx,h-.09,z+.108*dz,0x4f682c,.45)
-   vertex(x+.068*dz,h-.017,z-.068*dx,0x405626,.92)
-   ix.push(n,n+1,n+2,n+2,n+3,n)
+   const n=v.length/3,turn=.044*Math.sin(i*3.4)
+   for(const t of [0,1])for(const u of [-1,1]){
+    const s=.184*t-.076,w=u*.065+turn*(2*t-1)
+    plant(x+dx*s-dz*w,h-.093*t+u*.014,z+dz*s+dx*w,
+     i%2?0x546e27:0x5c803a,.68+.17*t+.08*u,12+i%3,u,t*2-1)
+   }
+   ix.push(n,n+1,n+2,n+2,n+1,n+3)
   }
   // Petals overlap in little drifts. The outer heads lean away from
   // the centre, exposing a mix of side profiles and open faces.
   const flowers=timber?0:low?186:327
-  const palette=[
-   [0xffe6a1,0xfbc749,0xc779aa,0x8e5088],
-   [0xf9b644,0xffe5bb,0xcd364e,0xad284c],
-   [0xef844a,0xe34a23,0xf9f5e9,0xffd1bd]
-  ][k]
   const far=timber?.far??ix.slice()
+  function plant(x:number,y:number,z:number,col:number,value:number,cell:number,u:number,w:number){
+   const n=vertex(x,y,z,col,value)
+   uv[2*n]=(cell%4+.5+u*.492)/4
+   uv[2*n+1]=((cell>>2)+.5+w*.492)/4
+   return n
+  }
   for(let i=0;i<flowers;i++){
-   const a=i*2.39996+.103*r(),rad=Math.sqrt(.04+.95*(i+r())/flowers)
+   const a=i*2.39996+.15*r(),rad=Math.sqrt(.04+.95*(i+r())/flowers)
    const x=rad*1.09*Math.cos(a),z=rad*1.09*Math.sin(a)
    const drift=.6*Math.cos(11*x+7*z)+.4*Math.sin(14*z-3*x)
-   const y=.103+.352*Math.sqrt(1-rad*rad)+.077*r()+.021*drift
-   const col=palette[(rad>.78+.11*drift?2:0)+Number(drift+.56*r()>.48)]
-   const b=.72+.49*r(),sz=(low?.082:.066)*(.72+.58*r())
-   const petals=low?5:6,turn=a+1.05*(r()-.5),tilt=.17+.91*rad**3+.35*(r()-.5)
-   // A pair of leaves fills the gap between each flower and the bed.
-   // Embed the stem end inside the mound, curl the outer leaf down.
+   const y=.099+.344*Math.sqrt(1-rad*rad)+.086*r()+.021*drift
+   const col=4*k+(rad>.78+.11*drift?2:0)+Number(drift+.56*r()>.48)
+   const gain=.69+.56*r(),sz=Math.min((low?.092:.076)*(.72+.53*r()),(1.209-1.09*rad)*.67)
+   const turn=a+1.16*(r()-.5),tilt=.18+.94*rad**3+.53*(r()-.5)
+   // Two arching leaves below each head. The centre ridge picks up
+   // the key light and the lower pair of corners darkens into the bed.
    for(const side of [-1,1]){
-    const q=a+side*(.54+.83*r()),dx=Math.cos(q),dz=Math.sin(q)
-    const out=.076+.053*r(),w=out*.41
-    const depth=.036+.043*r(),fall=.031+.082*rad**3
-    const green=side>0?0x4d6d2c:0x647e36
-    const base=vertex(x-.049*Math.cos(a),Math.max(.012,y-.168),z-.049*Math.sin(a),0x2b391b,.56)
-    vertex(x-w*dz,y-depth,z+w*dx,green,.66)
-    vertex(x+out*dx,y-fall,z+out*dz,green,1.22)
-    vertex(x+w*dz,y-depth-.018,z-w*dx,green,.86)
-    ix.push(base,base+1,base+2,base+2,base+3,base)
-   }
-   const n=vertex(x,y+.003,z,0xb7641a,b)
-   // The projected blossom is below two pixels. Join the outer
-   // rims into a single coloured head with the same tilt and centre.
-   // Keep one supporting leaf and the entire wind-driven palm.
-   far.push(n-8,n-7,n-6)
-   const tip=(j:number)=>n+2+j*4
-   for(let j=2;j<petals;j++)far.push(tip(0),tip(j),tip(j-1))
-   for(let j=0;j<petals;j++){
-    const q=a+tau*j/petals,R=sz*(.82+.25*r())
-    // Four points make a petal with a short rounded outer rim.
-    for(const offset of [-.5,-.25,.25,.5]){
-     const phi=q+offset*tau/petals,radius=R*(Math.abs(offset)>.3?.38:1)
-     const lift=radius*(.29-tilt*Math.cos(phi-turn))+.011*r()
-     vertex(x+radius*Math.cos(phi),y+lift,z+radius*Math.sin(phi),col,b*(radius<R?.74:1.17))
+    const q=a+side*(.6+.9*r()),dx=Math.cos(q),dz=Math.sin(q)
+    const out=.071+.041*r(),width=.044+.023*r()
+    const cell=12+i%3,green=side>0?0x61803a:0x50762c
+    const n=v.length/3
+    const rows=low?1:2
+    for(let j=0;j<=rows;j++)for(const u of [-1,1]){
+     const t=j/rows,w=t*2-1,s=(out+.062)*t-.062
+     const level=y-.134+(.131-.079*rad**3)*t-.033*t*t+.059*4*t*(1-t)
+     plant(x+s*dx-u*width*dz,level+u*.012,z+s*dz+u*width*dx,green,.46+.62*t,cell,u,w)
+     if(j&&u===1){
+      const l=n+2*j
+      ix.push(l-2,l-1,l,l,l-1,l+1)
+     }
     }
-    const p=n+1+j*4
-    ix.push(n,p+1,p,n,p+2,p+1,n,p+3,p+2)
+    if(side<0)far.push(n,n+1,n+2*rows)
    }
+   // The stem enters the shadowed crown a little below the disk.
+   const dx=Math.cos(turn),dz=Math.sin(turn),ct=Math.cos(tilt),st=Math.sin(tilt)
+   const stalk=vertex(x-.052*dx,Math.max(.013,y-.173),z-.052*dz,0x38461a,.58)
+   vertex(x+.004*dz,y,z-.004*dx,0x749446,.84)
+   vertex(x-.004*dz,y,z+.004*dx,0x739247,1.18)
+   ix.push(stalk,stalk+1,stalk+2)
+   // Cup the head around a central disk. The distant draw shares
+   // the exact four corners, normals and cutout with the close mesh.
+   const n=v.length/3
+   for(let j=-1;j<=1;j++)for(let l=-1;l<=1;l++){
+    const rim=(j*j+l*l)*.009
+    const along=ct*sz*l+st*rim
+    plant(x+dx*along-dz*sz*j,y+ct*rim-st*sz*l,z+dz*along+dx*sz*j,
+     0xffffff,gain*(1+.085*rim/.009),col,l,j)
+   }
+   for(const [i,j] of [[0,1],[1,2],[2,5],[5,8],[8,7],[7,6],[6,3],[3,0]])ix.push(n+4,n+j,n+i)
+   far.push(n,n+6,n+2,n+2,n+6,n+8)
   }
   const geo=new T.BufferGeometry()
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   geo.userData.flowerCount=ix.length
   geo.userData.timber=!!timber
   geo.setIndex(ix.concat(fronds));geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3))

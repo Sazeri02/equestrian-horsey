@@ -1,4 +1,5 @@
 import type {Rails} from './rail-motion'
+import {loadAnnuals} from './annuals'
 import {loadSkies} from './weather'
 import {peakShade} from './peak'
 import {saddleView} from './saddle-view'
@@ -47,7 +48,7 @@ export async function gameView(canvas:HTMLCanvasElement){
  let saved=false
  const loader=new GLTFLoader()
  // The full mesh is kept for close-ups. Lower geometry density is optional.
- const [{scene:model}]=await Promise.all([loader.loadAsync('./thalia.glb'),loadFootingScans(),loadLight(),loadSkies()])
+ const [{scene:model}]=await Promise.all([loader.loadAsync('./thalia.glb'),loadFootingScans(),loadLight(),loadSkies(),loadAnnuals()])
  let lightModel:T.Group|undefined
  const optional=loader.loadAsync('./thalia-lite.glb').then(asset=>{lightModel=asset.scene}).catch(()=>{})
  if(software)await optional

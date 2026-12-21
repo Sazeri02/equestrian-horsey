@@ -1,6 +1,12 @@
-# Development release · 0.10.441
+# Development release · 0.10.442
 
 ## Current build
+
+[The Athens border at two distances](../evidence/circuit/annuals-442/beds.jpg) shows the old geometric stars above the new blooms. Twelve heads share one colour sheet and a matching relief map. Petal length, veins, pollen and folds come from a fixed seed, with separate drifts of colour across the bed. Performance mode keeps the cutout and skips the normal map. At long range the renderer uses the same head centres and shade with fewer triangles.
+
+Rebuild the two WebPs with ImageMagick and `npx --no-install tsx tools/annuals.ts`. Run `npx --no-install tsx tests/annuals.ts` for unit normals, cutout edges and material lifetime. With the dev server running, `node tests/annuals.mjs` verifies the delivered colour and normal pixels against the generator, then supplies a corrupt file to check exact regeneration. The planting, bed-detail and fence-contact tests cover the placement of 364 beds per detail setting, camera changes, wind and shadows. The flower heads remain fixed while the palms move.
+
+## Previous build · 0.10.441
 
 [The Athens wave before and after](../evidence/circuit/aegean-441/wing.jpg) shows the new continuous frame and layered foam. The inlay is visible on approach and from the landing side. Each wing is merged with the fixed parts of the jump. The original scoring widths, cups and rail release remain in place.
 

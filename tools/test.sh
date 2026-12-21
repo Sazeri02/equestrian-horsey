@@ -98,6 +98,7 @@ npx --no-install tsx tests/judges.ts
 npx --no-install tsx tests/court-bed.ts
 npx --no-install tsx tests/gallery-bounce.ts
 npx --no-install tsx tests/planting.ts
+npx --no-install tsx tests/annuals.ts
 npx --no-install tsx tests/bed-detail.ts
 npx --no-install tsx tests/open-water.ts
 npx --no-install tsx tests/water-projection.ts
