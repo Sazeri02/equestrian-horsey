@@ -118,7 +118,7 @@ export class Run{
   this.rails.before(s)
   this.sim.step(cmd,e=>{
    if(e.type===5)this.rails.strike(s,this.course,e)
-   if(e.type===1&&this.course.mode!==2){
+   if(e.type===1){
     judge?.onStep(e.limb,e.tick,s[10])
     if(e.tick>this.collected){
      const m:Impression={x:e.u,v:e.v,dir:s[3],tick:e.tick,limb:e.limb,speed:e.value}
@@ -159,7 +159,7 @@ export class Run{
   this.demand+=.38*(s[32]-this.demand)
   this.tilt+=.38*(this.demand-this.tilt)
   if(s[19]<0)this.prepared=Math.max(this.prepared-.08,Math.min(this.prepared+.08,s[36]))
-  if(this.course.mode!==2&&s[0]>this.collected){
+  if(s[0]>this.collected){
    if(!judge)for(let i=0;i<4;i++){
     const m=this.planted[i]
     if(m&&!(s[15]&(1<<i))){

@@ -1,6 +1,12 @@
-# Development release · 0.10.451
+# Development release · 0.10.452
 
 ## Current build
+
+The two pairs of shoes leave distinct prints on Attica soil. The worn strip and nearby slopes use the same terrain derivatives for contact, and normals from the arena shoe profile move the highlight around the lip as the horse turns. Speed and landing change the mark. Two 400-instance pools retain the most recent fore and hind impressions. Water contacts bypass both pools. These are shaded surfaces on the trail and leave the physical terrain unchanged.
+
+Run now records cross-country contacts in memory for reconstruction, alongside the existing arena contacts. No ride format or physics revision change. The archived full-course ride made 4,121 contacts with 16 in water. All 14 checks after reverse seeking recovered the precise matrices and tints including after both pools wrapped. At the sampled corners the old level plane deviated from the intended offset by up to 16.53 mm, the slope-aligned plane by less than 0.048 mm.
+
+## Previous build · 0.10.451
 
 A rounded shoulder and flattened top replace pointed stones on both wings. The slip of limestone in the cypress texture includes a veined layer and pits. It shares a material with the timber, with a coarser generated pattern on Performance. The number plate and its lettering rise together where the numbered wing is uphill. This recovers the space for flowers on the higher alternative to 5.
 

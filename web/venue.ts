@@ -1,3 +1,4 @@
+import {fieldPrints} from './field-print'
 import {blooms} from './annuals'
 import {roadside} from './wildflowers'
 import {cuttings} from './brush'
@@ -897,9 +898,6 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  fragments.count=0;fragments.frustumCulled=false;sc.add(fragments)
  let impacts:{x:number,y:number,z:number,t:number,vx:number,vy:number,vz:number}[]=[]
  const habitats=sc.children.filter((m):m is T.InstancedMesh=>m.userData.cell===true&&m instanceof T.InstancedMesh)
- const print=new T.MeshBasicMaterial({transparent:true,map:shoe,depthWrite:false,opacity:.42})
- let tracks=new T.InstancedMesh(new T.PlaneGeometry(.172,.216).rotateX(-pi/2),print,800);tracks.count=0;tracks.frustumCulled=false;sc.add(tracks)
- let trackn=0
  const diffuse=border||court?canvasTexture(96,128,ctx=>{
   const pixels=ctx.createImageData(96,128)
   for(let y=0;y<128;y++)for(let x=0;x<96;x++){
@@ -934,7 +932,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const footing=spray&&court?{
   stepAt(m:Impression){if(!wet(c,m.x,m.v)){court.stepAt(m);spray.strike(m)}},
   clear(){court.clear();spray.clear();fragments.count=0}
- }:court||turfLayer
+ }:court||turfLayer||(c.mode===2?fieldPrints(sc,c,performanceMode):undefined)
  let level=0,peopleFrame=-Infinity,treeFrame=-Infinity
  function load(pressure:number){
   level=pressure
@@ -964,7 +962,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
   const focal=.5*height*camera.projectionMatrix.elements[5]
   for(const o of obs)o.range?.(camera.position.distanceTo(o.local.position),focal)
  }
- return {key:main,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();trackn=tracks.count=0;impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
+ return {key:main,border,selectSockets,crossed,load,board,relay:arena?.relay,guide,court,turfLayer,footing,clear:()=>{load(0);footing?.clear();guide?.();impacts=[];mist?.clear();fragments.count=0;waves?.clear();pools.forEach(p=>p.clear())},step:(x:number,v:number,dir:number,tick:number,limb:number,speed=3.3,mark?:Impression)=>{
   if(wet(c,x,v)){
    mist?.strike(x,field(c,x,-v)+.068,-v,dir,tick,limb,speed)
    waves?.add(x,-v,dir,tick);pools.forEach(p=>p.add(x,v,tick));return
@@ -974,9 +972,7 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
    const amp=.76
    impacts.push({x,y:field(c,x,-v)+(c.mode===2?.066:.02),z:-v,t:tick,vx:(r()-.5)*amp-sin(dir)*r(),vy:.55+1.52*r()*amp,vz:(r()-.5)*amp+cos(dir)*r()})
   }
-  if(footing){footing.stepAt(mark||{x,v,dir,tick,limb,speed});return}
-  tracks.setMatrixAt(trackn++%800,new T.Matrix4().makeRotationY(-dir).setPosition(x,field(c,x,-v)+(c.mode===2?.054:.006),-v))
-  tracks.count=Math.min(trackn,800);tracks.instanceMatrix.needsUpdate=true
+  footing?.stepAt(mark||{x,v,dir,tick,limb,speed})
  },update:(s:Float32Array,cam=0,touchdown=Infinity,shoes?:number[],rails?:Rails)=>{
   border?.(cam===3,s[0]);turfLayer?.update(s)
   enter(s);updateGround(s);waves?.update(s[0])

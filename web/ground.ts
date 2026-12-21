@@ -35,6 +35,11 @@ function createPatch(sc:T.Scene,m:T.Material,n:number):Patch{
  sc.add(obj)
  return {obj,n,id:'',cut:trenchCutter(geo,320)}
 }
+export function groundNormal(x:number,v:number,p:T.Vector3){
+ const dx=.0432*Math.cos(x*.016)*Math.cos(v*.011)+.01935*Math.cos((x+v)*.045)
+ const dv=-.0297*Math.sin(x*.016)*Math.sin(v*.011)+.0418*Math.cos(v*.022)+.01935*Math.cos((x+v)*.045)
+ return p.set(-dx,1,dv).normalize()
+}
 function populate(patch:Patch,tile:Tile){
  const {obj,n}=patch,geo=obj.geometry
  const {position,normal,color,uv}=geo.attributes
@@ -46,9 +51,7 @@ function populate(patch:Patch,tile:Tile){
  for(let j=0;j<=n;j++)for(let i=0;i<=n;i++){
   const index=i+j*(n+1),u=cellWidth*i/n,z=cellWidth*j/n,x=left+u,v=top-z
   const h=terrain(x,v)
-  const dx=.0432*Math.cos(x*.016)*Math.cos(v*.011)+.01935*Math.cos((x+v)*.045)
-  const dv=-.0297*Math.sin(x*.016)*Math.sin(v*.011)+.0418*Math.cos(v*.022)+.01935*Math.cos((x+v)*.045)
-  p.set(-dx,1,dv).normalize()
+  groundNormal(x,v,p)
   position.setXYZ(index,u,h,z);normal.setXYZ(index,p.x,p.y,p.z)
   pasture(x,v,h,color,index)
   uv.setXY(index,u/7,1-z/7)
