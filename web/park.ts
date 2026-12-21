@@ -1,3 +1,5 @@
+import {tracedLeaves} from './leaf-atlas'
+import {canopySun} from './park-light'
 import * as T from 'three'
 import {foliage,treeShape,type Species,type Plant} from './groves'
 import {V,rand} from './mesh'
@@ -135,30 +137,73 @@ function treeView(trees:T.InstancedMesh){
  }
 }
 
-export function park(sc:T.Scene,site:number,low:boolean,night:boolean){
- const plan=garden(site)
+// The dressage course is centred thirty metres north of the entrance.
+// Cluster windbreaks beyond the seating, leaving a dip behind each short
+// end and a second, less regular line against the lower slopes.
+export function orchard(){
+ const plan:Plant[]=[],r=rand(38917)
+ function tree(kind:Species,x:number,z:number,w:number,h:number){
+  plan.push({kind,x,y:-.06,z:z-30,w,h,yaw:r()*6.283,tint:.8+r()*.44})
+ }
+ for(const side of [-1,1]){
+  for(let i=-11;i<=11;i++){
+   const z=6.8*i+3*r(),h=(8+11*r())*(.81+.24*Math.cos(i*.76+side))
+   tree(i%4?'pine':'cypress',side*(53+13*r()),z,i%4?h*.413:1.67,h)
+   if(i%2)tree('olive',side*(46+7*r()),z-4,3.7+1.3*r(),5+4*r())
+  }
+  for(let i=-13;i<=13;i++){
+   const x=5.6*i+3*r(),peak=Math.min(1,Math.abs(x)/23)
+   // Keep part of the mountain skyline visible beyond the flags.
+   const gap=(x-27*side)/21
+   const h=(6+peak*(4+8*r())+3*r())*(.94-.44*Math.exp(-gap*gap))
+   tree(i%3?'pine':'olive',x,side*(84+24*r()),h*(.36+.11*r()),h)
+   if(i%2===0)tree('cypress',x+3,side*(70+9*r()),.94+.92*r(),h*(.6+.38*r()))
+  }
+  for(let i=-10;i<=10;i++){
+   const x=i*4.8+r()*2
+   tree('olive',x,side*(58+7*r()),2.8+1.9*r(),4.2+3.9*r())
+   for(const j of [-1,1]){
+    tree('scrub',x+j*1.25,side*(51+5*r()),1.9+1.3*r(),1.6+2.5*r())
+   }
+  }
+  // Isolated spires and olive trees close the two open corners.
+  for(const sx of [-1,1])for(let i=0;i<6;i++){
+   const x=sx*(26+3.1*i+1.6*r()),z=side*(52-1.5*i+2*r())
+   if(i===2||i===4)tree('cypress',x,z,1.04+r()*.55,7+r()*4)
+   else tree('olive',x,z,3+1.1*r(),4.8+r()*3.6)
+  }
+ }
+ return plan
+}
+
+export function park(sc:T.Scene,site:number,low:boolean,night:boolean,dress=false){
+ const plan=dress?orchard():garden(site)
  if(!plan.length)return
- const mat=new T.MeshBasicMaterial({map:foliage(low,true),vertexColors:true,alphaTest:.4,side:T.DoubleSide})
+ const sunlight=night?undefined:canopySun(plan,site,dress)
+ const mat=new T.MeshBasicMaterial({map:foliage(low,true),vertexColors:true,alphaTest:.335,side:T.DoubleSide})
  const waves:((tick:number)=>void)[]=[]
  const views:ReturnType<typeof treeView>[]=[]
  for(const kind of ['olive','pine','cypress','scrub'] as const){
   const specimens=plan.filter(p=>p.kind===kind)
   const variants=kind==='scrub'||kind==='cypress'?1:3
   for(let j=0;j<variants;j++){
-  const entries=specimens.filter((_,i)=>i%variants===j)
-  if(!entries.length)continue
-  const {geo,wind}=treeShape(kind,low,site+4+j*43,true)
-  const trees=new T.InstancedMesh(geo,mat,entries.length)
-  trees.name='Park · '+kind
-  for(const [i,p] of entries.entries()){
-   const {x,y,z,yaw,h,w,tint}=p
-   trees.setMatrixAt(i,new T.Matrix4().makeRotationY(yaw).scale(V(w,h,w)).setPosition(x,y,z))
-   const warm=[2,4,9].includes(site)
-   const col=night?new T.Color(.25,.3,.55):warm?new T.Color(1.35,1,.72):new T.Color(.93,1,.88)
-   if(site===0&&kind==='scrub'&&y>0)col.multiply(new T.Color(.72,1.12,1.42))
-   trees.setColorAt(i,col.multiplyScalar(tint))
-  }
-  sc.add(trees);waves.push(wind);views.push(treeView(trees))
+   const entries=specimens.filter((_,i)=>i%variants===j)
+   if(!entries.length)continue
+   const {geo,wind}=treeShape(kind,low,site+4+j*43,true,tracedLeaves(mat.map))
+   const trees=new T.InstancedMesh(geo,mat,entries.length)
+   trees.name='Park · '+kind
+   for(const [i,p] of entries.entries()){
+    const {x,y,z,yaw,h,w,tint}=p
+    trees.setMatrixAt(i,new T.Matrix4().makeRotationY(yaw).scale(V(w,h,w)).setPosition(x,y,z))
+    const warm=[2,4,9].includes(site)
+    const col=night?new T.Color(.25,.3,.55):warm?new T.Color(1.35,1,.72):new T.Color(.93,1,.88)
+    if(site===0&&kind==='scrub'&&y>0)col.multiply(new T.Color(.72,1.12,1.42))
+    const direct=sunlight?.get(p)??1
+    const lit=site===3?.65+.35*direct:direct
+    col.multiply(new T.Color(.33+.73*lit,.405+.655*lit,.54+.48*lit))
+    trees.setColorAt(i,col.multiplyScalar(tint))
+   }
+   sc.add(trees);waves.push(wind);views.push(treeView(trees))
   }
  }
  // Both renderers run this after updating the camera and before uploading

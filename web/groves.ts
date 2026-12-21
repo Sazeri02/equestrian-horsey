@@ -1,3 +1,4 @@
+import {leafAtlas,tracedLeaves} from './leaf-atlas'
 import {footprint,shadowMask} from './tree-light'
 import * as T from 'three'
 import {xc,terrain,suggested} from '../content/courses'
@@ -75,6 +76,8 @@ export function planting(){
 // Four original foliage sprays, including the fine silver glints at the
 // edge of an olive branch. Dark twig cores keep the mip chain continuous.
 export function foliage(low:boolean,park=false){
+ const detailed=leafAtlas()
+ if(detailed)return detailed
  const n=low?128:256
  const tex=canvasTexture(2*n,2*n,ctx=>{
   const r=rand(714)
@@ -160,7 +163,9 @@ export function foliage(low:boolean,park=false){
  return tex
 }
 
-export function treeShape(kind:Species,low:boolean,variant=0,park=false){
+export function treeShape(kind:Species,low:boolean,variant=0,park=false,atlas=false){
+ const grain=rand(9451+variant*53)
+ const forks:T.Vector3[]=[],twigs=rand(7019+variant*423)
  const r=rand(48520+variant*269+species.indexOf(kind)),pos:number[]=[],uv:number[]=[],co:number[]=[],idx:number[]=[],motion:number[]=[]
  const c=kind==='cypress',p=kind==='pine',b=kind==='scrub'
  // Trunk and leaves share the same material and submission. The solid
@@ -171,8 +176,8 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
    const t=2*PI*i/sides
    for(const k of [0,1]){
     const q=k?z:a,rad=k?v:w
-    pos.push(q.x+cos(t)*rad,q.y,q.z+sin(t)*rad);uv.push(.0117,.9883)
-    const col=new T.Color(p?0x755439:0x5f503f).multiplyScalar(.49+.81*r())
+    pos.push(q.x+cos(t)*rad,q.y,q.z+sin(t)*rad);uv.push(.0044,.9956)
+    const col=new T.Color(p?0x644536:0x504637).multiplyScalar((.31+.78*r())*(1.26-.91*q.y))
     co.push(col.r,col.g,col.b);motion.push(0)
    }
    const j=start+2*i,l=start+(i+1)%sides*2
@@ -181,15 +186,17 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
  }
  function spray(x:number,y:number,z:number,width:number,height:number,angle:number,lean:number,light:number){
   const start=pos.length/3,k=species.indexOf(kind),sx=(k%2)*.5,sy=k>1?0:.5
-  const phase=r()*6.28
+  const phase=r()*6.28,slot=Math.floor(phase*4/6.28)
   for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
    const a=width*u*.5,h=height*v*.5
    pos.push(x+a*cos(angle)-sin(angle)*lean*h,y+h,z+a*sin(angle)+cos(angle)*lean*h)
-   uv.push(sx+(u===1?.462:.038),sy+(v===1?.462:.038))
+   if(atlas)uv.push((slot+.5+.465*u)*.25,(3-k+.5+.465*v)*.25)
+   else uv.push(sx+(u===1?.462:.038),sy+(v===1?.462:.038))
    // Bias toward the light in the upper boughs. Avoid the hard
    // diagonal contour from equally bright crossed cards.
-   const amp=park?light*(v>0?1.04:.47)*(.96+.19*cos(angle+phase)):light*(v>0?1.18:.75)
-   co.push(amp,amp,amp);motion.push(v>0?phase:0)
+   const amp=atlas?light*(v>0?1.06:.235)*(.86+.22*cos(angle+phase))*(b?.79:1):
+    park?light*(v>0?1.04:.47)*(.96+.19*cos(angle+phase)):light*(v>0?1.18:.75)
+   co.push(amp,amp,atlas?amp*(1.19-.19*v):amp);motion.push(v>0?phase:0)
   }
   idx.push(start,start+1,start+2,start+2,start+1,start+3)
  }
@@ -217,30 +224,45 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
    spray(x,y,z,(low?1.3:1.05)*size,h,t+PI/2+.82*r()-.41,1.8*r()-.5,light)
   }
  }else{
-  const base=V(.073,p?.44:.217,.036),joint=V(.016,p?.615:.325,-.032)
+  const base=V(.147*grain()-.037,p?.44:.174,.13*grain()-.037)
+  const joint=V((grain()-.5)*.14,p?.58:.299,-.062)
   if(!b){
-   stem(V(0,-.075,0),base,p?.062:.105,p?.039:.067,low?4:7)
-   stem(base,joint,p?.04:.072,.049,low?4:6)
+   stem(V(0,-.075,0),base,p?.055:.105,p?.037:.068,low?4:7)
+   stem(base,joint,p?.038:.072,p?.028:.054,low?4:6)
   }
   const count=b?4:p?6:5
   for(let i=0;i<count;i++){
-   const t=i*2*PI/count+.57*r(),u=cos(t),v=sin(t),d=(b?.36:.52)*(.78+.37*r())
-   const h=(p?.748:b?.37:.564)+r()*(p?.105:.139)
-   const end=V(u*d,h,v*d),elbow=V(u*d*.59,h*.59+joint.y*.41,v*d*.62)
+   const t=i*2*PI/count+.57*r(),u=cos(t),v=sin(t),d=(b?.39:.57)*(.64+.59*r())
+   const h=(p?.652:b?.32:.444)+r()*(p?.186:b?.235:.334)
+   const end=V(u*d,h,v*d),elbow=V(u*d*.59+.128*v,h*.55+joint.y*.45,v*d*.62-.128*u)
    if(!b){
-    if(low)stem(joint,end,.036,.011)
+    // Stagger the attachment along the trunk and place secondary
+    // shoots partway along a supporting branch, away from the hub.
+    const origin=joint.clone().lerp(base,twigs()*.54)
+    if(low){
+     stem(origin,end,.028,.009)
+     forks.push(origin.clone().lerp(end,.57))
+    }
     else{
-     stem(joint,elbow,.044,.027,4)
-     stem(elbow,end,.028,.008)
-     stem(elbow,V(end.x+v*.22,h+.04,end.z-u*.22),.021,.007)
+     stem(origin,elbow,.032,.018,4)
+     forks.push(elbow.clone().lerp(end,.23),elbow.clone().lerp(origin,.12))
+     stem(elbow,end,.021,.008)
+     stem(elbow,V(end.x+v*.22,h+.04,end.z-u*.22),.014,.004)
     }
    }
-   const w=(.92+r()*.37)*(park?.89:1),a=p?.335:b?.956:.593
-   spray(end.x,h,end.z,w,a,t+.42,.24+r()*.58,.78+r()*.24)
-   spray(end.x,h+.055,end.z,w*.94,a*.93,t+1.87,-.34-r()*.71,.96+r()*.21)
-   if(!low)spray(end.x*1.24,h+.015,end.z*1.24,w*.67,a*.72,t+1.54,.92,.94+r()*.2)
+   // Each fork opens into two separate fans. Tip them away from the
+   // trunk and keep low branches shorter than the central leader.
+   const w=(.611+r()*.32)*(low?1.25:1),a=p?.198:b?.7:.314
+   const k=.42+.29*grain()+.95*(h-.49)
+   spray(end.x,h,end.z,w,a,t+1.49,(b?.48:1.04)*grain()-.64,k)
+   spray(end.x+.16*v,h+.053,end.z-.16*u,w*.9,a*.94,t+.37,-.57+.94*grain(),k*1.13)
+   if(!low)spray(end.x*1.21,h-.024,end.z*1.21,w*.66,a*.69,t+1.62,.62,k*.93)
   }
-  for(let i=0;i<(low?3:5);i++)spray(.09*cos(i),p?.871:b?.555:.776,.13*sin(i),1.34+r()*.36,p?.34:.587,2.4*i,.61,1.11+r()*.21)
+  for(let i=0;i<(low?3:5);i++){
+   const t=2.4*i+.35*grain()
+   const h=(p?.837:b?.63:.783)+.071*grain()
+   spray(.22*cos(t),h,.22*sin(t),(low?1.24:.83)+r()*.25,p?.225:b?.652:.334,t+1.46,.78*grain()-.58,.81+r()*.37)
+  }
  }
  if(park&&!c&&!b){
   // Loose outer sprays open the perimeter of each crown. Each spray
@@ -248,12 +270,12 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false){
   const count=low?9:19
   for(let i=0;i<count;i++){
    const theta=2.39996*i+.39*r(),x=cos(theta),z=sin(theta)
-   const radius=.47+.49*r(),h=(p?.733:.482)+r()*(p?.187:.357)
+   const radius=.39+.56*r(),h=(p?.638:.419)+r()*(p?.251:.422)
    const tip=V(x*radius,h,z*radius)
-   const fork=V(x*.28,p?.682:.425,z*.28)
-   if(!low||i%3===0)stem(fork,tip,.015,.0037)
-   const span=.26+.32*r(),rise=span*(p?.36:.64)
-   const tint=.56+.41*r()+.29*(h-.61)
+   const fork=forks.reduce((a,q)=>q.distanceToSquared(tip)<a.distanceToSquared(tip)?q:a)
+   if(!low||i%3===0)stem(fork,tip,.012,.0028)
+   const span=.265+.29*r(),rise=span*(p?.35:.424)
+   const tint=.48+.37*r()+1.12*(h-.61)
    spray(tip.x,h,tip.z,span,rise,theta+1.36,.85+r(),tint)
    if(!low)spray(tip.x,h+.022,tip.z,span*.76,rise*.88,theta+.21,-.36-r(),tint*1.08)
   }
@@ -299,7 +321,7 @@ export function groves(sc:T.Scene,low:boolean){
   return batch(new T.PlaneGeometry(1,1).rotateX(-PI/2),mat,start.filter(p=>(p.shape>>1)===i).length,'Grove shadows '+kind)
  })
  const groups=species.flatMap((kind,i)=>[0,1].map(j=>{
-  const {geo,wind}=treeShape(kind,low,j)
+  const {geo,wind}=treeShape(kind,low,j,false,tracedLeaves(foliageMat.map))
   const mesh=batch(geo,foliageMat,start.filter(m=>m.shape===i*2+j).length,'Attica '+kind+' '+j)
   return {mesh,wind}
  }))

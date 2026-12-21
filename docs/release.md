@@ -1,6 +1,12 @@
-# Development release · 0.10.379
+# Development release · 0.10.380
 
 ## Current build
+
+[Two corners of the court](../evidence/circuit/groves-380/dressage.jpg) show the old view on the left and the new orchard on the right. The court now uses 300 wind-animated plants. The eight outdoor parks and the court trace five rays per tree through nearby crowns to estimate shade at course load. A set of 16 leaf patterns carries sunlight and diffuse skylight through clusters of leaves, including on the cross-country trail. Run `tools/bake-foliage.sh` to rebuild it. A missing texture uses the canvas fallback.
+
+[Branch studies](../evidence/circuit/groves-380/forks.jpg) isolate the trees against clear blue in Athens and Rome, with the revised forks on the right. The WebGL and WebGPU turn tests compare each view with all the trees left in the draw. The new nursery check also samples the bark against the loaded atlas. The trees still use flat groups of leaves on 3D branches. They can look thin edge-on, particularly near a cypress.
+
+## Previous build · 0.10.379
 
 [Four frames from the contact replay](../evidence/circuit/rail-379/contact.jpg) show Thalia clipping the back pole at the sunflower oxer. The game now measures the position and velocity of the shoe across the rail. A cylinder model estimates the release impulse, integrates the fall in 1/480 second steps and applies contact impulses at both ends. Rolling resistance and rebound depend on the surface. Sound follows the times and positions of the impacts. The score, fixed rails and replay format are unchanged.
 

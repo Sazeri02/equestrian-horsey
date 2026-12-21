@@ -223,21 +223,8 @@ function landscape(sc:T.Scene,c:Course,performanceMode:boolean){
   flare.position.copy(axis).multiplyScalar(1080);flare.scale.setScalar(470);sky.add(flare)
  }
  sky.renderOrder=20
- // Low irregular olive crowns with individual trunks and dark cypress spires.
- const crowns=[],trunks=[]
  const attend=xc?fieldAudience(sc,c,performanceMode,audience(c)):undefined
- const grove=xc?groves(sc,performanceMode):dress?undefined:park(sc,c.circuit?.site??0,performanceMode,night)
- if(dress)for(let i=0;i<(performanceMode?72:285);i++){
-  let a=r()*pi*2,rad=87+r()*175,x=Math.cos(a)*rad,z=Math.sin(a)*rad
-  let y=field(c,x,z),h=1.85+r()*3.7
-  trunks.push([x,y+h*.26,z,.2,h*.6,.2,0x63503a])
-  if(r()<.25)crowns.push([x,y+h*.9,z,.74,h*1.04,.74,0x384c30])
-  else for(let j=0;j<5;j++)crowns.push([x+r()*2-1,y+h*.66+r()*1.2,z+r()*2-1,1.1+r(),.8+r(),1.1+r(),[0x617145,0x899055,0x707e52,0x475d32][j%4]])
- }
- if(dress){
-  cells(sc,new T.DodecahedronGeometry(1,0),crowns,215)
-  cells(sc,new T.BoxGeometry(),trunks,215)
- }
+ const grove=xc?groves(sc,performanceMode):park(sc,c.circuit?.site??0,performanceMode,night,dress)
  return {sky,updateGround,attend,grove,court}
 }
 // Group instances by location for view-frustum culling and shorter field submissions.

@@ -14,7 +14,8 @@ try{
  await p.goto((process.env.BASE||'http://localhost:5330/')+'park.html?graphics='+(gpu?'gpu':'gl'))
  const report=await p.evaluate(async gpu=>{
   const {renderer}=await import('/web/render.ts')
-  const {park}=await import('/web/park.ts')
+  const {park,loadLeaves}=await import('/tests/nursery.ts')
+  await loadLeaves()
   const T=await import('/node_modules/three/build/three.module.js')
   const canvas=document.querySelector('canvas')
   const {r,backend}=await renderer(canvas)
