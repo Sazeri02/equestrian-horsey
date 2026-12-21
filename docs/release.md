@@ -1,6 +1,12 @@
-# Development release · 0.10.443
+# Development release · 0.10.444
 
 ## Current build
+
+[The two crossings with the reflection pass disabled and enabled](../evidence/circuit/crossings-444/shallows.jpg) use the same ride, light and camera. Each ford fits a reflection plane to its own rolling terrain. The live pass projects the mount, tack, flags, brush or timber and shoreline through the surface. Ripples perturb the image while the fixed tree panorama supplies the distant horizon. The image fades from 32 to 52 m. It approximates one bounce off a locally planar surface, with a separate 512-pixel square target per ford.
+
+Run `npx --no-install tsx tests/ford-plane.ts` and `npx --no-install tsx tests/water-projection.ts` for 12,100 sloping and 9,600 level reflection rays across both clip conventions. Fitting the two surfaces reduced RMS height residuals from 343 to 12 mm and 155 to 10 mm respectively. With the dev server running, `node tests/ford-image.mjs` compares both sides of the pass and checks the return frame after a seek between fences 11 and 26. Use `GPU=1` to exercise WebGPU.
+
+## Previous build · 0.10.443
 
 [The old and new palm silhouettes](../evidence/circuit/fronds-443/crowns.jpg) use the same sun, lens and wind tick for the open bed and the timber tub. Each moving spray follows one section of the centre rib. Three blades separate along its length, with individual veins, edges and reach. A fixed bed now uses 8,111 triangles at full detail or 3,814 in Performance. The tubs use fewer.
 

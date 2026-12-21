@@ -732,6 +732,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    if(k!==2){
     shore(local,g,low)
     pond.name='Crossing '+g.num
+    pond.userData.crossing=true
     wind=shimmer(pond.geometry)
     ford=waterMat
     ford.roughness=.079;ford.bumpScale=.014;ford.metalness=.19

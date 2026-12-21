@@ -102,6 +102,7 @@ npx --no-install tsx tests/annuals.ts
 npx --no-install tsx tests/bed-detail.ts
 npx --no-install tsx tests/open-water.ts
 npx --no-install tsx tests/water-projection.ts
+npx --no-install tsx tests/ford-plane.ts
 npx --no-install tsx tests/stock.ts
 npx --no-install tsx tests/pursuit.ts
 npx --no-install tsx tests/portrait-lens.ts
