@@ -18,12 +18,23 @@ for(let tick=1;tick<=638;tick++){
  if(tick<=3)cmd[5]=1
  if(tick===638)cmd[5]=16
  run.step(cmd)
- if(tick===604||tick===638)for(const i of [0,2]){
-  assert.equal(run.shoesAt(run.s)[i],0)
-  angles.push(run.s[51+4*i])
- }
 }
-assert.deepEqual(angles.map(a=>Math.round(a*180/Math.PI)),[56,59,49,43])
+// The extended hind pair presents a steeper toe before recovery.
+// Inspect both the current motion and the same input at revision 20.
+const ride=run.finish()
+for(const version of [20,21]){
+ const replay=new Run(wasm,course,0,0,0,0,{...ride,version})
+ const pair:number[]=[]
+ for(const tick of [604,638]){
+  replay.seek(tick)
+  for(const i of [0,2]){
+   assert.equal(replay.shoesAt(replay.s)[i],0)
+   pair.push(replay.s[51+4*i])
+  }
+ }
+ assert.deepEqual(pair.map(a=>Math.round(a*180/Math.PI)),version===20?[56,59,49,43]:[60,62,49,43])
+ angles.push(...pair)
+}
 
 for(const low of [true,false])for(const fore of [false,true]){
  const foot=withDetail(low,()=>hoof(new T.Group(),fore,false,low))
