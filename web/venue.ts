@@ -1,3 +1,5 @@
+import {blooms} from './annuals'
+import {roadside} from './wildflowers'
 import {cuttings} from './brush'
 import {woodland} from './woodland'
 import {airlight,bridgeAir,floodAir} from './airlight'
@@ -587,7 +589,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean,cinematic:boolean){
  }
  return {seating,weather,board:drawBoard,relay}
 }
-export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material,enamel?:T.Material,heath?:T.Material){
+export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.Material,enamel?:T.Material,heath?:T.Material,flowers?:T.Material){
  const [x,v]=g.p,local=group(sc,x,field(c,x,-v),-v),p=group(local)
  local.userData.fence=true
  local.rotation.y=-Math.atan2(...g.d)
@@ -753,6 +755,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   if(k===2)for(let z of [-g.l,0])box(p,white,0,.056,z,width,.053,.132)
  }
  const edge=k===2?waterBanks(local,c,g,low):undefined
+ const plant=k>=3?roadside(local,g,low,flowers??blooms(low)):undefined
  const cloth=k>=3?fixedFence(local,g,low,wood??cypress(low),heath):undefined
  const sockets=k===1?sortSockets(p):0
  bake(p,true)
@@ -768,6 +771,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   pool?.draw(s[0])
   wind?.(s[0])
   cloth?.(s[0])
+  plant?.(s[0])
   const tick=s[64+i]
   parts.forEach((rail,j)=>{
    const t=tick&&(j===0?tick<0:tick>0)?Math.max(0,(s[0]-Math.abs(tick))/120):0
@@ -844,10 +848,11 @@ export function venue(sc:T.Scene,c:Course,performanceMode=false,cinematic=false)
  const {sky,updateGround,attend,grove,court}=landscape(sc,c,performanceMode),arena=c.mode===2?undefined:stands(sc,c,performanceMode,cinematic),board=arena?.board??(()=>{})
  if(c.mode===1)rectangle(sc,performanceMode)
  const border=c.mode===0||c.mode===3?borders(sc,c,performanceMode):undefined
+ const flowers=c.mode===2?blooms(performanceMode):undefined
  const heath=c.g.some(g=>g.k===5)?cuttings():undefined
  const wood=c.mode===2?cypress(performanceMode):undefined
  const enamel=c.mode!==1&&c.g.some(g=>g.k===1)?railFinish(performanceMode):undefined
- const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel,heath))
+ const obs=c.mode===1?[]:c.g.map((g,i)=>obstacle(sc,c,g,i,performanceMode,wood,enamel,heath,flowers))
  if(c.mode===2)obs.forEach((o,i)=>fieldMargin(o.local,c,c.g[i],performanceMode))
  const light=illumination(c)
  // Fixed casters are already in the full court projection. The light

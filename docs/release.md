@@ -1,6 +1,12 @@
-# Development release · 0.10.449
+# Development release · 0.10.450
 
 ## Current build
+
+All 38 fixed fences, including alternative lines, use paired drifts of annuals. They share the existing cut flower and normal maps. Below a number plate the heads sit lower, and stems bend with the wind sampled by the adjacent flags. The smaller setting uses 19 plants per side, the full setting 36.
+
+The planted mesh stays at least 80 mm outside the obstacle width under full sway and more than 13 mm below the numbers across 76 beds at both settings. Tests cover UV boundaries, triangle area, root anchoring and time reversal. The old pointed stones are still visible around the base of the beds. The WebGPU bank camera test also confirms the rider and horse throw a forward shadow on approach to fence 10. After visiting the brush, the replay returns to the same side view exactly.
+
+## Previous build · 0.10.449
 
 Every brush obstacle uses a timber core, tapered brown twigs and overlapping cuttings. Upper layers fan forward and back to close the rows when looking down from the saddle. The tips stay within the original 11 cm rise across the spread. The bake includes leaf transmission and sky exposure for four new sprays, sharing one 67,934-byte texture. Both detail settings use the same atlas. A coarser procedural outline covers a failed image load.
 

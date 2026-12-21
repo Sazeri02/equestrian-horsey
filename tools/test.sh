@@ -47,6 +47,7 @@ npx --no-install tsx tests/woodwork.ts
 npx --no-install tsx tests/pasture.ts
 npx --no-install tsx tests/cypress.ts
 npx --no-install tsx tests/brush.ts
+npx --no-install tsx tests/wildflowers.ts
 npx --no-install tsx tests/bank-clearance.ts
 npx --no-install tsx tests/return.ts
 npx --no-install tsx tests/checks.ts

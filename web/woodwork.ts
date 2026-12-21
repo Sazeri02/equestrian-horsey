@@ -179,30 +179,6 @@ export function joinery(g:Gate,low:boolean){
   })
   for(let j=0;j<n;j++)face(rim[j],rim[(j+1)%n],top,null,col,.39,1.08)
  }
- // Leaf fans share a dark interior. Tips break the silhouette at distance.
- function sprig(x:number,y:number,z:number,size:number,col:number,flower=0,ceiling=Infinity){
-  const base:P=[x,y,z],tip:P=[x+size*(grass()-.5)*.56,Math.min(ceiling,y+size),z+size*.55*(grass()-.5)]
-  const n=low?4:7
-  for(let j=0;j<n;j++){
-   const a=2*PI*j/n,b=size*(.13+grass()*.24)
-   const dx=cos(a)*b,dz=sin(a)*b
-   const q:P=[x+dx*.79+dz*.18,y+size*.42,z+dz*.79-dx*.18],p:P=[x+dx*.58-dz*.27,y+size*.47,z+dz*.58+dx*.27]
-   const t:P=[tip[0]+dx*.98,Math.min(ceiling,tip[1]-grass()*.21*size),tip[2]+dz*.93]
-   const v=grass()
-   face(base,q,t,p,col,.29,1.47+v*.62)
-   if(!low&&j%2===1){
-    const leaf:P=[x+dx*1.21,Math.min(ceiling,y+size*.89),z+dz*1.11]
-    face(q,p,leaf,null,0xbfb46d,.38,1.37)
-   }
-  }
-  if(flower){
-   const [a,b,c]=tip
-   for(let j=0;j<5;j++){
-    const d=.032+.022*grass(),u=cos(1.257*j)*d,v=sin(1.257*j)*d
-    face([a,b-.011,c],[a+u,b+.013,c+v],[a+u*.5-v*.52,b+.028,c+v*.5+u*.52],[a,b+.012,c],flower,.73,1.94)
-   }
-  }
- }
  if(k===6){
   // Excavated bed follows the hill. The lip is at each touchdown
   // boundary. No change to the existing swept-toe penalty test.
@@ -293,19 +269,12 @@ export function joinery(g:Gate,low:boolean){
    }
   }
  }
- // Low dry stones and flower beds outside the jumping line. Keep the
- // right-hand number and the alternate route's amber band clear.
+ // Low dry stones below the annuals, outside the jumping line.
  for(const side of [-1,1]){
   for(let i=0;i<(low?10:19);i++){
    const x=side*(w+.121+.79*grass()),z=-l*.5+(.5-grass())*(l+.88)
    const y=at(x,z)
    cobble(x,y+.019,z,.085+grass()*.15,[0xceb18a,0xb39c75,0xa38466][i%3])
-  }
-  for(let i=0;i<(low?14:27);i++){
-   const x=side*(w+.25+grass()*.61),z=-l*.5+.96*(grass()-.5)
-   const size=.17+grass()*(side===1?.137:.29)
-   const bloom=[0xe9a122,0xea7948,0xffe7ac,0xba4353,0xffcb47][g.num%5]
-   sprig(x,at(x,z)+.027,z,size,[0x788239,0x495d2b,0x617038][i%3],i%2?0:bloom)
   }
  }
  const start=pos.length/3
