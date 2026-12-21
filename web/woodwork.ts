@@ -1,3 +1,4 @@
+import {bundles,cuttings} from './brush'
 import * as T from 'three'
 import {Gate,terrain} from '../content/courses'
 import {rand,mesh} from './mesh'
@@ -276,15 +277,18 @@ export function joinery(g:Gate,low:boolean){
    if(bank)post(w*.41*side,front?.044:-l-.044,cap-(front?.193:.205),dir,.128)
   }
   if(brush){
-   const count=Math.ceil(g.w*(low?15:30))
+   // The twig cores stay solid behind the finer, alpha-tested leaves.
+   // Each group fans from a single point inside the timber cap.
+   const count=Math.ceil(g.w*(low?11:21))
    for(let i=0;i<count;i++){
     const x=(i+.5)/count*g.w-w,z=-l*r()
-    const max=h-.11*(1+z/l)
-    sprig(x,cap-.13,z,.42+grass()*.14,[0x4d5727,0x778237,0x68742d,0x819044][i%4],0,max-.005-.06*grass())
-    if(i%2===0){
-     const d=-l-z,y=h-.11*(1+d/l)
-     face([x-.016,cap-.038,d],[x+.015,cap-.034,d],[x+.087,y,d-.035],null,0x8a6433,.46,1.38)
-     face([x-.096,cap-.06,d],[x+.08,cap-.06,d],[x+.02,y,d],null,0x6c5a26,.38,1.08)
+    const bark=[0x806033,0x775029,0x67412a,0x97824b][i%4]
+    for(let j=0;j<(low?2:3);j++){
+     const d=Math.min(0,Math.max(-l,z+.188*(r()-.5)))
+     const y=h-.11*(1+d/l)-.091*r(),u=x+.147*(r()-.5)
+     const a=.004+.002*r()
+     face([x-a,cap-.038,z],[x+a,cap-.034,z],[u+.002,y,d],[u-.002,y,d],bark,.18,1.08)
+     face([x,cap-.036,z-a],[x,cap-.036,z+a],[u,y,d+.002],[u,y,d-.002],bark,.23,1.2)
     }
    }
   }
@@ -324,9 +328,10 @@ export function joinery(g:Gate,low:boolean){
  geo.name=['','','','Timber','Bank','Brush','Ditch'][k]+' '+g.num+(g.alt?' • outside':'')
  return geo
 }
-export function fixedFence(node:T.Group,g:Gate,low:boolean,surface:T.Material){
+export function fixedFence(node:T.Group,g:Gate,low:boolean,surface:T.Material,heath?:T.Material){
  const geo=joinery(g,low),obj=mesh(node,geo,surface)
  obj.name=geo.name
+ if(g.k===5)mesh(node,bundles(g,low),heath??cuttings()).name='Cut brush'
  const start:number=geo.userData.flagStart,p=geo.getAttribute('position') as T.BufferAttribute
  const rest=p.array.slice(3*start)
  // Grove tips and the free cloth respond to the same prevailing wind.

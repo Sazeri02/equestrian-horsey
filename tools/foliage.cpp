@@ -51,6 +51,74 @@ static void mark(V p,float h,float w,float angle,V color){
 }
 struct Limb{V a,b;float radius;};
 struct Leaf{V p;float h,w,theta;V pigment;float pitch;};
+// Cut sprays for stuffed cross-country fences. The tips grow in pairs
+// on woody shoots. A few of last year's leaves remain close to the stem.
+static void cut(int variant,vector<Limb>& limbs,vector<Leaf>& leaves){
+ seed=42957u*(variant+5);
+ const V spring=rgb(array<int,4>{0x9ca34c,0xabb564,0x9b934b,0x94a34e}[variant]);
+ const V base=rgb(array<int,4>{0x51572e,0x395233,0x755a37,0x3d4723}[variant]);
+ for(int j=0;j<11;j++){
+  float offset=j*.2f-1,top=86+25*pick()-abs(offset)*35;
+  V foot={19*offset,-113,18*wobble()};
+  V end={86*offset+8*wobble(),top,29*wobble()};
+  V prev=foot;
+  const float bend=13*wobble();
+  for(int i=1;i<=9;i++){
+   float step=i/9.f;
+   V fork=mix(foot,end,step)+V{bend*sin(step*pi)+wobble()*3,0,wobble()*4};
+   limbs.push_back({prev,fork,2.21f-step*1.47f});
+   prev=fork;
+   if(i<2)continue;
+   for(int k=-1;k<=1;k+=2){
+    V shoot=fork+V{k*(8+pick()*14),9+(1-step)*23,18*wobble()};
+    limbs.push_back({fork,shoot,.83f});
+    V tone=mix(base,spring,.14f+.71f*step+.15f*wobble());
+    if(pick()<.175f)tone=rgb(0xa48149);
+    float angle=atan2(shoot.y-fork.y,shoot.x-fork.x);
+    for(int leaf=0;leaf<13;leaf++){
+     float a=angle+(leaf%2?1:-1)*(.44f+.81f*pick());
+     V anchor=mix(fork,shoot,leaf/12.f);
+     float l=4.3f+pick()*5;
+     V p=anchor+V{l*cos(a),l*sin(a),wobble()*4};
+     leaves.push_back({p,l,1.6f+1.2f*pick(),a,tone*(1+.24f*wobble()),.38f+.61f*pick()});
+    }
+   }
+  }
+ }
+}
+
+static void illuminate(int species,int variant,const vector<Limb>& limbs,vector<Leaf>& leaves){
+ // Align sprays to common bounds with at least eight pixels of air for
+ // texture filtering. Never shear off a twig at an adjacent atlas entry.
+ float extent=1;
+ for(auto& f:leaves)extent=max(extent,max(abs(f.p.x),abs(f.p.y))+f.h);
+ for(const auto& l:limbs)extent=max(extent,max(abs(l.a.x),abs(l.a.y))+l.radius);
+ float scale=116/extent;
+ fill_n(&density[0][0][0],m*m*m,0.f);
+ fill_n(&depth[0][0],n*n,-1e5f);
+ for(auto& f:leaves){
+  f.p=f.p*scale;
+  density[cell(f.p.x)][cell(f.p.y)][cell(f.p.z)]+=.036f*f.h*f.w;
+ }
+ for(const auto& l:limbs){
+  V d=l.b-l.a;
+  float h=sqrt(d.dot(d));
+  int steps=1+int(h/2);
+  V col=light(mix(l.a,l.b,.5f)*scale,rgb(0x65523f),.51f);
+  for(int j=0;j<=steps;j++)mark(mix(l.a,l.b,j/float(steps))*scale,2.1f,l.radius,atan2(d.y,d.x),col);
+ }
+ for(const auto& f:leaves)mark(f.p,f.h*scale,f.w*scale,f.theta,light(f.p,f.pigment,f.pitch));
+ auto encode=[](float x){return uint8_t(255*sat(1.055f*pow(max(0.f,x),1/2.4f)-.055f)+.5f);};
+ for(int y=0;y<256;y++)for(int x=0;x<256;x++){
+  V sum={0,0,0};int count=0;
+  for(int j=y*ss;j<(y+1)*ss;j++)for(int i=x*ss;i<(x+1)*ss;i++)if(depth[j][i]>-1e4f){sum=sum+image[j][i];count++;}
+  if(!count)continue;
+  auto pixel=atlas[256*species+y][256*variant+x];
+  V col=sum*(1.f/count);
+  pixel[0]=encode(col.x);pixel[1]=encode(col.y);pixel[2]=encode(col.z);
+  pixel[3]=uint8_t(255*sat(1.15f*count/(ss*ss))+.5f);
+ }
+}
 static void grow(int species,int variant){
  seed=700343u*(species*4+variant+1);
  bool pine=species==1,spire=species==2;
@@ -85,45 +153,28 @@ static void grow(int species,int variant){
    }
   }
  }
- // Align all four species to common bounds with eight pixels of air for
- // texture filtering. Never shear off a twig at an adjacent atlas entry.
- float extent=1;
- for(auto& f:leaves)extent=max(extent,max(abs(f.p.x),abs(f.p.y))+f.h);
- float scale=116/extent;
- fill_n(&density[0][0][0],m*m*m,0.f);
- fill_n(&depth[0][0],n*n,-1e5f);
- for(auto& f:leaves){
-  f.p=f.p*scale;
-  density[cell(f.p.x)][cell(f.p.y)][cell(f.p.z)]+=.036f*f.h*f.w;
- }
- for(const auto& l:limbs){
-  V d=l.b-l.a;
-  float h=sqrt(d.dot(d));
-  int steps=1+int(h/2);
-  V col=light(mix(l.a,l.b,.5f)*scale,rgb(0x65523f),.51f);
-  for(int j=0;j<=steps;j++)mark(mix(l.a,l.b,j/float(steps))*scale,2.1f,l.radius,atan2(d.y,d.x),col);
- }
- for(const auto& f:leaves)mark(f.p,f.h*scale,f.w*scale,f.theta,light(f.p,f.pigment,f.pitch));
- auto encode=[](float x){return uint8_t(255*sat(1.055f*pow(max(0.f,x),1/2.4f)-.055f)+.5f);};
- for(int y=0;y<256;y++)for(int x=0;x<256;x++){
-  V sum={0,0,0};int count=0;
-  for(int j=y*ss;j<(y+1)*ss;j++)for(int i=x*ss;i<(x+1)*ss;i++)if(depth[j][i]>-1e4f){sum=sum+image[j][i];count++;}
-  if(!count)continue;
-  auto pixel=atlas[256*species+y][256*variant+x];
-  V col=sum*(1.f/count);
-  pixel[0]=encode(col.x);pixel[1]=encode(col.y);pixel[2]=encode(col.z);
-  pixel[3]=uint8_t(255*sat(1.15f*count/(ss*ss))+.5f);
- }
+ illuminate(species,variant,limbs,leaves);
 }
-int main(int argc,char** argv){
- if(argc!=2)return 1;
- for(int i=0;i<4;i++)for(int j=0;j<4;j++)grow(i,j);
- for(int i=0;i<9;i++)for(int j=0;j<9;j++)fill_n(atlas[i][j],4,255);
+static bool write(const char* path,int height){
  uint8_t* data=nullptr;
- size_t size=WebPEncodeRGBA(&atlas[0][0][0],1024,1024,4096,92,&data);
- if(!size)return 1;
- FILE* file=fopen(argv[1],"wb");
+ size_t size=WebPEncodeRGBA(&atlas[0][0][0],1024,height,4096,92,&data);
+ if(!size)return false;
+ FILE* file=fopen(path,"wb");
  bool ok=file&&fwrite(data,1,size,file)==size&&fclose(file)==0;
  WebPFree(data);
- return ok?0:1;
+ return ok;
+}
+int main(int argc,char** argv){
+ if(argc!=3)return 1;
+ for(int i=0;i<4;i++)for(int j=0;j<4;j++)grow(i,j);
+ for(int i=0;i<9;i++)for(int j=0;j<9;j++)fill_n(atlas[i][j],4,255);
+ if(!write(argv[1],1024))return 1;
+ fill_n(&atlas[0][0][0],1024*256*4,0);
+ for(int j=0;j<4;j++){
+  vector<Limb> limbs;
+  vector<Leaf> leaves;
+  cut(j,limbs,leaves);
+  illuminate(0,j,limbs,leaves);
+ }
+ return write(argv[2],256)?0:1;
 }

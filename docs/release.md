@@ -1,6 +1,12 @@
-# Development release · 0.10.448
+# Development release · 0.10.449
 
 ## Current build
+
+Every brush obstacle uses a timber core, tapered brown twigs and overlapping cuttings. Upper layers fan forward and back to close the rows when looking down from the saddle. The tips stay within the original 11 cm rise across the spread. The bake includes leaf transmission and sky exposure for four new sprays, sharing one 67,934-byte texture. Both detail settings use the same atlas. A coarser procedural outline covers a failed image load.
+
+The mesh checks in tests/brush.ts cover 12,896 triangles and 6,832 vertical ray probes. The deepest first geometry hit is 14.6 cm below the judged surface. These rays test the supporting geometry without considering transparent pixels. The original timber and ditch tests retain 486 profile comparisons per detail level and 300 terrain probes. The leaves are fixed to the timber and do not yet deflect under a grazing shoe.
+
+## Previous build · 0.10.448
 
 The same moisture field now colours the streamed landscape and individual grass tufts on the course. The water entries at 11 and 26 carry extra green into the pasture. The field uses the surveyed ground height with variations at four scales in world space. The trail and its wet approach strips retain their existing wear.
 
