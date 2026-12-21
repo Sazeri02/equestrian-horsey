@@ -1,3 +1,4 @@
+import {aegean} from './aegean'
 import {anthemion} from './anthemion'
 import {myrtle} from './myrtle'
 import {pergola} from './pergola'
@@ -148,27 +149,6 @@ function volute(p:T.Group,y:number,n:number){
   outline(foot,.72,.016,.101*side,0xf88719)
   if(n>10)outline(foot,.45,.009,.113*side,0xff9c29)
  }
-}
-
-function wave(p:T.Group,y:number,n:number){
- const axle=y*.33
- vault(p,blue,.56,axle,.503,y-axle,0,.205,.284,n)
- for(const j of [-1,1]){
-  const x=.56+.40*j
-  box(p,blue,x,axle*.5,0,.206,axle,.284)
-  box(p,0x083e7e,x,.081,0,.246,.162,.51)
-  for(const k of [-1,1]){
-   box(p,sea,x+.069*j,axle*.5,.149*k,.058,axle,.026)
-   box(p,0x08468d,x-.07*j,axle*.5,.149*k,.055,axle,.024)
-  }
- }
- for(const j of [-1,1]){
-  vault(p,sea,.56,axle,.498,y-axle-.005,.15*j,.061,.022,n)
-  vault(p,0x08468d,.56,axle,.358,y-axle-.145,.15*j,.056,.022,n)
-  vault(p,ivory,.56,axle,.454,y-axle-.047,.166*j,.012,.012,n)
- }
- slab(p,0x198add,[[.15,.1],[.92,.1],[.88,.38],[.79,.54],[.68,.63],[.51,.62],[.42,.52],[.56,.53],[.61,.45],[.59,.37],[.42,.31],[.16,.45]],0,.134)
- for(const j of [-1,1])slab(p,0x81ddf2,[[.17,.34],[.42,.227],[.62,.31],[.71,.456],[.60,.555],[.65,.44],[.58,.347],[.424,.291],[.17,.408]],.074*j,.021)
 }
 
 function coins(p:T.Group,local:T.Group,w:number,y:number,l:number,side:number,low:boolean){
@@ -324,7 +304,7 @@ export function decorateWing(local:T.Group,p:T.Group,c:Course,g:Gate,side:number
  else if(style==='meander')meander(wing,y,g.l,side,low)
  else if(style==='pegasus')pegasus(wing,y,low)
  else if(style==='ionic')volute(wing,y,n)
- else if(style==='athens')wave(wing,y,n)
+ else if(style==='athens')aegean(wing,y,low)
  else if(style==='drachma')coins(wing,local,w,y,g.l,side,low)
  else if(style==='lattice'){
   tower(wing,y)

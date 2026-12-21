@@ -1,6 +1,12 @@
-# Development release · 0.10.440
+# Development release · 0.10.441
 
 ## Current build
+
+[The Athens wave before and after](../evidence/circuit/aegean-441/wing.jpg) shows the new continuous frame and layered foam. The inlay is visible on approach and from the landing side. Each wing is merged with the fixed parts of the jump. The original scoring widths, cups and rail release remain in place.
+
+Run `npx --no-install tsx tests/aegean.ts` to check the frame, open curl and foam depth on both faces in both detail settings. Across 23 rail configurations the painted frame and feet stay at least 16 mm beyond the end of the moving pole. With Vite running, `node tests/wing-rails.mjs` also checks 102 independent drops and reverse seeks across 70 assemblies.
+
+## Previous build · 0.10.440
 
 [The reins on approach and over a fence](../evidence/circuit/bight-440/crest.jpg) show the old hand contact above the new loop. A moving surface follows the withers, saddle and mane, including the height of the button plaits. The loop starts as a hanging curve. Where the neck rises into it, a tension correction lifts the leather clear. The entire calculation uses the current pose, including during a reverse seek. The free length can vary as the rider feeds the reins. There is no force feedback into the bit. Dressage still has its separate double bridle and salute transfer.
 
