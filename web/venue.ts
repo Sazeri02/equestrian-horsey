@@ -1,3 +1,4 @@
+import {approachSoil} from './passage'
 import {mediaBox} from './media-box'
 import {glazing} from './glazing'
 import {judgesBoxes} from './officials'
@@ -487,7 +488,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  bake(structure,true,32)
  structure.userData.gallerySeats=true
  {
-  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night)]
+  const roots=dress?[structure]:[structure,architecture(sc,c.circuit?.site??0,c.night,c.g[0].p[0])]
   const {cover}=galleryShade(roots,sun,illumination(c).soft,c.night,performanceMode)
   galleryBounce(roots,{...illumination(c),site:c.circuit?.site??0,sand:dress||!!c.circuit?.sand,night:c.night,low:performanceMode,cover})
   if(athensDay||dress){
@@ -786,7 +787,10 @@ function rectangle(sc:T.Scene,low:boolean){
 function inGate(sc:T.Scene,c:Course,low:boolean){
  const x=c.g[0].p[0],p=group(sc,x,0,60),building=group(p)
  const soilMat=soil(true,false);soilMat.repeat.set(1.4,4)
- const apron=plane(p,new T.MeshStandardMaterial({map:soilMat}),6,26,0,-.005,13)
+ const {sun,soft}=illumination(c)
+ const floor=c.circuit?.site?approachSoil(sun,c.night,soft,low):new T.PlaneGeometry(6,26)
+ const apron=mesh(p,floor,new T.MeshStandardMaterial({map:soilMat,vertexColors:!!floor.attributes.color}),0,-.005,13)
+ apron.castShadow=false
  apron.rotation.x=-pi/2
  for(const sign of [-1,1]){
   for(let j=0;j<=7;j++){

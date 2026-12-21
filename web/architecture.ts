@@ -1,3 +1,4 @@
+import {passage} from './passage'
 import {quarry} from './travertine'
 import {pincio} from './pincio'
 import {chelsea} from './chelsea'
@@ -338,7 +339,7 @@ function marina(st:T.Group,w:number,side:number){
  }
  fleet(st,w,side)
 }
-export function architecture(sc:T.Scene,site:number,night:boolean){
+export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  const {scene,trim,gold}=stops[site],root=group(sc)
  // Keep luminous diffusers separate from the vertex-lit structural meshes.
  const lamps=group(sc)
@@ -423,6 +424,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
   }else if(scene==='royal'){
    chelsea(g,w,long,side,wall!,trim,gold)
   }
+  if(side===2&&site!==0)passage(g,entry,trim,gold,['iron','villa','royal','alpine'].includes(scene))
  }
  glazing(sc,root,night,glass||hall)
  const arcade=scene==='villa'?quarry(root):undefined

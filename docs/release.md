@@ -1,6 +1,12 @@
-# Development release · 0.10.402
+# Development release · 0.10.403
 
 ## Current build
+
+The start can move along the south rail between courses. In Rome a stone pier blocked the approach behind the start. Wall sections, columns and balcony supports in the way are now cut back at course load. A lintel carries the upper structure over the opening. Kickboards line the sides and double doors stand beyond the last rail posts. Nine light directions estimate the shadow over the apron. Athens retains its existing entrance. The start flags, timing and playable bounds are unchanged.
+
+The [Rome gate](../evidence/circuit/approach-403/gate.jpg) shows the same view before and after. The triangle check in `tests/entry-aisle.mjs` checks a 5.94 m opening through the first 21.1 m of the approach in all 110 layouts at both detail settings. `tests/passage.ts` checks the surface area of clipped walls and the direction of the cast shadow.
+
+## Previous build · 0.10.402
 
 Each of the 56 arches has a pier at either end. Twenty-three wedge-shaped stones form the opening, with a raised keystone, stepped mouldings and a continuous soffit. A vein-cut travertine material gives the piers and arches fine pores and horizontal bedding. Behind the loggia are shuttered windows, corner pavilions, fanlights and clay tile roofs. This is an interpretation of the setting for the game's existing course.
 
