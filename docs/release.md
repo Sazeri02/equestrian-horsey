@@ -1,6 +1,12 @@
-# Development release · 0.10.395
+# Development release · 0.10.396
 
 ## Current build
+
+The tree generator cuts each section of wood perpendicular to its branch. This keeps the wood visible on nearly horizontal shoots. Central leaders support the highest foliage and long outer branches carry smaller side shoots. The [Dublin corner](../evidence/circuit/trees-396/corner.jpg) shows how this changes the skyline.
+
+`tests/branching.ts` checks 104 models, including 3,873 stems and 5,416 leaf clusters. The wind, visibility and course clearance tests pass. The nursery study ran on all outdoor locations in WebGL and four in compact WebGPU, plus Dublin and cross-country with the fallback atlas.
+
+## Previous build · 0.10.395
 
 In Dublin the clubhouse now has real window openings between the brick courses. The masonry picks up light from the arena and shadow from the eaves. Recessed sashes and separate stone sills give the reflections depth. Behind the scoreboard, a pediment rises above the slate roof. Both long stands have open iron trusses, turned columns, a scalloped front and rear bearings.
 

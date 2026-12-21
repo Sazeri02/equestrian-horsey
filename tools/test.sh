@@ -37,6 +37,7 @@ npx --no-install tsx tests/orion.ts
 npx --no-install tsx tests/fold-events.ts
 npx --no-install tsx tests/banks.ts
 npx --no-install tsx tests/groves.ts
+npx --no-install tsx tests/branching.ts
 npx --no-install tsx tests/ford.ts
 npx --no-install tsx tests/tree-light.ts
 npx --no-install tsx tests/verge.ts

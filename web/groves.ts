@@ -170,23 +170,27 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false,atlas=fa
  const c=kind==='cypress',p=kind==='pine',b=kind==='scrub'
  // Trunk and leaves share the same material and submission. The solid
  // upper corner in the atlas carries the vertex colours of the bark.
- function stem(a:T.Vector3,z:T.Vector3,w:number,v:number,sides=3){
+ const extra=rand(82714+variant*7741)
+ function stem(a:T.Vector3,z:T.Vector3,w:number,v:number,sides=3,dye=r){
+  // Cut each ring perpendicular to the shoot. A horizontal ring
+  // would present almost no wood on a branch growing sideways.
+  const turn=new T.Quaternion().setFromUnitVectors(V(0,1,0),z.clone().sub(a).normalize())
   const start=pos.length/3
   for(let i=0;i<sides;i++){
-   const t=2*PI*i/sides
+   const t=2*PI*i/sides,dir=V(cos(t),0,sin(t)).applyQuaternion(turn)
    for(const k of [0,1]){
     const q=k?z:a,rad=k?v:w
-    pos.push(q.x+cos(t)*rad,q.y,q.z+sin(t)*rad);uv.push(.0044,.9956)
-    const col=new T.Color(p?0x644536:0x504637).multiplyScalar((.31+.78*r())*(1.26-.91*q.y))
+    pos.push(q.x+dir.x*rad,q.y+dir.y*rad,q.z+dir.z*rad);uv.push(.0044,.9956)
+    const col=new T.Color(p?0x644536:0x504637).multiplyScalar((.31+.78*dye())*(1.26-.91*q.y))
     co.push(col.r,col.g,col.b);motion.push(0)
    }
    const j=start+2*i,l=start+(i+1)%sides*2
    idx.push(j,j+1,l,l,j+1,l+1)
   }
  }
- function spray(x:number,y:number,z:number,width:number,height:number,angle:number,lean:number,light:number){
+ function spray(x:number,y:number,z:number,width:number,height:number,angle:number,lean:number,light:number,dye=r){
   const start=pos.length/3,k=species.indexOf(kind),sx=(k%2)*.5,sy=k>1?0:.5
-  const phase=r()*6.28,slot=Math.floor(phase*4/6.28)
+  const phase=dye()*6.28,slot=Math.floor(phase*4/6.28)
   for(const [u,v] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
    const a=width*u*.5,h=height*v*.5
    pos.push(x+a*cos(angle)-sin(angle)*lean*h,y+h,z+a*sin(angle)+cos(angle)*lean*h)
@@ -258,9 +262,14 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false,atlas=fa
    spray(end.x+.16*v,h+.053,end.z-.16*u,w*.9,a*.94,t+.37,-.57+.94*grain(),k*1.13)
    if(!low)spray(end.x*1.21,h-.024,end.z*1.21,w*.66,a*.69,t+1.62,.62,k*.93)
   }
+  // Grow a leader above the low forks. Carry each exposed clump
+  // back to it, keeping the tips free to move around their stems.
+  const hub=V(.09*extra()-.045,p?.765:.657,.09*extra()-.045)
+  if(!b)stem(joint,hub,.032,.016,low?3:4,extra)
   for(let i=0;i<(low?3:5);i++){
    const t=2.4*i+.35*grain()
    const h=(p?.837:b?.63:.783)+.071*grain()
+   if(!b)stem(hub,V(.22*cos(t),h,.22*sin(t)),.016,.005,3,extra)
    spray(.22*cos(t),h,.22*sin(t),(low?1.24:.83)+r()*.25,p?.225:b?.652:.334,t+1.46,.78*grain()-.58,.81+r()*.37)
   }
  }
@@ -273,11 +282,30 @@ export function treeShape(kind:Species,low:boolean,variant=0,park=false,atlas=fa
    const radius=.39+.56*r(),h=(p?.638:.419)+r()*(p?.251:.422)
    const tip=V(x*radius,h,z*radius)
    const fork=forks.reduce((a,q)=>q.distanceToSquared(tip)<a.distanceToSquared(tip)?q:a)
-   if(!low||i%3===0)stem(fork,tip,.012,.0028)
+   // Limit the overhang of a light, unsupported tip. The hub can
+   // carry long branches, but the outer forks bear shorter shoots.
+   const length=tip.distanceTo(fork)
+   if(length>.32)tip.lerp(fork,1-(.32+.135*Math.tanh((length-.32)/.135))/length)
+   stem(fork,tip,.017,.004,3,!low||i%3===0?r:extra)
    const span=.265+.29*r(),rise=span*(p?.35:.424)
    const tint=.48+.37*r()+1.12*(h-.61)
-   spray(tip.x,h,tip.z,span,rise,theta+1.36,.85+r(),tint)
-   if(!low)spray(tip.x,h+.022,tip.z,span*.76,rise*.88,theta+.21,-.36-r(),tint*1.08)
+   spray(tip.x,tip.y,tip.z,span,rise,theta+1.36,.85+r(),tint)
+   // Leaflets also grow along the stem. Add a smaller, darker fan
+   // where a long shaft crosses clear sky on its way out of the crown.
+   if(tip.distanceToSquared(fork)>(low?.25:.072)){
+    const distance=tip.distanceTo(fork)
+    const reach=Math.min(.45,(.53+.26*extra())*rise/distance)
+    const mid=tip.clone().lerp(fork,reach)
+    const size=.83+.39*extra()
+    spray(mid.x,mid.y,mid.z,span*size,rise*size,theta+.79+extra(),-.94+.81*extra(),.84*tint,extra)
+    if(!low){
+     const sign=extra()>.5?1:-1
+     const side=mid.clone().add(V(sign*z*span*.39,rise*(.46*extra()-.08),-sign*x*span*.39))
+     stem(mid,side,.0095,.003,3,extra)
+     spray(side.x,side.y,side.z,span*.83,rise*.86,theta+1.91,-.16+extra(),tint*.94,extra)
+    }
+   }
+   if(!low)spray(tip.x,tip.y+.022,tip.z,span*.76,rise*.88,theta+.21,-.36-r(),tint*1.08)
   }
  }
  const geo=new T.BufferGeometry()
