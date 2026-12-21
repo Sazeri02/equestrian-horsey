@@ -1,6 +1,14 @@
-# Development release · 0.10.464
+# Development release · 0.10.465
 
 ## Current build
+
+The [three riders](../evidence/circuit/complexion-465/cheeks.jpg) are shown from the front and at a turn under the same light. Elena has small clusters on each cheek, Marcus has fewer sun marks and Marta has a denser band over the bridge of her nose. The colour stays attached to the skin as the rider concentrates or breathes out.
+
+Tests compare the two texture sizes in 2.5 mm squares across the nose and cheeks. The blue channel, where the marks are strongest, differs by 0.53 to 0.84 levels out of 255 in root mean square. The expression check now has a separate range of spot counts for each rider and detail level. The same checks for edge seams, eyebrow coverage and beard roots still apply.
+
+The WebGPU Athens night ride also reproduced the original Cinematic Follow frame exactly after a camera cut with the new highlight filter.
+
+## Previous build · 0.10.464
 
 The [lamp bank](../evidence/circuit/glare-464/bank.jpg) and [infield view](../evidence/circuit/glare-464/infield.jpg) show the older floodlights above the new version. Warm or cool highlights retain their colour as they spread. The lens removes the scattered fraction from the source before redistributing it so a flat image stays flat.
 

@@ -1,3 +1,4 @@
+import {complexionBase} from './dermis'
 import {retention} from './harness'
 import {transmission,skinLight} from './skin-light'
 import {webbing,splitter} from './webbing'
@@ -17,7 +18,7 @@ const {abs,sqrt,cos,sin,PI,exp}=Math
 // up. A second surface for each eye follows the orbital contour exactly.
 export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,field:boolean){
  const hat=group(face)
- const base=[0xe4a889,0xae6c51,0xe0ab93][which]
+ const base=complexionBase[which]
  const hair=[0x331e17,0x211913,0x653525][which]
  const black=0x191717
  const helmet=field?silk:material(0x10192c,.66)
@@ -147,12 +148,12 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    const shade=(front>0?q.shade:1)*(.99-.56*clip((y+.016)/.051)-.32*clip((-y-.075)/.025)-.18*bell(z,.061)*bell(y+.095,.011))
    pos.push(x+d*front+(front>0?q.dx*clip(front*2):0),y,z)
    const lip=front>0?(.94*q.top+.74*q.bottom):0
-   const mottling=sin(181*z+92*y)*sin(277*z-243*y)
+   const mottling=sin(181*z+92*y+which*2.81)*sin(277*z-243*y-which*1.48)
    const fleck=Math.max(0,sin(990*z+450*y+1.4*mottling)*cos(669*z-811*y))**10
-   const blush=front>0?.74*q.cheek+.58*q.wing+.29*q.trough:0
+   const blush=front>0?[.63,.53,.82][which]*q.cheek+.58*q.wing+.29*q.trough:0
    const hollow=bell(abs(z)-.054,.014)*bell(y+.047,.016)
    const socket=bell(abs(z)-.034,.024)*bell(y+.004,.014)
-   const tone=shade*(1-(front>0?.86*q.split:0))*(1+.025*mottling-.15*fleck*blush-.083*hollow-.057*socket)
+   const tone=shade*(1-(front>0?.86*q.split:0))*(1+.021*mottling-.082*fleck*blush-.083*hollow-.057*socket)
    co.push(color.r*tone*(1+.066*blush-.22*lip),color.g*tone*(1-.129*blush-.63*lip),color.b*tone*(1-.066*blush-.47*lip))
    const a=i*nx+j,b=i*nx+(j+1)%nx
    if(i)idx.push(a-nx,a,b,b,b-nx,a-nx)

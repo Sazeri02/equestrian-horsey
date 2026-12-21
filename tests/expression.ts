@@ -79,7 +79,11 @@ for(const low of [false,true])for(const rider of [0,1,2]){
    assert(roots>(low?240:490))
   }else assert(jaw/area>248&&roots===0)
   assert(count>width*browHeight*.02)
-  assert(centres>(low?130:165)&&centres<325)
+  // The three maps differ in the density of pigment. Keep a range
+  // per rider on each cheek, including at the coarser atlas size.
+  const floor=(low?[100,58,155]:[130,70,190])[rider]
+  const ceiling=(low?[145,99,245]:[190,140,310])[rider]
+  assert(centres>floor&&centres<ceiling)
   assert(patches>width*height*.0004)
  }
  const uv=g.attributes.uv

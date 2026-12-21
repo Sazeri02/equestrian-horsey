@@ -1,3 +1,4 @@
+import {sunMarks} from './dermis'
 import {mouthWidth,lipRise} from './expression'
 import * as T from 'three'
 import {clip,rand} from './mesh'
@@ -66,7 +67,8 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
  for(const side of [-1,1]){
   // Cooler socket, warmer cheek and wing of the nose.
   stain(30*side,-8.9,14,3.7,-.13*side,.139,.119,.064)
-  stain((42+3*skin())*side,-22,15,10,.24*side,0,.101,.067)
+  const flush=[.087,.063,.112][which]
+  stain(([46,42,39][which]+3*skin())*side,[-23,-25,-20][which],15,10,.24*side,0,flush,.65*flush)
   stain((12+[0,1.6,-.9][which])*side,-29,4,4,-.4*side,.024,.14,.084)
   for(let i=0;i<2080;i++){
    const z=(skin()*58+2)*side,y=skin()*-77
@@ -75,28 +77,8 @@ export function browMap(g:T.BufferGeometry,which:number,hair:number,low:boolean)
    const hue=skin()
    stain(z,y,radius,radius*(.39+.64*skin()),skin()-.5,f*(.28+.65*hue),f,f*(.68+.56*hue))
   }
-  // Scattered sun exposure over the cheekbones and nose bridge.
-  for(let i=0;i<[62,31,89][which];i++){
-   const z=side*(i%5?16+42*skin():12*skin())
-   const y=-19+(skin()+skin()+skin()-1.5)*12+.14*(Math.abs(z)-41)
-   const a=.31+skin()**2*.95,depth=.11+skin()**2*.4
-   stain(z,y,a,a*(.48+.57*skin()),skin()-.5,depth*.69,depth,depth*.96)
-   stain(z+a*.38,y-a*.36,.58*a,.55*a,0,depth*.31,depth*.44,depth*.52)
-  }
  }
- // Small sun spots have diffuse margins and follow the same UVs as
- // the larger ones. Use a separate sequence to preserve the lip contour.
- const speck=rand(68903+which*179)
- for(const side of [-1,1]){
-  for(let i=0;i<[490,331,576][which];i++){
-   const z=side*(i%6?14+45*speck():14*speck())
-   const y=-22+.15*(Math.abs(z)-37)+(speck()+speck()+speck()-1.5)*22
-   const a=.18+.58*speck()**1.7,depth=.06+.29*speck()**2
-   const shear=speck()-.5,thickness=.48+.66*speck()
-   stain(z,y,a,a*thickness,shear,.64*depth,.93*depth,depth)
-   if(i%4===0)stain(z+a*.82,y+a*(shear+.28),.77*a,.5*a,-shear,.32*depth,.53*depth,.65*depth)
-  }
- }
+ sunMarks(which,stain)
  // Marcus has a close shave. Follow the jaw back towards the ear,
  // breaking up the edge near the cheek and leaving the lips clear.
  // Work in the same millimetres as the eyebrows so a mip contains

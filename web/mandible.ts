@@ -1,3 +1,4 @@
+import {complexionBase} from './dermis'
 import {clip,V} from './mesh'
 import {ramp} from './grip'
 import * as T from 'three'
@@ -43,7 +44,7 @@ export function jawTransition(which:number,g:T.BufferGeometry){
   return {x,w,d,dx:(b[0]-a[0])*2000,dw:(b[1]-a[1])*2000,dd:(b[2]-a[2])*2000}
  })
  const point=V(),axis=V(),target=V(),inverse=new T.Quaternion()
- const skin=new T.Color([0xe4a889,0xae6c51,0xe0ab93][which])
+ const skin=new T.Color(complexionBase[which])
  return (face:T.Group)=>{
   const n=g.attributes.normal as T.BufferAttribute
   inverse.copy(face.quaternion).invert()

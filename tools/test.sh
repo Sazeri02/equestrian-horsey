@@ -137,6 +137,7 @@ npx --no-install tsx tests/auricle.ts
 npx --no-install tsx tests/ear-room.ts
 npx --no-install tsx tests/harness.ts
 npx --no-install tsx tests/expression.ts
+npx --no-install tsx tests/dermis.ts
 npx --no-install tsx tests/jaw-fit.ts
 npx --no-install tsx tests/eyeline.ts
 npx --no-install tsx tests/steward.ts

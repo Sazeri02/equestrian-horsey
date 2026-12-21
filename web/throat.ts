@@ -1,3 +1,4 @@
+import {complexionBase} from './dermis'
 import {jawTransition} from './mandible'
 import * as T from 'three'
 import {V,mesh} from './mesh'
@@ -11,7 +12,7 @@ export function throat(rider:T.Group,which:number,low:boolean){
  const positions=new T.BufferAttribute(new Float32Array((rings+1)*sides*3),3)
  const colors=new T.BufferAttribute(new Float32Array(positions.array.length),3)
  const lower: T.Vector3[]=[],upper: T.Vector3[]=[],angles:number[]=[]
- const complexion=new T.Color([0xe4a889,0xae6c51,0xe0ab93][which])
+ const complexion=new T.Color(complexionBase[which])
  for(let j=0;j<=rings;j++){
   const v=j/rings
   for(let i=0;i<sides;i++){
