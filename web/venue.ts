@@ -41,6 +41,7 @@ import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
 import {followSun,contactShade,grassShadow,barrelShade,barrelLight,soleShade,soleLight,soleSpan} from './sun'
+import {bookings} from './season'
 import {reservation,tierSeat,visitors,lowerTier} from './seating'
 import {perimeter,courtFlags} from './perimeter'
 import {sections,seat} from './batches'
@@ -283,7 +284,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    if(!long&&Math.abs(x)<11)continue
    const portal=b===1||b===nBay-2
    const booth=portal&&side===3&&!dress&&stop.scene==='athens'
-   // Preserve the occupants and wardrobe of every existing section.
+   // Athens and dressage keep their original reservations.
    const r=booth?rand(2361+b):publicRows,wardrobe=booth?rand(2186+b):clothes
    const cols=booth?12:15,tierRows=booth?10:rows
    if(portal&&!booth&&(dress||long)){
@@ -292,9 +293,13 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     for(let k=-4;k<=4;k++)box(st,white,x+k,3,-4.84,.05,1.74,.09)
     continue
    }
+   const tour=bookings(stop.scene,side,b,nBay,tierRows)
    const bay:Bay={x:x*cos(ang)-(d+4.84)*sin(ang),z:z0-x*sin(ang)-(d+4.84)*cos(ang),people:[]}
    bays.push(bay)
    const audienceStart=seats.length
+   const next=tour?.rng??r
+   const shirt=tour?.shirt??(()=>wardrobe()<.294?0:wardrobe()<.625?1:2)
+   let last=-1
    // Front apron, recessed undercroft, edge beam and stair landing.
    box(st,0x555d67,x,.683,-4.71,10.25,1.4,.49)
    box(st,0xc0b9ae,x,1.38,-3.55,10.5,.31,.56)
@@ -321,8 +326,8 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
     let y=1.59+j*.386,z=-4-j*.84
     box(st,new T.Color(stone).multiplyScalar(shadeAt(side,x,j)).getHex(),x,y-.22,z,10.49,.416,.87)
     const sunlit=(side===3&&b>=5&&b<=7||side===0&&b<2)
-    const density=booth?.67+r()*.14:(c.night?.805:dress?.44:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
-    let occupied=false,span=0,kind=Math.floor(r()*8)
+    const density=tour?0:booth?.67+r()*.14:(c.night?.805:dress?.44:c.circuit?(sunlit?.536:.731):sunlit?.375:.582)+(roof?.07:0)+r()*.147
+    let occupied=false,span=0,kind=tour?last:Math.floor(r()*8)
     for(let k=0;k<cols;k++){
      const X=tierSeat(x,k,booth)
      const at=(depth:number)=>[X*cos(ang)+(depth-d)*sin(ang),z0-X*sin(ang)+(depth-d)*cos(ang)]
@@ -333,17 +338,21 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      seats.push([u,y+.211,v,.478,.422,.4,paint,ang])
      const [bx,bz]=at(z-.276)
      backs.push([bx,y+.637,bz,.445,.418,.071,paint,ang])
-     if(span--<=0){span=Math.floor(3*r());occupied=r()<density}
-     if(!occupied)continue
+     if(tour){
+      const slot=tour.places[bay.people.length]
+      if(slot?.row!==j||slot.col!==k)continue
+     }else{
+      if(span--<=0){span=Math.floor(3*r());occupied=r()<density}
+      if(!occupied)continue
+     }
      // Limit repeats within a group, and reserve lenses for a few spectators.
-     let id=(kind+1+Math.floor(r()*7))%8
-     if((id===0||id===6)&&r()<.68)id=(id+1+Math.floor(r()*4))%8
-     if(id===kind)id=(id+1)%8
-     kind=id
+     let id=tour?Math.floor(next()*8):(kind+1+Math.floor(next()*7))%8
+     if((id===0||id===6)&&next()<.68)id=(id+1+Math.floor(next()*4))%8
+     if(id===kind)id=(id+1+(tour?Math.floor(next()*7):0))%8
+     last=kind=id
      const [px,pz]=at(z-.02)
-     const shade=.98
-     bay.people.push({x:px,y,z:pz,yaw:ang-.177*x/w+(r()-.5)*.32,size:.846+.213*r(),width:.798+.259*r(),
-      kind,shirt:wardrobe()<.294?0:wardrobe()<.625?1:2,phase:r()*Math.PI*2,lean:-.035+.323*r(),shade:shade*(.78+.32*r()),row:j})
+     bay.people.push({x:px,y,z:pz,yaw:ang-.177*x/w+(next()-.5)*.32,size:.846+.213*next(),width:.798+.259*next(),
+      kind,shirt:shirt(),phase:next()*Math.PI*2,lean:-.035+.323*next(),shade:.98*(.78+.32*next()),row:j})
     }
     if(evening){
      const gain=shadeAt(side,x+4.92,j)
@@ -358,7 +367,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
      box(st,white,x+4.92,y-.097,z+.18,.6,.21,.43)
     }
    }
-   const places=reservation(tierRows,cols,bay.people.length,side*31+b)
+   const places=tour?.places??reservation(tierRows,cols,bay.people.length,side*31+b)
    const visiting=!dress&&stop.scene==='athens'&&side===3&&b===7
    const brazilian=!dress&&stop.scene==='athens'&&side===3&&b===4
    const danish=!dress&&stop.scene==='athens'&&side===3&&b===6

@@ -54,6 +54,7 @@ npx --no-install tsx tests/perimeter.ts
 npx --no-install tsx tests/collecting-ring.ts
 npx --no-install tsx tests/cabinet.ts
 npx --no-install tsx tests/reservations.ts
+npx --no-install tsx tests/bookings.ts
 npx --no-install tsx tests/audience.ts
 npx --no-install tsx tests/tier-range.ts
 npx --no-install tsx tests/spectator.ts

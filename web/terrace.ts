@@ -1,3 +1,4 @@
+import {fabrics} from './season'
 import {stops} from '../content/circuit'
 import {bankAxis} from './floodlights'
 import {deckParty} from './deck-party'
@@ -8,13 +9,6 @@ import {clip,V} from './mesh'
 import type {Course} from '../content/courses'
 
 const {sin,cos}=Math
-// Each cut is available in three shirt colours. The choice is independent
-// of the occupant's face, skin, hair, props, seat and attention phase.
-const palette=[
- [0xe8dfbc,0x2c6898,0xcc3729,0xedd694,0x467b77,0xe5edf4,0x324c98,0xfcf2db],
- [0xe3ebf2,0xfff4d9,0xf7f5ef,0xfffcf1,0xd3e4e9,0xf3c879,0xffebcd,0xb3d4f3],
- [0x2f5983,0xda8844,0x75a8c2,0x315282,0xe85640,0x283e6b,0x8ec1c0,0xc34554]
-]
 export function response(age:number,metres:number,phase:number){
  // A short delay for perception and a longer one toward distant blocks.
  // Weight the local reaction by distance and the individual's attention.
@@ -42,7 +36,7 @@ const parties=[
 ]
 const canvas=[0xf6eedc,0xd4bc8a,0x7995a6,0xede7d6,0x777b5c,0xb6b9ad]
 const paperStock=[0xd6dfda,0xe9d2a5,0xeee7d8,0xc6d5df]
-function neighbours(people:Patron[]){
+function neighbours(people:Patron[],groups:number[][]){
  // Preserve the space around both wrists and the swinging hem.
  const grips=people.filter(p=>p.corner)
  const seats=people.filter(a=>a.row>=4&&!a.rise&&!a.brazil&&!a.sweden&&!a.supporter&&!a.corner&&a.team===undefined
@@ -61,7 +55,7 @@ function neighbours(people:Patron[]){
    if(next.row!==prev.row||Math.hypot(next.x-prev.x,next.z-prev.z)>.69)break
    n++
   }
-  const colours=parties[(seed>>2)%parties.length]
+  const colours=groups[(seed>>2)%groups.length]
   const tilt=.137+.158*cos(first.phase*3.91)
   for(let j=0;j<n;j++){
    const a=seats[i+j],camera=a.kind===0||a.kind===6
@@ -116,7 +110,7 @@ const outline=[50,130,185,240,300,355].map(deg=>[cos(deg*Math.PI/180),sin(deg*Ma
 const skull=[[.43,.903],[-.43,.903],[-.881,.498],[-.981,-.319],[-.46,-.926],[.46,-.926],[.981,-.319],[.881,.498]]
 // The same seats are occupied at every detail level. The upper rows
 // use one indexed mesh per section. Each person still has solid depth.
-function distant(rows:Patron[],low:boolean,upper:boolean,athens:boolean,bay?:Bay){
+function distant(rows:Patron[],low:boolean,upper:boolean,jumping:boolean,palette:number[][],groups:number[][],bay?:Bay){
  const rgb:number[]=[],pos:number[]=[],tri:number[]=[],ends:number[]=[]
  const arms:Arm[]=[]
  // On the compact tier, reuse the same vertices, shading and seat
@@ -125,12 +119,12 @@ function distant(rows:Patron[],low:boolean,upper:boolean,athens:boolean,bay?:Bay
  const proxy:number[]=[]
  const far:number[]=[],tiny:number[]=[],profile:number[]=[],gaze:number[]=[]
  const dye=new T.Color(),wash=new T.Color(),compact=low&&upper
- const company=athens&&upper?neighbours(rows):undefined
+ const company=jumping&&upper?neighbours(rows,groups):undefined
  for(const a of rows){
   ends.push(pos.length/3)
   const k=a.kind,phase=a.phase,look=company?.get(a)
   fabric(phase,wash)
-  const skinLight=athens?1.045+.115*sin(phase*15.37):1
+  const skinLight=jumping?1.045+.115*sin(phase*15.37):1
   const turn=a.yaw+.105*sin(phase*3)+(look?.turn??0)
   const c=cos(turn),s=sin(turn),rock=.041*sin(phase*1.85),slant=.091*cos(phase*5)
   const head=.042*cos(phase*7.1),roll=.026*sin(phase*3)
@@ -242,7 +236,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean,athens:boolean,bay?:Bay
   if(upper&&phase>5.51){
    const seam=a.shirt===1?0x23496a:0xf0e9db
    for(const h of [1.19,1.267,1.344])patch(0,h,.146*width,.015,.188,seam)
-  }else if(paper&&athens){
+  }else if(paper&&jumping){
    // Reuse the shirt placket quad for the printed panel. Its slope
    // follows the cover held between the reader's two hands.
    patch(0,1.207+page,.091,.038,.365,k===2?0x397495:0xbf8046,tilt*.091/.136,-.043*.038/.088)
@@ -260,7 +254,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean,athens:boolean,bay?:Bay
     [chin+.204,.104*shape,face(.119),.037,cap?.55:1.02]],false,contour,true)
   // Keep the hairline at the temples while the crown changes height
   // and fullness. The middle ring also caps the most distant profile.
-  const vary=athens&&!a.corner&&a.team===undefined
+  const vary=jumping&&!a.corner&&a.team===undefined
   const loft=vary?.008+.022*cos(phase*9.12):0
   const fullness=vary?sin(phase*7.34):0
   const rim=brim?.171+.02*fullness:.115+.005*fullness
@@ -551,7 +545,7 @@ function distant(rows:Patron[],low:boolean,upper:boolean,athens:boolean,bay?:Bay
    if(camera||free)proxy.push(...tri.splice(cheap))
   }
   // Preserve the raised sleeve, hand or programme in silhouette.
-  if(paper)patch(0,1.207+page,.136,.088,.36,athens?paperStock[Math.floor(phase*8)%4]:0xeee7d8,tilt,-.043)
+  if(paper)patch(0,1.207+page,.136,.088,.36,jumping?paperStock[Math.floor(phase*8)%4]:0xeee7d8,tilt,-.043)
   if(camera){
    // Local +Z runs from the eyes towards the arena. In the near
    // range a tapered barrel carries a recessed, blue-grey front glass.
@@ -701,9 +695,11 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
     `)
   }
  }
- const athens=(c.mode===0||c.mode===3)&&stops[c.circuit?.site??0].scene==='athens'
+ const jumping=c.mode===0||c.mode===3
+ const scene=stops[c.circuit?.site??0].scene,palette=fabrics(scene)
+ const groups=scene==='athens'?parties:palette[0].map((_,i)=>palette.map(row=>row[i]))
  const group=(p:Patron[],name:string,bay?:Bay)=>{
-  const m=new T.Mesh(distant(p,low,name==='rear',athens,bay),watch)
+  const m=new T.Mesh(distant(p,low,name==='rear',jumping,palette,groups,bay),watch)
   m.name='Tier '+name;m.userData.patrons=p.length
   if(low){
    const g=m.geometry

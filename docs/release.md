@@ -1,6 +1,12 @@
-# Development release · 0.10.392
+# Development release · 0.10.393
 
 ## Current build
+
+The nine touring venues now draw independent reservations by section. Crowds favour central views, with looser groups at the ends. Wardrobes range from darker winter coats at Palexpo to more light colours on the harbour. Neighbours in the upper rows can lean toward one another in coordinated colours. The first rows and deck use the same venue palette through changes in detail. The original Athens groups and dressage reservations are unchanged.
+
+`tests/bookings.ts` checks the 216 blocks for distinct, reproducible seating and bounded capacity. The reservation, audience, group, tier, spectator and press studies pass. In the [Dublin comparison](../evidence/circuit/stands-393/dublin.jpg), the previous east stand is above the new one.
+
+## Previous build · 0.10.392
 
 The full rider model gets a woven coat with a soft grazing sheen. Stitch ridges, pressed seams and broad folds follow the cloth through the jump. The compact rider keeps the lighter material. Compare the previous coats above the new ones in [the fitting study](../evidence/circuit/jacket-392/fitting.jpg).
 
