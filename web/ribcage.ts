@@ -10,6 +10,7 @@ export function respiration(mesh:T.SkinnedMesh){
  if(slot!==norm.length||!g.morphTargetsRelative)throw Error('Expected relative limb and pelvis shapes')
  const move=new T.BufferAttribute(new Float32Array(p.count*3),3)
  const turn=move.clone()
+ move.name='Rib expansion'
  const delta=new T.Vector3(),normal=new T.Vector3()
  for(let i=0;i<p.count;i++){
   const x=(p.getX(i)+.05)/.53,y=(p.getY(i)-1.16)/.38,z=p.getZ(i)

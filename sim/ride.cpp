@@ -323,6 +323,20 @@ void feet(){
       const float trail=ease(.282f,.666f,p)*ease(.913f,.654f,p)*ease(.181f,.043f,world.touched);
       x-=.356f*trail;
       flex-=.18f*trail;
+      if(world.revision>=21){
+       // A wider obstacle calls for a longer hind extension. Open
+       // behind the pelvis as the withers crest, then lead the
+       // recovery with the hock. The toes stay high until the
+       // second rail has passed. Reduce both actions on a weak push.
+       const float width=ease(0.f,1.25f,gates[world.active].depth);
+       const float strength=ease(.203f,.051f,world.touched)*ease(.82f,1.32f,gates[world.active].h);
+       const float reach=strength*(.68f+.55f*width);
+       const float stretch=reach*ease(.226f,.531f,p)*ease(.912f,.635f,p);
+       const float lift=reach*ease(.36f,.627f,p)*ease(.956f,.744f,p);
+       x-=.224f*stretch;
+       y+=.065f*lift;
+       flex+=.155f*stretch;
+      }
      }
     }
    }
@@ -429,7 +443,7 @@ ABI int sim_load_course(int len,int version){
    if(fabsf(g.dx*g.dx+g.dv*g.dv-1)>.003||g.width<=0||g.h<0||g.h>2||g.kind<0||g.kind>6)return 0;
  }
  for(float val:settings)if(!std::isfinite(val))return 0;
- constexpr int latest=20;
+ constexpr int latest=21;
  if(settings[9]!=0&&(settings[9]<5||settings[9]>latest||settings[9]!=int(settings[9])))return 0;
  if(settings[3]<0||settings[3]>4||settings[4]<0||settings[4]>3)return 0;
  n=len;memcpy(gates,loadbuf,len*sizeof(Gate));world={};input={};count=0;

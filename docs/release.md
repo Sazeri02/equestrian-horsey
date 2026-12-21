@@ -1,6 +1,17 @@
-# Development release · 0.10.428
+# Development release · 0.10.429
 
 ## Current build
+
+### Hind reach over the second rail
+
+A strong takeoff over a spread opens the hind legs behind the pelvis as the withers crest the fence. The toes rise later and stay high as the forelegs reach down. On verticals the action is smaller. Low fences, water and a weak push receive little or none of it. The simulation tests the actual shoe positions against the rails.
+
+* [Athens Challenge in half speed](../evidence/circuit/spread-429/spread.mp4) compares the second jump with identical input on 0.10.426 and this build. The rider and horse are isolated under fixed studio lighting. [Two in-game views](../evidence/circuit/spread-429/oxer.jpg) show the same effort on WebGPU.
+* Over 648 guided efforts the largest additional reach was 15.2 cm on a vertical and 26.9 cm on a spread. Light contacts fell from 18 to 13. Each remaining contact matched the previous foot, rail and tick. The results apply to these inputs and mounts.
+* Two mirrored pose shapes ease the stretch along the flank. Each follows its own femur, including the short hairs. Normals use the derivative of the displacement. A hard crease remains behind the stifle on a deep fold. The geometry checks count both compressed edges and crossings between non-adjacent triangles.
+* New rides use physics revision 21. Six archived inputs still match all 96 state digests from revisions 5 through 20. Existing recordings retain the original hoof paths.
+
+## Previous build · 0.10.428
 
 ### Planting at Al Shaqab
 

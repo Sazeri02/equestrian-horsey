@@ -5,7 +5,7 @@ export type Step={tick:number,input:Controls}
 export const empty=():Controls=>[0,0,0,0,0,0,1,0]
 export const gait=['Halt','Walk','Trot','Canter','Gallop']
 export function hash(c:Course){let h=7;for(let a of JSON.stringify([c.id,c.g,c.limit]))h=Math.imul(h,31)+a.charCodeAt(0)|0;return h&0xffffff}
-export const currentRevision=20
+export const currentRevision=21
 export const supportedRevision=(v:number)=>Number.isInteger(v)&&v>=5&&v<=currentRevision
 export class Sim{
  a:any;mem:ArrayBuffer;state:Float32Array;input:Float32Array;buttons:Uint32Array;events:Float32Array;source:Course

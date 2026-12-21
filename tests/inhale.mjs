@@ -38,11 +38,12 @@ try{
    const probes=[horse,...(hairs?[hairs]:[])]
    const samples=[]
    for(const mesh of probes){
-    if(mesh.morphTargetInfluences?.length!==(small?10:13)+(mesh===horse?1:0))throw Error('Unexpected breathing, neck or thigh target count')
-    if(mesh.morphTargetInfluences[9]!==coatState.x)throw Error('Phase mismatch')
+    if(mesh.morphTargetInfluences?.length!==(small?14:17)+(mesh===horse?1:0))throw Error('Unexpected breathing, neck or thigh target count')
+    const slot=mesh.morphTargetDictionary?.["Rib expansion"]
+    if(slot===undefined||mesh.morphTargetInfluences[slot]!==coatState.x)throw Error('Phase mismatch')
    }
    for(const breath of [-1,1,-1]){
-    for(const mesh of probes)mesh.morphTargetInfluences[9]=breath
+    for(const mesh of probes)mesh.morphTargetInfluences[mesh.morphTargetDictionary["Rib expansion"]]=breath
     root.getObjectByName("Padded girth").morphTargetInfluences[0]=breath
     r.render(scene,cam)
     const output=document.createElement('canvas')

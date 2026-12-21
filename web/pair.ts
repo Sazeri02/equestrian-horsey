@@ -1,3 +1,4 @@
+import {extensionSkin,trailSkin} from './trail-skin'
 import {roll as thighRoll,closure} from './thigh-roll'
 import {currentRevision} from './sim'
 import {bonnet,cotton} from './bonnet'
@@ -148,6 +149,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  shelterCoat(horse.geometry)
  const flexors:ReturnType<typeof hinge>[]=[]
  const folds:ReturnType<typeof thighRoll>[]=[]
+ const trails:ReturnType<typeof trailSkin>[]=[]
  const thighs:ReturnType<typeof hamstring>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]
  const elbows:ReturnType<typeof elbow>[]=[]
@@ -165,6 +167,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    necks.push(cervicalShape(mesh))
    thighs.push(hamstring(mesh))
   }
+  trails.push(trailSkin(mesh))
  }
  if(!low){
   if(horse.skeleton.bones.length===205)articulate(guard(horse,coatMat.color,coatState).hair)
@@ -558,6 +561,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     for(const set of stifles)set(side,extension)
     const tuck=air?closure(spine,chain[0],chain[1])*ramp(arc,0,.095)*(1-ramp(arc,.917,1)):0
     for(const set of folds)set(side,tuck)
+    const slide=air&&revision>=21&&fence?.k===1?extensionSkin(spine,chain[0],arc):0
+    for(const set of trails)set(side,slide)
     if(!low){
      const roll=thighAdvance(spine,chain[0])
      for(const set of thighs)set(side,roll)

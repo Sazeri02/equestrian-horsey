@@ -6,14 +6,15 @@ import {visit,coursesAt} from '../content/circuit'
 import {paceSections,Pace} from '../content/pace'
 import {schooling} from '../content/courses'
 const wasm=new WebAssembly.Module(readFileSync('public/ride.wasm'))
-for(const before of [15,16,17,18]){
+for(const before of [15,16,17,18,20]){
+const reach=[0,0],lift=[0,0]
 const contacts:number[][]=[],prior:number[][]=[]
 let total=0,diff=0,missed=0,hit=0,newHit=0,bad=0,largest=0,far=0,changed=0,ticks=0,taps=0,priorTaps=0
 for(let i=0;i<10;i++)for(let m=0;m<3;m++){
  const c=visit(coursesAt(i)[3],i,m,false)
  const zones=paceSections(c)
  const run=new Run(wasm,c,m,0)
- const reference=before===18?null:new Sim(wasm,c,m,0,0,before===17?18:17)
+ const reference=before===20?null:new Sim(wasm,c,m,0,0,before>=17?before+1:17)
  const previous=new Sim(wasm,c,m,0,0,before)
  let gate=0
  let passed:number[]=[]
@@ -36,6 +37,16 @@ for(let i=0;i<10;i++)for(let m=0;m<3;m++){
   let moving=false
   for(let k=0;k<128;k++){
    if(s[k]===previous.state[k])continue
+   if(before===20){
+    assert.ok([48,49,51,56,57,59].includes(k)&&s[19]>.21&&s[19]<.971&&g.k===1)
+    assert.ok(s[44]<.2031&&!(s[15]&(k<56?1:4)))
+    const d=s[k]-previous.state[k],type=Number(g.l>0)
+    if(k%4===0){assert.ok(d<0);reach[type]=Math.max(reach[type],-d)}
+    else if(k%4===1){assert.ok(d>0);lift[type]=Math.max(lift[type],d)}
+    else assert.ok(d>0)
+    moving=true
+    continue
+   }
    if(before>=17){
     // Moving the support also changes turn placement. The earlier
     // trailing foot can lift a few ticks sooner during breakover.
@@ -89,7 +100,13 @@ assert.equal(total,648)
 assert.equal(bad+missed+far+diff,0)
 assert.ok(largest<.0951)
 if(before===15)assert.ok(changed>10000)
-else if(before>=17){
+else if(before===20){
+ console.log({reach,lift})
+ assert.ok(reach[0]>.14&&reach[0]<.16&&reach[1]>.25&&reach[1]<.28)
+ assert.ok(lift[0]>.04&&lift[0]<.05&&lift[1]>.07&&lift[1]<.082)
+ assert.ok(taps>0&&taps<=priorTaps)
+ for(const tap of contacts)assert.ok(prior.some(hit=>hit.every((v,k)=>v===tap[k])))
+}else if(before>=17){
  assert.ok(changed>10000)
  assert.deepEqual(contacts,prior)
 }else{
