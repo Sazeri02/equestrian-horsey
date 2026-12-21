@@ -1,3 +1,4 @@
+import {grain} from './glove-leather'
 import * as T from 'three'
 import {V,clip,mesh,group,bake,curve} from './mesh'
 
@@ -14,9 +15,15 @@ export function saluteAt(tick:number,accepted:number,finished=false){
  return ramp(elapsed,0,77)*(1-ramp(elapsed,114,192))
 }
 
+export function gloveLeather(low:boolean,dress:boolean){
+ const leather=new T.MeshStandardMaterial({roughness:dress?.66:.49,vertexColors:true})
+ if(!low)grain(leather)
+ return leather
+}
+
 // X follows the wrist toward the knuckles, Y points up the stack of
 // fingers and the back of the glove faces outward along signed Z.
-export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
+export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean,leather=gloveLeather(low,dress)){
  const tint=dress?0xeee9df:0x302526
  const palm=group(hand),dorsal=new T.BufferGeometry()
  // Broad metacarpals behind the four knuckles taper to the wrist.
@@ -30,13 +37,14 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
   [.031,.024,.001,0,.005,.48]
  ]
  const columns=low?16:40,points:number[]=[],tones:number[]=[],quads:number[]=[]
- const hide=new T.Color(tint)
+ const hide=new T.Color(tint),back:number[]=[]
  const power=(x:number)=>Math.sign(x)*Math.abs(x)**.69
  for(const [row,[x,y,z,dy,dz,brightness]] of bands.entries()){
   const swell=ramp(x,-.02,.018)
   for(let j=0;j<columns;j++){
    const angle=2*Math.PI*j/columns
    const w=power(Math.cos(angle)),v=power(Math.sin(angle)),h=y*w+dy
+   back.push((336+146*w)/512,(64+(x+.029)*1000/.226)/512)
    const knuckle=.5-.5*Math.cos(100*Math.PI*h)
    const ridge=.0032*swell*knuckle*Math.max(0,side*v)**.47
    const edge=ramp(-h,.009,.034)
@@ -50,7 +58,7 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
  dorsal.setAttribute('position',new T.Float32BufferAttribute(points,3))
  dorsal.setAttribute('color',new T.Float32BufferAttribute(tones,3));dorsal.setIndex(quads)
  dorsal.computeVertexNormals()
- const leather=new T.MeshStandardMaterial({roughness:dress?.66:.49,vertexColors:true})
+ if(!low)dorsal.setAttribute('uv',new T.Float32BufferAttribute(back,2))
  mesh(hand,dorsal,leather).name='Glove back'
  const piping=dress?0xd8d2bd:0x57473d
  if(!low){
@@ -68,29 +76,46 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
   curve(palm,piping,Array.from({length:17},(_,i)=>point(6,-.029+.00375*i)),.00087,22,5)
   bake(palm,true)
  }
- const geo=new T.BufferGeometry(),sides=low?8:14
- const tri:number[]=[],colors:number[]=[],dye=new T.Color(tint)
+ const geo=new T.BufferGeometry(),sides=low?8:20
+ const tri:number[]=[],uv:number[]=[],colors:number[]=[],dye=new T.Color(tint)
  // Store three bone lengths per digit and round the fingertips with a cap.
  const profile=[
   [-.27,.21],[-.06,.88],[.18,1.05],[.38,1.02],[.61,.96],[.74,.91],[.85,.997],[1,1.055],[1.13,.978],
   [1.26,.90],[1.46,.885],[1.65,.862],[1.81,.821],[1.93,.913],[2,.955],[2.16,.883],[2.31,.859],
   [2.5,.845],[2.63,.808],[2.74,.748],[2.86,.601],[2.94,.426],[2.986,.213],[3,.012]
  ]
- const count=profile.length
+ // Sample the curled knuckles more closely near each bend. Interpolate
+ // thickness with a smooth slope across the seams of the padded joints.
+ const rings=low?profile:profile.flatMap(([t,w],i)=>{
+  if(t<.38||t>2.63)return [[t,w]]
+  const [u,z]=profile[i+1]
+  const slope=(n:number)=>(profile[n+1][1]-profile[n-1][1])/(profile[n+1][0]-profile[n-1][0])
+  const mid=.5*(z+w)+.125*(u-t)*(slope(i)-slope(i+1))
+  return [[t,w],[(t+u)*.5,mid]]
+ })
+ const count=rings.length
  const pos=new T.BufferAttribute(new Float32Array(5*count*sides*3),3).setUsage(T.DynamicDrawUsage)
  for(let f=0;f<5;f++)for(let r=0;r<count;r++)for(let j=0;j<sides;j++){
   const a=(f*count+r)*sides+j,b=(f*count+r)*sides+(j+1)%sides
   if(r)tri.push(a-sides,b,a,b,a-sides,b-sides)
   // Join the fourchettes along either edge of each finger.
   // The recessed folds remain darker as the knuckle opens.
+  // Mirror each half at the gussets. The stitched borders run on
+  // either side of the fold without a discontinuity at the seam.
+  const t=rings[r][0],mm=Math.min(1,t)*32+clip(t-1)*23+clip(t-2)*19
+  const across=1-Math.abs(4*j/sides-2)
+  uv.push((80+across*68)/512,(64+mm/.226)/512)
   const seam=j===0||j===sides/2
   const facing=Math.sin(j*Math.PI*2/sides)*side
-  const k=(r===5||r===12?.65:r===7||r===14?1.16:1)*(seam?.64:1)*
+  const fold=Math.min(Math.abs(t-.74),Math.abs(t-1.81))
+  const bone=Math.min(Math.abs(t-1),Math.abs(t-2))
+  const k=(1-.35*Math.exp(-188*fold*fold)+.16*Math.exp(-111*bone*bone))*(seam?.64:1)*
    (1+.22*facing)*
    (.97+.06*facing)*(r===0?.48:1)
   colors.push(dye.r*k,dye.g*k,dye.b*k)
  }
  geo.setAttribute('position',pos);geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));geo.setIndex(tri)
+ if(!low)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  const fingers=mesh(hand,geo,leather)
  fingers.name=side===1?'Right glove':'Left glove'
  fingers.frustumCulled=false
@@ -123,7 +148,7 @@ export function ridingGlove(hand:T.Group,side:number,low:boolean,dress:boolean){
     q[j+1].copy(q[j]).addScaledVector(tangents[j],lengths[f][j])
    }
    axis.set(0,1,0)
-   for(const [s,r] of profile){
+   for(const [s,r] of rings){
     const k=Math.max(0,Math.min(2,Math.floor(s))),a=s-k
     p.lerpVectors(q[k],q[k+1],a)
     dir.copy(tangents[k])

@@ -1,6 +1,12 @@
-# Development release · 0.10.453
+# Development release · 0.10.454
 
 ## Current build
+
+Both hands share a pair of generated maps, with separate charts for the back and for the half-circumference between each finger seam. The knuckle chart stays fixed to the same skin during the dressage release. Full gloves use 20 sides around each digit and extra sections through the bent joints. The lighter setting keeps its original eight-sided profiles.
+
+Tests cover 9,000 mapped faces per full glove across brown and ivory leather, both hands and both grip states. The existing articulation checks found no inverted faces in 1,005,920 triangle samples across both detail settings. The glove does not simulate cloth friction against the reins. The fingers still follow their three articulated segments.
+
+## Previous build · 0.10.453
 
 Full scenery adds a fine surface layer to both lines of the cross-country route. The repeating sheet uses 5,600 irregular aggregates in a bed of finer dust. Normals come from the local slopes, with a separate estimate of sky visibility over two distances. Both maps wrap at their edges and filter away in the distance. They share the existing worn-trail draw. Reduced scenery retains the lighter surface.
 

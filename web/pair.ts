@@ -37,7 +37,7 @@ import {drivers} from './muscle'
 import {clavicle,catchStride} from './clavicle'
 import {canterLength,followBit,hangingRein,spans,walkingRein,reinWave} from './rein'
 import {receivingTick,openingAt,landingInclination,landingRelease,wristTravel,lightSeat,backAngles,riderBack,landingPad,landingFlex} from './back'
-import {ridingGlove,ramp} from './grip'
+import {gloveLeather,ridingGlove,ramp} from './grip'
 import {clothing,footwear,skirt} from './apparel'
 import {portrait} from './portrait'
 import * as T from 'three'
@@ -233,6 +233,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const hem=skirt(jacket,silk,dress,xc,dress||xc?undefined:tailPattern(silk,low),low)
  const seatCloth=seatPanel()
  const face=group(rider),expression=portrait(face,which,low,silk,xc)
+ const gloves=gloveLeather(low,dress)
  const limbs=sx.map(side=>{
   const thigh=group(rider),shin=group(rider),arm=group(rider),sleeve=group(rider)
   const legFabric=clothing(rider,side,low,'leg',new T.Color(0xf7f1dc),seatCloth)
@@ -242,7 +243,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   const {shoe}=footwearSet
   const leather=loft(rider,hide,[[0,.014,.007],[1,.014,.007]])
   const hand=group(rider)
-  const glove=ridingGlove(hand,side,low,dress)
+  const glove=ridingGlove(hand,side,low,dress,gloves)
   return {thigh,shin,shoe,leather,arm,sleeve,hand,glove,legFabric,bootShaft,jacketArm,footwearSet}
  })
  function pose(s:Float32Array,clock=s[0]/120,salute=0,touchdown=Infinity,earlierSeat=false,prepared=1,turn=s[32],look={head:0,eye:0},revision=currentRevision,shoes?:number[]){
