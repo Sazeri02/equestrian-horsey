@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.468** Individual eyelashes have soft edges, a darker centre and a curved taper. Their roots follow the moving eyelid margins.
+**Development build 0.10.469** Selene’s silver dapples now wrap around the shoulders, flanks and quarters. The darker muzzle, legs and the lighter winter crest retain their colours.
+
+Build 0.10.468 Individual eyelashes have soft edges, a darker centre and a curved taper. Their roots follow the moving eyelid margins.
 
 Build 0.10.467 The riders’ noses now have a broader crest with curved sides. This softens a narrow stripe of light across the bridge and tip.
 

@@ -1,6 +1,12 @@
-# Development release · 0.10.468
+# Development release · 0.10.469
 
 ## Current build
+
+The [side](../evidence/circuit/dapples-469/side.jpg) and [rear three-quarter](../evidence/circuit/dapples-469/rump.jpg) views show the old coat above the new one. Pale centres overlap in three dimensions. Darker hair breaks up the edges, with the strongest variation around the quarters. The marks stay attached as the skin stretches and fade as the horse gets smaller on screen.
+
+Selecting Selene generates one 96 × 96 × 96 single-channel texture (864 KiB). The other horses use their previous shader without the two additional samples. The volume test checks gradients across all three wrap directions. The rendering test sees each side of the horse, goes through a fence effort and returns to the same frame.
+
+## Previous build · 0.10.468
 
 In the [blink](../evidence/circuit/lashes-468/blink.png) and [turn](../evidence/circuit/lashes-468/corners.png), the old lashes are above the new ones. The [renderer comparison](../evidence/circuit/lashes-468/engines.png) puts WebGL above WebGPU. A few isolated tips still break into dots on the closed lid. Compact uses the painted lid margin alone.
 

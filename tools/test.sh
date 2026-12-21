@@ -220,6 +220,7 @@ npx --no-install tsx tests/lodge.ts
 npx --no-install tsx tests/fleet.ts
 npx --no-install tsx tests/riviera.ts
 npx --no-install tsx tests/colours.ts
+npx --no-install tsx tests/dapple.ts
 npx --no-install tsx tests/polish.ts
 npx --no-install tsx tests/shelter-coat.ts
 npx --no-install tsx tests/compact-shape.ts

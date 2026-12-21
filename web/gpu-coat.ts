@@ -1,3 +1,5 @@
+import {dapples} from './dapple'
+import {fwidth,texture3D} from 'three/tsl'
 import {aqueous,chamber} from './equine-eye'
 import {MeshLambertNodeMaterial,MeshStandardNodeMaterial,MeshPhysicalNodeMaterial} from 'three/webgpu'
 import {modelWorldMatrixInverse,positionLocal,cameraPosition,sheen,sheenRoughness,diffuseColor,anisotropyT,anisotropyB,alphaT,roughness,output,positionViewDirection,uv,vertexColor,cameraWorldMatrix,materialSheen,vec4,normalView,normalViewGeometry,dFdx,dFdy,positionView,attribute,materialColor,positionGeometry,texture,vec2,vec3,uniform,mix,float,smoothstep} from 'three/tsl'
@@ -47,7 +49,19 @@ export function groom(horse:SkinnedMesh,motion:Vector3,low:boolean,mount:number)
  const muzzle=smoothstep(1.355,1.49,h.x).mul(smoothstep(0,.15,float(1.73).sub(h.y)))
  const socket=h.xy.sub(vec2(1.254,1.902))
  const orbit=socket.dot(socket).mul(-222).exp().mul(.23).oneMinus()
- const hair=materialColor.rgb.mul(vertexColor().rgb).mul(tint).mul(orbit).mul(mix(vec3(1),vec3(.67,.77,.87),muzzle))
+ let hair=materialColor.rgb.mul(vertexColor().rgb).mul(tint).mul(orbit).mul(mix(vec3(1),vec3(.67,.77,.87),muzzle))
+ if(mount===3){
+  const scale=h.mul(vec3(1.95,2.03,1.99))
+  const cell=scale.add(scale.zxy.mul(6.1).add(scale.yzx.mul(.86)).sin().mul(.052))
+   .add(scale.yzx.mul(19.7).cos().mul(.018)).add(comb.mul(fleck).mul(.021))
+  const cloud=texture3D(dapples(),cell,float(0)).r
+  const mottling=texture3D(dapples(),cell.zxy.mul(2.97),float(0)).r
+  const detail=cloud.mul(mottling.mul(.20).add(.92)).add(mottling.sub(.39).mul(.23)).add(coarse.mul(.13)).add(fine.mul(.19))
+  const weight=smoothstep(.39,1.09,h.x).oneMinus().mul(smoothstep(.76,1.16,h.y))
+  const clarity=smoothstep(.024,.071,fwidth(h).length()).oneMinus()
+  const depth=smoothstep(-.61,.21,h.x).oneMinus().mul(.5).add(.5).mul(weight).mul(clarity)
+  hair=hair.mul(detail.mul(.54).sub(.298).add(fleck.mul(.115)).mul(depth).add(1))
+ }
  // Individual markings follow the poll, using the same rest-space
  // contours as the WebGL coat. The uniform keeps one graph per LOD.
  const marking=h.z.add(.008).add(h.y.mul(134).sin().mul(.003)).add(fine.mul(.003))

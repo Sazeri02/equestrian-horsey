@@ -1,3 +1,4 @@
+import {dapples} from './dapple'
 import * as T from 'three'
 import {rand,clip} from './mesh'
 import {brushQuarters,quarterLay} from './polish'
@@ -48,6 +49,10 @@ export function coat(which:number,low:boolean){
  // The WebGPU path installs its node material in scene preparation.
  // The following shader hooks are specific to WebGL 2.
  m.onBeforeCompile=shader=>{
+  if(which===3){
+   shader.uniforms.roanVolume={value:dapples()}
+   shader.fragmentShader='uniform highp sampler3D roanVolume;\n'+shader.fragmentShader
+  }
   shader.uniforms.hideNoise={value:pigment}
   shader.uniforms.hideMount={value:which}
   shader.uniforms.hideMotion={value:state}
@@ -154,6 +159,19 @@ export function coat(which:number,low:boolean){
    float sheenBand=sleek*(1.-skin)*(.93+.32*fleck)*polishGain;
    float relief=.12*(hideData.y-.59);
    diffuseColor.rgb*=clamp(1.+grain+.13*fleck+.088*bloom+.117*sheenBand-.33*sweat+relief,.41,1.58);
+   ${which===3?`
+   // Broad at the haunch, finer over the shoulder. Anchor the distortion
+   // in rest space so it follows both the breathing morph and the stride.
+   vec3 scale=h*vec3(1.95,2.03,1.99);
+   vec3 cell=scale+.052*sin(scale.zxy*6.1+scale.yzx*.86)+.018*cos(scale.yzx*19.7)+.021*comb*fleck;
+   float cloud=textureLod(roanVolume,cell,0.).r;
+   float mottling=textureLod(roanVolume,cell.zxy*2.97,0.).r;
+   float detail=cloud*(.92+.20*mottling)+.23*(mottling-.39)+.13*coarse+.19*fine;
+   float weight=(1.-smoothstep(.39,1.09,h.x))*smoothstep(.76,1.16,h.y);
+   float clarity=1.-smoothstep(.024,.071,length(fwidth(h)));
+   float depth=(.50+.50*(1.-smoothstep(-.61,.21,h.x)))*weight*clarity;
+   diffuseColor.rgb*=1.+depth*(.54*detail-.298+.115*fleck);
+   `:''}
    diffuseColor.rgb*=mix(vec3(1.),vec3(.67,.77,.87),muzzle);
    vec2 orbit=vec2(h.x-1.254,h.y-1.902);
    float socket=exp(-222.*dot(orbit,orbit));
@@ -196,7 +214,7 @@ export function coat(which:number,low:boolean){
    #include <opaque_fragment>
   `)
  }
- m.customProgramCacheKey=()=>low?'field-coat-12':'portrait-coat-13'
+ m.customProgramCacheKey=()=>(low?'field-coat-12':'portrait-coat-13')+(which===3?'-dapple':'')
  return {m,state}
 }
 
