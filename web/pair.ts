@@ -18,6 +18,7 @@ import {orbitalHair,forehead,browCoat} from './orbit'
 import {thighAdvance,hamstring} from './hamstring'
 import {stifle,stifleReach} from './stifle'
 import {elbow,armReach} from './elbow'
+import {elbowFold,pectorals} from './pectoral'
 import {tendons} from './tendons'
 import {extendNeck} from './chignon'
 import {attention,pinna} from './attention'
@@ -153,6 +154,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
  const flexors:ReturnType<typeof hinge>[]=[]
  const folds:ReturnType<typeof thighRoll>[]=[]
  const contours:ReturnType<typeof taper>[]=[]
+ const chestFolds:ReturnType<typeof pectorals>[]=[]
  const trails:ReturnType<typeof trailSkin>[]=[]
  const thighs:ReturnType<typeof hamstring>[]=[]
  const stifles:ReturnType<typeof stifle>[]=[]
@@ -173,6 +175,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
   }
   trails.push(trailSkin(mesh))
   contours.push(taper(mesh))
+  chestFolds.push(pectorals(mesh))
  }
  if(!low){
   if(horse.skeleton.bones.length===205)articulate(guard(horse,coatMat.color,coatState).hair)
@@ -572,6 +575,8 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     }
    }else{
     const arm=armReach(spine,chain[0],chain[1])
+    const compression=elbowFold(spine,chain[0],chain[1])
+    for(const set of chestFolds)set(side,compression)
     for(const set of elbows)set(side,arm)
     const glide=excursion(inverseSpine,hip,shoulder)
     for(const set of shoulders)set(side,glide)

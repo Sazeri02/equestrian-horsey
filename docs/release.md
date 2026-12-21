@@ -1,6 +1,10 @@
-# Development release · 0.10.457
+# Development release · 0.10.458
 
 ## Current build
+
+[Close view of two jump phases](../evidence/circuit/elbow-458/fold.jpg) compares 457 above this build. The fitted correction transfers the surface and normals on each side of the chest as its own elbow closes. On eight poses of the first Athens spread, counts of non-adjacent edges crossing the skin in the forearm and chest region fell from 2,143 to 605 in Performance, 4,446 to 673 in Balanced and 9,235 to 1,445 in Cinematic. The comparison holds the ride, lead and all other corrections fixed. Each count represents intersecting edges on one mesh across those poses. A tight crease is still visible in full flexion. The test also checks the rear fold separately.
+
+## Previous build · 0.10.457
 
 [Standing views](../evidence/circuit/sternum-457/standing.jpg) and [the first spread](../evidence/circuit/sternum-457/flight.jpg) compare build 456 above build 457. The depth difference between horizontal sections at 1.00 and 1.21 metres increased from 36–57 to 107–124 mm across six mounts and three detail levels. The rest shape uses the original skeleton, skin weights and girth placement. The unchanged shoulder test exercises both directions of blade and elbow movement. The elbow region can still pinch and the forearm can intersect the chest in a very tight fold.
 
