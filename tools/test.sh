@@ -61,6 +61,7 @@ npx --no-install tsx tests/audience.ts
 npx --no-install tsx tests/tier-range.ts
 npx --no-install tsx tests/spectator.ts
 npx --no-install tsx tests/press.ts
+npx --no-install tsx tests/media-box.ts
 npx --no-install tsx tests/sun.ts
 npx --no-install tsx tests/fence-light.ts
 npx --no-install tsx tests/fence-contact.ts

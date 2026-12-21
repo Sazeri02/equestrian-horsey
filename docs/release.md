@@ -1,6 +1,12 @@
-# Development release · 0.10.400
+# Development release · 0.10.401
 
 ## Current build
+
+The plain rooms in the terrace gaps are now broadcast cabins. An open desk between two glazed rooms seats two commentators with monitors and microphones. Light from the two central ceiling strips is baked into the work area. The sides pick up reflections from the arena in Cinematic. Each camera swivels on a fixed base using the current horse position and elevation, including on replay seeks. The monitor graphics are static.
+
+The [London](../evidence/circuit/booth-401/london.jpg) and [Doha](../evidence/circuit/booth-401/doha.jpg) studies compare matching views. The camera test covers 840 aim and bounds samples across both detail modes, including the smaller dressage arena. It measures grass height behind the desks after the rear partition was moved forward. The reflection study checked 14,510 paths across all ten stadiums. None reached the traversal limit and all 133 exhaustive spot checks agreed.
+
+## Previous build · 0.10.400
 
 Chelsea's pediment now has a stone face, a gilded relief and stepped cornices. The lantern above it has a louvred drum, copper ribs and an open belfry under a weather vane. Three storeys of recessed sash windows sit in red brick with stone trim. The roofline alternates dormers with capped chimney stacks. The new windows share the circuit's reflection pass.
 

@@ -12,7 +12,7 @@ export function jury(g:T.Group,low:boolean){
  }
 }
 
-function official(desk:T.Group,ball:T.SphereGeometry,i:number,angle:number,width=1.61){
+export function official(desk:T.Group,ball:T.SphereGeometry,i:number,angle:number,width=1.61,screenSpacing=1){
   const ink=0x17202c,linen=0xe4e8e8
   const person=group(desk,0,.105,-.343)
   person.rotation.y=angle
@@ -24,7 +24,7 @@ function official(desk:T.Group,ball:T.SphereGeometry,i:number,angle:number,width
   box(desk,0xc6d1d6,0,.367,.174,width,.031,.52)
   for(const side of [-1,1])box(desk,0x434c56,side*(width/2-.09),-.067,.189,.071,.74,.384)
   // Display back, swivel foot, port recess and task light.
-  const offset=(i%2?.37:-.334)*(width<1.5?.87:1)
+  const offset=(i%2?.37:-.334)*(width<1.5?.87:1)*screenSpacing
   box(desk,ink,offset,.422,.216,.28,.062,.17)
   box(desk,ink,offset,.526,.203,.057,.211,.046)
   box(desk,ink,offset,.692,.163,.478,.292,.062).rotation.x=-.127

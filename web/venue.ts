@@ -1,3 +1,5 @@
+import {mediaBox} from './media-box'
+import {glazing} from './glazing'
 import {judgesBoxes} from './officials'
 import type {Rails} from './rail-motion'
 import {galleryBounce} from './gallery-bounce'
@@ -254,6 +256,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  const evening=!dress&&stop.scene==='athens'&&c.night
  const shadeAt=(side:number,x:number,j:number)=>dress?1:evening?terraceLight(side,x,j):seatLight(stop.scene,side,x,j,sun,c.night)
  const athensDay=!dress&&!c.night&&stop.scene==='athens'
+ const broadcasts:((s:Float32Array)=>void)[]=[]
  const guests:Patron[]=[],bays:Bay[]=[],seats:number[][]=[],backs:number[][]=[]
  const fabric=dress?stripe():undefined,structure=group(sc)
  const relay=!dress&&!c.circuit?.site?timingEnd(sc,c,performanceMode):undefined
@@ -288,9 +291,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    const r=booth?rand(2361+b):publicRows,wardrobe=booth?rand(2186+b):clothes
    const cols=booth?12:15,tierRows=booth?10:rows
    if(portal&&!booth&&(dress||long)){
-    box(st,stone,x,2,-8,10.3,4,6);box(st,0x314864,x,3,-4.96,9.8,1.39,.13)
-    box(st,white,x,4.28,-7.6,11,.32,8)
-    for(let k=-4;k<=4;k++)box(st,white,x+k,3,-4.84,.05,1.74,.09)
+    broadcasts.push(mediaBox(sc,st,x,side,c.circuit?.site??0,dress,performanceMode))
     continue
    }
    const tour=bookings(stop.scene,side,b,nBay,tierRows)
@@ -482,6 +483,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  }
  const weather=dress?courtFlags(sc,c,performanceMode,posts):boundary
  if(dress)judgesBoxes(structure,performanceMode)
+ glazing(sc,structure,c.night,stop.scene==='hall'||stop.scene==='glass','Broadcast windows')
  bake(structure,true,32)
  structure.userData.gallerySeats=true
  {
@@ -509,7 +511,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
  if(stop.scene==='alpine'&&!dress)guests.push(...lodgeGuests())
  const crowd=terraces(sc,c,performanceMode,bays,guests)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)
- const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s)}
+ const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s);for(const track of broadcasts)track(s)}
  if(performanceMode){
   cells(sc,seat(false),seats,26)
   cells(sc,seat(true),backs,26)
