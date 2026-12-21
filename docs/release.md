@@ -1,6 +1,10 @@
-# Development release · 0.10.456
+# Development release · 0.10.457
 
 ## Current build
+
+[Standing views](../evidence/circuit/sternum-457/standing.jpg) and [the first spread](../evidence/circuit/sternum-457/flight.jpg) compare build 456 above build 457. The depth difference between horizontal sections at 1.00 and 1.21 metres increased from 36–57 to 107–124 mm across six mounts and three detail levels. The rest shape uses the original skeleton, skin weights and girth placement. The unchanged shoulder test exercises both directions of blade and elbow movement. The elbow region can still pinch and the forearm can intersect the chest in a very tight fold.
+
+## Previous build · 0.10.456
 
 At full detail each front and rear helmet strap carries a 40 mm repeating woven pattern with sixteen stitches per edge. The four pieces share a draw and a second draw covers both stepped fasteners. Compact keeps the smooth straps and lighter hardware. [Three riders in profile](../evidence/circuit/retention-456/harness.jpg) shows 0.10.455 above this build. The fit tests cover all three head shapes, non-degenerate texture coordinates, normal length, disposal, hardware bounds and ear clearance. Stitching is surface relief and the fasteners remain rigid.
 

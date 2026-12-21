@@ -69,6 +69,18 @@ export function mountBody(source:T.BufferGeometry,mount:number){
    const shoulder=ramp(.36,.58,x)*ramp(.895,.72,x)*ramp(.59,1.04,y)*ramp(1.54,1.29,y)
    u+=shape.chest*shoulder*ramp(.55,.82,x)
    w+=Math.sign(z)*shape.chest*shoulder*ramp(.02,.22,Math.abs(z))
+   // Taper the breastbone into the armpit rather than carrying
+   // the full point-of-shoulder depth all the way down to the elbow.
+   // Work in front of the humerus and keep the withers clear.
+   const low=ramp(.805,.929,y)*ramp(1.275,1.004,y)
+   const breast=ramp(.541,.761,x)*ramp(.282,.079,Math.abs(z))
+   const bottom=ramp(.838,1.007,y)*ramp(1.269,1.103,y)
+   u-=breast*((.059+Math.min(0,shape.chest)*.49)*low+.013*bottom)
+   v+=breast*.022*low
+   // Inset the lower edges of both pectorals where they join
+   // the forearm. The scapular head retains the mount's breadth.
+   const under=ramp(.822,1.011,y)*ramp(1.234,1.013,y)
+   w-=Math.sign(z)*.019*ramp(.541,.709,x)*ramp(.069,.232,Math.abs(z))*under
    // Fill the underside of the neck, leaving room below the mane.
    const neck=ramp(.54,.78,x)*ramp(.985,.876,x)*ramp(1.26,1.46,y)*ramp(1.81,1.58,y)
    u+=shape.throat*neck*ramp(.52,.89,x)

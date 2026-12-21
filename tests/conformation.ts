@@ -23,6 +23,19 @@ const run=async(name:string)=>{
   const rows=[]
   for(const [mount,[name]] of mounts.entries()){
    const g=mountBody(source,mount),q=g.attributes.position
+   // Intersect the anterior silhouette at two heights. On a round
+   // chest these depths were within about 50 mm of each other.
+   const front=(y:number)=>{
+    let depth=-Infinity
+    for(let i=0;i<index.length;i++){
+     const j=index[i],k=index[i%3===2?i-2:i+1]
+     const a=q.getY(j),b=q.getY(k)
+     if(a<=y&&b>y)depth=Math.max(depth,q.getX(j)+(q.getX(k)-q.getX(j))*((y-a)/(b-a)))
+    }
+    return depth
+   }
+   const lower=front(1),point=front(1.21)
+   assert.ok(lower>.70&&lower<.77&&point-lower>.10&&point-lower<.135,JSON.stringify({name,lower,point}))
    assert.deepEqual(g.attributes.skinIndex.array,source.attributes.skinIndex.array)
    assert.deepEqual(g.attributes.skinWeight.array,source.attributes.skinWeight.array)
    assert.deepEqual(g.index!.array,index)
