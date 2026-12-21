@@ -30,7 +30,8 @@ export function webbing(side:number,low:boolean,keeper:boolean,which=0){
   path[6][2]=.021*jawWidth(-.097,which)
  }
  const spline=new T.CatmullRomCurve3(path.map(([x,y,z])=>V(x,y,side*z)))
- const pos:number[]=[],idx:number[]=[],rgb:number[]=[]
+ const pos:number[]=[],idx:number[]=[],rgb:number[]=[],uv:number[]=[]
+ const length=spline.getLength()
  const edge=1-.00062/w
  const profile=low?[[edge,1],[-edge,1],[-1,.42],[-1,-.42],[-edge,-1],[edge,-1],[1,-.42],[1,.42]]:
   [[edge,.96],[.77,1.07],[.61,.96],[0,1.045],[-.61,.96],[-.77,1.07],[-edge,.96],[-1,.6],[-1,-.59],[-edge,-1],[edge,-1],[1,-.59],[1,.6]]
@@ -45,6 +46,9 @@ export function webbing(side:number,low:boolean,keeper:boolean,which=0){
    for(const [a,b] of profile){
     const x=a*(w+bulge*.00126),y=b*(.00145+bulge*.00147)
     pos.push(...p.clone().addScaledVector(width,x).addScaledVector(normal,y).toArray())
+    // Run the warp by arc length and turn the weave across each
+    // rounded edge, with a narrower return on the underside.
+    if(!low)uv.push(.5+a*(.446-.016*b),length*t/.04)
     const lip=Math.abs(a),thread=lip===.77&&b>0
     const tone=loop?.73+bulge*.88:b<0?.46:thread?1.15+1.46*(i%2):lip>.8?.57:1
     rgb.push(color.r*tone,color.g*tone,color.b*tone)
@@ -60,6 +64,7 @@ export function webbing(side:number,low:boolean,keeper:boolean,which=0){
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+ if(!low)g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setIndex(idx);g.computeVertexNormals()
  g.userData.preserveTint=true
  return g

@@ -1,3 +1,4 @@
+import {retention} from './harness'
 import {transmission,skinLight} from './skin-light'
 import {webbing,splitter} from './webbing'
 import {pigment as grainMap} from './coat'
@@ -463,12 +464,15 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    }
    comb(0);blinkers.push(comb)
   }
-  mesh(hat,webbing(side,low,true,which),black)
-  mesh(hat,webbing(side,low,false,which),black)
-  const {x,y,z:stand,radius}=splitter
-  oval(hat,0x302c2c,x,y,z(stand+.001),radius,radius,.004)
-  oval(hat,0x8d7e6c,x,y,z(stand+.005),.0025,.0025,.0014)
+  if(low){
+   mesh(hat,webbing(side,low,true,which),black)
+   mesh(hat,webbing(side,low,false,which),black)
+   const {x,y,z:stand,radius}=splitter
+   oval(hat,0x302c2c,x,y,z(stand+.001),radius,radius,.004)
+   oval(hat,0x8d7e6c,x,y,z(stand+.005),.0025,.0025,.0014)
+  }
  }
+ if(!low)retention(face,which)
  chignon(face,hair,which,low)
  if(!low&&!field)shell(face,which)
  else{

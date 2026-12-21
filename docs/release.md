@@ -1,6 +1,10 @@
-# Development release · 0.10.455
+# Development release · 0.10.456
 
 ## Current build
+
+At full detail each front and rear helmet strap carries a 40 mm repeating woven pattern with sixteen stitches per edge. The four pieces share a draw and a second draw covers both stepped fasteners. Compact keeps the smooth straps and lighter hardware. [Three riders in profile](../evidence/circuit/retention-456/harness.jpg) shows 0.10.455 above this build. The fit tests cover all three head shapes, non-degenerate texture coordinates, normal length, disposal, hardware bounds and ear clearance. Stitching is surface relief and the fasteners remain rigid.
+
+## Previous build · 0.10.455
 
 Each rider has a different ear width, tilt, lobe and cartilage profile. The helix now turns over a recessed channel. The antihelix branches, and a small ridge above the canal separates the upper and lower depressions. Several rings replace the flat rear of the ear. The warm transmission continues through the shared complexion material.
 
