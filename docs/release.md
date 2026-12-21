@@ -1,6 +1,12 @@
-# Development release · 0.10.401
+# Development release · 0.10.402
 
 ## Current build
+
+Each of the 56 arches has a pier at either end. Twenty-three wedge-shaped stones form the opening, with a raised keystone, stepped mouldings and a continuous soffit. A vein-cut travertine material gives the piers and arches fine pores and horizontal bedding. Behind the loggia are shuttered windows, corner pavilions, fanlights and clay tile roofs. This is an interpretation of the setting for the game's existing course.
+
+The [corner](../evidence/circuit/rome-402/returns.jpg), [long side](../evidence/circuit/rome-402/arches.jpg) and [villa](../evidence/circuit/rome-402/villa.jpg) comparisons use matching cameras. The geometry study tests both ends of each bay and uses 4,131 rays through the stone and 1,377 through the opening on each wall type and detail level. Rome's reflection hierarchy falls from 2,912 to 1,264 KiB. All 875 sampled paths terminated within budget.
+
+## Previous build · 0.10.401
 
 The plain rooms in the terrace gaps are now broadcast cabins. An open desk between two glazed rooms seats two commentators with monitors and microphones. Light from the two central ceiling strips is baked into the work area. The sides pick up reflections from the arena in Cinematic. Each camera swivels on a fixed base using the current horse position and elevation, including on replay seeks. The monitor graphics are static.
 

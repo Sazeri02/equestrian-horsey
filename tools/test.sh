@@ -73,6 +73,7 @@ npx --no-install tsx tests/daylight.ts
 npx --no-install tsx tests/gallery-shade.ts
 npx --no-install tsx tests/brickwork.ts
 npx --no-install tsx tests/chelsea.ts
+npx --no-install tsx tests/pincio.ts
 npx --no-install tsx tests/judges.ts
 npx --no-install tsx tests/court-bed.ts
 npx --no-install tsx tests/gallery-bounce.ts

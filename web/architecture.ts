@@ -1,3 +1,5 @@
+import {quarry} from './travertine'
+import {pincio} from './pincio'
 import {chelsea} from './chelsea'
 import {masonry} from './masonry'
 import {boundaryHouse,ironStand} from './boundary-house'
@@ -394,19 +396,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
    boundaryHouse(g,w,long,side,wall!)
    if(long)ironStand(g,trim,gold)
   }else if(scene==='villa'){
-   if(!long)gallery(g,w,16,0xcf9259,stone)
-   for(let x=-w;x+7<=w;x+=7.5){
-    box(g,stone,x,5.53,-18,.91,11.06,1.45)
-    for(const [y,t,width] of [[10.5,.28,1.26],[10.84,.42,1.55],[11.09,.14,1.78]]){
-     box(g,y===10.84?stone:ivory,x,y,-18,width,t,1.98)
-    }
-    arch(g,stone,x+3.75,11,-18.19,3.75,3.36,1.24,1.64,18)
-    arch(g,ivory,x+3.75,11,-17.93,3.75,3.36,.77,1.6,18)
-    box(g,stone,x+3.75,14.33,-17.86,.62,.99,1.86)
-    box(g,ivory,x+3.75,15.43,-18,7.52,.23,2.43)
-    box(g,0x8d7c68,x+3.75,15.23,-17.88,7.52,.12,2.21)
-    box(g,stone,x+3.75,14.83,-18,7.52,1.03,2)
-   }
+   pincio(g,w,long,side)
   }else if(glass||hall){
    gallery(g,long?82:67,glass?17.6:19.5,glass?stone:0x28364e,glass?ivory:trim)
    for(let x=-w;x<w;x+=9){
@@ -435,8 +425,10 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
   }
  }
  glazing(sc,root,night,glass||hall)
+ const arcade=scene==='villa'?quarry(root):undefined
  bake(root,true,44)
  wall?.finish(root)
+ arcade?.()
  root.userData.galleryShell=true
  for(const o of root.children)if(o instanceof T.Mesh)o.castShadow=o.receiveShadow=false
  return root
