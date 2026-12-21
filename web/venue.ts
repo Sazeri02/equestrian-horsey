@@ -15,7 +15,8 @@ import {glazing} from './glazing'
 import {judgesBoxes} from './officials'
 import type {Rails} from './rail-motion'
 import {galleryBounce} from './gallery-bounce'
-import {standard,sortSockets,socketRange,wingBoard,tieHeights} from './standard'
+import {huntGate} from './hunt-gate'
+import {standard,sortSockets,socketRange,wingBoard} from './standard'
 import {groundLine} from './ground-line'
 import {fenceDepth} from './fence-depth'
 import {numberBlock} from './number-block'
@@ -636,6 +637,7 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
   const X=x+.365*side
   const foot=design==='span'?0x467624:design==='aqueduct'?0x64746b:design==='meander'?meanderColour(side):trim
   if(design)decorateWing(local,p,c,g,side,y,low)
+  else if(style===3||style===5)huntGate(p,side,w,y,ink,low)
   else{
    wingBoard(p,'post',white,X+.307*side,y*.432,0,.104,y*.86,.106)
    wingBoard(p,'shoe',ink,X+.307*side,.069,0,.193,.138,.77)
@@ -647,9 +649,6 @@ export function obstacle(sc:T.Scene,c:Course,g:Gate,i:number,low=false,wood?:T.M
    }else if(style===4){
     for(let j=0;j<6;j++){let a=V(X,.21+j*.18,0);rod(p,j%2?0x839b4c:0x345b31,a,V(X+(j%2?.32:-.32),a.y+.38,0),.102,.012,7)}
     rod(p,ink,V(X,0,0),V(X,y*.87,0),.043)
-   }else{
-    for(let j=0;j<5;j++)wingBoard(p,'picket',j%2?white:ink,X+(j-2)*.114,.686,0,.105,1.17+.12*sin(j*.93),.16,side*.12)
-    for(const y of tieHeights)wingBoard(p,'tie',ink,X,y,.08,.665,.086,.086)
    }
   }
   for(let j=0;j<(g.l?2:1);j++){

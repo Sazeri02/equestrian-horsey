@@ -58,7 +58,9 @@ export function wingBoard(p:T.Group,part:'picket'|'tie'|'post'|'shoe',paint:numb
  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
  g.setIndex(indices);g.computeVertexNormals()
  g.userData.preserveTint=true
- mesh(p,g,0xffffff,x,y,z).rotation.z=angle
+ const board=mesh(p,g,0xffffff,x,y,z)
+ board.rotation.z=angle
+ return board
 }
 
 // Clear the full end of the loose pole, including its radius at tilt.

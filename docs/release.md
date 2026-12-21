@@ -1,6 +1,12 @@
-# Development release · 0.10.460
+# Development release · 0.10.461
 
 ## Current build
+
+The [red](../evidence/circuit/pickets-461/brick.jpg) and [teal](../evidence/circuit/pickets-461/teal.jpg) wings show the previous design on top and the new design below. Five upright planks follow a common curve across 11 mm seams. The outer post sits on its foot. Crosspieces touch the front and back faces of the planks and reach both uprights. The full version adds two narrow brass lines around each row of fasteners.
+
+These wing styles occur at 324 fence positions. The shape test checks both sides of the jump and both detail levels at each width and height, with 148 panels in all. Even at the shortest fences the slats stay below the cap. Each wing still batches with the fixed obstacle and the moving rails have their own transforms.
+
+## Previous build · 0.10.460
 
 The first Athens combination [on approach](../evidence/circuit/ground-line-460/approach.jpg) and [at hoof height](../evidence/circuit/ground-line-460/planks.jpg), plus the [green combination](../evidence/circuit/ground-line-460/green.jpg), show build 459 above this build. Both eight-plank panels sit squarely on their own sills. The 12 mm gaps run through the full thickness. The ground line stays at least 20 mm in front of the lowest fixed pole and the top poles still drop independently.
 
