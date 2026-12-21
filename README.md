@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.463** Geraniums along the course, in the entry lane and beside dressage letters have scalloped leaves and five-petal flowers. [Before and after](evidence/circuit/geranium-463/flowers.jpg).
+**Development build 0.10.464** In Cinematic, exceptionally bright reflections and lamps now spread a little of their light across neighbouring pixels. At Athens the shorter star flare leaves each reflector visible.
+
+Build 0.10.463 Geraniums along the course, in the entry lane and beside dressage letters have scalloped leaves and five-petal flowers. [Before and after](evidence/circuit/geranium-463/flowers.jpg).
 
 Build 0.10.462 Six carved laurel leaves rise between each pair of green standards. Raised ribs, rolled edges and gold details catch the light from both sides. [Compare the relief](evidence/circuit/laurel-462/carving.jpg).
 

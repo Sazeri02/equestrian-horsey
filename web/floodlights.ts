@@ -25,7 +25,9 @@ export function dish(warm:boolean,power:number){
   const c=glass.clone().lerp(white,1-r*r)
   for(let i=0;i<(j?sides:1);i++){
    const a=i*2*Math.PI/sides,x=r*Math.cos(a),y=r*Math.sin(a)
-   const k=power*(.45+1.27*(1-r*r)+.38*Math.max(0,-y))
+   // Leave the outer rim below white, with excess radiance in
+   // the centre for the lens to scatter across the housing.
+   const k=power*(.45+1.27*(1-r*r)+.38*Math.max(0,-y)+8.6*(1-r*r)**4)
    position.push(.394*x,.354*y,.117*r*r)
    colour.push(k*c.r,k*c.g,k*c.b)
    if(j){
@@ -87,7 +89,7 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
   ctx.scale(17/25,1)
   for(const angle of [0,Math.PI/3,-Math.PI/3]){
    ctx.save();ctx.rotate(angle)
-   for(const [radius,width,peak,tail] of [[76,.054,.41,.12],[66,.021,.83,.36]]){
+   for(const [radius,width,peak,tail] of [[63,.083,.24,.08],[57,.039,.54,.18]]){
     ctx.save();ctx.scale(1,width)
     const wash=ctx.createRadialGradient(0,0,0,0,0,radius)
     wash.addColorStop(0,'white')
@@ -99,7 +101,7 @@ export function lightBank(scene:T.Scene,tower:T.Object3D,x:number,z:number){
    ctx.restore()
   }
  })
- const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:warm?0xffefcd:0xd4ecff,blending:T.AdditiveBlending,opacity:.76,transparent:true,depthWrite:false}))
+ const flare=new T.Sprite(new T.SpriteMaterial({map:tex,color:warm?0xffefcd:0xd4ecff,blending:T.AdditiveBlending,opacity:.36,transparent:true,depthWrite:false}))
  flare.name='Bank glow';flare.scale.set(65,44.2,1)
  flare.position.copy(frame.localToWorld(V(0,0,1.49)))
  scene.add(flare)

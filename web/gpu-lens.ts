@@ -1,7 +1,9 @@
 import {PostProcessing,NodeUpdateType,type Node,type WebGPURenderer} from 'three/webgpu'
 import {airSteps,airScale,type Airlight} from './airlight'
 import {azimuth,distances,slices} from './indirect'
-import {Fn,If,Loop,texture3D,float,cos,sin,mix,pass,screenCoordinate,screenSize,smoothstep,uniform,vec2,vec3,vec4} from 'three/tsl'
+import {spread} from './halation'
+import {radiance,excess} from './gpu-glow'
+import {Fn,If,Loop,texture,texture3D,float,cos,sin,mix,pass,screenCoordinate,screenSize,smoothstep,uniform,vec2,vec3,vec4} from 'three/tsl'
 import {Matrix4,Vector2,type PerspectiveCamera,type Scene} from 'three'
 
 // Share one multisampled colour and depth capture between cameras.
@@ -9,7 +11,11 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
  const capture=pass(scene,camera,{samples:4})
  // A seek, resize or camera change can require two draws in one RAF.
  capture.updateBeforeType=NodeUpdateType.RENDER
- const colour=capture.getTextureNode(),depth=capture.getTextureNode('depth')
+ // The highlight extraction pass requests the scene draw once. Read
+ // its attachments directly in the final pass, without a second draw.
+ const glow=panOnly?undefined:radiance(capture.getTextureNode())
+ const colour=glow?texture(capture.getTexture('output')):capture.getTextureNode()
+ const depth=glow?texture(capture.getTexture('depth')):capture.getTextureNode('depth')
  const air:Airlight|undefined=panOnly?undefined:scene.userData.airlight
  const eye=uniform(new Matrix4())
  const plane=uniform(1),scale=uniform(1),near=uniform(camera.near),far=uniform(camera.far)
@@ -145,6 +151,10 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
    }
    // Performance and Balanced otherwise present the scene directly.
    // Bypass Cinematic contact shading and highlight compression here.
+   if(glow){
+    const c=centre.clamp(0,65504).toVar()
+    centre.addAssign(glow.get().sub(excess(c)).mul(spread))
+   }
    if(!panOnly)centre.mulAssign(visibility)
    if(mode==='ride')return display(centre)
    const result=centre.mul(1).toVar()
@@ -190,8 +200,9 @@ export function lens(renderer:WebGPURenderer,scene:Scene,camera:PerspectiveCamer
    stride.value.set(2/(width*m[0]),-2/(height*m[5]))
    origin.value.set((m[8]-1)/m[0],(m[9]+1)/m[5])
    const post=pan?(track??=build('pan')):span?(close??=build('portrait')):(ride??=build('ride'))
+   glow?.render(renderer,width,height)
    post.render()
   },
-  dispose(){ride?.dispose();track?.dispose();close?.dispose();capture.dispose()}
+  dispose(){glow?.dispose();ride?.dispose();track?.dispose();close?.dispose();capture.dispose()}
  }
 }

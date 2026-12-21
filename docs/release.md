@@ -1,6 +1,12 @@
-# Development release · 0.10.463
+# Development release · 0.10.464
 
 ## Current build
+
+The [lamp bank](../evidence/circuit/glare-464/bank.jpg) and [infield view](../evidence/circuit/glare-464/infield.jpg) show the older floodlights above the new version. Warm or cool highlights retain their colour as they spread. The lens removes the scattered fraction from the source before redistributing it so a flat image stays flat.
+
+Cinematic uses two quarter-width, quarter-height floating point buffers. Three filter passes process the existing scene colour, with no extra render of the arena. WebGL requires half-float render targets. Both renderers scored 71, 53, 34 and 25 in the red channel at increasing distances from the bright test patch on a background of 25. A dimmer patch left the background unchanged. Both recovered the identical image after resizing and tracked the patch when moved.
+
+## Previous build · 0.10.463
 
 The [red-orange planter](../evidence/circuit/geranium-463/flowers.jpg) shows the preceding build above this one. [Three other colours](../evidence/circuit/geranium-463/varieties.jpg) share the same cutout sheet, with variation in size, angle, vein pattern and leaf colour. Each blossom grows on a short stem from its cluster, and the outer leaves curl over the terracotta rim.
 

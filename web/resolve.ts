@@ -1,6 +1,8 @@
 // A single screen-space pass. Nearby geometry absorbs some of the sky
 // light. Sample in camera-space metres so a camera cut does not change
 // the size of the contact shadows. No previous frame or random seed.
+import {glowPass,extract} from './gl-glow'
+import {spread} from './halation'
 import * as T from 'three'
 import {airSteps,airScale,type Airlight} from './airlight'
 import {azimuth,distances,slices} from './indirect'
@@ -20,16 +22,23 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
   minFilter:T.NearestFilter,magFilter:T.NearestFilter})
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3))
+ const glow=hdr?glowPass(geo,target.texture):null
  const scene=new T.Scene(),cam=new T.Camera()
  const shader=new T.ShaderMaterial({
   depthTest:false,depthWrite:false,defines:{TRACK:Number(contacts||panOnly),RADIANCE:Number(hdr),CONTACTS:Number(contacts),COMPACT:Number(compact)},
   uniforms:{
+   glow:{value:glow?.texture??null},
    airWorld:{value:new T.Matrix4()},airStep:{value:airScale},extinction:{value:0},
    towers:{value:new T.Vector3()},airField:{value:null as T.Data3DTexture|null},airSource:{value:new T.Vector3()},
    airDirect:{value:new T.Vector3()},airDiffuse:{value:new T.Vector3()},pan:{value:new T.Vector2()},focus:{value:0},src:{value:target.texture},pixel:{value:new T.Vector2()},depthMap:{value:z},projection:{value:new T.Matrix4()}},
   vertexShader:'void main(){gl_Position=vec4(position,1.);}',
   fragmentShader:`
    uniform sampler2D src;
+   #if RADIANCE
+   uniform sampler2D glow;
+   vec3 veil;
+   ${extract}
+   #endif
    uniform vec2 pixel;
    float luma(vec3 v){ return dot(v,vec3(.22,.69,.09)); }
    #if TRACK
@@ -163,6 +172,7 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
     vec3 c=texture2D(src,uv).rgb;
     #if RADIANCE
     c=clamp(c,0.,65504.);
+    c+=(veil-excess(c))*${spread};
     // Keep the slope continuous at the knee. Preserve channel ratios
     // until the brightest reflections approach the display white.
     float peak=max(c.r,max(c.g,c.b));
@@ -236,6 +246,9 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
    #endif
    void main(){
     vec2 uv=gl_FragCoord.xy*pixel;
+    #if RADIANCE
+    veil=texture2D(glow,gl_FragCoord.xy/(4.*vec2(textureSize(glow,0)))).rgb;
+    #endif
     vec3 c=sampleLight(uv);
     #if COMPACT
     vec3 u=sampleLight(uv+vec2(0.,pixel.y));
@@ -287,8 +300,8 @@ export function edgePass(renderer:T.WebGLRenderer,contacts=false,compact=true,pa
   }
   const reset=renderer.info.autoReset
   renderer.info.autoReset=false
-  try{renderer.render(scene,cam)}finally{renderer.info.autoReset=reset}
+  try{glow?.render(renderer,width,height);renderer.render(scene,cam)}finally{renderer.info.autoReset=reset}
  }
- render.dispose=()=>{target.dispose();shader.dispose();geo.dispose()}
+ render.dispose=()=>{glow?.dispose();target.dispose();shader.dispose();geo.dispose()}
  return render
 }
