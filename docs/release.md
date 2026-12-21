@@ -1,6 +1,12 @@
-# Development release · 0.10.442
+# Development release · 0.10.443
 
 ## Current build
+
+[The old and new palm silhouettes](../evidence/circuit/fronds-443/crowns.jpg) use the same sun, lens and wind tick for the open bed and the timber tub. Each moving spray follows one section of the centre rib. Three blades separate along its length, with individual veins, edges and reach. A fixed bed now uses 8,111 triangles at full detail or 3,814 in Performance. The tubs use fewer.
+
+Run `npx --no-install tsx tests/planting.ts` for wind travel, the 1.22 m reserved radius, spray attachment and trackside visibility. The full palm has 272 sprays and the compact one has 120. The annuals tests cover the three cuts across each spray, texture decode and fallback. At long range the thin blades soften together, and individual stems share a wind phase within each bed.
+
+## Previous build · 0.10.442
 
 [The Athens border at two distances](../evidence/circuit/annuals-442/beds.jpg) shows the old geometric stars above the new blooms. Twelve heads share one colour sheet and a matching relief map. Petal length, veins, pollen and folds come from a fixed seed, with separate drifts of colour across the bed. Performance mode keeps the cutout and skips the normal map. At long range the renderer uses the same head centres and shade with fewer triangles.
 

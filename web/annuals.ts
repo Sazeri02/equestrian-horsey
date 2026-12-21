@@ -1,6 +1,7 @@
 // One sheet of cut annuals per competition ring. The first twelve
-// squares are the three colour schemes. Three more are veined leaves.
-// Reserve the last square for untextured bark, boards and palm fronds.
+// squares are the three colour schemes. Two more are veined leaves.
+// The next contains a spray of three folded palm leaflets.
+// Reserve the last square for untextured bark, boards and stems.
 import * as T from 'three'
 import {clip,rand} from './mesh'
 
@@ -35,6 +36,28 @@ export function garden(){
     ink[4*k+2]=Math.round(clip(c,0,255));ink[4*k+3]=channel(alpha);h[k]=rise
    }
    if(cell===15){pixel(255,255,255,1,0);continue}
+   if(cell===14){
+    // Fan the tips apart while keeping all three stalks at the rachis.
+    // The midrib is raised above fine parallel veins on both sides.
+    const t=(y+.968)/1.95
+    let edge=-1,pigment=.57,fold=0
+    for(let blade=-1;blade<=1;blade++){
+     const s=t/(blade<0?.891:blade>0?.801:1)
+     if(s<0||s>=1)continue
+     const q=.616*blade*(.89+.26*t)+.067*Math.sin(t*4+blade)
+     const u=x-q
+     const w=.251*(1-.22*blade*blade)*Math.pow(Math.sin(Math.PI*s**.73),.61)
+     if(w-Math.abs(u)<edge)continue
+     edge=w-Math.abs(u)
+     const vein=Math.cos(113*u+1.8*s)
+     const ridge=Math.exp(-2800*u*u)
+     const tilt=clip(u/(w+.001),-1,1)
+     pigment=.69+.11*t+.115*tilt+.19*ridge+.036*vein+.045*r()
+     fold=1.9*(1-Math.abs(tilt))+.47*ridge+.057*vein
+    }
+    pixel(247*pigment,255*pigment,226*pigment,edge*45,fold)
+    continue
+   }
    if(cell>=12){
     const t=.5+y*.54,u=x+.071*Math.sin(4*t+phase)
     const width=.84*Math.pow(Math.max(0,Math.sin(Math.PI*clip(t)**(.85+.12*vein))),.65)

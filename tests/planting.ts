@@ -46,6 +46,26 @@ for(const low of [false,true]){
    let top=0
    for(let i=0;i<bloom;i++)top=Math.max(top,p.getY(idx[i]))
    assert.ok(top<.65)
+   // Tile 14 marks the three-blade sprays. The two root vertices
+   // must be held by the stem, even in the timber planters.
+   const uv=g.attributes.uv
+   let sprays=0
+   for(let j=0;j<p.count;j++){
+    const tile=4*Math.floor(uv.getY(j)*4)+Math.floor(uv.getX(j)*4)
+    if(tile!==14)continue
+    assert.ok(uv.getY(j)<.76&&uv.getY(j+7)>.99)
+    for(const edge of [j,j+1]){
+     let distance=Infinity
+     for(let k=j-1;k>=0&&k>j-160;k--){
+      if(uv.getX(k)!==.875||uv.getY(k)!==.875)continue
+      const d=Math.hypot(p.getX(edge)-p.getX(k),p.getY(edge)-p.getY(k),p.getZ(edge)-p.getZ(k))
+      distance=Math.min(distance,d)
+     }
+     assert.ok(distance<.016)
+    }
+    j+=7;sprays++
+   }
+   assert.equal(sprays,low?120:272)
   }
   const open=stop.scene!=='glass'&&stop.scene!=='hall'
   for(const bed of beds){

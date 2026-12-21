@@ -39,4 +39,15 @@ for(let tile=0;tile<16;tile++){
   patches+=area;relief+=folds
  }
 }
+// Check the cuts between leaflets at the base and near the tip.
+// Each spray has a common root but the blades split along its length.
+for(const row of [12,32,64,88,97]){
+ let runs=0,on=false
+ for(let x=0;x<128;x++){
+  const opaque=ink[4*((384+row)*512+256+x)+3]>76
+  if(opaque&&!on)runs++
+  on=opaque
+ }
+ assert.equal(runs,3,'Palm leaflets merged at '+row)
+}
 console.log({patches,relief})

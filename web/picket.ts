@@ -2,7 +2,9 @@ import {rand} from './mesh'
 
 // Small timber tubs among the open flower beds in Athens. Keep the trunk
 // and crown together so Trackside can omit both above the rosettes.
-export function tub(vertex:(x:number,y:number,z:number,color:number,b:number)=>number,ix:number[],low:boolean){
+type Corner=[x:number,y:number,z:number,color:number,b:number]
+export function tub(vertex:(...vertex:Corner)=>number,ix:number[],low:boolean,
+ leaf:(...vertex:[...Corner,cell:number,u:number,v:number])=>number){
  const trunk:number[]=[],far:number[]=[]
  const r=rand(5012),tau=2*Math.PI
  function radial(a:number,d:number,y:number,w:number,col:number,b:number){
@@ -71,12 +73,19 @@ export function tub(vertex:(x:number,y:number,z:number,color:number,b:number)=>n
   const drift=.129*(r()-.5),green=[0x396027,0x8ba441,0x598629,0x92ae53][i%4]
   const over=Math.min(1,Math.max(0,(d+u-.761)/.103))
   const fall=.08*t**3+(.095+.112*clump)*over
-  const n=radial(a,d,.217,0,0x233710,.56)
-  radial(a,d+u*.45,h-.044,-w,green,.64)
-  radial(a,d+u*.45,h-.017,w,green,1.05)
-  radial(a,d+u,h-fall,drift,green,1.24+.27*clump)
-  ix.push(n,n+1,n+2,n+2,n+1,n+3)
-  if(i%3===0)far.push(n,n+1,n+2,n+2,n+1,n+3)
+  // Carry each serrated leaf over the lip, keeping the centre of
+  // the arch and the wind shelter at the base of the trunk.
+  const dx=Math.cos(a),dz=Math.sin(a)
+  for(let j=0;j<3;j++)for(const side of [-1,1]){
+   const t=j/2,s=d+u*t,q=drift*t*t+side*w
+   const level=(j===0?.228:j===1?h-.018:h-fall)+.013*side
+   const n=leaf(s*dx-q*dz,level,s*dz+q*dx,green,.47+.85*t+.23*clump+.106*side,
+    12+i%2,side,j-1)
+   if(j&&side>0){
+    ix.push(n-3,n-2,n-1,n-1,n-2,n)
+    if(i%6===Math.floor(i/6)%6)far.push(n-3,n-2,n-1,n-1,n-2,n)
+   }
+  }
  }
  return {far,trunk}
 }

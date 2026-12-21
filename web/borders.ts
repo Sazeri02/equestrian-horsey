@@ -34,7 +34,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    return v.length/3-1
   }
   const tau=2*Math.PI
-  const timber=k===3?tub(vertex,ix,low):undefined
+  const timber=k===3?tub(vertex,ix,low,plant):undefined
   if(!timber)for(let j=0;j<=7;j++)for(let i=0;i<=32;i++){
    const a=i*tau/32,t=j/7,rad=1.15*Math.cos(t*1.53)
    const n=vertex(rad*Math.cos(a),.015+.34*Math.sin(t*1.53),rad*Math.sin(a),j<2?0x29371a:0x506129,.68+.35*r())
@@ -46,12 +46,13 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
   // copy of a bed flex independently without rebuilding its geometry.
   const start=v.length/3,fixed=ix.length
   const flex:number[]=[],flutter:number[]=[]
-  const leaves=low?14:21,pairs=low?8:12
+  const palm=rand(62912+k)
+  const leaves=low?12:17,pairs=low?5:8
   for(let i=0;i<leaves;i++){
    // The long outer leaves lean towards one side. The younger spears
    // reach up through the crown, exposing lighter yellow-green blades.
-   const a=i*2.4+.23*r(),h=i/leaves,d=Math.cos(a),e=Math.sin(a)
-   const L=.818-.48*h+.105*r()+.071*d,curve=.098*Math.sin(2*a+.72)
+   const a=i*2.4+.23*palm(),h=i/leaves,d=Math.cos(a),e=Math.sin(a)
+   const L=.818-.48*h+.105*palm()+.071*d,curve=.098*Math.sin(2*a+.72)
    const rise=.17*Math.cos(a-.36)+.09*Math.sin(3*a+1.6)
    const color=(h>.72?[0x73953b,0x8e9e42,0x659045,0x869333]:
     [0x295830,0x667a32,0x3c6d2d,0x768837])[(i+k)%4]
@@ -73,20 +74,28 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
     if(j)ix.push(n-2,n-1,n,n,n-1,n+1)
    }
    for(let j=0;j<pairs;j++)for(const side of [-1,1]){
-    const t=.113+.842*(j+(side>0?.41:0)+.21*(r()-.5))/pairs
-    const reach=(.093+.202*Math.sin(t*3.13))*(.74+.38*r())*(1-.18*h)
-    const w=reach*side,shift=(.076+.093*r())*(1-.47*t)
-    const tip=Math.min(1.059,t+shift)
-    const b=(.62+.71*t)*(.78+.36*r()),drop=reach*(.25+.64*r())
-    const width=(.41+.33*r())/pairs
-    // Stagger the tips and turn the last third of each blade down.
-    const n=point(t,0,0,b*.57)
-    point(t+shift*.28-width*.53,w*.35,drop*.07+.006,b*.77)
-    point(t+shift*.33+width*.55,w*.39,drop*.04-.008,b*1.12)
-    point(t+shift*.72-width*.23,w*.76,drop*.46,b*.96)
-    point(tip,w,drop,b*1.39)
-    if(side>0)ix.push(n,n+1,n+2,n+2,n+1,n+3,n+2,n+3,n+4)
-    else ix.push(n,n+2,n+1,n+2,n+3,n+1,n+2,n+4,n+3)
+    // Three narrow blades leave a short section of the centre rib.
+    // Align the inner edge to the same chord as the stem, then roll
+    // the outer one down and forward. Crosswind can twist each spray.
+    const span=.955/pairs,t=.045+span*j,mid=t+span*.5
+    const reach=(.092+.214*Math.sin(mid*3.13))*(.86+.32*palm())*(1-.17*h)
+    const forward=(.082+.081*palm())*(1-.86*mid)
+    const gain=(.72+.74*mid)*(.84+.31*palm()),drop=reach*(.39+.66*palm())
+    const roll=(.009+.019*palm())*side
+    const n=v.length/3
+    for(let row=0;row<=3;row++)for(const u of [-1,1]){
+     const s=row/3,root=t+span*(u+1)/2
+     const step=root+s*(forward+.066*span*u)
+     const w=side*(reach*s-.003*(1-s))
+     const l=point(step,w,s*(drop*s+roll*u-.034*(1-s)),gain*(.64+.76*s+.09*u))
+     uv[2*l]=(2.5+.492*u*side)/4
+     uv[2*l+1]=(3.5+.487*(2*s-1))/4
+     if(row&&u===1){
+      const a=n+row*2
+      if(side>0)ix.push(a-2,a,a-1,a-1,a,a+1)
+      else ix.push(a-2,a-1,a,a-1,a+1,a)
+     }
+    }
    }
   }
   const fronds=ix.splice(fixed)
@@ -100,7 +109,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    for(const t of [0,1])for(const u of [-1,1]){
     const s=.184*t-.076,w=u*.065+turn*(2*t-1)
     plant(x+dx*s-dz*w,h-.093*t+u*.014,z+dz*s+dx*w,
-     i%2?0x546e27:0x5c803a,.68+.17*t+.08*u,12+i%3,u,t*2-1)
+     i%2?0x546e27:0x5c803a,.68+.17*t+.08*u,12+i%2,u,t*2-1)
    }
    ix.push(n,n+1,n+2,n+2,n+1,n+3)
   }
@@ -127,7 +136,7 @@ export function borders(sc:T.Scene,c:Course,low:boolean){
    for(const side of [-1,1]){
     const q=a+side*(.6+.9*r()),dx=Math.cos(q),dz=Math.sin(q)
     const out=.071+.041*r(),width=.044+.023*r()
-    const cell=12+i%3,green=side>0?0x61803a:0x50762c
+    const cell=12+i%2,green=side>0?0x61803a:0x50762c
     const n=v.length/3
     const rows=low?1:2
     for(let j=0;j<=rows;j++)for(const u of [-1,1]){
