@@ -1,6 +1,16 @@
-# Development release · 0.10.373
+# Development release · 0.10.374
 
 ## Current build
+
+[Compare Aachen, Calgary, Doha and London](../evidence/circuit/skies-374/clouds.jpg). The previous sky is on the left in each pair. Each right-hand image uses the same camera, terrain and exposure. The stands are hidden for this comparison.
+
+The [cloud baker](../tools/clouds.cpp) traces a path through a three-dimensional density field for each direction on the dome. It samples back towards the sun to calculate the shadow within a cloud. The wind profile, cloud base, layer thickness and colours vary across the circuit. These are static skies. Their shadows do not move over the course.
+
+There are nine venue skies, including the view through the glass in Paris. Geneva has a solid ceiling. Two more skies cover floodlit Athens and the lower sun in dressage. Compact scenery uses a 1536-pixel dome and full scenery uses 3584 pixels. The generated sky is still available if an image fails to load. The eleven WebP files add about 1.5 MiB to the offline pack.
+
+Rebuild on Linux with GCC, OpenMP and libwebp.so.7 using `bash tools/bake-skies.sh`. With the development server on port 5173, run `node tests/volume-sky.mjs` and `GPU=1 LOW=1 node tests/volume-sky.mjs`. Each checks the orientation, range and longitude seam after decoding the textures in Chromium. Use `FALLBACK=1` to see the generated skies.
+
+## Previous build · 0.10.373
 
 [Elena before and after](../evidence/circuit/portraits-373/elena.jpg) shows the previous sculpt in the top row. [All three riders](../evidence/circuit/portraits-373/riders.jpg) use the same studio light and camera. Each has a different nose bridge and tip, brow ridge, cheek contour, mouth and eye tilt. The eye now curves forward between the corners. In full detail, tapered upper and lower lashes grow from the moving lid edges.
 

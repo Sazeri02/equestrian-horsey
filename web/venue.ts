@@ -127,7 +127,7 @@ function soil(sand:boolean,xc:boolean){
  tex.colorSpace=T.SRGBColorSpace
  tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;return tex
 }
-function illumination(c:Course){
+export function illumination(c:Course){
  const site=c.circuit?.site??0,scene=stops[site].scene
  const late=['alpine','villa','royal'].includes(scene),soft=scene==='iron'||scene==='glass'
  const sun=c.night?bankAxis(1,-1):daylightAxis(site,c.mode===1)

@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.373** reshapes all three riders’ faces. [Compare Elena before and after](evidence/circuit/portraits-373/elena.jpg) · [See all three riders](evidence/circuit/portraits-373/riders.jpg)
+**Development build 0.10.374** adds [eleven skies](docs/release.md) with clouds lit through their full depth. [Compare four venues](evidence/circuit/skies-374/clouds.jpg)
+
+Build 0.10.373 reshapes all three riders’ faces. [Compare Elena before and after](evidence/circuit/portraits-373/elena.jpg) · [See all three riders](evidence/circuit/portraits-373/riders.jpg)
 
 Build 0.10.372 adds [ray-traced diffuse lighting for the stands](docs/release.md) at course load. Cinematic also picks up colour and shadow from nearby moving surfaces on WebGL 2 and WebGPU.
 

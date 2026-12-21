@@ -1,3 +1,5 @@
+export {loadSkies} from './sky-atlas'
+import {volumeSky} from './sky-atlas'
 import * as T from 'three'
 import {clip,rand,V,mesh} from './mesh'
 
@@ -243,8 +245,10 @@ export function moonlight(){
 export function atmosphere(sky:T.Group,site:number,night:boolean,light:Light,low:boolean){
  sky.userData.horizon=true
  if(night&&site===0)sky.add(moonlight())
- const width=low?1536:2560
- const tex=new T.DataTexture(skyPixels(site,night,light,width),width,width/4)
+ const plate=volumeSky(site,night,light.sun,low)
+ const width=plate?.width??(low?1536:2560)
+ const tex=new T.DataTexture(plate?.rgba??skyPixels(site,night,light,width),width,width/4)
+ tex.name=plate?'Volume sky '+plate.id:'Procedural sky'
  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping
  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter
  tex.generateMipmaps=true;tex.needsUpdate=true
