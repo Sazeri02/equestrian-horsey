@@ -1,3 +1,4 @@
+import {dates} from './dates'
 import {salons} from './salon'
 import {standards} from './standards'
 import {parade,printFlag} from './home-colours'
@@ -646,6 +647,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
    flags.push({x:c*x-(d+15.62)*s,y:base,z:-s*x-(d+15.62)*c,turn,phase:r()*PI*2,width:flyLength,band:parade(room,course.circuit?.site??0,side,i)})
   }
  }
+ const palms=room==='crescent'?dates(sc,land,low):undefined
  const cabinet=group(solid,athens?scoreOffset:0)
  // Catwalk, working access ladder and cabinet supports at the timing end.
  for(const j of [-1,1]){
@@ -674,6 +676,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  let frame=-1
  return (tick:number)=>{
   banners?.(tick)
+  palms?.(tick)
   fly?.(tick/120)
   const clothTick=Math.floor(tick/5)
   if(frame!==clothTick){frame=clothTick;drape(frame/24);rail?.(frame/24)}

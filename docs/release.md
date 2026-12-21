@@ -1,6 +1,16 @@
-# Development release · 0.10.427
+# Development release · 0.10.428
 
 ## Current build
+
+### Planting at Al Shaqab
+
+Sixteen date palms stand between the banks of seats. Their roots follow the highest actual ground triangle, including the intersection of the two north banks. Each crown has two ranks of narrow blades per frond. The stems taper under the new spears and the lowest fronds hang below the crown. The leaves move on the same replay clock as the course planting.
+
+* [At the finish](../evidence/circuit/dates-428/finish.jpg) and [beside the south tents](../evidence/circuit/dates-428/south.jpg), before and after.
+* `tests/dates.ts` checks the trunks above and below the soil with 128 rays per detail setting and compares the wind state after a seek. Compact planting uses 20,048 triangles across all four corners, full planting 75,616.
+* A soft footprint on the soil projects each crown away from the nearest tower. It follows the layout at load time. Individual leaves do not cast moving shadows.
+
+## Previous build · 0.10.427
 
 ### The viewing gallery at blue hour
 
