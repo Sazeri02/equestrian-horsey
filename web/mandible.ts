@@ -9,6 +9,15 @@ const sections=[
   [.003,.002,.076,.092],[.021,.001,.079,.097],[.046,-.002,.083,.101],
   [.072,-.006,.083,.093],[.103,-.013,.072,.08],[.133,-.015,.044,.047],[.144,-.016,.002,.002]
  ]
+// The masseters set the rear angle of the jaw. The chin narrows
+// separately below the premolars. Keep the neck transition on these
+// same transverse sections so it can follow a turned head.
+export function jawWidth(y:number,which:number){
+ const angle=bell(y+.064,.023),chin=bell(y+.086,.015)
+ const cheek=bell(y+.017,.012)
+ return 1+[.011,.083,-.047][which]*angle+[.032,.117,-.068][which]*chin
+  +[.022,-.015,.017][which]*cheek
+}
 export function shape(y:number,which:number){
   let n=0
   while(n<sections.length-2&&y>sections[n+1][0])n++
@@ -16,7 +25,7 @@ export function shape(y:number,which:number){
   return [1,2,3].map(j=>{
    const m=sections[n-1]||a,p=sections[n+2]||b
    const da=(b[j]-m[j])*span/(b[0]-m[0]),db=(p[j]-a[j])*span/(p[0]-a[0])
-   const width=j===2?1+[0,.053,-.031][which]*bell(y+.057,.04):1
+   const width=j===2?jawWidth(y,which):1
    return width*(a[j]+(b[j]-a[j])*t*t*(3-2*t)+t*(1-t)*(da*(1-t)-db*t))
   })
  }

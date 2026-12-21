@@ -1,13 +1,21 @@
+import {jawWidth} from './mandible'
 import * as T from 'three'
 import {V,clip} from './mesh'
 
 // A rolled edge either side of the woven face. Keep the ribbon frame
 // perpendicular to the path where the strap turns under the chin.
-export function webbing(side:number,low:boolean,keeper:boolean){
+export function webbing(side:number,low:boolean,keeper:boolean,which=0){
  const path=keeper?
   [[.023,.044,.087],[.022,.01,.081],[.021,-.013,.078],[.018,-.037,.074],[.026,-.066,.058],[.04,-.087,.038],[.048,-.099,.021],[.049,-.101,-.001]]:
   [[-.073,.043,.084],[-.047,-.011,.083],[-.015,-.039,.077],[.002,-.043,.074],[.018,-.039,.074]]
  const w=keeper?.0061:.0051
+ // Adjust the guiding knots before computing the tangent so the
+ // rolled edges of the webbing turn smoothly beneath each jaw.
+ if(keeper){
+  path[4][2]=.0568*jawWidth(-.066,which)
+  path[5][2]=.0388*jawWidth(-.087,which)
+  path[6][2]=.021*jawWidth(-.097,which)
+ }
  const spline=new T.CatmullRomCurve3(path.map(([x,y,z])=>V(x,y,side*z)))
  const pos:number[]=[],idx:number[]=[],rgb:number[]=[]
  const edge=1-.00062/w

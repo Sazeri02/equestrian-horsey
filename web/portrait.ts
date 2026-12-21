@@ -108,9 +108,19 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
     +.0012*bell(a-.017,.008)*bell(y+.06,.006)
     -.0012*bell(a-.014,.011)*bell(y+.07,.005)
     +.00073*bell(z-.002,.009)*bell(y+.081,.012)
-  const dx=midFace+muzzle+nose+orbit-.0102*eye+[.006,.0054,.0069][which]*cheek+[.0048,.0064,.0042][which]*brow-.00088*trough-[.0034,.0017,.0042][which]*jaw+.0011*philtrum+lips+chin-.00122*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
+  // Change the width of the chin pad and the plane leading from
+  // the cheekbone to the angle of the jaw. Leave the central lip
+  // profile and the base of the chin on their fitting landmarks.
+  const contour=ramp(a,.004,.024)*(
+    [.0011,.0056,-.0017][which]*bell(a-.027,.017)*bell(y+.079,.015)
+   +[.0012,.0035,-.0018][which]*bell(a-.044,.018)*bell(y+.067,.018)
+   +[.0018,-.0016,.0003][which]*bell(a-.042,.018)*bell(y+.034,.014)
+   +[.0002,.0006,.0025][which]*bell(a-.045,.017)*bell(y+.013,.011)
+   +[.0013,.0025,.0009][which]*bell(a-.023,.009)*bell(y+.052,.006)
+   +[.0009,.0012,.001][which]*corner)
+  const dx=contour+midFace+muzzle+nose+orbit-.0102*eye+[.006,.0054,.0069][which]*cheek+[.0048,.0064,.0042][which]*brow-.00088*trough-[.0034,.0017,.0042][which]*jaw+.0011*philtrum+lips+chin-.00122*fold+.002*bell(a-.022,.016)*bell(y+.045,.01)
   const shade=1-.33*upperFold-.109*lowerFold-.37*eye-.126*brow-.105*trough-.36*bell(y+.035,.0043)*bell(a,.015)-.175*fold-.29*sulcus-.99*nostril-.095*bell(nostrilLine,.0035)*bell(radius-bore,.005)
-   -.11*bell(a-.017,.003)*bell(y+.031,.005)-.092*bell(y+.065,.0058)*bell(a,.017)-.33*corner
+   -.11*bell(a-.017,.003)*bell(y+.031,.005)-.092*bell(y+.065,.0058)*bell(a,.017)-[.245,.26,.21][which]*corner
   return {dx,shade:Math.max(.037,shade),cheek,top,bottom,split,wing,eye,trough}
  }
  function xAt(y:number,z:number){
@@ -424,7 +434,7 @@ export function portrait(face:T.Group,which:number,low:boolean,silk:T.Material,f
    }
    comb(0);blinkers.push(comb)
   }
-  mesh(hat,webbing(side,low,true),black)
+  mesh(hat,webbing(side,low,true,which),black)
   mesh(hat,webbing(side,low,false),black)
   oval(hat,0x302c2c,.018,-.039,z(.075),.009,.009,.004)
   oval(hat,0x8d7e6c,.018,-.039,z(.079),.0025,.0025,.0014)

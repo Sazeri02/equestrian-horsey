@@ -229,8 +229,8 @@ for(const low of [false,true]){
 
 // The outside of the webbing turns below the jaw. A twist near the
 // centreline can flip individual faces on the rolled edge.
-for(const low of [true,false])for(const side of [-1,1])for(const keeper of [false,true]){
- const g=webbing(side,low,keeper),idx=g.index!
+for(const low of [true,false])for(const side of [-1,1])for(const keeper of [false,true])for(const who of keeper?[0,1,2]:[0]){
+ const g=webbing(side,low,keeper,who),idx=g.index!
  const {position:p,normal:n,color:c}=g.attributes
  assert.equal(p.count,c.count)
  assert(g.userData.preserveTint&&c.array.every(x=>x>0&&x<.12))

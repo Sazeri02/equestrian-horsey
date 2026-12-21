@@ -1,6 +1,12 @@
-# Development release · 0.10.407
+# Development release · 0.10.408
 
 ## Current build
+
+The cheeks, angle of the jaw and chin have separate profiles for each rider. The neck uses the same cross sections when the head turns. The strap bends around the lower jaw before passing under the chin. The [three riders](../evidence/circuit/jaw-408/faces.jpg) and [Marcus’s profile](../evidence/circuit/jaw-408/marcus.jpg) compare the same lighting and camera positions before and after.
+
+The strap test checks 3,942 points on the visible face of the lower webbing at rest, in concentration and on exhalation. The minimum clearance across all three riders and both detail levels was 1.08 mm. The helmet check now covers each of the three strap curves.
+
+## Previous build · 0.10.407
 
 The moving shadow camera covers a short stretch of track. In Paris a distant fence now casts a filtered imprint that blends with the live shadow as the pair approaches. The map updates once a fallen rail comes to rest, and again when the replay returns to the raised pole. Perimeter rail shadows leave the approach open. [Fence one in Paris](../evidence/circuit/poles-407/paris.jpg) shows the difference from the same elevated position.
 

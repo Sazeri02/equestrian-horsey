@@ -105,6 +105,7 @@ npx --no-install tsx tests/visor.ts
 npx --no-install tsx tests/waterline.ts
 npx --no-install tsx tests/auricle.ts
 npx --no-install tsx tests/expression.ts
+npx --no-install tsx tests/jaw-fit.ts
 npx --no-install tsx tests/eyeline.ts
 npx --no-install tsx tests/steward.ts
 npx --no-install tsx tests/settle.ts
