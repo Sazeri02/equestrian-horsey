@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.385** lets each front fetlock yield on its own landing beat, with more travel on the leg that carries the horse into the next stride.
+**Development build 0.10.386** rebuilds Calgary’s [timber lodges](evidence/circuit/lodge-386/timber.jpg) and [clock towers](evidence/circuit/lodge-386/clock.jpg) under the late sun.
+
+Build 0.10.385 lets each front fetlock yield on its own landing beat, with more travel on the leg that carries the horse into the next stride.
 
 Build 0.10.384 adds reflector bowls and steel access platforms to the daylight towers. [Compare the mast from the riding line](evidence/circuit/masts-384/gantry.jpg)
 

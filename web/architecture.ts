@@ -1,3 +1,4 @@
+import {lodge,lodgeClock} from './lodge'
 import {glazing,pane} from './glazing'
 import {pressLip} from './arena-light'
 import * as T from 'three'
@@ -393,20 +394,9 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
    for(let i=0;i<n;i++){
     const p=group(g,(i-(n-1)/2)*17,0,0)
     gallery(p,8.5,13,0xa47a53,0x553422,1)
-    for(const j of [-1,1]){
-     span(p,trim,0,19,9*j,12.5,-24,.66,16)
-     span(p,ivory,0,19,9*j,12.5,-15.92,.43,.29)
-     for(let k=1;k<=7;k++)box(p,0x55301c,k*j,12.75+(8-k)*.35,-20,.94,(8-k)*.7,1)
-     box(p,0x4c301b,j*7.9,7,-17,.53,13,.47)
-    }
+    lodge(p,trim,273+side*57+i*3389,!long&&i===(n-1)/2,i===0?-1:i===n-1?1:0)
    }
-   if(!long){
-    box(g,ivory,0,13,-18,7,25,6)
-    rod(g,trim,V(0,25,-18),V(0,33,-18),5.64,.08,4).rotation.y=PI/4
-    hoop(g,ink,0,22,-14.89,2.45,.23)
-    for(let i=0;i<12;i++)box(g,ink,1.95*cos(i*PI/6),22+1.95*sin(i*PI/6),-14.86,.21,.21,.14)
-    span(g,ink,0,22,-1.25,23,-14.76,.18,.14);span(g,ink,0,22,1.84,22.45,-14.76,.14,.14)
-   }
+   if(!long)lodgeClock(g,trim)
   }else if(scene==='iron'){
    gallery(g,w,15,0xa45a42,ivory)
    if(long){

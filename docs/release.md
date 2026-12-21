@@ -1,6 +1,12 @@
-# Development release · 0.10.385
+# Development release · 0.10.386
 
 ## Current build
+
+Continuous boards close the gaps in the twenty-four gables. King posts and timber braces stand in front of recessed attic windows. Ridges, metal seams, gutters, chimneys, balconies and flower boxes break up the roofline. Both clock towers have louvred fronts, deep dials, a lantern and a weather vane. The hands are architectural details and the electronic board remains the competition timer.
+
+Seventy-one guests watch from the balconies, turning their heads and shoulders with the horse. They share a single draw. `npx tsx tests/lodge.ts` probes the gables with 10,014 rays and checks both levels of detail, clearances and guest spacing. Both WebGL and WebGPU returned to the original image after a camera cut. See [the long side](../evidence/circuit/lodge-386/timber.jpg) and [timing end](../evidence/circuit/lodge-386/clock.jpg) before and after, with [a closer view of the tower](../evidence/circuit/lodge-386/lantern.jpg).
+
+## Previous build · 0.10.385
 
 On revision 20 rides, the forelegs absorb landing in sequence. The approach speed controls the length of each compression and release. Velocity normal to the ground sets peak deflection. On cross-country the estimate includes the change of elevation and the local grade. The rigid shoe stays on its existing contact transform. Earlier rides retain the old flexion, and scores and rail decisions are unchanged.
 

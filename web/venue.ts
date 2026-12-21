@@ -36,6 +36,7 @@ import {decorateWing,filler,marker,wingStyle} from './wings'
 import {cabinet,scoreOffset,timingEnd} from './timing'
 import {arenaLight,seatLight,terraceLight} from './arena-light'
 import {galleryShade} from './gallery-shade'
+import {lodgeGuests} from './lodge'
 import {architecture} from './architecture'
 import {stops} from '../content/circuit'
 import {lightBank,bankAxis,relief} from './floodlights'
@@ -496,6 +497,7 @@ function stands(sc:T.Scene,c:Course,performanceMode:boolean){
    }
   }
  }
+ if(stop.scene==='alpine'&&!dress)guests.push(...lodgeGuests())
  const crowd=terraces(sc,c,performanceMode,bays,guests)
  const press=dress?undefined:photographers(sc),flags=handFlags(sc,bays,c)
  const seating=(s:Float32Array,touchdown:number)=>{crowd(s,touchdown);press?.(s);flags?.(s)}

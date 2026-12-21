@@ -5,7 +5,7 @@ import type {Patron} from './terrace'
 
 // One skin for both viewing platforms. The shoes and hips live in deck
 // coordinates. The torso can turn into a pan while the feet stay planted.
-export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[][]){
+export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[][],balcony=false){
  const pos:number[]=[],rgb:number[]=[],normal:number[]=[],indices:number[]=[],weights:number[]=[],bones:number[]=[]
  const box=new T.Box3(),tint=new T.Color(),rig:T.Bone[]=[]
  const {sin,cos}=Math
@@ -14,7 +14,7 @@ export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[
   const design=appearance(phase)
   const tone=new T.Color(palette[p.shirt][k])
   tone.offsetHSL(.042*cos(phase*5),.065*sin(phase*3),.084*cos(phase*2))
-  const suit=figure(k,low,false,false,tone.getHex(),design,true)
+  const suit=figure(k,low||balcony,low&&balcony,false,tone.getHex(),design,true)
   const feet=new T.Bone(),body=new T.Bone(),head=new T.Bone()
   rig.push(feet,body,head)
   for(const [slot,g] of [suit.base,suit.body,suit.head].entries()){
@@ -50,7 +50,7 @@ export function deckParty(sc:T.Scene,guests:Patron[],low:boolean,palette:number[
  geo.setAttribute('skinWeight',new T.Float32BufferAttribute(weights,4))
  geo.setIndex(indices)
  const deck=new T.SkinnedMesh(geo,new T.MeshLambertMaterial({vertexColors:true}))
- deck.name='Collecting ring guests'
+ deck.name=balcony?'Lodge balconies':'Collecting ring guests'
  deck.userData.patrons=guests.length
  for(const part of parts)deck.add(part.feet)
  // The vertices are already relative to their respective joints.

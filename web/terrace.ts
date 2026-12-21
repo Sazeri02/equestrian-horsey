@@ -738,7 +738,7 @@ export function terraces(sc:T.Scene,c:Course,low:boolean,bays:Bay[],guests:Patro
   }
   sc.add(m);return m
  }
- const guestsAt=guests.length?deckParty(sc,guests,low,palette):undefined
+ const guestsAt=guests.length?deckParty(sc,guests,low,palette,stops[c.circuit?.site??0].scene==='alpine'):undefined
  const front=bays.map(b=>{
   const depth=low?3:4
   const people=b.people.filter(p=>p.row<depth)
