@@ -69,7 +69,7 @@ export function expressionAt(t:number,which:number,effort:number,contact:number,
 
 // The iris coordinates are in globe radii. The steeper corneal cap
 // turns with the eye, so its centre moves less than the pupil does.
-export const globeRadius=.0119,corneaRadius=.0078,glintVariance=[.00155,.0036] as const
+export const globeRadius=.0119,corneaRadius=.0078,glintVariance=[.00092,.00236] as const
 
 // Bake the folds of the iris once in linear colour. The collarette is
 // scalloped where the fibres fan out, with a few deeper, cooler crypts.
@@ -119,11 +119,14 @@ export function cornea(axis:T.Vector2){
    // as the pupil moves up and down beneath it.
    float radiusEye=length(eyeUV);
    float footprintEye=max(.023,.56*fwidth(radiusEye));
-   float fillEye=1.41-.56*smoothstep(-.16,.25,eyeUV.x+eyeAxis.x);
+   float fillEye=1.19-.63*smoothstep(-.21,.24,eyeUV.x+eyeAxis.x);
    diffuseColor.rgb*=mix(1.,fillEye,eyeIris.a);
    vec3 irisEye=eyeIris.rgb*texture2D(irisDetail,fibreUV/1.12+.5).rgb*(2.*fillEye);
    irisEye=mix(irisEye,vec3(.0057,.0042,.0039),1.-smoothstep(.245-footprintEye,.245+footprintEye,radiusEye));
    diffuseColor.rgb=mix(diffuseColor.rgb,irisEye,eyeIris.a*(1.-smoothstep(.49-footprintEye,.54+footprintEye,radiusEye)));
+  `).replace('#include <roughnessmap_fragment>',`
+   #include <roughnessmap_fragment>
+   roughnessFactor=.63-.12*eyeWet;
   `).replace('#include <opaque_fragment>',`
    vec3 view=normalize(eyeRay);
    vec3 sphere=normalize(vec3(sqrt(max(.03,1.-dot(eyeUV,eyeUV))),eyeUV));
@@ -139,7 +142,7 @@ export function cornea(axis:T.Vector2){
    vec2 ratioEye=sourceEye/varianceEye;
    float gloss=exp(-.5*dot(deltaEye,deltaEye/varianceEye))*sqrt(ratioEye.x*ratioEye.y);
    vec2 hazeEye=(deltaEye-vec2(-.018,.074))*vec2(9.,4.7);
-   gloss=(.69*gloss+.085*exp(-dot(hazeEye,hazeEye)))*(1.-smoothstep(.43,.54,radiusEye));
+   gloss=(1.57*gloss+.064*exp(-dot(hazeEye,hazeEye)))*(1.-smoothstep(.43,.54,radiusEye));
    float sky=max(0.,reflect(-view,sphere).y);
    float wet=smoothstep(-.11,.24,view.x)*eyeWet;
    outgoingLight+=vec3(.84,.93,1.)*(gloss+.074*sky*sky)*wet;

@@ -1,6 +1,7 @@
+import {scatter,distortion,power} from './skin-light'
 import {pigment as grainMap} from './coat'
 import {corneaRadius,globeRadius,glintVariance,irisDetail} from './expression'
-import {MeshStandardNodeMaterial} from 'three/webgpu'
+import {MeshSSSNodeMaterial,MeshStandardNodeMaterial} from 'three/webgpu'
 import {output,uniform,texture,vertexColor,lightPosition,lightTargetPosition,attribute,cameraPosition,cameraWorldMatrix,dFdx,dFdy,float,fwidth,materialColor,mix,modelWorldMatrixInverse,normalViewGeometry,positionGeometry,positionLocal,positionView,positionViewDirection,smoothstep,uv,vec2,vec3,vec4} from 'three/tsl'
 import type {Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} from 'three'
 
@@ -9,7 +10,12 @@ import type {Vector2,Matrix4,DirectionalLight,Group,Mesh,MeshStandardMaterial} f
 export function complexion(face:Group,key:DirectionalLight){
  const skin=face.getObjectByName('Complexion') as Mesh
  const base=skin.material as MeshStandardMaterial
- const m=new MeshStandardNodeMaterial()
+ const m=new MeshSSSNodeMaterial()
+ m.thicknessColorNode=vec3(...scatter).mul(attribute('transmissionWeight','float'))
+ m.thicknessDistortionNode.value=distortion
+ m.thicknessPowerNode.value=power
+ m.thicknessScaleNode.value=1
+ m.thicknessAttenuationNode.value=1
  m.vertexColors=true
  m.map=base.map
  const h=positionGeometry,az=h.z.abs()
@@ -39,7 +45,7 @@ export function complexion(face:Group,key:DirectionalLight){
  const cleft=h.y.add(.067).abs().mul(218).pow(2).add(az.mul(57).pow(2)).negate().exp()
  const corner=h.y.add(.053).abs().mul(255).pow(2).add(az.sub(.022).abs().mul(272).pow(2)).negate().exp()
  const red=h.y.add(.055).abs().mul(152).pow(2).add(az.mul(46).pow(4)).negate().exp()
- const line=h.z.mul(2880).add(h.y.mul(212).sin().mul(3)).sin().mul(fade).mul(red)
+ const line=h.z.mul(2880).add(h.y.mul(212).sin().mul(1.43)).add(h.z.mul(631).cos().mul(1.61)).sin().mul(fade).mul(red)
  // The mouth darkens as the lower roll drops away from the upper.
  const opening=uniform(skin.userData.opening as Vector2).x
  const seam=h.y.add(.053).add(az.sub(.011).abs().div(.006).pow(2).negate().exp().mul(.00076))
@@ -48,15 +54,15 @@ export function complexion(face:Group,key:DirectionalLight){
  const gap=smoothstep(.00058,.00162,seam.abs()).oneMinus()
  const inside=mask.mul(gap).mul(smoothstep(.008,.019,az).oneMinus()).mul(opening)
   .mul(smoothstep(.0016,.0045,fwidth(seam)).oneMinus())
- m.colorNode=materialColor.rgb.mul(vec3(.05,.084,.102).mul(pigment).add(1))
+ m.colorNode=materialColor.rgb.mul(vec3(.029,.055,.073).mul(pigment).add(1))
   .mul(hollow.mul(.157).add(cleft.mul(.24)).add(corner.mul(.33)).add(line.mul(.063)).mul(mask).oneMinus())
   .mul(mix(vec3(1),vec3(1.074,.884,.888),red.mul(mask)))
   .mul(vec3(.12,.092,.05).mul(visor).oneMinus())
   .mul(vec3(.074,.125,.083).mul(socket).mul(mask).oneMinus())
-  .mul(temple.mul(.135).add(visor.mul(.215)).add(shade.mul(.104)).sub(fade.mul(pore).mul(.102)).oneMinus())
+  .mul(temple.mul(.135).add(visor.mul(.215)).add(shade.mul(.104)).sub(fade.mul(pore).mul(.078)).oneMinus())
   .mul(vec3(.76,1,.91).mul(crease.mul(.24).add(under.mul(.12))).mul(mask).oneMinus())
  m.outputNode=output.mul(vec4(vec3(.85,.916,.89).mul(inside).oneMinus(),1))
- m.roughnessNode=float(base.roughness).sub(mask.mul(n.mul(.17).add(c.mul(.115)).add(lip.mul(.209)).sub(fade.mul(pore).mul(.061))))
+ m.roughnessNode=float(base.roughness).sub(mask.mul(n.mul(.115).add(c.mul(.081)).add(lip.mul(.168)).sub(fade.mul(pore).mul(.061))))
  const dx=dFdx(positionView),dy=dFdy(positionView),normal=normalViewGeometry
  const tx=dy.cross(normal),ty=normal.cross(dx),area=dx.dot(tx)
  const sx=dFdx(pore).mul(fade).add(dFdx(pigment).mul(.33)),sy=dFdy(pore).mul(fade).add(dFdy(pigment).mul(.33))
@@ -67,7 +73,7 @@ export function complexion(face:Group,key:DirectionalLight){
  const sky=cameraWorldMatrix.mul(vec4(positionViewDirection.negate().reflect(bent),0)).y
  m.emissiveNode=vec3(.095,.037,.024).mul(grazing.mul(grazing)).mul(visor.oneMinus())
   .add(vec3(.028,.012,.008).mul(mask).mul(c.add(lip.mul(.28))))
-  .add(vec3(.84,.91,1).mul(mask).mul(smoothstep(-.05,.9,sky)).mul(c.mul(.016).add(n.mul(.027)).add(lip.mul(.024))).mul(visor.oneMinus()))
+  .add(vec3(.84,.91,1).mul(mask).mul(smoothstep(-.05,.9,sky)).mul(c.mul(.010).add(n.mul(.013)).add(lip.mul(.019))).mul(visor.oneMinus()))
  // A 28 m shadow map cannot resolve the few centimetres between
  // visor and brow. Intersect a head-local sun ray with the underside
  // of the peak and the crown. Retain a little of the scene shadow.
@@ -107,7 +113,7 @@ export function complexion(face:Group,key:DirectionalLight){
   const eye=face.getObjectByName(side+' eyelids') as Mesh
   const old=eye.material as MeshStandardMaterial
   const coat=new MeshStandardNodeMaterial()
-  coat.roughness=old.roughness;coat.transparent=true;coat.vertexColors=false;coat.depthWrite=false
+  coat.roughnessNode=float(.63).sub(attribute('wetness','float').mul(.12));coat.transparent=true;coat.vertexColors=false;coat.depthWrite=false
   const view=modelWorldMatrixInverse.mul(vec4(cameraPosition,1)).xyz.sub(positionLocal).normalize()
   const at=uv(),sphere=vec3(at.dot(at).oneMinus().max(.03).sqrt(),at).normalize()
   // Match the fragment-space pupil and limbal ring in cornea().
@@ -115,7 +121,7 @@ export function complexion(face:Group,key:DirectionalLight){
   const radius=at.length(),pixel=fwidth(radius).mul(.56).max(.023)
   const axis=uniform(eye.userData.eyeAxis as Vector2)
   const fibreUV=mix(at,vec2(at.y.negate(),at.x),positionGeometry.z.sign().add(1).mul(.5))
-  const fill=float(1.41).sub(smoothstep(-.16,.25,at.x.add(axis.x)).mul(.56))
+  const fill=float(1.19).sub(smoothstep(-.21,.24,at.x.add(axis.x)).mul(.63))
   const iris=tint.rgb.mul(texture(irisDetail,fibreUV.div(1.12).add(.5)).rgb).mul(fill.mul(2))
   const pupil=mix(iris,vec3(.0057,.0042,.0039),smoothstep(float(.245).sub(pixel),pixel.add(.245),radius).oneMinus())
   const weight=tint.w.mul(smoothstep(float(.49).sub(pixel),pixel.add(.54),radius).oneMinus())
@@ -130,7 +136,7 @@ export function complexion(face:Group,key:DirectionalLight){
   const ratio=source.div(variance)
   const core=delta.dot(delta.div(variance)).mul(-.5).exp().mul(ratio.x.mul(ratio.y).sqrt())
   const haze=delta.sub(vec2(-.018,.074)).mul(vec2(9,4.7))
-  const gloss=core.mul(.69).add(haze.dot(haze).negate().exp().mul(.085)).mul(smoothstep(.43,.54,radius).oneMinus())
+  const gloss=core.mul(1.57).add(haze.dot(haze).negate().exp().mul(.064)).mul(smoothstep(.43,.54,radius).oneMinus())
   const light=view.negate().reflect(sphere).y.max(0)
   const wet=smoothstep(-.11,.24,view.x).mul(attribute('wetness','float'))
   coat.emissiveNode=vec3(.84,.93,1).mul(gloss.add(light.mul(light).mul(.074))).mul(wet)

@@ -1,6 +1,14 @@
-# Development release · 0.10.372
+# Development release · 0.10.373
 
 ## Current build
+
+[Elena before and after](../evidence/circuit/portraits-373/elena.jpg) shows the previous sculpt in the top row. [All three riders](../evidence/circuit/portraits-373/riders.jpg) use the same studio light and camera. Each has a different nose bridge and tip, brow ridge, cheek contour, mouth and eye tilt. The eye now curves forward between the corners. In full detail, tapered upper and lower lashes grow from the moving lid edges.
+
+The ear rims, nose and lips transmit a little warm light when lit from behind. WebGL and WebGPU use the same painted thickness approximation and lobe. The eyeball and the dry lid now reflect light differently. The small reflection in the pupil still represents a fixed light source.
+
+With the development server on port 5173, run `node tests/portrait-studio.mjs`. Set `GPU=1` for WebGPU or `LOW=1` for Performance geometry. The front view of each rider must return to the same pixels after a blink. `tests/expression.ts` checks eye curvature and the thin skin mask at both resolutions in addition to the expression and jaw checks.
+
+## Previous build · 0.10.372
 
 Each venue traces rays through a one-metre grid of the stands when a course loads. A ray can escape to the sky, hit the ground or return diffuse light from a wall, roof or other opaque surface within 22 metres. The result colours the architecture, including surfaces outside the current view. The compact scenery path uses 12 rays per probe direction and full detail uses 28. Transparent panels, fine trim, spectators and the moving pair do not block these rays.
 

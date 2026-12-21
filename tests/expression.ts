@@ -69,6 +69,27 @@ for(const low of [false,true])for(const rider of [0,1,2]){
   }
   if(p.getX(i)<0)assert.equal(uv.getY(i),0)
  }
+ // A flat recess slopes away from the nose all the way across the iris.
+ // The exposed globe should instead project ahead of that chord.
+ const rows=low?12:24,cols=low?22:48
+ for(const name of ['Left eyelids','Right eyelids']){
+  const lid=(face.getObjectByName(name) as Mesh).geometry.attributes.position
+  const at=(i:number)=>lid.getX((cols/2+i)*(rows+1)+Math.round(5*rows/12))
+  const half=Math.round(cols/4)
+  const depth=at(0)-.5*(at(-half)+at(half))
+  assert(depth>.001&&depth<.004)
+ }
+ const thin=g.attributes.transmissionWeight
+ assert.equal(thin.count,p.count)
+ let rim=0,tip=0
+ for(let i=0;i<p.count;i++){
+  const value=thin.getX(i)
+  assert(value>=0&&value<=1)
+  if(Math.abs(p.getZ(i))>.084&&value>.53)rim++
+  if(p.getX(i)>.107&&value>.36)tip++
+  if(p.getX(i)<0&&Math.abs(p.getZ(i))<.07)assert.equal(value,0)
+ }
+ assert(rim>100&&tip>10)
  const margin=eye.geometry.attributes.color
  assert.equal(margin.itemSize,4)
  const mid=Math.floor(margin.count/2)
