@@ -1,3 +1,4 @@
+import {salons} from './salon'
 import {standards} from './standards'
 import {parade,printFlag} from './home-colours'
 import {arenaLight,westLane,pavilionShadow,seatLight,terraceLight} from './arena-light'
@@ -410,25 +411,6 @@ export function earth(st:T.Group,a:number,b:number,cap:number,low:boolean,grass:
  m.castShadow=false;m.receiveShadow=false;m.name='Grass bank'
 }
 
-// The warm-up end of each hall is recessed on both sides of the
-// horse passage. Fronts sit behind the three metre rail apron.
-function collecting(st:T.Group,x:number,width:number,glass:boolean,low:boolean){
- const base=group(st,x,0,-8),ink=glass?0x184942:0x142637,fascia=glass?0xc7b798:0x294c76
- const pitch=width/Math.ceil(width/5.8)
- box(base,ink,0,2.72,-2.55,width,5.44,5.1)
- for(let i=0;i<Math.ceil(width/5.8);i++){
-  const u=-width/2+pitch*(i+.5)
-  box(base,fascia,u,1.04,.072,pitch-.05,2.08,.16)
-  box(base,i%3?0x385160:0x455a65,u,3.38,.071,pitch-.16,2.42,.15)
-  for(const q of [-1,0,1])box(base,ink,u+q*pitch/3,3.38,.18,.074,2.54,.11)
-  if(!low)box(base,0xc6cfcd,u,4.38,.154,pitch-.37,.052,.03)
- }
- box(base,fascia,0,5.27,.19,width,1.1,.5)
- box(base,ink,0,5.84,.61,width+.14,.23,1.44)
- box(base,glass?0xe5cc88:0xdb4340,0,5.87,1.35,width,.095,.045)
- box(base,0xe8e3d5,0,5.69,1.14,width-.2,.064,.12)
-}
-
 // Behind each seating block a service floor spans the full side.
 // Wrap the exposed returns with doors, window mullions and striped
 // louvers. No turf, outdoor masts or canvas tents inside the halls.
@@ -557,6 +539,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
  const room=stops[course.circuit?.site??0].scene
  const indoor=room==='hall'||room==='glass'
  const entry=course.g[0].p[0],athens=!course.circuit?.site
+ if(indoor)salons(sc,enclosure(2,entry),room==='glass',low,guests)
  const soil=athens?plantedSoil(garden(0)):undefined
  const grass=indoor?undefined:canvasTexture(256,256,ctx=>{
   if(athens){
@@ -617,15 +600,7 @@ export function perimeter(sc:T.Scene,course:Course,low:boolean,sun:T.Vector3,gue
     box(root,steel,a-.036,.865,-3.021,.073,1.73,.088)
    }
    board(steel,1.675,-3.011,.052,.067)
-   if(side===2){
-    // Touring outdoor decks belong to the shaded stand structure.
-    const safe=span-2.7
-    if(safe>7||athens){
-     if(indoor)collecting(root,x,safe,room==='glass',low)
-     else if(athens)collectingRing(root,start,finish,low,course.night,guests)
-    }
-    continue
-   }
+   if(side===2&&athens)collectingRing(root,start,finish,low,course.night,guests)
   }
   // A mitred fabric return closes the gap behind the corner post.
   cloths.push({x:-c*w-(d+depth)*s,y:.221,z:s*w-(d+depth)*c,

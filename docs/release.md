@@ -1,6 +1,14 @@
-# Development release · 0.10.421
+# Development release · 0.10.422
 
 ## Current build
+
+The two ground-floor wings follow the position of the south opening on each course. Behind the brass transoms in Paris and the timber screens in Geneva, spectators face the arena at writing ledges. Pendant lamps and recessed strips replace the old upper canopy over the gate. The glass admits the view into the rooms. In Cinematic, its reflectivity rises at a grazing angle using the same static reflection tree as the upper windows.
+
+Across 22 layouts and two detail settings the closest solid lies 3.87 m from the centre of the gate. A total of 2,868 rays passed through unobstructed windows at eye height. The pane test in `tests/mirrors.mjs` verifies both the reflection of three targets behind the camera and the transmission of a neutral panel behind the glass on WebGL and WebGPU. Reflection brightness differs slightly between the two colour pipelines.
+
+See [Paris](../evidence/circuit/salons-422/paris.jpg) and [Geneva](../evidence/circuit/salons-422/geneva.jpg) from the arena.
+
+## Previous build · 0.10.421
 
 Each observer has a conservative box that covers raised binoculars, changes of stance and head turns. Each Swiss standard has its own bounds for the full motion of the cloth. The renderer narrows the two index buffers only when a guest or banner enters or leaves the camera view. It restores the originals between cameras.
 

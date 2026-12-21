@@ -43,7 +43,12 @@ export const glassGPU:GlassShader=(pane,{tree,dome,map,indoor,night})=>{
  })()
  const fresnel=view.normalize().dot(normalGeometry).clamp(0,1).oneMinus().pow(4)
  const original=texture(map,uv()).rgb.mul(attribute('color','vec3'))
- m.colorNode=mix(original,ray.mul(vec3(.82,.96,1.03)),fresnel.mul(.5).add(night?.13:.214))
+ const clear=!Array.isArray(pane.material)&&pane.material.transparent
+ if(clear){
+  m.transparent=true;m.depthWrite=false
+  m.opacityNode=fresnel.mul(.741).add(.146)
+ }
+ m.colorNode=mix(original,ray.mul(vec3(.82,.96,1.03)),clear?float(.786):fresnel.mul(.5).add(night?.13:.214))
  m.addEventListener('dispose',()=>map.dispose())
  pane.material=m
 }

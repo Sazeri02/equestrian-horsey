@@ -40,7 +40,7 @@ function interiors(night:boolean){
 export function pane(...args:Parameters<typeof box>){
  box(...args).userData.glazed=true
 }
-export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing'){
+export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,name='Gallery glazing',clear=false){
  const points:number[]=[],axis:number[]=[],uv:number[]=[],index:number[]=[],col:number[]=[]
  const r=rand(1753)
  root.updateWorldMatrix(true,true)
@@ -66,7 +66,10 @@ export function glazing(sc:T.Scene,root:T.Group,night:boolean,indoor:boolean,nam
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  g.setAttribute('color',new T.Float32BufferAttribute(col,3))
  g.setIndex(index)
- const mat=new T.MeshBasicMaterial({map:interiors(night),vertexColors:true})
+ // The rooms on the lower level are modelled in depth. Keep the
+ // glass slightly tinted even when ray tracing is disabled.
+ const map=clear?canvasTexture(1,1,ctx=>{ctx.fillStyle='#536b78';ctx.fillRect(0,0,1,1)}):interiors(night)
+ const mat=new T.MeshBasicMaterial({map,vertexColors:true,transparent:clear,depthWrite:!clear,opacity:clear?.143:1})
  const sky=sc.getObjectByName('Cloud layer') as T.Mesh<T.SphereGeometry,T.MeshBasicMaterial>
  if(!indoor&&sky?.material.map){
   mat.onBeforeCompile=shader=>{

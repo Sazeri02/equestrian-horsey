@@ -26,7 +26,7 @@ export function traceGallery(scene:T.Scene,light:Parameters<typeof mirrorTree>[1
 // bound keeps pathological grazing views from stalling an entire frame.
 export function glassGL(pane:T.Mesh,{dome,tree,night,indoor}:GlassSource){
  const mat=pane.material as T.MeshBasicMaterial
- mat.customProgramCacheKey=()=>'ray-glass-1-'+Number(indoor)+'-'+Number(night)
+ mat.customProgramCacheKey=()=>'ray-glass-1-'+Number(indoor)+'-'+Number(night)+'-'+Number(mat.transparent)
  mat.onBeforeCompile=shader=>{
   shader.uniforms.dome={value:dome}
   shader.uniforms.nodes={value:tree}
@@ -78,7 +78,11 @@ export function glassGL(pane:T.Mesh,{dome,tree,night,indoor}:GlassSource){
    vec3 miss=mix(vec3(.107,.102,.078),sky,smoothstep(-.048,.052,direction.y));
    vec3 bounce=galleryTrace(surface,direction,miss);
    float fresnel=pow(1.-clamp(glassCos/length(reflected),0.,1.),4.);
-   float blend=${night?'.13':'.214'}+.5*fresnel;
+   ${mat.transparent?`
+   // Preserve the room, tables and people behind this fragment.
+   float blend=.786;
+   diffuseColor.a=.146+.741*fresnel;`:`
+   float blend=${night?'.13':'.214'}+.5*fresnel;`}
    diffuseColor.rgb=mix(diffuseColor.rgb,bounce*vec3(.82,.96,1.03),blend);
   `)
  }

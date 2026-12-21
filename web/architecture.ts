@@ -317,7 +317,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean,entry=-30){
  for(let side=0;side<4;side++){
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
   const g=group(root,-d*sin(a),0,-d*cos(a));g.rotation.y=a
-  if(side===2)officials(g,trim,gold)
+  if(side===2&&!glass&&!hall)officials(g,trim,gold)
   if(scene==='athens'){
    if(side===3){
     pavilion(g)
