@@ -539,7 +539,7 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
    const unfold=air&&fore?ease(clip((arc-.564)/.149))*ease(clip((1-arc)/.124))*(leading?1:.55):0
    const gather=air&&fore?ease(clip((arc-.127)/.196))*ease(clip((.742-arc)/.182)):0
    const trailFold=!fore&&fence?.k===1?(leading?.34:.39)*ramp(arc,.154,.426)*(1-ramp(arc,.447,.714)):0
-   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading,trailFold)
+   const {bind,points}=placeLeg(i,fore?spine:hind,foot,flex,unfold,gather,leading,trailFold,arc)
    const [hip,A,B,C]=bind,[shoulder,upper,knee,ankle]=points
    if(!fore){
     rear[0].copy(upper).applyMatrix4(inverseSpine)
@@ -565,7 +565,9 @@ export function pair(model:T.Object3D,which=0,mode=0,low=false,field?:Course,gpu
     // Distribute the bend around the carpus without changing either
     // segment, the elbow, or the orientation of the supported shoe.
     const middle=new T.Quaternion().setFromRotationMatrix(chain[1])
-    middle.slerp(new T.Quaternion().setFromRotationMatrix(chain[2]),.5)
+    // The upper joint of the carpus carries slightly more skin
+    // through the fold than the start of the cannon.
+    middle.slerp(new T.Quaternion().setFromRotationMatrix(chain[2]),.5-.03*gather)
     const arc=new T.Matrix4().makeRotationFromQuaternion(middle)
     arc.setPosition(knee.clone().sub(apply(B,arc)))
     move(bones[i===1?19:20],arc)

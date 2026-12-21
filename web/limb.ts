@@ -7,13 +7,14 @@ export function landmarks(i:number){
   [V(.569,1.238,z),V(.442,.965,z),V(.62,.544,z),V(.62,.178,z),V(.699,0,z)]:
   [V(-.691,1.338,z),V(-.48,.943,z),V(-.858,.575,z),V(-.784,.178,z),V(-.71,0,z)]
 }
+function ease(t:number){const u=clip(t);return u*u*(3-2*u)}
 // C1 upper bound. Holds off full extension without a snap when the
 // distal segment changes direction or a support is released.
 function bound(value:number,limit:number,soft:number){
  const x=value-limit+soft
  return x<0?value:limit-soft*Math.exp(-x/soft)
 }
-export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0){
+export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unfold=0,gather=0,leading=false,trailFold=0,stage=0){
  const fore=index%2===1,bind=landmarks(index)
  const [H,A,B,C]=bind
  const a=H.distanceTo(A),b=A.distanceTo(B),c=B.distanceTo(C)
@@ -35,6 +36,15 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
   const lift=.096*Math.tanh((-bound(-span,-.376,.055)-span)/.096)
   root.addScaledVector(up,gather*lift)
  }
+ // As the horse folds, the blade rolls back on the rib cage. The
+ // point of the shoulder then rises into the bascule before the foot
+ // reaches down. Fit the movement in the moving thorax frame so both
+ // the elbow and carpus can open without advancing the shoe.
+ if(gather&&stage>0){
+  const roll=ease((stage-.128)/.18)*(1-ease((stage-.411)/.204))
+  const brace=ease((stage-.34)/.215)*(1-ease((stage-.638)/.1))
+  root.addScaledVector(along,-.059*roll-.031*brace).addScaledVector(up,.041*brace)
+ }
  const dir=end.clone().sub(root),direct=dir.length()
  dir.normalize()
  const reach=bound(direct,a+b+c-.008,.075)
@@ -51,13 +61,12 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  // forward. Otherwise the hock rises into the rump and the gaskin
  // disappears. Transfer some of the bend from the hock to the stifle.
  if(!fore){
-  const ramp=(x:number)=>clip(x)**2*(3-2*clip(x))
-  const trail=ramp((-dir.x-.54)/.41)
-  const lift=ramp((dir.y+.60)/.37)
-  fold+=.198*trail*lift*ramp((freedom-fold)/.39)*ramp((reach-.68)/.178)
+  const trail=ease((-dir.x-.54)/.41)
+  const lift=ease((dir.y+.60)/.37)
+  fold+=.198*trail*lift*ease((freedom-fold)/.39)*ease((reach-.68)/.178)
   // At the crest carry the hock below the dock while the hind
   // cannon streams out behind. Ease back before the forefeet land.
-  fold+=(freedom-fold)*trailFold*trail*ramp((reach-.71)/.17)
+  fold+=(freedom-fold)*trailFold*trail*ease((reach-.71)/.17)
  }
  // Avoid driving the cannon through the forearm as the withers fall.
  // Solve for a minimum elbow-to-fetlock chord, then transfer the
@@ -75,6 +84,9 @@ export function placeLeg(index:number,spine:Matrix4,foot:Matrix4,flex:number,unf
  const advance=(b*b+d*d-c*c)/(2*d)
  const plane=V().crossVectors(dir,cross)
  const normal=V().crossVectors(plane,lower)
+ // A small outward rotation of the folded knee makes room for the
+ // chest. Turn about the elbow–fetlock chord to keep both ends fixed.
+ if(gather)normal.applyAxisAngle(lower,gather*(index===1?-.065:.065))
  const turn=Math.sqrt(Math.max(0,b*b-advance*advance))
  const knee=upper.clone().addScaledVector(lower,advance).addScaledVector(normal,(fore?1:-1)*turn)
  return {bind,points:[root,upper,knee,end]}

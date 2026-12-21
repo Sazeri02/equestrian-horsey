@@ -10,7 +10,7 @@ try{
  const archived=process.argv.includes('--legacy')
  const data=await p.evaluate(async archived=>{
   const {pair}=await import('/web/pair.ts'),{schooling,xc,ring,dressage}=await import('/content/courses.ts'),{Run}=await import('/web/run.ts')
-  const {GLTFLoader}=await import('/node_modules/three/examples/jsm/loaders/GLTFLoader.js')
+  const {GLTFLoader}=await import('/tests/hem-model.ts')
   const {V}=await import('/web/mesh.ts'),{landmarks}=await import('/web/limb.ts')
   const wasm=await WebAssembly.compile(await (await fetch('/ride.wasm')).arrayBuffer())
   const range=(a,b,h)=>Array.from({length:1+(b-a)},(_,i)=>a+i)

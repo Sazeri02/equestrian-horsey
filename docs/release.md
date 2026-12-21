@@ -1,6 +1,12 @@
-# Development release · 0.10.411
+# Development release · 0.10.412
 
 ## Current build
+
+In the [side view](../evidence/circuit/fold-412/flexion.jpg) and [front three-quarter view](../evidence/circuit/fold-412/front.jpg), compare the earlier pose above with the revised pose below. The shoulder moves relative to the rib cage through the jump. The folded knee turns out by up to 3.7° around the elbow–fetlock line. The knee helper follows the forearm a little more closely during flexion. The jump remains an authored motion fitted to the simulated shoe path.
+
+The carpus study checked 1,670 poses at two levels of detail, including cross-country and dressage. All 6,680 shoe matrices matched. The number of triangle samples outside 50–150% of rest area went from 16,787 to 13,411. No sampled knee triangle fell below 20%. On the Athens test jump, mean absolute height difference between knee and elbow was 22.7 mm across the middle 28% of flight. The flight study checks that height, the elbow flexion, bone lengths and the distance between the rein centreline and knee joint.
+
+## Previous build · 0.10.411
 
 The tail now lifts earlier on the way up. Flight duration, speed and the individual horse set the strength. The lift travels from the dock to the longer ends. A second movement carries the heavier centre through touchdown on longer efforts, with the loose ends gathering during the rise. The hair still uses a set of curves reconstructed from the replay clock. It does not simulate individual fibres or make contact with a falling rail.
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {Vector3} from 'three'
+import {Line3,Vector3} from 'three'
 import {visit,coursesAt} from '../content/circuit'
 import {Run} from '../web/run'
 import {empty} from '../web/sim'
@@ -27,6 +27,10 @@ for(const low of [true,false]){
   for(let k=0;k<3;k++)sum.add(v.fromBufferAttribute(p,j*3+k))
   return sum.divideScalar(3).applyMatrix4(bones[0].matrix)
  }
+ // Alongside the trailing hocks, inspect the fold of the forelegs
+ // over the same rail. The straps have six points per cross section.
+ const span=new Line3(),near=new Vector3()
+ let foreCount=0,rise=0,clearance=Infinity,tightest=180
  const frames=new Map<number,typeof p.array>()
  let overlap=0,total=0,clear=0,worst=1
  for(let i=1;i<=840;i++){
@@ -43,6 +47,24 @@ for(const low of [true,false]){
   if(i>718)accel=Math.max(accel,delta.distanceTo(vel))
   prev.copy(tip);vel.copy(delta)
   if(i%11===0)frames.set(i,p.array.slice())
+  if(arc>.28&&arc<.56)for(const leg of [1,3]){
+   const bind=landmarks(leg)
+   const chain=bind.map((q,k)=>q.clone().applyMatrix4(bones[3+4*leg+Math.min(k,3)].matrix))
+   const [blade,elbow,knee]=chain
+   for(let j=0;j<4;j++)assert(Math.abs(chain[j+1].distanceTo(chain[j])-bind[j+1].distanceTo(bind[j]))<1e-6)
+   const angle=blade.clone().sub(elbow).angleTo(knee.clone().sub(elbow))
+   tightest=Math.min(tightest,angle*180/Math.PI)
+   foreCount++
+   rise+=Math.abs(knee.y-elbow.y)
+   const pos=actor.reins[leg===1?0:1][0].leather.geometry.attributes.position
+   for(let j=0;j<pos.count;j+=6){
+    span.end.setScalar(0)
+    for(let k=0;k<6;k++)span.end.add(v.fromBufferAttribute(pos,j+k))
+    span.end.divideScalar(6)
+    if(j>0)clearance=Math.min(clearance,span.closestPointToPoint(knee,true,near).distanceTo(knee))
+    span.start.copy(span.end)
+   }
+  }
   if(arc<.36||arc>.78)continue
   // The projected clearance is a silhouette measurement. Approximate
   // the centre of the hoof from the shoe and fetlock, measuring to the
@@ -66,6 +88,9 @@ for(const low of [true,false]){
   if(i%6===0)console.log(i,...[arc,tip.y-line[0].y,...rooms].map(x=>Number(x.toFixed(3))))
  }
  console.log({low,step,accel,overlap,total,mean:clear/total,worst})
+ console.log({low,foreCount,tightest,clearance,meanOffset:rise/foreCount})
+ assert(foreCount>=60&&rise/foreCount<.033)
+ assert(tightest>31&&clearance>.16)
  assert.equal(total,92)
  assert.equal(overlap,0)
  assert(worst>.2&&clear/total>.36)

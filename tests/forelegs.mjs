@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 const b=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--no-sandbox']})
 try{
  const p=await b.newPage()
- await p.goto((process.env.BASE||'http://localhost:5330/')+'tests/rig.html')
- await p.waitForFunction(()=>!!window.inspect)
+ await p.route('**/forelegs.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}))
+ await p.goto((process.env.BASE||'http://localhost:5330/')+'forelegs.html')
  const data=await p.evaluate(async()=>{
   const {pair}=await import('/web/pair.ts'),{Run}=await import('/web/run.ts')
   const {landmarks}=await import('/web/limb.ts'),{GLTFLoader}=await import('/tests/hem-model.ts')
@@ -20,6 +20,7 @@ try{
    const actor=pair(model,site%3,c.mode,false,c)
    let elbowAngle=0,angle=0,gap=Infinity,error=0,length=0,peak=0,matched=0,poses=0,prev
    const leads=new Set()
+   let difference=0,folded=0
    while(!run.finished&&run.s[0]<120*c.limit){
     const cmd=empty();cmd[6]=0;cmd[2]=Number(zones[run.j]===Pace.Extend)
     if(run.s[0]<3)cmd[5]=1
@@ -33,6 +34,10 @@ try{
      for(let j=0;j<4;j++)length=Math.max(length,Math.abs(leg[j].distanceTo(leg[j+1])-bind[j].distanceTo(bind[j+1])))
      error=Math.max(error,leg[4].distanceTo(bind[4].fromArray(s,48+i*4)))
      const [upper,elbow,knee,ankle]=leg
+     if(s[19]>.28&&s[19]<.56){
+      difference+=Math.abs(knee.y-elbow.y)
+      folded++
+     }
      if(s[19]>.18&&s[19]<.72){
       elbowAngle=Math.max(elbowAngle,elbow.clone().sub(upper).angleTo(knee.clone().sub(elbow))*180/Math.PI)
       angle=Math.max(angle,knee.clone().sub(elbow).angleTo(ankle.clone().sub(knee))*180/Math.PI)
@@ -50,7 +55,7 @@ try{
     prev=knees
    }
    const rec=run.finish()
-   results.push({site,leads:[...leads],score:rec.result.score,status:rec.result.status,jumps:rec.events.filter(e=>e.type===4).length,angle,elbowAngle,gap,peak,matched,poses,error,length})
+   results.push({site,leads:[...leads],score:rec.result.score,status:rec.result.status,jumps:rec.events.filter(e=>e.type===4).length,angle,elbowAngle,gap,peak,matched,poses,error,length,folded,meanOffset:difference/folded})
   }
   return results
  })
@@ -61,7 +66,8 @@ try{
   assert(a.jumps>=21&&a.poses>300)
   assert(a.error<1e-6&&a.length<1e-6)
   assert.deepEqual(a.leads,[a.site%2?-1:1])
-  assert(a.angle<154&&a.elbowAngle<159&&a.gap>.21)
+  assert(a.angle<154&&a.elbowAngle<152&&a.gap>.21)
+  assert(a.folded>1200&&a.meanOffset<.046)
   assert(a.matched<a.poses*.12&&a.peak<10.2)
  }
 }finally{await b.close()}
