@@ -1,3 +1,4 @@
+import {chelsea} from './chelsea'
 import {masonry} from './masonry'
 import {boundaryHouse,ironStand} from './boundary-house'
 import {fleet} from './fleet'
@@ -355,7 +356,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
  }
  root.name=stops[site].name
  const glass=scene==='glass',hall=scene==='hall'
- const wall=scene==='iron'?masonry():undefined
+ const wall=scene==='iron'||scene==='royal'?masonry():undefined
  if(glass||hall)winterGarden(root,glass)
  for(let side=0;side<4;side++){
   const long=!!(side%2),w=long?60:45,d=long?45:60,a=side*PI/2
@@ -430,16 +431,7 @@ export function architecture(sc:T.Scene,site:number,night:boolean){
     for(const j of [-1,1])span(g,gold,x,9,x+j*3,13,-17,.19,.19)
    }
   }else if(scene==='royal'){
-   gallery(g,w,16,0xa5523c,ivory,3)
-   for(let x=-w;x<=w;x+=9)box(g,0x82432e,x,17.5,-25,1.36,4,1.56)
-   if(!long){
-    box(g,ivory,0,15,-21,23,1,10)
-    for(let x=-10;x<=10;x+=4)rod(g,ivory,V(x,0,-16),V(x,15,-16),.62,.51,10)
-    for(const j of [-1,1])span(g,ivory,0,20,12*j,15,-16,.71,9)
-    rod(g,stone,V(0,16,-23),V(0,23,-23),5,5,16)
-    oval(g,0x435457,0,23,-23,5.4,5,5.4)
-    rod(g,gold,V(0,27,-23),V(0,31,-23),.7,.05)
-   }
+   chelsea(g,w,long,side,wall!,trim,gold)
   }
  }
  glazing(sc,root,night,glass||hall)

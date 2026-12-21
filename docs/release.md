@@ -1,6 +1,12 @@
-# Development release · 0.10.399
+# Development release · 0.10.400
 
 ## Current build
+
+Chelsea's pediment now has a stone face, a gilded relief and stepped cornices. The lantern above it has a louvred drum, copper ribs and an open belfry under a weather vane. Three storeys of recessed sash windows sit in red brick with stone trim. The roofline alternates dormers with capped chimney stacks. The new windows share the circuit's reflection pass.
+
+[Course view](../evidence/circuit/chelsea-400/portico.jpg), [lantern](../evidence/circuit/chelsea-400/lantern.jpg) and [brickwork](../evidence/circuit/chelsea-400/brick.jpg) show the old and new buildings from the same positions. A geometric study checks 101 openings on one short wing and casts 393 rays into the pediment at each detail level. The glass study traced 2,455 rays across the venue without hitting the traversal limit. The main course view adds two draws and 44,428 submitted triangles at full detail.
+
+## Previous build · 0.10.399
 
 The upper fold curves into the nasal pocket while the lower edge opens with the stride. Radiating creases, fine pores and a band of moisture break up the smooth ring around the passage. The standard and cinematic horses have staggered rows of tapered whiskers with shallower roots. The [profile comparison](../evidence/circuit/muzzle-399/breath.jpg) shows the bay and grey before and after.
 

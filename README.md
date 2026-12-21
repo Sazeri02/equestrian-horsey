@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.399** reshapes the breathing nostrils and adds tapered whiskers. All six portraits in the stable now show the current horses.
+**Development build 0.10.400** rebuilds the London courtyard around a six-column portico and a ribbed copper dome.
+
+Build 0.10.399 reshapes the breathing nostrils and adds tapered whiskers. All six portraits in the stable now show the current horses.
 
 Build 0.10.398 fits the browband and forelock to the forehead, with a softer bony ridge above the eye.
 
