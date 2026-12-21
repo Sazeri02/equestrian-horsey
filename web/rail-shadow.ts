@@ -10,7 +10,7 @@ import type {Vector3} from 'three'
 export function railShade(ctx:CanvasRenderingContext2D,c:Course,sun:Vector3){
  const site=c.circuit?.site??0
  const room=stops[site].scene
- if(c.night||room==='glass'||room==='hall'||sun.y<=0)return
+ if(c.night||room==='hall'||sun.y<=0)return
  const light=arenaLight(site,false)
  const dx=-sun.x/sun.y,dz=-sun.z/sun.y
  ctx.save()
@@ -33,7 +33,7 @@ export function railShade(ctx:CanvasRenderingContext2D,c:Course,sun:Vector3){
    for(let j=0;j<=posts;j++){
     const x=start+j*pitch
     const irradiance=light(cs*x-sn*(d-.6),-sn*x-cs*(d-.6))
-    const opacity=.36*Math.max(.14,Math.min(1,(irradiance-.48)*2))*(room==='iron'?.55:1)
+    const opacity=.36*Math.max(.14,Math.min(1,(irradiance-.48)*2))*(room==='glass'?.47:room==='iron'?.55:1)
     const h=site===0?1.39:1.226
     stroke(x,-.173,x+across*h,inside*h-.173,.223,.27*opacity)
     stroke(x,-.173,x+across*h,inside*h-.173,.14,.72*opacity)

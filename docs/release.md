@@ -1,6 +1,12 @@
-# Development release · 0.10.406
+# Development release · 0.10.407
 
 ## Current build
+
+The moving shadow camera covers a short stretch of track. In Paris a distant fence now casts a filtered imprint that blends with the live shadow as the pair approaches. The map updates once a fallen rail comes to rest, and again when the replay returns to the raised pole. Perimeter rail shadows leave the approach open. [Fence one in Paris](../evidence/circuit/poles-407/paris.jpg) shows the difference from the same elevated position.
+
+The tests check 3,840 shadow camera positions, raised and fallen rails, the light distribution across a thin pole, and the course entrance. Venue inspections now synchronise the shadow camera and instance buffers after a change of state, just as they do during a ride.
+
+## Previous build · 0.10.406
 
 All 2,521 steel sections over the Paris floor now contribute to one daylight map. Projection along the key light gives the trusses their curved shadows on the sand. Each texel combines sixteen samples before filtering to account for the soft edge of daylight through glass. The same lookup follows elevated points back to the floor along the light ray. The [overhead comparison](../evidence/circuit/vault-406/overhead.jpg) shows how the pattern changed. The [riding view](../evidence/circuit/vault-406/ring.jpg) looks along the ring.
 

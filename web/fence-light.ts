@@ -56,9 +56,25 @@ export function imprint(data:Uint8Array,width:number,sun:T.Vector3,root:T.Object
  })
 }
 
+// The glass roof spreads a distant rail shadow across a few centimetres
+// of sand. Keep this on the CPU so the far map needs just one lookup.
+// The normalised weights preserve the optical area of a narrow pole.
+export function softenImprint(pixels:Uint8Array,width:number,scratch:Uint8Array){
+ for(let j=0;j<pixels.length;j+=width){
+  scratch[j]=(3*pixels[j]+pixels[j+1]+2)>>2
+  for(let i=j+1;i<j+width-1;i++)scratch[i]=(pixels[i-1]+2*pixels[i]+pixels[i+1]+2)>>2
+  const last=j+width-1
+  scratch[last]=(3*pixels[last]+pixels[last-1]+2)>>2
+ }
+ for(let i=0;i<pixels.length;i++){
+  const a=i<width?i:i-width,b=i+width>=pixels.length?i:i+width
+  pixels[i]=(scratch[a]+2*scratch[i]+scratch[b]+2)>>2
+ }
+}
+
 export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
  const direction=daylightAxis(site)
- if(site===5||direction.y<=0)return
+ if(direction.y<=0)return
  const width=1440,height=1920
  const fixed=new Uint8Array(width*height)
  const rails:{rail:T.Object3D,raised:T.Object3D,down:boolean,z:number,yaw:number}[]=[]
@@ -78,7 +94,7 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
    else imprint(fixed,width,direction,part)
   }
  }
- const pixels=fixed.slice()
+ const pixels=fixed.slice(),soft=site===5?new Uint8Array(fixed.length):undefined
  const map=new T.DataTexture(pixels,width,height,T.RedFormat)
  map.generateMipmaps=true
  map.minFilter=T.LinearMipmapLinearFilter;map.magFilter=T.LinearFilter;map.anisotropy=4
@@ -86,6 +102,7 @@ export function fenceLight(scene:T.Scene,sun:T.DirectionalLight,site:number){
  function refresh(){
   pixels.set(fixed)
   for(const {rail,raised,down} of rails)imprint(pixels,width,direction,down?rail:raised)
+  if(soft)softenImprint(pixels,width,soft)
   map.needsUpdate=true
  }
  refresh()

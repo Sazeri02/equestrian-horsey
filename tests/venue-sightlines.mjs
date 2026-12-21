@@ -32,6 +32,7 @@ try{
    s[0]=904;s[2]=site===10?30:0;s[19]=-1
    view.land.board('00:07.5',site===10?'71.2%':'0.00','GRE  124  ELENA VARDIS',site===10?'HALT AT X':'NEXT   2')
    view.land.update(s,0,Infinity)
+   view.syncInstances()
    for(const o of view.scene.children)if(o.name==="Body shade"||o.name.startsWith("Shoe shade "))o.visible=false
    return performance.now()-t
   }

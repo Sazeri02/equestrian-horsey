@@ -2,7 +2,9 @@
 
 An independent single-player equestrian game with an international Grand Prix mode and an Athens 2004 competition at Markopoulo. All riders and horses are fictional. The game uses original models, art, courses, [field recordings blended with simulated hoof impacts](docs/field-audio.md) and [selected Suno recordings](docs/sound.md). It has no official affiliation. This is a development build.
 
-**Development build 0.10.406** casts the Paris roof onto the sand, horse, rider and fences using the steelwork that is visible overhead.
+**Development build 0.10.407** keeps the shadow of a Paris fence on the sand as the horse approaches and passes it.
+
+Build 0.10.406 casts the Paris roof onto the sand, horse, rider and fences using the steelwork that is visible overhead.
 
 Build 0.10.405 rebuilds the Paris galleries with paired iron arches, tall casements and leaded fan windows shaped to the glass roof.
 

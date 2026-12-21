@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import {daylightAxis} from '../web/mast'
 import {followSun} from '../web/sun'
-import {imprint,fenceLight,sunWindow} from '../web/fence-light'
+import {imprint,fenceLight,softenImprint,sunWindow} from '../web/fence-light'
 import {box,group,V} from '../web/mesh'
 import {fall,polePose} from '../web/impacts'
 import {schooling} from '../content/courses'
@@ -15,7 +15,7 @@ box(rail,0xffffff,0,0,0,4,.102,.102)
 const upright=box(f,0xffffff,-2,.8,0,.15,1.6,.16)
 const key=new T.DirectionalLight()
 const sun=daylightAxis(0)
-for(const site of [0,1,2,3,4,6,9]){
+for(const site of [0,1,2,3,4,5,6,9]){
  const direction=daylightAxis(site)
  const follow=followSun(key,direction.y,direction)
  const frame=sunWindow(key)
@@ -63,11 +63,32 @@ rail.rotation.z=0
 rail.position.set(0,1.5,0)
 mask.update()
 assert.deepEqual(bytes(),before)
-assert.equal(fenceLight(scene,key,5),undefined)
+// Paris. The sun crosses from the opposite corner of the glass roof.
+// The landing moves the imprint into a different row of the texture.
+const glass=fenceLight(scene,key,5)!
+const readGlass=()=>new Uint8Array(glass.map.image.data)
+const initial=readGlass(),high=sample(2-1.5*12/32,1+1.5*14/32)
+assert.deepEqual(Array.from({length:7},(_,i)=>initial[high+(i-3)*width]),[0,64,191,255,191,64,0])
+assert(initial[high-width]>0||initial[high+width]>0)
+assert(initial[high-4*width]===0&&initial[high+4*width]===0)
+rail.position.set(0,resting.y,-resting.slide)
+glass.update()
+assert.equal(readGlass()[high],0)
+assert(readGlass()[sample(2,.68)]>40)
+rail.position.set(0,1.5,0)
+glass.update()
+assert.deepEqual(readGlass(),initial)
+// No wrap between the two edges of the arena.
+const row=new Uint8Array(18*16)
+row[9*16-1]=255
+softenImprint(row,16,new Uint8Array(row.length))
+assert(row[9*16-1]>0&&row[9*16]===0)
+assert(Math.abs(row.reduce((a,b)=>a+b,0)-255)<3)
+glass.map.dispose()
 assert.equal(fenceLight(scene,key,7),undefined)
 assert.equal(fenceLight(scene,key,8),undefined)
 assert.equal(upright.position.x,-2)
-console.log('3360 shadow windows, raised and fallen rails, static support, rewind and indoor exclusions passed')
+console.log('3840 shadow windows, raised and fallen rails, static support, rewind and indoor exclusions passed')
 
 import {fixedBank} from '../web/fence-light'
 import {secondaryBanks} from '../web/crosslight'

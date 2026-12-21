@@ -29,7 +29,7 @@ for(let i=0;i<10;i++)for(const sand of [false,true]){
  }
  railShade(ctx as unknown as CanvasRenderingContext2D,c,sun)
  assert.equal(saved,0)
- if([5,7,8].includes(i))assert.equal(segments,0)
+ if([7,8].includes(i))assert.equal(segments,0)
  else assert.ok(segments>450)
  console.log(i,sand,segments)
 }
